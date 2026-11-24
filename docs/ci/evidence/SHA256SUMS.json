@@ -1,0 +1,135 @@
+{
+  "createdAt": "2026-11-24T08:44:19.557523+00:00",
+  "base": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+  "scope": "Read-only CI audit, pure Node/config validation and proposed workflow bytes; excludes this manifest",
+  "files": {
+    ".github/workflows/bridge-windows.yml": {
+      "bytes": 4956,
+      "sha256": "31335bac490a66b1dbe80582ee20a18fc1fe73dd497155ae1898da5a51180328"
+    },
+    ".github/workflows/gst-compliance.yml": {
+      "bytes": 1567,
+      "sha256": "0ff77a9b31c451c295b5df9c6a3fe2c22e7b88afbf847bd6665849ce009d7490"
+    },
+    ".github/workflows/observability-retention.yml": {
+      "bytes": 1294,
+      "sha256": "a054fd4742118a247ba48087a8f883d77b67ee599fce3c02917baa9931d3ca87"
+    },
+    ".github/workflows/zoho-books.yml": {
+      "bytes": 4273,
+      "sha256": "90c1c115801e7d66515d0b28cb8db5989e5769adf16f139c7090d6a69c25745e"
+    },
+    "docs/ci/BRIDGE_INSTALLER_DEPENDENCIES.md": {
+      "bytes": 8585,
+      "sha256": "0d8caee172505682cb2a115f2473b89a22ce85dba1285b127b1c431e796ac3ca"
+    },
+    "docs/ci/CI_COST_STORAGE_OPTIMIZATION.md": {
+      "bytes": 10177,
+      "sha256": "42c5bbd54e377ecc680de688c70a919cf825d05e9b9b2cb2e5efd18235d1f76b"
+    },
+    "docs/ci/CLASSIFIER_INDEPENDENT_REVIEW.md": {
+      "bytes": 4812,
+      "sha256": "66b0f0eefee0ef74da901b0dde26af1a21d59d2688a295d02a8f511fae6217af"
+    },
+    "docs/ci/GITHUB_ACTIONS_GOVERNANCE.md": {
+      "bytes": 11245,
+      "sha256": "8682a66b809d208c6dcface660eb1c05c7d5246fc18e6e3479caa25947901d71"
+    },
+    "docs/ci/OTHER_WORKFLOW_AUDIT.md": {
+      "bytes": 5628,
+      "sha256": "c2d2560359ed28c72a4f182deb55bbbf6a27648c6db46bdcaa3dc1b8b8adece2"
+    },
+    "docs/ci/evidence/actionlint.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/ci/evidence/classifier-historical-replay.json": {
+      "bytes": 3067,
+      "sha256": "c4ae030132a371d21eaf28dcf0217d9d1156477740456a2f8ba6967c17b8549d"
+    },
+    "docs/ci/evidence/classifier-unit-tests.log": {
+      "bytes": 3165,
+      "sha256": "677ae974a4e74041c01adc85ac96d13f299de61a69b959f38279adafa45b8b69"
+    },
+    "docs/ci/evidence/dependency-graph.json": {
+      "bytes": 47083,
+      "sha256": "3e2455a8c7e48af45a03d087c5e0fac2459104164c2a2f99b4a40eebef094bf2"
+    },
+    "docs/ci/evidence/governance-pr-refs.json": {
+      "bytes": 2532,
+      "sha256": "12646344ea7aa0966703878c2618b936b91d3ea4959a6ab30d8ff21a68a83ca2"
+    },
+    "docs/ci/evidence/governance-status.json": {
+      "bytes": 1792,
+      "sha256": "3dea805cd37ddacb9b51c46bbbbd16dd2376c07d23a79b660a18d218f725ed25"
+    },
+    "docs/ci/evidence/governance-workflow-inventory.json": {
+      "bytes": 1910,
+      "sha256": "783993e46bc9e54fe144ffb4d2ed6356b0c70b370bcf14a3dc35cbd0e56a8c04"
+    },
+    "docs/ci/evidence/independent-classifier-review.json": {
+      "bytes": 3333,
+      "sha256": "e37a41e114e943a7951f7fb7ea2d206130d5508a73befb101bfca4539f354a8c"
+    },
+    "docs/ci/evidence/independent-classifier-tests.log": {
+      "bytes": 3157,
+      "sha256": "a48e0b9084910483e98190b570182a3880302c1086490a9efae5128ebd028be7"
+    },
+    "docs/ci/evidence/workflow-history-estimate.json": {
+      "bytes": 5217,
+      "sha256": "429152641ea36c91ff47ca957908894c8a032c9aa966fb4663fd5e9c2e421301"
+    },
+    "docs/ci/evidence/workflow-history-pr14-files.json": {
+      "bytes": 30571,
+      "sha256": "d9978fb8d3283837ca60df13296968d52e9a74ea637e8a3d5afff48d6d336a7c"
+    },
+    "docs/ci/evidence/workflow-history-pr15-files.json": {
+      "bytes": 14761,
+      "sha256": "ec620c3a90ebfe97ec7ccc331b17058f1e3413d7c5ceed355101f8bd5d751a39"
+    },
+    "docs/ci/evidence/workflow-history-pr21-files.json": {
+      "bytes": 96104,
+      "sha256": "4c244e50748d4bf4b2766c25a5435bfea88bcc88f976d203f6543550a98c4bdf"
+    },
+    "docs/ci/evidence/workflow-history-pr37-files.json": {
+      "bytes": 12782,
+      "sha256": "68997c9760b8f1d60b432db976921a204b49de087984ee36b6893bea841cb8b1"
+    },
+    "docs/ci/evidence/workflow-history-sample.json": {
+      "bytes": 77330,
+      "sha256": "191d5c18396017e1f5d3bfe652f8da7c015de67bd6bc91728789b9ddc3728b1f"
+    },
+    "docs/ci/evidence/workflow-history-selected-jobs.json": {
+      "bytes": 6682,
+      "sha256": "b7db82798a9551b93b4590ed4cb12a5f6ef1e884edc174cd58ca22e9873f70ce"
+    },
+    "docs/ci/evidence/workflow-history-source-faithful.json": {
+      "bytes": 5486,
+      "sha256": "7863c688490a795033302780291e9157a825b874c35b9bf8ab4fc4aeb0406e38"
+    },
+    "docs/ci/evidence/workflow-policy-validation.json": {
+      "bytes": 3166,
+      "sha256": "81280479ae24c2d3f415d57d173a68f6e3564b3d6082839e065a115c716081e6"
+    },
+    "docs/ci/evidence/workflow-selection-validation.json": {
+      "bytes": 10650,
+      "sha256": "6a967b70b9857d71b6f07a06e0e7fe9e135004cad6c45865ad1b9fbf301d52e2"
+    },
+    "scripts/ci/audit-workflow-selection.mjs": {
+      "bytes": 5333,
+      "sha256": "7ec30d63227675d2474552cca75d3e5c7988a4b9ce4ec2320e196318accc309d"
+    },
+    "scripts/ci/bridge-installer-inputs.mjs": {
+      "bytes": 10965,
+      "sha256": "51d0a6779d1a9c889f4ed0baf9d38d259f8ef4217d259dbc0ed0c2ac74ee1677"
+    },
+    "scripts/ci/bridge-installer-inputs.test.mjs": {
+      "bytes": 10175,
+      "sha256": "a85ce3167ecde868483238e79ca7dc9511dd9580fcd7018e79c8af21afa7ebb8"
+    },
+    "vercel.json": {
+      "bytes": 179,
+      "sha256": "24ea6a9ae30e231aeab43aad3319852a68fd5a9442e1adaf4035abf5f7624334"
+    }
+  }
+}

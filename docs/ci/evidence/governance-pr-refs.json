@@ -1,0 +1,56 @@
+{
+  "observed_at": "2026-11-24 08:25:34 UTC",
+  "repository": "Mady356/threadflo",
+  "pull_requests": [
+    {
+      "number": 14,
+      "title": "Implement final approved Purchase, Production, Sales and Godowns entry redesign",
+      "base_ref": "main",
+      "base_sha": "b620d0fcb6971db0ded65dc2ee040ddb1882990b",
+      "head_ref": "codex/final-approved-redesign",
+      "head_sha": "5ebfd36dc9b2611a495b343c0227406c228b926f",
+      "changed_paths": 218,
+      "package_manifest_change": "Only adds scripts unrelated to Windows build closure; exact dependency-classifier replay required.",
+      "related_windows_run": 44470930878
+    },
+    {
+      "number": 15,
+      "title": "Enforce canonical controls and latest Threadflo design decisions",
+      "base_ref": "main",
+      "base_sha": "92e45fb80ae5aeeb88ba11bee993c146b717b69c",
+      "head_ref": "codex/enforce-design-fidelity",
+      "head_sha": "406899a0fec3ead2953e13282ce40eec1a18b27f",
+      "changed_paths": 99,
+      "package_manifest_change": "Only adds scripts unrelated to Windows build closure; exact dependency-classifier replay required.",
+      "related_windows_run": 44487119389
+    },
+    {
+      "number": 21,
+      "title": "Implement consolidated Purchase workflows, transaction safety and Figma evidence",
+      "base_ref": "main",
+      "base_sha": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+      "head_ref": "codex/purchase-consolidated-figma",
+      "head_sha": "6a85a1105e02bb4f9e7238085565b34e60b52ff1",
+      "changed_paths": 578,
+      "scope": "Includes genuine Bridge engine/service/test changes. Entire PR must remain Windows eligible; not an avoidable UI-only workload.",
+      "related_windows_run": 45352649786
+    },
+    {
+      "number": 37,
+      "title": "Restrict privileged stock access with a standalone security migration",
+      "base_ref": "main",
+      "base_sha": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+      "head_ref": "codex/production-stock-security-remediation",
+      "head_sha": "0859733c4f32a3e49ba71104039f45e561d1e4cf",
+      "changed_paths": 82,
+      "package_manifest_change": "Adds unrelated security/operator protocol test scripts. Exact dependency-classifier replay required.",
+      "related_windows_run": 45351075915
+    }
+  ],
+  "sources": [
+    "https://api.github.com/repos/Mady356/threadflo/pulls?state=all&per_page=100&sort=updated&direction=desc",
+    "https://api.github.com/repos/Mady356/threadflo/pulls/21",
+    "https://api.github.com/repos/Mady356/threadflo/pulls/37"
+  ],
+  "mutations": 0
+}

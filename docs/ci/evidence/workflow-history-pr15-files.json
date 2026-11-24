@@ -1,0 +1,500 @@
+{
+  "source": "https://api.github.com/repos/Mady356/threadflo/pulls/15/files?per_page=100",
+  "files": [
+    {
+      "filename": "app/globals.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/more/settings/page.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/bridge/zoho.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/passport/item-master.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/share/share.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/Admin.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/Customers.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/Employees.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/Godowns.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/ItemMasterV2.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/MasterRecords.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/MasterSurface.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/More.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/Shell.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/approved.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/corrections.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/design-system/component-map.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/final-redesign.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/foundation.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/intelligence/explore.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/intelligence/intelligence.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/masters.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/production/JobListCard.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/production/production.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/prototype-fidelity.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/prototype-states.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/PurchaseHome.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/purchase-entry.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/purchase-home.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/purchase-journey.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-invoice.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/retail.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/CatalogueFilters.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/SalesCatalogue.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/SalesWorkspace.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/catalogue-filters.css",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/catalogue.css",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/refunds.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/sales.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/threadflo.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/ui.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/workflows.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/CORRECTION_MATRIX.md",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/COMPONENT_INVENTORY.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/README.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/VISUAL_COMPARISONS.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/browser-regression.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/browser-states.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/comparisons/customers.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/comparisons/employees.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/comparisons/filters.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/comparisons/godowns.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/comparisons/items.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/comparisons/jobs.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/comparisons/more.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/comparisons/purchase.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/comparisons/sales.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/comparisons/settings.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/comparisons/workers.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/figma/customers.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/figma/employees.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/figma/filters.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/figma/godowns.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/figma/items.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/figma/jobs.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/figma/more.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/figma/purchase.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/figma/sales.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/figma/settings.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/figma/workers.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/customers-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/customers-empty-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/customers-error-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/customers-loading-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/employees-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/employees-empty-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/employees-error-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/employees-loading-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/filters-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/godowns-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/items-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/jobs-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/more-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/purchase-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/sales-empty-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/sales-long-name-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/sales-price-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/sales-real-data-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/settings-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/suppliers-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/workers-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-19/design-fidelity/screenshots/workers-empty-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "package.json",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/filter-back.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/design-fidelity-audit.cjs",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/design-fidelity-browser-tests.cjs",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/design-fidelity-comparisons.cjs",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/final-redesign-browser-tests.cjs",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/fixtures/design-fidelity.cjs",
+      "status": "added",
+      "previous_filename": null
+    }
+  ]
+}

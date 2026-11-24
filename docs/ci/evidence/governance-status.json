@@ -1,0 +1,47 @@
+{
+  "observed_at": "2026-11-24 08:25:34 UTC",
+  "repository": "Mady356/threadflo",
+  "owner_type": "User",
+  "main": {
+    "sha": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+    "protected": false,
+    "protection": {
+      "enabled": false,
+      "required_status_checks": {
+        "enforcement_level": "off",
+        "contexts": [],
+        "checks": []
+      }
+    }
+  },
+  "requests": [
+    {
+      "url": "https://api.github.com/repos/Mady356/threadflo/branches/main",
+      "status": 200
+    },
+    {
+      "url": "https://api.github.com/repos/Mady356/threadflo/branches/main/protection",
+      "status": 403,
+      "message": "Upgrade to GitHub Pro or make this repository public to enable this feature.",
+      "tool": "gh api GET"
+    },
+    {
+      "url": "https://api.github.com/repos/Mady356/threadflo/rulesets?includes_parents=true",
+      "status": 403,
+      "message": "Upgrade to GitHub Pro or make this repository public to enable this feature.",
+      "tool": "GitHub connector GET"
+    },
+    {
+      "url": "https://api.github.com/repos/Mady356/threadflo/rules/branches/main",
+      "status": 403,
+      "message": "Upgrade to GitHub Pro or make this repository public to enable this feature.",
+      "tool": "gh api GET"
+    }
+  ],
+  "interpretation": "Branch metadata explicitly reports no active protection or required contexts. Detailed branch-protection/ruleset/merge-queue configuration remains inaccessible under the reported private-repository plan restriction; 403 responses are not treated as empty rulesets.",
+  "tags": [],
+  "releases": [],
+  "tags_source": "https://api.github.com/repos/Mady356/threadflo/tags?per_page=100",
+  "releases_source": "https://api.github.com/repos/Mady356/threadflo/releases?per_page=100",
+  "repository_settings_mutations": 0
+}

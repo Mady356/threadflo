@@ -3,76 +3,71 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - 'bridge-desktop/**'
-      - 'bridge-agent/**'
-      - 'components/bridge/**'
-      - 'app/more/settings/bridge/**'
-      - 'components/threadflo/purchase-entry/PurchaseTallyExport.tsx'
-      - 'components/threadflo/purchase-entry/PurchaseEntry.tsx'
-      - 'lib/bridge/**'
-      - 'app/api/bridge/**'
-      - 'scripts/bridge-*.ts'
-      - 'scripts/bridge-*.mjs'
-      - 'scripts/bridge-*.cjs'
-      - 'supabase/migrations/053_threadflo_bridge.sql'
-      - 'supabase/migrations/057_bridge_receipt_review.sql'
-      - 'supabase/migrations/058_bridge_identity_baseline.sql'
-      - 'supabase/migrations/064_bridge_automation_documents.sql'
-      - 'supabase/migrations/070_bridge_guided_setup.sql'
-      - 'supabase/migrations/071_bridge_purchase_automation.sql'
-      - 'supabase/migrations/074_bridge_settlements_returns.sql'
-      - 'supabase/migrations/075_bridge_shop_import.sql'
-      - 'components/bridge/ShopImport.tsx'
-      - 'lib/server/operational/mutations.ts'
-      - 'lib/server/sales-workspace.ts'
-      - 'components/threadflo/purchase-entry/SupplierPayments.tsx'
-      - 'components/threadflo/sales/TallyFinancialStatus.tsx'
-      - 'components/threadflo/sales/SalesWorkspace.tsx'
-      - 'components/threadflo/sales/SalesReturns.tsx'
-      - 'components/threadflo/purchase-entry/PurchaseListActions.tsx'
-      - 'lib/threadflo/accounting-date.ts'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/bridge-windows.yml'
+  # Always create the installer status; select the expensive job inside the workflow.
   pull_request:
     branches: [main]
-    paths:
-      - 'bridge-desktop/**'
-      - 'bridge-agent/**'
-      - 'components/bridge/**'
-      - 'app/more/settings/bridge/**'
-      - 'components/threadflo/purchase-entry/PurchaseTallyExport.tsx'
-      - 'components/threadflo/purchase-entry/PurchaseEntry.tsx'
-      - 'lib/bridge/**'
-      - 'app/api/bridge/**'
-      - 'scripts/bridge-*.ts'
-      - 'scripts/bridge-*.mjs'
-      - 'scripts/bridge-*.cjs'
-      - 'supabase/migrations/053_threadflo_bridge.sql'
-      - 'supabase/migrations/057_bridge_receipt_review.sql'
-      - 'supabase/migrations/058_bridge_identity_baseline.sql'
-      - 'supabase/migrations/064_bridge_automation_documents.sql'
-      - 'supabase/migrations/070_bridge_guided_setup.sql'
-      - 'supabase/migrations/071_bridge_purchase_automation.sql'
-      - 'supabase/migrations/074_bridge_settlements_returns.sql'
-      - 'supabase/migrations/075_bridge_shop_import.sql'
-      - 'components/bridge/ShopImport.tsx'
-      - 'lib/server/operational/mutations.ts'
-      - 'lib/server/sales-workspace.ts'
-      - 'components/threadflo/purchase-entry/SupplierPayments.tsx'
-      - 'components/threadflo/sales/TallyFinancialStatus.tsx'
-      - 'components/threadflo/sales/SalesWorkspace.tsx'
-      - 'components/threadflo/sales/SalesReturns.tsx'
-      - 'components/threadflo/purchase-entry/PurchaseListActions.tsx'
-      - 'lib/threadflo/accounting-date.ts'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/bridge-windows.yml'
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  installer:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      windows: ${{ steps.select.outputs.windows }}
+      types: ${{ steps.select.outputs.types }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check installer selection policy
+        run: node --test scripts/ci/bridge-installer-inputs.test.mjs
+      - name: Fetch the exact comparison base when outside shallow checkout
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == "pull_request" || "$EVENT" == "push" ]]; then
+            if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BASE_SHA" =~ ^0+$ ]]; then
+              git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null ||
+                git fetch --no-tags --depth=1 origin "$BASE_SHA" ||
+                echo "Base unavailable; selector will require full Windows checks."
+            fi
+          fi
+      - name: Select actual installer and Bridge dependencies
+        id: select
+        env:
+          CI_EVENT_NAME: ${{ github.event_name }}
+          CI_REF: ${{ github.ref }}
+          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CI_HEAD_SHA: ${{ github.sha }}
+        run: node scripts/ci/bridge-installer-inputs.mjs
+
+  # Preserve the global type check without packaging a Windows installer for UI-only edits.
+  application-types:
+    needs: changes
+    if: needs.changes.outputs.windows == 'false' && needs.changes.outputs.types == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+
+  build-installer:
+    needs: changes
+    if: needs.changes.outputs.windows == 'true'
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -96,4 +91,39 @@ jobs:
             bridge-desktop/release/*.exe
             bridge-desktop/release/SHA256.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'release') && 14 || 7 }}
+
+  # Stable required-check name, including when Windows is intentionally unnecessary.
+  installer:
+    needs: [changes, application-types, build-installer]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require selected validation to succeed
+        env:
+          SELECTION_RESULT: ${{ needs.changes.result }}
+          WINDOWS_REQUIRED: ${{ needs.changes.outputs.windows }}
+          TYPES_REQUIRED: ${{ needs.changes.outputs.types }}
+          WINDOWS_RESULT: ${{ needs.build-installer.result }}
+          TYPES_RESULT: ${{ needs.application-types.result }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$SELECTION_RESULT" = success
+          if [ "$WINDOWS_REQUIRED" = true ]; then
+            test "$WINDOWS_RESULT" = success
+            echo "Full Windows build and all existing regression/packaging checks passed."
+          elif [ "$WINDOWS_REQUIRED" = false ]; then
+            test "$WINDOWS_RESULT" = skipped
+            if [ "$TYPES_REQUIRED" = true ]; then
+              test "$TYPES_RESULT" = success
+            else
+              test "$TYPES_REQUIRED" = false
+              test "$TYPES_RESULT" = skipped
+            fi
+            echo "No installer input changed; selected lightweight checks passed."
+          else
+            echo "Invalid selection output."
+            exit 1
+          fi

@@ -19,6 +19,11 @@ on:
     branches: [main]
 permissions:
   contents: read
+# Only a newer commit on the same PR supersedes a run. Main/feature pushes and
+# manual runs receive unique groups, so they cannot cancel a release or each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   isolated-acceptance:
     runs-on: ubuntu-latest

@@ -1,0 +1,1223 @@
+{
+  "base_commit": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+  "method": "Read authoritative PowerShell, package scripts, Electron package resources, Rust crate configuration, browser fixture inline entries and literal SQL reads. Conservative local import scan below includes type-only imports; embedded fixture modules resolve from repository root. Not a compiler execution or installer build. All bridge-agent/bridge-desktop files remain conservative path inputs.",
+  "source_entry_points": [
+    "bridge-desktop/renderer.tsx",
+    "scripts/bridge-tests.ts",
+    "bridge-desktop/tests/identity-review-fixture.cjs",
+    "bridge-desktop/tests/purchase-export-fixture.cjs",
+    "bridge-desktop/tests/financial-fixture.cjs",
+    "bridge-desktop/tests/shop-import-fixture.cjs"
+  ],
+  "source_import_edges": [
+    {
+      "from": "bridge-desktop/renderer.tsx",
+      "to": "bridge-desktop/renderer.css"
+    },
+    {
+      "from": "bridge-desktop/renderer.tsx",
+      "to": "components/bridge/desktop/DesktopWorkspace.tsx"
+    },
+    {
+      "from": "bridge-desktop/renderer.tsx",
+      "to": "components/bridge/desktop/adapter.ts"
+    },
+    {
+      "from": "bridge-desktop/tests/financial-fixture.cjs",
+      "to": "components/threadflo/purchase-entry/SupplierPayments.tsx"
+    },
+    {
+      "from": "bridge-desktop/tests/financial-fixture.cjs",
+      "to": "components/threadflo/purchase-entry/purchase-entry.css"
+    },
+    {
+      "from": "bridge-desktop/tests/financial-fixture.cjs",
+      "to": "components/threadflo/purchase-entry/purchase-journey.css"
+    },
+    {
+      "from": "bridge-desktop/tests/financial-fixture.cjs",
+      "to": "components/threadflo/sales/TallyFinancialStatus.tsx"
+    },
+    {
+      "from": "bridge-desktop/tests/financial-fixture.cjs",
+      "to": "components/threadflo/threadflo.css"
+    },
+    {
+      "from": "bridge-desktop/tests/identity-review-fixture.cjs",
+      "to": "components/bridge/desktop/TallyReview.tsx"
+    },
+    {
+      "from": "bridge-desktop/tests/purchase-export-fixture.cjs",
+      "to": "components/threadflo/purchase-entry/PurchaseTallyExport.tsx"
+    },
+    {
+      "from": "bridge-desktop/tests/purchase-export-fixture.cjs",
+      "to": "components/threadflo/purchase-entry/purchase-entry.css"
+    },
+    {
+      "from": "bridge-desktop/tests/purchase-export-fixture.cjs",
+      "to": "components/threadflo/threadflo.css"
+    },
+    {
+      "from": "bridge-desktop/tests/shop-import-fixture.cjs",
+      "to": "components/bridge/ShopImport.tsx"
+    },
+    {
+      "from": "bridge-desktop/tests/shop-import-fixture.cjs",
+      "to": "components/bridge/bridge.css"
+    },
+    {
+      "from": "components/bridge/ShopImport.tsx",
+      "to": "components/bridge/bridge.css"
+    },
+    {
+      "from": "components/bridge/ShopImport.tsx",
+      "to": "components/bridge/desktop/adapter.ts"
+    },
+    {
+      "from": "components/bridge/ShopImport.tsx",
+      "to": "lib/bridge/erp/tally-shop.ts"
+    },
+    {
+      "from": "components/bridge/ShopImport.tsx",
+      "to": "lib/threadflo/accounting-date.ts"
+    },
+    {
+      "from": "components/bridge/bridge.css",
+      "to": "components/design-review/tokens.css"
+    },
+    {
+      "from": "components/bridge/desktop/DesktopWorkspace.tsx",
+      "to": "components/bridge/bridge.css"
+    },
+    {
+      "from": "components/bridge/desktop/DesktopWorkspace.tsx",
+      "to": "components/bridge/desktop/TallyReview.tsx"
+    },
+    {
+      "from": "components/bridge/desktop/DesktopWorkspace.tsx",
+      "to": "components/bridge/desktop/TallySetup.tsx"
+    },
+    {
+      "from": "components/bridge/desktop/DesktopWorkspace.tsx",
+      "to": "components/bridge/desktop/adapter.ts"
+    },
+    {
+      "from": "components/bridge/desktop/DesktopWorkspace.tsx",
+      "to": "components/bridge/desktop/desktop.css"
+    },
+    {
+      "from": "components/bridge/desktop/TallyReview.tsx",
+      "to": "components/bridge/ShopImport.tsx"
+    },
+    {
+      "from": "components/bridge/desktop/TallyReview.tsx",
+      "to": "components/bridge/desktop/adapter.ts"
+    },
+    {
+      "from": "components/bridge/desktop/TallyReview.tsx",
+      "to": "lib/bridge/identity-review.ts"
+    },
+    {
+      "from": "components/bridge/desktop/TallyReview.tsx",
+      "to": "lib/bridge/receipt-review.ts"
+    },
+    {
+      "from": "components/bridge/desktop/TallySetup.tsx",
+      "to": "components/bridge/desktop/adapter.ts"
+    },
+    {
+      "from": "components/bridge/desktop/TallySetup.tsx",
+      "to": "lib/bridge/identity-review.ts"
+    },
+    {
+      "from": "components/bridge/desktop/TallySetup.tsx",
+      "to": "lib/bridge/tally-setup.ts"
+    },
+    {
+      "from": "components/bridge/desktop/adapter.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "components/threadflo/foundation.tsx",
+      "to": "components/threadflo/PrototypeIcon.tsx"
+    },
+    {
+      "from": "components/threadflo/foundation.tsx",
+      "to": "lib/workspace-bootstrap.tsx"
+    },
+    {
+      "from": "components/threadflo/purchase-entry/PurchaseTallyExport.tsx",
+      "to": "components/threadflo/ui.tsx"
+    },
+    {
+      "from": "components/threadflo/purchase-entry/SupplierPayments.tsx",
+      "to": "components/threadflo/ui.tsx"
+    },
+    {
+      "from": "components/threadflo/purchase-entry/SupplierPayments.tsx",
+      "to": "lib/auth.tsx"
+    },
+    {
+      "from": "components/threadflo/purchase-entry/SupplierPayments.tsx",
+      "to": "lib/threadflo/accounting-date.ts"
+    },
+    {
+      "from": "components/threadflo/sales/TallyFinancialStatus.tsx",
+      "to": "components/threadflo/ui.tsx"
+    },
+    {
+      "from": "components/threadflo/sales/TallyFinancialStatus.tsx",
+      "to": "lib/share/accounting-label.ts"
+    },
+    {
+      "from": "components/threadflo/ui.tsx",
+      "to": "components/threadflo/foundation.tsx"
+    },
+    {
+      "from": "lib/auth-access.ts",
+      "to": "lib/auth-types.ts"
+    },
+    {
+      "from": "lib/auth.tsx",
+      "to": "lib/auth-access.ts"
+    },
+    {
+      "from": "lib/auth.tsx",
+      "to": "lib/auth-types.ts"
+    },
+    {
+      "from": "lib/auth.tsx",
+      "to": "lib/auth/onboarding.ts"
+    },
+    {
+      "from": "lib/auth.tsx",
+      "to": "lib/auth/session-check.ts"
+    },
+    {
+      "from": "lib/auth.tsx",
+      "to": "lib/auth/session-policy.ts"
+    },
+    {
+      "from": "lib/auth.tsx",
+      "to": "lib/auth/verify-browser-session.ts"
+    },
+    {
+      "from": "lib/auth.tsx",
+      "to": "lib/client-cache.ts"
+    },
+    {
+      "from": "lib/auth.tsx",
+      "to": "lib/supabase/client.ts"
+    },
+    {
+      "from": "lib/auth.tsx",
+      "to": "lib/supabase/config.ts"
+    },
+    {
+      "from": "lib/auth/verify-browser-session.ts",
+      "to": "lib/auth/session-policy.ts"
+    },
+    {
+      "from": "lib/bridge/automation.ts",
+      "to": "lib/bridge/connection-scope.ts"
+    },
+    {
+      "from": "lib/bridge/automation.ts",
+      "to": "lib/bridge/financial-automation.ts"
+    },
+    {
+      "from": "lib/bridge/automation.ts",
+      "to": "lib/bridge/purchase-automation.ts"
+    },
+    {
+      "from": "lib/bridge/automation.ts",
+      "to": "lib/bridge/sale-voucher.ts"
+    },
+    {
+      "from": "lib/bridge/automation.ts",
+      "to": "lib/bridge/service.ts"
+    },
+    {
+      "from": "lib/bridge/automation.ts",
+      "to": "lib/bridge/store.ts"
+    },
+    {
+      "from": "lib/bridge/automation.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/automation.ts",
+      "to": "lib/supabase/admin.ts"
+    },
+    {
+      "from": "lib/bridge/connection-scope.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/erp/catalog.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/erp/connector.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/erp/files.ts",
+      "to": "lib/bridge/erp/connector.ts"
+    },
+    {
+      "from": "lib/bridge/erp/files.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/erp/registry.ts",
+      "to": "lib/bridge/erp/connector.ts"
+    },
+    {
+      "from": "lib/bridge/erp/registry.ts",
+      "to": "lib/bridge/erp/files.ts"
+    },
+    {
+      "from": "lib/bridge/erp/registry.ts",
+      "to": "lib/bridge/erp/success.ts"
+    },
+    {
+      "from": "lib/bridge/erp/registry.ts",
+      "to": "lib/bridge/erp/tally.ts"
+    },
+    {
+      "from": "lib/bridge/erp/success.ts",
+      "to": "lib/bridge/erp/connector.ts"
+    },
+    {
+      "from": "lib/bridge/erp/success.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/erp/tally-receipts.ts",
+      "to": "lib/bridge/erp/tally.ts"
+    },
+    {
+      "from": "lib/bridge/erp/tally-receipts.ts",
+      "to": "lib/bridge/erp/xml.ts"
+    },
+    {
+      "from": "lib/bridge/erp/tally-shop.ts",
+      "to": "lib/bridge/erp/connector.ts"
+    },
+    {
+      "from": "lib/bridge/erp/tally-shop.ts",
+      "to": "lib/bridge/erp/xml.ts"
+    },
+    {
+      "from": "lib/bridge/erp/tally-shop.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/erp/tally.ts",
+      "to": "lib/bridge/erp/connector.ts"
+    },
+    {
+      "from": "lib/bridge/erp/tally.ts",
+      "to": "lib/bridge/erp/tally-receipts.ts"
+    },
+    {
+      "from": "lib/bridge/erp/tally.ts",
+      "to": "lib/bridge/erp/tally-shop.ts"
+    },
+    {
+      "from": "lib/bridge/erp/tally.ts",
+      "to": "lib/bridge/erp/xml.ts"
+    },
+    {
+      "from": "lib/bridge/erp/tally.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/financial-automation.ts",
+      "to": "lib/bridge/connection-scope.ts"
+    },
+    {
+      "from": "lib/bridge/financial-automation.ts",
+      "to": "lib/bridge/erp/connector.ts"
+    },
+    {
+      "from": "lib/bridge/financial-automation.ts",
+      "to": "lib/bridge/financial-vouchers.ts"
+    },
+    {
+      "from": "lib/bridge/financial-automation.ts",
+      "to": "lib/bridge/purchase-export.ts"
+    },
+    {
+      "from": "lib/bridge/financial-automation.ts",
+      "to": "lib/bridge/sale-voucher.ts"
+    },
+    {
+      "from": "lib/bridge/financial-automation.ts",
+      "to": "lib/bridge/service.ts"
+    },
+    {
+      "from": "lib/bridge/financial-automation.ts",
+      "to": "lib/bridge/store.ts"
+    },
+    {
+      "from": "lib/bridge/financial-automation.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/financial-automation.ts",
+      "to": "lib/supabase/admin.ts"
+    },
+    {
+      "from": "lib/bridge/financial-vouchers.ts",
+      "to": "lib/bridge/erp/connector.ts"
+    },
+    {
+      "from": "lib/bridge/identity-review.ts",
+      "to": "lib/bridge/connection-scope.ts"
+    },
+    {
+      "from": "lib/bridge/identity-review.ts",
+      "to": "lib/bridge/service.ts"
+    },
+    {
+      "from": "lib/bridge/identity-review.ts",
+      "to": "lib/bridge/store.ts"
+    },
+    {
+      "from": "lib/bridge/identity-review.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/identity-review.ts",
+      "to": "lib/supabase/admin.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-automation.ts",
+      "to": "lib/bridge/connection-scope.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-automation.ts",
+      "to": "lib/bridge/purchase-export.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-automation.ts",
+      "to": "lib/bridge/store.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-automation.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-automation.ts",
+      "to": "lib/supabase/admin.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-export.ts",
+      "to": "lib/bridge/connection-scope.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-export.ts",
+      "to": "lib/bridge/erp/connector.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-export.ts",
+      "to": "lib/bridge/sale-voucher.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-export.ts",
+      "to": "lib/bridge/service.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-export.ts",
+      "to": "lib/bridge/store.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-export.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-export.ts",
+      "to": "lib/supabase/admin.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-export.ts",
+      "to": "lib/threadflo/purchase-invoice.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-export.ts",
+      "to": "lib/threadflo/voucher-config.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-status.ts",
+      "to": "lib/bridge/connection-scope.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-status.ts",
+      "to": "lib/bridge/service.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-status.ts",
+      "to": "lib/bridge/store.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-status.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-status.ts",
+      "to": "lib/bridge/zoho/status.ts"
+    },
+    {
+      "from": "lib/bridge/purchase-status.ts",
+      "to": "lib/supabase/admin.ts"
+    },
+    {
+      "from": "lib/bridge/receipt-review.ts",
+      "to": "lib/bridge/connection-scope.ts"
+    },
+    {
+      "from": "lib/bridge/receipt-review.ts",
+      "to": "lib/bridge/erp/tally-receipts.ts"
+    },
+    {
+      "from": "lib/bridge/receipt-review.ts",
+      "to": "lib/bridge/service.ts"
+    },
+    {
+      "from": "lib/bridge/receipt-review.ts",
+      "to": "lib/bridge/store.ts"
+    },
+    {
+      "from": "lib/bridge/receipt-review.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/receipt-review.ts",
+      "to": "lib/supabase/admin.ts"
+    },
+    {
+      "from": "lib/bridge/sale-voucher.ts",
+      "to": "lib/bridge/erp/connector.ts"
+    },
+    {
+      "from": "lib/bridge/sale-voucher.ts",
+      "to": "lib/tax/states.ts"
+    },
+    {
+      "from": "lib/bridge/sale-voucher.ts",
+      "to": "lib/threadflo/sales-visit.ts"
+    },
+    {
+      "from": "lib/bridge/security.ts",
+      "to": "lib/integrations/accounting/crypto.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/automation.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/connection-scope.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/document-layout.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/erp/catalog.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/erp/connector.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/erp/registry.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/erp/tally-receipts.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/erp/tally-shop.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/erp/tally.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/identity-review.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/labels.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/messages.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/receipt-review.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/security.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/settings.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/shop-import.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/store.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/service.ts",
+      "to": "lib/supabase/admin.ts"
+    },
+    {
+      "from": "lib/bridge/settings.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/shop-import.ts",
+      "to": "lib/bridge/connection-scope.ts"
+    },
+    {
+      "from": "lib/bridge/shop-import.ts",
+      "to": "lib/bridge/erp/tally-shop.ts"
+    },
+    {
+      "from": "lib/bridge/shop-import.ts",
+      "to": "lib/bridge/erp/xml.ts"
+    },
+    {
+      "from": "lib/bridge/shop-import.ts",
+      "to": "lib/bridge/service.ts"
+    },
+    {
+      "from": "lib/bridge/shop-import.ts",
+      "to": "lib/bridge/shop-reconciliation.ts"
+    },
+    {
+      "from": "lib/bridge/shop-import.ts",
+      "to": "lib/bridge/store.ts"
+    },
+    {
+      "from": "lib/bridge/shop-import.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/shop-import.ts",
+      "to": "lib/supabase/admin.ts"
+    },
+    {
+      "from": "lib/bridge/shop-reconciliation.ts",
+      "to": "lib/bridge/erp/tally-shop.ts"
+    },
+    {
+      "from": "lib/bridge/shop-reconciliation.ts",
+      "to": "lib/bridge/erp/xml.ts"
+    },
+    {
+      "from": "lib/bridge/store.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/store.ts",
+      "to": "lib/supabase/admin.ts"
+    },
+    {
+      "from": "lib/bridge/types.ts",
+      "to": "lib/bridge/document-layout.ts"
+    },
+    {
+      "from": "lib/bridge/types.ts",
+      "to": "lib/bridge/labels.ts"
+    },
+    {
+      "from": "lib/bridge/zoho/status.ts",
+      "to": "lib/bridge/store.ts"
+    },
+    {
+      "from": "lib/bridge/zoho/status.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "lib/bridge/zoho/status.ts",
+      "to": "lib/supabase/admin.ts"
+    },
+    {
+      "from": "lib/function-access.ts",
+      "to": "lib/auth-types.ts"
+    },
+    {
+      "from": "lib/operational-form-registry.ts",
+      "to": "lib/auth-types.ts"
+    },
+    {
+      "from": "lib/operational-form-registry.ts",
+      "to": "lib/function-access.ts"
+    },
+    {
+      "from": "lib/operational-form-registry.ts",
+      "to": "lib/work-items.ts"
+    },
+    {
+      "from": "lib/os-data.ts",
+      "to": "lib/os-types.ts"
+    },
+    {
+      "from": "lib/os-data.ts",
+      "to": "lib/product-ids.ts"
+    },
+    {
+      "from": "lib/supabase/admin.ts",
+      "to": "lib/server/environment.ts"
+    },
+    {
+      "from": "lib/supabase/admin.ts",
+      "to": "lib/supabase/config.ts"
+    },
+    {
+      "from": "lib/supabase/client.ts",
+      "to": "lib/auth/cookie-migration.ts"
+    },
+    {
+      "from": "lib/supabase/client.ts",
+      "to": "lib/supabase/config.ts"
+    },
+    {
+      "from": "lib/supabase/config.ts",
+      "to": "lib/server/environment.ts"
+    },
+    {
+      "from": "lib/tax/gst.ts",
+      "to": "lib/tax/classification.ts"
+    },
+    {
+      "from": "lib/tax/gst.ts",
+      "to": "lib/tax/states.ts"
+    },
+    {
+      "from": "lib/tax/sales.ts",
+      "to": "lib/tax/classification.ts"
+    },
+    {
+      "from": "lib/tax/sales.ts",
+      "to": "lib/tax/gst.ts"
+    },
+    {
+      "from": "lib/tax/sales.ts",
+      "to": "lib/threadflo/voucher-config.ts"
+    },
+    {
+      "from": "lib/threadflo/purchase-invoice.ts",
+      "to": "lib/threadflo/voucher-config.ts"
+    },
+    {
+      "from": "lib/threadflo/sales-visit.ts",
+      "to": "lib/threadflo/catalogue-filters.ts"
+    },
+    {
+      "from": "lib/threadflo/sales-visit.ts",
+      "to": "lib/threadflo/voucher-config.ts"
+    },
+    {
+      "from": "lib/threadflo/voucher-config.ts",
+      "to": "lib/operational-form-registry.ts"
+    },
+    {
+      "from": "lib/threadflo/voucher-config.ts",
+      "to": "lib/tax/gst.ts"
+    },
+    {
+      "from": "lib/threadflo/voucher-config.ts",
+      "to": "lib/tax/sales.ts"
+    },
+    {
+      "from": "lib/threadflo/voucher-config.ts",
+      "to": "lib/vision/contracts.ts"
+    },
+    {
+      "from": "lib/work-items.ts",
+      "to": "lib/auth-types.ts"
+    },
+    {
+      "from": "lib/work-items.ts",
+      "to": "lib/os-data.ts"
+    },
+    {
+      "from": "lib/work-items.ts",
+      "to": "lib/os-types.ts"
+    },
+    {
+      "from": "lib/workspace-bootstrap.tsx",
+      "to": "lib/auth.tsx"
+    },
+    {
+      "from": "lib/workspace-bootstrap.tsx",
+      "to": "lib/client-cache.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/connection-scope.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/document-layout.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/erp/connector.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/erp/success.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/erp/tally-receipts.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/erp/tally-shop.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/erp/tally.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/erp/xml.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/financial-automation.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/financial-vouchers.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/identity-review.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/labels.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/messages.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/preview.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/purchase-automation.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/purchase-export.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/purchase-status.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/receipt-review.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/sale-voucher.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/security.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/service.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/settings.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/shop-reconciliation.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/store.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/tally-setup.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/bridge/types.ts"
+    },
+    {
+      "from": "scripts/bridge-tests.ts",
+      "to": "lib/threadflo/voucher-config.ts"
+    }
+  ],
+  "source_import_closure": [
+    "bridge-desktop/renderer.css",
+    "bridge-desktop/renderer.tsx",
+    "bridge-desktop/tests/financial-fixture.cjs",
+    "bridge-desktop/tests/identity-review-fixture.cjs",
+    "bridge-desktop/tests/purchase-export-fixture.cjs",
+    "bridge-desktop/tests/shop-import-fixture.cjs",
+    "components/bridge/ShopImport.tsx",
+    "components/bridge/bridge.css",
+    "components/bridge/desktop/DesktopWorkspace.tsx",
+    "components/bridge/desktop/TallyReview.tsx",
+    "components/bridge/desktop/TallySetup.tsx",
+    "components/bridge/desktop/adapter.ts",
+    "components/bridge/desktop/desktop.css",
+    "components/design-review/tokens.css",
+    "components/threadflo/PrototypeIcon.tsx",
+    "components/threadflo/foundation.tsx",
+    "components/threadflo/purchase-entry/PurchaseTallyExport.tsx",
+    "components/threadflo/purchase-entry/SupplierPayments.tsx",
+    "components/threadflo/purchase-entry/purchase-entry.css",
+    "components/threadflo/purchase-entry/purchase-journey.css",
+    "components/threadflo/sales/TallyFinancialStatus.tsx",
+    "components/threadflo/threadflo.css",
+    "components/threadflo/ui.tsx",
+    "lib/auth-access.ts",
+    "lib/auth-types.ts",
+    "lib/auth.tsx",
+    "lib/auth/cookie-migration.ts",
+    "lib/auth/onboarding.ts",
+    "lib/auth/session-check.ts",
+    "lib/auth/session-policy.ts",
+    "lib/auth/verify-browser-session.ts",
+    "lib/bridge/automation.ts",
+    "lib/bridge/connection-scope.ts",
+    "lib/bridge/document-layout.ts",
+    "lib/bridge/erp/catalog.ts",
+    "lib/bridge/erp/connector.ts",
+    "lib/bridge/erp/files.ts",
+    "lib/bridge/erp/registry.ts",
+    "lib/bridge/erp/success.ts",
+    "lib/bridge/erp/tally-receipts.ts",
+    "lib/bridge/erp/tally-shop.ts",
+    "lib/bridge/erp/tally.ts",
+    "lib/bridge/erp/xml.ts",
+    "lib/bridge/financial-automation.ts",
+    "lib/bridge/financial-vouchers.ts",
+    "lib/bridge/identity-review.ts",
+    "lib/bridge/labels.ts",
+    "lib/bridge/messages.ts",
+    "lib/bridge/preview.ts",
+    "lib/bridge/purchase-automation.ts",
+    "lib/bridge/purchase-export.ts",
+    "lib/bridge/purchase-status.ts",
+    "lib/bridge/receipt-review.ts",
+    "lib/bridge/sale-voucher.ts",
+    "lib/bridge/security.ts",
+    "lib/bridge/service.ts",
+    "lib/bridge/settings.ts",
+    "lib/bridge/shop-import.ts",
+    "lib/bridge/shop-reconciliation.ts",
+    "lib/bridge/store.ts",
+    "lib/bridge/tally-setup.ts",
+    "lib/bridge/types.ts",
+    "lib/bridge/zoho/status.ts",
+    "lib/client-cache.ts",
+    "lib/function-access.ts",
+    "lib/integrations/accounting/crypto.ts",
+    "lib/operational-form-registry.ts",
+    "lib/os-data.ts",
+    "lib/os-types.ts",
+    "lib/product-ids.ts",
+    "lib/server/environment.ts",
+    "lib/share/accounting-label.ts",
+    "lib/supabase/admin.ts",
+    "lib/supabase/client.ts",
+    "lib/supabase/config.ts",
+    "lib/tax/classification.ts",
+    "lib/tax/gst.ts",
+    "lib/tax/sales.ts",
+    "lib/tax/states.ts",
+    "lib/threadflo/accounting-date.ts",
+    "lib/threadflo/catalogue-filters.ts",
+    "lib/threadflo/purchase-invoice.ts",
+    "lib/threadflo/sales-visit.ts",
+    "lib/threadflo/voucher-config.ts",
+    "lib/vision/contracts.ts",
+    "lib/work-items.ts",
+    "lib/workspace-bootstrap.tsx",
+    "scripts/bridge-tests.ts"
+  ],
+  "shared_source_import_closure": [
+    "components/design-review/tokens.css",
+    "components/threadflo/PrototypeIcon.tsx",
+    "components/threadflo/foundation.tsx",
+    "components/threadflo/purchase-entry/PurchaseTallyExport.tsx",
+    "components/threadflo/purchase-entry/SupplierPayments.tsx",
+    "components/threadflo/purchase-entry/purchase-entry.css",
+    "components/threadflo/purchase-entry/purchase-journey.css",
+    "components/threadflo/sales/TallyFinancialStatus.tsx",
+    "components/threadflo/threadflo.css",
+    "components/threadflo/ui.tsx",
+    "lib/auth-access.ts",
+    "lib/auth-types.ts",
+    "lib/auth.tsx",
+    "lib/auth/cookie-migration.ts",
+    "lib/auth/onboarding.ts",
+    "lib/auth/session-check.ts",
+    "lib/auth/session-policy.ts",
+    "lib/auth/verify-browser-session.ts",
+    "lib/client-cache.ts",
+    "lib/function-access.ts",
+    "lib/integrations/accounting/crypto.ts",
+    "lib/operational-form-registry.ts",
+    "lib/os-data.ts",
+    "lib/os-types.ts",
+    "lib/product-ids.ts",
+    "lib/server/environment.ts",
+    "lib/share/accounting-label.ts",
+    "lib/supabase/admin.ts",
+    "lib/supabase/client.ts",
+    "lib/supabase/config.ts",
+    "lib/tax/classification.ts",
+    "lib/tax/gst.ts",
+    "lib/tax/sales.ts",
+    "lib/tax/states.ts",
+    "lib/threadflo/accounting-date.ts",
+    "lib/threadflo/catalogue-filters.ts",
+    "lib/threadflo/purchase-invoice.ts",
+    "lib/threadflo/sales-visit.ts",
+    "lib/threadflo/voucher-config.ts",
+    "lib/vision/contracts.ts",
+    "lib/work-items.ts",
+    "lib/workspace-bootstrap.tsx"
+  ],
+  "literal_fixture_source_reads": [
+    "scripts/sales-workspace-tests.ts"
+  ],
+  "literal_migration_reads": [
+    "supabase/migrations/015_fix_stock_delta_move.sql",
+    "supabase/migrations/027_sales_workspace.sql",
+    "supabase/migrations/046_purchase_return_safeguards.sql",
+    "supabase/migrations/053_threadflo_bridge.sql",
+    "supabase/migrations/057_bridge_receipt_review.sql",
+    "supabase/migrations/058_bridge_identity_baseline.sql",
+    "supabase/migrations/064_bridge_automation_documents.sql",
+    "supabase/migrations/070_bridge_guided_setup.sql",
+    "supabase/migrations/071_bridge_purchase_automation.sql",
+    "supabase/migrations/074_bridge_settlements_returns.sql",
+    "supabase/migrations/075_bridge_shop_import.sql"
+  ],
+  "inspected_input_hashes_sha256": {
+    "bridge-agent/.gitignore": "a0aa6fa1bc15540bfc2045c5eccd8f1e3bc3540f23d9430879a526d1a4fdbaef",
+    "bridge-agent/README.md": "70891695ca1801358538b429c74e4a29943de000f46bad7a91b494135aca31ab",
+    "bridge-agent/src-tauri/Cargo.lock": "936d6fb1fc3a7103c9e048489340520da7ba957ac629846f1f020e169e9abf0a",
+    "bridge-agent/src-tauri/Cargo.toml": "91fb0256bc6a6f3e839833a6cf8849ec977287befc972e33e774b126ac929e48",
+    "bridge-agent/src-tauri/build.rs": "487059eaf8a947b80f20a9aacac038a5047b2ad69d2401b827376c67d6fe847f",
+    "bridge-agent/src-tauri/capabilities/default.json": "2ddf1f26a9b646b95e7deb6e039cf10ae9f66f392137c4ef52c7f0576dfe6d80",
+    "bridge-agent/src-tauri/icons/128x128.png": "993deaf793546701da08770211294fd1c6bbc9786e0945eba639c2165cfab206",
+    "bridge-agent/src-tauri/icons/128x128@2x.png": "1a1e0732ab870a0951ab763234ef85f2fd53337f848712e6a0ca4ea81b8f2c97",
+    "bridge-agent/src-tauri/icons/32x32.png": "95b50f0f2ed083d01399497a98d5508ea0c1b446502b3ad6061992def9d50d48",
+    "bridge-agent/src-tauri/icons/icon.icns": "51440dee8dfc5ee634281823314c0682a69535b33d8cc2c1b2cb8691b95256d7",
+    "bridge-agent/src-tauri/icons/icon.ico": "9f67f31e25eb3e2005e01cf7cd3f43f42c6e16de51fe8110d950fe8458fc74b6",
+    "bridge-agent/src-tauri/icons/icon.png": "387e85e58d68d3ec50bb87d2cdb8798164af755ae68a03de9cf5cc9eab1a827b",
+    "bridge-agent/src-tauri/rustfmt.toml": "8136cdf14cd60f8b1fe95d2fd9b37231c0dabb737c8bbfe4c631a392074710d0",
+    "bridge-agent/src-tauri/src/cloud.rs": "c8acc10ea9e33687b7e020c2112fc0fd8e11dcd5023f2b20920d21632006e3f0",
+    "bridge-agent/src-tauri/src/config.rs": "be2db006f99b77089b1264625f15a366970c7537b65ebb927285038ed710dd89",
+    "bridge-agent/src-tauri/src/desktop.rs": "789db41944363cfb5102ff151247121d26dad4dc0969290fbbbd8429d5243a0d",
+    "bridge-agent/src-tauri/src/engine/backoff.rs": "4c0bd6a7e35eea2451d590f2b58f3ae599e649fd4b069f8b422e0617b0a85231",
+    "bridge-agent/src-tauri/src/engine/document.rs": "2ce9981832ffe2b2619c387b3fee1e549f9342213e383706a85673af1849fe34",
+    "bridge-agent/src-tauri/src/engine/journal.rs": "8ee1762eddb1c434d4be0a652431a03c59460e4dc2f34bf2a73f588ea84a7699",
+    "bridge-agent/src-tauri/src/engine/label.rs": "61759fe24fabb2410a03d7085cbe6a37f44d4c560774d52c59967e745952cf99",
+    "bridge-agent/src-tauri/src/engine/mod.rs": "9c8bfe8230a88253f992290569442d496aa30fe566d266d34e5093d86528ff3b",
+    "bridge-agent/src-tauri/src/engine/netguard.rs": "b70dd0f120d61cb25d128b94a571fe8e0acca24d0937a0ceef968b48f8ab7d7a",
+    "bridge-agent/src-tauri/src/erp.rs": "475747f883caab0cb530a5907c798a9b94caff1c9fe75aeb29e8209479662062",
+    "bridge-agent/src-tauri/src/logs.rs": "56b94b81b18cab61f0d4907c66ff7b8f4847445e4ec25da17ca83786fe5f9a9e",
+    "bridge-agent/src-tauri/src/main.rs": "24c7460bcabe3c95c663f413603eda516bd3d0efeb10a5ab21d71248476cea68",
+    "bridge-agent/src-tauri/src/model.rs": "64a3b44c394669732ac46e5b7e963682a8c7d6850b28d83b6fa3b4bf34ea3f0c",
+    "bridge-agent/src-tauri/src/printers/document.ps1": "028b47fb99a3fe9fe249e897cb38c4ec18c91309788b052345f0737cb3b8c701",
+    "bridge-agent/src-tauri/src/printers/mod.rs": "af64c2a86c0f94754b5afa3db97f1c574dad1906cabfc465e4e08333fd6a6b8d",
+    "bridge-agent/src-tauri/src/printers/unix.rs": "4102f7e5c2e69835344ec48c38d74d519691427261231923ad33cfed01c43024",
+    "bridge-agent/src-tauri/src/printers/windows.rs": "58063ddac996bd3403cd6b27817bb316adbc7ef89f4c24e79acb5c7840d7892f",
+    "bridge-agent/src-tauri/src/secrets.rs": "6046954905409fbea2e35ec06912b87b7eafde6e32f6e5e1db8ce04c28323527",
+    "bridge-agent/src-tauri/src/store.rs": "d702419f2ba208878395942be16bf6881ee8ce7acf04bbbf067ecb3a880c8be2",
+    "bridge-agent/src-tauri/src/worker.rs": "9b1eca3b7e114b92c8f47fa56620b5948ddc02e24a56bbb6013f30d5655f4be0",
+    "bridge-agent/src-tauri/tauri.conf.json": "5614528bb3da4df9e8feda1824b7afd64c5bdfb7776cfe40d20a4122c6c767bd",
+    "bridge-agent/ui/app.js": "4415f0893a4d58bed5eefc45dbf7b5e8a102bce4fb19869c5ef8972f9fa249c8",
+    "bridge-agent/ui/fonts/Inter-VariableFont.woff2": "538dd434b95986af3e6b5e249c310c31d77a72b3c3a87e379dae659f654abb24",
+    "bridge-agent/ui/fonts/TiroDevanagariHindi-Regular.woff2": "927302bf568dd5e9f5a5261607135d252d26c51d7a172949f980648a88bfe760",
+    "bridge-agent/ui/index.html": "c1d580881d62dbdccec555b6b609e8aaf2eb73ae92e43f8181a467fef1a0b4ea",
+    "bridge-agent/ui/style.css": "bf68933f17a7b30561c5ce867f5f5f59be6550b437c07180198c5ecd79aad2e4",
+    "bridge-desktop/build-windows.ps1": "6a20ead10556e35b4fd342c3fbac9adf89cf7fa0da42f13b008db4c0a5ef387b",
+    "bridge-desktop/build.mjs": "cc245aac61696fea7a24585a6619de8964c147839e9e1e2e187583b8bbb6358d",
+    "bridge-desktop/electron-builder.signed.cjs": "8d878d01cf5688fae9040530b1d0dc8d1c83266af0816d53bd3ff6fc53985a6c",
+    "bridge-desktop/main.cjs": "df56692429b483c65c317ce494503c3bb093bf61c13b590796ef7466c75fd45b",
+    "bridge-desktop/package-lock.json": "f69449fbabab6aba180ba2a7ea8819fb37082a4786eaf214701e03b768d89775",
+    "bridge-desktop/package.json": "b0c1206f3ca9d9a929496798d5fff69624f510382f49f2e5f3b87dbcfe137ba5",
+    "bridge-desktop/policy.cjs": "89cc7a338e2137fa0b58464f8973a1d3743b89ee329535401acc03c9ca457620",
+    "bridge-desktop/preload.cjs": "1211aa12ae3a9ae74f8499806569fbc849a2e7615d9020007fc713ebf98e2b6b",
+    "bridge-desktop/renderer.css": "6ec0bffd2c9f361b51e777218fb09339ade1e1283a76ddec2f31010110e2b5bd",
+    "bridge-desktop/renderer.tsx": "06de400ef5ffc0d305e1466c70e3e41052619ab5c00e8ad1aa7b67ba290c9c32",
+    "bridge-desktop/tests/financial-fixture.cjs": "48e8b9dd1bcaf552f916f2b7a1e8903798be980957d6299fdd26d52d96bdac1c",
+    "bridge-desktop/tests/identity-review-fixture.cjs": "4f81b127d5ea944d5f18184b020915ea19ffc8d496600326f69aad8586724dd8",
+    "bridge-desktop/tests/native-smoke.cjs": "ac5b6bcc7d725d2e3a1e214940a60da352abc11e0715652b85616cfcaeae5090",
+    "bridge-desktop/tests/policy.test.cjs": "cbaf1a482bcec70049f672caa405c32ed7b73f95d6f16a9d87ec0b50c2c0e26f",
+    "bridge-desktop/tests/purchase-export-fixture.cjs": "7943cd94449378af913cedf92c6a5f1c0bbba64be5a64eb4537f975d092f8c12",
+    "bridge-desktop/tests/renderer-fixtures.cjs": "07c1aa09caaf0279fb6acd0bcce77b177f3c0f170b720c631d31e1dde1382d0a",
+    "bridge-desktop/tests/shop-import-fixture.cjs": "01fc2bca47ea6c8eb4d408619b95e6403b3a1861edb9233ebfe57d02266fc906",
+    "bridge-desktop/tests/version.test.cjs": "0a7277e02e2f3907367b1d9f5326ada68dbf8bec4b211e3debf04ddf46fb0b1f",
+    "bridge-desktop/updates.cjs": "7408218ea961d3921cbc1e4fab658a1439c947505a868e8ffadf3b047cda4528",
+    "bridge-desktop/verify-windows-engine.cjs": "452f011ad2e12122adcdeaeb105483a633577f45719730fb4d0c523213c53f67",
+    "components/bridge/ShopImport.tsx": "1cfcb81c6ed9b287b6d532eaaa4169524c86af4027e0df9397c8e249cf94c498",
+    "components/bridge/bridge.css": "fda4f7fef1c8468850e8ddb8cf20d36b2fc387f1dc67d828d0055516db1e17e0",
+    "components/bridge/desktop/DesktopWorkspace.tsx": "09e008b246724d9e7fbc239b6e2a18098d0ef5b80bf53787cbfb54dcaa0e10dc",
+    "components/bridge/desktop/TallyReview.tsx": "451f0e329b8fbc7b02afe1c1e00f8e2d08035604ba8c2892d45bca6c279644c0",
+    "components/bridge/desktop/TallySetup.tsx": "e1c06d2fd63de358f029f975829406ec3d0ffae4f87f8c693543915a18ea67d1",
+    "components/bridge/desktop/adapter.ts": "f4b6c3ba9f62f7747b918eef537a513c5b00b2374d81156dff75566309e4e632",
+    "components/bridge/desktop/desktop.css": "798d15aec8dc7b6f026abaccbf309b215d18c936b200e3238edc0dbd79104e2e",
+    "components/design-review/tokens.css": "e7a96a054124807d189be0087226a24506f3fc148796eecf523da807a1b3bf00",
+    "components/threadflo/PrototypeIcon.tsx": "9fe90c3665e9e127b18ee3ef749be5934a11830e3fe054b54166021a73854d4b",
+    "components/threadflo/foundation.tsx": "a440ad8d045d8324cdd2977558cf6b667c40997d015c676ef536ac011eb736c0",
+    "components/threadflo/purchase-entry/PurchaseTallyExport.tsx": "78de435f91f9ae898807b4da0f861eda19d540d3f568be8032e9929de8d9842b",
+    "components/threadflo/purchase-entry/SupplierPayments.tsx": "1f988704cd5cda2f6a03b3414be1b57bcd2f74d0bc63228906725191ed1b6371",
+    "components/threadflo/purchase-entry/purchase-entry.css": "8aa8ab2f3abcf4302631c85533bb90eed883027a46c0774ee47fc990fc8258e1",
+    "components/threadflo/purchase-entry/purchase-journey.css": "e1a09e6d5a243aff5fd68cc1b66e27c9c433fcea330911f1f8947e8640857bde",
+    "components/threadflo/sales/TallyFinancialStatus.tsx": "8f9abcac5569b520e0baf3f829f857510e5c6d2762d801f544d56a974c245f47",
+    "components/threadflo/threadflo.css": "e36845410a73bebbb01686eab2fbe89bfeda4cdd31539e5507a3f2e513fcd248",
+    "components/threadflo/ui.tsx": "a2fe4c022c8eb1023cae86ecd7d4cf4edc4c9cdfa0a9fcb977b19442ea35df91",
+    "lib/auth-access.ts": "2bfab0485d9ba4ce18f00f733b14c6cf978248604a0e3290e84f1811e34600f8",
+    "lib/auth-types.ts": "b69bbff01c5c5f23f3c694cf0bcc0a1bd25bdcf6cb7935e1789716a23caf5e3e",
+    "lib/auth.tsx": "5317ebdeff472c528a5bb7663a380b4b2c4343fdd928df9df7bfb62e013ed393",
+    "lib/auth/cookie-migration.ts": "01b85334f05f6d1997bea685542a01d9eab0f86d2d7e624baf5f35606c907222",
+    "lib/auth/onboarding.ts": "652ccf862a490a9240c67d139bf9b6f5ab352ce1dca44c8b585983c860457474",
+    "lib/auth/session-check.ts": "39255cccd650d9faddb85f533d4b507ed5d694bdf17f01b4d0d6c5105b65b68b",
+    "lib/auth/session-policy.ts": "6b0edb3f824c341906b9b3c055b27166e4bd3c3affa2e9986216366ba2ad2aa0",
+    "lib/auth/verify-browser-session.ts": "2dc69c106b57307864981da5c92d1852cdaa068b5267619a9a62e54e9988f0b9",
+    "lib/bridge/automation.ts": "0e5727a0128b89d2b10227005f792edbd580bea5e7eb669d827ff8f0de2e0e7a",
+    "lib/bridge/connection-scope.ts": "789d97f171de86106fa67f7ef94ad3ebe16bb2a0ba69cf7d2211cea03fbe69b9",
+    "lib/bridge/document-layout.ts": "86226c520a3227cfdd49859989077362ec54655a927eda63c3b673fef89510c0",
+    "lib/bridge/erp/catalog.ts": "760b43bd336e723c633efb05e713501d7de40bfa3cd58712ea0b1370fbdabd8e",
+    "lib/bridge/erp/connector.ts": "11410d0d409ed327b272c46fd47c25c1da6f1a01d4b27318cd980d2174e3c768",
+    "lib/bridge/erp/files.ts": "97bd84d0bcac37008b96b70c62f1921aa3db8a74b00c9cb961085a669dd22bd8",
+    "lib/bridge/erp/registry.ts": "265e6581d33307556ccbffea68d2c5ff5ff1d1b0dda2f072483306f4db9e2c32",
+    "lib/bridge/erp/success.ts": "15a385a48208ea6f1f1b850ff76df1054fc70d0080c6f79f98dba67eba44b6aa",
+    "lib/bridge/erp/tally-receipts.ts": "668331cb86ea1e576d30e3780b7090761cdb0021aaaa9205e1218877d7e1f29a",
+    "lib/bridge/erp/tally-shop.ts": "6b96757025c8f94a89aabc66d6c36504ecc6bed8e2c4135e1e00d62da30d13ea",
+    "lib/bridge/erp/tally.ts": "615a4a8a12ac2596f5f5a7f74a0d397047d5ae9f9b6a28b18c7ad585cb611ca7",
+    "lib/bridge/erp/xml.ts": "e601aae8656fdae916b4b64e179e26fcfa7500533505fa4dd4d19df4d6c97b8b",
+    "lib/bridge/financial-automation.ts": "75b738f5f33f4b58e66f49f38ecde983ecb22cdb873b970b3683d6c10f324d50",
+    "lib/bridge/financial-vouchers.ts": "0c6318b64d410aee3dada6082381b2606f5f4975b5fa0f13fba96b7f90618b4c",
+    "lib/bridge/identity-review.ts": "6970813ba71d6e6b26ce888c4e7983a785d3badf19ad2103bbc5a6c5b4e8d9dd",
+    "lib/bridge/labels.ts": "5384d285808bd3c1c66ad97a859f65adf8fd400fb36a8cffd1f22480b3a33557",
+    "lib/bridge/messages.ts": "5d599cbe2c6944540347bad92753a6892282c4405d197ad1e64b06ccceef77c2",
+    "lib/bridge/preview.ts": "7ad727bc85d0eb21214622aa1ecf409780d236d97f5d1de8ce039cb5cb3bf4b7",
+    "lib/bridge/purchase-automation.ts": "a0a439620cd4cf6a49ae44872fa3d7ed6450e2fbd2360570b4e24d21d4b98158",
+    "lib/bridge/purchase-export.ts": "b3ce2dd31f31c1406aeab33e64a77dbc61cdd900555cd46e2288e083d4c4c8e2",
+    "lib/bridge/purchase-status.ts": "eee00be5dd7066166c421fe5d2628c3d536a48b49c8345a6b6a6fdf2737a45bb",
+    "lib/bridge/receipt-review.ts": "d645e55fdc10bb063f4f847b9ec4266ce0e4ab971962f2b4fbcfb9350bbffaf5",
+    "lib/bridge/sale-voucher.ts": "afe25998f36617a3edba9db10262bbd65614d3358e5a13c413e1e1bf3000c865",
+    "lib/bridge/security.ts": "c6ceab2d7d4bd1f51a3c52c75f54d0576d7565326250a76688fdd1837c57f978",
+    "lib/bridge/service.ts": "bf670f62e3e56a9172aef3d96b9123501722883dcee611ed6aa6b87968d816ae",
+    "lib/bridge/settings.ts": "f7c5ca1589e86dae2e473d243a61ffa44f0bc02aeb8c9e8454d7db7152c2c2ae",
+    "lib/bridge/shop-import.ts": "b8c0b699106d109a58a8e4fa740f9b8fe7d21569e49eb4e229c26d4a52da1d4d",
+    "lib/bridge/shop-reconciliation.ts": "8b215eb88fa6e5ba5dde2b6524200f5229f66e072d89a03e1a057c289946439f",
+    "lib/bridge/store.ts": "7bf1052a2d1fa11a683e8de01197082d6442635a791478265d591132d3dce45e",
+    "lib/bridge/tally-setup.ts": "02f2c437d8c91cc30bab5eb21fa869050f69f5343564360e1fd802c77b088a75",
+    "lib/bridge/types.ts": "4d91644014d4f22c16a23d7cacaf16a3bf96ecd8fc8f73fc10023bd7998ba9c2",
+    "lib/bridge/zoho/status.ts": "bbe13858e7761270f68fd101e6274cd6d11456c0153a9456dd19c4b8a792cfd3",
+    "lib/client-cache.ts": "d9c2b21988156dde655e7f85c079a2013c0c7db75b27582f14eab79410c970b7",
+    "lib/function-access.ts": "7aefa30ebe956254b1652636ade83b6611a5313ebd0a227d946ce4fb128f1a39",
+    "lib/integrations/accounting/crypto.ts": "e4734a190cb4630e362b41d9512e67ec570c1b909fd69733fbf978bcbd3facbb",
+    "lib/operational-form-registry.ts": "6d38c625c1df42c1b6ba50846e405b3239bb5fb5f7dda73f6f782094efad285a",
+    "lib/os-data.ts": "b847efcfb158a69749f381231b641e24d94d6e13909b3fc2aabb948aeb776f3d",
+    "lib/os-types.ts": "308b086a5abb277ce92ed5a8a2f696c8393e1bd637fd8b3527bf95588aa8542f",
+    "lib/product-ids.ts": "d0f625a0e76f06235441ee94689da5bafbec20542e9f0f84b9c0af14dcfe4bcd",
+    "lib/server/environment.ts": "5cd25b61f4c577e646432f2d223b35c3ccdf27804c3a074755f6a7c37be47860",
+    "lib/share/accounting-label.ts": "681793988ae965f97d89649ce2bd0ff3d3f85ea67755a5f10f49d07ee44e7e82",
+    "lib/supabase/admin.ts": "3b623db628dc3048def3912a68f6768163a3d0fb0bc9af78a789ee7680b6a846",
+    "lib/supabase/client.ts": "ffd5c494b787451d569cbf87944d0a0ea9dffaf857a2103e9597b1af7ab46d70",
+    "lib/supabase/config.ts": "a1292d30e0cfa32ab5b05017eb126852733830c672b56668462c17fc9d0b4e36",
+    "lib/tax/classification.ts": "f5028a3dfff0f0acd464da30d6a43e76ed36e5b04bfec28229028ecfb9d5b029",
+    "lib/tax/gst.ts": "b84f5365ea8687ac09b48a2da017f286f3f211c4065241918b3fb3035724541f",
+    "lib/tax/sales.ts": "ffa0523191e5323d980d43b8dd4ec840f5fd06b00331c043b1dbf6e411e87e7e",
+    "lib/tax/states.ts": "e39956e16ddc07c1ea047f7c71eff6f5454a39d1cddb95b32898081276c8769a",
+    "lib/threadflo/accounting-date.ts": "8543e31945307f831fe28a39920166ce0bc3d0d9cc8f0bf6408f74585e43e8c5",
+    "lib/threadflo/catalogue-filters.ts": "86371483d7cf45c6aed8b8c9e242260ed4ceb0459efe178895f6c57cfb49de5d",
+    "lib/threadflo/purchase-invoice.ts": "9e814a46657ae3b37095eaf992ae6cf6ae3640b5d34b11f1e78ec8ed72c34e62",
+    "lib/threadflo/sales-visit.ts": "8e2e8a83bce6bdbb13408ba04f592eb6bfe3c08409e47c281f8ab94d107257f6",
+    "lib/threadflo/voucher-config.ts": "a2a3892d922fcdcc1fb439be84142be8bdfb0876bbb6d9283dcd686b7a025bbe",
+    "lib/vision/contracts.ts": "bf02c4bb0bd998a2f19f04d80cefbe6abdeb286c4e8966dcca818a3dd21451ff",
+    "lib/work-items.ts": "8d9e6d67ecdafc82b644c8a956481e24dc65a0661c50bbd2b0096fb738232e79",
+    "lib/workspace-bootstrap.tsx": "b1146ef5eab31d1cd07938581cf1faa4d24365bdfe08a8b471cc28f861b73af6",
+    "next-env.d.ts": "85ae5aee75f011967cf2d25cbc342f62d69314e9d925f7f4aa3456fc2cffcca6",
+    "package-lock.json": "9529fa845188710509feaf403727cc82b75c49716d51599da245cccb307c8ae5",
+    "package.json": "f0079cec3d0b9450a570e5598e3826ef1237690442aafceaceb45d2874898d0b",
+    "scripts/bridge-automation-tests.mjs": "22bac49d4f0c796fc3c3a972bfb7dccf6e62b6bdaa2c3edf53762035fad6c748",
+    "scripts/bridge-bootstrap-tests.cjs": "2a8f0b774fb0038fa50f74a2f718f03474c1cd448059545f7d1e5c6e9ebf36f7",
+    "scripts/bridge-financial-db-cases.mjs": "751859f901eaf8c8f47cd04f9e689855b8c5f602061020ee3388359fc9ae0cdf",
+    "scripts/bridge-migration-tests.mjs": "e9a054cf7870ba1714147a3a9815a22546edc8a1edacd1357722dddd20edc74b",
+    "scripts/bridge-shop-db-tests.mjs": "2bbc221318beb0b524e5aa7372c2c9898ba2d7ed8aa6d5dbcfdbf0b377e41041",
+    "scripts/bridge-shop-orchestration-tests.cjs": "242e8f864f26b829c330611bd628acb00e69bd300a46d6241ee3c7feb8f0d162",
+    "scripts/bridge-test-runner.cjs": "fec05068ef7e311d5fc34d547b08e851b991f4d69103352e896a49705ca34f07",
+    "scripts/bridge-tests.ts": "3679de9895bd8d43ab843b0b5f53bf586092f98c76ac6ba6d9baf56956c407bf",
+    "scripts/sales-workspace-tests.ts": "d7ab07922c5329177874466eccb9dc7ca0addef5e68f278d196212d2384d676b",
+    "scripts/tsconfig.bridge-tests.json": "06fe0d2cdfe38cbc71464b1a2899b08fd5c3d9bbc5e2437fa977d67ca6a8e2ad",
+    "supabase/migrations/015_fix_stock_delta_move.sql": "cb402692f1065073ed299b8786f9ea12ce8887e3819ef11bf90590cf5ea04376",
+    "supabase/migrations/027_sales_workspace.sql": "1f38d2a16fd0a7ba69d580ea86e3cd632150ff3bf47a172e0687d24e17269a61",
+    "supabase/migrations/046_purchase_return_safeguards.sql": "494db2e75f33896e4839b6a66ce25d5d7cc7a40848445b609cac65c1b948bc74",
+    "supabase/migrations/053_threadflo_bridge.sql": "40d5bb368df050afc79a69f11432163182e36ff5abb51f0cbc70915ee0d1120a",
+    "supabase/migrations/057_bridge_receipt_review.sql": "1bade26e483f5be22549ddf9d4e37418ea237b7afcdb6166d0ee518499e5f4d7",
+    "supabase/migrations/058_bridge_identity_baseline.sql": "09eb50ab199a33f37b8c0efdcdf7fc76abb054306f32dfd95dfc729414319747",
+    "supabase/migrations/064_bridge_automation_documents.sql": "fa04e756384cb2d223bb5f9eea7b5291e092e957eb4f2eac8b2432d8963185a5",
+    "supabase/migrations/070_bridge_guided_setup.sql": "052eb35bef900d68713115b0f40df0cc0dda7a3efba6825f29b8e9ffe9cf42b9",
+    "supabase/migrations/071_bridge_purchase_automation.sql": "a61324c8cb108c3c50972900d191ba945ef9e55a00e80d6a8e98c53df94a2e99",
+    "supabase/migrations/074_bridge_settlements_returns.sql": "313b64d8b1b751484c1b7dc4910a645797586638b8fd968b112b807f7bda2670",
+    "supabase/migrations/075_bridge_shop_import.sql": "dba3fbdd390f22ae39ecde3e4fb54b1c2670c122170c25f66ee74d9abb98a1b0",
+    "tsconfig.json": "c8234d8fb1046b011ba76c15cd07b118f9981d9f2dc6a4b3dbf5a106f4929995"
+  },
+  "not_imported_by_installer_payload_or_bridge_fixtures": [
+    "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+    "components/threadflo/purchase-entry/PurchaseListActions.tsx",
+    "components/threadflo/sales/SalesWorkspace.tsx",
+    "components/threadflo/sales/SalesReturns.tsx",
+    "lib/server/operational/mutations.ts",
+    "lib/server/sales-workspace.ts"
+  ],
+  "global_typescript_scope_note": "npx tsc --noEmit includes application TS/TSX. It stays inside the genuine installer run; a lightweight independent TypeScript check can cover other changes without starting native packaging.",
+  "current_release_boundary": {
+    "workflow_events": [
+      "workflow_dispatch",
+      "push main with path filters",
+      "pull_request targeting main with path filters"
+    ],
+    "tag_event": false,
+    "release_event": false,
+    "workflow_signs_or_publishes": false,
+    "signed_config_present_but_not_invoked": "bridge-desktop/electron-builder.signed.cjs"
+  }
+}
