@@ -43,6 +43,13 @@ let browser;
     posted,
     printRequests = 0,
     printBody;
+  let orderingPhase;
+  const orderingProof = [];
+  const deferred = () => {
+    let resolve;
+    const promise = new Promise((done) => { resolve = done; });
+    return { promise, resolve };
+  };
   const entity = randomUUID(),
     location = randomUUID(),
     id = randomUUID(),
@@ -181,7 +188,7 @@ let browser;
   await page.route("**/api/visual-decomposition/catalog", (r) =>
     r.fulfill({ json: { masters: [] } }),
   );
-  await page.route("**/api/visual-decomposition/draft**", (r) => {
+  await page.route("**/api/visual-decomposition/draft**", async (r) => {
     const req = r.request(),
       u = new URL(req.url());
     if (req.method() === "GET")
@@ -194,6 +201,10 @@ let browser;
     if (req.method() === "DELETE")
       return r.fulfill({ json: { deleted: true } });
     const b = req.postDataJSON();
+    if (orderingPhase?.id === b.doc?.id && orderingPhase.holdPut && !orderingPhase.putHeld) {
+      orderingPhase.putHeld = true;
+      await orderingPhase.putGate.promise;
+    }
     drafts.set(b.key, { savedAt: b.savedAt, doc: b.doc });
     return r.fulfill({ json: { saved: true } });
   });
@@ -215,7 +226,19 @@ let browser;
       },
     });
   });
-  await page.route("**/api/purchase-invoices/share-post", (r) => {
+  await page.route("**/api/purchase-invoices/share-post", async (r) => {
+    const requested = r.request().postDataJSON().document;
+    if (orderingPhase?.id === requested.id) {
+      orderingPhase.postStarted = true;
+      if (orderingPhase.holdPost) await orderingPhase.postGate.promise;
+      const saved = {
+        ...requested,
+        recordId: orderingPhase.purchaseId,
+        confirmed: true,
+        h: { ...requested.h, purchase_stage: "posted" },
+      };
+      return r.fulfill({ json: { document: saved, purchaseId: saved.recordId, stage: "posted" } });
+    }
     if (!posted) {
       commits++;
       posted = {
@@ -528,6 +551,111 @@ let browser;
     1,
     "Lookup failure and recovery never submits a purchase.",
   );
+  // Observe real application fetch dispatch/settlement before network routing.
+  // The probe does not replace requests, payloads or responses. Each phase has
+  // its own valid draft and explicit route gate; the original posting/label
+  // assertions above remain unchanged and keep their original commit count.
+  await page.addInitScript(() => {
+    const fetch = window.fetch.bind(window);
+    window.__purchaseDraftOrdering = [];
+    window.fetch = (input, init) => {
+      const url = new URL(typeof input === "string" ? input : input.url || String(input), location.href),
+        method = String(init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase(),
+        kind = method === "PUT" && url.pathname === "/api/visual-decomposition/draft" ? "PUT"
+          : method === "POST" && url.pathname === "/api/purchase-invoices/share-post" ? "POST" : null;
+      let id;
+      if (kind) {
+        try { const body = JSON.parse(init.body); id = body.doc?.id || body.document?.id; } catch { /* Request remains untouched. */ }
+        window.__purchaseDraftOrdering.push({ kind, event: "dispatch", id, at: Date.now() });
+      }
+      return fetch(input, init).then((response) => {
+        if (kind) window.__purchaseDraftOrdering.push({ kind, event: "settled", id, status: response.status, at: Date.now() });
+        return response;
+      }, (failure) => {
+        if (kind) window.__purchaseDraftOrdering.push({ kind, event: "rejected", id, at: Date.now() });
+        throw failure;
+      });
+    };
+  });
+  await page.clock.install();
+  const orderingEvents = async () => page.evaluate(() => window.__purchaseDraftOrdering);
+  async function openOrderingDraft(name, controls) {
+    const fixture = structuredClone(doc);
+    fixture.id = randomUUID();
+    fixture.h.bill_no = `ORDERING-${name}-${fixture.id.slice(0, 8)}`;
+    fixture.h.physical_receipt_confirmed = true;
+    const key = `threadflo:draft:v1:bg-main:u-owner:${entity}:pe:${fixture.id}`;
+    orderingPhase = { id: fixture.id, purchaseId: randomUUID(), putGate: deferred(), postGate: deferred(), ...controls };
+    drafts.set(key, { savedAt: Date.now(), doc: fixture });
+    await page.evaluate(({ key, fixture }) => localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), doc: fixture })), { key, fixture });
+    await page.goto(base + "/purchase/purchase-entry?draft=" + fixture.id, { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeEnabled();
+    return fixture;
+  }
+
+  // Phase A: a PUT that is already in flight must settle before business POST.
+  await openOrderingDraft("INFLIGHT", { holdPut: true, holdPost: true });
+  await expect.poll(() => Boolean(orderingPhase.putHeld)).toBe(true);
+  await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm purchase", exact: true }).click();
+  const waitingPreview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
+  await expect(waitingPreview.locator(".tf-primary")).toBeDisabled();
+  try {
+    const heldEvents = await orderingEvents();
+    orderingProof.push({ phase: "inflight-put-held", events: heldEvents });
+    writeFileSync(out + "/purchase-draft-ordering.json", JSON.stringify(orderingProof, null, 2));
+    assert.equal(heldEvents.filter((event) => event.kind === "POST" && event.event === "dispatch").length, 0,
+      "Purchase POST must wait for the already-dispatched draft PUT acknowledgment");
+  } finally {
+    orderingPhase.putGate.resolve();
+    orderingPhase.postGate.resolve();
+  }
+  await page.getByRole("button", { name: "Share purchase files", exact: true }).waitFor();
+  const finishedPut = await orderingEvents(),
+    putSettled = finishedPut.findIndex((event) => event.kind === "PUT" && event.event === "settled"),
+    postDispatched = finishedPut.findIndex((event) => event.kind === "POST" && event.event === "dispatch");
+  assert(putSettled >= 0 && postDispatched > putSettled, "The acknowledged draft PUT precedes the business POST dispatch");
+  orderingProof.push({ phase: "inflight-put-released", events: finishedPut });
+
+  // Phase B: freeze the clock only after initial restore/matching/save settles.
+  // A note edit then schedules the actual 400ms autosave. Confirm while that
+  // timer is pending, hold POST, and fire the timer without timing guesses.
+  await openOrderingDraft("PENDING-TIMER", { holdPost: true });
+  await expect.poll(async () => (await orderingEvents()).filter((event) => event.kind === "PUT" && event.event === "settled").length).toBeGreaterThan(0);
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 50));
+  await page.clock.runFor(1000);
+  await expect.poll(async () => {
+    const events = await orderingEvents();
+    return events.filter((event) => event.kind === "PUT" && event.event === "dispatch").length
+      - events.filter((event) => event.kind === "PUT" && ["settled", "rejected"].includes(event.event)).length;
+  }).toBe(0);
+  await page.evaluate(() => { window.__purchaseDraftOrdering = []; });
+  await page.getByRole("button", { name: "+ Add note", exact: true }).click();
+  const orderingNote = page.locator(".purchase-item-note-overlay");
+  await orderingNote.getByRole("textbox", { name: "Item note", exact: true }).fill("Retained during the posting-order regression");
+  await orderingNote.getByRole("button", { name: "Save note", exact: true }).click();
+  await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm purchase", exact: true }).click();
+  await expect.poll(() => Boolean(orderingPhase.postStarted)).toBe(true);
+  try {
+    await page.clock.runFor(500);
+    const duringPost = await orderingEvents();
+    orderingProof.push({ phase: "pending-timer-fired-during-post", events: duringPost });
+    writeFileSync(out + "/purchase-draft-ordering.json", JSON.stringify(orderingProof, null, 2));
+    assert.equal(duringPost.filter((event) => event.kind === "PUT" && event.event === "dispatch").length, 0,
+      "A pending Purchase autosave timer must not dispatch a draft PUT while posting is locked");
+  } finally {
+    orderingPhase.postGate.resolve();
+  }
+  await page.getByRole("button", { name: "Share purchase files", exact: true }).waitFor();
+  await page.clock.runFor(1000);
+  const afterPost = await orderingEvents();
+  assert.equal(afterPost.filter((event) => event.kind === "PUT" && event.event === "dispatch").length, 0,
+    "Successful Purchase posting must not resurrect the skipped draft autosave");
+  orderingProof.push({ phase: "pending-timer-after-post", events: afterPost });
+  writeFileSync(out + "/purchase-draft-ordering.json", JSON.stringify(orderingProof, null, 2));
+  await page.clock.resume();
+  orderingPhase = undefined;
   assert.deepEqual(errors, []);
   writeFileSync(
     out + "/purchase-results.json",
@@ -538,6 +666,7 @@ let browser;
         commits,
         printRequests,
         units: 11,
+        draftOrderingPhases: orderingProof.length,
         errors,
       },
       null,

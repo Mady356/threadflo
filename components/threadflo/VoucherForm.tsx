@@ -159,7 +159,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   if(!draftReady){setSaveStatus(local?"On device":"Saving…");return;}
   const timer=setTimeout(()=>{
    saveQueue.current=saveQueue.current.catch(()=>undefined).then(async()=>{
-    if(cancelled||!keepDraft.current||latestDraftAt.current!==payload.savedAt)return;
+    if(cancelled||!keepDraft.current||latestDraftAt.current!==payload.savedAt||(doc.form==='pe'&&saving.current))return;
     try{await syncDraft(draftKey,src.businessId,payload);if(!cancelled){setSaveStatus("Saved");setDraftError("");}}
     catch(e){if(!cancelled){setSaveStatus(local?"On device":"Save failed");setDraftError(`${local?"Saved on this device only. ":"Not saved yet. "}${draftSyncMessage(e)}`);}}
    });
@@ -263,6 +263,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  async function transitionInvoice(action:"receive"|"post"){
   if(!doc||saving.current)return;saving.current=true;setBusy(true);setError("");
   try{
+    await saveQueue.current.catch(()=>undefined);
     const response=await fetch("/api/purchase-invoices/lifecycle",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,document:{...stripTransientPhotos(doc,src.businessId),h:{...doc.h,company_entity_id:doc.h.company_entity_id||src.activeEntityId,prepared_by:doc.h.prepared_by||src.userName}}})});
     const result=await response.json();if(!response.ok||!result.document)throw Error(result.error||"Could not save invoice");
     setDoc(result.document);if(result.stage==="posted"){keepDraft.current=false;await saveQueue.current.catch(()=>undefined);clearDraft();}
@@ -275,6 +276,9 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   if(doc.confirmed)return doc;
   saving.current=true;setBusy(true);setError('');
   try{
+   // Finish an in-flight draft save before posting updates its source snapshot.
+   // Queued Purchase autosaves stay paused under the same posting lock.
+   await saveQueue.current.catch(()=>undefined);
    // Persist the same identity before any business write; unknown outcomes are
    // reconciled by lifecycle on reopen and by the transactional RPC on retry.
    const outgoing=stripTransientPhotos(doc,src.businessId);
