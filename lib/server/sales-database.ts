@@ -9,7 +9,10 @@ export function salesLocalDB() {
   if (
     process.env.NODE_ENV === "production" ||
     !["127.0.0.1", "localhost"].includes(parsed.hostname) ||
-    parsed.pathname !== "/threadflo_sales_20261001"
+    !(
+      parsed.pathname === "/threadflo_sales_20261001" ||
+      /^\/threadflo_sales_v2_test_[a-z0-9_]+$/.test(parsed.pathname)
+    )
   )
     throw Error(
       "Sales test adapter requires the isolated loopback Sales database",
@@ -21,11 +24,18 @@ export async function closeSalesDB() {
   pool = undefined;
 }
 const tables = new Set([
+  "sales_order_reference_assets",
+  "sales_order_production_impacts",
+  "sales_customer_custody",
+  "sales_customer_custody_events",
+  "sales_customer_service_invoices",
+  "external_parties",
   "business_groups",
   "company_entities",
   "entity_access",
   "sales_visits",
   "sales_receipts",
+  "sales_collection_documents",
   "sales_visit_lines",
   "sales_visit_events",
   "sales_return_resolutions",
@@ -42,8 +52,14 @@ const tables = new Set([
   "item_tax_profiles",
   "alteration_requests",
   "item_design_colours",
-  "retail_customer_challenges", "retail_customer_permissions",
-  "sales_orders", "sales_order_revisions",
+  "retail_customer_challenges",
+  "retail_customer_permissions",
+  "sales_order_fulfilment_operations",
+  "sales_orders",
+  "sales_order_revisions",
+  "sales_amount_adjustments",
+  "sales_adjustment_credit_grants",
+  "sales_adjustment_credit_allocations",
 ]);
 /** Development-only Postgres adapter. Same authorization/domain/RPC, real SQL persistence. */
 export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
@@ -81,7 +97,7 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
       },
       contains: (f: string, v: Record<string, unknown>) => {
         if (f !== "metadata") throw Error("Unsupported JSON field");
-        filters.push({field: f, op: "@>", value: JSON.stringify(v)});
+        filters.push({ field: f, op: "@>", value: JSON.stringify(v) });
         return builder;
       },
       lte: (f: string, v: unknown) => {
@@ -134,7 +150,10 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
             data: single ? r.rows[0] || null : r.rows,
             error: null,
           }))
-          .catch((e) => ({ data: null, error: { message: e.message,code:e.code } }))
+          .catch((e) => ({
+            data: null,
+            error: { message: e.message, code: e.code },
+          }))
           .then(resolve, reject);
       },
     };
@@ -143,7 +162,47 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
   return {
     from,
     rpc: async (name: string, p: Record<string, unknown>) => {
-      if (!["sales_visit_command", "sales_refund_state", "sales_refund_payment_command", "sales_customer_create", "customer_master_create", "customer_master_directory", "party_account_read", "sales_order_command", "manage_sales_draft", "customer_profile_command", "sales_return_disposition_command", "sales_manual_alterations_version", "retail_colour_command", "retail_stock_rows", "retail_sales_version", "retail_customer_version", "retail_workflow_version", "retail_customer_challenge", "retail_verified_customer"].includes(name))
+      const custodyRpc = [
+        "sales_v2_order_overview",
+        "sales_v2_reference_version",
+        "sales_v2_order_impact",
+        "sales_v2_service_items",
+        "sales_v2_custody_read",
+        "sales_v2_custody_command",
+      ].includes(name);
+      if (
+        !custodyRpc &&
+        ![
+          "sales_v2_purchase_candidates",
+          "sales_v2_purchase_candidates_page",
+          "sales_v2_fulfilment_version",
+          "sales_v2_order_fulfilment",
+          "sales_v2_fulfilment_command",
+          "sales_v2_customer_credits",
+          "sales_v2_finance_version",
+          "sales_v2_financial_state",
+          "sales_v2_adjust_amount",
+          "sales_visit_command",
+          "sales_refund_state",
+          "sales_refund_payment_command",
+          "sales_customer_create",
+          "customer_master_create",
+          "customer_master_directory",
+          "party_account_read",
+          "sales_order_command",
+          "manage_sales_draft",
+          "customer_profile_command",
+          "sales_return_disposition_command",
+          "sales_manual_alterations_version",
+          "retail_colour_command",
+          "retail_stock_rows",
+          "retail_sales_version",
+          "retail_customer_version",
+          "retail_workflow_version",
+          "retail_customer_challenge",
+          "retail_verified_customer",
+        ].includes(name)
+      )
         throw Error("Unsupported Sales RPC");
       try {
         const values = salesRpcValues(name, p),
@@ -158,7 +217,10 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
       } catch (e) {
         return {
           data: null,
-          error: { message: e instanceof Error ? e.message : "Database error",code:(e as {code?:string}).code },
+          error: {
+            message: e instanceof Error ? e.message : "Database error",
+            code: (e as { code?: string }).code,
+          },
         };
       }
     },

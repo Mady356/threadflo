@@ -1,4 +1,5 @@
 "use client";
+import {invoiceBalance} from '@/lib/threadflo/sales-finance';
 import { useStoreRecordRefresh } from "@/lib/use-store-record-refresh";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -212,7 +213,7 @@ export function SalesHome() {
             const visit = r.document,
               lines = visit.document.lines,
               total = r.status === "active" ? visitTotals(visit).net : r.total;
-            const due = Math.max(0, r.total - r.returned - r.paid),
+            const due = invoiceBalance(r),
               href = "/sales/record-sale?visit=" + encodeURIComponent(r.id);
             const completed = r.lifecycle === "Completed",
               draft = r.status === "active";

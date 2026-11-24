@@ -9,7 +9,7 @@ const out = '/private/tmp/threadflo-customer-account-qa';
 mkdirSync(out,{recursive:true});
 const id=n=>`99100000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 (async()=>{
- const browser=await chromium.launch();
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
  try{
   const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
   await context.addCookies([{name:'satvaseekr_dev_auth',value:'1',url:base}]);

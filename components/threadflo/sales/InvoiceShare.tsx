@@ -9,25 +9,37 @@ import { Button, Sheet, money } from "../ui";
 export function InvoiceShare({
   record,
   onDone,
+  serviceOnly = false,
+  open: controlledOpen,
+  onOpenChange,
+  hideFooter = false,
 }: {
   record: VisitRecord;
   onDone: (message: string) => void;
+  serviceOnly?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideFooter?: boolean;
 }) {
-  const [open, setOpen] = useState(false),
+  const [localOpen, setLocalOpen] = useState(false),
+    open = controlledOpen ?? localOpen,
+    setOpen = onOpenChange ?? setLocalOpen,
     reference =
       record.invoice_number ||
       String(record.document.document.h.issued_invoice_number || "Invoice");
   return (
     <>
-      <footer className="wf-action-bar wf-invoice-share">
-        <strong>
-          {reference} · {money(record.total)}
-        </strong>
-        <Button variant="primary" onClick={() => setOpen(true)}>
-          Share
-        </Button>
-        <small>Document, print and sharing options</small>
-      </footer>
+      {!hideFooter ? (
+        <footer className="sales-v2-service-record-footer">
+          <strong>
+            {reference} · {money(record.total)}
+          </strong>
+          <Button variant="primary" onClick={() => setOpen(true)}>
+            Share
+          </Button>
+          <small>Recorded once · receipts linked to this invoice</small>
+        </footer>
+      ) : null}
       {open ? (
         <Sheet title="Share invoice" onClose={() => setOpen(false)}>
           <div className="wf-invoice-share-options">
@@ -40,7 +52,7 @@ export function InvoiceShare({
               <small>
                 {record.lines?.reduce((sum, line) => sum + line.quantity, 0) ||
                   0}{" "}
-                pieces · {money(record.total)}
+                {serviceOnly ? "services" : "pieces"} · {money(record.total)}
               </small>
             </section>
             <Link

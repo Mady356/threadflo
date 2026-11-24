@@ -29,6 +29,8 @@ export type ProductionOrder = {
   sourceReference?: string;
   customer?: {id:string;name:string;phone?:string};
   sourceRevision?: number;
+  planningVersion?: 2;
+  sourceAllocations?: {orderId: string; lineId: string; revision: number; itemId: string; quantity: number; reference: string; customer: {id: string; name: string; phone?: string}}[];
   items: ProductionOrderItem[];
 };
 export type IssueOrderGroup = {

@@ -162,35 +162,7 @@
   border-radius: 10px;
   font: 500 13px/18px var(--tf-font);
 }
-.tf-app.tf-approved .wf-sales-context {
-  padding: 13px 0 11px;
-  gap: 20px;
-}
-.tf-app.tf-approved .wf-sales-context .sv-customer {
-  min-height: 44px;
-  max-width: 192px;
-  border: 1px solid var(--tf-border);
-  border-radius: 12px;
-  background: var(--tf-card);
-  padding: 8px 12px;
-  justify-content: center;
-}
-.wf-sales-context .sv-customer svg {
-  display: none;
-}
-.tf-app.tf-approved .wf-sales-context .sv-customer strong {
-  font: 500 13px/18px var(--tf-font);
-}
-.tf-app.tf-approved .wf-sales-context > .wf-text-action {
-  width: 138px;
-  min-height: 44px;
-  background: var(--tf-primary-soft);
-  border: 1px solid var(--tf-primary);
-  border-radius: 10px;
-  font: 500 13px/18px var(--tf-font);
-  text-align: center;
-  color: var(--tf-ink);
-}
+/* Sales V2 customer controls are owned by sales/sales-v2.css. */
 .final-catalogue-tools {
   display: flex;
   justify-content: flex-end;
@@ -402,9 +374,6 @@
 .tf-app.tf-approved .final-job-materials {
   gap: 7px;
 }
-.tf-app.tf-approved .wf-sales-context {
-  padding-top: 9px;
-}
 .tf-app.tf-approved .sv-catalogue {
   padding-top: 0;
 }
@@ -437,9 +406,6 @@
 }
 .tf-app.tf-approved:has(.so-screen:not(.final-sales-orders)) > .tf-tabbar {
   display: none;
-}
-.tf-app.tf-approved .sv-catalog-scroll {
-  padding-top: 13px;
 }
 .tf-app.tf-approved .sv-catalogue > .tf-approved-context-search {
   margin-bottom: 0;

@@ -15,11 +15,14 @@ import "./sales.css";
 import "../workflows.css";
 import { ReturnSettlement } from "./ReturnSettlement";
 import { originalReturnValue } from "@/lib/threadflo/sales-refunds";
+import {MinimalReturnForm} from './MinimalReturnForm';
+import {useWorkspaceBootstrap} from '@/lib/workspace-bootstrap';
 export function SalesReturns() {
   const auth = useAuth(), store = useOSStore(), query = useSearchParams();
   return <ScopedSalesReturns key={`${auth.user?.id}:${auth.user?.businessId}:${store.activeEntityId}:${query.get("visit") || "list"}`} />;
 }
 function ScopedSalesReturns() {
+  const workspace=useWorkspaceBootstrap();
   const router = useRouter(),
     replacementId = useRef(crypto.randomUUID());
   const [receiving, setReceiving] = useState(""),
@@ -43,7 +46,7 @@ function ScopedSalesReturns() {
         }
       >
     >({}),
-    [outcome, setOutcome] = useState(""),
+    [outcome, setOutcome] = useState(query.get('mode')==='exchange'?'Exchange':'Refund'),
     [reason, setReason] = useState(""),
     [accountingDate,setAccountingDate]=useState(accountingToday()),
     [refundMethod, setRefundMethod] = useState("Cash"),
@@ -56,6 +59,7 @@ function ScopedSalesReturns() {
     [loading, setLoading] = useState(true);
   const [replacement, setReplacement] = useState<SalesVisit | null>(null);
   const [review, setReview] = useState(false);
+  const [actualRefund,setActualRefund]=useState(false),[refundReference,setRefundReference]=useState(''),[refundSent,setRefundSent]=useState(false);
   const [deferred, setDeferred] = useState(true), [rejected, setRejected] = useState(false), [recoveryBlocked, setRecoveryBlocked] = useState(false);
   const sending = useRef(false);
   const canReturn = ["owner", "admin", "manager"].includes(auth.user?.role || "");
@@ -68,7 +72,7 @@ function ScopedSalesReturns() {
         const remote = await response.json();
         const cached = JSON.parse(
           localStorage.getItem(
-            `threadflo:sales:v3:${auth.user!.businessId}:${auth.user!.id}:${id}`,
+            `threadflo:sales:v3:${auth.user!.businessId}:${auth.user!.id}:${s.activeEntityId}:${id}`,
           ) || "null",
         );
         const v: SalesVisit | null = response.ok
@@ -117,6 +121,7 @@ function ScopedSalesReturns() {
         setReason(saved.payload.reason || "");
         setAccountingDate(saved.payload.accountingDate||accountingToday());
         setRefundMethod(saved.payload.refundMethod || "Cash");
+        setActualRefund(Boolean(saved.payload.actualRefund));setRefundReference(saved.payload.actualRefund?.reference||'');setRefundSent(Boolean(saved.payload.actualRefund?.sent));
         setDeferred(saved.payload.refundPayableVersion === 1);
         setSelected(
           Object.fromEntries(
@@ -235,6 +240,7 @@ function ScopedSalesReturns() {
           ...(["owner","admin"].includes(auth.user?.role||"")?{accountingDate}:{}),
           refundMethod,
           ...(outcome === "Refund" ? { refundPayableVersion: 1 } : {}),
+          ...(outcome==='Refund'&&actualRefund?{actualRefund:{reference:refundReference,sent:refundSent}}:{}),
           lines: lines.map(([id, l]) => ({ id, ...l })),
         },
       };
@@ -321,7 +327,7 @@ function ScopedSalesReturns() {
           exchange: v.exchange,
         };
       localStorage.setItem(
-        `threadflo:sales:v3:${auth.user.businessId}:${auth.user.id}:${v.id}`,
+        `threadflo:sales:v3:${auth.user.businessId}:${auth.user.id}:${document.h.company_entity_id}:${v.id}`,
         JSON.stringify(v),
       );
       router.push(`/sales/record-sale?visit=${v.id}`);
@@ -331,6 +337,7 @@ function ScopedSalesReturns() {
       );
     }
   }
+  if(record&&!done)return <MinimalReturnForm record={record} selected={selected} setSelected={setSelected} locations={(workspace.data?.locations||s.locations).filter(l=>l.company_entity_id===record.document.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} location={receiving||String(record.document.document.h.godown)} setLocation={setReceiving} amount={amount} outcome={outcome} setOutcome={setOutcome} method={refundMethod} setMethod={setRefundMethod} actualRefund={actualRefund} setActualRefund={setActualRefund} refundReference={refundReference} setRefundReference={setRefundReference} refundSent={refundSent} setRefundSent={setRefundSent} busy={busy} locked={uncertain||Boolean(op.current)||recoveryBlocked} recoveryBlocked={recoveryBlocked} canReturn={canReturn} error={error} recover={reconcile} retry={()=>void confirm()} review={review} setReview={setReview} confirm={()=>{if(outcome==='Exchange')chooseReplacement();else void confirm();}}/>;
   return (
     <div className="sv-return">
       <Screen title="Return" back="/sales" detail>

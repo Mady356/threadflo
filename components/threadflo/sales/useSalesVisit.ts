@@ -8,6 +8,7 @@ import {
 export function useSalesVisit(initial: SalesVisit, scope: string) {
   const key = `threadflo:sales:v3:${scope}:${initial.id}`;
   const [visit, setVisit] = useState(initial),
+    [completedOperation, setCompletedOperation] = useState<{id:string;action:string;recovered?:boolean}|null>(null),
     [record, setRecord] = useState<VisitRecord | null>(null),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
@@ -64,6 +65,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
               (e: { id: string }) => e.id === pending.current?.eventId,
             )
           ) {
+            setCompletedOperation({id:String(pending.current.eventId),action:String(pending.current.action),recovered:true});
             pending.current = null;
             localStorage.removeItem(`${key}:operation`);
           }
@@ -110,7 +112,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     return () => {
       live = false;
     };
-  }, [initial.id, key, cache]);
+  }, [initial.id, initial.document.h.company_entity_id, key, cache]);
   const update = useCallback(
     (fn: (v: SalesVisit) => void) => {
       // Edits continue while an autosave is in flight: its acknowledgement keeps
@@ -234,6 +236,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     }
   }
   function accept(body: VisitRecord) {
+    if(pending.current)setCompletedOperation({id:String(pending.current.eventId),action:String(pending.current.action)});
     const next = {
       ...body.document,
       revision: body.revision,
@@ -330,6 +333,8 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     resumeLater,
     reconcile,
     uncertain: Boolean(pending.current) && Boolean(error) && !lock.current,
+    completedOperation,
+    clearCompletedOperation:()=>setCompletedOperation(null),
     retry: async () => {
       if (await reconcile()) return true;
       return command(String(pending.current?.action || "save"));

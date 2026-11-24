@@ -12,6 +12,15 @@
     "test:customer-accounts:browser": "node scripts/customer-account-browser-tests.cjs",
     "test:sales-refunds": "node --import tsx scripts/sales-refund-tests.ts",
     "test:sales-refunds:browser": "node scripts/sales-refund-browser-tests.cjs",
+    "test:sales:v2": "node --import tsx scripts/sales-v2-cart-tests.ts && node --import tsx scripts/sales-v2-planning-tests.ts && node --import tsx scripts/sales-v2-finance-tests.ts && node --import tsx scripts/sales-v2-fulfilment-tests.ts && node --import tsx scripts/sales-v2-custody-tests.ts && node --import tsx scripts/sales-v2-reference-tests.ts && node --import tsx scripts/sales-v2-reference-upload-tests.ts && node --import tsx scripts/sales-v2-security-tests.ts && node --import tsx scripts/sales-v2-candidate-paging-tests.ts",
+    "test:sales:v2:browser": "node scripts/sales-v2-browser-tests.cjs && node scripts/sales-v2-aftercare-browser-tests.cjs && node scripts/sales-v2-order-browser-tests.cjs && node scripts/sales-v2-invoice-browser-tests.cjs",
+    "test:sales:v2:invoice-display": "node --import tsx scripts/sales-v2-invoice-display-tests.ts && node --import tsx scripts/sales-v2-invoice-index-tests.ts",
+    "test:sales:v2:collections": "node --import tsx scripts/sales-v2-collection-tests.ts && node --import tsx scripts/sales-v2-finance-tests.ts && node --import tsx scripts/sales-v2-security-tests.ts",
+    "test:sales:v2:collections:browser": "node scripts/sales-v2-collection-browser-tests.cjs",
+    "test:sales:v2:collections:live": "node --import tsx scripts/sales-v2-collection-live-browser-tests.cjs",
+    "test:sales:v2:api": "node --import tsx scripts/sales-v2-api-tests.ts",
+    "test:sales:v2:live-browser": "node --import tsx scripts/sales-v2-live-browser-tests.cjs",
+    "test:sales:v2:registry": "node scripts/sales-v2-registry-tests.mjs",
     "test:workspace-navigation": "node --import tsx scripts/last-screen-tests.ts && node --import tsx scripts/inline-transfer-tests.ts",
     "test:implementation-package": "node --import tsx scripts/implementation-package-tests.ts && node --import tsx scripts/sales-order-tests.ts && node scripts/implementation-coverage.mjs",
     "test:implementation-browser": "node scripts/implementation-package-browser-tests.cjs",
@@ -123,7 +132,8 @@
     "test:reviewed-gst": "node --import tsx scripts/reviewed-gst-tests.ts",
     "test:gst-compliance": "node --import tsx scripts/gst-compliance-tests.ts",
     "test:vision-foundation": "node --import tsx scripts/vision-foundation-tests.ts && node --import tsx scripts/vision-specialist-plan-tests.ts",
-    "test:production:planning": "node --import tsx scripts/production-planning-tests.ts"
+    "test:production:planning": "node --import tsx scripts/production-planning-tests.ts && node --import tsx scripts/production-line-planning-tests.ts",
+    "test:production:contracts": "node --import tsx scripts/production-planning-tests.ts && node --import tsx scripts/production-line-planning-tests.ts && node --import tsx scripts/transfer-lifecycle-tests.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

@@ -6,6 +6,8 @@ export type SalesOrderLine = {
   name: string;
   code: string;
   colour: string;
+  size?: string;
+  referenceAssets?: string[];
   quantity: number;
   unit: string;
   estimatedRate: number;
@@ -16,6 +18,7 @@ export type SalesOrderLine = {
   cancelled: number;
 };
 export type SalesOrder = {
+  productionImpactReview?: { revision: number; allocationIds: string[] };
   id: string;
   entity: string;
   reference: string;
@@ -55,6 +58,14 @@ export function validateSalesOrder(order: SalesOrder) {
 }
 export function validateSalesOrderLine(line: SalesOrderLine) {
   if (
+    line.referenceAssets !== undefined &&
+    (!Array.isArray(line.referenceAssets) ||
+      line.referenceAssets.length > 8 ||
+      new Set(line.referenceAssets).size !== line.referenceAssets.length ||
+      line.referenceAssets.some((id) => !uuid.test(id)))
+  )
+    throw Error("Choose up to eight saved reference photos.");
+  if (
     !uuid.test(line.id) ||
     !["ready", "custom"].includes(line.kind) ||
     typeof line.name !== "string" ||
@@ -63,7 +74,9 @@ export function validateSalesOrderLine(line: SalesOrderLine) {
     typeof line.code !== "string" ||
     line.code.length > 100 ||
     typeof line.colour !== "string" ||
-    line.colour.length > 100
+    line.colour.length > 100 ||
+    (line.size !== undefined &&
+      (typeof line.size !== "string" || line.size.length > 100))
   )
     throw Error("Review the requested item.");
   if (

@@ -12,6 +12,7 @@ export function More() {
       title: "Records",
       rows: [
         ["Sales invoices", "/sales/history"],
+        ["Alteration services", "/sales/services"],
         ["Purchase records", "/more/purchases"],
         ["Production records", "/production?records=1"],
       ],

@@ -48,6 +48,8 @@ export async function GET(request: Request) {
         ...result.data,
         refundPayables: result.data.refundPayables?.slice(0, 30),
         refundNext: result.data.refundPayables?.length > 30 ? offset + 30 : null,
+        amountCorrections:result.data.amountCorrections?.slice(0,30),
+        advances:result.data.advances?.slice(0,30),
         entries: result.data.entries.slice(0, 30),
         next: result.data.entries.length > 30 ? offset + 30 : null,
       },

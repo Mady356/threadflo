@@ -42,6 +42,7 @@ import "../workflows.css";
 import { WorkflowBrand } from "../WorkflowBrand";
 import { jobNextAction, jobScanQuery } from "@/lib/production/presentation";
 import dynamic from "next/dynamic";
+const IncrementalReceive = dynamic(() => import('./IncrementalReceive').then(module => module.IncrementalReceive));
 // Loaded when scanning starts; the dialog depends on the operational store.
 const ProductCodeScannerDialog = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then((m) => m.ProductCodeScannerDialog),
@@ -279,7 +280,24 @@ export function ProductionWorkspace({
   }, [data, scope, loadProduction]); // Entry is consumed once, never resets edited work on refresh.
   const restoredReceiptScope=useRef('');
   useEffect(()=>{if(!data||restoredReceiptScope.current===scope)return;restoredReceiptScope.current=scope;try{const saved=JSON.parse(localStorage.getItem(`threadflo:receive-selection:v1:${scope}`)||'null');if(saved){if(!Array.isArray(saved.jobs)||!saved.jobs.length||saved.jobs.some((j:Job)=>j.entity!==entity)||!saved.data)throw Error('Invalid receipt');setBatchReceive(saved);}}catch{setNotice('A retained receipt could not be opened. Do not repeat its confirmation until its original result is checked.');}},[data,scope,entity]);
-  async function continueReceipts(){if(openingReceipts||!Object.keys(receiptSelections).length)return;setOpeningReceipts(true);try{const details=await Promise.all(Object.values(receiptSelections).map(j=>api.load(j.id) as Promise<ProductionData&{job:Job}>));const jobs=details.map(d=>d.job);if(jobs.some(j=>!j||j.entity!==entity||j.status==='completed'||j.status==='draft'))throw Error('An issue changed. Review the current Jobs list.');const merged={...data!,workers:[...new Map(details.flatMap(d=>d.workers).map(w=>[w.id,w])).values()],products:[...new Map(details.flatMap(d=>d.products).map(p=>[p.id,p])).values()],stocks:[...new Map(details.flatMap(d=>d.stocks).map(s=>[s.id,s])).values()]};if(jobs.length===1){selectJob(jobs[0],'receive',false);}else{const saved={jobs,data:merged};localStorage.setItem(`threadflo:receive-selection:v1:${scope}`,JSON.stringify(saved));setBatchReceive(saved);}}catch(e){setNotice((e as Error).message);}finally{setOpeningReceipts(false);}}
+  async function continueReceipts() {
+    if(openingReceipts||!Object.keys(receiptSelections).length)return;
+    setOpeningReceipts(true);
+    try {
+      const details=await Promise.all(Object.values(receiptSelections).map(job=>api.load(job.id) as Promise<ProductionData&{job:Job}>));
+      const jobs=details.map(detail=>detail.job);
+      if(jobs.some(job=>!job||job.entity!==entity||job.status==='completed'||job.status==='draft'))throw Error('An issue changed. Review the current Jobs list.');
+      if(jobs.some(job=>job.receiptWorkflowVersion===2)&&!jobs.every(job=>job.receiptWorkflowVersion===2))throw Error('Receive historical final-receipt issues separately from new incremental issues. Their original receipt rules are unchanged.');
+      const merged={...data!,workers:[...new Map(details.flatMap(detail=>detail.workers).map(worker=>[worker.id,worker])).values()],products:[...new Map(details.flatMap(detail=>detail.products).map(product=>[product.id,product])).values()],stocks:[...new Map(details.flatMap(detail=>detail.stocks).map(stock=>[stock.id,stock])).values()]};
+      if(jobs.length===1)selectJob(jobs[0],'receive',false);
+      else {
+        const saved={jobs,data:merged};
+        localStorage.setItem(`threadflo:receive-selection:v1:${scope}`,JSON.stringify(saved));
+        setBatchReceive(saved);
+      }
+    } catch(error) {setNotice((error as Error).message);}
+    finally {setOpeningReceipts(false);}
+  }
   useEffect(() => {
     if (!sheet || sheetOpen.current) return;
     sheetOpen.current = true;
@@ -678,6 +696,13 @@ export function ProductionWorkspace({
     additional: "Send additional materials",
     transfer: "Recorded stock move",
   };
+  function returnToJobs() {
+    setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});
+    setSheet(null);setJob(null);setDirty(false);sheetOpen.current=false;
+    localStorage.removeItem(`threadflo:receive-selection:v1:${scope}`);
+    window.history.replaceState({...window.history.state,productionSheet:false,productionView:false},'',`/production?entity=${encodeURIComponent(entity)}`);
+    void api.load();
+  }
   return (
     <section className="pr-workspace" ref={root}>
       {!job&&!selectedWorker?<HomeHeader title="Production" action={selectingReceipts?<button className="final-receive-cancel" disabled={openingReceipts} onClick={()=>{setSelectingReceipts(false);setReceiptSelections({});}}>Cancel</button>:undefined}/>:null}
@@ -1983,8 +2008,8 @@ export function ProductionWorkspace({
           }}
         />
       ) : null}
-      {sheet==='receive'&&job?.receiptMode==='grouped'?<JobReceive key={`${job.id}:${job.revision}`} job={job} data={data} user={auth.user?.id||''} disabled={locked} error={api.error} uncertain={api.uncertain} onClose={closeSheet} record={payload=>run('receive',payload)} check={()=>void api.check()} retry={()=>void api.retry()}/>:null}
-      {batchReceive?<MultiIssueReceive jobs={batchReceive.jobs} data={batchReceive.data} user={auth.user?.id||''} onClose={()=>{setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});}} onRecorded={()=>{localStorage.removeItem(`threadflo:receive-selection:v1:${scope}`);setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});void api.load();}}/>:null}
+      {sheet==='receive'&&job?.receiptWorkflowVersion===2?<IncrementalReceive key={job.id} jobs={[job]} data={data} user={auth.user?.id||''} selectionCache={`threadflo:receive-selection:v1:${scope}`} onClose={returnToJobs} onRecorded={returnToJobs}/>:sheet==='receive'&&job?.receiptMode==='grouped'?<JobReceive key={`${job.id}:${job.revision}`} job={job} data={data} user={auth.user?.id||''} disabled={locked} error={api.error} uncertain={api.uncertain} onClose={closeSheet} record={payload=>run('receive',payload)} check={()=>void api.check()} retry={()=>void api.retry()}/>:null}
+      {batchReceive?batchReceive.jobs.every(job=>job.receiptWorkflowVersion===2)?<IncrementalReceive jobs={batchReceive.jobs} data={batchReceive.data} user={auth.user?.id||''} selectionCache={`threadflo:receive-selection:v1:${scope}`} onClose={returnToJobs} onRecorded={returnToJobs}/>:<MultiIssueReceive jobs={batchReceive.jobs} data={batchReceive.data} user={auth.user?.id||''} onClose={()=>{setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});}} onRecorded={()=>{localStorage.removeItem(`threadflo:receive-selection:v1:${scope}`);setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});void api.load();}}/>:null}
       {composing?<JobIssueComposer key={`${entity}:${job?.id||'new'}`} entity={entity} user={auth.user?.id||''} data={data} initialOrder={fromOrder} initialJob={draft&&job?.orderGroups?.length?job:undefined} disabled={locked} command={api.command} onClose={()=>{setComposing(false);setFromOrder(undefined);}} onSaved={savedJob=>{setComposing(false);setFromOrder(undefined);selectJob(savedJob,null,false);}}/>:null}
     </section>
   );

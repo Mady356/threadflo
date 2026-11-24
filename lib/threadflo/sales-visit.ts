@@ -14,6 +14,7 @@ export type SalePayment = {
   id: string;
   mode: "Cash" | "UPI" | "Card" | "Bank transfer";
   amount: number;
+  reference?: string;
 };
 export type SalesVisit = {
   id: string;
@@ -44,6 +45,8 @@ export type SalesVisit = {
   view: "items" | "bill";
   scroll: number;
   payments: SalePayment[];
+  credits?: {id:string;kind:'return'|'adjustment';amount:number}[];
+  advanceAllocations?: {id:string;amount:number}[];
   noPurchaseReason: string;
   exchange?: {
     residual?: 'Store credit'|'Refund';
@@ -61,6 +64,9 @@ export type SalesVisit = {
   };
 };
 export type VisitRecord = {
+  adjusted?: number;
+  balance_due?: number;
+  amountCorrections?: {id:string;reference:string;amount:number;date:string;reason:string;settlement:string}[];
   lifecycle?: "In progress" | "Completed";
   invoice_number?: string;
   id: string;
@@ -76,11 +82,35 @@ export type VisitRecord = {
   returned: number;
   fulfilled: boolean;
   receipts?: Receipt[];
+  collections?: CollectionDocument[];
+  collectionDocumentsAvailable?: boolean;
   lines?: FulfilmentLine[];
   events?: { kind: string; created_at: string }[];
 };
+export type CollectionDocument = {
+  event_id: string;
+  reference: string;
+  accounting_date: string;
+  amount: number;
+  due_before: number;
+  due_after: number;
+  actual_received_total: number;
+  created_at: string;
+  snapshot: {
+    invoice: string | null;
+    customer: string | null;
+    customerPhone?: string | null;
+    issuer?: string;
+    recordedBy?: string;
+    locationId: string;
+    location: string;
+    methods: {mode: string; amount: number; reference: string}[];
+    verification: "staff_recorded";
+  };
+};
 export type Receipt = {
   id: string;
+  event_id?: string;
   amount: number;
   mode: string;
   status: string;

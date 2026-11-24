@@ -1,5 +1,9 @@
 "use client";
 import { SalesTransportEvidence } from "./SalesTransportEvidence";
+import {SalesCartSheet} from './SalesCartSheet';
+import {SalesCheckout} from './SalesCheckout';
+import './sales-v2.css';
+import {invoiceBalance} from '@/lib/threadflo/sales-finance';
 import { gstStates } from "@/lib/tax/states";
 import { saleTax } from "@/lib/tax/sales";
 import { HomeHeader } from "../foundation";
@@ -7,7 +11,6 @@ import {InvoiceReview} from './InvoiceReview';
 import {accountingToday} from "@/lib/threadflo/accounting-date";
 import {TallyFinancialStatus} from "./TallyFinancialStatus";
 import {PiecePicker} from '../retail/PiecePicker';
-import {RetailCart} from '../retail/Cart';
 import {CustomerSignIn,type RetailCustomer} from '../retail/CustomerSignIn';
 import {ContactPermission} from '../retail/ContactPermission';
 import {SavedItems} from '../retail/SavedItems';
@@ -40,12 +43,16 @@ import {
   type SalesVisit,
 } from "@/lib/threadflo/sales-visit";
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
-import { Button, Sheet, Photo, Empty, money } from "../ui";
+import { Button, Sheet, Photo, Empty, TaskHeader, money } from "../ui";
 import { SalesCatalogue } from "./SalesCatalogue";
 import {SalesNavigator} from './SalesNavigator';
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
-import { SalesBill } from "./SalesBill";
+import { IssuedInvoiceRecord, InvoiceCollectionFooter } from "./IssuedInvoiceRecord";
+import { InvoiceDetails, InvoiceDetailsFooter } from "./InvoiceDetails";
+import { RecordInvoicePayment } from "./RecordInvoicePayment";
+import { PaymentReceipt } from "./PaymentReceipt";
 import { InvoiceShare } from "./InvoiceShare";
+import { ServiceInvoiceRecord } from "./ServiceInvoiceRecord";
 import { CustomerProfile } from "./CustomerProfile";
 import { VisitContextEditor } from "./VisitContextEditor";
 import { SalesCollection } from "./SalesCollection";
@@ -60,8 +67,7 @@ const ProductCodeScannerDialog = dynamic(() =>
 
 /** A new sale document for the active branch, built from the workspace bootstrap. */
 function newSaleDocument(workspace: Bootstrap, userId: string): VoucherDocument {
-  const date = new Date(),
-    localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
+  const localDate = accountingToday(),
     entity = workspace.entities.find((e) => e.id === workspace.activeEntityId),
     location = workspace.locations.find((l) => l.company_entity_id === workspace.activeEntityId);
   return {
@@ -158,12 +164,28 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     openedAction = useRef(false),
     returnToCollection = useRef(false);
   const [collection, setCollection] = useState<Record<string, number>>({});
+  const [receiptId,setReceiptId]=useState<string|null>(params.get('receipt'));
   const workspace = useSalesWorkspace(),
     auth = useAuth(),
     router = useRouter(),
     state = useSalesVisit(initial, scope),
     { visit, record, update } = state;
   const [productQty, setProductQty] = useState(1);
+  const [hasOtherDrafts, setHasOtherDrafts] = useState(false);
+  const draftEntity = String(visit.document.h.company_entity_id || '');
+  useEffect(() => {
+    const controller = new AbortController();
+    setHasOtherDrafts(false);
+    void fetch(`/api/sales/drafts?${new URLSearchParams({entity:draftEntity,exists:'1',exclude:visit.id})}`, {cache:'no-store',signal:controller.signal})
+      .then(async response => {if(!response.ok)throw Error();return response.json();})
+      .then(body => {if(!controller.signal.aborted)setHasOtherDrafts(body.hasDrafts === true);})
+      .catch(() => {/* Draft sales remains accessible through More if the lightweight lookup fails. */});
+    return () => controller.abort();
+  }, [draftEntity, visit.id]);
+  const [cartOpen,setCartOpen]=useState(false),[checkoutOpen,setCheckoutOpen]=useState(false),[addedMessage,setAddedMessage]=useState('');
+  const restoredCheckout=useRef(false);
+  useEffect(()=>{if(!state.ready||visit.status!=='active'||restoredCheckout.current)return;restoredCheckout.current=true;if(params.get('checkout')==='1')setCheckoutOpen(true);else if(visit.view==='bill')setCartOpen(true);if(visit.view==='bill')update(v=>{v.view='items';});},[state.ready,visit.status,visit.view,params,update]);
+  useEffect(()=>{if(!addedMessage)return;const timer=setTimeout(()=>setAddedMessage(''),2200);return()=>clearTimeout(timer);},[addedMessage]);
   const [reviewPayment,setReviewPayment]=useState(false);
   const [customerProfile,setCustomerProfile]=useState(false);
   const pendingSave=useRef<string|null>(null);
@@ -174,9 +196,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     [message, setMessage] = useState(""),
     [request, setRequest] = useState(""),
     [split, setSplit] = useState(false),
-    [lineDraft, setLineDraft] = useState<VoucherLine | null>(null),
-    [followPayments, setFollowPayments] = useState<SalesVisit["payments"]>([]),
-    [paymentDate,setPaymentDate]=useState(accountingToday());
+    [lineDraft, setLineDraft] = useState<VoucherLine | null>(null);
   const [pieceLineId,setPieceLineId]=useState<string|null>(null),[scannedPiece,setScannedPiece]=useState<RetailPiece>(),[resumeChanges,setResumeChanges]=useState<{id:string;changes:string[]}|null>(null);
   useEffect(()=>setReviewPayment(false),[sheet]);
   const sheetHistory = useRef(false);
@@ -194,7 +214,17 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     loc = String(visit.document.h.godown),
     canOverride = ["owner", "admin", "manager"].includes(auth.user?.role || "");
   const previewTax = issued ? null : saleTax(visit.document);
+  const recordedDue=record?invoiceBalance(record):0;
+  const custodyId=String(visit.document.lines.find(line=>line.serviceOnly)?.sourceCustodyId||'');
+  const issuedService = issued && Boolean(record) && visit.document.lines.length === 1 && Boolean(visit.document.lines[0].serviceOnly);
+  const [invoicePanel, setInvoicePanel] = useState<{id: string; view: "invoice" | "history" | "details"}>({id: "", view: "invoice"}),
+    [sharedInvoiceId, setSharedInvoiceId] = useState<string | null>(null);
+  const invoiceHistory = invoicePanel.id === visit.id && invoicePanel.view === "history",
+    invoiceDetails = invoicePanel.id === visit.id && invoicePanel.view === "details",
+    wholesaleRecord = issued && !issuedService && String(visit.document.h.sale_type).toLowerCase() === "wholesale";
+  function leaveCheckout(){if(custodyId)router.push(`/sales/services?id=${custodyId}`);else{setCheckoutOpen(false);setCartOpen(true);}}
   const needsTaxReview = Boolean(previewTax?.issues.length && visit.document.lines.length);
+  const checkoutBackgroundHidden = checkoutOpen && !readOnly && !sheet && !pieceLineId && !scan && !customerProfile;
   const catalogueData = useSalesCatalogue(scope, String(visit.document.h.company_entity_id), loc, visit);
   const editLine = sheet?.startsWith("line:")
     ? lineDraft?.id === sheet.slice(5)
@@ -230,7 +260,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     ? Math.min(visit.exchange.value, totals.net)
     : visit.document.h.apply_return_credit
       ? Math.min(returnCredit, totals.net)
-      : 0;
+      : Math.min(totals.net,(visit.credits||[]).reduce((n,c)=>n+c.amount,0)+(visit.advanceAllocations||[]).reduce((n,a)=>n+a.amount,0));
   useEffect(() => {
     if (!state.ready || !visit.document.h.return_source_visit_id) return;
     let live = true;
@@ -381,7 +411,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
         v.document.lines = draft.document.lines;retailVisitEvent(v,'cart_added',p.id);
       });
       setMessage("");
-      setScannedPiece(undefined);setPieceLineId(added.id);setSheet(null);
+      // Browsing stays interactive. Exact identity is selected explicitly in
+      // the cart/checkout; adding merchandise is not a reservation or a sale.
+      setAddedMessage('Added to cart');setSheet(null);
       return added.id;
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Could not add item");
@@ -430,34 +462,13 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   }
   function showPayment() {
     setMessage("");
-    const unresolved=visit.document.lines.find(l=>l.pid&&!l.stockId);
-    if(!issued&&unresolved){setScannedPiece(undefined);setPieceLineId(unresolved.id);return;}
     if (issued) {
-      setFollowPayments([
-        {
-          id: crypto.randomUUID(),
-          mode: "Cash",
-          amount: Math.max(
-            0,
-            (record?.total || 0) -
-              (record?.returned || 0) -
-              (record?.paid || 0),
-          ),
-        },
-      ]);
+      state.clearCompletedOperation();
       setSheet("collect-payment");
     } else {
-      if (!visit.payments.length)
-        update((v) => {
-          v.payments = [
-            {
-              id: crypto.randomUUID(),
-              mode: "Cash",
-              amount: Math.max(0, totals.net - creditApplied),
-            },
-          ];
-        });
-      setSheet("payment");
+      // Entering checkout is not evidence of payment. Cash/UPI/etc. are
+      // explicit staff choices, reviewed before the actual receipt is posted.
+      setCartOpen(false);setSheet(null);setCheckoutOpen(true);
     }
   }
   async function selectCustomer(c:RetailCustomer){
@@ -496,6 +507,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   }
   async function action(kind: string, payload: Record<string, unknown> = {}) {
     if (await state.command(kind, payload)) {
+      if(kind==='confirm'||kind==='exchange'){setCheckoutOpen(false);setCartOpen(false);}
       setSheet(
         kind === "alteration_status" || (kind === "payment" && returnToCollection.current) ? "handover" : null,
       );
@@ -509,24 +521,13 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     const requested = params.get("action");
     if (requested === "collection") {
       openedAction.current = true;
-      setSheet("handover");
+      if(custodyId)router.replace(`/sales/services?id=${custodyId}`);
+      else setSheet("handover");
     } else if (requested === "payment") {
       openedAction.current = true;
-      setFollowPayments([
-        {
-          id: crypto.randomUUID(),
-          mode: "Cash",
-          amount: Math.max(
-            0,
-            (record?.total || 0) -
-              (record?.returned || 0) -
-              (record?.paid || 0),
-          ),
-        },
-      ]);
       setSheet("collect-payment");
     }
-  }, [params, state.ready, issued, record]);
+  }, [params, state.ready, issued, record, recordedDue, custodyId, router]);
   const field = (
     label: string,
     value: string | number,
@@ -598,10 +599,20 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     }
   }
   if (!state.ready) return <Empty title="Opening visit…" />;
-  const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><User size={20}/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><ChevronRight size={18}/></button>{!issued?<button className="wf-text-action" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push('/sales/drafts');}}>Draft sales ›</button>:null}</div>;
+  const receipt=record?.collections?.find(c=>c.event_id===receiptId);
+  if(receipt&&record)return <PaymentReceipt collection={receipt} visitId={record.id} onBack={()=>setReceiptId(null)} onInvoice={()=>{setReceiptId(null);setInvoicePanel({id:visit.id,view:'invoice'});}}/>;
+  if(issued&&record&&sheet==='collect-payment')return <RecordInvoicePayment
+    key={`${scope}:${visit.id}`} record={record} scope={scope}
+    location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}
+    canBackdate={['owner','admin'].includes(auth.user?.role||'')} busy={state.busy} error={state.error} uncertain={state.uncertain}
+    completedOperation={state.completedOperation}
+    onBack={()=>setSheet(returnToCollection.current?'handover':null)}
+    onHistory={()=>{setSheet(null);setInvoicePanel({id:visit.id,view:'history'});}}
+    onConfirm={payload=>state.command('payment',payload)} onReconcile={state.reconcile} onRetry={state.retry}/>;
+  const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><User size={20}/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><ChevronRight size={18}/></button>{!issued&&hasOtherDrafts?<button className="wf-text-action" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push('/sales/drafts');}}>Draft sales ›</button>:null}</div>;
   return (
-    <section className="sv-workspace" ref={root} style={{ height }}>
-      {!issued&&visit.view==='items'?<><HomeHeader title="Sales" action={<div className="sv-header-actions"><button className="tf-button final-new-sale" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales?visit=${crypto.randomUUID()}`);}}>New sale</button></div>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>{if(!issued&&visit.view==='bill')update(v=>{v.view='items';});else router.push('/sales/history');}}><ChevronLeft/></button><h1>{issued?'Invoice':'Cart'}</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
+    <section className={`sv-workspace sales-v2${issuedService ? " sales-v2-issued-service" : issued ? " sales-v2-issued-record" : ""}${invoiceDetails ? " sales-v2-invoice-detail-view" : ""}`} ref={root} style={issued ? undefined : { height }} inert={checkoutBackgroundHidden ? true : undefined} aria-hidden={checkoutBackgroundHidden ? true : undefined}>
+      {issued ? <TaskHeader title={invoiceDetails ? "Invoice details" : invoiceHistory ? "Payment history" : "Invoice"} back="/sales/history" onBack={invoiceHistory || invoiceDetails ? () => setInvoicePanel({id: visit.id, view: "invoice"}) : undefined} backLabel={invoiceHistory || invoiceDetails ? "Back to invoice" : "Back"} backIcon={invoiceDetails || wholesaleRecord ? "invoice-wholesale" : issuedService ? "people" : "invoice"}/> : visit.view==='items'?<><HomeHeader title="Sales" action={<div className="sv-header-actions"><button className="tf-button final-new-sale" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales?visit=${crypto.randomUUID()}`);}}>New sale</button></div>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>update(v=>{v.view='items';})}><ChevronLeft/></button><h1>Cart</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
       {!issued&&visit.view==='bill'?customerControl:null}
       {!issued && visit.document.h.irp_reason && <p role="status" className="sv-notice">{String(visit.document.h.irp_reason)} Draft retained for Accounts.</p>}
       {(state.error || message) && (
@@ -627,7 +638,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       )}
       <div
         className={`sv-columns ${issued ? "sv-issued" : ""}`}
-        data-view={readOnly ? "bill" : visit.view}
+        data-view={readOnly ? "bill" : "items"}
       >
         {!readOnly && (
           <div
@@ -678,35 +689,28 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
           </div>
         )}
         <div className="sv-bill-scroll">
-          {!issued?<RetailCart visit={visit} edit={id=>setSheet(`line:${id}`)} resolve={id=>{setScannedPiece(undefined);setPieceLineId(id);}} remove={id=>update(v=>{v.document.lines=v.document.lines.filter(l=>l.id!==id);})} add={()=>update(v=>{v.view='items';})} scan={()=>setScan(true)} context={()=>setSheet('context')} charges={()=>setSheet('charges')}/>:<SalesBill
-            visit={visit}
+          {invoiceDetails && record ? <InvoiceDetails record={record} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}/> : issuedService && record ? <ServiceInvoiceRecord record={record} issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} collect={showPayment} tax={()=>setSheet('tax')}/> : issued && record ? <IssuedInvoiceRecord
+            onReceipt={setReceiptId}
             record={record}
-            edit={(id) => setSheet(`line:${id}`)}
-            add={() =>
-              update((v) => {
-                v.view = "items";
-              })
-            }
-            scan={() => setScan(true)}
-            charges={() => setSheet("charges")}
-            tax={() => setSheet("tax")}
-          />}
-          {issued && (
-            <div className="sv-issued-actions">
-              <Link className="wf-text-action" href={`/sales/sales-returns?visit=${visit.id}`}>Return / Adjust ›</Link>
+            issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''}
+            location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}
+            history={invoiceHistory}
+            showHistory={() => setInvoicePanel({id: visit.id, view: "history"})}
+            details={() => setInvoicePanel({id: visit.id, view: "details"})}
+            share={() => setSharedInvoiceId(visit.id)}
+          />:null}
+          {issued && !issuedService && !invoiceHistory && !invoiceDetails && (
+            <details className="sales-v2-invoice-actions"><summary>Invoice actions</summary><div className="sv-issued-actions">
+              {custodyId?<Link className="wf-text-action" href={`/sales/services?id=${custodyId}`}>Customer garment custody / handover ›</Link>:<><Link className="wf-text-action" href={`/sales/sales-returns?visit=${visit.id}`}>Return goods ›</Link>
+              <Link className="wf-text-action" href={`/sales/sales-returns?visit=${visit.id}&mode=exchange`}>Exchange item ›</Link></>}
+              <Link className="wf-text-action" href={`/sales/corrections?visit=${visit.id}`}>Correct amount ›</Link>
               <details className="wf-invoice-other"><summary>Other: Record payment · Collection · Details ›</summary>
               {record&&['owner','admin'].includes(auth.user?.role||'')?<TallyFinancialStatus visitId={record.id} revision={record.revision}/>:null}
-              {(record?.total || 0) -
-                (record?.returned || 0) -
-                (record?.paid || 0) >
-                0 && (
+              {recordedDue > 0 && (
                 <Button
                   disabled={
                     state.busy ||
-                    (record?.total || 0) -
-                      (record?.returned || 0) -
-                      (record?.paid || 0) <=
-                      0
+                    recordedDue <= 0
                   }
                   onClick={showPayment}
                 >
@@ -714,7 +718,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                 </Button>
               )}
               {!record?.fulfilled && (
-                <Button onClick={() => setSheet("handover")}>
+                <Button onClick={() => custodyId?router.push(`/sales/services?id=${custodyId}`):setSheet("handover")}>
                   Record collection
                 </Button>
               )}
@@ -756,13 +760,17 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                   ))}
               </details>
               </details>
-            </div>
+            </div></details>
           )}
         </div>
       </div>
-      {issued&&record?<InvoiceShare record={record} onDone={setMessage}/>:null}
+      {invoiceDetails && record ? <InvoiceDetailsFooter record={record}/> : wholesaleRecord && record ? <InvoiceCollectionFooter record={record} history={invoiceHistory} collect={showPayment} share={()=>setSharedInvoiceId(visit.id)} busy={state.busy}/> : null}
+      {issued&&record?<InvoiceShare record={record} onDone={setMessage} serviceOnly={issuedService} hideFooter={wholesaleRecord || invoiceDetails} open={issuedService ? undefined : sharedInvoiceId === visit.id} onOpenChange={issuedService ? undefined : open => setSharedInvoiceId(open ? visit.id : null)}/>:null}
       {customerProfile&&visit.document.h.party?<CustomerProfile entity={String(visit.document.h.company_entity_id)} customer={String(visit.document.h.party)} onClose={()=>setCustomerProfile(false)} onUpdated={contact=>{if(!issued)update(visit=>{visit.document.h.customer_name=contact.name;visit.document.h.mobile=contact.phone;});}}/>:null}
-      {!readOnly?<footer className="sv-footer"><div className="retail-actions">{visit.view==='bill'?<><Button disabled={state.busy} onClick={async()=>{if(await state.resumeLater())setMessage('Visit saved.');}}>Save visit</Button><Button variant="primary" disabled={state.busy||!visit.document.lines.length} onClick={showPayment}>Checkout</Button></>:<><Button variant="primary" onClick={()=>update(v=>{v.view='bill';})}>{visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0)} pcs · View cart · {money(totals.net)}</Button></>}</div></footer>:null}
+      {addedMessage?<div className="sales-v2-added" role="status" aria-live="polite">{addedMessage}</div>:null}
+      {!readOnly&&visit.document.lines.length?<footer className="sv-footer"><Button variant="primary" disabled={state.busy} onClick={()=>setCartOpen(true)}>{visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0)} pcs · View cart · {money(totals.net)}</Button></footer>:null}
+      {cartOpen&&!readOnly?<SalesCartSheet visit={visit} busy={state.busy} update={update} onClose={()=>{setCartOpen(false);if(visit.view==='bill')update(v=>{v.view='items';});}} onCheckout={showPayment} onPiece={id=>{setCartOpen(false);setScannedPiece(undefined);setPieceLineId(id);}} onOrder={async()=>{if(await state.resumeLater())router.push(`/sales/orders?new=1&fromVisit=${visit.id}`);}} onCustom={async()=>{if(await state.resumeLater())router.push(`/sales/orders?new=1&fromVisit=${visit.id}&custom=1`);}}/>:null}
+      {checkoutOpen&&!readOnly?<SalesCheckout visit={visit} busy={state.busy} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} credit={creditApplied} needsTaxReview={needsTaxReview} error={state.error||message} uncertain={state.uncertain} update={update} onBack={leaveCheckout} onCart={()=>{setCheckoutOpen(false);setCartOpen(true);}} onCustomer={()=>setSheet('customer')} onLocation={()=>setSheet('location')} onCharges={()=>setSheet('charges')} onTax={()=>setSheet('tax')} onPiece={id=>{setScannedPiece(undefined);setPieceLineId(id);}} onChannel={channel=>void changeChannel(channel)} onConfirm={()=>void action(visit.exchange?'exchange':'confirm',{})} onReconcile={()=>void state.reconcile()} onRetry={()=>void state.retry()}/>:null}
       {sheet && (
         <Sheet
           title={
@@ -1357,30 +1365,16 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
               </>
             )}
             {sheet==='payment'&&reviewPayment?<InvoiceReview visit={visit} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} credit={creditApplied} busy={state.busy} needsTaxReview={needsTaxReview} back={()=>setReviewPayment(false)} confirm={()=>void action(visit.exchange?'exchange':'confirm',{})}/>:null}
-            {(sheet === "payment" && !reviewPayment || sheet === "collect-payment") &&
+            {(sheet === "payment" && !reviewPayment) &&
               (() => {
-                const payments = issued ? followPayments : visit.payments,
-                  amount = issued
-                    ? Math.max(
-                        0,
-                        (record?.total || 0) -
-                          (record?.returned || 0) -
-                          (record?.paid || 0),
-                      )
-                    : Math.max(0, totals.net - creditApplied);
+                const payments = visit.payments,
+                  amount = Math.max(0, totals.net - creditApplied);
                 let allocation:
                   ReturnType<typeof paymentAllocation> | undefined;
                 try {
                   allocation = paymentAllocation(payments, amount);
                 } catch {}
-                const change = (fn: (p: SalesVisit["payments"]) => void) =>
-                  issued
-                    ? setFollowPayments((p) => {
-                        const next = structuredClone(p);
-                        fn(next);
-                        return next;
-                      })
-                    : update((v) => fn(v.payments));
+                const change = (fn: (p: SalesVisit["payments"]) => void) => update((v) => fn(v.payments));
                 return (
                   <>
                     <div className="retail-payment-scroll">
@@ -1396,7 +1390,6 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                           : "GST included · nothing received yet"}
                       </small>
                     </div>
-                    {issued&&["owner","admin"].includes(auth.user?.role||"")?<label>Payment date<input aria-label="Customer payment date" type="date" min={String(visit.document.h.date)} max={accountingToday()} value={paymentDate} onChange={e=>setPaymentDate(e.target.value)}/></label>:null}
                     {payments.map((p, i) => (
                       <div key={p.id}>
                         <label>
@@ -1605,13 +1598,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     <Button
                       variant="primary"
                       disabled={state.busy || !allocation || (!issued && needsTaxReview)}
-                      onClick={() =>
-                        issued ? void action('payment',{payments:followPayments,...(['owner','admin'].includes(auth.user?.role||'')?{accountingDate:paymentDate}:{})}) : setReviewPayment(true)
-                      }
+                      onClick={() => setReviewPayment(true)}
                     >
-                      {issued
-                        ? `Record ${money(allocation?.paid || 0)} payment`
-                        : "Review invoice"}
+                      Review invoice
                     </Button>
                   </>
                 );

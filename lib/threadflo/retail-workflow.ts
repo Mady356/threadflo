@@ -55,3 +55,6 @@ export function purchaseMatchingKey(doc:VoucherDocument){return JSON.stringify([
 
 /** Custody/quality/reservation predicate shared by all retail read and confirm paths. */
 export const saleableUnit=(u:{status?:string;quantity?:unknown;metadata?:Record<string,unknown>})=>u.status==='in_stock'&&Number(u.quantity)>0&&!u.metadata?.reservation&&!u.metadata?.condition&&u.metadata?.inventoryStage!=='wip'&&u.metadata?.ownership!=='customer';
+/** A held piece is usable only in the exact matching SO line, revalidated under
+ * the commit transaction's source-order and physical-stock locks. */
+export const saleableForOrderLine=(u:{status?:string;quantity?:unknown;metadata?:Record<string,unknown>},line:VoucherLine)=>saleableUnit(u)||Boolean(line.sourceSalesOrderId&&line.sourceSalesOrderLineId&&u.status==='reserved'&&Number(u.quantity)>0&&!u.metadata?.condition&&u.metadata?.ownership!=='customer'&&u.metadata?.inventoryStage!=='wip'&&u.metadata?.salesOrder===line.sourceSalesOrderId&&u.metadata?.salesOrderLine===line.sourceSalesOrderLineId);

@@ -263,7 +263,7 @@ export function SalesCatalogue({
                       alt=""
                     />
                   </button>
-                  {variant.length ? (
+                  {!item.stock.here ? <span className="wf-stock-state">{item.stock.label}</span> : variant.length ? (
                     <span className="wf-variant-badge">
                       {[...new Set(variant)].join(" / ")}
                     </span>
@@ -288,9 +288,6 @@ export function SalesCatalogue({
                 <small className="wf-code" title={item.line.code || undefined}>
                   {item.line.code || "Code not set"}
                 </small>
-                {!item.stock.here ? (
-                  <small className="wf-stock-state">{item.stock.label}</small>
-                ) : null}
                 {item.line.priceKnown === false ? (
                   <Button
                     variant="contextual"
@@ -304,6 +301,7 @@ export function SalesCatalogue({
                     {quantity > 0 ? (
                       <IconButton
                         icon="minus"
+                        surface="inset"
                         label={`Decrease ${item.product.title}`}
                         disabled={!ready || quantity <= 0}
                         onClick={() => decrement(item.product.id)}
@@ -318,6 +316,7 @@ export function SalesCatalogue({
                     ) : null}
                     <IconButton
                       icon="plus"
+                      surface="inset"
                       label={`Add ${item.product.title}`}
                       disabled={
                         !item.stock.here ||

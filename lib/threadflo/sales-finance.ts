@@ -1,0 +1,110 @@
+import type { VoucherDocument } from "./voucher-config";
+import { saleTax } from "@/lib/tax/sales";
+import type { GstSnapshot } from "@/lib/tax/gst";
+
+export type AmountCorrectionLine = { lineId: string; unitPrice: number };
+export type AmountCorrectionPreview = {
+  original: GstSnapshot;
+  revised: GstSnapshot;
+  amount: number;
+  lines: {
+    lineId: string;
+    quantity: number;
+    oldPrice: number;
+    newPrice: number;
+  }[];
+};
+const canonical = (value: unknown): string =>
+  JSON.stringify(value, (_key, v) =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.keys(v)
+            .sort()
+            .map((k) => [k, v[k]]),
+        )
+      : v,
+  );
+/** Recalculate with the original dated, reviewed classifications and full
+ * invoice discount/charge allocation. Never infer tax from a catalogue title.
+ * This prepares a separate adjustment; it never mutates the issued document. */
+export function amountCorrectionPreview(
+  document: VoucherDocument,
+  changes: AmountCorrectionLine[],
+  previous?: GstSnapshot,
+  prices?: Record<string, number>,
+): AmountCorrectionPreview {
+  const original = document.taxSnapshot;
+  if (
+    !original ||
+    original.version !== "gst-in-v1" ||
+    !changes.length ||
+    new Set(changes.map((l) => l.lineId)).size !== changes.length
+  )
+    throw Error("The original reviewed tax snapshot is required.");
+  const base = structuredClone(document);
+  delete base.taxSnapshot;
+  for (const line of base.lines)
+    if (prices?.[line.id] !== undefined) line.rate = prices[line.id];
+  const current = saleTax(base);
+  if (!current.snapshot || current.issues.length)
+    throw Error(
+      current.issues.join(" ") || "Review the original tax classification.",
+    );
+  const expected = previous || original;
+  if (
+    canonical(current.snapshot.totals) !== canonical(expected.totals) ||
+    canonical(current.snapshot.lines) !== canonical(expected.lines)
+  )
+    throw Error(
+      "Original tax calculation needs Accounts reconciliation before a price correction.",
+    );
+  const lines = changes.map((change) => {
+    const line = base.lines.find((l) => l.id === change.lineId),
+      price = change.unitPrice;
+    if (
+      !line ||
+      !Number.isFinite(price) ||
+      price < 0 ||
+      Math.abs(Math.round(price * 100) - price * 100) > 1e-6 ||
+      price > Number(line.rate)
+    )
+      throw Error(
+        "Only a valid downward unit-price correction is supported here.",
+      );
+    const before = Number(line.rate);
+    line.rate = price;
+    return {
+      lineId: line.id,
+      quantity: Number(line.qty),
+      oldPrice: before,
+      newPrice: price,
+    };
+  });
+  const next = saleTax(base);
+  if (!next.snapshot || next.issues.length)
+    throw Error(
+      next.issues.join(" ") || "The corrected tax calculation needs review.",
+    );
+  const amount = (expected.totals.payable - next.snapshot.totals.payable) / 100;
+  if (amount <= 0)
+    throw Error("Enter a lower price with a positive difference.");
+  return { original: expected, revised: next.snapshot, amount, lines };
+}
+
+export function invoiceBalance(record: {
+  total: number;
+  returned: number;
+  paid: number;
+  adjusted?: number;
+  balance_due?: number;
+}) {
+  return record.balance_due === undefined
+    ? Math.max(
+        0,
+        Number(record.total) -
+          Number(record.returned) -
+          Number(record.paid) -
+          Number(record.adjusted || 0),
+      )
+    : Number(record.balance_due);
+}

@@ -1,5 +1,6 @@
 "use client";
 import {saleableUnit} from '@/lib/threadflo/retail-workflow';
+import {salesPublicProduct} from '@/lib/threadflo/sales-public-product';
 import {businessDisplayCode} from '@/lib/threadflo/display-code';
 import { selectedSearchText, type CatalogueProfile } from "@/lib/smart-capture/catalogue";
 import { productLine, productPhoto, type Store } from "@/lib/threadflo/data";
@@ -24,7 +25,7 @@ function describe(s: Store, p: Store["products"][number], location: string): Cat
     elsewhere = sum(units.filter((u) => u.location_id !== location && saleableUnit(u))),
     reserved = sum(units.filter((u) => u.status === "reserved"));
   return {
-    product: p as unknown as CatalogueItem["product"],
+    product: salesPublicProduct(p) as unknown as CatalogueItem["product"],
     variants:(units.length?units:[null]).map(u=>{const product=p as any,unit=u as any;const raw=master?.gst_inclusive_retail_rate??u?.selling_price??product.metadata?.gst_inclusive_retail_rate??product.price;return {...actualVariantFacts({...p,colour:unit?.metadata?.pieceColour||product.colour,size:unit?.metadata?.pieceSize||unit?.metadata?.size||product.size},master),price:raw==null||raw===''||!Number.isFinite(Number(raw))?null:Number(raw),stock:u&&saleableUnit(u)?{[u.location_id]:u.quantity}:{}};}),
     line: {
       name: String(base.name),
