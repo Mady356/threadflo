@@ -1,0 +1,12 @@
+RUN npm run test:sales:connected; PostgreSQL 17.11 (Homebrew); 142 canonical migrations; current isolated checkout
+
+> satvaseekr-os@0.1.0 test:sales:connected
+> node --import tsx scripts/sales-connected-tests.ts
+
+PASS connected Sales scope: missing authoritative membership, foreign actor/customer, explicit owner branch denial and ungranted Sales branch all refused atomically; provisioned owner and branch-granted Sales employee accepted.
+PASS wholesale quantity/rate → bank-transfer deposit → later balance payment → collection
+PASS: equal/cheaper exchange with explicit residual credit/refund; concurrent last-piece sale, partial handover and competing return; cross-business and revoked-location reads.
+PASS C/E: atomic 6900 return + 12400 replacement + 5500 receipt, duplicate exchange, no duplicate credit, unpaid-original rejection, stockout rollback.
+PASS: counter sale; manual alteration checkout/status/collection without Production jobs; historical linked Sales/Production collection/payment; no free customer stock; anonymous likes/no-purchase; payload-bound retry; original-value held refund.
+{"entity":"20000000-0000-4000-8000-000000000004","location":"20000000-0000-4000-8000-000000000005","counter":"5f9759a4-b2e8-42e5-a837-3a7f572bb877","mixed":"a20a221b-bd3f-46da-9595-e77b183d8461","work":"3e575a90-8ca1-4959-a8c0-a3dd1c46c1cc"}
+{"command":"npm run test:sales:connected","status":"PASS","exitCode":0,"postgres":"17.11 (Homebrew)","migrations":142,"checkout":"/private/tmp/threadflo-release-audit","fixtureIdentity":{"actor":"20000000-0000-4000-8000-000000000001","business":"20000000-0000-4000-8000-000000000002","group":"20000000-0000-4000-8000-000000000003","entity":"20000000-0000-4000-8000-000000000004","customer":"20000000-0000-4000-8000-000000000006"},"diagnosis":{"auth_user_exists":true,"legacy_owner_exists":true,"authoritative_profile_role":"owner","business_group_matches":true,"branch_matches":true,"customer_matches":true,"explicit_branch_denial":false}}

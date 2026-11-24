@@ -154,6 +154,55 @@ async function main() {
   }
   const counter = visit([saree, stole]);
   counter.payments = [{ id: randomUUID(), mode: "UPI", amount: 8150 }];
+  // auth.users and the legacy operational users row do not grant membership.
+  // The authoritative production sign-in contract provisions user_profiles.
+  const scopeFacts = (await db.query(`select
+    (select role from user_profiles where user_id=$1 and business_id=$2) authoritative_role,
+    exists(select 1 from business_groups where id=$3 and auth_business_id=$2) group_matches,
+    exists(select 1 from company_entities where id=$4 and business_group_id=$3) branch_matches,
+    exists(select 1 from customers where id=$5 and business_group_id=$3) customer_matches`,
+    [actor.userId,actor.businessId,actor.businessGroupId,entity,customer])).rows[0];
+  assert.deepEqual(scopeFacts,{authoritative_role:null,group_matches:true,branch_matches:true,customer_matches:true});
+  async function operationalSnapshot() {
+    const tables=["sales_visits","sales_visit_lines","sales_visit_events","sales_receipts","sale_entries","sale_line_items","inventory_units","inventory_movements","accounting_transactions","sales_return_resolutions","sales_order_invoice_allocations","sales_order_reservations"];
+    return Promise.all(tables.map(async table=>({table,rows:(await db!.query(`select coalesce(jsonb_agg(row order by row::text),'[]') value from (select to_jsonb(t) row from ${table} t) rows`)).rows[0].value})));
+  }
+  async function rejectedWithoutChanges(operation: () => Promise<unknown>, expected: RegExp) {
+    const before=await operationalSnapshot();
+    await assert.rejects(operation,expected);
+    assert.deepEqual(await operationalSnapshot(),before,"Rejected scope checks must leave stock, visits, money and audit records unchanged");
+  }
+  await rejectedWithoutChanges(()=>command(counter,"confirm"),/customer_scope_denied/);
+  await db.query("insert into user_profiles(user_id,business_id,full_name,role) values($1,$2,'Test operator','owner')",[actor.userId,actor.businessId]);
+  await db.query("select customer_master_scope($1,$2,$3,$4)",[actor.businessId,actor.businessGroupId,entity,actor.userId]);
+
+  const foreignBusiness=randomUUID(),foreignGroup=randomUUID(),foreignEntity=randomUUID(),foreignCustomer=randomUUID(),foreignActor=randomUUID(),salesActorId=randomUUID(),otherBranch=randomUUID(),otherLocation=randomUUID();
+  await db.query("insert into businesses(id,name) values($1,'Other fictional business')",[foreignBusiness]);
+  await db.query("insert into business_groups(id,name,auth_business_id,is_demo) values($1,'Other fictional group',$2,true)",[foreignGroup,foreignBusiness]);
+  await db.query("insert into company_entities(id,name,business_group_id) values($1,'Other business branch',$2),($3,'Ungrantable Sales branch',$4)",[foreignEntity,foreignGroup,otherBranch,actor.businessGroupId]);
+  await db.query("insert into inventory_locations(id,name,company_entity_id,business_group_id) values($1,'Other branch shop',$2,$3)",[otherLocation,otherBranch,actor.businessGroupId]);
+  await db.query("insert into customers(id,name,phone,business_group_id) values($1,'Other business customer','9999999000',$2)",[foreignCustomer,foreignGroup]);
+  await db.query("insert into auth.users(id,email) values($1,'foreign-sales@example.invalid'),($2,'allowed-sales@example.invalid')",[foreignActor,salesActorId]);
+  await db.query("insert into users(id,name,role) values($1,'Other business owner','owner'),($2,'Allowed Sales employee','salesperson')",[foreignActor,salesActorId]);
+  await db.query("insert into user_profiles(user_id,business_id,full_name,role) values($1,$2,'Other business owner','owner'),($3,$4,'Allowed Sales employee','sales')",[foreignActor,foreignBusiness,salesActorId,actor.businessId]);
+  const requestFor=(v:SalesVisit)=>({id:v.id,revision:v.revision,eventId:randomUUID(),action:"confirm",document:structuredClone(v),payload:{}});
+  await rejectedWithoutChanges(()=>salesCommand({...actor,userId:foreignActor},requestFor(counter)),/customer_scope_denied/);
+  const foreignParty=visit([stole]);foreignParty.document.h.party=foreignCustomer;
+  await rejectedWithoutChanges(()=>salesCommand(actor,requestFor(foreignParty)),/Choose a customer/);
+  await db.query("insert into entity_access(user_id,company_entity_id,permissions) values($1,$2,$3)",[actor.userId,entity,{view:false,sales_entry:false}]);
+  await rejectedWithoutChanges(()=>command(counter,"confirm"),/customer_scope_denied/);
+  await db.query("delete from entity_access where user_id=$1 and company_entity_id=$2",[actor.userId,entity]);
+  const salesActor={...actor,userId:salesActorId,role:"sales" as const};
+  await rejectedWithoutChanges(()=>salesCommand(salesActor,requestFor(counter)),/authorised|authorized/);
+  await db.query("insert into entity_access(user_id,company_entity_id,permissions) values($1,$2,$3)",[salesActorId,entity,{view:true,sales_entry:true,browse_sale_products:true}]);
+  await db.query("select customer_master_scope($1,$2,$3,$4)",[actor.businessId,actor.businessGroupId,entity,salesActorId]);
+  await assert.rejects(db.query("select customer_master_scope($1,$2,$3,$4)",[actor.businessId,actor.businessGroupId,otherBranch,salesActorId]),/customer_scope_denied/);
+  const foreignBranchVisit=visit([stole]);foreignBranchVisit.document.h.company_entity_id=otherBranch;foreignBranchVisit.document.h.godown=otherLocation;
+  await rejectedWithoutChanges(()=>salesCommand(salesActor,requestFor(foreignBranchVisit)),/authorised|authorized/);
+  const employeeVisit=visit([stole]);employeeVisit.payments=[{id:randomUUID(),mode:"Cash",amount:1250}];
+  const employeeResult=await salesCommand(salesActor,requestFor(employeeVisit));
+  assert.equal(employeeResult.status,"confirmed");assert.equal(Number(employeeResult.total),1250);
+  console.log("PASS connected Sales scope: missing authoritative membership, foreign actor/customer, explicit owner branch denial and ungranted Sales branch all refused atomically; provisioned owner and branch-granted Sales employee accepted.");
   const a = await command(counter, "confirm");
   assert.equal(Number(a.result.total), 8150);
   assert.equal(Number(a.result.paid), 8150);
