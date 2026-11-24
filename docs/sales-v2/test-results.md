@@ -1,5 +1,17 @@
 # Sales V2 verification results — 23 November 2026
 
+## Cancellation and delivery continuation after local0a7bd67 — in progress
+
+Cancellation PGlite/native19-file chain passes (`cancellation-final-domain.log`, `cancellation-native.log`). Actual local HTTP (`cancellation-api-4.log`) creates the SO/3000 advance, explicitly permits Partial delivery, invoices3 with2000 advance+1150 real recorded UPI, holds1 remaining ready unit and cancels only2 open units. It proves1000 still unapplied, exact hold release, original SI/PRD/invoiced quantities/cash/stock history unchanged and one durable Production-review obligation. No hosted writes. Early fixture failures correctly enforced current customer mobile, Together delivery and separate handover; those guardrails were not weakened.
+
+Optimized build after correcting the retained trigger passes (`cancellation-delivery-build-2.log`). The earlier failed build remains described below; it is not substituted for visual evidence. Current native comparisons and operational state tests remain separate from compilation.
+
+Final checkpoint checks also pass: restored-config sequential TypeScript (`cancellation-delivery-baseline-tsc.log`), lint0 errors/140 warnings (`cancellation-delivery-final-lint.log`), complete default Sales domain chain including both new cancellation/recovery suites (`cancellation-delivery-final-domain.log`), and design ownership/existing Production SQL regression (`cancellation-delivery-final-design.log`). No lint suppression or dependency change. File20 is a separate following read-projection work item, not part of this19-file tested checkpoint.
+
+`cancellation-browser-final.log` passes native O20/O21 geometry, fonts/primary colour, loading/unavailable/stale/custody/zero-advance states, Keep open, lost committed response then reload/later403/exact identity recovery, saved result reload, both navigation actions and320px long-name handling. Actual React routes, fictional HTTP; database evidence above is separate. Direct native comparisons are under the QA root. The advance link currently opens the actual retained ledger; dedicated refund/retain/credit aftercare is not finished, and no new Order-header entry was invented.
+
+`delivery-preference-browser-2.log` passes native411px F02/F31 Sheet, exact20px SVG,19px Manrope heading and44px controls; choice/keyboard/Cancel/Close/Escape write nothing, explicit Save only, saved reload, short viewport, corrupt recovery and lost response/stale absence/later403 preserving the original request. Whole fulfilment background remains in the next visual audit. `sales-v2-fulfilment-recovery-tests.ts` checks scoped retained identity and first-attempt-vs-later-rejection behavior. Current broad Sales domain/design regression and lint pass (`cancellation-full-domain.log`, `cancellation-design-final.log`,0 errors/140 warnings in `cancellation-lint.log`), before the later delivery-recovery helper additions. The first current build caught a second retained legacy Cancel trigger still naming the removed sheet; it now routes to the same native cancellation page. It is not reported as a passing build.
+
 ## Current continuation after local b5d8a27 — in progress
 
 These checks cover the current source/finance/planning continuation, not all386 merchant states. They supersede older fail-closed notes only for the named implemented cases. No main push, hosted migration, deployment, merchant document upload or external inference occurred.

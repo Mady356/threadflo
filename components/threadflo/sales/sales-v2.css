@@ -1701,6 +1701,24 @@
   min-height: 123px;
 }
 .tf-app .sales-v2-order-revision > .tf-task-header { height:74px; min-height:74px; }
+.tf-app .sales-v2-delivery-sheet .tf-sheet { min-height:411px; max-height:calc(100dvh - 16px); padding:0 18px 22px; overflow:auto; gap:0; border-radius:18px 18px 0 0; }
+.tf-app .sales-v2-delivery-sheet .tf-grab { flex:none; margin:9px auto 6px; width:42px; height:4px; }
+.tf-app .sales-v2-delivery-sheet .tf-sheet-head { flex:none; min-height:44px; height:44px; margin:0; gap:8px; }
+.tf-app .sales-v2-delivery-sheet .tf-sheet-head h2 { margin:0; font:600 19px/29px var(--tf-font); }
+.tf-app .sales-v2-delivery-caption { flex:none; min-height:37px; margin:11px 0 0; font:400 11px/normal var(--tf-font); color:var(--tf-muted); }
+.tf-app .sales-v2-delivery-choices { display:grid; flex:none; gap:10px; }
+.tf-app .sales-v2-order-cancellation > .tf-task-header { height:74px; min-height:74px; }
+.tf-app .sales-v2-order-cancellation .sales-v2-source-context strong { min-height:23px; line-height:normal; }
+.tf-app .sales-v2-order-cancellation .sales-v2-source-context small { margin-top:4px; line-height:normal; font-weight:500; }
+.tf-app .sales-v2-order-cancellation .sales-v2-source-detail strong { min-height:23px; line-height:normal; }
+.tf-app .sales-v2-order-cancellation .sales-v2-source-detail small { min-height:21px; margin-top:6px; line-height:normal; }
+.tf-app .sales-v2-order-cancellation .sales-v2-source-detail span { min-height:23px; margin-top:0; line-height:normal; font-weight:500; }
+.tf-app .sales-v2-order-cancellation .sales-v2-revision-hero > small { margin-top:10px; line-height:normal; }
+.tf-app .sales-v2-order-cancellation aside strong { min-height:23px; line-height:normal; }
+.tf-app .sales-v2-order-cancellation aside p { margin-top:4px; line-height:normal; }
+.tf-app .sales-v2-cancellation-remaining { min-height:67px; padding-top:5px; border-bottom:1px solid var(--tf-border); }
+.tf-app .sales-v2-cancellation-remaining small { min-height:23px; line-height:normal; }
+.tf-app .sales-v2-cancellation-remaining p { margin:1px 0 0; line-height:normal; font-size:13px; font-weight:500; }
 .tf-app .sales-v2-revision-field { display:block; min-height:67px; padding-top:5px; border-bottom:1px solid var(--tf-border); }
 .tf-app .sales-v2-revision-field textarea { display:block; resize:vertical; width:100%; min-height:44px; padding:10px 0 5px; border:0; border-radius:0; background:transparent; color:var(--tf-ink); font:500 13px/20px var(--tf-font); }
 .tf-app .sales-v2-revision-field > .tf-button { justify-content:flex-start; width:100%; }

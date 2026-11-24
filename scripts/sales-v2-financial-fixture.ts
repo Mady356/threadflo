@@ -64,6 +64,7 @@ export async function salesV2FinancialFixture() {
       "20261124011425_sales_v2_kept_unit_corrections",
       "20261124012836_sales_v2_order_plan_overview",
       "20261124015755_sales_v2_planned_instruction_snapshot",
+      "20261124025802_sales_v2_cancellation_review",
     ])
       await db.exec(await readFile(`supabase/migrations/${name}.sql`, "utf8"));
     await db.query(

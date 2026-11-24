@@ -15,6 +15,8 @@ import { accountingToday } from "@/lib/threadflo/accounting-date";
 import { lookupCatalogue, catalogueLine } from "./useSalesCatalogue";
 import { OrderAdvanceLedger, type OrderAdvance } from "./OrderAdvanceLedger";
 import { SourceItemMatch } from "./SourceItemMatch";
+import { DeliveryPreferenceSheet } from "./DeliveryPreferenceSheet";
+import { canClearFulfilmentRejection, validFulfilmentRecovery } from "@/lib/threadflo/sales-fulfilment-recovery";
 import "./sales-v2.css";
 type Piece = {
   id: string;
@@ -116,7 +118,7 @@ function SalesOrderFulfilmentWorkspace() {
     try {
       const saved = JSON.parse(localStorage.getItem(key) || "null");
       if (saved) {
-        if (saved.entity !== entity || saved.order !== id) throw Error();
+        if (!validFulfilmentRecovery(saved, entity, id)) throw Error();
         setPending(saved);
       } else setPending(null);
     } catch {
@@ -152,7 +154,7 @@ function SalesOrderFulfilmentWorkspace() {
         ).reduce((n, q) => n + q, 0)
       : 0,
     locked = busy || Boolean(pending) || order?.status !== "open";
-  async function send(intent: Intent) {
+  async function send(intent: Intent, firstAttempt = false) {
     const response = await fetch("/api/sales/fulfilment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -161,7 +163,9 @@ function SalesOrderFulfilmentWorkspace() {
       body = await response.json();
     if (!alive.current) return;
     if (!response.ok) {
-      if (body.outcome === "not_applied") {
+      // A later permission/validation rejection cannot disprove an older
+      // ambiguous commit. Retain that original identity through recovery.
+      if (canClearFulfilmentRejection(firstAttempt, body.outcome)) {
         localStorage.removeItem(key);
         setPending(null);
       }
@@ -176,7 +180,7 @@ function SalesOrderFulfilmentWorkspace() {
       router.replace(`/sales/orders/fulfilment?id=${id}&entity=${entity}`);
   }
   async function commit(request: Intent["request"]) {
-    if (lock.current || !state) return;
+    if (lock.current || !state || pending) return;
     lock.current = true;
     setBusy(true);
     setError("");
@@ -189,7 +193,7 @@ function SalesOrderFulfilmentWorkspace() {
       };
       localStorage.setItem(key, JSON.stringify(intent));
       setPending(intent);
-      await send(intent);
+      await send(intent, true);
     } catch (e) {
       setSheet(null);
       setError((e as Error).message);
@@ -642,26 +646,7 @@ function SalesOrderFulfilmentWorkspace() {
         </footer>
       ) : null}
       {state && sheet === "preference" ? (
-        <Sheet title="Delivery preference" onClose={() => setSheet(null)}>
-          {(["together", "partial"] as const).map((preference) => (
-            <Button
-              key={preference}
-              disabled={locked}
-              onClick={() =>
-                void commit({
-                  action: "preference",
-                  preference,
-                  orderRevision: state.order.revision,
-                  revision: state.revision,
-                })
-              }
-            >
-              {preference === "together"
-                ? "Deliver together"
-                : "Allow partial delivery"}
-            </Button>
-          ))}
-        </Sheet>
+        <DeliveryPreferenceSheet key={`${state.order.revision}:${state.revision}`} preference={state.preference} locked={locked} busy={busy} close={() => setSheet(null)} save={preference => void commit({action:"preference",preference,orderRevision:state.order.revision,revision:state.revision})}/>
       ) : null}
       {state && sheet === "pieces" ? (
         <Sheet title="Confirm exact pieces" onClose={() => setSheet(null)}>

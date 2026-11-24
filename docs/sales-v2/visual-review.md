@@ -1,5 +1,9 @@
 # Native Figma comparison — review in progress
 
+Latest cancellation comparisons: `2464-14591-native-left-app-right.png` and `2464-14630-native-left-app-right.png` under `/private/tmp/threadflo-sales-v2-qa/comparisons`. Actual390×844 operational review/result, same fictional native counts, exact74px header/18px gutters/123px footer/48px actions. Primary colour, text-row baselines and12px Back radius were corrected after viewing the pair. Short long-name, unknown/stale/custody/zero-advance and recovery states are separate captures. Dedicated advance aftercare and the declined Order actions entry remain open; these pairs are not a claim of full workflow approval.
+
+F02/F31 native411px delivery decision sheet now matches the staged choice/explicit Save interaction, exact Close SVG and19px Manrope heading. Native and app captures are in `native-continuation` and `delivery-preference`; the visible fulfilment background is still being refactored and is not claimed as matching F01/F14. No new Action V2 variant was introduced.
+
 These are screenshots of actual operational React routes, not replacement mock pages. Reference exports are the native editable Figma frames in file `ecM1Kq4dgHe4s4uuesqtK7`. Browser shots use fictional fixtures at 390 × 844. Smaller 320 × 720 states are in the local QA root. **No merchant state is certified full visual/functional parity yet.**
 
 Figma's first 32px are preview-only device chrome. They are absent from the app. Compare top-anchored content after subtracting those 32px; compare bottom-anchored sheets/actions by their distance from the viewport bottom. Different fictional names, reference lengths, photos and quantities are data differences, not permission to alter the visual grammar. Do not compare raw whole-image pixel percentages across those differences.

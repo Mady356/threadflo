@@ -9,7 +9,10 @@ import { salesDatabase, salesLocalDB } from "@/lib/server/sales-database";
 import { boundedBody } from "@/lib/server/vision-storage";
 import { customerSearchPattern } from "@/lib/threadflo/customer-details";
 import { validateSalesOrder } from "@/lib/threadflo/sales-order";
-import {emptyOrderWorkFilters,validOrderWorkFilters} from "@/lib/threadflo/sales-order-worklist";
+import {
+  emptyOrderWorkFilters,
+  validOrderWorkFilters,
+} from "@/lib/threadflo/sales-order-worklist";
 import { describeOrderImpacts } from "@/lib/server/sales-order-impact";
 const headers = { "Cache-Control": "no-store" };
 export async function GET(request: Request) {
@@ -30,6 +33,22 @@ export async function GET(request: Request) {
     )
       throw new AuthError("Invalid order request.", 400);
     const db = salesDatabase();
+    if (params.get("review") === "cancellation") {
+      if (!UUID.test(id)) throw new AuthError("Choose the saved order.", 400);
+      const review = await db.rpc("sales_v2_cancellation_review", {
+        p_business: actor.businessId,
+        p_group: actor.businessGroupId,
+        p_entity: entity,
+        p_actor: actor.userId,
+        p_order: id,
+      });
+      if (review.error || review.data?.version !== 1)
+        throw new AuthError(
+          "Could not verify cancellation details. The reviewed Sales cancellation update must be installed; nothing changed.",
+          503,
+        );
+      return NextResponse.json(review.data, { headers });
+    }
     if (id) {
       const { data, error } = await db
         .from("sales_orders")
@@ -79,11 +98,33 @@ export async function GET(request: Request) {
     }
     if (params.get("worklist") === "1") {
       let filters: unknown;
-      try {filters=JSON.parse(params.get("filters")||JSON.stringify(emptyOrderWorkFilters));} catch {throw new AuthError("Invalid order filters.",400);}
-      if(!validOrderWorkFilters(filters) || (params.get("q")||"").length>100)throw new AuthError("Invalid order filters.",400);
-      const result=await db.rpc("sales_v2_order_worklist",{p_business:actor.businessId,p_group:actor.businessGroupId,p_entity:entity,p_actor:actor.userId,p_query:q,p_filters:filters,p_offset:offset});
-      if(result.error)throw new AuthError("Could not verify the order worklist. The reviewed Sales worklist update must be installed; your orders are unchanged.",503);
-      return NextResponse.json(result.data,{headers});
+      try {
+        filters = JSON.parse(
+          params.get("filters") || JSON.stringify(emptyOrderWorkFilters),
+        );
+      } catch {
+        throw new AuthError("Invalid order filters.", 400);
+      }
+      if (
+        !validOrderWorkFilters(filters) ||
+        (params.get("q") || "").length > 100
+      )
+        throw new AuthError("Invalid order filters.", 400);
+      const result = await db.rpc("sales_v2_order_worklist", {
+        p_business: actor.businessId,
+        p_group: actor.businessGroupId,
+        p_entity: entity,
+        p_actor: actor.userId,
+        p_query: q,
+        p_filters: filters,
+        p_offset: offset,
+      });
+      if (result.error)
+        throw new AuthError(
+          "Could not verify the order worklist. The reviewed Sales worklist update must be installed; your orders are unchanged.",
+          503,
+        );
+      return NextResponse.json(result.data, { headers });
     }
     const local = salesLocalDB();
     let rows: { document: unknown }[];
@@ -161,9 +202,31 @@ export async function POST(request: Request) {
     }
     if (body.order.entity !== body.entity)
       throw new AuthError("Order belongs to a different store.", 403);
-    if(body.order.lines.some((line:{attachments?:unknown[]})=>line.attachments?.length)) {
-      const protocol=await salesDatabase().rpc("sales_v2_attachment_version",{});
-      if(protocol.error||protocol.data!==1)throw new AuthError("Instruction attachments need the reviewed Sales database update. Nothing saved; your original draft is retained.",503);
+    if (body.action === "cancel") {
+      const version = await salesDatabase().rpc(
+        "sales_v2_cancellation_version",
+        {},
+      );
+      if (version.error || version.data !== 1)
+        throw new AuthError(
+          "The reviewed Sales cancellation update must be installed. Nothing cancelled; your original request is retained.",
+          503,
+        );
+    }
+    if (
+      body.order.lines.some(
+        (line: { attachments?: unknown[] }) => line.attachments?.length,
+      )
+    ) {
+      const protocol = await salesDatabase().rpc(
+        "sales_v2_attachment_version",
+        {},
+      );
+      if (protocol.error || protocol.data !== 1)
+        throw new AuthError(
+          "Instruction attachments need the reviewed Sales database update. Nothing saved; your original draft is retained.",
+          503,
+        );
     }
     if (
       body.order.lines.some(
@@ -196,25 +259,57 @@ export async function POST(request: Request) {
             : "Could not verify linked Production plans. Nothing saved.",
           409,
         );
-      return NextResponse.json({ impacts: await describeOrderImpacts(actor,body.entity,impact.data || []) }, { headers });
+      return NextResponse.json(
+        {
+          impacts: await describeOrderImpacts(
+            actor,
+            body.entity,
+            impact.data || [],
+          ),
+        },
+        { headers },
+      );
     }
-    if(body.order.initialAdvance&&body.action!=='save')throw new AuthError('An initial advance belongs only to a new order save.',400);
-    if(body.order.initialAdvance){const version=await salesDatabase().rpc('sales_v2_initial_advance_version',{});if(version.error||version.data!==1)throw new AuthError('The reviewed order-and-advance update must be installed. Nothing saved; your original draft is retained.',503);}
-    const { data, error } = await salesDatabase().rpc(body.order.initialAdvance?'sales_v2_order_with_initial_advance':"sales_order_command", {
-      p_business: actor.businessId,
-      p_group: actor.businessGroupId,
-      p_actor: actor.userId,
-      p_entity: body.entity,
-      p_operation: body.operation,
-      ...(body.order.initialAdvance?{}:{p_action: body.action}),
-      p_document: body.order,
-    });
+    if (body.order.initialAdvance && body.action !== "save")
+      throw new AuthError(
+        "An initial advance belongs only to a new order save.",
+        400,
+      );
+    if (body.order.initialAdvance) {
+      const version = await salesDatabase().rpc(
+        "sales_v2_initial_advance_version",
+        {},
+      );
+      if (version.error || version.data !== 1)
+        throw new AuthError(
+          "The reviewed order-and-advance update must be installed. Nothing saved; your original draft is retained.",
+          503,
+        );
+    }
+    const { data, error } = await salesDatabase().rpc(
+      body.order.initialAdvance
+        ? "sales_v2_order_with_initial_advance"
+        : "sales_order_command",
+      {
+        p_business: actor.businessId,
+        p_group: actor.businessGroupId,
+        p_actor: actor.userId,
+        p_entity: body.entity,
+        p_operation: body.operation,
+        ...(body.order.initialAdvance ? {} : { p_action: body.action }),
+        p_document: body.order,
+      },
+    );
     if (error) {
       const known: Record<string, string> = {
-        initial_advance_new_order_only: 'Initial advance must belong to a new order. Use the saved order advance ledger for later receipts.',
-        verify_actual_advance_receipt: 'Verify the advance amount, method, reference and actual receipt date. Neither order nor advance was saved.',
-        allocated_order_customer_immutable: 'Customer cannot change after an advance, reservation, invoice or Production allocation. Original customer obligations stay linked.',
-        planned_order_unit_immutable: 'A planned item must keep its original unit. Review the existing work in Production before creating different demand.',
+        initial_advance_new_order_only:
+          "Initial advance must belong to a new order. Use the saved order advance ledger for later receipts.",
+        verify_actual_advance_receipt:
+          "Verify the advance amount, method, reference and actual receipt date. Neither order nor advance was saved.",
+        allocated_order_customer_immutable:
+          "Customer cannot change after an advance, reservation, invoice or Production allocation. Original customer obligations stay linked.",
+        planned_order_unit_immutable:
+          "A planned item must keep its original unit. Review the existing work in Production before creating different demand.",
         manage_customer_garment_through_custody:
           "Manage this customer-owned garment from Alteration services. It cannot be edited, cancelled or planned as merchant stock.",
         quantity_below_existing_production_allocation:

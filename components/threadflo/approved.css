@@ -232,6 +232,17 @@ body:has(.tf-approved){background:#f6f4f2}
 /* Native Sales O05/O17–19/O25–31 instances of the shared Action/Navigation
    components. Appearance has this one owner; feature files own layout only. */
 .tf-app .sales-v2-order-revision .sales-v2-source-footer > .tf-button{height:48px;min-height:48px}
+.tf-app .sales-v2-order-cancellation .sales-v2-source-footer > .tf-button{height:48px;min-height:48px}
+.tf-app .sales-v2-order-cancellation .tf-task-header > .tf-back{border-radius:12px}
+.tf-app.tf-approved .sales-v2-delivery-sheet .tf-sheet-head .tf-icon-action{background:var(--tf-primary-soft);border-radius:10px}
+.tf-app .sales-v2-delivery-choices > button{display:grid;grid-template-columns:25px minmax(0,1fr);gap:9px;min-height:68px;padding:9px 11px 10px;border:1px solid var(--tf-border);border-radius:12px;background:var(--tf-card);color:var(--tf-ink);text-align:left;cursor:pointer}
+.tf-app .sales-v2-delivery-choices > button[aria-checked=true]{background:var(--tf-primary-soft)}
+.tf-app .sales-v2-delivery-radio{align-self:center;font:400 18px/24px var(--tf-font)}
+.tf-app .sales-v2-delivery-choices strong{display:block;min-height:20px;font:600 13px/normal var(--tf-font)}
+.tf-app .sales-v2-delivery-choices small{display:block;min-height:22px;margin-top:5px;font:400 11px/normal var(--tf-font);color:var(--tf-muted)}
+.tf-app .sales-v2-delivery-sheet .tf-sheet > .tf-primary{flex:none;margin-top:31px;height:46px;min-height:46px}
+.tf-app .sales-v2-delivery-sheet .tf-sheet > .tf-action-navigation{flex:none;margin-top:11px;height:44px;min-height:44px;border-radius:11px;font:400 12px/18px var(--tf-font)}
+.tf-app .sales-v2-order-cancellation .sales-v2-cancellation-advance{display:block;min-height:84px;padding:5px 0 0;white-space:normal;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--tf-border);border-radius:0}
 .tf-app .sales-v2-revision-field > .tf-button{min-height:44px;padding:0;border:0;border-radius:0;background:transparent;font-size:13px;font-weight:500}
 .tf-app .sales-v2-instructions-add .tf-button{padding:0 12px;min-height:46px;font-size:12px;background:transparent;border:0;border-radius:11px}
 .tf-app .sales-v2-instructions-add .tf-button:last-child{font-size:11px}

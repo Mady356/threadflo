@@ -27,6 +27,7 @@ import { salesOrderFromCart } from "@/lib/threadflo/sales-order-from-cart";
 import { InitialOrderAdvance } from "./InitialOrderAdvance";
 import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
 import { SalesOrderRevisionFlow } from "./SalesOrderRevisionFlow";
+import { SalesOrderCancellation } from "./SalesOrderCancellation";
 import "./sales-v2.css";
 
 async function readJSON(url: string, signal: AbortSignal) {
@@ -82,7 +83,7 @@ function SalesOrderEditor({
     [error, setError] = useState(""),
     [pending, setPending] = useState<Operation | null>(null),
     [sheet, setSheet] = useState<
-      "customer" | "catalogue" | "cancel" | "advance" | null
+      "customer" | "catalogue" | "advance" | null
     >(null),
     [line, setLine] = useState<SalesOrderLine | null>(null),
     [history, setHistory] = useState<
@@ -329,6 +330,7 @@ function SalesOrderEditor({
       setEditing(false);
       setReviewImpact(false);
       setSheet(null);
+      if (request.action === "cancel") router.replace(`/sales/orders?id=${body.order.id}&cancel=1`);
       if (!id) router.replace(`/sales/orders?id=${body.order.id}&saved=1`);
       else setAttempt((n) => n + 1);
     } catch (e) {
@@ -382,6 +384,8 @@ function SalesOrderEditor({
       if (alive.current) setBusy(false);
     }
   }
+  if (order && (params.get("cancel") === "1" || pending?.action === "cancel"))
+    return <SalesOrderCancellation order={order} ready={ready} pending={Boolean(pending)} busy={busy} error={error} confirm={() => void submit("cancel")} recover={() => void submit("cancel")} back={() => {setError(""); router.replace(`/sales/orders?id=${order.id}`);}} />;
   if (revisionSource && order)
     return (
       <>
@@ -478,7 +482,7 @@ function SalesOrderEditor({
               setProductionImpacts([]);
               setEditing(true);
             }}
-            onCancel={() => setSheet("cancel")}
+            onCancel={() => router.replace(`/sales/orders?id=${order.id}&cancel=1`)}
           />
         ) : (
           <SalesOrderDetails order={order} overview={overview} justSaved={params.get("saved")==="1"} />
@@ -695,7 +699,7 @@ function SalesOrderEditor({
                 <Button
                   variant="danger"
                   disabled={busy || Boolean(pending) || !ready}
-                  onClick={() => setSheet("cancel")}
+                  onClick={() => router.replace(`/sales/orders?id=${order.id}&cancel=1`)}
                 >
                   Cancel remaining demand
                 </Button>
@@ -922,27 +926,6 @@ function SalesOrderEditor({
               Use item
             </Button>
           </div>
-        </Sheet>
-      ) : null}
-      {sheet === "cancel" ? (
-        <Sheet
-          title="Cancel remaining demand?"
-          onClose={() => {
-            if (!busy) setSheet(null);
-          }}
-          paused={busy}
-        >
-          <p>
-            Only unbilled quantities are cancelled. Original order revisions and
-            invoices are retained. This does not refund or move stock.
-          </p>
-          <Button
-            variant="danger"
-            disabled={busy || Boolean(pending)}
-            onClick={() => void submit("cancel")}
-          >
-            Confirm cancellation
-          </Button>
         </Sheet>
       ) : null}
       {reviewImpact && order ? (

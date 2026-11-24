@@ -228,6 +228,16 @@ export const canonicalComponents = {
     nodes: ["2464:14490", "2464:14523", "2464:14557"],
     rule: "Native full-page edit/review/saved task, 74px header and 123px two-action footer. Linked original JI references/versions are scoped server facts; never disclose worker costs or replace issued instructions. No invented Order-header entry.",
   },
+  SalesOrderCancellation: {
+    file: "components/threadflo/sales/SalesOrderCancellation.tsx",
+    nodes: ["2464:14591", "2464:14630"],
+    rule: "Native full-page cancellation review/result, shared74px TaskHeader and123px Action V2 dock. Coherent scoped source read shows actual unapplied advance and immutable Production allocations; only open quantities cancel. Whole advance row is a44px-or-larger Navigation target. Unknown/recovery/stale states cannot submit a second cancellation. No invented Order-header entry or automatic refund/Production rollback.",
+  },
+  DeliveryPreference: {
+    file: "components/threadflo/sales/DeliveryPreferenceSheet.tsx",
+    nodes: ["2470:8565", "2471:9898"],
+    rule: "Native411px Sheet, exact20px Close, existing68px radio-selection surfaces and Action V2 footer. Selection is staged until explicit Save; Cancel, Close and Escape make no write. The radio selection is not another action-button variant. Whole fulfilment backgrounds are verified separately.",
+  },
   SalesOrderInstructions: {
     file:'components/threadflo/sales/OrderInstructions.tsx',
     node:'2464:13915',
