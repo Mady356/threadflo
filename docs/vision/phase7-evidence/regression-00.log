@@ -1,0 +1,24 @@
+
+> satvaseekr-os@0.1.0 test:vision-phase4
+> node --import tsx scripts/vision-phase4-tests.ts && node scripts/vision-motif-identity-migration-tests.mjs
+
+PASS Phase 4 flag is off by default and separate from the gallery flag
+PASS reviewers propose; owners, admins and managers confirm, accept, merge and split
+PASS merged UUIDs resolve to the survivor and a corrupt cycle resolves to nothing
+PASS identity view counts current accepted crops, flags ineligible evidence, and shows merge history
+PASS suggestions only point at confirmed identities and never accept anything
+PASS no operational writes and no score reaches an identity decision
+PASS reviewed reference proposes an identity, a manager confirms it, and replays are idempotent
+PASS unreviewed, disputed, draft, cross-branch, cross-business, and unauthorized evidence is refused
+PASS a mistaken association is corrected with history and stale edits are refused
+PASS rename keeps the identity UUID and a shared alias does not join identities
+PASS merge keeps both UUIDs, refuses cycles and stale revisions, and reverses cleanly
+PASS split moves only the chosen crops and reverses without touching the others
+PASS revoked evidence does not silently remain an accepted association
+PASS history is append-only, catalogue reads stay in branch, and drafts stay private
+PASS no product, purchase, stock, or accepted-attribute writes, and no score in any identity decision
+PASS anon and authenticated roles cannot call identity functions or read identity tables
+PASS a re-annotated region, replaced or removed photograph, inactive link, moved generation or abandoned session blocks new decisions and keeps history
+PASS merge reversal is refused after the survivor changed and both UUIDs stay intact
+PASS split reversal is refused after the target or source changed, with no partial reversal
+PASS revoking a crop after a merge or split raises the identity revision and blocks automatic reversal

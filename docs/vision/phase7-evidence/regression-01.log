@@ -1,0 +1,6 @@
+
+> satvaseekr-os@0.1.0 test:vision-phase4:concurrency
+> node scripts/vision-motif-identity-concurrency-tests.mjs
+
+PASS an accept overlapping an uncommitted revocation waits, then refuses the revoked crop
+PASS a revocation overlapping an uncommitted accept waits, then closes it with an evidence_revoked event

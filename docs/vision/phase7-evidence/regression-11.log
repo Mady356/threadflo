@@ -1,0 +1,6 @@
+
+> satvaseekr-os@0.1.0 test:sales:v2:invoice-display
+> node --import tsx scripts/sales-v2-invoice-display-tests.ts && node --import tsx scripts/sales-v2-invoice-index-tests.ts
+
+PASS issued-invoice projection: real split cash only, separate advance/credit/refund, unknown methods never Cash, source event grouping, immutable receipts and authoritative corrected due.
+PASS PGlite invoice index: confirmed sources only, filters before 20-row pagination, global corrected-balance projection, literal search, legacy references separate, tenant/actor/default-deny, minimal DTO and no money/stock writes.

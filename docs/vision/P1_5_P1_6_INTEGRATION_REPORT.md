@@ -1,11 +1,24 @@
 # Threadflo — P1-5 and P1-6 integrated backend acceptance
 
+> The opening acceptance and sections1–9 preserve the earlier hosted audit. The stabilization update immediately below and [Phase7 ledger](PHASE7_TEST_REPORT.md) are the current results; production security has since been checked and failed.
+
 Tested 2026-11-23 (IST evening; UTC timestamps in the evidence files). Branch `integration/vision-p1-5-p1-6`, built on PR #32 (`60ddbc6`). Nothing was merged to `main`, deployed, or written to staging (`zfxfdnwidxkwbznmnwoy`) or production (`hedaspnaeqwekzdeuukd`).
 
 **Verdict: CONDITIONAL.**
 - **P1-5 is CONDITIONAL PASS.** The Vision journey passes signed in against real Supabase Auth, PostgREST, Storage and the DINOv2 worker, through the real Next.js API and, for the screens listed in §5, a real browser. Two items stay NOT TESTED in the browser: camera capture (the browser pane blocks the camera), and drawing with the motif-family picker plus the promotion request form (those were driven through the API).
-- **P1-6 is PASS for the integrated set (#32, #23, #29, #21).** Their 137 migrations apply in one order on an isolated hosted database. **Owner decision (2026-11-23): #29 Sales V2 is authoritative; #16 is superseded** and will not land as-is. Its remaining guarantees are listed for porting onto V2 (§10.1). Suite caveats are in §9 (one baseline failure, one not run).
+- **P1-6 is PASS for the integrated set (#32, #23, #29, #21).** Their 137 migrations apply in one order on an isolated hosted database. **Owner decision (2026-11-23): #29 Sales V2 is authoritative; #16 is superseded** and will not land as-is. Those guarantees are now implemented and tested on V2; see the current stabilization update below. The 137-migration hosted result is historical. Suite caveats are in §9 (one baseline failure, one not run).
 - **Controlled pilot: NO-GO until the owner actions in §10.** Three Critical/High database exposures were found in the shared schema (S1–S3). They are fixed and verified on the test project only, and staging/production exposure was **NOT TESTED**.
+
+## Current stabilization update — 23 November 2026 (Los Angeles)
+
+The original hosted evidence below is preserved as historical. Current work is on isolated branch `codex/vision-phase7-real-garment-validation`, based on this report's reviewed head `d7ab9fb`, with PR #35 `5344381` cherry-picked using `-x` as **`b04b7d5`**. Original PR branches are unchanged. [Phase 7 report](PHASE7_REAL_GARMENT_VALIDATION.md) and [exact test ledger](PHASE7_TEST_REPORT.md) record current scope, evidence and remaining gates.
+
+- **Sales A is superseded; its migration/UI/tables/wrapper remain excluded.** All six guarantees now have Sales V2 implementations and database tests: immutable checkout source links; demand/exact-lot caps; explicit unit families and whole-unit rules; native two-actor final-invoice race; immutable invoiced source matches; exact ready-piece barcode lookup beyond 200 rows. The existing reserve and invoice commands remain authoritative.
+- **142 canonical migrations** (118 numbered +24 timestamped) now include the PR #35 guard plus unit, barcode, independent-review/dataset and worker-evidence additions. Guard → additions → security baseline is verified on disposable PostgreSQL17.11, with unchanged historical SQL and wrapper/security assertions. The populated migration witness preserves all rows across277 pre-existing public tables; [full ordered inventory](phase7-migration-inventory.json). No migration from this run was applied to any hosted project.
+- **Current local HTTP API and actual barcode browser flow pass**, backed by disposable PostgreSQL. The development actor adapter is explicitly separate from the historical real Supabase Auth evidence below. Camera/hardware and current hosted JWT acceptance remain unverified.
+- **Known failure remains:** `npm run test:sales:connected` returns `customer_scope_denied` on both current integration and untouched PR #29 `678ea02`. Production, Purchase, stock and security regressions have their exact results in the ledger. Full garment semantic processing also retains a documented local model timeout/colour assertion failure; no assertion is weakened.
+- **Current actual-target read-only probe:** production catalog confirms client-executable SECURITY DEFINER `apply_stock_delta` plus client-readable owner-rights stock views (P0). No client-readable RLS-less table was found. Staging advisors were empty but its direct catalog was inaccessible; staging remains BLOCKED. See [metadata evidence](phase7-target-security-evidence.json); no hosted writes or stock function invocation occurred.
+- **Pilot and production remain NO-GO.** Production security remediation and staging verification, approved migration history, independent real photographs/reviewers, authenticated full-journey/hardware and performance acceptance remain required. Phase 7 does not approve research or activate flags.
 
 ## 1. Environment
 
@@ -46,7 +59,7 @@ Every branch forks from main `8a84da0`. The failing `installer`/`isolated-accept
 | `Shell.tsx` task screens | Real: #21 removed `/purchase` on purpose | #29's added Sales paths without `/purchase` |
 | `approved.css` | Overlapping rules | Union; #21's later tertiary rules win the cascade (**design review** for Sales) |
 | #16 × #29: `SalesOrders.tsx`, `SalesWorkspace.tsx`, `sales-database.ts`, `ui.tsx`, `component-map.ts` | **Competing Sales order implementations** on the same screen (#16 actual-item matching and partial invoicing; #29 overview/preview/collections) | **Not merged. Owner decision 2026-11-23: #29 is authoritative; #16 superseded** (§10.1) |
-| #16 × #29 SQL: `sales_visit_command` | **Real migration conflict, reproduced.** #29's `20261123085926` patches `sales_visit_command` by text anchor, assuming the original body; with #16 in its `20261119` slot it aborts with `sales_v2_credit_amount_anchor_missing` | Tested corrective plan: re-version #16's unapplied migration after #29's. Then everything applies, and the wrapper chain is #16 → V2 collections → custody → fulfilment → finance → original (`integration-migration-chain-tests.ts` §3–§4). This proves SQL composition only; #16's behaviour on top of V2 is **NOT TESTED** |
+| #16 × #29 SQL: `sales_visit_command` | **Real migration conflict, reproduced.** #29's `20261123085926` patches `sales_visit_command` by text anchor, assuming the original body; with #16 in its `20261119` slot it aborts with `sales_v2_credit_amount_anchor_missing` | Historical SQL experiment only; this proposal is superseded. Never re-version or apply #16. Current chain tests explicitly exclude its tables and wrapper and validate the authoritative V2 chain. |
 
 ## 4. Migration ledger and canonical order
 
@@ -232,22 +245,22 @@ All on `integration/vision-p1-5-p1-6`, after the fixes. Logs in the session scra
    |---|---|---|
    | Explicit actual-item matching (`sales_order_item_matches`, `sales_order_match_command`) | `sales_order_source_matches`, `sales_v2_fulfilment_command`, "Confirm actual item" in `SourceItemMatch.tsx` | Covered |
    | Partial and final order invoicing (`sales_order_invoice_lines` / `_links`) | `sales_order_invoice_allocations`, advances and credits | Covered |
-   | Matching does not reserve stock | V2 reserves (`sales_order_reservations`) | **Superseded by V2's design** |
-   | Invoiced order customer/reference locked (`protect_invoiced_order_reference`) | `allocated_order_customer_immutable`, `keep_sales_reference_original`, `saved_sales_reference_must_be_retained` | Mostly covered; match lock after invoicing **to verify** |
-   | Order-linked checkout cannot be silently detached (`protect_sales_order_invoice_source` + API guard) | none found | **To verify / port** |
-   | Invoice may not exceed match or remaining quantity (`order_invoice_exceeds_match` / `_remaining`) | `order_quantity_already_held`, `release_held_pieces_before_reducing_demand` (not equivalent) | **To verify / port** |
-   | Unit-family and whole-piece safety (`sales_order_same_unit`, `whole_order_pieces_required`, `order_match_unit_changed`) | `planned_order_unit_immutable` (partial) | **To verify / port** |
-   | Competing final invoices commit once | advisory lock per operation, not per order | **To verify** |
-   | Exact-lot lookup beyond the first 100 rows | keyset paging (`sales_v2_purchase_candidates_page`) | Covered for purchase sources; order stock lookup **to verify** |
+   | Matching does not reserve stock | V2 Source matching remains non-reserving; explicit ready-piece reservation uses `sales_order_reservations` | Covered; distinct operations |
+   | Invoiced order customer/reference locked (`protect_invoiced_order_reference`) | `allocated_order_customer_immutable`, `keep_sales_reference_original`, `saved_sales_reference_must_be_retained` | Covered; native parity tests and service-role UPDATE/DELETE refusal |
+   | Order-linked checkout cannot be silently detached (`protect_sales_order_invoice_source` + API guard) | PR #35 `sales_v2_protect_order_link` | PASS: database-boundary detach/move/partial-link rejection, atomic unchanged document; explicit cart removal allowed |
+   | Invoice may not exceed match or remaining quantity (`order_invoice_exceeds_match` / `_remaining`) | V2 authoritative invoice order row locks, exact-stock checks, allocations and remaining-demand validation | PASS: repeated/excess stock, prior allocations and partial remainder |
+   | Unit-family and whole-piece safety (`sales_order_same_unit`, `whole_order_pieces_required`, `order_match_unit_changed`) | PR #35 triggers plus additive `20261123221000` explicit vocabulary | PASS: 10 discrete/12 continuous tokens, aliases/case/whitespace, decimals, unknown/null/empty and wrong-family refusal |
+   | Competing final invoices commit once | Existing V2 order `FOR UPDATE` lock and revision/remaining checks | PASS: native PG17, two scoped actors/different lots, one commit and one explicit rejection |
+   | Exact-lot lookup beyond the first 100 rows | Source keyset paging plus additive exact ready-piece barcode lookup (`20261123222000`) | PASS: >200 eligible rows, real browser/API lookup → reserve → invoice |
 
-   Method: port #16's isolated SQL and API cases (from its PR's verification list) to run against V2's functions. Where a case fails, add the guard to V2 in a new timestamped migration on #29.
+   Current evidence: `sales-v2-phase-a-parity-tests.ts`, `sales-v2-units-tests.ts`, `sales-v2-native-parity-tests.ts` and `sales-v2-barcode-live-browser-tests.cjs`. No #16 implementation is required or authorized.
 2. **Read-only checks on staging (owner, no writes):** `select defaclrole::regrole, defaclobjtype, defaclacl from pg_default_acl where defaclnamespace='public'::regnamespace;` and `select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity and has_table_privilege('anon', oid, 'select');` and `select has_function_privilege('anon','public.apply_stock_delta(uuid,uuid,uuid,numeric,text[],text,uuid,text,text,numeric)','execute');`. If any returns rows or `true`, treat S1–S3 as live incidents and ship the security migration first, on its own, through normal review.
 3. **Order of landing:**
    - (a) #30 → #31 → #32 plus this branch's 117 and 118 (Vision; flags default off). Apply 105–118 as one batch **before** any timestamped migration reaches that history.
    - (b) #23 → #29 (stacked; #29 carries #23's files byte-identical, so apply them once).
    - (c) #21, rebased on (b), with the design-system resolutions of §3.
-   - (d) `20261123235900` security baseline (or earlier, per step 2).
-   - (e) The #16 → V2 gap port (step 1), as its own PR on #29.
+   - (d) PR #35 guard, explicit unit vocabulary, barcode read/reservation guard and Phase 7 additions, in canonical timestamp order.
+   - (e) `20261123235900` security baseline last for a fresh chain. An earlier security incident response requires a separately reviewed target-history plan, never weakened grants.
 
    Each PR re-runs `integration-migration-chain-tests.ts` and `test:vision-real-schema`.
 4. **Avoid double application:** #23's three files appear in #29 unchanged, so apply by version and never re-run them. The test project's history is the record (`supabase_migrations.schema_migrations`: 137 rows).
@@ -256,7 +269,7 @@ All on `integration/vision-p1-5-p1-6`, after the fixes. Logs in the session scra
 ## 11. Not done, and why
 
 - The staging/production exposure probe (S5) was blocked by the session's permission policy.
-- #16 code integration: owner decision.
+- #16 code integration is explicitly rejected by the owner. Its six guarantees are implemented on V2; see current evidence above.
 - The failing `installer`/`isolated-acceptance` CI on #16, #21 and #23 was not investigated.
 - Camera capture in a browser (the pane blocks the camera).
 

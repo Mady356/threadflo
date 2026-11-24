@@ -35,3 +35,24 @@ RLS/default-deny is enabled; browser roles have no table/RPC access. Server read
 Final DDL installed from scratch in native `threadflo_production_fixture_collections_o` (financial/replay/two-collector race) and `_n` (privileges), plus PGlite. The existing **isolated fictional** API fixture `threadflo_sales_v2_test_i` received the additive table/function and the reviewed local privilege adjustment; it was not reset. It now contains all eight files' effects. No hosted/staging/production application or migration-history mutation occurred.
 
 Deploy gate: restore/reconcile the real schema first, apply dependencies then this file before enabling the new Collections write path. An older schema still opens original invoices; collection entry fails closed with a migration-required message rather than silently omitting receipt documents. Before first new receipt, a reviewed backup can restore the previous command. After receipts exist, disable dependent writes and fix forward: retain all RC/event/sequence/source records and never undo money by deleting receipt documents.
+
+## PR #35 consolidation and exact barcode follow-up — 23 November 2026
+
+The authoritative order/invoice/reservation model remains Sales V2. PR #16's migration, order tables and command wrapper are not installed. The isolated integration cherry-pick is `b04b7d5` (upstream PR #35 head `5344381`); original PR branches are preserved.
+
+After the eight Sales V2 migrations above, the canonical integration order is:
+
+1. `20261123220000_sales_v2_order_link_guards.sql`: existing PR #35 linkage, whole-piece and source-unit triggers.
+2. `20261123221000_sales_v2_unit_vocabulary.sql`: additive correction to the classifier and its two triggers; replaces only the inspected private order normalizer's unit-validation clause, retaining wrapper/locking/privilege boundaries. No historical migration or persisted order/invoice is rewritten.
+3. `20261123222000_sales_v2_ready_barcode_lookup.sql`: read-only service-executable `SECURITY INVOKER` lookup scoped to the authenticated server actor's business/group/branch and saved Ready order line. Returns a strict cost-free physical-piece DTO only after eligibility checks. Cross-branch codes and unknown codes both return `not_found`; ambiguous shared barcodes return `not_eligible`. The existing reservation command revalidates revision, barcode, quantity, variant, ownership, condition and reservation under locks; the additive reservation trigger also rechecks the same Ready eligibility predicate, including Source matches owned by other open orders. Lookup writes no stock/reservation/invoice/money records.
+4. `20261123235900_security_client_role_baseline.sql`: remains after all Sales guards/reads; client roles cannot execute the new lookup/internal functions. The existing stock mutation, owner-rights-view and default-deny RLS checks remain required.
+
+The two new versions were selected after the complete all-remote migration inventory proved them unused, as required by the task. They use explicit timestamp versions; no already applied migration was renamed or edited. No hosted migration or advisor execution is implied by local SQL privilege/security tests. The complete inventory/count and native full-chain evidence belong to the consolidated integration report.
+
+Unit evidence: order/Purchase selectors expose `pcs`, `set`, `m`/`mtr`, `kg`; existing validators additionally recognize `g`, `l`, `litre`, `metre`, `meter`; tax/Purchase piece aliases include `pc`, `piece`, `pieces`, `no`, `nos`, `nos.`; Production supports `sets`; customer-custody intake explicitly persists `service`; the typed clothing measurement schema supports `mm`, `cm`, `inch`, `yard`. There is no finite imported Tally/UQC unit registry: imported units are free text and require classification review.
+
+- Discrete: `pcs`, `pc`, `piece`, `pieces`, `no`, `nos`, `nos.`, `set`, `sets`, `service`; fractional quantities are refused.
+- Continuous: `m`, `mtr`, `metre`, `meter`, `kg`, `g`, `l`, `litre`, `mm`, `cm`, `inch`, `yard`; legitimate decimal quantities are accepted by the order and allocation guards.
+- Null, empty, whitespace-only and unknown units fail closed with `order_unit_unclassified` (or the existing required-unit validation at order entry). Case and surrounding whitespace are ignored for classification. Existing piece/metre aliases retain their family identities; other measures remain distinct (`kg` versus `g`, `l` versus `litre`, `yard` versus `m`). No conversions are inferred.
+
+Local validation includes independent PGlite unit/parity suites and native PostgreSQL 17.11 unit/parity/concurrent-final-invoice tests. Ordinary fulfilment and Sales order SQL regressions pass. Browser/API evidence is recorded separately in `test-results.md`; fictional development-token actor tests do not certify hosted Supabase JWT/RLS acceptance or full Figma parity.

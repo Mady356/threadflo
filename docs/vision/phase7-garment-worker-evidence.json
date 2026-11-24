@@ -1,0 +1,25 @@
+{
+  "evidenceClass": "engineering-fixture",
+  "empiricalTesting": "NOT_RUN",
+  "sareeAccuracy": "NOT_EVALUATED — insufficient independently reviewed real-garment evidence",
+  "environment": "Disposable native PostgreSQL 17; existing minimal garment-local-db.ts migration 031 fixture; original local model environment read only; source store under /private/tmp",
+  "photograph": "fixtures/visual-decomposition/kurta_front.png",
+  "tests": [
+    { "name": "garment-local-db.ts", "status": "PASS", "exitCode": 0 },
+    { "name": "garment-lease-tests.ts", "status": "PASS", "exitCode": 0, "coverage": "Independent-process heartbeat, claim race, expired-worker recovery, stale publication fencing, lost-response retry, deadline, killed-process partial preservation, cancellation, browser refusal and tenant capacity" },
+    { "name": "garment-kurta-local.ts", "status": "PASS", "exitCode": 0, "coverage": "Actual worker reached needs_review in one leased attempt and preserved basic results after semantic timeout" },
+    { "name": "garment-integration-tests.ts", "status": "FAIL", "exitCode": 1, "assertion": "Expected a colour.primary='green' proposal; absent after Qwen semantic timeout. Later integration assertions were NOT RUN." }
+  ],
+  "worker": {
+    "jobId": "e1b382a9-d166-4bc3-88b2-e3ea2e8518d4",
+    "status": "needs_review",
+    "attempts": 1,
+    "wholeJobElapsedMs": 196241,
+    "wholeJobElapsedInterpretation": "Actual existing kurta test duration including stages and process overhead; not a model-only latency",
+    "regions": 53,
+    "sam2": { "status": "needs_review", "device": "mps", "checkpointSha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69" },
+    "dinov2": { "status": "ready", "device": "mps", "modelId": "threadflo.dinov2-vits14-384" },
+    "semantic": { "status": "unavailable", "stageStatus": "failed", "errorCode": "model_timeout", "startedAt": "2026-11-24T06:09:14.324Z", "completedAt": "2026-11-24T06:12:14.591Z", "proposals": 0 }
+  },
+  "limitations": "Checked-in kurta fixture only; not independent real-saree evaluation, signed-in employee acceptance, real camera verification or production performance. The semantic timeout and green-colour assertion failure remain unresolved; no tests or requirements were weakened. Local concurrent CPU/GPU load was present. The disposable database was stopped after the suite."
+}

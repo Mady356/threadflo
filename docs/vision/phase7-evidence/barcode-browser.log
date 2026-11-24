@@ -1,0 +1,1 @@
+PASS real barcode API/browser: beyond first 200 pieces -> exact lookup -> stale reserve refused -> refreshed reserve -> existing invoice checkout -> authoritative allocation and one deduction.

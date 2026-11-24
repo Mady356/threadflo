@@ -2,6 +2,31 @@
 
 Latest functional commit: **`48e92b52fdf8cb91e6fc217579a78eae73a9a939`** (native Collections, immutable linked receipts, protected export/print). Earlier `4c661db` invoice-index/details/lint evidence and earlier `bea5e2c` / `5529ac4` evidence remain scoped below. Documentation/evidence is committed afterward. Main baseline `8a84da0cf467e9940937805f78420a1aab0f3da0` was checked again; Production dependency `fe7cf6d6dcd611307e7bc79a4dcfda2c7269bc7c` (PR #23). This is a draft implementation, not a release declaration. No earlier failure is treated as a final pass.
 
+
+## Consolidated PR #35 parity and barcode stabilization
+
+Current code-freeze and full regression outcomes are in the [Phase7 test ledger](../vision/PHASE7_TEST_REPORT.md). The exact [canonical inventory](../vision/phase7-migration-inventory.json) contains142 migrations; the populated migration witness preserves every complete row across277 pre-existing public tables. Current [barcode browser evidence and screenshots](evidence/phase7-barcode/evidence.json) are committed for review.
+
+Current integration work starts at PR #34 `d7ab9fb` and preserves the auditable PR #35 cherry-pick `b04b7d5` (upstream `5344381`). Original PR #29/35 branches remain untouched. Earlier evidence and failures below remain historical and are not relabeled.
+
+| Command / boundary | Result |
+| --- | --- |
+| `node --import tsx scripts/sales-v2-units-tests.ts` | PASS, PGlite: all 10 discrete/12 continuous vocabulary tokens, uppercase/whitespace, integer/fractional allocations and actual order saves, null/empty/unknown refusal and source-family mismatch/alias tests |
+| `node --import tsx scripts/sales-v2-phase-a-parity-tests.ts` | PASS, PGlite: six guarantees including database-boundary immutable source linkage, exact stock/demand caps, immutable matched history, scoped read-only barcode beyond first page, stale/duplicate reserve atomicity and subsequent ordinary invoice allocation |
+| `PATH=/opt/homebrew/opt/postgresql@17/bin:$PATH node --import tsx scripts/sales-v2-native-parity-tests.ts` | PASS, disposable PostgreSQL 17.11: identical unit/parity suites plus simultaneous final invoices by two scoped fixture actors on two different lots; exactly one commits, loser explicitly rejects `order_revision_changed`, quantities `[0,2]`, remaining demand zero |
+| `node --import tsx scripts/sales-v2-fulfilment-tests.ts` | PASS, existing holds/replay/stale/together/partial/real-JR-lineage/advance/handover regressions |
+| `node --import tsx scripts/sales-order-tests.ts` | PASS, existing demand/authority/revision/role/entity and zero stock/money side effects |
+| `npm run test:sales:v2:barcode-live` with disposable API-fixture environment and system Chrome | PASS, actual browser → Next → native PostgreSQL at `http://localhost:3207`, 390×844 and 1280×900. Exact beyond-page barcode becomes first selectable result; missing code, stale revision explicit409/no hold, refreshed existing reserve, partial delivery preference, ordinary catalogue/invoice checkout, one allocation/deduction and reservation status `invoiced`. Evidence: `/private/tmp/threadflo-sales-v2-qa/barcode-live/evidence.json` and four screenshots |
+
+Barcode HTTP evidence is separate from browser presentation: real GET lookup returns only the intended branch's cost-free DTO, missing returns `not_found`, no test token returns401, and a lookup leaves reservation counts unchanged. The browser uses the development token adapter; bootstrap and optional naming/photo/ERP reads alone are explicit fixtures. No Sales fulfilment, catalogue, invoice, stock or financial endpoint is mocked. Browser plugin is unavailable, so Playwright with system Chrome was used. No page errors or framework error overlay occurred. Console status failures are accounted for precisely: one expected stale-reserve409 and two initial404 reads for the new local checkout draft before it is saved. All other HTTP/console failures fail the harness.
+
+Browser attempt history remains explicit: first cold app compilation exceeded Playwright's default5s expectation; a later assertion was ambiguous with Next's empty route-announcer alert; another counted the normal Next development toolbar as an error overlay; strict console review exposed optional photo/naming reads outside the minimal fixture, now explicitly stubbed. Final assertions target the application alert/actual overlay, account only for the expected409/new-draft404, and the complete flow passes. Screenshots are representative workflow evidence, not full Figma certification.
+
+All mutations above use new fictional local databases. Native actor IDs are authorized through the existing trusted server-command actor checks; these are not hosted Supabase JWT/session tests. Read-only barcode snapshots compare all fixture Sales/order, stock, Purchase and accounting rows; stale and duplicate reservation requests leave them unchanged. Authorized beyond-page reserve/invoice uses the original commands and creates exactly its intended held record/allocation/deduction.
+
+Earlier attempts are retained in the work log: the `tsx` CLI IPC pipe was blocked by the sandbox (the existing `node --import tsx` scripts run correctly); an initial unit migration anchor targeted an outer wrapper and failed closed, then was corrected to the inspected private normalizer; the new test probe initially used temporary tables with a pooled native connection and was corrected to ordinary tables in its disposable database. Custody intake exposed the missing existing `service` unit, which is now classified and covered by the vocabulary suite and existing custody/API regressions. No security baseline was weakened.
+
+
 ## Collections follow-up at48e92b5
 
 | Command / scope | Result and local log |

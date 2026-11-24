@@ -1,0 +1,21 @@
+
+> satvaseekr-os@0.1.0 test:vision-phase6b
+> node --import tsx scripts/vision-phase6b-tests.ts && node --import tsx scripts/vision-phase6b-integration-tests.ts
+
+PASS passport projection, review/clear/reject separation, atomic colour batch, original/identity retention, retry replay, stale revision rejection and overlapping stock buckets.
+PASS Phase 6B flag is off by default and separate from the Phase 6A flag
+PASS only vocabulary values for motif.family and pattern.family on a real component and region of the profile pass; UUIDs, names, other fields and invalid combinations are refused
+PASS approval and reversal are ordinary Passport reviews: staff-observed, attributable, replay-safe, and reversal refuses a field that changed since
+PASS status follows the Passport's accepted value: unrelated edits keep it applied, a replacement or clear supersedes it, and stale evidence on a still-accepted value needs review
+PASS the Phase 6B code path writes Passports only through applyPassportReview and save_clothing_profile, with no operational write and no model acceptance
+PASS passport projection, review/clear/reject separation, atomic colour batch, original/identity retention, retry replay, stale revision rejection and overlapping stock buckets.
+(node:74128) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+PASS only an effective, unconflicted Phase 6A approval for this exact product, branch, business and explicit profile can start a promotion
+PASS requests need item-master editing in the branch; approval needs an owner, admin or manager other than the requester and the link approver
+PASS approval is one transaction: interruption leaves nothing, concurrent reviewers yield one write, retries replay, and the value carries its provenance
+PASS a changed Passport, a removed photograph or a completed review stops approval, records why, and never replaces a newer value
+PASS the database refuses any approval document other than exactly this promotion's human-accepted value
+PASS reversal is an authorized compensating Passport review that restores the prior value, and is refused once the field has changed
+PASS after application, clearing supersedes and a revoked photograph flags review; history stays visible, nothing changes automatically, and a reviewer can still correct it
+PASS the ledger is append-only and service-only, and no operational, financial or identity record changed

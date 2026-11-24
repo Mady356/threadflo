@@ -1,0 +1,174 @@
+{
+  "checkedAt": "2026-11-24 06:19:41 UTC",
+  "scope": "Read-only Supabase security advisors and pg_catalog/default ACL/migration metadata; no function invocation, business-row reads, hosted mutation or remediation.",
+  "production": {
+    "project": "hedaspnaeqwekzdeuukd",
+    "status": "FAIL",
+    "posture": {
+      "views": [
+        {
+          "name": "product_current_status_view",
+          "options": null,
+          "anonSelect": true,
+          "authenticatedSelect": true
+        },
+        {
+          "name": "stock_by_location_view",
+          "options": null,
+          "anonSelect": true,
+          "authenticatedSelect": true
+        }
+      ],
+      "database": "postgres",
+      "serverVersion": "17.6",
+      "stockFunction": [
+        {
+          "bodyMd5": "c7fa1b6127200d495808b6e7fb565331",
+          "signature": "apply_stock_delta(uuid,uuid,uuid,numeric,text[],text,uuid,text,text,numeric)",
+          "anonExecute": true,
+          "mentionsAuthUid": false,
+          "securityDefiner": true,
+          "authenticatedExecute": true
+        }
+      ],
+      "migrationCount": 16,
+      "latestMigration": "20261119065544",
+      "defaultPrivileges": [
+        {
+          "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+          "kind": "r",
+          "role": "postgres"
+        },
+        {
+          "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+          "kind": "f",
+          "role": "postgres"
+        },
+        {
+          "acl": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}",
+          "kind": "S",
+          "role": "postgres"
+        },
+        {
+          "acl": "{postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}",
+          "kind": "S",
+          "role": "supabase_admin"
+        },
+        {
+          "acl": "{postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}",
+          "kind": "r",
+          "role": "supabase_admin"
+        },
+        {
+          "acl": "{postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+          "kind": "f",
+          "role": "supabase_admin"
+        }
+      ],
+      "clientReadableWithoutRls": []
+    }
+  },
+  "staging": {
+    "project": "zfxfdnwidxkwbznmnwoy",
+    "status": "BLOCKED",
+    "advisorReturnedNoFindings": true,
+    "directProbe": "Database is possibly not accessible at the moment; empty advisor output does not establish safety"
+  },
+  "advisors": [
+    {
+      "project": "production",
+      "status": "fulfilled",
+      "lints": [
+        {
+          "name": "rls_enabled_no_policy",
+          "level": "INFO",
+          "count": 162,
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+        },
+        {
+          "name": "security_definer_view",
+          "level": "ERROR",
+          "count": 2,
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0010_security_definer_view",
+          "objects": [
+            "stock_by_location_view",
+            "product_current_status_view"
+          ]
+        },
+        {
+          "name": "function_search_path_mutable",
+          "level": "WARN",
+          "count": 11,
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0011_function_search_path_mutable",
+          "objects": [
+            "purchase_receipt_layout_version",
+            "bridge_touch_updated_at",
+            "bridge_release_expired_print_leases",
+            "bridge_claim_print_jobs",
+            "bridge_claim_sync_jobs",
+            "bridge_shop_text",
+            "sales_workflow_state",
+            "production_grouped_receive_version",
+            "accounting_connections_touch_updated_at",
+            "item_identity_key",
+            "item_business_code"
+          ]
+        },
+        {
+          "name": "extension_in_public",
+          "level": "WARN",
+          "count": 1,
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public",
+          "objects": [
+            "pg_trgm"
+          ]
+        },
+        {
+          "name": "anon_security_definer_function_executable",
+          "level": "WARN",
+          "count": 7,
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable",
+          "objects": [
+            "apply_stock_delta",
+            "bridge_is_member",
+            "current_auth_business_ids",
+            "current_business_group_ids",
+            "rls_auto_enable",
+            "user_can_access_business_group",
+            "vision_business_id"
+          ]
+        },
+        {
+          "name": "authenticated_security_definer_function_executable",
+          "level": "WARN",
+          "count": 7,
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "objects": [
+            "apply_stock_delta",
+            "bridge_is_member",
+            "current_auth_business_ids",
+            "current_business_group_ids",
+            "rls_auto_enable",
+            "user_can_access_business_group",
+            "vision_business_id"
+          ]
+        },
+        {
+          "name": "auth_leaked_password_protection",
+          "level": "WARN",
+          "count": 1,
+          "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection",
+          "objects": [
+            "Auth"
+          ]
+        }
+      ]
+    },
+    {
+      "project": "staging",
+      "status": "fulfilled",
+      "lints": []
+    }
+  ],
+  "decision": "P0 production activation/pilot blocker: client-executable privileged stock mutation and client-readable owner-rights views remain. Hosted history differs from canonical local migrations; require separately authorized incident remediation and target-specific migration plan."
+}
