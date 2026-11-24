@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { captureBoard, coverageBoard, failedSave, foldRequest, recordShot, samePurchase, sareeSessionKey, sourcePhotoUrl } from "../lib/vision/guided-flow";
+import { captureBoard, coverageBoard, failedSave, foldRequest, recordShot, samePurchase, sareeSessionKey, sareeSessionRequest, sourcePhotoUrl } from "../lib/vision/guided-flow";
 import { guidedCaptureEnabled } from "../lib/vision/guided-capture";
 import { geometryError, moveVertex, pointerToNormalized, resizeRectangle, translateGeometry, uprightSize } from "../lib/vision/region-geometry";
 import { saveRegion } from "../lib/server/vision-regions";
@@ -32,6 +32,13 @@ assert.equal(moved?.points[0].x, 0.1);
 assert.equal(sareeSessionKey({ draftId: "draft-1", lineId: "line-1", entityId: "entity-1" }), sareeSessionKey({ draftId: "draft-1", lineId: "line-1", entityId: "entity-1" }));
 assert.notEqual(sareeSessionKey({ draftId: "draft-1", lineId: "line-1", entityId: "entity-1" }), sareeSessionKey({ draftId: "draft-2", lineId: "line-1", entityId: "entity-1" }));
 assert.equal(sourcePhotoUrl("asset-1"), "/api/capture/assets/asset-1?view=oriented_source");
+// Integration audit P1-3: the Passport opens a product-scoped session; the Purchase screen keeps its draft session and key.
+const sameId = { draftId: "00000000-0000-4000-8000-000000000001", lineId: "main", entityId: "entity-1" };
+assert.equal(sareeSessionRequest(sameId, "draft").targetType, "draft");
+assert.equal(sareeSessionRequest(sameId, "draft").idempotencyKey, sareeSessionKey(sameId));
+assert.deepEqual({ ...sareeSessionRequest(sameId, "product"), idempotencyKey: undefined }, { entity: "entity-1", mode: "product", targetType: "product", targetId: sameId.draftId, lineId: "main", idempotencyKey: undefined });
+assert.notEqual(sareeSessionRequest(sameId, "product").idempotencyKey, sareeSessionRequest(sameId, "draft").idempotencyKey);
+assert.match(sareeSessionRequest(sameId, "product").idempotencyKey, /^saree-[A-Za-z0-9]{1,40}$/);
 
 const shot = (view: SessionAsset["view"], generation = 1): SessionAsset => ({ assetId: view, view, stored: true, active: true, originalSha256: `sha-${view}`, generation, version: 1 });
 const required = (["overview", "body_detail", "border_detail", "pallu_detail"] as const).map(view => shot(view));
@@ -78,6 +85,12 @@ async function main() {
   assert.match(purchase, /Return to purchase|SareeCapture/);
   assert.match(screen, /Return to purchase/);
   assert.match(screen, /Retry save/);
+  const productPage = readFileSync("app/products/[id]/saree-capture/ProductSareeCapture.tsx", "utf8");
+  assert.match(productPage, /targetType="product"/);
+  assert.match(productPage, /canEdit/);
+  assert.match(readFileSync("app/products/[id]/passport/page.tsx", "utf8"), /guidedCaptureEnabled\(\)\?<a href=\{`\/products\/\$\{product\}\/saree-capture`\}/);
+  assert.match(screen, /captureJSON\("\/api\/vision\/sessions", sareeSessionRequest\(/);
+  assert.match(screen, /targetType, targetId: draftId, lineId \}/);
   assert.match(screen, /reviewBeforeRetain/);
   assert.match(screen, /sourcePhotoUrl/);
   assert.match(screen, /Use purchase photo as overview/);

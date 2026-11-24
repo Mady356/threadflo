@@ -5,7 +5,7 @@ Branch `codex/vision-phases1-6-integration-audit`. Audited 2026-11-23. Nothing h
 **Verdict: FAIL for the end-to-end definition of done.**
 
 - **Backend:** passes on the real schema. Every migration from 001 to 115 applies in order. The chain from capture to an approved Product Passport attribute works through the real SQL functions and server code. Nothing operational changes except the approved Passport and the worker queue.
-- **Shipped interface:** cannot complete the journey. The Purchase camera creates draft-scoped references, and those are excluded from the gallery, identities, product links and promotion (finding P1-3).
+- **Shipped interface:** the Purchase camera creates draft-scoped references, which are excluded from the gallery onward. P1-3 is now fixed by a product-scoped capture screen opened from the Passport; it has not been exercised signed in (P1-5).
 - **Signed-in workflow with real grants:** not run, because there is no isolated authentication environment.
 
 ## A. Executive summary
@@ -25,7 +25,7 @@ Branch `codex/vision-phases1-6-integration-audit`. Audited 2026-11-23. Nothing h
 **What is not established:**
 
 - How accurate recognition is on real sarees: `NOT_EVALUATED — insufficient independently reviewed real-garment evidence`.
-- That an employee can reach steps 4–8 from the shipped screens (P1-3).
+- That an employee can reach steps 4–8 from the shipped screens when signed in (P1-3 fixed in code, P1-5 not run).
 - That a signed-in user with real Supabase grants can do so (section F, NOT RUN).
 
 ## B. Architecture map
@@ -186,7 +186,7 @@ No model output is accepted as a product attribute. The specialist function refu
 
 | Stage | Result | Notes |
 |---|---|---|
-| A. Photograph | PASS (backend), FAIL (shipped UI path) | A product-targeted session reopens idempotently, a retake supersedes earlier regions, and submit is retry-safe. The Purchase camera opens **draft** sessions only (P1-3). |
+| A. Photograph | PASS (backend), NOT RUN (signed-in UI) | A product-targeted session reopens idempotently, a retake supersedes earlier regions, and submit is retry-safe. The Purchase camera opens draft sessions; the Passport now opens product sessions (P1-3 fixed). |
 | B. Regions | PASS | Orientation-checked coordinates (asset orientation 6 → upright 800×1200), survive reopening, owner and role refusals, duplicate-safe |
 | C. Analysis | PASS | Evidence-only; accepting attributes is refused. The real pinned DINOv2 worker ran on one synthetic crop: 384-d, checkpoint verified, MPS, about 1.6–2.2 s wall time including process start. Not a latency benchmark. |
 | D. Gallery and retrieval | PASS with finding | Reproducible checksum; draft reference excluded; `not_run` without a feature; uncalibrated ranking; branch and business isolation. Snapshot and retrieval admit stale-source references (P1-4). |
@@ -264,20 +264,22 @@ None found.
 - **Fix:** the same `THREADFLO_GUIDED_CAPTURE` gate as the Phase 2 region routes. The Purchase screen already shows guided capture only when `/api/vision/guided-capture` reports it enabled.
 - **Regression:** `test:vision-flags` (mutation-checked).
 
-### P1-3. The shipped interface cannot reach gallery, identities, product links or promotion (NOT FIXED)
+### P1-3. The shipped interface could not reach gallery, identities, product links or promotion (FIXED, option a)
 
 - **Where:**
-  - `components/vision/saree-capture/SareeCapture.tsx`, the only guided-capture screen, always opens `targetType: "draft"`;
+  - `components/vision/saree-capture/SareeCapture.tsx`, the only guided-capture screen, always opened `targetType: "draft"`;
   - `publish_motif_gallery_snapshot` and `retrieve_motif_snapshot` (108) and `motif_identity_evidence_eligible` (109) exclude draft references;
-  - `decide_product_motif_link` (111) requires a product-targeted session;
-  - 106–108 require the photograph's target to equal the session's, so draft photographs cannot be reused in a product session either.
-- **Failure:** a saree photographed from the Purchase camera can be reviewed but can never enter a snapshot, identity, product link or promotion. Product-targeted photographs exist (Passport, new item master, colour editor), but no screen opens a product-targeted guided session.
-- **Evidence:** `test:vision-real-schema` §D–F (draft reference excluded from the snapshot, refused by identities).
-- **Proposed correction:** a separately scoped follow-up. Either:
-  - (a) open the existing `SareeCapture` with `targetType: "product"` from the Product Passport; the backend already supports it, and §A–H prove it; or
-  - (b) let a posted draft's references bind through `product_profile_bindings`. This changes the 106–111 binding rules.
-- **Why not fixed here:** this is a product decision, not an integration defect.
-- **Remaining risk:** blocks a meaningful pilot of Phases 3B–6B.
+  - `decide_product_motif_link` (111) requires a product-targeted session.
+- **Failure:** a saree photographed from the Purchase camera can be reviewed but can never enter a snapshot, identity, product link or promotion, and no screen opened a product-targeted guided session.
+- **Fix (decided by the product owner: capture from the Passport):**
+  - `SareeCapture` takes `targetType` (default `"draft"`, so the Purchase screen and its session keys are unchanged). The session request is built by `sareeSessionRequest` in `lib/vision/guided-flow.ts`; a product session's idempotency key is derived apart from any draft with the same id.
+  - New route `/products/[id]/saree-capture` opens a product-scoped session (`targetId` = product id, line = the Passport's profile line or `main`, as the existing Passport photo capture does). It is gated server-side by `THREADFLO_GUIDED_CAPTURE`, refuses users without Passport edit rights, and the server still validates that the product belongs to the branch.
+  - The Passport (`/products/[id]/passport`) links to it when guided capture is on.
+  - Saving photographs here does not change the Passport record; only an approved promotion (6B) does.
+  - No migration, binding rule or approval rule changed. Option (b), draft binding, was not taken.
+- **Regression:** `test:vision-phase2` checks that the Passport request is product-targeted with a distinct key, that the Purchase request and key are unchanged, and that the route and Passport link exist (mutation-checked: forcing the request back to `draft` fails it). `test:vision-real-schema` §A–H already proves the product-targeted backend journey.
+- **Browser check:** with flags on and no backend, the route renders and fails closed with the backend error and a "Return to Passport" button; the Passport shows the link.
+- **Remaining risk:** the signed-in screen journey is still not run (P1-5). Purchase-camera draft crops remain outside the gallery by design.
 
 ### P1-4. Stale-source references enter snapshots and retrieval; there is no revocation path (NOT FIXED)
 
@@ -348,10 +350,10 @@ Synthetic fixtures prove only the contracts. Status stays `NOT_EVALUATED — ins
 
 | Area | Verdict | Condition |
 |---|---|---|
-| 1. Code integration | **CONDITIONAL GO** | Clean union and all Vision suites green. Merge order with #21 and #29 to be agreed (P1-6). Needs human review of the six integration commits. |
+| 1. Code integration | **CONDITIONAL GO** | Clean union and all Vision suites green. Merge order with #21 and #29 to be agreed (P1-6). Needs human review of the seven integration commits. |
 | 2. Database migrations | **CONDITIONAL GO** for staging only | 001–115 pass on the real schema locally. Ship 115 with 105–114. Verify hosted default privileges and the timestamped-migration order. Not applied anywhere. |
 | 3. Authenticated workflow | **NO-GO** | Signed-in run with real grants not executed (P1-5) |
-| 4. Controlled pilot | **NO-GO** | P1-3 (no UI path past capture), P1-4, P1-5 |
+| 4. Controlled pilot | **NO-GO** | P1-4, P1-5 (P1-3 fixed) |
 | 5. Research evaluation | **NO-GO** | Section I |
 | 6. Production activation | **NO-GO** | All of the above |
 
@@ -360,7 +362,7 @@ Synthetic fixtures prove only the contracts. Status stays `NOT_EVALUATED — ins
 1. **Apply 105–115 together.** Roll back if any pre-Vision function, policy or grant differs from §2's expectation.
 2. **`THREADFLO_GUIDED_CAPTURE`** for named pilot users. Roll back on Purchase camera errors, failed sessions, or garment queue delay.
 3. **`THREADFLO_REGION_SPECIALISTS`.** Roll back on specialist write errors.
-4. **`THREADFLO_MOTIF_GALLERY`.** Only after P1-3 and P1-4 are resolved. Roll back on feature-job failures or unacceptable retrieval latency.
+4. **`THREADFLO_MOTIF_GALLERY`.** Only after P1-4 is resolved. Roll back on feature-job failures or unacceptable retrieval latency.
 5. **`THREADFLO_MOTIF_IDENTITIES`.**
 6. **`THREADFLO_MOTIF_COMMERCE`.** Requires identities. Roll back on any coverage or permission anomaly.
 7. **`THREADFLO_MOTIF_ATTRIBUTE_PROMOTION`.** Requires identities and commerce. Roll back on any unexpected Passport change; correct with Passport reviews, not by deleting.
@@ -369,7 +371,7 @@ Synthetic fixtures prove only the contracts. Status stays `NOT_EVALUATED — ins
 ## K. Next steps (dependency order)
 
 1. Review the integration commits on the stacked PR and decide where 115 lives: a separate migration, as here, or folded into 108, 110, 112 and 114 before their PRs merge.
-2. Decide P1-3 (product-scoped guided capture from the Passport, or draft binding) as a scoped follow-up.
+2. Review the P1-3 fix (product-scoped guided capture from the Passport).
 3. Decide P1-4 (live-eligibility filter for retrieval and snapshots, plus a reviewer revoke action) as a scoped follow-up.
 4. Agree migration order and the Purchase-entry merge order with #16, #21, #23 and #29 (P1-6).
 5. Provision an isolated Supabase project (auth and PostgREST, migrations 001–115, test users per role) and run the signed-in journey A–H (P1-5).

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { captureJSON, saveAcquiredSource } from "@/lib/smart-capture/client";
 import { GuidedProductCamera } from "@/components/vision/GuidedProductCamera";
 import { layoutDeclarationComplete, type CoverageAssessment, type SessionAsset, type VisionView } from "@/lib/vision/capture-session";
-import { SAREE_VIEWS, VIEW_GUIDANCE, sareeSessionKey, sourcePhotoUrl, type PurchaseContext } from "@/lib/vision/guided-flow";
+import { SAREE_VIEWS, VIEW_GUIDANCE, sareeSessionRequest, sourcePhotoUrl, type PurchaseContext } from "@/lib/vision/guided-flow";
 import { aspectAgrees, moveVertex, nearestVertex, pointerToNormalized, rectangleHandle, resizeRectangle, translateGeometry, uprightSize, type Point, type RegionGeometry, type RegionKind } from "@/lib/vision/region-geometry";
 import "../guided-product-camera.css";
 import "./saree-capture.css";
@@ -21,8 +21,8 @@ type PhotoView = { assetId: string; url: string; width: number; height: number; 
 const SYNTHETIC = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1200"><rect width="800" height="1200" fill="#f4efe6"/><rect x="80" y="80" width="640" height="1040" fill="#efe2cf" stroke="#8b9ec4"/><text x="100" y="160" font-size="32" fill="#1a1a2e">Synthetic test saree</text><text x="100" y="210" font-size="20" fill="#6b6f84">Not a customer photograph</text></svg>')}`;
 
 export function SareeCapture({
-  draftId, lineId, entityId, label, onClose = () => {}, preview = false, initialStep = "views", primaryAssetId = null, onOverviewReady,
-}: PurchaseContext & { label: string; onClose?: () => void; preview?: boolean; initialStep?: Screen; primaryAssetId?: string | null; onOverviewReady?: (assetId: string) => void }) {
+  draftId, lineId, entityId, label, onClose = () => {}, preview = false, initialStep = "views", primaryAssetId = null, onOverviewReady, targetType = "draft",
+}: PurchaseContext & { label: string; targetType?: "draft" | "product"; onClose?: () => void; preview?: boolean; initialStep?: Screen; primaryAssetId?: string | null; onOverviewReady?: (assetId: string) => void }) {
   const purchase = { draftId, lineId, entityId };
   const [screen, setScreen] = useState<Screen>(initialStep);
   const [view, setView] = useState<VisionView>("overview");
@@ -40,16 +40,15 @@ export function SareeCapture({
   useEffect(() => {
     if (preview) return;
     let alive = true;
-    const key = sareeSessionKey({ draftId, lineId, entityId });
     setBusy(true);
     const unsaved = readUnsaved(draftId, lineId);
-    void captureJSON("/api/vision/sessions", { entity: entityId, mode: "product", targetType: "draft", targetId: draftId, lineId, idempotencyKey: key })
+    void captureJSON("/api/vision/sessions", sareeSessionRequest({ draftId, lineId, entityId }, targetType))
       .then(row => { if (alive) { setStatus(row as unknown as Status); if (unsaved) setError(`The unsaved ${unsaved.replaceAll("_", " ")} photograph is no longer on this device. Capture it again.`); } })
       .catch(cause => { if (alive) setError(cause instanceof Error ? cause.message : "The capture session could not be opened."); })
       .finally(() => { if (alive) setBusy(false); });
     void captureJSON("/api/vision/guided-capture").then(row => { if (alive) setCanReview(Boolean(row.canReview)); }).catch(() => {});
     return () => { alive = false; };
-  }, [preview, draftId, lineId, entityId]);
+  }, [preview, draftId, lineId, entityId, targetType]);
 
   useEffect(() => {
     if (preview || !status) return;
@@ -92,7 +91,7 @@ export function SareeCapture({
     if (!status || !editable) throw Error("This session is closed.");
     setBusy(true); setError(""); setPendingFile(file);
     try {
-      const saved = await saveAcquiredSource(file, { entity: entityId, mode: "product", targetType: "draft", targetId: draftId, lineId }, { pageId: crypto.randomUUID(), version: 1, method: "upload" });
+      const saved = await saveAcquiredSource(file, { entity: entityId, mode: "product", targetType, targetId: draftId, lineId }, { pageId: crypto.randomUUID(), version: 1, method: "upload" });
       const next = await captureJSON(`/api/vision/sessions/${status.id}/assets`, { revision: status.revision, assetId: saved.id, view }) as unknown as Status;
       setStatus(next); setPendingFile(null); clearUnsaved(draftId, lineId);
       if (view === "overview" && !primaryAssetId) onOverviewReady?.(saved.id);
@@ -168,14 +167,14 @@ export function SareeCapture({
   return (
     <section className="gpc" aria-label="Specialist saree capture">
       <header>
-        <button type="button" onClick={onClose}>Return to purchase</button>
+        <button type="button" onClick={onClose}>{targetType === "product" ? "Return to Passport" : "Return to purchase"}</button>
         <div>
-          <strong>Purchase · Saree photographs</strong>
+          <strong>{targetType === "product" ? "Passport" : "Purchase"} · Saree photographs</strong>
           <small>{label} · {held.current.draftId}</small>
         </div>
         <span />
       </header>
-      <p className="gpc-note">Line {held.current.lineId}. Leaving this screen keeps the purchase draft.</p>
+      <p className="gpc-note">{targetType === "product" ? "Photographs attach to this product. Nothing on the Passport changes until a reviewer approves it." : `Line ${held.current.lineId}. Leaving this screen keeps the purchase draft.`}</p>
       {busy ? <p role="status">Saving…</p> : null}
       {error ? <p role="alert">{error}{pendingFile ? <button type="button" onClick={() => { void storeFile(pendingFile).catch(() => undefined); }}>Retry save</button> : null}</p> : null}
       {screen === "views" ? (

@@ -31,6 +31,13 @@ export function sareeSessionKey(context: PurchaseContext) {
   return `saree-${body.slice(0, 40)}`;
 }
 
+/** The session request SareeCapture sends. A product target (opened from the Passport) is what lets motif crops reach the gallery. */
+export function sareeSessionRequest(context: PurchaseContext, targetType: "draft" | "product") {
+  // A product session keys apart from a purchase draft that happens to share the id.
+  const idempotencyKey = sareeSessionKey(targetType === "product" ? { ...context, draftId: `product-${context.draftId}` } : context);
+  return { entity: context.entityId, mode: "product" as const, targetType, targetId: context.draftId, lineId: context.lineId, idempotencyKey };
+}
+
 export function sourcePhotoUrl(assetId: string) {
   return `/api/capture/assets/${assetId}?view=oriented_source`;
 }
