@@ -1,0 +1,239 @@
+{
+  "reviewedAt": "2026-11-24",
+  "scope": "Independent source and runtime inspection of root baseline capture, not automatic acceptance of subsequent edits",
+  "sourceFile": "ecM1Kq4dgHe4s4uuesqtK7",
+  "runtimeDirectory": "/private/tmp/threadflo-purchase-strict-baseline",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "normalization": "Source32px OS strip excluded conceptually; current canonical48px primary/44px targets; compare top and bottom anchors without changing raw screenshots",
+  "fixture": "scripts/purchase-consolidated-browser-tests.cjs; fictional API fixtures, actual routes, generated random ids not individually recorded by baseline harness",
+  "findings": [
+    {
+      "node": "2387:557",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "note": "Home title/header, 350×52 search, compact return action, unfinished draft cards, canonical primary and bottom navigation align. Two independently saved fixture drafts replace three illustrative rows; their original IDs/data are not static visual requirements.",
+      "source": "figma/2387-557-2026-11-24.png",
+      "runtime": "home-populated-390.png",
+      "route": "/purchase"
+    },
+    {
+      "node": "2387:581",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "note": "Runtime search empty result is bare text; source uses 350px outlined white card, No purchases found heading and recovery hint. Root correction pending fresh capture.",
+      "source": "figma/2387-581-2026-11-24.png",
+      "runtime": "home-no-matches-390.png",
+      "route": "/purchase"
+    },
+    {
+      "node": "2387:596",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "note": "Return heading aligned right; card has amount trailing instead of secondary invoice/date/amount and footer Continue instead of Continue return. Root correction pending fresh capture.",
+      "source": "figma/2387-596-2026-11-24.png",
+      "runtime": "return-picker-none-390.png",
+      "route": "/purchase"
+    },
+    {
+      "node": "2387:609",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "note": "Selected card lacks source fill/accent outline/tick-circle; source metadata/footer differ as 596. Root correction pending fresh capture.",
+      "source": "figma/2387-609-2026-11-24.png",
+      "runtime": "return-picker-selected-390.png",
+      "route": "/purchase"
+    },
+    {
+      "node": "2387:5612",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "note": "No-attachment manual details hierarchy/field/card geometry matches; standalone Draft removed per handoff D05. Native date/select affordances and fictional entered reference/date differ legitimately. Manual supplier selection and onward item preparation exercised.",
+      "source": "figma/2387-5612-2026-11-24.png",
+      "runtime": "manual-details-390.png",
+      "route": "/purchase/purchase-entry?draft=<fixture-id>"
+    },
+    {
+      "node": "2387:9352",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "note": "Capture is scrolled with source/reason above viewport; fixture also adds second location. Top-state visual acceptance requires unaltered fresh capture at scrollTop0. Multi-item/multi-location quantities and atomic request exercise passed.",
+      "source": "figma/2387-9352-2026-11-24.png",
+      "runtime": "return-multiple-items-locations-390.png",
+      "route": "/purchase/purchase-returns?purchase=<fixture-id>&mode=return"
+    },
+    {
+      "node": "2387:9762",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "note": "Summary structure matches; extra explicit allocation lines reflect two-location fixture. Currency 1417.5 drops source trailing fractional zero (1417.50). Root correction pending fresh capture.",
+      "source": "figma/2387-9762-2026-11-24.png",
+      "runtime": "return-review-390.png",
+      "route": "/purchase/purchase-returns?purchase=<fixture-id>&mode=return"
+    },
+    {
+      "node": "2387:9882",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "note": "Recorded structure matches actual data and source absence; return currency fractional zero differs. Current Accounting actual status valid D08; source View omitted legitimately for fixture without original. Root correction pending capture.",
+      "source": "figma/2387-9882-2026-11-24.png",
+      "runtime": "return-recorded-390.png",
+      "route": "/purchase/purchase-returns?purchase=<fixture-id>&mode=return"
+    },
+    {
+      "node": "2387:10003",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "note": "Correction editor field/card geometry, tax reduction rows and primary align after status32/canonical48 normalization. Fixture purchase identity/date differs legitimately.",
+      "source": "figma/2387-10003-2026-11-24.png",
+      "runtime": "amount-correction-390.png",
+      "route": "/purchase/purchase-returns?purchase=<fixture-id>&mode=correction"
+    },
+    {
+      "node": "2387:10027",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "note": "Confirmation summary, immutable-stock statement and confirm footer align after normalized status strip and canonical48 primary. Lost acknowledgment retains exact saved correction and replays once in suite.",
+      "source": "figma/2387-10027-2026-11-24.png",
+      "runtime": "correction-review-390.png",
+      "route": "/purchase/purchase-returns?purchase=<fixture-id>&mode=correction"
+    },
+    {
+      "node": "2387:10041",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "note": "Runtime ISO date differs from source formatted date; Linked adjustment −252 differs from source Amount reduction252. Awaiting supplier substate explicitly superseded D08; no source original is available. Root correction pending capture.",
+      "source": "figma/2387-10041-2026-11-24.png",
+      "runtime": "correction-recorded-390.png",
+      "route": "/purchase/purchase-returns?purchase=<fixture-id>&mode=correction"
+    },
+    {
+      "node": "2387:1550",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "note": "Camera unavailable header, help and retry/upload/manual hierarchy align. Browser fallback/upload exercised; no real-device camera availability or retry reliability acceptance.",
+      "source": "figma/2387-1550-2026-11-24.png",
+      "runtime": "camera-empty-390.png",
+      "route": "/purchase/purchase-entry?draft=<fixture-id>"
+    },
+    {
+      "node": "2387:1117",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "note": "Captured invoice card title wraps at larger font; source caption is compact single-line12px. Extra saved/corner status line changes capture stack. Uploaded fictional page pixels correctly remain unaltered; no hardware-camera visual acceptance.",
+      "source": "figma/2387-1117-2026-11-24.png",
+      "runtime": "camera-one-page-390.png",
+      "route": "/purchase/purchase-entry?draft=<fixture-id>"
+    },
+    {
+      "node": "2387:1557",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "note": "Recovery controls and help align, but raw Unmocked test request blocked and Upload diagnostics add unapproved technical UI. Saved source retention/reopen verified by suite. Root correction pending capture.",
+      "source": "figma/2387-1557-2026-11-24.png",
+      "runtime": "reading-paused-390.png",
+      "route": "/purchase/purchase-entry?draft=<fixture-id>"
+    },
+    {
+      "node": "2387:2047",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "note": "Available runtime image is manual one-item unresolved-GST review, not intended photographed two-item review. Do not use it to accept this exact state; source invoice action and resolved variant rows not exercised.",
+      "source": "figma/2387-2047-2026-11-24.png",
+      "runtime": "review-collapsed-items-390.png",
+      "route": "/purchase/purchase-entry?draft=<fixture-id>"
+    },
+    {
+      "node": "2387:2410",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "note": "Expanded item editors align; bottom HSN/GST caption displays14px bold instead of source11/12px normal. Root correction pending capture. Contextual line edits/variants proceed without posting.",
+      "source": "figma/2387-2410-2026-11-24.png",
+      "runtime": "review-expanded-item-390.png",
+      "route": "/purchase/purchase-entry?draft=<fixture-id>"
+    },
+    {
+      "node": "2387:2230",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "note": "Six optional metadata fields, focused header/content and Done hierarchy align. Fixture fabric populated and product state blank are legitimate dynamic values. Suite edits fabric and returns to original editor.",
+      "source": "figma/2387-2230-2026-11-24.png",
+      "runtime": "more-item-details-390.png",
+      "route": "/purchase/purchase-entry?draft=<fixture-id>"
+    },
+    {
+      "node": "2387:2305",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "note": "Runtime fixture picker has no saved-item result while source is populated matching selection. This image can verify empty picker structure but cannot accept this exact populated state.",
+      "source": "figma/2387-2305-2026-11-24.png",
+      "runtime": "saved-item-picker-empty-390.png",
+      "route": "/purchase/purchase-entry?draft=<fixture-id>"
+    },
+    {
+      "node": "2387:2326",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "note": "Runtime shows historical ambiguity dropdown; source single-match colour metadata differs. Create separate item alternative is explicitly superseded D02. Same supplier/article persists existing pid and distinct Blue1/Red2 counts in browser suite; exact source single-match visual remains unverified.",
+      "source": "figma/2387-2326-2026-11-24.png",
+      "runtime": "same-design-match-390.png",
+      "route": "/purchase/purchase-entry?draft=<fixture-id>"
+    },
+    {
+      "node": "2387:2484",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "note": "Add colour fields/size allocations/preview present; explicit quantity reconciliation valid D04. Tertiary widths, Cancel alignment and absence of source grab handle differ, but approved current compact Sheet precedence needs resolution before whole-state acceptance.",
+      "source": "figma/2387-2484-2026-11-24.png",
+      "runtime": "add-colour-390.png",
+      "route": "/purchase/purchase-entry?draft=<fixture-id>"
+    },
+    {
+      "node": "2387:2691",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "note": "Source contextual sheet2387:2752 is390×586 at y258; runtime auto-height sheet beginsy568 (~276px). Field/Save/Cancel behavior passes note reopen/cancel test; source height not explicitly superseded.",
+      "source": "figma/2387-2691-2026-11-24.png",
+      "runtime": "item-note-390.png",
+      "route": "/purchase/purchase-entry?draft=<fixture-id>"
+    },
+    {
+      "node": "2387:2601",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "note": "Runtime capture still shows Opening camera and disabled shutter, while source is ready. Gallery fallback exercised elsewhere; exact ready hardware state remains unverified.",
+      "source": "figma/2387-2601-2026-11-24.png",
+      "runtime": "item-photo-camera-390.png",
+      "route": "/purchase/purchase-entry?draft=<fixture-id>"
+    },
+    {
+      "node": "2387:2615",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "note": "Photo/card dimensions align and fictional image remains actual data; Add detail / another angle centers text+plus instead of source left label/right plus. Main/detail photos retained independently in IndexedDB suite.",
+      "source": "figma/2387-2615-2026-11-24.png",
+      "runtime": "item-photo-review-390.png",
+      "route": "/purchase/purchase-entry?draft=<fixture-id>"
+    },
+    {
+      "node": "2387:10137",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "note": "Private credit-note field/action hierarchy aligns, but Cancel alignment, native date and sheet spacing differ; exact contextual visual needs final review. Browser linking reference succeeds with actual financial amount and no duplicate financial mutation; actual private attachment tested separately.",
+      "source": "figma/2387-10137-2026-11-24.png",
+      "runtime": "supplier-credit-note-390.png",
+      "route": "/purchase/purchase-returns?purchase=<fixture-id>&mode=return"
+    },
+    {
+      "node": "2387:8239",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "note": "Share selected document card and footer align; Print / Save PDF should be left title/right Open navigation row, runtime centers button text. Prepared genuine PDF available; native OS share not tested.",
+      "source": "figma/2387-8239-2026-11-24.png",
+      "runtime": "share-return-390.png",
+      "route": "/purchase/purchase-returns?purchase=<fixture-id>&mode=return"
+    }
+  ]
+}

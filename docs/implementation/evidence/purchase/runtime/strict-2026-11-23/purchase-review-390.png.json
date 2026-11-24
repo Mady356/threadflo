@@ -1,0 +1,22 @@
+{
+  "file": "purchase-review-390.png",
+  "state": "purchase-review",
+  "figmaNode": "2387:5973",
+  "route": "/purchase/purchase-entry?draft=e04b4c38-e886-4012-81af-21c49b410939",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "retail-purchase-browser-tests · fictional API fixtures",
+  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+  "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+  "capturedAt": "2026-11-24T07:54:02.113Z",
+  "title": "threadflo",
+  "headings": [
+    "Review purchase"
+  ],
+  "nodeAnnotations": [
+    "2387:2047"
+  ],
+  "frameworkOverlay": false
+}

@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "fixtures": true,
+  "commits": 1,
+  "printRequests": 1,
+  "units": 11,
+  "errors": []
+}

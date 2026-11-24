@@ -1,107 +1,2432 @@
 {
-  "generatedAt": "2026-11-21T04:45:55.417Z",
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-24T07:55:18.947Z",
   "viewport": {
     "width": 390,
     "height": 844
   },
-  "method": "Unaltered source and actual-route screenshots, side by side. Fixture data and intentional latest-user overrides are not pixel equality. No automatic parity certification.",
+  "method": "Actual-route screenshots and sidecar provenance; originals copied without pixel edits. Comparison canvases only crop the Figma32px illustrative OS strip, retain native dimensions and label fixture/route. No automatic visual certification.",
   "pairs": [
     {
-      "screen": "home",
-      "node": "2387:557",
-      "runtime": "runtime/home-populated-390.png",
-      "comparison": "comparisons/home.png"
+      "file": "add-colour-390.png",
+      "state": "add-colour",
+      "figmaNode": "2387:2484",
+      "route": "/purchase/purchase-entry?draft=dfd083fb-bb9a-4b29-a808-c591ec6da58a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:17.837Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2410"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/add-colour-390.png",
+      "provenance": "runtime/strict-2026-11-23/add-colour-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-2484-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/add-colour-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "dbf7058e3cb863253a87bd7cf707318bf9db6e0873123a98b7e92fe0a059c35c",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Add-colour fields, explicit allocations and real business-code preview work with D04 quantity reconciliation. Exact source full-height sheet/handle and current compact-sheet density precedence remain unresolved; the whole frame is not superseded."
     },
     {
-      "screen": "manual-details",
-      "node": "2387:5612",
-      "runtime": "runtime/manual-details-390.png",
-      "comparison": "comparisons/manual-details.png"
+      "file": "amount-correction-390.png",
+      "state": "amount-correction",
+      "figmaNode": "2387:10003",
+      "route": "/purchase/purchase-returns?purchase=b44568ca-ac61-4ea7-98f8-023ebbf71f9a&mode=correction",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:10.764Z",
+      "title": "threadflo",
+      "headings": [
+        "Amount correction"
+      ],
+      "nodeAnnotations": [
+        "2387:10003"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/amount-correction-390.png",
+      "provenance": "runtime/strict-2026-11-23/amount-correction-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-10003-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/amount-correction-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "3f961fd95531799b91814a41f9a4db7ba96ed8c69484485a14d92aab519a8ef1",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Correction fields, original/corrected rate, tax reduction summary and confirmation hierarchy match source under D01. Immutable original/stock statement and exact lost-ack replay pass locally; broader liveERP acceptance is external."
     },
     {
-      "screen": "item-first-review",
-      "node": "2387:2047",
-      "runtime": "runtime/review-collapsed-items-390.png",
-      "comparison": "comparisons/item-first-review.png"
+      "file": "camera-empty-390.png",
+      "state": "camera-empty",
+      "figmaNode": "2387:1550",
+      "route": "/purchase/purchase-entry?source=photo&draft=eddee59a-a795-4d96-9bed-12e9851c056a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:31.511Z",
+      "title": "threadflo",
+      "headings": [
+        "Camera unavailable"
+      ],
+      "nodeAnnotations": [
+        "2387:1550"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/camera-empty-390.png",
+      "provenance": "runtime/strict-2026-11-23/camera-empty-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-1550-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/camera-empty-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "e1afc8c3cb526a65e6b6e9cb93bed7a2ea454cfd03e9d093dc7c4977e92ffc1f",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Camera unavailable hierarchy, help, retry and upload/manual footer match source. Browser exercises fallback with an actual fictional image; this does not accept physical camera availability."
     },
     {
-      "screen": "received-items",
-      "node": "2387:4680",
-      "runtime": "runtime/received-existing-20-of-20-390.png",
-      "comparison": "comparisons/received-items.png"
+      "file": "camera-one-page-390.png",
+      "state": "camera-one-page",
+      "figmaNode": "2387:1117",
+      "route": "/purchase/purchase-entry?source=photo&draft=eddee59a-a795-4d96-9bed-12e9851c056a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:31.872Z",
+      "title": "threadflo",
+      "headings": [
+        "Scan invoice"
+      ],
+      "nodeAnnotations": [
+        "2387:1117"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/camera-one-page-390.png",
+      "provenance": "runtime/strict-2026-11-23/camera-one-page-390.png.json",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-1117-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/camera-one-page-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "e72f8f21ede80dd734fc0354d803192c1dc6a9a4ac106115fd23eb30e44b9a91",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Source scan header is52px after excluding32px OS strip; current shared header is76px, moving captured-image/page-card stack24px lower.44px Back target can fit inside52px; target minimum does not require this height difference. Actual source bytes, counts, compact captions and three-page retention/reorder/removal pass separately."
     },
     {
-      "screen": "recorded-purchase",
-      "node": "2387:4739",
-      "runtime": "runtime/same-record-received-complete-390.png",
-      "comparison": "comparisons/recorded-purchase.png"
+      "file": "camera-three-pages-390.png",
+      "state": "camera-three-pages",
+      "figmaNode": "2387:1251",
+      "route": "/purchase/purchase-entry?source=photo&draft=eddee59a-a795-4d96-9bed-12e9851c056a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:32.003Z",
+      "title": "threadflo",
+      "headings": [
+        "Scan invoice"
+      ],
+      "nodeAnnotations": [
+        "2387:1117"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/camera-three-pages-390.png",
+      "provenance": "runtime/strict-2026-11-23/camera-three-pages-390.png.json",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-1251-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/camera-three-pages-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "3f465e30cfa0679e6b50c997825be71e3980422344efa06c34582ca1fa4cff55",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Source scan header is52px after excluding32px OS strip; current shared header is76px, moving captured-image/page-card stack24px lower.44px Back target can fit inside52px; target minimum does not require this height difference. Actual source bytes, counts, compact captions and three-page retention/reorder/removal pass separately."
     },
     {
-      "screen": "optional-item-details",
-      "node": "2387:2230",
-      "runtime": "runtime/more-item-details-390.png",
-      "comparison": "comparisons/optional-item-details.png"
+      "file": "correction-recorded-1440.png",
+      "state": "correction-recorded",
+      "figmaNode": "2387:10041",
+      "route": "/purchase/purchase-returns?purchase=b44568ca-ac61-4ea7-98f8-023ebbf71f9a&mode=correction&event=a0e1b594-eb8f-49e1-a510-1dd6417f309e",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:14.275Z",
+      "title": "threadflo",
+      "headings": [
+        "Amount correction recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:10041"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/correction-recorded-1440.png",
+      "provenance": "runtime/strict-2026-11-23/correction-recorded-1440.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-10041-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read"
     },
     {
-      "screen": "return-items",
-      "node": "2387:9352",
-      "runtime": "runtime/return-multiple-items-locations-390.png",
-      "comparison": "comparisons/return-items.png"
+      "file": "correction-recorded-320.png",
+      "state": "correction-recorded",
+      "figmaNode": "2387:10041",
+      "route": "/purchase/purchase-returns?purchase=b44568ca-ac61-4ea7-98f8-023ebbf71f9a&mode=correction&event=a0e1b594-eb8f-49e1-a510-1dd6417f309e",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:13.303Z",
+      "title": "threadflo",
+      "headings": [
+        "Amount correction recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:10041"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/correction-recorded-320.png",
+      "provenance": "runtime/strict-2026-11-23/correction-recorded-320.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-10041-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read"
     },
     {
-      "screen": "review-return",
-      "node": "2387:9762",
-      "runtime": "runtime/return-review-390.png",
-      "comparison": "comparisons/review-return.png"
+      "file": "correction-recorded-360.png",
+      "state": "correction-recorded",
+      "figmaNode": "2387:10041",
+      "route": "/purchase/purchase-returns?purchase=b44568ca-ac61-4ea7-98f8-023ebbf71f9a&mode=correction&event=a0e1b594-eb8f-49e1-a510-1dd6417f309e",
+      "viewport": {
+        "width": 360,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:13.549Z",
+      "title": "threadflo",
+      "headings": [
+        "Amount correction recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:10041"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/correction-recorded-360.png",
+      "provenance": "runtime/strict-2026-11-23/correction-recorded-360.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-10041-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read"
     },
     {
-      "screen": "return-recorded",
-      "node": "2387:9882",
-      "runtime": "runtime/return-recorded-390.png",
-      "comparison": "comparisons/return-recorded.png"
+      "file": "correction-recorded-390.png",
+      "state": "correction-recorded",
+      "figmaNode": "2387:10041",
+      "route": "/purchase/purchase-returns?purchase=b44568ca-ac61-4ea7-98f8-023ebbf71f9a&mode=correction&event=a0e1b594-eb8f-49e1-a510-1dd6417f309e",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:13.785Z",
+      "title": "threadflo",
+      "headings": [
+        "Amount correction recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:10041"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/correction-recorded-390.png",
+      "provenance": "runtime/strict-2026-11-23/correction-recorded-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-10041-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/correction-recorded-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "8521ef334e16c63f5e72d5da9ca7e4aa4fd35e9ed63bc072e62cb0bf61c6291d",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Recorded correction date, absolute reduction and original/stock values are exercised. Actual final local production browser form now uploads/links/reloads authorized private credit evidence to this actual correction; exact bytes/hashes and unchanged source, returns, accounting/payments, inventory/movements, outbox and supplier balances are asserted. New original/correction evidence UI is explicitly required by brief4L; no unsupported acknowledgment is inferred (D08)."
     },
     {
-      "screen": "amount-correction",
-      "node": "2387:10003",
-      "runtime": "runtime/amount-correction-390.png",
-      "comparison": "comparisons/amount-correction.png"
+      "file": "correction-recorded-430.png",
+      "state": "correction-recorded",
+      "figmaNode": "2387:10041",
+      "route": "/purchase/purchase-returns?purchase=b44568ca-ac61-4ea7-98f8-023ebbf71f9a&mode=correction&event=a0e1b594-eb8f-49e1-a510-1dd6417f309e",
+      "viewport": {
+        "width": 430,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:14.010Z",
+      "title": "threadflo",
+      "headings": [
+        "Amount correction recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:10041"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/correction-recorded-430.png",
+      "provenance": "runtime/strict-2026-11-23/correction-recorded-430.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-10041-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read"
     },
     {
-      "screen": "correction-recorded",
-      "node": "2387:10041",
-      "runtime": "runtime/correction-recorded-390.png",
-      "comparison": "comparisons/correction-recorded.png"
+      "file": "correction-review-390.png",
+      "state": "correction-review",
+      "figmaNode": "2387:10027",
+      "route": "/purchase/purchase-returns?purchase=b44568ca-ac61-4ea7-98f8-023ebbf71f9a&mode=correction",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:10.858Z",
+      "title": "threadflo",
+      "headings": [
+        "Confirm correction?"
+      ],
+      "nodeAnnotations": [
+        "2387:10027"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/correction-review-390.png",
+      "provenance": "runtime/strict-2026-11-23/correction-review-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-10027-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/correction-review-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "bb6586cd5dd340f84acc39fa3a34d2c14d3711a118345bcca50257cb6937c75c",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Correction fields, original/corrected rate, tax reduction summary and confirmation hierarchy match source under D01. Immutable original/stock statement and exact lost-ack replay pass locally; broader liveERP acceptance is external."
     },
     {
-      "screen": "supplier-credit",
-      "node": "2387:10137",
-      "runtime": "runtime/supplier-credit-note-390.png",
-      "comparison": "comparisons/supplier-credit.png"
+      "file": "home-no-matches-390.png",
+      "state": "home-no-matches",
+      "figmaNode": "2387:581",
+      "route": "/purchase",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:03.646Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:557"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/home-no-matches-390.png",
+      "provenance": "runtime/strict-2026-11-23/home-no-matches-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-581-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/home-no-matches-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "8f414e57f584ad97853f1652467c58ea9f0ae69254a7da914c19fab185315564",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Independent raw source/runtime review verifies header,350px search/card gutters, return heading/Close alignment, selector28px wrapper, secondary metadata, selected fill/accent outline and disabled outlined Continue return. Browser assertions verify independent drafts, actual search results, single selection/toggle, disabled continuation and correct persisted Purchase route. Rows and dates are actual fictional fixture data."
     },
     {
-      "screen": "camera",
-      "node": "2387:1550",
-      "runtime": "runtime/camera-empty-390.png",
-      "comparison": "comparisons/camera.png"
+      "file": "home-populated-390.png",
+      "state": "home-populated",
+      "figmaNode": "2387:557",
+      "route": "/purchase",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:03.240Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:557"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/home-populated-390.png",
+      "provenance": "runtime/strict-2026-11-23/home-populated-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-557-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/home-populated-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "3341a43ef3fe9e733517395187cc7280d77947d3552e778b26f6332fee4e0dfc",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Independent raw source/runtime review verifies header,350px search/card gutters, return heading/Close alignment, selector28px wrapper, secondary metadata, selected fill/accent outline and disabled outlined Continue return. Browser assertions verify independent drafts, actual search results, single selection/toggle, disabled continuation and correct persisted Purchase route. Rows and dates are actual fictional fixture data."
     },
     {
-      "screen": "reading-paused",
-      "node": "2387:1557",
-      "runtime": "runtime/reading-paused-390.png",
-      "comparison": "comparisons/reading-paused.png"
+      "file": "home-search-390.png",
+      "state": "home-search",
+      "figmaNode": "2387:569",
+      "route": "/purchase",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:03.315Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:557"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/home-search-390.png",
+      "provenance": "runtime/strict-2026-11-23/home-search-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-569-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/home-search-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "3c015c560bc1f11dfef8b37b9a2d27d1bf14dff74985dd130b2ce80527132b59",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Independent raw source/runtime review verifies header,350px search/card gutters, return heading/Close alignment, selector28px wrapper, secondary metadata, selected fill/accent outline and disabled outlined Continue return. Browser assertions verify independent drafts, actual search results, single selection/toggle, disabled continuation and correct persisted Purchase route. Rows and dates are actual fictional fixture data."
     },
     {
-      "screen": "label-quantities",
-      "node": "2387:7604",
-      "runtime": "runtime/purchase-label-quantities-390.png",
-      "comparison": "comparisons/label-quantities.png"
+      "file": "item-note-390.png",
+      "state": "item-note",
+      "figmaNode": "2387:2691",
+      "route": "/purchase/purchase-entry?draft=dfd083fb-bb9a-4b29-a808-c591ec6da58a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:18.000Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2410"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/item-note-390.png",
+      "provenance": "runtime/strict-2026-11-23/item-note-390.png.json",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-2691-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/item-note-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "9937af6933b00686263d81c0d1cf45d29792ca5381886adb034ee45b4612dbad",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Contextual586px item-note shell and staged Save/Cancel work, but visible note value is14px regular versus source13px medium (2387:2782), and Cancel is13px ink versus source11px muted (2387:2784). Canonical48px primary/min44px hit areas do not authorize these text differences."
     },
     {
-      "screen": "label-preview",
-      "node": "2387:7640",
-      "runtime": "runtime/purchase-label-preview-390.png",
-      "comparison": "comparisons/label-preview.png"
+      "file": "item-photo-camera-390.png",
+      "state": "item-photo-camera",
+      "figmaNode": "2387:2601",
+      "route": "/purchase/purchase-entry?draft=dfd083fb-bb9a-4b29-a808-c591ec6da58a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:18.314Z",
+      "title": "threadflo",
+      "headings": [
+        "Add photo"
+      ],
+      "nodeAnnotations": [
+        "2387:2601"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/item-photo-camera-390.png",
+      "provenance": "runtime/strict-2026-11-23/item-photo-camera-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-2601-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/item-photo-camera-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "0a1e9cbd7523306c1a9f2a266fb7464e224445b3c5f980b68e8ef7f0e876bea7",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Runtime is still Opening camera with disabled shutter rather than the source ready-camera state. Gallery fallback evidence does not certify ready hardware."
+    },
+    {
+      "file": "item-photo-review-390.png",
+      "state": "item-photo-review",
+      "figmaNode": "2387:2615",
+      "route": "/purchase/purchase-entry?draft=dfd083fb-bb9a-4b29-a808-c591ec6da58a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:18.478Z",
+      "title": "threadflo",
+      "headings": [
+        "Item photo"
+      ],
+      "nodeAnnotations": [
+        "2387:2615"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/item-photo-review-390.png",
+      "provenance": "runtime/strict-2026-11-23/item-photo-review-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-2615-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/item-photo-review-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "f90908f10771e012ed465763752d61b6c6621cbc6b97f418db1c5c22cda4e7ac",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Actual gallery image/card crop dimensions and left Add detail/right plus navigation match source. Real main/detail photos persist separately; the runtime fictional image is preserved unchanged."
+    },
+    {
+      "file": "manual-details-390.png",
+      "state": "manual-details",
+      "figmaNode": "2387:5612",
+      "route": "/purchase/purchase-entry?draft=dfd083fb-bb9a-4b29-a808-c591ec6da58a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:16.298Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase details"
+      ],
+      "nodeAnnotations": [
+        "2387:5612"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/manual-details-390.png",
+      "provenance": "runtime/strict-2026-11-23/manual-details-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-5612-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/manual-details-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "9f645b9a85377217f23aea9e71f57e4570de6c212f4d8112606532a17b40e9c8",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Manual details header, invoice/location/supplier fields and fixed action hierarchy match normalized source. D05 removes obsolete standalone Draft status. Actual native date affordance differs legitimately; retained-source path proves the actual original file remains saved without duplication."
+    },
+    {
+      "file": "manual-new-item-390.png",
+      "state": "manual-new-item",
+      "figmaNode": "2387:5909",
+      "route": "/purchase/purchase-entry?draft=dfd083fb-bb9a-4b29-a808-c591ec6da58a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:17.413Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "New item"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:5845"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/manual-new-item-390.png",
+      "provenance": "runtime/strict-2026-11-23/manual-new-item-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-5909-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/manual-new-item-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "acf1216f8760fe8e8a77620ae9a2f5e834fd2a217790d35a28901b057cd0167f",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "New-item header, required name/rate fields, discount, source54px scoped input density, compactcard geometry, placeholders and left optional-details/Open navigation are independently compared. Requiredfield blocking, actualfinancial inputs, optional fabric restoration and item creation into the same draft pass locally. Actual supplier/business-code values follow saved naming rules."
+    },
+    {
+      "file": "manual-new-item-empty-390.png",
+      "state": "manual-new-item-empty",
+      "figmaNode": "2387:5845",
+      "route": "/purchase/purchase-entry?draft=dfd083fb-bb9a-4b29-a808-c591ec6da58a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:16.951Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "New item"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:5845"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/manual-new-item-empty-390.png",
+      "provenance": "runtime/strict-2026-11-23/manual-new-item-empty-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-5845-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/manual-new-item-empty-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "8e24a632a4d5b85a6959c18c0ce4c44489e85e0468d446febf1deeb26cf8f958",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "New-item header, required name/rate fields, discount, source54px scoped input density, compactcard geometry, placeholders and left optional-details/Open navigation are independently compared. Requiredfield blocking, actualfinancial inputs, optional fabric restoration and item creation into the same draft pass locally. Actual supplier/business-code values follow saved naming rules."
+    },
+    {
+      "file": "manual-retained-invoice-390.png",
+      "state": "manual-retained-invoice",
+      "figmaNode": "2387:1838",
+      "route": "/purchase/purchase-entry?source=photo&draft=eddee59a-a795-4d96-9bed-12e9851c056a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:34.114Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase details"
+      ],
+      "nodeAnnotations": [
+        "2387:5612"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/manual-retained-invoice-390.png",
+      "provenance": "runtime/strict-2026-11-23/manual-retained-invoice-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-1838-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/manual-retained-invoice-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "16bc91786193e8d466f593871307c1c5d22b357b0fef6760c87ba3c757487da7",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Manual details header, invoice/location/supplier fields and fixed action hierarchy match normalized source. D05 removes obsolete standalone Draft status. Actual native date affordance differs legitimately; retained-source path proves the actual original file remains saved without duplication."
+    },
+    {
+      "file": "manual-supplier-search-390.png",
+      "state": "manual-supplier-search",
+      "figmaNode": "2387:5665",
+      "route": "/purchase/purchase-entry?draft=dfd083fb-bb9a-4b29-a808-c591ec6da58a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:16.579Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase details",
+        "Supplier"
+      ],
+      "nodeAnnotations": [
+        "2387:5612",
+        "2387:2115"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/manual-supplier-search-390.png",
+      "provenance": "runtime/strict-2026-11-23/manual-supplier-search-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-5665-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/manual-supplier-search-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "a809dd8337007a94ad84e2d9fafe89c6d58090edfaae1e5c7c0ce1b76a30916b",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Supplier field, actual matching supplier card and Add new supplier action match source geometry. Manual supplier selection returns the selected actual supplier to the same Purchase draft."
+    },
+    {
+      "file": "manual-supplier-selected-390.png",
+      "state": "manual-supplier-selected",
+      "figmaNode": "2387:5724",
+      "route": "/purchase/purchase-entry?draft=dfd083fb-bb9a-4b29-a808-c591ec6da58a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:16.664Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase details"
+      ],
+      "nodeAnnotations": [
+        "2387:5612"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/manual-supplier-selected-390.png",
+      "provenance": "runtime/strict-2026-11-23/manual-supplier-selected-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "figma": null,
+      "sourceFreshness": "Archival reference; current visual acceptance requires verification",
+      "sha256": "876aa196c6c56677c6bf3d335020a76d6ffb3ec8cfaac4ae62fd9adc7f59d7a6",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Current supplier-selected manual capture and actual selected supplier identity are verified, but this exact source frame has not been independently screenshot-compared. Do not infer its visual pass from5612."
+    },
+    {
+      "file": "more-item-details-390.png",
+      "state": "more-item-details",
+      "figmaNode": "2387:2230",
+      "route": "/purchase/purchase-entry?draft=dfd083fb-bb9a-4b29-a808-c591ec6da58a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:17.272Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "More item details"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2230"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/more-item-details-390.png",
+      "provenance": "runtime/strict-2026-11-23/more-item-details-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-2230-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/more-item-details-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "abbf3f087c80b78b3bcc96a3619f107858d25785651d6eeeac38fec6550f0a86",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Six optional metadata fields, focused header and Done footer match source. Cotton fabric is restored after leaving/reopening the editor and saved in the actual draft."
+    },
+    {
+      "file": "original-invoice-viewer-390.png",
+      "state": "original-invoice-viewer",
+      "figmaNode": "2387:8161",
+      "route": "/purchase/purchase-entry?draft=9a4d4398-b19f-4479-8cc0-bf98a9c5155d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:36.047Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Original invoice"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/original-invoice-viewer-390.png",
+      "provenance": "runtime/strict-2026-11-23/original-invoice-viewer-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-8161-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/original-invoice-viewer-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "7a320aed2d5155210591434f0956e93b7e56f2da39465059c1f1ced5df614f26",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Viewer opens the actual retained fictional one-page invoice bytes, verified byte-for-byte and image decoded. Source is an illustrative two-page invoice with page navigation; this one-page fixture does not accept that exact two-page visual."
+    },
+    {
+      "file": "purchase-home-390.png",
+      "state": "purchase-home",
+      "figmaNode": "2387:557",
+      "route": "/purchase",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "retail-purchase-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:54:00.487Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:557"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/purchase-home-390.png",
+      "provenance": "runtime/strict-2026-11-23/purchase-home-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-557-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/purchase-home-390.png",
+      "sourceStatusStripExcluded": 32
+    },
+    {
+      "file": "purchase-label-preview-390.png",
+      "state": "purchase-label-preview",
+      "figmaNode": "2387:7640",
+      "route": "/purchase/purchase-entry?draft=e04b4c38-e886-4012-81af-21c49b410939",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "retail-purchase-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:54:03.716Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Label preview"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:7640"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/purchase-label-preview-390.png",
+      "provenance": "runtime/strict-2026-11-23/purchase-label-preview-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-7640-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/purchase-label-preview-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "6d4b987321129af8cf1ea4898b61c255451813ee794b1d7a37941e44bace9c21",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Current preview uses actual permanent piece barcodes, per-piece disclosure and real50\u00d730mm paper layout under D07 rather than illustrative variant bars. Preview/immutable durable print request and reopen-without-silent-reprint pass locally. Exact complete visual of this permanent-identity variant has no independently approved source; physical print/scan remains unverified."
+    },
+    {
+      "file": "purchase-label-quantities-390.png",
+      "state": "purchase-label-quantities",
+      "figmaNode": "2387:7604",
+      "route": "/purchase/purchase-entry?draft=e04b4c38-e886-4012-81af-21c49b410939",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "retail-purchase-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:54:03.338Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Print labels"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:7604"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/purchase-label-quantities-390.png",
+      "provenance": "runtime/strict-2026-11-23/purchase-label-quantities-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-7604-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/purchase-label-quantities-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "d65bd2296409bec4f1995e7a94c229348d912293769244812f522826f13a216c",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Current label-quantity cards, input/selection geometry and fixed preview footer match source. Actual fixture has two variants rather than three illustrative rows. Over-request is blocked; preview itself does not print. Actual permanent-piece identity behavior is governed by D07; physical printer acceptance remains separate."
+    },
+    {
+      "file": "purchase-labels-390.png",
+      "state": "purchase-labels",
+      "figmaNode": "2387:7640",
+      "route": "/purchase/purchase-entry?draft=e04b4c38-e886-4012-81af-21c49b410939",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "retail-purchase-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:54:03.930Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Print labels"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:7604"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/purchase-labels-390.png",
+      "provenance": "runtime/strict-2026-11-23/purchase-labels-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-7640-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/purchase-labels-390.png",
+      "sourceStatusStripExcluded": 32
+    },
+    {
+      "file": "purchase-linked-history-390.png",
+      "state": "purchase-linked-history",
+      "figmaNode": "2387:10074",
+      "route": "/purchase/purchase-returns?purchase=b44568ca-ac61-4ea7-98f8-023ebbf71f9a&mode=correction&event=a0e1b594-eb8f-49e1-a510-1dd6417f309e",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:13.033Z",
+      "title": "threadflo",
+      "headings": [
+        "Amount correction recorded",
+        "Purchase history"
+      ],
+      "nodeAnnotations": [
+        "2387:10041",
+        "2387:10074"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/purchase-linked-history-390.png",
+      "provenance": "runtime/strict-2026-11-23/purchase-linked-history-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-10074-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/purchase-linked-history-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "3ac7dfc1befb51257c79a8d418ed1a1710610703da343bed3282cba68a6bed9b",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Full-screen Purchase history now renders actual original summary, correction, supplier/item links and Back footer, replacing the unrelated generic sheet. Current tested fixture contains one real correction and no same-Purchase return/source; exact combined return+correction source state needs a truthful combined fixture. Actual route/href identity checks pass; no unrelated return link is invented."
+    },
+    {
+      "file": "purchase-naming-unavailable.png",
+      "state": "purchase-naming-unavailable",
+      "figmaNode": "2389:6913",
+      "route": "/purchase/purchase-entry?draft=f7152c85-161e-437a-b3ba-7aab72735c75",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "retail-purchase-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:54:06.258Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/purchase-naming-unavailable.png",
+      "provenance": "runtime/strict-2026-11-23/purchase-naming-unavailable.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": null,
+      "sourceFreshness": "Archival reference; current visual acceptance requires verification"
+    },
+    {
+      "file": "purchase-preview-390.png",
+      "state": "purchase-preview",
+      "figmaNode": "2387:3283",
+      "route": "/purchase/purchase-entry?draft=e04b4c38-e886-4012-81af-21c49b410939",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "retail-purchase-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:54:02.933Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Purchase entry",
+        "Purchase entry"
+      ],
+      "nodeAnnotations": [],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/purchase-preview-390.png",
+      "provenance": "runtime/strict-2026-11-23/purchase-preview-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": null,
+      "sourceFreshness": "Archival reference; current visual acceptance requires verification"
+    },
+    {
+      "file": "purchase-recorded-1440.png",
+      "state": "purchase-recorded",
+      "figmaNode": "2387:7291",
+      "route": "/purchase/purchase-entry?draft=e04b4c38-e886-4012-81af-21c49b410939",
+      "viewport": {
+        "width": 1440,
+        "height": 844
+      },
+      "fixtureIdentity": "retail-purchase-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:54:04.450Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/purchase-recorded-1440.png",
+      "provenance": "runtime/strict-2026-11-23/purchase-recorded-1440.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-7291-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read"
+    },
+    {
+      "file": "purchase-recorded-360.png",
+      "state": "purchase-recorded",
+      "figmaNode": "2387:7291",
+      "route": "/purchase/purchase-entry?draft=e04b4c38-e886-4012-81af-21c49b410939",
+      "viewport": {
+        "width": 360,
+        "height": 844
+      },
+      "fixtureIdentity": "retail-purchase-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:54:04.116Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/purchase-recorded-360.png",
+      "provenance": "runtime/strict-2026-11-23/purchase-recorded-360.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-7291-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read"
+    },
+    {
+      "file": "purchase-recorded-390.png",
+      "state": "purchase-recorded",
+      "figmaNode": "2387:7291",
+      "route": "/purchase/purchase-entry?draft=e04b4c38-e886-4012-81af-21c49b410939",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "retail-purchase-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:54:03.171Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/purchase-recorded-390.png",
+      "provenance": "runtime/strict-2026-11-23/purchase-recorded-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-7291-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/purchase-recorded-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "6aea50fe1d0fa778d51d7f150aa26fc1e46e55ca3d4ec8a6370c4f8962d8fe7c",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Actual one-item manual recorded fixture preserves original Purchase and exposes real labels/receiving/return/share actions; it differs from source two-item attached-original state. Same-record identity, full liability and durable label request are asserted, but exact two-item source visual is not inferred from the related state."
+    },
+    {
+      "file": "purchase-recorded-412.png",
+      "state": "purchase-recorded",
+      "figmaNode": "2387:7291",
+      "route": "/purchase/purchase-entry?draft=e04b4c38-e886-4012-81af-21c49b410939",
+      "viewport": {
+        "width": 412,
+        "height": 844
+      },
+      "fixtureIdentity": "retail-purchase-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:54:04.267Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/purchase-recorded-412.png",
+      "provenance": "runtime/strict-2026-11-23/purchase-recorded-412.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-7291-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read"
+    },
+    {
+      "file": "purchase-review-390.png",
+      "state": "purchase-review",
+      "figmaNode": "2387:5973",
+      "route": "/purchase/purchase-entry?draft=e04b4c38-e886-4012-81af-21c49b410939",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "retail-purchase-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:54:02.113Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/purchase-review-390.png",
+      "provenance": "runtime/strict-2026-11-23/purchase-review-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-5973-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/purchase-review-390.png",
+      "sourceStatusStripExcluded": 32
+    },
+    {
+      "file": "purchase-short-390.png",
+      "state": "purchase-short",
+      "figmaNode": "2387:4286",
+      "route": "/purchase/purchase-entry?draft=e04b4c38-e886-4012-81af-21c49b410939",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "retail-purchase-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:54:02.567Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2410",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/purchase-short-390.png",
+      "provenance": "runtime/strict-2026-11-23/purchase-short-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-4286-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/purchase-short-390.png",
+      "sourceStatusStripExcluded": 32
+    },
+    {
+      "file": "reading-original-retained-390.png",
+      "state": "reading-original-retained",
+      "figmaNode": "2387:1557",
+      "route": "/purchase/purchase-entry?source=photo&draft=eddee59a-a795-4d96-9bed-12e9851c056a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:33.983Z",
+      "title": "threadflo",
+      "headings": [
+        "Invoice reading paused"
+      ],
+      "nodeAnnotations": [
+        "2387:1557"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/reading-original-retained-390.png",
+      "provenance": "runtime/strict-2026-11-23/reading-original-retained-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-1557-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/reading-original-retained-390.png",
+      "sourceStatusStripExcluded": 32
+    },
+    {
+      "file": "reading-paused-390.png",
+      "state": "reading-paused",
+      "figmaNode": "2387:1557",
+      "route": "/purchase/purchase-entry?source=photo&draft=eddee59a-a795-4d96-9bed-12e9851c056a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:33.878Z",
+      "title": "threadflo",
+      "headings": [
+        "Invoice reading paused"
+      ],
+      "nodeAnnotations": [
+        "2387:1557"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/reading-paused-390.png",
+      "provenance": "runtime/strict-2026-11-23/reading-paused-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-1557-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/reading-paused-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "8974e7da4a9a6287a2d0ed4f392f1bfa8441e53f05ee0f5da892f3be8c3a8a14",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Friendly interrupted-reading screen matches source hierarchy without raw service diagnostics. Recovery retains actual captured pages and manual continuation; hosted OCR inference is not verified."
+    },
+    {
+      "file": "received-existing-16-of-20-390.png",
+      "state": "received-existing-16-of-20",
+      "figmaNode": "2387:4671",
+      "route": "/purchase/purchase-entry?draft=6664374a-1993-4710-85af-664c0ac57b33",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:27.221Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/received-existing-16-of-20-390.png",
+      "provenance": "runtime/strict-2026-11-23/received-existing-16-of-20-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-4671-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/received-existing-16-of-20-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "cd506796755fe0a2427efe66b59ac9774c1ea50d05eb03afa9a02f6596d6bc14",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Existing Received items16/20 and20/20 card/summary/Save received states are compared to exact source. Later receipt lost-ack retry retains original Purchase ID, revision and exact allocations, creates only remaining pieces and returns20/20."
+    },
+    {
+      "file": "received-existing-20-of-20-390.png",
+      "state": "received-existing-20-of-20",
+      "figmaNode": "2387:4680",
+      "route": "/purchase/purchase-entry?draft=6664374a-1993-4710-85af-664c0ac57b33",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:27.286Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/received-existing-20-of-20-390.png",
+      "provenance": "runtime/strict-2026-11-23/received-existing-20-of-20-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-4680-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/received-existing-20-of-20-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "5fba91139809e16be0755a33a2115f3d363372d6bb737f4adc73788ead6aa5b9",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Existing Received items16/20 and20/20 card/summary/Save received states are compared to exact source. Later receipt lost-ack retry retains original Purchase ID, revision and exact allocations, creates only remaining pieces and returns20/20."
+    },
+    {
+      "file": "received-extra-location-explicit-390.png",
+      "state": "received-extra-location-explicit",
+      "figmaNode": "2387:4295",
+      "route": "/purchase/purchase-entry?draft=d63a6ff1-19bf-4b87-8d73-609f02413f8f",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:25.070Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/received-extra-location-explicit-390.png",
+      "provenance": "runtime/strict-2026-11-23/received-extra-location-explicit-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-4295-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/received-extra-location-explicit-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "a64ef782634d145f377296523aba647f02c906ef3e8c2edf2249d514dfeecd83",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Source card/quantity/location hierarchy is independently reviewed. Full-card target expansion from224px to230px follows approved44px Add location; partial/multiple-location inputs expand to require explicit M/L allocations under D03. Quantity/rate remain unchanged, ambiguous sums block continuation and no variants are inferred."
+    },
+    {
+      "file": "received-full-390.png",
+      "state": "received-full",
+      "figmaNode": "2387:4277",
+      "route": "/purchase/purchase-entry?draft=7e36df09-c391-44d1-a49b-924eed0f1327",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:22.967Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/received-full-390.png",
+      "provenance": "runtime/strict-2026-11-23/received-full-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-4277-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/received-full-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "87ad934fcfeba896cda0608cf4c4f6a2add41c24a3e1af4a67fa4d25955b7c0b",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Source card/quantity/location hierarchy is independently reviewed. Full-card target expansion from224px to230px follows approved44px Add location; partial/multiple-location inputs expand to require explicit M/L allocations under D03. Quantity/rate remain unchanged, ambiguous sums block continuation and no variants are inferred."
+    },
+    {
+      "file": "received-partial-explicit-390.png",
+      "state": "received-partial-explicit",
+      "figmaNode": "2387:4286",
+      "route": "/purchase/purchase-entry?draft=7e36df09-c391-44d1-a49b-924eed0f1327",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:23.116Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/received-partial-explicit-390.png",
+      "provenance": "runtime/strict-2026-11-23/received-partial-explicit-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-4286-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/received-partial-explicit-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "18992fdb7cab02ce8e12f8093ce5564f37a162fe585ba773b1f73b58b18a5053",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Source card/quantity/location hierarchy is independently reviewed. Full-card target expansion from224px to230px follows approved44px Add location; partial/multiple-location inputs expand to require explicit M/L allocations under D03. Quantity/rate remain unchanged, ambiguous sums block continuation and no variants are inferred."
+    },
+    {
+      "file": "recorded-partial-390.png",
+      "state": "recorded-partial",
+      "figmaNode": "2387:4689",
+      "route": "/purchase/purchase-entry?draft=6664374a-1993-4710-85af-664c0ac57b33",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:27.068Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/recorded-partial-390.png",
+      "provenance": "runtime/strict-2026-11-23/recorded-partial-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-4689-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/recorded-partial-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "44c06a2402d4b2fad7f9d4c396b7d6aff82f2268998fc258bed28a49081b489c",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Original recorded Purchase before and after remaining receipt keeps the same identity/full invoice liability. Exact pending/complete source summary hierarchy and received counts are reviewed. Source original action is disabled/omitted where real source is absent (D06); actual accounting presentation follows D08."
+    },
+    {
+      "file": "return-invalid-390.png",
+      "state": "return-invalid",
+      "figmaNode": "2387:9327",
+      "route": "/purchase/purchase-returns?mode=return&purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:06.301Z",
+      "title": "threadflo",
+      "headings": [
+        "Return goods"
+      ],
+      "nodeAnnotations": [
+        "2387:9277"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/return-invalid-390.png",
+      "provenance": "runtime/strict-2026-11-23/return-invalid-390.png.json",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-9327-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/return-invalid-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "91591ffa922d954f5b3ab08890b908ee151089a81498a5ce7b8c774cc3c4c938",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Specific visible eligibility feedback, Check return quantity summary and disabled outlined Review return button now match source and prevent mutation. The return content surface remains warm gray#f6f4f2 versus source#f9f7fa, as in9398; this confirmed palette difference prevents whole-state visual acceptance."
+    },
+    {
+      "file": "return-item-note-390.png",
+      "state": "return-item-note",
+      "figmaNode": "2387:9427",
+      "route": "/purchase/purchase-returns?mode=return&purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:06.417Z",
+      "title": "threadflo",
+      "headings": [
+        "Return goods"
+      ],
+      "nodeAnnotations": [
+        "2387:9277",
+        "2387:9427"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/return-item-note-390.png",
+      "provenance": "runtime/strict-2026-11-23/return-item-note-390.png.json",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-9427-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/return-item-note-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "df623bf0d896959e810bf5ae032996a725eff26b1968a36048a01f6501220ad2",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Compact314px contextual note shell and staged Save/Cancel are verified, but input value is14px regular versus source13px medium (2387:9483), and Cancel13px ink versus source11px muted (2387:9485). These visible text differences are not covered by the44px target override."
+    },
+    {
+      "file": "return-multiple-items-locations-390.png",
+      "state": "return-multiple-items-locations",
+      "figmaNode": "2387:9352",
+      "route": "/purchase/purchase-returns?mode=return&purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:06.833Z",
+      "title": "threadflo",
+      "headings": [
+        "Return goods"
+      ],
+      "nodeAnnotations": [
+        "2387:9277"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/return-multiple-items-locations-390.png",
+      "provenance": "runtime/strict-2026-11-23/return-multiple-items-locations-390.png.json",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-9352-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/return-multiple-items-locations-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "e6780047705d7533287a3783ae498ab935ae0523d5f3c16c176ae084e340bcc2",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Return source/reason/item hierarchy and actual allocations work, but source scrollable return content is#f9f7fa while current runtime is#f6f4f2. Equivalent unmodified outside-card PNG pixels are249/247/250 versus246/244/242. Left Inline Add location and disabled outline are now corrected; the remaining palette discrepancy is not an approved exception."
+    },
+    {
+      "file": "return-no-items-390.png",
+      "state": "return-no-items",
+      "figmaNode": "2387:9398",
+      "route": "/purchase/purchase-returns?mode=return&purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:06.183Z",
+      "title": "threadflo",
+      "headings": [
+        "Return goods"
+      ],
+      "nodeAnnotations": [
+        "2387:9277"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/return-no-items-390.png",
+      "provenance": "runtime/strict-2026-11-23/return-no-items-390.png.json",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-9398-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/return-no-items-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "8b438aaa6203858d1551e64383b2ccc6229f813605197fdb9acb6a528c76796b",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Return source/reason/item hierarchy and actual allocations work, but source scrollable return content is#f9f7fa while current runtime is#f6f4f2. Equivalent unmodified outside-card PNG pixels are249/247/250 versus246/244/242. Left Inline Add location and disabled outline are now corrected; the remaining palette discrepancy is not an approved exception."
+    },
+    {
+      "file": "return-one-item-390.png",
+      "state": "return-one-item",
+      "figmaNode": "2387:9277",
+      "route": "/purchase/purchase-returns?mode=return&purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:06.666Z",
+      "title": "threadflo",
+      "headings": [
+        "Return goods"
+      ],
+      "nodeAnnotations": [
+        "2387:9277"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/return-one-item-390.png",
+      "provenance": "runtime/strict-2026-11-23/return-one-item-390.png.json",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-9277-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/return-one-item-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "786ad83369b2a5838a92c0b5719113579943c2068347a45f67781a9d828dd270",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Return source/reason/item hierarchy and actual allocations work, but source scrollable return content is#f9f7fa while current runtime is#f6f4f2. Equivalent unmodified outside-card PNG pixels are249/247/250 versus246/244/242. Left Inline Add location and disabled outline are now corrected; the remaining palette discrepancy is not an approved exception."
+    },
+    {
+      "file": "return-picker-empty-390.png",
+      "state": "return-picker-empty",
+      "figmaNode": "2387:648",
+      "route": "/purchase",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:04.146Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:596"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/return-picker-empty-390.png",
+      "provenance": "runtime/strict-2026-11-23/return-picker-empty-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-648-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/return-picker-empty-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "cce86a72d0e28d2a44759ee5ace7748294d4a09bd5bdb4e85c9ab15cd2564f56",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Independent raw source/runtime review verifies header,350px search/card gutters, return heading/Close alignment, selector28px wrapper, secondary metadata, selected fill/accent outline and disabled outlined Continue return. Browser assertions verify independent drafts, actual search results, single selection/toggle, disabled continuation and correct persisted Purchase route. Rows and dates are actual fictional fixture data."
+    },
+    {
+      "file": "return-picker-none-390.png",
+      "state": "return-picker-none",
+      "figmaNode": "2387:596",
+      "route": "/purchase",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:03.815Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:596"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/return-picker-none-390.png",
+      "provenance": "runtime/strict-2026-11-23/return-picker-none-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-596-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/return-picker-none-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "cd7f99451434339649e7b1b70d5f1a029d9bbdc0db91ec63ab0b9c66d2a5b291",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Independent raw source/runtime review verifies header,350px search/card gutters, return heading/Close alignment, selector28px wrapper, secondary metadata, selected fill/accent outline and disabled outlined Continue return. Browser assertions verify independent drafts, actual search results, single selection/toggle, disabled continuation and correct persisted Purchase route. Rows and dates are actual fictional fixture data."
+    },
+    {
+      "file": "return-picker-second-390.png",
+      "state": "return-picker-second",
+      "figmaNode": "2387:622",
+      "route": "/purchase",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:04.587Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:596"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/return-picker-second-390.png",
+      "provenance": "runtime/strict-2026-11-23/return-picker-second-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-622-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/return-picker-second-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "8abe61927a1145c7ed700e8c6c159a7866bd8c52aa8ef45a3b6140c9af5406b2",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Independent raw source/runtime review verifies header,350px search/card gutters, return heading/Close alignment, selector28px wrapper, secondary metadata, selected fill/accent outline and disabled outlined Continue return. Browser assertions verify independent drafts, actual search results, single selection/toggle, disabled continuation and correct persisted Purchase route. Rows and dates are actual fictional fixture data."
+    },
+    {
+      "file": "return-picker-selected-390.png",
+      "state": "return-picker-selected",
+      "figmaNode": "2387:609",
+      "route": "/purchase",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:04.786Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:596"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/return-picker-selected-390.png",
+      "provenance": "runtime/strict-2026-11-23/return-picker-selected-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-609-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/return-picker-selected-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "0f95a5a6b1825c0af8262cb3cbc0b93c2db24269300b563b656130d8fda9a6c7",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Independent raw source/runtime review verifies header,350px search/card gutters, return heading/Close alignment, selector28px wrapper, secondary metadata, selected fill/accent outline and disabled outlined Continue return. Browser assertions verify independent drafts, actual search results, single selection/toggle, disabled continuation and correct persisted Purchase route. Rows and dates are actual fictional fixture data."
+    },
+    {
+      "file": "return-picker-third-390.png",
+      "state": "return-picker-third",
+      "figmaNode": "2387:635",
+      "route": "/purchase",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:04.682Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:596"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/return-picker-third-390.png",
+      "provenance": "runtime/strict-2026-11-23/return-picker-third-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-635-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/return-picker-third-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "64c1a552f35c0b292c8afbac444fc399dfdf85c63d7722c0c3bd3961cc6f5f51",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Independent raw source/runtime review verifies header,350px search/card gutters, return heading/Close alignment, selector28px wrapper, secondary metadata, selected fill/accent outline and disabled outlined Continue return. Browser assertions verify independent drafts, actual search results, single selection/toggle, disabled continuation and correct persisted Purchase route. Rows and dates are actual fictional fixture data."
+    },
+    {
+      "file": "return-recorded-390.png",
+      "state": "return-recorded",
+      "figmaNode": "2387:9882",
+      "route": "/purchase/purchase-returns?mode=return&purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:08.685Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase return recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:9810"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/return-recorded-390.png",
+      "provenance": "runtime/strict-2026-11-23/return-recorded-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-9882-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/return-recorded-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "c5259661344bf2cc09afa68f96e5e625d2758733d1c010f28eaa8a73663d55b5",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Two-item return review/recorded summary hierarchy, fractional currency1417.50, actual source identity and fixed confirmation/share hierarchy match source. Explicit location/note lines expand actual data; note now has its own line. Atomic request/replay assertions preserve exact three allocations and prevent duplicate return calls. D06/D08 govern real source and accounting state."
+    },
+    {
+      "file": "return-review-390.png",
+      "state": "return-review",
+      "figmaNode": "2387:9762",
+      "route": "/purchase/purchase-returns?mode=return&purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:06.932Z",
+      "title": "threadflo",
+      "headings": [
+        "Confirm return?"
+      ],
+      "nodeAnnotations": [
+        "2387:9714"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/return-review-390.png",
+      "provenance": "runtime/strict-2026-11-23/return-review-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-9762-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/return-review-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "3bce0010783979d010f77b0c3076b0680821878cdb106d81b4416328cfe81c43",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Two-item return review/recorded summary hierarchy, fractional currency1417.50, actual source identity and fixed confirmation/share hierarchy match source. Explicit location/note lines expand actual data; note now has its own line. Atomic request/replay assertions preserve exact three allocations and prevent duplicate return calls. D06/D08 govern real source and accounting state."
+    },
+    {
+      "file": "review-collapsed-items-390.png",
+      "state": "review-collapsed-items",
+      "figmaNode": "2387:5973",
+      "route": "/purchase/purchase-entry?draft=dfd083fb-bb9a-4b29-a808-c591ec6da58a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:17.533Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/review-collapsed-items-390.png",
+      "provenance": "runtime/strict-2026-11-23/review-collapsed-items-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-5973-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/review-collapsed-items-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "0a898824761a022b7107263eecb866c7e3d9c944cf454b6624e695c67c6f4624",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Actual newly created manual one-item draft and required GST guard are captured, but source expects resolved item/colour/tax data. Exact complete state remains unverified; no fabricated resolved data is inferred."
+    },
+    {
+      "file": "review-expanded-item-390.png",
+      "state": "review-expanded-item",
+      "figmaNode": "2387:2410",
+      "route": "/purchase/purchase-entry?draft=dfd083fb-bb9a-4b29-a808-c591ec6da58a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:17.652Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2410"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/review-expanded-item-390.png",
+      "provenance": "runtime/strict-2026-11-23/review-expanded-item-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-2410-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/review-expanded-item-390.png",
+      "sourceStatusStripExcluded": 32
+    },
+    {
+      "file": "review-photo-expanded-390.png",
+      "state": "review-photo-expanded",
+      "figmaNode": "2387:2410",
+      "route": "/purchase/purchase-entry?draft=9a4d4398-b19f-4479-8cc0-bf98a9c5155d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:35.863Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2410"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/review-photo-expanded-390.png",
+      "provenance": "runtime/strict-2026-11-23/review-photo-expanded-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-2410-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/review-photo-expanded-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "bffba0e2adc2946139c9436080ed3093460fc4a4ea32dadf8b19c4debf2e4a4c",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Two-item actual-source expanded controls are captured and functional, but copied R03 whole-frame shell omits Received items while current2047 shell retains that current approved action. Handoff expressly supersedes R01/R02/P17, not R03. No exact whole-frame R03-shell supersession decision is available, so regional editor agreement cannot become whole-frame PASS."
+    },
+    {
+      "file": "review-photo-items-390.png",
+      "state": "review-photo-items",
+      "figmaNode": "2387:2047",
+      "route": "/purchase/purchase-entry?draft=9a4d4398-b19f-4479-8cc0-bf98a9c5155d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:35.738Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/review-photo-items-390.png",
+      "provenance": "runtime/strict-2026-11-23/review-photo-items-390.png.json",
+      "visualParity": "FAIL",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-2047-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/review-photo-items-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "cc7431e80ea67256d803981319abd5ea3c6cf64adf86eaf39b447406eced43ff",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Current two-item photo review has actual matching tax/source and exact document/colour assets, but the350\u00d744 Items heading strip inherits gray page background while source2387:2062 is white. Existing source bytes, grouped actual variants, aggregate20pcs and draft guards pass separately; no OCR provider result is inferred."
+    },
+    {
+      "file": "same-design-colours-390.png",
+      "state": "same-design-colours",
+      "figmaNode": "2387:2410",
+      "route": "/purchase/purchase-entry?draft=4a812016-5666-4082-a775-889ee8cea877",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:21.134Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/same-design-colours-390.png",
+      "provenance": "runtime/strict-2026-11-23/same-design-colours-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": "figma/2387-2410-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/same-design-colours-390.png",
+      "sourceStatusStripExcluded": 32
+    },
+    {
+      "file": "same-design-match-390.png",
+      "state": "same-design-match",
+      "figmaNode": "2387:2326",
+      "route": "/purchase/purchase-entry?draft=4a812016-5666-4082-a775-889ee8cea877",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:20.597Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/same-design-match-390.png",
+      "provenance": "runtime/strict-2026-11-23/same-design-match-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-2326-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/same-design-match-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "001405a07b728981511d0df84d8d4c5d68944c86faf0379b041f32061d059eb1",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Historical ambiguous-match chooser differs from source single-match colour metadata. D02 supersedes only Create separate item. Existing actual item identity and distinct Blue1/Red2 variant counts persist in tested browser flow."
+    },
+    {
+      "file": "same-record-received-complete-390.png",
+      "state": "same-record-received-complete",
+      "figmaNode": "2387:4739",
+      "route": "/purchase/purchase-entry?draft=6664374a-1993-4710-85af-664c0ac57b33",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:29.096Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/same-record-received-complete-390.png",
+      "provenance": "runtime/strict-2026-11-23/same-record-received-complete-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-4739-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/same-record-received-complete-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "1e256dad0f8f93109537fd0a3c5feff1b71b83c905a3649d9b652814cbae25cd",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Original recorded Purchase before and after remaining receipt keeps the same identity/full invoice liability. Exact pending/complete source summary hierarchy and received counts are reviewed. Source original action is disabled/omitted where real source is absent (D06); actual accounting presentation follows D08."
+    },
+    {
+      "file": "saved-item-picker-empty-390.png",
+      "state": "saved-item-picker-empty",
+      "figmaNode": "2387:5703",
+      "route": "/purchase/purchase-entry?draft=dfd083fb-bb9a-4b29-a808-c591ec6da58a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:16.745Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase details",
+        "Select saved item"
+      ],
+      "nodeAnnotations": [
+        "2387:5612",
+        "2387:2305"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/saved-item-picker-empty-390.png",
+      "provenance": "runtime/strict-2026-11-23/saved-item-picker-empty-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "figma": null,
+      "sourceFreshness": "Archival reference; current visual acceptance requires verification",
+      "sha256": "ec4f3b7d2aa092dcb898b15c5b30dbff33e53786194901d362321b3f55df0286",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Current saved-item picker fixture is empty while source has populated matching results. The actual new-item escape is exercised; exact existing-result selection/search needs its own fixture."
+    },
+    {
+      "file": "share-adjustment-390.png",
+      "state": "share-adjustment",
+      "figmaNode": "2387:8254",
+      "route": "/purchase/purchase-returns?purchase=b44568ca-ac61-4ea7-98f8-023ebbf71f9a&mode=correction&event=a0e1b594-eb8f-49e1-a510-1dd6417f309e",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:12.848Z",
+      "title": "threadflo",
+      "headings": [
+        "Amount correction recorded",
+        "Share adjustment"
+      ],
+      "nodeAnnotations": [
+        "2387:10041",
+        "2387:8254"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/share-adjustment-390.png",
+      "provenance": "runtime/strict-2026-11-23/share-adjustment-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-8254-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/share-adjustment-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "93db3b8aa00a1d89075fe668dc11a97b13bf8e9aee5c50a5c4f7effc489c1769",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Selected-document share card, left Print/Save PDF with right Open and fixed share footer match source. Actual generated PDF preparation is exercised. Browser file preparation does not independently certify native OS sharing."
+    },
+    {
+      "file": "share-return-390.png",
+      "state": "share-return",
+      "figmaNode": "2387:8239",
+      "route": "/purchase/purchase-returns?purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d&event=0017a756-7061-48d5-a448-2b6461db69ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:09.312Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase return recorded",
+        "Share return"
+      ],
+      "nodeAnnotations": [
+        "2387:9810",
+        "2387:8239"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/share-return-390.png",
+      "provenance": "runtime/strict-2026-11-23/share-return-390.png.json",
+      "visualParity": "PASS",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-8239-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/share-return-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "3422bca1358847a35b46349b16d3c0f58efc40bc5dbde9f88b0adc0f4ab142a4",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Selected-document share card, left Print/Save PDF with right Open and fixed share footer match source. Actual generated PDF preparation is exercised. Browser file preparation does not independently certify native OS sharing."
+    },
+    {
+      "file": "supplier-credit-note-390.png",
+      "state": "supplier-credit-note",
+      "figmaNode": "2387:10137",
+      "route": "/purchase/purchase-returns?purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d&event=0017a756-7061-48d5-a448-2b6461db69ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:08.836Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase return recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:9810",
+        "2387:10137"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/supplier-credit-note-390.png",
+      "provenance": "runtime/strict-2026-11-23/supplier-credit-note-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "figma": "figma/2387-10137-2026-11-24.png",
+      "sourceFreshness": "Current connected Figma read",
+      "comparison": "comparisons/strict-2026-11-23/supplier-credit-note-390.png",
+      "sourceStatusStripExcluded": 32,
+      "sha256": "c660fa6af36299e4746342142b1cd88cd102867746c80453d91ba9cd77590add",
+      "independentReview": "independent-final-review.json",
+      "reviewNote": "Return reference/date/amount linking and private documentary evidence are exercised. The earlier return-only schema limitation is closed by separately reviewed20261124073226 actual-original/correction targets: final real local browser form upload/link/reload, private hashes and no additional financial/stock effects pass. Exact contextual credit-sheet typography/Cancel/native-date geometry remains unverified; D08 only addresses acknowledgment."
     }
   ],
-  "pdf": "comparisons/purchase-entry-A4.png"
+  "ancillary": [
+    {
+      "file": "camera-pages-review-390.png",
+      "state": "camera-pages-review",
+      "figmaNode": null,
+      "route": "/purchase/purchase-entry?source=photo&draft=eddee59a-a795-4d96-9bed-12e9851c056a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:33.503Z",
+      "title": "threadflo",
+      "headings": [
+        "Scan invoice"
+      ],
+      "nodeAnnotations": [
+        "2387:1117"
+      ],
+      "frameworkOverlay": false,
+      "runtime": "runtime/strict-2026-11-23/camera-pages-review-390.png",
+      "provenance": "runtime/strict-2026-11-23/camera-pages-review-390.png.json",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "NOT VERIFIED",
+      "issue": "Additional recovery/interaction evidence; no exact standalone Figma frame is claimed."
+    }
+  ],
+  "before": [
+    {
+      "node": "2387:581",
+      "runtime": "runtime/strict-2026-11-23/before-home-no-matches-390.png",
+      "route": "/purchase",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Pre-correction consolidated fictional EX-1042-FIXTURE fixture",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "capturedAt": "2026-11-24T06:52:54.966Z",
+      "scope": "Original Home component at PR audit head; screenshot content unchanged."
+    },
+    {
+      "node": "2387:596",
+      "runtime": "runtime/strict-2026-11-23/before-return-picker-none-390.png",
+      "route": "/purchase",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Pre-correction consolidated fictional EX-1042-FIXTURE fixture",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "capturedAt": "2026-11-24T06:52:55.084Z",
+      "scope": "Original Home component at PR audit head; screenshot content unchanged."
+    },
+    {
+      "node": "2387:609",
+      "runtime": "runtime/strict-2026-11-23/before-return-picker-selected-390.png",
+      "route": "/purchase",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Pre-correction consolidated fictional EX-1042-FIXTURE fixture",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "capturedAt": "2026-11-24T06:52:55.233Z",
+      "scope": "Original Home component at PR audit head; screenshot content unchanged."
+    },
+    {
+      "node": "2387:8409",
+      "runtime": "runtime/strict-2026-11-23/before-purchase-entry-D01.png",
+      "route": null,
+      "origin": "Poppler render of the actual pre-correction purchaseEntryPdf output",
+      "viewport": {
+        "width": 848,
+        "height": 1200
+      },
+      "fixtureIdentity": "purchase-entry-pdf-tests \u00b7 pdf-fixture \u00b7 PUR-1042",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "scope": "Original generated PDF render; no pixel or text edits."
+    }
+  ],
+  "pdf": {
+    "node": "2387:8409",
+    "figma": "figma/2387-8409-2026-11-24.png",
+    "runtime": "runtime/purchase-entry-D01.png",
+    "document": "runtime/purchase-entry-D01.pdf",
+    "longDocument": "runtime/purchase-entry-pagination.pdf",
+    "comparison": "comparisons/purchase-entry-A4.png",
+    "origin": "Actual purchaseEntryPdf output, rendered by Poppler at72dpi; not a browser screenshot",
+    "route": null,
+    "fixtureIdentity": "scripts/purchase-entry-pdf-tests.ts \u00b7 pdf-fixture \u00b7 PUR-1042",
+    "pageSize": {
+      "width": 595,
+      "height": 842
+    },
+    "visualParity": "NOT VERIFIED",
+    "functionalParity": "PASS",
+    "sha256": "de427269b3cb8f730b25fb6da013f8d367bd5f8cf9f06daec5f9036ff93370e7",
+    "functionalEvidence": "test-results/logs/final-entry-pdf.log",
+    "reviewNote": "Actual A4 values, five-column HSN bounds and nine-page pagination verified; exact source footer placement remains NOT VERIFIED."
+  },
+  "testedCodeCommit": "7f6b402f7d8536ed9a040a50c72e5454c9e7017a",
+  "auditBaseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+  "applicationSourceManifestSha256": "6af2de856503f685d9604854871be895004e8448059dbf880bb67c4440e5b121",
+  "fullStackEvidence": [
+    {
+      "file": "local-original-credit-evidence-390.png",
+      "state": "local-original-credit-evidence",
+      "figmaNode": null,
+      "route": "/r/a2b1d662-59e2-42e6-9a50-225052f9dc76?creditNote=d4b3895b-262d-4c04-a6ed-974b843de06d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local Auth/Postgres/private Storage with fictional data; no substituted API responses",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:54:59.623Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false,
+      "label": "ActualoriginalPurchaseprivatedocumentaryevidence",
+      "path": "evidence/purchase/runtime/local-original-credit-evidence-390.png",
+      "provenance": "evidence/purchase/runtime/local-original-credit-evidence-390.png.json",
+      "sha256": "34463784c895ab0a6a7362541b9e4bf7a582515ec9446d44fa80154c2a72aaa1",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "acceptance": "ActualfinalproductionlocalAuth/Postgres/Storage browserformupload/link/reload; attachment bytes/hash and nofinancial/stockeffect asserted. Newcontext has no standalone Figma frame and is not pixel-certified."
+    },
+    {
+      "file": "local-correction-credit-evidence-390.png",
+      "state": "local-correction-credit-evidence",
+      "figmaNode": null,
+      "route": "/purchase/purchase-returns?purchase=a2b1d662-59e2-42e6-9a50-225052f9dc76&mode=correction&event=261ff9bd-b491-447e-a635-4707fdab18f3&creditNote=60752f99-2af3-4830-82dc-00d914039b46",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local Auth/Postgres/private Storage with fictional data; no substituted API responses",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:55:03.990Z",
+      "title": "threadflo",
+      "headings": [
+        "Amount correction recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:10041"
+      ],
+      "frameworkOverlay": false,
+      "label": "Actualcorrectionprivatedocumentaryevidence",
+      "path": "evidence/purchase/runtime/local-correction-credit-evidence-390.png",
+      "provenance": "evidence/purchase/runtime/local-correction-credit-evidence-390.png.json",
+      "sha256": "117821804395f1fe67698e153d27704cea92fb83eaa36e22c78a6bfd91edf2c2",
+      "visualParity": "NOT VERIFIED",
+      "functionalParity": "PASS",
+      "acceptance": "ActualfinalproductionlocalAuth/Postgres/Storage browserformupload/link/reload; attachment bytes/hash and nofinancial/stockeffect asserted. Newcontext has no standalone Figma frame and is not pixel-certified."
+    }
+  ],
+  "fixtureSuiteResults": [
+    "runtime/strict-2026-11-23/results.json",
+    "runtime/strict-2026-11-23/purchase-results.json"
+  ],
+  "overallVisualParity": "FAIL",
+  "readyForMerge": false
 }

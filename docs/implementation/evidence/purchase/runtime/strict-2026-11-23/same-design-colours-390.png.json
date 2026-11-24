@@ -1,0 +1,22 @@
+{
+  "file": "same-design-colours-390.png",
+  "state": "same-design-colours",
+  "figmaNode": "2387:2410",
+  "route": "/purchase/purchase-entry?draft=4a812016-5666-4082-a775-889ee8cea877",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+  "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+  "capturedAt": "2026-11-24T07:53:21.134Z",
+  "title": "threadflo",
+  "headings": [
+    "Review purchase"
+  ],
+  "nodeAnnotations": [
+    "2387:2047"
+  ],
+  "frameworkOverlay": false
+}

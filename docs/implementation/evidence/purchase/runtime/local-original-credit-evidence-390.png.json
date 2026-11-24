@@ -1,0 +1,22 @@
+{
+  "file": "local-original-credit-evidence-390.png",
+  "state": "local-original-credit-evidence",
+  "figmaNode": null,
+  "route": "/r/a2b1d662-59e2-42e6-9a50-225052f9dc76?creditNote=d4b3895b-262d-4c04-a6ed-974b843de06d",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "Actual isolated local Auth/Postgres/private Storage with fictional data; no substituted API responses",
+  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+  "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+  "capturedAt": "2026-11-24T07:54:59.623Z",
+  "title": "threadflo",
+  "headings": [
+    "Purchase recorded"
+  ],
+  "nodeAnnotations": [
+    "2387:7291"
+  ],
+  "frameworkOverlay": false
+}

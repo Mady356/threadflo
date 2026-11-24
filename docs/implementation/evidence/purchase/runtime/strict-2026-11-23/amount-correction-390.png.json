@@ -1,0 +1,22 @@
+{
+  "file": "amount-correction-390.png",
+  "state": "amount-correction",
+  "figmaNode": "2387:10003",
+  "route": "/purchase/purchase-returns?purchase=b44568ca-ac61-4ea7-98f8-023ebbf71f9a&mode=correction",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+  "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+  "capturedAt": "2026-11-24T07:53:10.764Z",
+  "title": "threadflo",
+  "headings": [
+    "Amount correction"
+  ],
+  "nodeAnnotations": [
+    "2387:10003"
+  ],
+  "frameworkOverlay": false
+}

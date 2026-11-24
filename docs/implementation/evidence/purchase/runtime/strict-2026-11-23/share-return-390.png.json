@@ -1,0 +1,24 @@
+{
+  "file": "share-return-390.png",
+  "state": "share-return",
+  "figmaNode": "2387:8239",
+  "route": "/purchase/purchase-returns?purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d&event=0017a756-7061-48d5-a448-2b6461db69ec",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+  "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+  "capturedAt": "2026-11-24T07:53:09.312Z",
+  "title": "threadflo",
+  "headings": [
+    "Purchase return recorded",
+    "Share return"
+  ],
+  "nodeAnnotations": [
+    "2387:9810",
+    "2387:8239"
+  ],
+  "frameworkOverlay": false
+}
