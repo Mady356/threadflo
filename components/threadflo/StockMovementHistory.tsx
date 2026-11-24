@@ -11,15 +11,17 @@ import {
   safeMoreReturn,
   type MovementRow,
 } from "@/lib/threadflo/more-stock";
-import { MoreSurface } from "./MoreSurface";
+import { useCatalogueContext } from "@/lib/use-catalogue-context";
+import { MoreSelect, MoreSurface } from "./MoreSurface";
 import { Button, SearchInput, Sheet } from "./ui";
 export function StockMovementHistory() {
   const auth = useAuth(),
     boot = useWorkspaceBootstrap(),
-    entity = boot.data?.activeEntityId || "";
+    entity = boot.data?.activeEntityId || "",
+    route = useSearchParams();
   return (
     <ScopedMovements
-      key={`${auth.user?.businessId}:${auth.user?.id}:${entity}`}
+      key={`${auth.user?.businessId}:${auth.user?.id}:${entity}:${route.get("product") || ""}:${route.get("family") || ""}`}
       entity={entity}
     />
   );
@@ -39,21 +41,57 @@ function ScopedMovements({ entity }: { entity: string }) {
   const locations = (boot.data?.locations || []).filter(
       (row) => row.company_entity_id === entity,
     ),
-    product = params.get("product") || "";
+    product = params.get("product") || "",
+    family = params.get("family") || "";
+  const catalogue = useCatalogueContext(family);
+  const ids = family
+    ? catalogue.data?.variants
+        .filter(
+          (row) =>
+            row.id !== catalogue.data?.id &&
+            row.id !== catalogue.data?.parentId,
+        )
+        .map((row) => row.id)
+        .sort()
+        .join(",") ||
+      catalogue.data?.id ||
+      ""
+    : product;
+  const hasCatalogue = Boolean(catalogue.data);
   useEffect(() => {
-    if (!entity) return;
+    if (!entity || (family && !hasCatalogue)) return;
     const controller = new AbortController();
     setLoading(true);
     setError("");
     const timer = setTimeout(() => {
-      void fetch(
-        `/api/workspace/stock?${new URLSearchParams({ view: "movements", entity, location, product, q: query, offset: String(offset) })}`,
-        { cache: "no-store", signal: controller.signal },
+      void Promise.all(
+        (ids ? ids.split(",") : [""]).map((product) =>
+          fetch(
+            `/api/workspace/stock?${new URLSearchParams({ view: "movements", entity, location, product, q: query, offset: String(offset) })}`,
+            { cache: "no-store", signal: controller.signal },
+          ).then(async (response) => {
+            const body = await response.json();
+            if (!response.ok)
+              throw Error(body.error || "Movement history unavailable.");
+            return body;
+          }),
+        ),
       )
+        .then((pages) => ({
+          ok: true,
+          json: async () => ({
+            rows: pages
+              .flatMap((page) => page.rows)
+              .sort(
+                (a, b) =>
+                  b.created_at.localeCompare(a.created_at) ||
+                  b.id.localeCompare(a.id),
+              ),
+            next: pages.some((page) => page.next !== null) ? offset + 40 : null,
+          }),
+        }))
         .then(async (response) => {
           const body = await response.json();
-          if (!response.ok)
-            throw Error(body.error || "Movement history unavailable.");
           if (!controller.signal.aborted) {
             setRows((old) =>
               offset
@@ -63,7 +101,11 @@ function ScopedMovements({ entity }: { entity: string }) {
                       (row: MovementRow) =>
                         !old.some((prior) => prior.id === row.id),
                     ),
-                  ]
+                  ].sort(
+                    (a, b) =>
+                      b.created_at.localeCompare(a.created_at) ||
+                      b.id.localeCompare(a.id),
+                  )
                 : body.rows,
             );
             setNext(body.next ?? null);
@@ -80,7 +122,7 @@ function ScopedMovements({ entity }: { entity: string }) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [entity, location, product, query, offset, attempt]);
+  }, [entity, location, ids, family, hasCatalogue, query, offset, attempt]);
   function change(value: string, key: "location" | "q") {
     if (key === "location") setLocation(value);
     else setQuery(value);
@@ -96,28 +138,33 @@ function ScopedMovements({ entity }: { entity: string }) {
       url.pathname + url.search,
     );
   }
-  const context = `/more/stock-movements?${new URLSearchParams({ ...(query ? { q: query } : {}), ...(location ? { location } : {}), ...(product ? { product } : {}) })}`;
+  const context = `/more/stock-movements?${new URLSearchParams({ ...(query ? { q: query } : {}), ...(location ? { location } : {}), ...(product ? { product } : {}), ...(family ? { family } : {}) })}`;
   return (
     <MoreSurface
       title="Stock movements"
       back={safeMoreReturn(params.get("return"), "/more")}
       node="2682:7601"
     >
-      <label className="more-location-picker">
-        <span className="sr-only">Filter location</span>
-        <select
-          aria-label="Filter location"
+      <div className="more-location-picker">
+        <MoreSelect
+          label="Filter location"
           value={location}
-          onChange={(event) => change(event.target.value, "location")}
-        >
-          <option value="">All locations</option>
-          {locations.map((row) => (
-            <option key={row.id} value={row.id}>
-              {row.name}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={[
+            { value: "", label: "All locations" },
+            ...locations.map((row) => ({ value: row.id, label: row.name })),
+          ]}
+          onChange={(value) => change(value, "location")}
+        />
+      </div>
+      {family && !catalogue.data && !catalogue.error ? (
+        <p role="status">Loading linked variants…</p>
+      ) : null}
+      {family && catalogue.error ? (
+        <p role="alert">
+          {catalogue.error}
+          <Button onClick={catalogue.reload}>Retry family</Button>
+        </p>
+      ) : null}
       <SearchInput
         value={query}
         onChange={(value) => change(value, "q")}
@@ -190,7 +237,11 @@ function ScopedMovements({ entity }: { entity: string }) {
             })
           : null}
       </div>
-      {!loading && !error && !rows.length ? (
+      {(!family || hasCatalogue) &&
+      !catalogue.error &&
+      !loading &&
+      !error &&
+      !rows.length ? (
         <p>No matching stock movements.</p>
       ) : null}
       {next !== null && !error ? (

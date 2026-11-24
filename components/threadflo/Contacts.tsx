@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import type { ExternalParty } from "@/lib/os-types";
@@ -9,7 +9,7 @@ import type { Job } from "@/lib/production/workspace";
 import { contactGstStatus } from "@/lib/threadflo/contact-gst";
 import { gstStates } from "@/lib/tax/states";
 import { safeMoreReturn } from "@/lib/threadflo/more-stock";
-import { MoreDisclosure, MoreSurface } from "./MoreSurface";
+import { MoreSurface } from "./MoreSurface";
 import { ContactEditor } from "./ContactEditor";
 import { Button, SearchInput, money } from "./ui";
 const recordedCode = (party: ExternalParty) =>
@@ -40,6 +40,7 @@ function ScopedContacts({
   kind: "suppliers" | "karigars";
   entity: string;
 }) {
+  const router = useRouter();
   const params = useSearchParams(),
     [query, setQuery] = useState(params.get("q") || ""),
     [rows, setRows] = useState<ExternalParty[]>([]),
@@ -177,6 +178,12 @@ function ScopedContacts({
       {adding ? (
         <ContactEditor
           kind={kind}
+          onSaved={(party) => {
+            setAdding(false);
+            router.push(
+              `/more/parties/${party.id}?return=${encodeURIComponent(context)}`,
+            );
+          }}
           onClose={() => {
             setAdding(false);
             setOffset(0);
@@ -203,6 +210,32 @@ type WorkerRecord = {
   lines: unknown;
   href: string;
 };
+function workDescription(lines: unknown) {
+  if (!Array.isArray(lines)) return "";
+  return lines
+    .slice(0, 3)
+    .flatMap((line: unknown) => {
+      if (!line || typeof line !== "object") return [];
+      const row = line as Record<string, unknown>;
+      const name =
+        typeof row.name === "string"
+          ? row.name
+          : typeof row.description === "string"
+            ? row.description
+            : "";
+      const quantity =
+        typeof row.quantity === "number" && Number.isFinite(row.quantity)
+          ? row.quantity
+          : null;
+      const unit = typeof row.unit === "string" ? row.unit : "";
+      return (
+        [name, quantity === null ? "" : `${quantity}${unit ? ` ${unit}` : ""}`]
+          .filter(Boolean)
+          .join(" · ") || []
+      );
+    })
+    .join(" / ");
+}
 type WorkerData = {
   jobs: Job[];
   nextCursor: string | null;
@@ -233,15 +266,15 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0),
     [editing, setEditing] = useState(false),
-    [pane, setPane] = useState<"details" | "purchases" | "work" | "charges">(
-      () =>
-        ["purchases", "work", "charges"].includes(params.get("view") || "")
-          ? (params.get("view") as "purchases" | "work" | "charges")
-          : "details",
+    [pane, setPane] = useState<
+      "details" | "purchases" | "work" | "charges" | "tax"
+    >(() =>
+      ["purchases", "work", "charges", "tax"].includes(params.get("view") || "")
+        ? (params.get("view") as "purchases" | "work" | "charges" | "tax")
+        : "details",
     ),
-    [tax, setTax] = useState(false),
     [account, setAccount] = useState<{
-      summary: { balanceDue: number };
+      summary: Record<string, number>;
       entries: AccountEntry[];
       next: number | null;
     } | null>(null),
@@ -254,6 +287,9 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
     [workerLoading, setWorkerLoading] = useState(false),
     [historyRows, setHistoryRows] = useState<WorkerRecord[]>([]),
     [historyOffset, setHistoryOffset] = useState(0),
+    [historyLoaded, setHistoryLoaded] = useState(false),
+    [historyLoading, setHistoryLoading] = useState(false),
+    [historyError, setHistoryError] = useState(""),
     [historyNext, setHistoryNext] = useState<number | null>(null);
   const supplier =
       party && ["supplier", "manufacturer"].includes(party.party_type),
@@ -320,7 +356,14 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
     return () => controller.abort();
   }, [entity, id, supplier, offset, attempt]);
   useEffect(() => {
-    if (!entity || !party || supplier || customer || pane !== "charges") return;
+    if (
+      !entity ||
+      !party ||
+      supplier ||
+      customer ||
+      !["details", "charges"].includes(pane)
+    )
+      return;
     const controller = new AbortController();
     setWorkerLoading(true);
     setWorkerError("");
@@ -357,10 +400,18 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
     return () => controller.abort();
   }, [entity, id, party, supplier, customer, pane, workerOffset, attempt]);
   useEffect(() => {
-    if (!entity || !party || supplier || customer || pane !== "work") return;
+    if (
+      !entity ||
+      !party ||
+      supplier ||
+      customer ||
+      !["details", "work"].includes(pane)
+    )
+      return;
     const controller = new AbortController();
-    setWorkerLoading(true);
-    setWorkerError("");
+    setHistoryLoading(true);
+    setHistoryError("");
+    setHistoryLoaded(false);
     void fetch(
       `/api/workspace/worker-records?${new URLSearchParams({ entity, worker: id, offset: String(historyOffset) })}`,
       { cache: "no-store", signal: controller.signal },
@@ -382,18 +433,23 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
               : body.rows,
           );
           setHistoryNext(body.next ?? null);
+          setHistoryLoaded(true);
         }
       })
       .catch((reason) => {
-        if (!controller.signal.aborted) setWorkerError(reason.message);
+        if (!controller.signal.aborted) setHistoryError(reason.message);
       })
       .finally(() => {
-        if (!controller.signal.aborted) setWorkerLoading(false);
+        if (!controller.signal.aborted) setHistoryLoading(false);
       });
     return () => controller.abort();
   }, [entity, id, party, supplier, customer, pane, historyOffset, attempt]);
+  const paneLoading = pane === "work" ? historyLoading : workerLoading,
+    paneError = pane === "work" ? historyError : workerError;
   const paneReturn = `/more/parties/${id}?${new URLSearchParams({ view: pane, return: back })}`;
-  function selectPane(value: "details" | "purchases" | "work" | "charges") {
+  function selectPane(
+    value: "details" | "purchases" | "work" | "charges" | "tax",
+  ) {
     setPane(value);
     const url = new URL(window.location.href);
     if (value === "details") url.searchParams.delete("view");
@@ -411,25 +467,35 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
     </div>
   );
   const title =
-    pane === "purchases"
-      ? "Purchases"
-      : pane === "work"
-        ? "Work history"
-        : pane === "charges"
-          ? "Charges & payments"
-          : supplier
-            ? "Supplier details"
-            : customer
-              ? "Customer details"
-              : "Job worker details";
+    pane === "tax"
+      ? "Tax details"
+      : pane === "purchases"
+        ? "Purchases"
+        : pane === "work"
+          ? "Work history"
+          : pane === "charges"
+            ? "Charges & payments"
+            : supplier
+              ? "Supplier details"
+              : customer
+                ? "Customer details"
+                : "Job worker details";
   return (
     <MoreSurface
       title={title}
       back={back}
       onBack={pane !== "details" ? () => selectPane("details") : undefined}
-      node={supplier ? "2658:6846" : "2645:6400"}
+      node={
+        pane === "tax"
+          ? "2658:6879"
+          : pane === "work"
+            ? "2645:6413"
+            : supplier
+              ? "2658:6846"
+              : "2645:6400"
+      }
       action={
-        party && canEdit ? (
+        party && canEdit && pane === "details" ? (
           <Button onClick={() => setEditing(true)}>Edit</Button>
         ) : null
       }
@@ -458,9 +524,31 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
               </small>
             </span>
           </div>
+          {pane === "tax" ? (
+            <>
+              {fact(
+                "State",
+                gstStates[String(party.metadata?.stateCode || "")] ||
+                  party.location ||
+                  "",
+              )}
+              {fact("GST status", contactGstStatus(party.metadata))}
+              {contactGstStatus(party.metadata) === "Registered" ? (
+                <>
+                  {fact("GSTIN", party.gstin || "")}
+                  <p className="more-caption">
+                    GSTIN verification: Not verified
+                  </p>
+                </>
+              ) : null}
+            </>
+          ) : null}
           {pane === "details" ? (
             <>
               {fact("Phone", party.phone || "")}
+              {!supplier && !customer
+                ? fact("Type", String(party.metadata?.workerType || ""))
+                : null}
               {supplier
                 ? fact(
                     "State",
@@ -474,59 +562,82 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                       ? party.metadata.workTypes.join(", ")
                       : "",
                   )}
+              {party.notes ? fact("Contact note", party.notes) : null}
               <div>
                 {supplier ? (
-                  <>
-                    <button
-                      className="more-menu-row"
-                      onClick={() => selectPane("purchases")}
-                    >
-                      <span>
-                        <strong>Purchases</strong>
-                        <small>Original posted purchases</small>
-                      </span>
-                      <span aria-hidden="true">›</span>
-                    </button>
-                    <Link
-                      className="more-menu-row"
-                      href={`/more/parties/${id}/account`}
-                    >
-                      <span>
-                        <strong>Supplier account</strong>
-                        <small>
-                          {accountError
-                            ? "Account restricted or unavailable"
-                            : accountLoading
-                              ? "Checking balance…"
-                              : account
-                                ? `${money(account.summary.balanceDue)} due`
-                                : "Balance not confirmed"}
-                        </small>
-                      </span>
-                      <span aria-hidden="true">›</span>
-                    </Link>
-                    <MoreDisclosure
-                      title="Tax details"
-                      description={
-                        contactGstStatus(party.metadata) === "Registered"
-                          ? "Not verified"
-                          : contactGstStatus(party.metadata)
-                      }
-                      open={tax}
-                      onToggle={() => setTax((value) => !value)}
-                    >
-                      {fact("GST status", contactGstStatus(party.metadata))}
-                      {party.gstin &&
-                      contactGstStatus(party.metadata) === "Registered" ? (
+                  account?.summary.invoices === 0 &&
+                  !accountLoading &&
+                  !accountError &&
+                  !account.entries.length &&
+                  account.next === null &&
+                  [
+                    "balanceDue",
+                    "purchases",
+                    "payments",
+                    "creditsApplied",
+                    "supplierCredit",
+                  ].every((key) => account.summary[key] === 0) ? (
+                    <>
+                      {fact(
+                        "GST registration",
+                        contactGstStatus(party.metadata),
+                      )}
+                      {contactGstStatus(party.metadata) === "Registered" ? (
                         <>
-                          {fact("GSTIN", party.gstin)}
+                          {fact("GSTIN", party.gstin || "")}
                           <p className="more-caption">
                             GSTIN verification: Not verified
                           </p>
                         </>
                       ) : null}
-                    </MoreDisclosure>
-                  </>
+                      <p className="more-caption">No purchases recorded</p>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        className="more-menu-row"
+                        onClick={() => selectPane("purchases")}
+                      >
+                        <span>
+                          <strong>Purchases</strong>
+                          <small>Original posted purchases</small>
+                        </span>
+                        <span aria-hidden="true">›</span>
+                      </button>
+                      <Link
+                        className="more-menu-row"
+                        href={`/more/parties/${id}/account`}
+                      >
+                        <span>
+                          <strong>Supplier account</strong>
+                          <small>
+                            {accountError
+                              ? "Account restricted or unavailable"
+                              : accountLoading
+                                ? "Checking balance…"
+                                : account
+                                  ? `${money(account.summary.balanceDue)} due`
+                                  : "Balance not confirmed"}
+                          </small>
+                        </span>
+                        <span aria-hidden="true">›</span>
+                      </Link>
+                      <button
+                        className="more-menu-row"
+                        onClick={() => selectPane("tax")}
+                      >
+                        <span>
+                          <strong>Tax details</strong>
+                          <small>
+                            {contactGstStatus(party.metadata) === "Registered"
+                              ? "Not verified"
+                              : contactGstStatus(party.metadata)}
+                          </small>
+                        </span>
+                        <span aria-hidden="true">›</span>
+                      </button>
+                    </>
+                  )
                 ) : customer ? (
                   <Link
                     className="more-menu-row"
@@ -535,6 +646,23 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                     <strong>Open customer record</strong>
                     <span aria-hidden="true">›</span>
                   </Link>
+                ) : historyLoaded &&
+                  !historyLoading &&
+                  !historyError &&
+                  !workerLoading &&
+                  !workerError &&
+                  !historyRows.length &&
+                  historyNext === null &&
+                  workers?.jobs.length === 0 &&
+                  workers.nextCursor === null &&
+                  workers.account &&
+                  [
+                    workers.account.recognised,
+                    workers.account.paid,
+                    workers.account.due,
+                    workers.account.unknown,
+                  ].every((value) => value === 0) ? (
+                  <p className="more-caption">No work recorded yet</p>
                 ) : (
                   <>
                     <button
@@ -612,18 +740,18 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                 </>
               ) : (
                 <>
-                  {workerLoading ? (
+                  {paneLoading ? (
                     <p role="status">Loading linked work…</p>
                   ) : null}
-                  {workerError ? (
+                  {paneError ? (
                     <p role="alert">
-                      {workerError}
+                      {paneError}
                       <Button onClick={() => setAttempt((n) => n + 1)}>
                         Retry worker records
                       </Button>
                     </p>
                   ) : null}
-                  {pane === "charges" && workers?.account && !workerError ? (
+                  {pane === "charges" && workers?.account && !paneError ? (
                     <>
                       {fact(
                         "Recognised charges",
@@ -649,7 +777,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                       </Link>
                     </>
                   ) : null}
-                  {pane === "work" && !workerError
+                  {pane === "work" && !paneError
                     ? historyRows.map((row) => (
                         <Link
                           className="more-record-row"
@@ -661,6 +789,9 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                               {row.reference} ·{" "}
                               {row.kind === "issue" ? "Issue" : "Receipt"}
                             </strong>
+                            {workDescription(row.lines) ? (
+                              <small>{workDescription(row.lines)}</small>
+                            ) : null}
                             <small>
                               {new Date(row.at).toLocaleDateString("en-IN", {
                                 day: "numeric",
@@ -674,18 +805,19 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                     : null}
                   {pane === "work" && historyNext !== null ? (
                     <Button
-                      disabled={workerLoading}
+                      disabled={paneLoading}
                       onClick={() => setHistoryOffset(historyNext)}
                     >
                       Load earlier work
                     </Button>
                   ) : pane === "work" &&
-                    !workerLoading &&
-                    !workerError &&
+                    historyLoaded &&
+                    !paneLoading &&
+                    !paneError &&
                     !historyRows.length ? (
                     <p>No issues or receipts linked to this worker.</p>
                   ) : null}
-                  {pane === "charges" && !workerError
+                  {pane === "charges" && !paneError
                     ? workers?.jobs
                         .filter((job) => job.status !== "draft")
                         .map((job) => (
@@ -708,7 +840,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                     : null}
                   {pane === "charges" && workers?.nextCursor ? (
                     <Button
-                      disabled={workerLoading}
+                      disabled={paneLoading}
                       onClick={() =>
                         setWorkerOffset(Number(workers.nextCursor))
                       }
@@ -716,17 +848,16 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                       Load earlier jobs
                     </Button>
                   ) : pane === "charges" &&
-                    !workerLoading &&
-                    !workerError &&
+                    !paneLoading &&
+                    !paneError &&
                     workers &&
                     !workers.jobs.length ? (
-                    <p>No work history linked to this worker.</p>
+                    <p>No linked job entries listed.</p>
                   ) : null}
                 </>
               )}
             </>
           )}
-          {party.notes ? fact("Notes", party.notes) : null}
           {editing ? (
             <ContactEditor
               party={party}

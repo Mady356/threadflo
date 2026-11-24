@@ -1,0 +1,470 @@
+[
+  {
+    "file": "components/passport/MoreItemOverview.tsx",
+    "headWarnings": 2,
+    "currentWarnings": 2,
+    "head": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 89,
+        "column": 15,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 93,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 117,
+        "column": 19,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 120,
+        "endColumn": 21
+      }
+    ],
+    "current": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 109,
+        "column": 11,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 113,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 333,
+        "column": 21,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 336,
+        "endColumn": 23
+      }
+    ]
+  },
+  {
+    "file": "components/threadflo/ContactEditor.tsx",
+    "headWarnings": 1,
+    "currentWarnings": 1,
+    "head": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 192,
+        "column": 11,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 192,
+        "endColumn": 79
+      }
+    ],
+    "current": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 278,
+        "column": 11,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 278,
+        "endColumn": 79
+      }
+    ]
+  },
+  {
+    "file": "components/threadflo/CustomerEditor.tsx",
+    "headWarnings": 1,
+    "currentWarnings": 1,
+    "head": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 298,
+        "column": 13,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 303,
+        "endColumn": 15
+      }
+    ],
+    "current": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 362,
+        "column": 13,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 367,
+        "endColumn": 15
+      }
+    ]
+  },
+  {
+    "file": "components/threadflo/Employees.tsx",
+    "headWarnings": 3,
+    "currentWarnings": 3,
+    "head": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 161,
+        "column": 11,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 161,
+        "endColumn": 79
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 241,
+        "column": 15,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 246,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 279,
+        "column": 15,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 284,
+        "endColumn": 17
+      }
+    ],
+    "current": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 166,
+        "column": 11,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 166,
+        "endColumn": 79
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 246,
+        "column": 15,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 251,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 340,
+        "column": 15,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 345,
+        "endColumn": 17
+      }
+    ]
+  },
+  {
+    "file": "components/threadflo/MoreSurface.tsx",
+    "headWarnings": 2,
+    "currentWarnings": 2,
+    "head": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 31,
+        "column": 13,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 31,
+        "endColumn": 81
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 35,
+        "column": 13,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 35,
+        "endColumn": 81
+      }
+    ],
+    "current": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 34,
+        "column": 13,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 34,
+        "endColumn": 81
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 38,
+        "column": 13,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 38,
+        "endColumn": 81
+      }
+    ]
+  },
+  {
+    "file": "components/threadflo/PartyAccount.tsx",
+    "headWarnings": 4,
+    "currentWarnings": 4,
+    "head": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 163,
+        "column": 11,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 168,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 287,
+        "column": 17,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 292,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 312,
+        "column": 17,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 317,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 347,
+        "column": 15,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 352,
+        "endColumn": 17
+      }
+    ],
+    "current": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 165,
+        "column": 11,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 170,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 288,
+        "column": 17,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 293,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 313,
+        "column": 17,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 318,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 348,
+        "column": 15,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 353,
+        "endColumn": 17
+      }
+    ]
+  },
+  {
+    "file": "components/threadflo/purchase-entry/PurchaseHome.tsx",
+    "headWarnings": 1,
+    "currentWarnings": 1,
+    "head": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 85,
+        "column": 102,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 85,
+        "endColumn": 176
+      }
+    ],
+    "current": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 85,
+        "column": 102,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 85,
+        "endColumn": 176
+      }
+    ]
+  },
+  {
+    "file": "components/threadflo/StockMovementHistory.tsx",
+    "headWarnings": 0,
+    "currentWarnings": 0,
+    "head": [],
+    "current": []
+  },
+  {
+    "file": "components/threadflo/Customers.tsx",
+    "headWarnings": 4,
+    "currentWarnings": 4,
+    "head": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 14,
+        "column": 7,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 19,
+        "endColumn": 9
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 106,
+        "column": 11,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 111,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 149,
+        "column": 15,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 154,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 328,
+        "column": 7,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 333,
+        "endColumn": 9
+      }
+    ],
+    "current": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 14,
+        "column": 7,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 19,
+        "endColumn": 9
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 106,
+        "column": 11,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 111,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 149,
+        "column": 15,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 154,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 353,
+        "column": 7,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 358,
+        "endColumn": 9
+      }
+    ]
+  },
+  {
+    "file": "components/threadflo/ItemMasterV2.tsx",
+    "headWarnings": 1,
+    "currentWarnings": 1,
+    "head": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 256,
+        "column": 27,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 260,
+        "endColumn": 29
+      }
+    ],
+    "current": [
+      {
+        "ruleId": "@next/next/no-img-element",
+        "severity": 1,
+        "message": "Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element",
+        "line": 261,
+        "column": 27,
+        "nodeType": "JSXOpeningElement",
+        "endLine": 265,
+        "endColumn": 29
+      }
+    ]
+  }
+]

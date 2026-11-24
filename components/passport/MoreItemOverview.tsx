@@ -1,15 +1,17 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { MoreItemStock } from "./MoreItemStock";
 import type { PassportOverviewProps } from "./PassportOverview";
 import { knowledgeDetails } from "@/lib/passport/resolved";
 import { passportDetails, label } from "@/lib/passport/shared";
 import { MoreSurface } from "@/components/threadflo/MoreSurface";
 import { Button } from "@/components/threadflo/ui";
+import { PermanentLabels } from "@/components/threadflo/PermanentLabels";
 import { ItemTaxProfile } from "@/components/master/ItemTaxProfile";
 import {
-  CatalogueCodes,
-  CataloguePricing,
+  MoreCataloguePricing,
   catalogueMoney,
   useCatalogueContext,
 } from "./CataloguePanels";
@@ -24,13 +26,22 @@ const attributes: Record<string, string> = {
   "work.appearance": "Work",
   "sleeve.length": "Sleeve",
 };
-type Section = "item" | "pricing" | "stock" | "labels" | "activity";
+type Section =
+  | "item"
+  | "pricing"
+  | "stock"
+  | "labels"
+  | "activity"
+  | "price-history";
 /** Approved More presentation over the same passport, catalogue, tax and media services. */
 export function MoreItemOverview(props: PassportOverviewProps) {
+  const params = useSearchParams();
   const { data, stock } = props,
     catalogue = useCatalogueContext(data.product.id),
     context = catalogue.data,
-    [section, setSection] = useState<Section>("item"),
+    [section, setSection] = useState<Section>(
+      params.get("section") === "stock" ? "stock" : "item",
+    ),
     [options, setOptions] = useState(false);
   const details = data.knowledge
     ? knowledgeDetails(data.knowledge)
@@ -52,17 +63,19 @@ export function MoreItemOverview(props: PassportOverviewProps) {
       0,
     );
   const title =
-    section === "pricing"
-      ? "Pricing & tax"
-      : section === "stock"
-        ? "Stock details"
-        : section === "labels"
-          ? "Barcodes & labels"
-          : section === "activity"
-            ? "Activity"
-            : variant
-              ? "Variant details"
-              : "Item details";
+    section === "price-history"
+      ? "Price history"
+      : section === "pricing"
+        ? "Pricing & tax"
+        : section === "stock"
+          ? "Stock & movements"
+          : section === "labels"
+            ? "Barcodes & labels"
+            : section === "activity"
+              ? "Activity"
+              : variant
+                ? "Variant details"
+                : "Item details";
   const menu = (text: string, detail: string, onClick: () => void) => (
     <button className="more-menu-row" onClick={onClick}>
       <span>
@@ -72,66 +85,99 @@ export function MoreItemOverview(props: PassportOverviewProps) {
       <span aria-hidden="true">›</span>
     </button>
   );
+  const selectedVariant = context?.variants.find(
+      (row) => row.id === data.product.id,
+    ),
+    parent = context?.variants.find((row) => row.id === context.parentId),
+    displayName = variant
+      ? [selectedVariant?.colour, selectedVariant?.size]
+          .filter(Boolean)
+          .join(" / ") || data.product.title
+      : data.product.title;
+  const identity = (compact = false) => (
+    <div
+      className={`more-product-identity ${variant ? "is-variant" : ""} ${compact ? "is-compact" : ""}`}
+    >
+      {props.image ? (
+        <button
+          className={
+            variant || compact ? "more-variant-photo" : "more-item-photo"
+          }
+          aria-label="View original photo"
+          onClick={props.onViewer}
+        >
+          <img
+            src={props.image}
+            alt={data.product.title}
+            onError={props.onImageError}
+          />
+        </button>
+      ) : (
+        <button
+          className={
+            variant || compact
+              ? "more-variant-photo more-photo-empty"
+              : "more-item-photo more-photo-empty"
+          }
+          disabled={!data.canEdit}
+          onClick={props.onCapture}
+          aria-label="Add photo"
+        >
+          {data.canEdit ? "+ Add photo" : data.product.title.slice(0, 1)}
+        </button>
+      )}
+      <div className="more-item-title">
+        <span>
+          <h2>{displayName}</h2>
+          <small>
+            {variant && parent ? <>{parent.title} · </> : null}
+            {data.product.code || "Code not set"}
+          </small>
+          {variant && !compact && data.canEdit ? (
+            <button className="more-text-action" onClick={props.onDetails}>
+              Edit
+            </button>
+          ) : null}
+        </span>
+        {!variant && !compact && data.canEdit ? (
+          <button className="more-text-action" onClick={props.onDetails}>
+            Edit
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+  const knownAttributes = known.length ? (
+    <dl className="more-known-attributes">
+      {known.map((observation) => (
+        <div key={observation.observation_id}>
+          <dt>{attributes[observation.attribute_key]}</dt>
+          <dd>{label(observation.value)}</dd>
+        </div>
+      ))}
+    </dl>
+  ) : null;
   return (
     <MoreSurface
       title={title}
-      onBack={section === "item" ? props.onBack : () => setSection("item")}
-      node={variant ? "2588:5538" : "2582:5514"}
+      onBack={
+        section === "item"
+          ? props.onBack
+          : () => setSection(section === "price-history" ? "pricing" : "item")
+      }
+      node={
+        section === "labels"
+          ? "2592:5546"
+          : section === "pricing"
+            ? "2598:5617"
+            : variant
+              ? "2588:5538"
+              : "2582:5514"
+      }
     >
       {section === "item" ? (
         <>
-          {props.image ? (
-            <button
-              className={variant ? "more-variant-photo" : "more-item-photo"}
-              aria-label="View original photo"
-              onClick={props.onViewer}
-            >
-              <img
-                src={props.image}
-                alt={data.product.title}
-                onError={props.onImageError}
-              />
-            </button>
-          ) : data.canEdit ? (
-            <Button onClick={props.onCapture}>+ Add photo</Button>
-          ) : null}
-          <div className="more-item-title">
-            <span>
-              <h2>{data.product.title}</h2>
-              <small>{data.product.code || "Code not set"}</small>
-            </span>
-            {data.canEdit ? (
-              <button className="more-text-action" onClick={props.onDetails}>
-                Edit
-              </button>
-            ) : null}
-          </div>
-          {props.photos.length > 1 ? (
-            <div className="more-item-photos">
-              {props.photos.map((photo) => (
-                <button
-                  key={photo.asset_id}
-                  aria-label={`View ${label(photo.roles)} photo`}
-                  onClick={() => props.onPhoto(photo.asset_id)}
-                >
-                  <img
-                    src={props.photoUrl(photo.asset_id, true)}
-                    alt={label(photo.roles)}
-                  />
-                </button>
-              ))}
-            </div>
-          ) : null}
-          {known.length ? (
-            <dl className="more-known-attributes">
-              {known.map((observation) => (
-                <div key={observation.observation_id}>
-                  <dt>{attributes[observation.attribute_key]}</dt>
-                  <dd>{label(observation.value)}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
+          {identity()}
           {!variant ? (
             <>
               <div className="more-section-heading">
@@ -142,39 +188,74 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                   </Link>
                 ) : null}
               </div>
-              {variants.map((row) => (
-                <Link
-                  className="more-variant-row"
-                  key={row.id}
-                  href={`/more/products/${row.id}`}
-                >
-                  <span>
-                    <strong>
-                      {[row.colour, row.size].filter(Boolean).join(" / ") ||
-                        row.title}
-                    </strong>
-                    <small>{row.code || "Code not set"}</small>
-                  </span>
-                  <span>
-                    {row.available !== undefined
-                      ? `${row.available} ${row.unit || "pcs"}`
-                      : null}
-                  </span>
-                  <span aria-hidden="true">›</span>
-                </Link>
-              ))}
+              <div className="more-variant-list">
+                {variants.map((row) => (
+                  <Link
+                    className="more-variant-row"
+                    key={row.id}
+                    href={`/more/products/${row.id}`}
+                  >
+                    <span>
+                      <strong>
+                        {[row.colour, row.size].filter(Boolean).join(" / ") ||
+                          row.title}
+                      </strong>
+                      <small>{row.code || "Code not set"}</small>
+                    </span>
+                    <span>
+                      {row.available !== undefined
+                        ? `${row.available} ${row.unit || "pcs"}`
+                        : null}
+                    </span>
+                    <span aria-hidden="true">›</span>
+                  </Link>
+                ))}
+              </div>
               {context && !variants.length ? (
                 <p className="more-caption">No variants linked to this item.</p>
               ) : null}
-              <h3 className="more-caption">About this design</h3>
+              <h3 className="more-caption more-section-label">
+                About this design
+              </h3>
+              {knownAttributes}
+              {menu(
+                "Pricing & tax",
+                "Default prices and tax classification",
+                () => setSection("pricing"),
+              )}
+              {menu(
+                "Stock & movements",
+                props.stockError
+                  ? "Stock unavailable"
+                  : available === undefined
+                    ? "Checking availability…"
+                    : `${available} available across godowns`,
+                () => setSection("stock"),
+              )}
+              {!variants.length
+                ? menu(
+                    "Barcodes & labels",
+                    "Issued barcodes and label printing",
+                    () => setSection("labels"),
+                  )
+                : null}
+              {menu("Activity", "Purchases, work issues and sales", () =>
+                setSection("activity"),
+              )}
             </>
           ) : (
             <>
+              <h3 className="more-caption more-section-label">
+                Pricing & identity
+              </h3>
               <div className="more-fact">
                 <span>Variant code</span>
                 <strong>{data.product.code || "Code not set"}</strong>
               </div>
-              <div className="more-fact">
+              <button
+                className="more-fact more-fact-action"
+                onClick={() => setSection("pricing")}
+              >
                 <span>Selling price</span>
                 <strong>
                   {context
@@ -182,32 +263,45 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                     : "Not available"}
                   {context?.unit ? ` / ${context.unit}` : ""}
                 </strong>
-              </div>
+              </button>
+              <ItemTaxProfile productId={data.product.id} more />
+              <h3 className="more-caption more-section-label">Inventory</h3>
+              {menu(
+                available === undefined
+                  ? "Inventory & availability"
+                  : `${available} pieces available`,
+                props.stockError
+                  ? "Stock unavailable"
+                  : stock?.locations
+                      .map((row) => `${row.name} · ${row.available}`)
+                      .join(" / ") || "Checking availability…",
+                () => setSection("stock"),
+              )}
+              {menu(
+                "Barcodes & labels",
+                "Issued barcodes and label printing",
+                () => setSection("labels"),
+              )}
+              <h3 className="more-caption more-section-label">Activity</h3>
+              <Link
+                className="more-menu-row"
+                href={`/more/stock-movements?${new URLSearchParams({ product: data.product.id, return: `/more/products/${data.product.id}` })}`}
+              >
+                <span>
+                  <strong>Recorded movements</strong>
+                  <small>Purchases, work issues, receipts and sales</small>
+                </span>
+                <span aria-hidden="true">›</span>
+              </Link>
+              {known.length ? (
+                <details className="more-item-extra">
+                  <summary>Known attributes</summary>
+                  {knownAttributes}
+                </details>
+              ) : null}
             </>
           )}
-          {menu("Pricing & tax", "Rates and tax classification", () =>
-            setSection("pricing"),
-          )}
-          {menu(
-            "Stock & movements",
-            props.stockError
-              ? "Stock unavailable"
-              : available === undefined
-                ? "Checking availability…"
-                : `${available} available across godowns`,
-            () => setSection("stock"),
-          )}
-          {variant || !variants.length
-            ? menu(
-                "Barcodes & labels",
-                "Existing stock identities and label printing",
-                () => setSection("labels"),
-              )
-            : null}
-          {menu("Activity", "Purchases, work issues and sales", () =>
-            setSection("activity"),
-          )}
-          {data.canEdit ? (
+          {
             <>
               <button
                 className="more-text-action"
@@ -218,93 +312,104 @@ export function MoreItemOverview(props: PassportOverviewProps) {
               </button>
               {options ? (
                 <div className="more-actions">
-                  <Button onClick={props.onCapture}>Add photo</Button>
-                  <Button onClick={props.onManage}>
-                    Manage catalogue entry
-                  </Button>
+                  <Link href="/more/products?view=inventory">
+                    Stock, pricing &amp; photo sharing
+                  </Link>
+                  {data.canEdit ? (
+                    <>
+                      <Button onClick={props.onCapture}>Add photo</Button>
+                      <Button onClick={props.onManage}>
+                        Manage catalogue entry
+                      </Button>
+                    </>
+                  ) : null}
                 </div>
               ) : null}
             </>
+          }
+          {props.photos.length > 1 ? (
+            <details className="more-item-extra">
+              <summary>More photos</summary>
+              <div className="more-item-photos">
+                {props.photos.map((photo) => (
+                  <button
+                    key={photo.asset_id}
+                    aria-label={`View ${label(photo.roles)} photo`}
+                    onClick={() => props.onPhoto(photo.asset_id)}
+                  >
+                    <img
+                      src={props.photoUrl(photo.asset_id, true)}
+                      alt={label(photo.roles)}
+                    />
+                  </button>
+                ))}
+              </div>
+            </details>
           ) : null}
         </>
       ) : null}
       {section === "pricing" && context ? (
         <>
-          <CataloguePricing data={context} onSaved={catalogue.reload} />
-          <ItemTaxProfile productId={data.product.id} />
-          <p className="more-caption">
-            Rates apply through the existing pricing policy. Issued invoice
-            snapshots remain unchanged.
-          </p>
+          {identity(true)}
+          <MoreCataloguePricing
+            data={context}
+            onSaved={catalogue.reload}
+            onHistory={() => setSection("price-history")}
+          />
         </>
       ) : null}
-      {section === "stock" ? (
+      {section === "price-history" && context ? (
         <>
-          {props.stockError ? (
-            <p role="alert">
-              Stock unavailable, not zero. {props.stockError}
-              <Button onClick={props.onStock}>Retry stock</Button>
+          {identity(true)}
+          {(context.defaultHistory || context.history)
+            .filter(
+              (row) =>
+                row.action === "price" || row.action === "wholesale_price",
+            )
+            .map((row) => (
+              <div className="im-timeline" key={row.id}>
+                <strong>
+                  {row.code ? `${row.code} · ` : ""}
+                  {row.action === "wholesale_price"
+                    ? "Wholesale"
+                    : "Retail"} · {catalogueMoney(row.after as number)}
+                </strong>
+                <small>
+                  {new Date(row.at).toLocaleString()} · {row.actor}
+                </small>
+              </div>
+            ))}
+          {!(context.defaultHistory || context.history).some(
+            (row) => row.action === "price" || row.action === "wholesale_price",
+          ) ? (
+            <p className="more-caption">
+              No recorded price changes in this catalogue history.
             </p>
-          ) : !stock ? (
-            <p role="status">Loading stock…</p>
-          ) : (
-            <>
-              {stock.locations.map((location) => (
-                <div className="more-stock-location" key={location.id}>
-                  <strong>{location.name}</strong>
-                  <span>{location.available} available</span>
-                  <small>
-                    {location.onHand} on hand · {location.reserved} reserved ·{" "}
-                    {location.held} held
-                  </small>
-                </div>
-              ))}
-              {stock.custody.map((custody, index) => (
-                <div className="more-fact" key={index}>
-                  <span>Worker custody · {custody.location}</span>
-                  <strong>
-                    {custody.quantity} {custody.unit}
-                  </strong>
-                  {custody.jobId ? (
-                    <Link href={`/production?job=${custody.jobId}`}>
-                      Original job ›
-                    </Link>
-                  ) : null}
-                </div>
-              ))}
-              <p className="more-caption">
-                Worker custody is separate from available godown stock.
-              </p>
-            </>
-          )}
-          <Link
-            className="more-menu-row"
-            href={`/more/products/${data.product.id}/journey`}
-          >
-            <span>
-              <strong>Stock journey</strong>
-              <small>Recorded events and linked production branches</small>
-            </span>
-            <span aria-hidden="true">›</span>
-          </Link>
-          <Link
-            className="more-menu-row"
-            href={`/more/stock-movements?${new URLSearchParams({ product: data.product.id, return: `/more/products/${data.product.id}` })}`}
-          >
-            <span>
-              <strong>Recorded movements</strong>
-              <small>Original posted stock events</small>
-            </span>
-            <span aria-hidden="true">›</span>
-          </Link>
+          ) : null}
         </>
+      ) : null}
+      {section === "stock" && context ? (
+        <MoreItemStock
+          data={context}
+          entity={data.product.entity}
+          stock={stock}
+          error={props.stockError}
+          onRetry={props.onStock}
+          identity={identity(true)}
+        />
       ) : null}
       {section === "labels" && context ? (
-        <CatalogueCodes
-          data={context}
-          title={data.product.title}
-          entity={data.product.entity}
-        />
+        <>
+          {identity(true)}
+          <PermanentLabels
+            more
+            product={data.product.id}
+            entity={data.product.entity}
+            title={data.product.title}
+            code={context.code || ""}
+            available={available}
+          />
+        </>
       ) : null}
       {section === "activity" ? (
         <>

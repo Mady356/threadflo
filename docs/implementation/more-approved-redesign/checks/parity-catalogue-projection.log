@@ -1,0 +1,5 @@
+
+> satvaseekr-os@0.1.0 test:more:catalogue
+> node --import tsx scripts/more-catalogue-projection-tests.ts
+
+PASS More canonical catalogue projections: persisted defaults versus stock overrides; numeric fallback; explicit family/branch scope; exact family price history; role fence; no stock or price mutation.

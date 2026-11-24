@@ -1,0 +1,12 @@
+
+> satvaseekr-os@0.1.0 test:production
+> node --import tsx scripts/production-workspace-tests.ts
+
+PASS: single transformation receipt, pending availability, shortage retained for review, exact-row cost finalization and replay without duplicate records
+PASS A: 20 sent, partial receipts, held acceptance, charges, separate allocated payment
+PASS B: different-worker rework, stale accept rejection, no duplicated output/charge
+PASS C: mixed units, 9 accepted/1 held, explicit reservation, cumulative reconciliation, no duplicate delta
+PASS D/E: move, concurrent stock lock, duplicate replay, changed-payload rejection, lost-response status recovery
+PASS E: restricted user branch access, payment denial, cross-tenant denial
+PASS E+: worker deduplication, concurrent receipt and hold decisions, loss review without write-off, moved hold location, additional issue
+{"entity":"00000000-0000-4000-8000-000000000004","job":"9913093b-3da0-4e98-b29f-048ccf48d611","transformation":"dad855d8-d75a-40a2-aecc-6e62573c3207","heldOnly":"a99abd84-4559-46b2-80e3-949f63afab16","issued":"a30a9cde-0b97-4a24-a073-0a52ae4df168","location":"3254b45f-6669-4a58-9559-937dccbeb338","destination":"9738f199-d8df-490d-a132-8d95f625ad1e"}

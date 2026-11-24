@@ -8,7 +8,7 @@ import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles
 import type { LocationStockRow } from "@/lib/threadflo/more-stock";
 import { GodownEditor } from "./GodownEditor";
 import { Button, Empty, Photo, SearchInput } from "./ui";
-import { MoreSurface } from "./MoreSurface";
+import { MoreSelect, MoreSurface } from "./MoreSurface";
 export function Godowns({ initialLocationId }: { initialLocationId?: string }) {
   const boot = useWorkspaceBootstrap(),
     auth = useAuth(),
@@ -200,20 +200,26 @@ function ScopedGodowns({
         </p>
       ) : locations.length ? (
         <>
-          <label className="more-location-picker">
-            <span className="sr-only">Selected godown</span>
-            <select
-              aria-label="Selected godown"
+          <div className="more-location-picker">
+            <MoreSelect
+              label="Selected godown"
               value={location}
-              onChange={(event) => change(event.target.value, "location")}
+              options={locations.map((row) => ({
+                value: row.id,
+                label: row.name,
+              }))}
+              onChange={(value) => change(value, "location")}
             >
-              {locations.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              {canWrite ? (
+                <button
+                  className="more-text-action"
+                  onClick={() => setEditing(true)}
+                >
+                  Edit godown details
+                </button>
+              ) : null}
+            </MoreSelect>
+          </div>
           <SearchInput
             value={query}
             onChange={(value) => change(value, "q")}
@@ -281,11 +287,6 @@ function ScopedGodowns({
           {next !== null && !error ? (
             <Button disabled={loading} onClick={() => setOffset(next)}>
               Load more items
-            </Button>
-          ) : null}
-          {canWrite ? (
-            <Button onClick={() => setEditing(true)}>
-              Edit godown details
             </Button>
           ) : null}
         </>

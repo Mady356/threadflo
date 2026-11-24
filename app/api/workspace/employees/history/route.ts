@@ -29,7 +29,35 @@ export async function GET(request: Request) {
           : "Employee history unavailable. Apply the More read models migration.",
         /more_employee_not_found/.test(result.error.message) ? 404 : 503,
       );
-    return NextResponse.json(result.data, {
+    const rows = result.data?.rows || [];
+    const actorIds = Array.from(
+      new Set(
+        rows
+          .map((row: { actor_user_id?: string }) => row.actor_user_id)
+          .filter(Boolean),
+      ),
+    ) as string[];
+    // Posting accounts are resolved by their actual login ID, never by matching
+    // an operational employee's name or phone to a login.
+    const profiles = actorIds.length
+      ? await db
+          .from("user_profiles")
+          .select("user_id,full_name")
+          .eq("business_id", actor.businessId)
+          .in("user_id", actorIds)
+      : { data: [], error: null };
+    const response = {
+      ...result.data,
+      rows: rows.map((row: { actor_user_id?: string }) => ({
+        ...row,
+        actor_name: profiles.error
+          ? null
+          : profiles.data?.find(
+              (profile) => profile.user_id === row.actor_user_id,
+            )?.full_name || null,
+      })),
+    };
+    return NextResponse.json(response, {
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch (error) {

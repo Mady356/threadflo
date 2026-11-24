@@ -69,15 +69,34 @@ export async function GET(request: Request) {
         gstin = (params.get("gstin") || "").trim().toUpperCase();
       if (!name || name.length > 150 || phone.length > 40 || gstin.length > 15)
         throw new AuthError("Check contact details.", 400);
+      const candidates = await duplicateContacts(
+        db,
+        actor.businessGroupId,
+        name,
+        phone,
+        gstin,
+      );
+      // Presentation details come from the same authorized contacts. The
+      // original candidate identities and the atomic save guard stay intact.
+      const detailIds = candidates.slice(0, 20).map((row) => row.id);
+      const details = detailIds.length
+        ? await db
+            .from("external_parties")
+            .select("id,metadata")
+            .eq("business_group_id", actor.businessGroupId)
+            .in("id", detailIds)
+        : { data: [], error: null };
+      if (details.error)
+        throw new AuthError("Duplicate contact details unavailable.", 503);
+      const metadata = new Map(
+        (details.data || []).map((row) => [row.id, row.metadata]),
+      );
       return NextResponse.json(
         {
-          candidates: await duplicateContacts(
-            db,
-            actor.businessGroupId,
-            name,
-            phone,
-            gstin,
-          ),
+          candidates: candidates.map((row) => ({
+            ...row,
+            ...(metadata.has(row.id) ? { metadata: metadata.get(row.id) } : {}),
+          })),
         },
         { headers: { "Cache-Control": "private, no-store" } },
       );

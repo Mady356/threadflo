@@ -1,0 +1,5 @@
+
+> satvaseekr-os@0.1.0 test:more:browser
+> node scripts/more-redesign-browser-tests.cjs
+
+PASS More browser: navigation/connection thresholds; details/save-cancel/lost-response replay; inline version review and ambiguous aliases; non-mutating godown switching/zero; movement filters; production sources; separate-output journey; permissions/retry; responsive overflow.

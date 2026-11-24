@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
+import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
 import type { PassportStock } from "@/lib/passport/shared";
 import {
   movementLabels,
@@ -13,7 +14,7 @@ import {
   type MovementRow,
 } from "@/lib/threadflo/more-stock";
 import { MoreSurface } from "./MoreSurface";
-import { Button } from "./ui";
+import { Button, Photo } from "./ui";
 type Journey = {
   product: {
     id: string;
@@ -93,6 +94,7 @@ function ScopedJourney({ entity, id }: { entity: string; id: string }) {
       });
     return () => controller.abort();
   }, [entity, id, offset, attempt]);
+  const profiles = useCatalogueProfiles(entity, [id]);
   const rows = [...events].sort(
     (a, b) =>
       a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id),
@@ -103,23 +105,20 @@ function ScopedJourney({ entity, id }: { entity: string; id: string }) {
     `${href}${href.includes("?") ? "&" : "?"}return=${encodeURIComponent(sourceContext)}`;
   const renderBranch = (row: Journey["branches"][number]) => (
     <div className="more-journey-branch">
-      <small>Linked production outcome</small>
-      {row.consumed > 0 ? (
-        <strong>{row.consumed} input units consumed</strong>
-      ) : null}
+      <small>Linked production outcome · separate article</small>
       {row.outputs.map((output) => (
         <Link key={output.id} href={`/more/products/${output.id}`}>
+          {row.consumed > 0 ? `${row.consumed} used → ` : ""}
           {output.quantity} {output.unit} · {output.name} ›
         </Link>
       ))}
+      {!row.outputs.length && row.consumed > 0 ? (
+        <strong>{row.consumed} input units consumed</strong>
+      ) : null}
       <Link href={sourceHref(`/production?job=${row.id}`)}>
         {row.reference} ·{" "}
         {row.status === "active" ? "Active job" : "Recorded job"} ›
       </Link>
-      <small>
-        Output belongs to its own article. This does not establish a shared path
-        for every piece.
-      </small>
     </div>
   );
   return (
@@ -135,21 +134,28 @@ function ScopedJourney({ entity, id }: { entity: string; id: string }) {
       ) : null}
       {data && !error ? (
         <>
-          <div className="more-fact">
-            <strong>
-              {[
-                data.product.title,
-                [data.product.colour, data.product.size]
+          <div className="more-identity more-journey-identity">
+            <Photo
+              src={
+                profiles.find((profile) => profile.productId === id)?.photoUrl
+              }
+            />
+            <span>
+              <h2>
+                {[
+                  data.product.title,
+                  [data.product.colour, data.product.size]
+                    .filter(Boolean)
+                    .join(" / "),
+                ]
                   .filter(Boolean)
-                  .join(" / "),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </strong>
-            <span>{data.product.code || "Code not set"}</span>
+                  .join(" · ")}
+              </h2>
+              <small>{data.product.code || "Code not set"}</small>
+            </span>
           </div>
           <p className="more-caption">
-            Variant-wide · different pieces may take different paths
+            Variant-wide · pieces can follow separate paths
           </p>
           <h2 className="more-caption">Journey</h2>
           {next !== null ? (
@@ -222,8 +228,7 @@ function ScopedJourney({ entity, id }: { entity: string; id: string }) {
                 </p>
               ))}
               <small>
-                Current stock and worker custody are separate. Future steps are
-                shown only in linked active jobs.
+                Available godown stock · worker custody shown separately.
               </small>
             </li>
           </ol>

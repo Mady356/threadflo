@@ -1,9 +1,12 @@
 {
   "result": "PASS",
+  "testMode": "full",
   "environment": "http://localhost:3195",
   "viewports": [
     390,
     320,
+    360,
+    412,
     768,
     1280
   ],
@@ -11,27 +14,33 @@
   "writes": [
     {
       "path": "/api/workspace/business-details",
-      "operationId": "179915e6-940d-436b-820e-e5491ef6f76d"
+      "operationId": "13c6b084-62a5-42da-b85b-5d52a891b3c9"
     },
     {
       "path": "/api/workspace/business-details",
-      "operationId": "179915e6-940d-436b-820e-e5491ef6f76d"
+      "operationId": "13c6b084-62a5-42da-b85b-5d52a891b3c9"
     },
     {
       "path": "/api/item-naming",
-      "operationId": "a0a8f252-25c1-47a9-956c-b19fd03f27a8"
+      "operationId": "6fd51538-b365-4fca-94e8-2be43cfe2e8f"
     },
     {
       "path": "/api/workspace/contacts",
-      "operationId": "0d164c26-dc74-4344-bb02-77caf88d5927"
+      "operationId": "92393c25-c37e-4932-b314-e15900bdd349"
     },
     {
       "path": "/api/workspace/contacts",
-      "operationId": "7c93ad65-d417-42fc-b8e2-cc395b6691c3"
+      "operationId": "84436f7b-4b20-46d3-a5c7-b2eaeb5783b3"
     },
     {
       "path": "/api/workspace/contacts",
-      "operationId": "b6b18f56-40c0-4b42-ad65-4268160cceb9"
+      "operationId": "08b49e72-f7ea-4ab3-9064-287ec7324aa6"
+    },
+    {
+      "path": "/api/bridge/print-jobs"
+    },
+    {
+      "path": "/api/bridge/print-jobs"
     },
     {
       "path": "/api/purchase-invoices/worklist"
@@ -56,6 +65,54 @@
     },
     {
       "path": "/api/purchase-invoices/worklist"
+    },
+    {
+      "path": "/api/item-naming",
+      "operationId": "6553ff92-dcfe-4319-8875-260d34f0fff6"
+    },
+    {
+      "path": "/api/item-master",
+      "operationId": "e81f7b71-b698-40f9-b4a4-4041ed1042bb"
+    },
+    {
+      "path": "/api/item-master",
+      "operationId": "3b5b353b-5e42-4583-8b10-b8b6d88bfa8a"
+    },
+    {
+      "path": "/api/workspace/employees"
+    },
+    {
+      "path": "/api/workspace/employees"
+    },
+    {
+      "path": "/api/workspace/contacts",
+      "operationId": "a4735ca4-99d2-48db-832c-90a681d4daba"
+    },
+    {
+      "path": "/api/workspace/contacts",
+      "operationId": "4dd6e287-41fa-466e-830e-7e652b9efd84"
+    },
+    {
+      "path": "/api/workspace/contacts",
+      "operationId": "be8c3461-768a-4ad5-b265-ceb2c8be206b"
+    },
+    {
+      "path": "/api/workspace/contacts",
+      "operationId": "d092b9b2-ac55-4411-b9e7-8da13bbdc1cb"
+    },
+    {
+      "path": "/api/workspace/contacts",
+      "operationId": "1e456f03-4a32-4674-8f27-de6fe3d9cc0c"
+    },
+    {
+      "path": "/api/workspace/contacts",
+      "operationId": "200c5780-e583-47a1-92be-962ed045b7be"
+    },
+    {
+      "path": "/api/workspace/customers"
+    },
+    {
+      "path": "/api/sales/customer-profile"
     }
   ],
   "errors": [],
@@ -89,5 +146,2696 @@
       "status": 401
     }
   ],
-  "screenshots": "/private/tmp/threadflo-more-qa"
+  "screenshots": "/private/tmp/threadflo-more-qa",
+  "captures": [
+    {
+      "name": "more-collapsed",
+      "node": "2567:5372",
+      "route": "/more",
+      "heading": "More",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "81f157e406b8e3664d0f60b402e936a0b3b28f200a80ecbed1823c444e9b3db6",
+      "state": "more-collapsed",
+      "assertions": [
+        "More"
+      ],
+      "verified": true
+    },
+    {
+      "name": "more-expanded",
+      "node": "2694:7938",
+      "route": "/more",
+      "heading": "More",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "a812dd2addd2ac75d359201ca36831df524db66e4d3ad9100ff026cb5e395d55",
+      "state": "more-expanded",
+      "assertions": [
+        "More"
+      ],
+      "verified": true
+    },
+    {
+      "name": "connection-detail",
+      "node": "2691:29094",
+      "route": "/more/integrations/77000000-0000-4000-8000-000000000070",
+      "heading": "TallyPrime",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "b9a8a12c691e710e526ff965ce2f9942e630d9c14ccd058298518ccf2d72b6bf",
+      "state": "connection-detail",
+      "assertions": [
+        "TallyPrime"
+      ],
+      "verified": true
+    },
+    {
+      "name": "connections-0",
+      "node": "2567:5372",
+      "route": "/more",
+      "heading": "More",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "4414cf28d59ea70fb0e011ee44e5e638baf1f780cf5ea43f9967cbcd28d38067",
+      "state": "connections-0",
+      "assertions": [
+        "More"
+      ],
+      "verified": true
+    },
+    {
+      "name": "connections-3",
+      "node": "2694:7938",
+      "route": "/more",
+      "heading": "More",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "a812dd2addd2ac75d359201ca36831df524db66e4d3ad9100ff026cb5e395d55",
+      "state": "connections-3",
+      "assertions": [
+        "More"
+      ],
+      "verified": true
+    },
+    {
+      "name": "connections-four",
+      "node": "2691:29082",
+      "route": "/more/integrations",
+      "heading": "Connections",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "36bf3610d1c4de194fed6dff7b5435fde924d821367c8695d36ee399b599c54f",
+      "state": "connections-four",
+      "assertions": [
+        "Connections"
+      ],
+      "verified": true
+    },
+    {
+      "name": "settings",
+      "node": "2698:7966",
+      "route": "/more/settings",
+      "heading": "Settings",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "d0529501f101175e25b8acd9b11b29fe3caafe2489ec17b46eb437e3313585dc",
+      "state": "settings",
+      "assertions": [
+        "Settings"
+      ],
+      "verified": true
+    },
+    {
+      "name": "business-details",
+      "node": "2701:7989",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "b5b166768641635694b0adc271eaed56d6c881e85f095c6f9623b860d17b4489",
+      "state": "business-details",
+      "assertions": [
+        "Business details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "business-legal",
+      "node": "2706:8156",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "881feb350c901df033444c68d32e821eb600e04f6863c879d5d8ce4a2dacc0c7",
+      "state": "business-legal",
+      "assertions": [
+        "Business details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "business-edit",
+      "node": "2706:8237",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "726d63d166aa9e3780d44dec86955fe594b4c90b6de8163d7399c59b8d893784",
+      "state": "business-edit",
+      "assertions": [
+        "Business details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "codes-overview",
+      "node": "2713:8717",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "76e55502b2deb0a5ac6bba8fc95f51f333c062e06f915e7811649efd475e30be",
+      "state": "codes-overview",
+      "assertions": [
+        "Codes & names"
+      ],
+      "verified": true
+    },
+    {
+      "name": "codes-edit",
+      "node": "2714:9016",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0208f346268a0a1cda2fc6dc22b2e336cdbdf83cf2cce7deb577f0f17450b985",
+      "state": "codes-edit",
+      "assertions": [
+        "Codes & names"
+      ],
+      "verified": true
+    },
+    {
+      "name": "codes-review",
+      "node": "2713:8767",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "a3239b99e561d563027e7ee7eb50c73a0d576ce1a72de74be2a289c141ee8bbb",
+      "state": "codes-review",
+      "assertions": [
+        "Codes & names"
+      ],
+      "verified": true
+    },
+    {
+      "name": "code-ambiguous",
+      "node": "2713:8797",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "638722c7ff9fc2a4a86e8f6b17fe426c0f749901abeb710262565c90aa7a5f7b",
+      "state": "code-ambiguous",
+      "assertions": [
+        "Codes & names"
+      ],
+      "verified": true
+    },
+    {
+      "name": "godown-zero",
+      "node": "2677:7552",
+      "route": "/more/locations?location=77000000-0000-4000-8000-000000000008",
+      "heading": "Godowns",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "bf8314e7b994e28d1a7c242c778d4f88b3e68bd02123db43ec476c1e08631535",
+      "state": "godown-zero",
+      "assertions": [
+        "Godowns"
+      ],
+      "verified": true
+    },
+    {
+      "name": "godowns",
+      "node": "2673:7473",
+      "route": "/more/locations?location=77000000-0000-4000-8000-000000000007",
+      "heading": "Godowns",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "fce2aa1151c2cd8b115eb5f1840f89753774bc39f22cf6c41d1e516f06d336d8",
+      "state": "godowns",
+      "assertions": [
+        "Godowns"
+      ],
+      "verified": true
+    },
+    {
+      "name": "movements",
+      "node": "2682:7601",
+      "route": "/more/stock-movements",
+      "heading": "Stock movements",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "04fc24b9db58f348c0aa3157a8273b9a351c7317b4393b8e195fd64655405b74",
+      "state": "movements",
+      "assertions": [
+        "Stock movements"
+      ],
+      "verified": true
+    },
+    {
+      "name": "movements-filtered",
+      "node": "2682:7715",
+      "route": "/more/stock-movements?q=PUR-1042",
+      "heading": "Stock movements",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "6d3e81e655be2c8385555056ebeab7bea3356c6051ce0ca58404883b6f736577",
+      "state": "movements-filtered",
+      "assertions": [
+        "Stock movements"
+      ],
+      "verified": true
+    },
+    {
+      "name": "journey",
+      "node": "2605:5759",
+      "route": "/more/products/77000000-0000-4000-8000-000000000010/journey",
+      "heading": "Stock journey",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "13d57000ace6a5dec436facfcf8f3f82f4107bbb4bafe8c4c1d97466d7636d91",
+      "state": "journey",
+      "assertions": [
+        "Stock journey"
+      ],
+      "verified": true
+    },
+    {
+      "name": "production-orders",
+      "node": "2574:5427",
+      "route": "/more/production",
+      "heading": "Production records",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "411f46f862a3f4a07163a9970ce697bac20b21beb32dd39ba1e67a03bba4b93f",
+      "state": "production-orders",
+      "assertions": [
+        "Production records"
+      ],
+      "verified": true
+    },
+    {
+      "name": "production-issues",
+      "node": "2578:5450",
+      "route": "/more/production?tab=issues",
+      "heading": "Production records",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "ee3c93f7d4fb31ac87c75feb871a8ef3c08d9e04aefa8d46c531888725bc93e4",
+      "state": "production-issues",
+      "assertions": [
+        "Production records"
+      ],
+      "verified": true
+    },
+    {
+      "name": "production-transfers",
+      "node": "2578:5458",
+      "route": "/more/production?tab=transfers",
+      "heading": "Production records",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "9d97fca3c6fcedeb92f7e0e9c85269ee1157d7250ebdaa86563a1aadb3adf2fe",
+      "state": "production-transfers",
+      "assertions": [
+        "Production records"
+      ],
+      "verified": true
+    },
+    {
+      "name": "production-source",
+      "node": null,
+      "route": "/more/production/source/order/77000000-0000-4000-8000-000000000050?return=%2Fmore%2Fproduction%3Ftab%3Dorders",
+      "heading": "PO-501",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "d7f087d6868b86d927551d6f6c30856b589dbdd0e9b2838a22ed832b00cccab9",
+      "state": "production-source",
+      "assertions": [
+        "PO-501"
+      ],
+      "verified": true
+    },
+    {
+      "name": "godown-permission-denied",
+      "node": "2673:7473",
+      "route": "/more/locations",
+      "heading": "Godowns",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "1cef36aa10c27dd197f0d3ee87468b18b722dd17c0ac3a14a0a523df1b035c7d",
+      "state": "godown-permission-denied",
+      "assertions": [
+        "Godowns"
+      ],
+      "verified": true
+    },
+    {
+      "name": "suppliers",
+      "node": "2655:6811",
+      "route": "/more/suppliers",
+      "heading": "Suppliers",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0f7fdcfe78cd666d840f72620e766238c00c6d2f2982ebfecc71ad2c51632c8a",
+      "state": "suppliers",
+      "assertions": [
+        "Suppliers"
+      ],
+      "verified": true
+    },
+    {
+      "name": "supplier-details",
+      "node": "2658:6846",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000060?return=%2Fmore%2Fsuppliers",
+      "heading": "Supplier details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c4e8d53311a653fe99e04bfe4676a7b86e02b11a8f94fa757f917362376735c4",
+      "state": "supplier-details",
+      "assertions": [
+        "Supplier details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "supplier-tax-unknown",
+      "node": "2658:6879",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000060?return=%2Fmore%2Fsuppliers&view=tax",
+      "heading": "Tax details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "4c78cda2de2cf8e37a0d6377139ccde74d7bd323776ce2cbddce9e9d07d83b09",
+      "state": "supplier-tax-unknown",
+      "assertions": [
+        "Tax details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "supplier-registered-unverified",
+      "node": "2658:6879",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000060?return=%2Fmore%2Fsuppliers&view=tax",
+      "heading": "Tax details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "1870b5578befe6b5d429a2429cab8ef2c6e35182519ee6cb180243d9d50bd4d2",
+      "state": "supplier-registered-unverified",
+      "assertions": [
+        "Tax details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "supplier-account",
+      "node": "2658:6867",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000060/account",
+      "heading": "Supplier account",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "a38b6af2beb780215bdda3006d9d1e601af2b2f3a1f67e7fce35d47f4ad9332b",
+      "state": "supplier-account",
+      "assertions": [
+        "Supplier account"
+      ],
+      "verified": true
+    },
+    {
+      "name": "supplier-duplicate-review",
+      "node": "2663:7074",
+      "route": "/more/suppliers",
+      "heading": "Check existing supplier",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "91bc85efdebbf99de6fa04db952ccc85d8a71792fdd53f27db514ceb9ced31e9",
+      "state": "supplier-duplicate-review",
+      "assertions": [
+        "Check existing supplier"
+      ],
+      "verified": true
+    },
+    {
+      "name": "workers",
+      "node": "2642:6365",
+      "route": "/more/karigars",
+      "heading": "Job workers",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c328624fc69c7b4bcb933092948adc048c87bd1fffdd3f3265656e59f1aef2b9",
+      "state": "workers",
+      "assertions": [
+        "Job workers"
+      ],
+      "verified": true
+    },
+    {
+      "name": "worker-details",
+      "node": "2645:6400",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000061?return=%2Fmore%2Fkarigars",
+      "heading": "Job worker details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "d8adad5c913b2f62684498a02a8e188f87cdcc2f85da249e048443db1ae55ddd",
+      "state": "worker-details",
+      "assertions": [
+        "Job worker details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "worker-history",
+      "node": "2645:6413",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000061?return=%2Fmore%2Fkarigars&view=work",
+      "heading": "Work history",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0a2ce662e145c106cd2736c3f956e935ae537ba4c628e7f802894aecb7aba382",
+      "state": "worker-history",
+      "assertions": [
+        "Work history"
+      ],
+      "verified": true
+    },
+    {
+      "name": "worker-account",
+      "node": "2645:6423",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000061?return=%2Fmore%2Fkarigars&view=charges",
+      "heading": "Charges & payments",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "040b44f1e900aa7f0e83bd14f7891c2f123e42cc126cae453a303605193589ce",
+      "state": "worker-account",
+      "assertions": [
+        "Charges & payments"
+      ],
+      "verified": true
+    },
+    {
+      "name": "employees",
+      "node": "2629:6107",
+      "route": "/more/staff",
+      "heading": "Employees",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "a39f826755ecf74ba1e0df5e5894ebc22528c7220a98d93980428318a6da9d97",
+      "state": "employees",
+      "assertions": [
+        "Employees"
+      ],
+      "verified": true
+    },
+    {
+      "name": "employee-details",
+      "node": "2632:6107",
+      "route": "/more/staff",
+      "heading": "Employee details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "1c275f87e58238e7eba2dec3a276d214cc16d624a28efe93eed38218e26c6d15",
+      "state": "employee-details",
+      "assertions": [
+        "Employee details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "employee-history",
+      "node": "2635:6135",
+      "route": "/more/staff",
+      "heading": "Work history",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "f4505178a1a174d4f75ee2eef1ddb4ee8eac45106dd639b74f8c07a655efc4dc",
+      "state": "employee-history",
+      "assertions": [
+        "Work history"
+      ],
+      "verified": true
+    },
+    {
+      "name": "customers",
+      "node": "2616:5869",
+      "route": "/more/customers",
+      "heading": "Customers",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c0bd28b50a2dc0665987263513464899b34d384b0e157755aa77d56d0267bcce",
+      "state": "customers",
+      "assertions": [
+        "Customers"
+      ],
+      "verified": true
+    },
+    {
+      "name": "customer-details",
+      "node": "2619:5876",
+      "route": "/more/customers/77000000-0000-4000-8000-000000000062?return=%2Fmore%2Fcustomers",
+      "heading": "Customer details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "ca8c84a0b578af5e68a94213854774538ba7b94d2e24ea2ad7987156f4b722e4",
+      "state": "customer-details",
+      "assertions": [
+        "Customer details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "items",
+      "node": "2580:5505",
+      "route": "/more/products",
+      "heading": "Items",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "4214a023feeab66c1f3ff9fc2c420336cb9572f5889461a28b1e7aeabe3b655c",
+      "state": "items",
+      "assertions": [
+        "Items"
+      ],
+      "verified": true
+    },
+    {
+      "name": "item-details",
+      "node": "2582:5514",
+      "route": "/more/products?product=77000000-0000-4000-8000-000000000012",
+      "heading": "Item details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "1a3b848a19fc4aa950fcdd98425ebbb0394f1400ed9aabd5d0d06d25b89411a7",
+      "state": "item-details",
+      "assertions": [
+        "Item details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "variant-details",
+      "node": "2588:5538",
+      "route": "/more/products/77000000-0000-4000-8000-000000000010",
+      "heading": "Variant details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "d311ad19340cc315fb947a876fa84691ba7688b968988d7c1d499b0f0d03628c",
+      "state": "variant-details",
+      "assertions": [
+        "Variant details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "item-pricing-tax",
+      "node": "2598:5617",
+      "route": "/more/products/77000000-0000-4000-8000-000000000010",
+      "heading": "Pricing & tax",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "58e976bbcd1d773c8e3fd125491ab4503296536f3fe918859d060a00bedcccde",
+      "state": "item-pricing-tax",
+      "assertions": [
+        "Pricing & tax"
+      ],
+      "verified": true
+    },
+    {
+      "name": "item-stock",
+      "node": "2603:5729",
+      "route": "/more/products/77000000-0000-4000-8000-000000000010",
+      "heading": "Stock & movements",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "95e16ffef15278ab54501e9b02cdcbdc65ee60018f2f30089e75810789e5622e",
+      "state": "item-stock",
+      "assertions": [
+        "Stock & movements"
+      ],
+      "verified": true
+    },
+    {
+      "name": "item-barcodes",
+      "node": "2592:5546",
+      "route": "/more/products/77000000-0000-4000-8000-000000000010",
+      "heading": "Barcodes & labels",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "41cb0f0f5f9a10b9eaffd86545db50a9819056bc899d4981c958e1510cb72d5c",
+      "state": "item-barcodes",
+      "assertions": [
+        "Barcodes & labels"
+      ],
+      "verified": true
+    },
+    {
+      "name": "label-selection",
+      "node": "2594:5571",
+      "route": "/more/products/77000000-0000-4000-8000-000000000010",
+      "heading": "Print labels",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c8303967e26b91c82e76c3d12d3794919069d72901bbf52256af511248653b74",
+      "state": "label-selection",
+      "assertions": [
+        "Print labels"
+      ],
+      "verified": true
+    },
+    {
+      "name": "purchase-records",
+      "node": "2572:8959",
+      "route": "/more/purchases?q=PUR-1042",
+      "heading": "Purchase records",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "14ff5ff48f4ea9f24d72b2609dbec3cdc38ef8e26a998b962c52e9d8003fc3dc",
+      "state": "purchase-records",
+      "assertions": [
+        "Purchase records"
+      ],
+      "verified": true
+    },
+    {
+      "name": "purchase-source",
+      "node": null,
+      "route": "/r/77000000-0000-4000-8000-000000000032?return=%2Fmore%2Fpurchases%3Fq%3DPUR-1042",
+      "heading": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "ec63a9c193dd235420a3ddf2e5b6372e7941d91c4f93330397483e068265ca8e",
+      "state": "purchase-source",
+      "assertions": [
+        null
+      ],
+      "verified": true
+    },
+    {
+      "name": "sales-invoices",
+      "node": null,
+      "route": "/sales/history?issued=1",
+      "heading": "Sales invoices",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "ba52d430f3b6769c99216c18124b919bcf5706471aebf2c20ef11b827dd7db16",
+      "state": "sales-invoices",
+      "assertions": [
+        "Sales invoices"
+      ],
+      "verified": true
+    },
+    {
+      "name": "sales-invoice-source",
+      "node": null,
+      "route": "/r/77000000-0000-4000-8000-000000000033?return=%2Fsales%2Fhistory%3Fissued%3D1",
+      "heading": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "af4fec981a9f1ce4330d9c305e25d55954bccb843cced283c145c57e72b2a79b",
+      "state": "sales-invoice-source",
+      "assertions": [
+        null
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2701-8002",
+      "node": "2701:8002",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0d80d262e41e8b9c672032f4cdd3e2f85f97aa7b16d166094c130c4833ea57b3",
+      "state": "figma-2701-8002",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2701-8015",
+      "node": "2701:8015",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "54f8249baaa1e9384c9a31bc2802a8a9db0b3d36def89d52caeca608794e8826",
+      "state": "figma-2701-8015",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2701-8028",
+      "node": "2701:8028",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "80c2780790fcf45fb39540f04b2c2b711b4ce180c0b12ca8cc6a54a67cdde1ce",
+      "state": "figma-2701-8028",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2701-8041",
+      "node": "2701:8041",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "e981e6759635b604f573d850e5957e4e9f21eb98c302ed8c9b615247e6530e48",
+      "state": "figma-2701-8041",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2702-8108",
+      "node": "2702:8108",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "35a15ea3f1054a5bdd057afb9ead87f3e554dd0bc368fca615a388a2d2f6e8a0",
+      "state": "figma-2702-8108",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8156",
+      "node": "2706:8156",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "881feb350c901df033444c68d32e821eb600e04f6863c879d5d8ce4a2dacc0c7",
+      "state": "figma-2706-8156",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8237",
+      "node": "2706:8237",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "a3ea8f936fa1e8214e88192e6ac4b30f35c50761b8f0d1453fa57f7e652e8721",
+      "state": "figma-2706-8237",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8250",
+      "node": "2706:8250",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "5ddb1596fe1c06fc35dc1e9b132cd799557103049a223d48fbf914e85fa9c1a0",
+      "state": "figma-2706-8250",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8263",
+      "node": "2706:8263",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "9b33922f94adaa0621f8e8bf9ec1004b4f065b0c8a353da23164d68e692f0787",
+      "state": "figma-2706-8263",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8276",
+      "node": "2706:8276",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "3f41866f2052f7aa6a8da063cd8fbee6f2bf6bc48fccbfa7ae95311135fda16d",
+      "state": "figma-2706-8276",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8289",
+      "node": "2706:8289",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "277628f9b92bc8386bfa88b9d6d873850b5ef91047ad7b7e6a5be5731f16f6b5",
+      "state": "figma-2706-8289",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8305",
+      "node": "2706:8305",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "76a98889799238a5465a676e6d3fb4245d21d1c682fe241e3fc521ff54a6f4e9",
+      "state": "figma-2706-8305",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8611",
+      "node": "2706:8611",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "9ac89117f51b1b439670deb2bb24aee0c8014e46b3cb4ca006939aac14350e06",
+      "state": "figma-2706-8611",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8666",
+      "node": "2706:8666",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "db85c3060411bb4476045dd23d694a0640e396477aecf71cd2104e94fa3dec50",
+      "state": "figma-2706-8666",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8730",
+      "node": "2706:8730",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "a66824847d8d459e5d97d1f7dbf6f76916c7aafbeee96c8ddf9a8a72e4ddf739",
+      "state": "figma-2706-8730",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8747",
+      "node": "2706:8747",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "94828a4f9d1f5ab539d8ecfacd3a1ca2ecbb9b2fdd7c7d8a49aaa38ad105545c",
+      "state": "figma-2706-8747",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8762",
+      "node": "2706:8762",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "8b5412da7aaa034be1dc48e5d0e62a7db6da11b3524b43eb8ccbd8bcc3942aff",
+      "state": "figma-2706-8762",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8783",
+      "node": "2706:8783",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "e09e42ca10314737659a6f7420c49cc3e6b5a59252dfcf9d76895c8362dabd1f",
+      "state": "figma-2706-8783",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8986",
+      "node": "2706:8986",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "e39aadd577770fdfb7cb22f5c2d532314747c348d4b327943a1d926cd9e71cc9",
+      "state": "figma-2706-8986",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2706-8999",
+      "node": "2706:8999",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "af7d21417c1260653c8f4433d08bac7615af50ab7fe1a31a89bce917c0550809",
+      "state": "figma-2706-8999",
+      "assertions": [
+        "Visible heading: Business details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2713-8727",
+      "node": "2713:8727",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "5761ea96a6692ff2afd9002a2fac8d2986469a0037332962428ab5d7cbd31c3e",
+      "state": "figma-2713-8727",
+      "assertions": [
+        "Visible heading: Codes & names",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2713-8737",
+      "node": "2713:8737",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "80376046d621815880a797123871563fc655b0c7f273e92c34c4e5675b7f48c7",
+      "state": "figma-2713-8737",
+      "assertions": [
+        "Visible heading: Codes & names",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2713-8807",
+      "node": "2713:8807",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "ca19aab96132218e37c86a351d91dce4ab2a4c821f9acab41a22f3bc92fbfb81",
+      "state": "figma-2713-8807",
+      "assertions": [
+        "Visible heading: Codes & names",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2713-8747",
+      "node": "2713:8747",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c360a6875cac60c8009ed078365b87cec6388333ea68285e6e95af82241b9dcf",
+      "state": "figma-2713-8747",
+      "assertions": [
+        "Visible heading: Codes & names",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2713-8757",
+      "node": "2713:8757",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "9fe612b96c7ac06d86606496bd200293c0e4808bfcd484a25cf6b9615d58e89b",
+      "state": "figma-2713-8757",
+      "assertions": [
+        "Visible heading: Codes & names",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2714-9016",
+      "node": "2714:9016",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0208f346268a0a1cda2fc6dc22b2e336cdbdf83cf2cce7deb577f0f17450b985",
+      "state": "figma-2714-9016",
+      "assertions": [
+        "Visible heading: Codes & names",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2713-8767",
+      "node": "2713:8767",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "a3239b99e561d563027e7ee7eb50c73a0d576ce1a72de74be2a289c141ee8bbb",
+      "state": "figma-2713-8767",
+      "assertions": [
+        "Visible heading: Codes & names",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2713-8777",
+      "node": "2713:8777",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "1288e783548001686a4179a95ddc858ae48315b728c37ebbbfc7adc729c9f769",
+      "state": "figma-2713-8777",
+      "assertions": [
+        "Visible heading: Codes & names",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2715-30338",
+      "node": "2715:30338",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "05c87ca2d088e1d010ebe819504a57d7bfb1ce7bb9896b4fa6b0e8ac96d07697",
+      "state": "figma-2715-30338",
+      "assertions": [
+        "Visible heading: Codes & names",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2715-30348",
+      "node": "2715:30348",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "3df7e0e31fdf9a77fe35175e0df61c609abfe741120fc72cae6e633d6083e2a4",
+      "state": "figma-2715-30348",
+      "assertions": [
+        "Visible heading: Codes & names",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2715-30368",
+      "node": "2715:30368",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "8e40543cf5c9efc9320c5f1122e27502f3c3e9279484b930077f63c18d01d585",
+      "state": "figma-2715-30368",
+      "assertions": [
+        "Visible heading: Codes & names",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2713-8787",
+      "node": "2713:8787",
+      "route": "/more/naming-logic",
+      "heading": "Codes & names",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "00de27bc5e74c7489c36e7bf20c5ce08852871cf0e628f03fe05c348deb626e3",
+      "state": "figma-2713-8787",
+      "assertions": [
+        "Visible heading: Codes & names",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2677-7570",
+      "node": "2677:7570",
+      "route": "/more/locations",
+      "heading": "Godowns",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "deb0af018b5102b35d78206e0a12b3e001320d22e906bf78c825f2bf249d7862",
+      "state": "figma-2677-7570",
+      "assertions": [
+        "Visible heading: Godowns",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2677-7552",
+      "node": "2677:7552",
+      "route": "/more/locations?location=77000000-0000-4000-8000-000000000008",
+      "heading": "Godowns",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "bf8314e7b994e28d1a7c242c778d4f88b3e68bd02123db43ec476c1e08631535",
+      "state": "figma-2677-7552",
+      "assertions": [
+        "Visible heading: Godowns",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2677-7659",
+      "node": "2677:7659",
+      "route": "/more/locations?location=77000000-0000-4000-8000-000000000008",
+      "heading": "Godowns",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "99c261998aa46417f57f0b3c231a3b4f6abd1fa91b28cb52f44506fc99aa8089",
+      "state": "figma-2677-7659",
+      "assertions": [
+        "Visible heading: Godowns",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2682-7739",
+      "node": "2682:7739",
+      "route": "/more/stock-movements",
+      "heading": "Stock movements",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "02f5acb6e1592f19e73227fc0ee2c7951b659073601acca4dee0d3058652a507",
+      "state": "figma-2682-7739",
+      "assertions": [
+        "Visible heading: Stock movements",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2682-7715",
+      "node": "2682:7715",
+      "route": "/more/stock-movements?location=77000000-0000-4000-8000-000000000007",
+      "heading": "Stock movements",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "30aac590616a78ddb7fd2ee9a2eccd6c3ae02674e3295d6bbf352f61a966b092",
+      "state": "figma-2682-7715",
+      "assertions": [
+        "Visible heading: Stock movements",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2682-7751",
+      "node": "2682:7751",
+      "route": "/more/stock-movements?location=77000000-0000-4000-8000-000000000007",
+      "heading": "Stock movements",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "a340c3666a59ab756c26b1bb6ba4341a407da6cfdd70e2fb759af14211c98b0f",
+      "state": "figma-2682-7751",
+      "assertions": [
+        "Visible heading: Stock movements",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2682-7727",
+      "node": "2682:7727",
+      "route": "/more/stock-movements?location=77000000-0000-4000-8000-000000000008",
+      "heading": "Stock movements",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "bc832615973511a361139b371e1c5e6cb784a5bb0061a6b1e0e05da59409306d",
+      "state": "figma-2682-7727",
+      "assertions": [
+        "Visible heading: Stock movements",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2682-7763",
+      "node": "2682:7763",
+      "route": "/more/stock-movements?location=77000000-0000-4000-8000-000000000008",
+      "heading": "Stock movements",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "51ba38a06a484838e8501d850df6cfcfc07c4eb54428ada95b1027e5d24b824e",
+      "state": "figma-2682-7763",
+      "assertions": [
+        "Visible heading: Stock movements",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2598-5617",
+      "node": "2598:5617",
+      "route": "/more/products/77000000-0000-4000-8000-000000000012",
+      "heading": "Pricing & tax",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "8cc91cde16ed4b1c7a6b6cfd0a77870bea34971083ee2e30992c689531a96aaa",
+      "state": "figma-2598-5617",
+      "assertions": [
+        "Visible heading: Pricing & tax",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2598-5711",
+      "node": "2598:5711",
+      "route": "/more/products/77000000-0000-4000-8000-000000000012",
+      "heading": "Edit default price",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "a08748a0c599e1cb9c67d222c66f6232e5d14557dafc74b14d1c3c176f8b4cab",
+      "state": "figma-2598-5711",
+      "assertions": [
+        "Visible heading: Edit default price",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2598-5782",
+      "node": "2598:5782",
+      "route": "/more/products/77000000-0000-4000-8000-000000000012",
+      "heading": "Pricing & tax",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c0ffd3731c74dbf36e3a69f0ae2d7496b63cc5c30afd43d0d79ab15e63b2b864",
+      "state": "figma-2598-5782",
+      "assertions": [
+        "Visible heading: Pricing & tax",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2598-5841",
+      "node": "2598:5841",
+      "route": "/more/products/77000000-0000-4000-8000-000000000012",
+      "heading": "Edit default price",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "31cf18fd5b5387c0a8694fbd8905ffe0a3234162bfdca15a01b46d5fb956b1fe",
+      "state": "figma-2598-5841",
+      "assertions": [
+        "Visible heading: Edit default price",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2598-5889",
+      "node": "2598:5889",
+      "route": "/more/products/77000000-0000-4000-8000-000000000012",
+      "heading": "Pricing & tax",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "f28f81706fdbbcfe8837f7869f59fbd9a65540eef94e11f9de48e09fa6883355",
+      "state": "figma-2598-5889",
+      "assertions": [
+        "Visible heading: Pricing & tax",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "price-existing-stock-protected",
+      "node": "2598:5711",
+      "route": "/more/products/77000000-0000-4000-8000-000000000012",
+      "heading": "Edit default price",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "fa37e9d69902a469ba6a7c5c24f3e8cb953bed6542f2629e552be84b6c86a75d",
+      "state": "price-existing-stock-protected",
+      "assertions": [
+        "Edit default price"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2611-5789",
+      "node": "2611:5789",
+      "route": "/more/products/77000000-0000-4000-8000-000000000012?section=stock",
+      "heading": "Stock & movements",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "82da6a95984df76c9c617e4e45dee0c1fd2bfb227000f7b2bd4350b289bdcae8",
+      "state": "figma-2611-5789",
+      "assertions": [
+        "Visible heading: Stock & movements",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2613-5819",
+      "node": "2613:5819",
+      "route": "/more/products/77000000-0000-4000-8000-000000000013?section=stock",
+      "heading": "Stock & movements",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "23a704f416b1daceb0c1b7d802e7ddcd16b3a9b70ef93c712e92a3175262f8e5",
+      "state": "figma-2613-5819",
+      "assertions": [
+        "Visible heading: Stock & movements",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2585-5522",
+      "node": "2585:5522",
+      "route": "/more/products/77000000-0000-4000-8000-000000000012",
+      "heading": "Item details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "345f7a7c6a2c01e4af67c5e41c2d66e01fc47d4c3d4eb2e08a5b8fbfcca26119",
+      "state": "figma-2585-5522",
+      "assertions": [
+        "Visible heading: Item details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2639-6162",
+      "node": "2639:6162",
+      "route": "/more/staff",
+      "heading": "New employee",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "233a82d46041a4fc89cc2a23d30b65ffba3261ed6b89e7b8c8a776238bd735a8",
+      "state": "figma-2639-6162",
+      "assertions": [
+        "Visible heading: New employee",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2639-6189",
+      "node": "2639:6189",
+      "route": "/more/staff",
+      "heading": "Employee details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "390e7af4d3fe258aea5863a5ec01baf8acfdd1309bf0c2233f35310a3b6cf8c2",
+      "state": "figma-2639-6189",
+      "assertions": [
+        "Visible heading: Employee details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2639-6341",
+      "node": "2639:6341",
+      "route": "/more/staff",
+      "heading": "Edit employee",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "1863f40c56488ffc8f181080e8bf0da9a3ad7a13db334d59abbf5aae615eafe3",
+      "state": "figma-2639-6341",
+      "assertions": [
+        "Visible heading: Edit employee",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2639-6399",
+      "node": "2639:6399",
+      "route": "/more/staff",
+      "heading": "Employees",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "b6a7e0091dc01908480bd6f10df0f1232f5594c4c6e0e276d31009cff93f45d9",
+      "state": "figma-2639-6399",
+      "assertions": [
+        "Visible heading: Employees",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2639-6175",
+      "node": "2639:6175",
+      "route": "/more/staff",
+      "heading": "Edit employee",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c32161ded94be5852a2d4d9356d8952d925ada5fe5ea53f67c54b79730727a6a",
+      "state": "figma-2639-6175",
+      "assertions": [
+        "Visible heading: Edit employee",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2639-6201",
+      "node": "2639:6201",
+      "route": "/more/staff",
+      "heading": "Employee details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "8a9ca9ee6b4adad51892d4b5126cea4264045d8c8a3b74833849b7f17b7fb017",
+      "state": "figma-2639-6201",
+      "assertions": [
+        "Visible heading: Employee details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2649-6494",
+      "node": "2649:6494",
+      "route": "/more/karigars",
+      "heading": "Work types",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0a4224faa2ff8a1d419244fc3878f9600dd62f8b41a0b957bcb1752939d5bbb1",
+      "state": "figma-2649-6494",
+      "assertions": [
+        "Visible heading: Work types",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2649-6482",
+      "node": "2649:6482",
+      "route": "/more/karigars",
+      "heading": "New job worker",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "a6b6e454c95369fb8978615012219668c67b221105898e2c21ce1111e251398a",
+      "state": "figma-2649-6482",
+      "assertions": [
+        "Visible heading: New job worker",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2649-6518",
+      "node": "2649:6518",
+      "route": "/more/parties/b9be402c-4127-41b7-9e01-4bf6505f94c4?return=%2Fmore%2Fkarigars",
+      "heading": "Job worker details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "136deb3a7c84fe4c26c5a292b7b2c59718223c224fe5b91c93d82a223910a721",
+      "state": "figma-2649-6518",
+      "assertions": [
+        "Visible heading: Job worker details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2650-6760",
+      "node": "2650:6760",
+      "route": "/more/parties/b9be402c-4127-41b7-9e01-4bf6505f94c4?return=%2Fmore%2Fkarigars",
+      "heading": "Edit job worker",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "d032151cc3094bc614e09e0b01911b6008fe526446747bc677a1ea2e1b1851e3",
+      "state": "figma-2650-6760",
+      "assertions": [
+        "Visible heading: Edit job worker",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2649-6555",
+      "node": "2649:6555",
+      "route": "/more/karigars",
+      "heading": "Job workers",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "e8b7701bddf7fde7e98c6e3e97cf72d16ae99214178a7e74f3077a6e976f1472",
+      "state": "figma-2649-6555",
+      "assertions": [
+        "Visible heading: Job workers",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2649-6581",
+      "node": "2649:6581",
+      "route": "/more/karigars",
+      "heading": "New job worker",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "a6b6e454c95369fb8978615012219668c67b221105898e2c21ce1111e251398a",
+      "state": "figma-2649-6581",
+      "assertions": [
+        "Visible heading: New job worker",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2649-6506",
+      "node": "2649:6506",
+      "route": "/more/karigars",
+      "heading": "Existing job worker",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "875c051701fdaef4e1159c43046eedcf92bad7b0f5837f98cf603f34571a533a",
+      "state": "figma-2649-6506",
+      "assertions": [
+        "Visible heading: Existing job worker",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2649-6568",
+      "node": "2649:6568",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000061",
+      "heading": "Work types",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "3ead351dbc5c51fd7122c8f450620f9e340c1adc66ccde3763ff4f10f6dcf0d0",
+      "state": "figma-2649-6568",
+      "assertions": [
+        "Visible heading: Work types",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2649-6529",
+      "node": "2649:6529",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000061",
+      "heading": "Edit job worker",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "fdb481302f8ae3cd4b9d461fba6045c751fbe899ec9b15a641796e88efb89467",
+      "state": "figma-2649-6529",
+      "assertions": [
+        "Visible heading: Edit job worker",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2649-6542",
+      "node": "2649:6542",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000061",
+      "heading": "Job worker details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "662fad833f4de56b1af075e3ef67a1489c631420c03d1d6309bd2298f7652ef5",
+      "state": "figma-2649-6542",
+      "assertions": [
+        "Visible heading: Job worker details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2663-7086",
+      "node": "2663:7086",
+      "route": "/more/suppliers",
+      "heading": "New supplier",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "026eb4c00143804e2c40e20bfb200bdd41f2478983e8abe39d1d5cf82fc72b53",
+      "state": "figma-2663-7086",
+      "assertions": [
+        "Visible heading: New supplier",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2663-6976",
+      "node": "2663:6976",
+      "route": "/more/suppliers",
+      "heading": "New supplier",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "16c99a6f3f4c1cfa7e48dadb4b0449440723004befb9616bfa7a020b2ab41595",
+      "state": "figma-2663-6976",
+      "assertions": [
+        "Visible heading: New supplier",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2663-6988",
+      "node": "2663:6988",
+      "route": "/more/suppliers",
+      "heading": "GST registration",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c06b73aedbdba3ce765da9cc0d3a45713833896224aa464f98cf43a082258d1b",
+      "state": "figma-2663-6988",
+      "assertions": [
+        "Visible heading: GST registration",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2663-7000",
+      "node": "2663:7000",
+      "route": "/more/suppliers",
+      "heading": "New supplier",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "fe72ae9f9b47149d00f1421b735dbd893441b94b5da6c6d2111dbda4e00d4e58",
+      "state": "figma-2663-7000",
+      "assertions": [
+        "Visible heading: New supplier",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2663-7098",
+      "node": "2663:7098",
+      "route": "/more/parties/63898be5-2b6b-4afa-a3be-d6f3dcf52adf?return=%2Fmore%2Fsuppliers",
+      "heading": "Supplier details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "31c7caf2fd064693c7970b0ccc3cb8790f90d3d67df7daa63210ae6a92024533",
+      "state": "figma-2663-7098",
+      "assertions": [
+        "Visible heading: Supplier details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2667-7480",
+      "node": "2667:7480",
+      "route": "/more/parties/63898be5-2b6b-4afa-a3be-d6f3dcf52adf?return=%2Fmore%2Fsuppliers",
+      "heading": "Edit supplier",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "4aababc547a948f294001e156c6142673c4d81b05099f49b23e0e3eeccc73d3b",
+      "state": "figma-2667-7480",
+      "assertions": [
+        "Visible heading: Edit supplier",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2667-7493",
+      "node": "2667:7493",
+      "route": "/more/parties/63898be5-2b6b-4afa-a3be-d6f3dcf52adf?return=%2Fmore%2Fsuppliers",
+      "heading": "Edit supplier",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "1aa2742b4bd0f0405b560310f49214a64d0ccf31ab120c0fe873eb5c2ed46091",
+      "state": "figma-2667-7493",
+      "assertions": [
+        "Visible heading: Edit supplier",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2664-7318",
+      "node": "2664:7318",
+      "route": "/more/parties/63898be5-2b6b-4afa-a3be-d6f3dcf52adf?return=%2Fmore%2Fsuppliers",
+      "heading": "Supplier details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "9bb8434acaef033f1c1f947ccd00deb9b70412156d388a7d46267d1796fff71c",
+      "state": "figma-2664-7318",
+      "assertions": [
+        "Visible heading: Supplier details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2663-7012",
+      "node": "2663:7012",
+      "route": "/more/parties/736b3436-8fa3-4118-b733-895719873999?return=%2Fmore%2Fsuppliers",
+      "heading": "Supplier details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "2fdf914ee64ecfa1c35c98f5e0f574b69882389a182ea88d22d3ee02eb043213",
+      "state": "figma-2663-7012",
+      "assertions": [
+        "Visible heading: Supplier details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2663-7109",
+      "node": "2663:7109",
+      "route": "/more/parties/736b3436-8fa3-4118-b733-895719873999?return=%2Fmore%2Fsuppliers",
+      "heading": "Edit supplier",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "4d1fd91726159b0052dbc6b13ab3990a82ab8c50f46b2d9e1964f4e13d2ed3e7",
+      "state": "figma-2663-7109",
+      "assertions": [
+        "Visible heading: Edit supplier",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2663-7023",
+      "node": "2663:7023",
+      "route": "/more/suppliers",
+      "heading": "Suppliers",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "5baf3ccc9924234bc0a17a3bde2f324e5678875b54e4ad67a5f6a40ebf83266a",
+      "state": "figma-2663-7023",
+      "assertions": [
+        "Visible heading: Suppliers",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2664-7306",
+      "node": "2664:7306",
+      "route": "/more/suppliers",
+      "heading": "New supplier",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "191d4a099d913986a30a5085b514dc08fd4776ff7d3a338b3e2916668c641aff",
+      "state": "figma-2664-7306",
+      "assertions": [
+        "Visible heading: New supplier",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2663-7062",
+      "node": "2663:7062",
+      "route": "/more/suppliers",
+      "heading": "New supplier",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "191d4a099d913986a30a5085b514dc08fd4776ff7d3a338b3e2916668c641aff",
+      "state": "figma-2663-7062",
+      "assertions": [
+        "Visible heading: New supplier",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2663-7074",
+      "node": "2663:7074",
+      "route": "/more/suppliers",
+      "heading": "Check existing supplier",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "9ab4e99784649b4d4311e9aceb71477f19c120712071ee39b7060f79d7f7552e",
+      "state": "figma-2663-7074",
+      "assertions": [
+        "Visible heading: Check existing supplier",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2663-7036",
+      "node": "2663:7036",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000060",
+      "heading": "Edit supplier",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "90ee5dfb016153275b0462cc75b60696dbcf018594cd7c268ecbffa0ffc4310f",
+      "state": "figma-2663-7036",
+      "assertions": [
+        "Visible heading: Edit supplier",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2663-7048",
+      "node": "2663:7048",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000060",
+      "heading": "Supplier details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "b39455251b7f20077f3f1fa4c77e352ad71b1a74cbdeb50d6d726cfa670c6ebc",
+      "state": "figma-2663-7048",
+      "assertions": [
+        "Visible heading: Supplier details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2658-6889",
+      "node": "2658:6889",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000160",
+      "heading": "Supplier details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "08153b9381f8000cbff249a3fc049c3a9bb1c3507bca670d258899f4ebb0142a",
+      "state": "figma-2658-6889",
+      "assertions": [
+        "Visible heading: Supplier details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2658-6899",
+      "node": "2658:6899",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000161",
+      "heading": "Supplier details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "93ebbe4f5961d5fca6980b9a333738b49ec29f6636d9df398b13fcd69e404f2f",
+      "state": "figma-2658-6899",
+      "assertions": [
+        "Visible heading: Supplier details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2658-6859",
+      "node": "2658:6859",
+      "route": "/more/parties/77000000-0000-4000-8000-000000000060?view=purchases",
+      "heading": "Purchases",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "b6e38d8580d64688c883b71a12ce74c4292ed89fe09e30a4c1117d759646375f",
+      "state": "figma-2658-6859",
+      "assertions": [
+        "Visible heading: Purchases",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2623-5910",
+      "node": "2623:5910",
+      "route": "/more/customers",
+      "heading": "New customer",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "24b98ce3044b6e14654b8b7df0de4fc5c50f9600389d0ccf0937b3e46b6b337d",
+      "state": "figma-2623-5910",
+      "assertions": [
+        "Visible heading: New customer",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2624-5988",
+      "node": "2624:5988",
+      "route": "/more/customers",
+      "heading": "New customer",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "42737a63f25f1bfaeb740f6b769318becab1ae9f3ee8484bc8926cdf7a65d3e5",
+      "state": "figma-2624-5988",
+      "assertions": [
+        "Visible heading: New customer",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2623-5922",
+      "node": "2623:5922",
+      "route": "/more/customers",
+      "heading": "New customer",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "65a172881fe84183c6c0fa2df861981513850950511537a67db5c793935369f1",
+      "state": "figma-2623-5922",
+      "assertions": [
+        "Visible heading: New customer",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2623-5934",
+      "node": "2623:5934",
+      "route": "/more/customers/4f4914e5-2cf2-4fb1-8793-8dbe8d4bb141?return=%2Fmore%2Fcustomers",
+      "heading": "Customer details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "aca2af83ac3b842a2b054b1874a993b0c814cb67dc28b175434f2389dba3fec3",
+      "state": "figma-2623-5934",
+      "assertions": [
+        "Visible heading: Customer details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2625-6022",
+      "node": "2625:6022",
+      "route": "/more/customers/4f4914e5-2cf2-4fb1-8793-8dbe8d4bb141?return=%2Fmore%2Fcustomers",
+      "heading": "Edit customer",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c86c59299beb4db9c0a4a1c6606ae619e369eb55c529b5a89e1ff2278c3a9ad2",
+      "state": "figma-2625-6022",
+      "assertions": [
+        "Visible heading: Edit customer",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2625-6089",
+      "node": "2625:6089",
+      "route": "/more/customers/4f4914e5-2cf2-4fb1-8793-8dbe8d4bb141?return=%2Fmore%2Fcustomers",
+      "heading": "Customer details",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "a153271c575acaf689f218bc8419b4c08af9cdff0095e761825f2f58d91c34fe",
+      "state": "figma-2625-6089",
+      "assertions": [
+        "Visible heading: Customer details",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "figma-2619-5919",
+      "node": "2619:5919",
+      "route": "/more/customers/77000000-0000-4000-8000-000000000062/account",
+      "heading": "Customer account",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "587bc224f40a1f685e408238c5c92525a96c24bb8c32dbd5d3024f631b6d503c",
+      "state": "figma-2619-5919",
+      "assertions": [
+        "Visible heading: Customer account",
+        "State control/content asserted in more-parity-states.cjs"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2588-5538-320",
+      "node": "2588:5538",
+      "route": "/more/products/77000000-0000-4000-8000-000000000010",
+      "heading": "Variant details",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "sha256": "7eeaf8244c3aa244614358aeddb16255d5207bc7060f58bc47f1d6a1967a2917",
+      "state": "responsive-2588-5538-320",
+      "assertions": [
+        "Variant details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2574-5427-320",
+      "node": "2574:5427",
+      "route": "/more/production",
+      "heading": "Production records",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "sha256": "f4b07a8d9d493fa558ec0a6d6f9584bf5dcf1237b7f487e789edfcf8b5a091f2",
+      "state": "responsive-2574-5427-320",
+      "assertions": [
+        "Production records"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2701-8002-320",
+      "node": "2701:8002",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "sha256": "c55259dfbe21685c2c2695590bd91dde2584168a80c8cb2b6c21466f0aca5d21",
+      "state": "responsive-2701-8002-320",
+      "assertions": [
+        "Business details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2588-5538-360",
+      "node": "2588:5538",
+      "route": "/more/products/77000000-0000-4000-8000-000000000010",
+      "heading": "Variant details",
+      "viewport": {
+        "width": 360,
+        "height": 844
+      },
+      "sha256": "320f6b00252eb7c0d23ce765b577e353d047bbddbbc7a96b6057a1105fe9d522",
+      "state": "responsive-2588-5538-360",
+      "assertions": [
+        "Variant details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2574-5427-360",
+      "node": "2574:5427",
+      "route": "/more/production",
+      "heading": "Production records",
+      "viewport": {
+        "width": 360,
+        "height": 844
+      },
+      "sha256": "9ffcc4314a081bc36548bbe16d3815c90f16fb648792097316a0a5c83fca74f9",
+      "state": "responsive-2574-5427-360",
+      "assertions": [
+        "Production records"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2701-8002-360",
+      "node": "2701:8002",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 360,
+        "height": 844
+      },
+      "sha256": "009f07bb7e7feb7ebbc9d0e26323736838a3cf56f9f303362f3137b4c6b5adc6",
+      "state": "responsive-2701-8002-360",
+      "assertions": [
+        "Business details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2588-5538-412",
+      "node": "2588:5538",
+      "route": "/more/products/77000000-0000-4000-8000-000000000010",
+      "heading": "Variant details",
+      "viewport": {
+        "width": 412,
+        "height": 844
+      },
+      "sha256": "6de4f8bd8fdad36f827c395e0318b5a2311ffb2544998724d26001c001b2bd95",
+      "state": "responsive-2588-5538-412",
+      "assertions": [
+        "Variant details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2574-5427-412",
+      "node": "2574:5427",
+      "route": "/more/production",
+      "heading": "Production records",
+      "viewport": {
+        "width": 412,
+        "height": 844
+      },
+      "sha256": "265b45ff1a04605b59b18af0b440e4e678100a355b4c8bfccd296ef52662eeef",
+      "state": "responsive-2574-5427-412",
+      "assertions": [
+        "Production records"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2701-8002-412",
+      "node": "2701:8002",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 412,
+        "height": 844
+      },
+      "sha256": "0940742b66dd8f6b2cc9200997ce7a7418a8f9d2e2a679da71fe551083887d41",
+      "state": "responsive-2701-8002-412",
+      "assertions": [
+        "Business details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2588-5538-768",
+      "node": "2588:5538",
+      "route": "/more/products/77000000-0000-4000-8000-000000000010",
+      "heading": "Variant details",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      },
+      "sha256": "4e78cbc5473c22cdfd8829a2291e7036303f006c14085996dca5cf9c46c903e5",
+      "state": "responsive-2588-5538-768",
+      "assertions": [
+        "Variant details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2574-5427-768",
+      "node": "2574:5427",
+      "route": "/more/production",
+      "heading": "Production records",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      },
+      "sha256": "212929610fea8fc0d01e9c1941bec9cbdf644ac2ac522bb3b76fd0ca2783bdbd",
+      "state": "responsive-2574-5427-768",
+      "assertions": [
+        "Production records"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2701-8002-768",
+      "node": "2701:8002",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      },
+      "sha256": "44f62ab92552ff53a9181ae575f764850a3dce2bc0385fd1a5d677ea0466c3b7",
+      "state": "responsive-2701-8002-768",
+      "assertions": [
+        "Business details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2588-5538-1280",
+      "node": "2588:5538",
+      "route": "/more/products/77000000-0000-4000-8000-000000000010",
+      "heading": "Variant details",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "2f7db89251e1eb759051067c68c160229c276b1951d74cb933186379c416d6a0",
+      "state": "responsive-2588-5538-1280",
+      "assertions": [
+        "Variant details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2574-5427-1280",
+      "node": "2574:5427",
+      "route": "/more/production",
+      "heading": "Production records",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "dc4146f41036564d134c7a7b8a4a3ad57000b07ef253ba1d4df9bd06c52a1d50",
+      "state": "responsive-2574-5427-1280",
+      "assertions": [
+        "Production records"
+      ],
+      "verified": true
+    },
+    {
+      "name": "responsive-2701-8002-1280",
+      "node": "2701:8002",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "2fa281e7a6cf9c4c3f46a66b514d2d4de086497faa35b837cd4e8cfd3b3faadd",
+      "state": "responsive-2701-8002-1280",
+      "assertions": [
+        "Business details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "business-reduced-viewport",
+      "node": "2701:8002",
+      "route": "/more/settings/business",
+      "heading": "Business details",
+      "viewport": {
+        "width": 390,
+        "height": 500
+      },
+      "sha256": "372315b25ce592a8b3e9017c38f6d369724cb3f9cf7caf61f84ab7d816fd0cc3",
+      "state": "business-reduced-viewport",
+      "assertions": [
+        "Business details"
+      ],
+      "verified": true
+    },
+    {
+      "name": "more-320",
+      "node": "2567:5372",
+      "route": "/more",
+      "heading": "More",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "sha256": "fc7f0574b28c94a9a21009943c9359582b5a0e69081445907ea7e021efcfb0c3",
+      "state": "more-320",
+      "assertions": [
+        "More"
+      ],
+      "verified": true
+    },
+    {
+      "name": "more-360",
+      "node": "2567:5372",
+      "route": "/more",
+      "heading": "More",
+      "viewport": {
+        "width": 360,
+        "height": 844
+      },
+      "sha256": "2db8214f2a79045e51ba8d5133256a040453bab963295fbc99a33e7006fc84a2",
+      "state": "more-360",
+      "assertions": [
+        "More"
+      ],
+      "verified": true
+    },
+    {
+      "name": "more-412",
+      "node": "2567:5372",
+      "route": "/more",
+      "heading": "More",
+      "viewport": {
+        "width": 412,
+        "height": 844
+      },
+      "sha256": "f01d3a02128eada6fa0da30aa184feb72c10d41982e7f5ef4ede36539179bc92",
+      "state": "more-412",
+      "assertions": [
+        "More"
+      ],
+      "verified": true
+    },
+    {
+      "name": "more-768",
+      "node": "2567:5372",
+      "route": "/more",
+      "heading": "More",
+      "viewport": {
+        "width": 768,
+        "height": 844
+      },
+      "sha256": "8d8cf5d38ec2c06faa69c7bd5c2985bb31771a88d498d36fd8068235bec80e15",
+      "state": "more-768",
+      "assertions": [
+        "More"
+      ],
+      "verified": true
+    },
+    {
+      "name": "more-1280",
+      "node": "2567:5372",
+      "route": "/more",
+      "heading": "More",
+      "viewport": {
+        "width": 1280,
+        "height": 844
+      },
+      "sha256": "b7f1eb7112647007bb463628a37fe2a444f6e65d0336b44218a1629e1a56b7b0",
+      "state": "more-1280",
+      "assertions": [
+        "More"
+      ],
+      "verified": true
+    }
+  ],
+  "observedExpectedNetworkFailures": [
+    {
+      "message": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://localhost:3195/api/workspace/business-details",
+      "reason": "Intentional lost-response replay test"
+    }
+  ]
 }

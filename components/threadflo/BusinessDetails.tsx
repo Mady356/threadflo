@@ -8,7 +8,7 @@ import {
 } from "@/lib/threadflo/business-details";
 import type { ContactGstStatus } from "@/lib/threadflo/contact-gst";
 import { gstStates } from "@/lib/tax/states";
-import { MoreDisclosure, MoreSurface } from "./MoreSurface";
+import { MoreDisclosure, MoreSelect, MoreSurface } from "./MoreSurface";
 import { Button } from "./ui";
 type Save = {
   entity: string;
@@ -172,7 +172,18 @@ function ScopedBusinessDetails({
       back="/more/settings"
       node="2701:7989"
       action={
-        profile && editable && !editing ? (
+        profile && editing ? (
+          <Button
+            disabled={busy || Boolean(pending)}
+            onClick={() => {
+              setDraft(profile);
+              setEditing(false);
+              setError("");
+            }}
+          >
+            Cancel
+          </Button>
+        ) : profile && editable ? (
           <Button
             onClick={() => {
               setDraft(structuredClone(profile));
@@ -181,6 +192,21 @@ function ScopedBusinessDetails({
             }}
           >
             Edit
+          </Button>
+        ) : null
+      }
+      footer={
+        editing && current ? (
+          <Button
+            variant="primary"
+            disabled={busy || (!pending && !changed)}
+            onClick={() => void save()}
+          >
+            {busy
+              ? "Saving…"
+              : pending
+                ? "Check / retry original save"
+                : "Save changes"}
           </Button>
         ) : null
       }
@@ -212,8 +238,9 @@ function ScopedBusinessDetails({
           {editing ? (
             <fieldset className="more-form" disabled={busy || Boolean(pending)}>
               <label>
-                <span>Business name</span>
+                <span>Business name *</span>
                 <input
+                  aria-label="Business name"
                   maxLength={150}
                   value={current.businessName}
                   onChange={(event) =>
@@ -223,21 +250,23 @@ function ScopedBusinessDetails({
               </label>
               <label>
                 <span>Default godown</span>
-                <select
-                  aria-label="Default godown"
+                <MoreSelect
+                  label="Default godown"
                   value={current.defaultGodown}
-                  onChange={(event) =>
-                    patch({ defaultGodown: event.target.value })
-                  }
-                >
-                  <option value="">Not set</option>
-                  {locations.map((location) => (
-                    <option value={location.id} key={location.id}>
-                      {location.name}
-                    </option>
-                  ))}
-                </select>
+                  disabled={busy || Boolean(pending)}
+                  options={[
+                    { value: "", label: "Not set" },
+                    ...locations.map((location) => ({
+                      value: location.id,
+                      label: location.name,
+                    })),
+                  ]}
+                  onChange={(value) => patch({ defaultGodown: value })}
+                />
               </label>
+              <p className="more-caption">
+                Prefills future entries. Existing records stay unchanged.
+              </p>
             </fieldset>
           ) : (
             <>
@@ -251,7 +280,11 @@ function ScopedBusinessDetails({
           )}
           <MoreDisclosure
             title="Legal & tax details"
-            description="Billing name, address and GST"
+            description={
+              !legal && current.gstStatus !== "Not set"
+                ? `${current.gstStatus}${current.gstStatus === "Registered" ? " · GSTIN not verified" : ""}`
+                : "Billing name, address and GST"
+            }
             open={legal}
             onToggle={() => setLegal((value) => !value)}
           >
@@ -271,44 +304,18 @@ function ScopedBusinessDetails({
                   />
                 </label>
                 <label>
-                  <span>Billing address</span>
-                  <textarea
-                    value={current.address}
-                    maxLength={500}
-                    onChange={(event) => patch({ address: event.target.value })}
-                  />
-                </label>
-                <label>
-                  <span>Billing state</span>
-                  <select
-                    aria-label="Billing state"
-                    value={current.state}
-                    onChange={(event) => patch({ state: event.target.value })}
-                  >
-                    <option value="">Not set</option>
-                    {Object.entries(gstStates).map(([code, name]) => (
-                      <option key={code} value={code}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  <span>GST status</span>
-                  <select
-                    aria-label="GST status"
+                  <span>GST registration</span>
+                  <MoreSelect
+                    label="GST status"
                     value={current.gstStatus}
-                    onChange={(event) =>
-                      patch({
-                        gstStatus: event.target.value as ContactGstStatus,
-                        gstin: "",
-                      })
+                    disabled={busy || Boolean(pending)}
+                    options={["Not set", "Registered", "Unregistered"].map(
+                      (value) => ({ value, label: value }),
+                    )}
+                    onChange={(value) =>
+                      patch({ gstStatus: value as ContactGstStatus, gstin: "" })
                     }
-                  >
-                    <option>Not set</option>
-                    <option>Registered</option>
-                    <option>Unregistered</option>
-                  </select>
+                  />
                 </label>
                 {current.gstStatus === "Registered" ? (
                   <label>
@@ -323,13 +330,34 @@ function ScopedBusinessDetails({
                     <small>Entered GSTIN is not verified.</small>
                   </label>
                 ) : null}
+                <label>
+                  <span>State</span>
+                  <select
+                    aria-label="Billing state"
+                    value={current.state}
+                    onChange={(event) => patch({ state: event.target.value })}
+                  >
+                    <option value="">Not set</option>
+                    {Object.entries(gstStates).map(([code, name]) => (
+                      <option key={code} value={code}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  <span>Billing address</span>
+                  <textarea
+                    value={current.address}
+                    maxLength={500}
+                    onChange={(event) => patch({ address: event.target.value })}
+                  />
+                </label>
               </fieldset>
             ) : (
               <>
                 {fact("Legal business name", current.legalName)}
-                {fact("Billing address", current.address)}
-                {fact("Billing state", gstStates[current.state] || "")}
-                {fact("GST status", current.gstStatus)}
+                {fact("GST registration", current.gstStatus)}
                 {current.gstStatus === "Registered" ? (
                   <>
                     {fact("GSTIN", current.gstin)}
@@ -338,45 +366,16 @@ function ScopedBusinessDetails({
                     </p>
                   </>
                 ) : null}
+                {fact("State", gstStates[current.state] || "")}
+                {fact("Billing address", current.address)}
               </>
             )}
           </MoreDisclosure>
-          {editing ? (
-            <>
-              <p className="more-caption">
-                The default godown prefills future entries. Legal identity is
-                separate from the workspace name.
-              </p>
-              {pending ? (
-                <p role="status">
-                  Save not confirmed. Check or retry the original request before
-                  changing this draft.
-                </p>
-              ) : null}
-              <div className="more-actions">
-                <Button
-                  disabled={busy || Boolean(pending)}
-                  onClick={() => {
-                    setDraft(profile);
-                    setEditing(false);
-                    setError("");
-                  }}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant="primary"
-                  disabled={busy || (!pending && !changed)}
-                  onClick={() => void save()}
-                >
-                  {busy
-                    ? "Saving…"
-                    : pending
-                      ? "Check / retry original save"
-                      : "Save"}
-                </Button>
-              </div>
-            </>
+          {editing && pending ? (
+            <p role="status">
+              Save not confirmed. Check or retry the original request before
+              changing this draft.
+            </p>
           ) : null}
         </>
       ) : null}

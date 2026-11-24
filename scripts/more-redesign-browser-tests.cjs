@@ -3,17 +3,21 @@ const { chromium, expect: baseExpect } = require("@playwright/test");
 // Local Next compiles a source route on first navigation.
 const expect = baseExpect.configure({ timeout: 30000 });
 const assert = require("node:assert/strict");
+const {createHash}=require("node:crypto");
 const { mkdirSync, writeFileSync, readFileSync } = require("node:fs");
 const base = process.env.MORE_TEST_BASE || "http://localhost:3195",
   out = "/private/tmp/threadflo-more-qa";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
+require("node:fs").rmSync(`${out}/results.json`,{force:true});
+writeFileSync(`${out}/captures.json`,"[]");
 const id = (n) => `77000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
   entity = id(3),
   location = id(7),
   second = id(8),
   owner = id(5);
 const now = "2026-11-23T10:00:00Z";
+let detailedAttributes = false;
 const locations = [
   {
     id: location,
@@ -367,7 +371,7 @@ const ruleBase = {
   colourLabels: {},
   groups: {
     finished: { fields: ["design", "colour", "size"], separator: "-" },
-    material: { fields: ["design"], separator: "-" },
+    material: { fields: ["design"], separator: "" },
   },
 };
 let browser;
@@ -429,13 +433,16 @@ let browser;
   const page = await context.newPage(),
     errors = [],
     writes = [];
+  let expectedNetworkAborts=0;const observedExpectedNetworkFailures=[];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console",message=>{if(message.type()!=="error")return;if(/net::ERR_FAILED/.test(message.text())&&expectedNetworkAborts>0){expectedNetworkAborts--;observedExpectedNetworkFailures.push({message:message.text(),url:message.location().url,reason:"Intentional lost-response replay test"});return;}if(!/Failed to load resource: the server responded with a status of (403|409|503)/.test(message.text()))errors.push(message.text());});
   page.setDefaultTimeout(25000);
   page.setDefaultNavigationTimeout(120000);
   let contacts = [supplier, worker],
     count = 1,
     bridgeFail = false,
     stockFail = false,
+    pricingEligible = false,
     contactConflict = false,
     profile = {
       entity,
@@ -454,6 +461,10 @@ let browser;
     ruleSaves = new Map(),
     loseProfile = false,
     profileConflict = false;
+  const printJobs=new Map();
+  const employees=[{id:id(90),company_entity_id:entity,code:"EMP-01",name:"Fixture employee",role_label:"Stock assistant",phone:"",status:"active",revision:1}];
+  const customers=[structuredClone(customer)];
+  const defaultPrices=new Map([[id(10),1050],[id(13),1150]]),priceHistory=new Map(),priceOperations=new Map();
   const connections = () =>
     Array.from({ length: count }, (_, i) => ({
       id: id(70 + i),
@@ -543,7 +554,11 @@ let browser;
         ],
         next: null,
       });
+    if (p === "/api/bridge/printers") return ok({printers:[{id:id(140),name:"Default label printer",purpose:"labels",online:true}]});
+    if (p === "/api/bridge/print-jobs" && b) { if(!printJobs.has(b.idempotencyKey))printJobs.set(b.idempotencyKey,b);return ok({id:id(141),status:"queued",quantity:b.labels.reduce((n,row)=>n+row.copies,0),duplicate:printJobs.get(b.idempotencyKey)!==b}); }
     if (p === "/api/item-master") {
+      if(b&&!pricingEligible)return fail(409,"Existing stock pricing is protected.");
+      if(b){if(priceOperations.has(b.operationId))return ok(priceOperations.get(b.operationId));const before=defaultPrices.get(b.product);defaultPrices.set(b.product,b.amount);const saved={id:b.operationId,at:now,actor:"Fixture owner",action:"price",before,after:b.amount};priceHistory.set(b.product,[saved,...(priceHistory.get(b.product)||[])]);priceOperations.set(b.operationId,saved);return ok(saved);}
       if (!url.searchParams.has("product"))
         return ok({
           rows: [
@@ -567,6 +582,7 @@ let browser;
       return ok({
         id: pid,
         parentId: pid === id(12) ? null : id(12),
+        defaultPrice:defaultPrices.get(pid)??null,
         code: product?.business_product_code,
         barcode: null,
         status: "active",
@@ -586,6 +602,7 @@ let browser;
             colour: "Navy",
             size: "M",
             code: "CK18-NV-M",
+            defaultPrice:defaultPrices.get(id(10)),
             selected: pid === id(10),
             available: 4,
             unit: "pcs",
@@ -596,6 +613,7 @@ let browser;
             colour: "Navy",
             size: "L",
             code: "CK18-NV-L",
+            defaultPrice:defaultPrices.get(id(13)),
             selected: pid === id(13),
             available: 4,
             unit: "pcs",
@@ -604,11 +622,11 @@ let browser;
         price: {
           amount: 1050,
           source: "Product default selling price",
-          editable: true,
-          reason: null,
+          editable: pricingEligible,
+          reason: pricingEligible?null:"Stock-specific rates or older unpriced pieces protect existing inventory. Use the authorised pricing workflow.",
           revision: 1,
         },
-        history: [],
+        history: priceHistory.get(pid)||[],
       });
     }
     if (/\/api\/products\/[^/]+\/passport\/legacy-photo/.test(p))
@@ -626,8 +644,8 @@ let browser;
             id: row.id,
             name: row.name,
             here: row.id === location,
-            onHand: row.id === location ? 4 : 0,
-            available: row.id === location ? 4 : 0,
+            onHand: !pricingEligible&&row.id === location ? 4 : 0,
+            available: !pricingEligible&&row.id === location ? 4 : 0,
             reserved: 0,
             held: 0,
             overlap: 0,
@@ -673,28 +691,18 @@ let browser;
           version: 1,
           scope: null,
           revision: 1,
-          fields: [
-            {
-              key: JSON.stringify([
-                target.component_id,
-                target.region_id,
-                observation.attribute_key,
-              ]),
-              attribute: observation.attribute_key,
-              target,
-              selected: observation,
-              suggestions: [],
-              conflicts: [],
-            },
-          ],
+          fields: [observation,...(detailedAttributes ? [
+            {...observation,observation_id:"fixture-motif",attribute_key:"motif.family",value:"floral"},
+            {...observation,observation_id:"fixture-border",attribute_key:"border.visual_width",value:"narrow"},
+            {...observation,observation_id:"fixture-fabric",attribute_key:"materials.fabric_name",value:"cotton"},
+          ] : [])].map(selected=>({key:JSON.stringify([target.component_id,target.region_id,selected.attribute_key]),attribute:selected.attribute_key,target,selected,suggestions:[],conflicts:[]})),
           legacy: { status: "available", claims: [] },
         },
       });
     }
     if (/\/api\/products\/[^/]+\/tax-profile$/.test(p))
       return ok({ canReview: false, category: "kurta", profiles: [] });
-    if (p === "/api/sales/customer-profile")
-      return ok({ customer, purchases: [], notes: [], orders: [] });
+    if (p === "/api/sales/customer-profile") {let current=customers.find(row=>row.id===(b?.customer||url.searchParams.get("customer")))||customer;if(b){Object.assign(current,b.doc,{revision:current.revision+1});}return ok({customer:current,purchases:[],notes:[],orders:[]});}
     if (p === "/api/workspace/employees/history")
       return ok({
         rows: [
@@ -703,18 +711,21 @@ let browser;
             event_type: "purchase_recorded",
             created_at: "2026-11-02T10:00:00Z",
             actor_user_id: owner,
+            actor_name:"Fixture owner",
             reference: "PUR-1042",
             href: `/r/${id(32)}`,
           },
         ],
         next: null,
       });
+    if (p === "/api/workspace/worker-records" && url.searchParams.get("worker") !== id(61)) return ok({rows:[],next:null});
     if (p === "/api/workspace/worker-records")
       return ok({
         rows: [
           {
             id: id(42),
             kind: "issue",
+            lines:[{name:"Cotton kurta",quantity:6,unit:"pcs"}],
             reference: "JI-501",
             at: "2026-11-03T10:00:00Z",
             href: `/r/${id(42)}`,
@@ -722,6 +733,7 @@ let browser;
           {
             id: id(44),
             kind: "receipt",
+            lines:[{name:"Embroidered kurta",quantity:6,unit:"pcs"}],
             reference: "Work receipt",
             at: "2026-11-10T10:00:00Z",
             href: `/r/${id(44)}`,
@@ -729,6 +741,7 @@ let browser;
         ],
         next: null,
       });
+    if (p === "/api/production/home" && url.searchParams.get("worker") !== id(61)) return ok({jobs:[],nextCursor:null,account:{recognised:0,paid:0,due:0,unknown:0}});
     if (p === "/api/production/home")
       return ok({
         jobs: [],
@@ -756,7 +769,9 @@ let browser;
           name: "Fixture accounting company",
           facts: [],
           deviceOnline: true,
-          config: {},
+          config: { company: "Fixture accounting company" },
+          mode: "bridge_local_http",
+          modeLabel: "Threadflo Bridge",
           error: null,
           lastSyncAt: null,
         },
@@ -770,6 +785,7 @@ let browser;
         return ok({
           rows: movements.filter(
             (row) =>
+              (!url.searchParams.get("product")||url.searchParams.get("product")===row.product_id) &&
               (!url.searchParams.get("location") ||
                 url.searchParams.get("location") === location) &&
               [row.title, row.reference, row.code]
@@ -796,6 +812,8 @@ let browser;
               status: "in_stock",
               location_id: location,
             },
+            {id:id(112),barcode:"UF-0001843",quantity:1,status:"in_stock",location_id:location},
+            {id:id(113),barcode:"UF-0001844",quantity:1,status:"in_stock",location_id:location},
           ],
           next: null,
         });
@@ -844,37 +862,27 @@ let browser;
         });
       return ok({
         rows:
-          !q || "cotton kurta ck18-nv-m navy m".includes(q)
+          url.searchParams.get("location")!==second&&(!q || "cotton kurta ck18-nv-m navy m".includes(q))
             ? [
                 {
                   id: id(10),
                   title: "Cotton kurta",
-                  family: id(10),
+                  family: id(12),
                   design: "Cotton kurta",
                   design_code: "CK18",
                   code: "CK18-NV-M",
                   colour: "Navy",
                   size: "M",
                   unit: "pcs",
-                  available:
-                    url.searchParams.get("location") === second ? 0 : 4,
+                  available: 4,
                 },
+                {id:id(13),title:"Navy / L",family:id(12),design:"Cotton kurta",design_code:"CK18",code:"CK18-NV-L",colour:"Navy",size:"L",unit:"pcs",available:4},
               ]
             : [],
         next: null,
       });
     }
-    if (p === "/api/capture/profiles")
-      return ok({
-        rows: [
-          {
-            productId: id(12),
-            profileId: "fixture",
-            selected: [],
-            photoUrl: "/visual-decomposition/kurta_front.png",
-          },
-        ],
-      });
+    if (p === "/api/capture/profiles") return ok({rows:(url.searchParams.get("ids")||"").split(",").filter(Boolean).map(productId=>({productId,profileId:"fixture",selected:[],photoUrl:"/visual-decomposition/kurta_front.png"}))});
     if (p === "/api/workspace/business-details") {
       if (b) {
         if (profileConflict)
@@ -891,6 +899,7 @@ let browser;
         profileSaves.set(b.operationId, profile);
         if (loseProfile) {
           loseProfile = false;
+          expectedNetworkAborts++;
           return route.abort("failed");
         }
       }
@@ -995,22 +1004,7 @@ let browser;
         next: null,
       });
     }
-    if (p === "/api/workspace/employees")
-      return ok({
-        employees: [
-          {
-            id: id(90),
-            company_entity_id: entity,
-            code: "EMP-01",
-            name: "Fixture employee",
-            role_label: "Stock assistant",
-            phone: "",
-            status: "active",
-            revision: 1,
-          },
-        ],
-        next: null,
-      });
+    if(p==="/api/workspace/employees"){if(b){const old=employees.find(row=>row.id===b.id);const employee={...old,...b,role_label:b.role,code:old?.code||"EMP-02",company_entity_id:entity,revision:b.revision+1};const index=employees.findIndex(row=>row.id===b.id);if(index<0)employees.push(employee);else employees[index]=employee;return ok({employee});}return ok({employees:employees.filter(row=>row.name.toLowerCase().includes((url.searchParams.get("q")||"").toLowerCase())),next:null});}
     if (p === "/api/workspace/contacts") {
       if (url.searchParams.has("kind"))
         return ok({
@@ -1036,9 +1030,10 @@ let browser;
         if (contactConflict)
           return fail(409, "Contact changed elsewhere. Reload before editing.");
         const contact = {
-          ...supplier,
+          ...(contacts.find(row=>row.id===b.id)||{...supplier,metadata:{},gstin:"",supplier_code:b.type==="supplier"?"SUP-NEW":"KAR-NEW"}),
           ...b,
           party_type: b.type,
+          notes:b.note,
           metadata: {
             ...supplier.metadata,
             gstRegistration: b.gstStatus,
@@ -1058,6 +1053,8 @@ let browser;
           supplier,
       );
     }
+    if(p==="/api/workspace/party-account"&&url.searchParams.get("kind")==="customer")return ok({contact:customers.find(row=>row.id===url.searchParams.get("party"))||customer,summary:{balanceDue:0,refundDue:1050,returnCredit:1050,refundRecorded:0,spendableCredit:0,invoices:1},entries:[{key:"customer-return",kind:"return",invoice_id:id(33),source_id:id(33),reference:"SR-104",date:"2026-11-21",amount:1050,balance:null,status:"Recorded"}],next:null});
+    if(p==="/api/workspace/party-account"&&url.searchParams.get("party")!==supplier.id)return ok({contact:contacts.find(row=>row.id===url.searchParams.get("party")),summary:{balanceDue:0,purchases:0,payments:0,creditsApplied:0,supplierCredit:0,invoices:0},entries:[],next:null});
     if (p === "/api/workspace/party-account")
       return ok({
         contact: {
@@ -1091,17 +1088,34 @@ let browser;
         ],
         next: null,
       });
-    if (p === "/api/workspace/customers")
-      return ok({ customers: [customer], next: null });
+    if(p==="/api/workspace/customers"){if(b){const row={...b.doc,id:b.id,code:"CUS-02",revision:1};customers.push(row);return ok({customer:row});}const q=(url.searchParams.get("q")||"").toLowerCase();return ok({customers:customers.filter(row=>[row.name,row.phone,row.code].join(" ").toLowerCase().includes(q)),next:null});}
     return fail(503, "Unmocked request blocked in isolated QA");
   });
   async function goto(path) {
     await page.goto(base + path, { waitUntil: "domcontentloaded" });
     await expect(page.locator("h1").first()).toBeVisible();
   }
-  async function shot(name) {
-    await page.screenshot({ path: `${out}/${name}.png`, fullPage: false });
+  const captures=[];
+  const screenshotStates={"more-collapsed": ["2567:5372", "More"], "more-expanded": ["2694:7938", "More"], "connection-detail": ["2691:29094", "TallyPrime"], "connections-four": ["2691:29082", "Connections"], "connections-0": ["2567:5372", "More"], "connections-3": ["2694:7938", "More"], "settings": ["2698:7966", "Settings"], "business-details": ["2701:7989", "Business details"], "business-legal": ["2706:8156", "Business details"], "business-edit": ["2706:8237", "Business details"], "codes-overview": ["2713:8717", "Codes & names"], "codes-edit": ["2714:9016", "Codes & names"], "codes-review": ["2713:8767", "Codes & names"], "code-ambiguous": ["2713:8797", "Codes & names"], "godowns": ["2673:7473", "Godowns"], "godown-zero": ["2677:7552", "Godowns"], "godown-permission-denied": ["2673:7473", "Godowns"], "movements": ["2682:7601", "Stock movements"], "movements-filtered": ["2682:7715", "Stock movements"], "journey": ["2605:5759", "Stock journey"], "production-orders": ["2574:5427", "Production records"], "production-issues": ["2578:5450", "Production records"], "production-transfers": ["2578:5458", "Production records"], "production-source": [null, "PO-501"], "suppliers": ["2655:6811", "Suppliers"], "supplier-details": ["2658:6846", "Supplier details"], "supplier-tax-unknown": ["2658:6879", "Tax details"], "supplier-registered-unverified": ["2658:6879", "Tax details"], "supplier-account": ["2658:6867", "Supplier account"], "supplier-duplicate-review": ["2663:7074", "Check existing supplier"], "workers": ["2642:6365", "Job workers"], "worker-details": ["2645:6400", "Job worker details"], "worker-history": ["2645:6413", "Work history"], "worker-account": ["2645:6423", "Charges & payments"], "employees": ["2629:6107", "Employees"], "employee-details": ["2632:6107", "Employee details"], "employee-history": ["2635:6135", "Work history"], "customers": ["2616:5869", "Customers"], "customer-details": ["2619:5876", "Customer details"], "items": ["2580:5505", "Items"], "item-details": ["2582:5514", "Item details"], "variant-details": ["2588:5538", "Variant details"], "item-pricing-tax": ["2598:5617", "Pricing & tax"], "item-stock": ["2603:5729", "Stock & movements"], "item-barcodes": ["2592:5546", "Barcodes & labels"], "label-selection": ["2594:5571", "Print labels"], "purchase-records": ["2572:8959", "Purchase records"], "purchase-source": [null, null], "sales-invoices": [null, "Sales invoices"], "sales-invoice-source": [null, null]};
+  async function chooseGst(scope,status){await scope.getByRole("button",{name:"GST status",exact:true}).click();await page.getByRole("dialog",{name:"GST registration",exact:true}).getByRole("button",{name:new RegExp("^"+status+" ")}).click();}
+  async function chooseInline(label,name){await page.getByRole("combobox",{name:label,exact:true}).click();await page.getByRole("listbox",{name:label,exact:true}).getByRole("option",{name,exact:true}).click();}
+  async function shot(name,state={}) {
+    const configured=screenshotStates[name]||(name.startsWith("more-")?["2567:5372","More"]:null);
+    assert(configured||state.node,`Missing Figma state mapping for ${name}`);
+    const node=state.node||configured[0],heading=state.heading===undefined?configured?.[1]:state.heading;
+    if(heading)await expect(page.getByRole("heading",{name:heading,exact:true})).toBeVisible();
+    if(state.distinguishing)await expect(page.getByText(state.distinguishing,{exact:true})).toBeVisible();
+    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all(document.getAnimations().filter(animation=>animation.effect?.getTiming().iterations!==Infinity).map(animation=>animation.finished.catch(()=>{})));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+    await expect(page.getByRole("status").filter({hasText:/^(Loading|Checking classification)/})).toHaveCount(0);
+    assert.deepEqual(errors,[],`No runtime errors before ${name}`);
+    await expect(page.getByText(/^(Checking balance|Checking availability)/)).toHaveCount(0);
+    await page.locator("img:visible").evaluateAll(async images=>{await Promise.all(images.map(image=>image.decode().catch(()=>{})));});
+    const viewport=page.viewportSize();
+    const bytes=await page.screenshot({path:`${out}/${name}.png`,fullPage:false});
+    captures.push({name,node,route:new URL(page.url()).pathname+new URL(page.url()).search,heading,viewport,sha256:createHash("sha256").update(bytes).digest("hex"),state:state.distinguishing||name,assertions:state.assertions||[heading],verified:true});
+    writeFileSync(`${out}/captures.json`,JSON.stringify(captures,null,2));
   }
+  if(!process.env.MORE_TEST_PARITY_ONLY){
   await goto("/more");
   await expect(page.locator(".tf-more-group")).toHaveCount(4);
   assert.equal(await page.locator(".tf-more-group .tf-row").count(), 12);
@@ -1216,10 +1230,10 @@ let browser;
   await page
     .getByLabel("Business name", { exact: true })
     .fill("Saved Fixture Studio");
-  await page.getByLabel("Default godown", { exact: true }).selectOption(second);
+  await chooseInline("Default godown","North Godown");
   await shot("business-edit");
   loseProfile = true;
-  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Check / retry original save" }),
   ).toBeVisible();
@@ -1244,7 +1258,7 @@ let browser;
   await expect(
     page.getByRole("button", { name: "Review new version" }),
   ).toBeDisabled();
-  await page.getByLabel("Separator", { exact: true }).fill("/");
+  await chooseInline("Separator","Slash (/)");
   await shot("codes-edit");
   await page.getByRole("button", { name: "Review new version" }).click();
   await shot("codes-review");
@@ -1267,15 +1281,15 @@ let browser;
   ).toHaveCount(2);
   await shot("code-ambiguous");
   await goto("/more/locations");
-  await page.getByLabel("Selected godown").selectOption(location);
-  await expect(page.getByText("4 pcs", { exact: true })).toBeVisible();
+  await chooseInline("Selected godown","Main Godown");
+  await expect(page.getByText("4 pcs", { exact: true }).first()).toBeVisible();
   const beforeUrl = page.url();
-  await page.getByLabel("Selected godown").selectOption(second);
-  await expect(page.getByText("0 pcs", { exact: true })).toBeVisible();
+  await chooseInline("Selected godown","North Godown");
+  await expect(page.getByText("No stock records at this godown", { exact: true })).toBeVisible();
   assert.equal(new URL(page.url()).pathname, new URL(beforeUrl).pathname);
   await shot("godown-zero");
-  await page.getByLabel("Selected godown").selectOption(location);
-  await expect(page.getByText("4 pcs", { exact: true })).toBeVisible();
+  await chooseInline("Selected godown","Main Godown");
+  await expect(page.getByText("4 pcs", { exact: true }).first()).toBeVisible();
   await shot("godowns");
   assert.equal(
     writes.filter((row) => /stock|location/.test(row.path)).length,
@@ -1284,16 +1298,16 @@ let browser;
   await goto("/more/stock-movements");
   await expect(page.getByText("SI-1042 · Sale", { exact: true })).toBeVisible();
   await shot("movements");
-  await page.getByLabel("Filter location").selectOption(second);
+  await chooseInline("Filter location","North Godown");
   await expect(page.getByText("No matching stock movements.")).toBeVisible();
-  await page.getByLabel("Filter location").selectOption("");
+  await chooseInline("Filter location","All locations");
   await page
     .getByRole("textbox", { name: "Search item or reference" })
     .fill("PUR-1042");
   await expect(page.locator(".more-record-row")).toHaveCount(1);
   await shot("movements-filtered");
   await goto(`/more/products/${id(10)}/journey`);
-  await expect(page.getByText("6 input units consumed")).toBeVisible();
+  await expect(page.getByText("6 used → 6 pcs · Embroidered kurta ›",{exact:true})).toBeVisible();
   await expect(page.getByText("6 pcs · Embroidered kurta ›")).toBeVisible();
   await expect(page.getByText("4 available · Main Godown")).toBeVisible();
   await shot("journey");
@@ -1327,8 +1341,8 @@ let browser;
   await shot("godown-permission-denied");
   stockFail = false;
   await page.getByRole("button", { name: "Retry stock" }).click();
-  await page.getByLabel("Selected godown").selectOption(location);
-  await expect(page.getByText("4 pcs", { exact: true })).toBeVisible();
+  await chooseInline("Selected godown","Main Godown");
+  await expect(page.getByText("4 pcs", { exact: true }).first()).toBeVisible();
   await goto("/more/suppliers");
   await expect(
     page.getByText("Fixture Textiles", { exact: true }),
@@ -1342,6 +1356,7 @@ let browser;
     page.getByText("Not set", { exact: true }).first(),
   ).toBeVisible();
   await shot("supplier-tax-unknown");
+  await page.getByRole("button",{name:"Back",exact:true}).click();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   let editor = page.getByRole("dialog", { name: "Edit supplier", exact: true });
   await editor
@@ -1356,9 +1371,7 @@ let browser;
   );
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   editor = page.getByRole("dialog", { name: "Edit supplier", exact: true });
-  await editor
-    .getByLabel("GST status", { exact: true })
-    .selectOption("Registered");
+  await chooseGst(editor,"Registered");
   await editor.getByRole("button", { name: "Save changes" }).click();
   await expect(
     editor.getByText("Registered suppliers require a GSTIN."),
@@ -1367,18 +1380,18 @@ let browser;
   await editor.getByRole("button", { name: "Save changes" }).click();
   await expect(editor).toHaveCount(0);
   await page.getByRole("button", { name: "Tax details", exact: false }).click();
-  await page.getByRole("button", { name: "Tax details", exact: false }).click();
   await expect(
     page.getByText("GSTIN verification: Not verified"),
   ).toBeVisible();
   await shot("supplier-registered-unverified");
+  await page.getByRole("button",{name:"Back",exact:true}).click();
   await page.getByRole("link", { name: /Supplier account/ }).click();
   await expect(page.getByText("₹600", { exact: true })).toBeVisible();
   await shot("supplier-account");
   await goto("/more/suppliers");
   await page.getByRole("button", { name: "+ New", exact: true }).click();
   editor = page.getByRole("dialog", { name: "New supplier", exact: true });
-  await expect(editor.getByLabel("GST status", { exact: true })).toHaveValue(
+  await expect(editor.getByRole("button",{name:"GST status",exact:true})).toContainText(
     "Not set",
   );
   await editor
@@ -1394,10 +1407,10 @@ let browser;
     contactsBefore,
   );
   await shot("supplier-duplicate-review");
-  await editor.getByLabel("This is a different contact").check();
-  await editor
-    .getByLabel("GST status", { exact: true })
-    .selectOption("Unregistered");
+  await editor.getByText("Creating a different contact?",{exact:true}).click();
+  await editor.getByLabel("This is a different contact").click();
+  await expect(editor.getByLabel("Business name *",{exact:true})).toBeVisible();
+  await chooseGst(editor,"Unregistered");
   await editor.getByRole("button", { name: "Save supplier" }).click();
   await expect(editor).toHaveCount(0);
   assert.equal(
@@ -1409,7 +1422,9 @@ let browser;
   await expect(page.getByText("Ramesh", { exact: true })).toBeVisible();
   await shot("workers");
   await page.getByText("Ramesh", { exact: true }).click();
+  await expect(page.getByRole("heading",{name:"Job worker details",exact:true})).toBeVisible();
   await shot("worker-details");
+  assert.notEqual(captures.find(row=>row.name==="worker-details").sha256,captures.find(row=>row.name==="workers").sha256,"Worker detail capture must differ from directory");
   await page
     .getByRole("button", { name: "Work history", exact: false })
     .click();
@@ -1438,7 +1453,7 @@ let browser;
     .getByRole("button", { name: "Work history", exact: false })
     .click();
   await expect(
-    page.getByText(`Posted by account ${owner}`, { exact: true }),
+    page.getByText("Posted by Fixture owner", { exact: true }),
   ).toBeVisible();
   await shot("employee-history");
   await goto("/more/customers");
@@ -1464,15 +1479,15 @@ let browser;
   ).toBeVisible();
   await shot("variant-details");
   await page
-    .getByRole("button", { name: "Pricing & tax", exact: false })
+    .getByRole("button", { name: "Selling price", exact: false })
     .click();
-  await expect(page.getByText("₹1,050.00", { exact: true })).toBeVisible();
+  await expect(page.getByText("₹1,050", { exact: true })).toBeVisible();
   await shot("item-pricing-tax");
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await page
-    .getByRole("button", { name: "Stock & movements", exact: false })
+    .getByRole("button", { name: /pieces available|Inventory & availability/ })
     .click();
-  await expect(page.getByText("4 available", { exact: true })).toBeVisible();
+  await expect(page.getByText("4 pieces available", { exact: true })).toBeVisible();
   await shot("item-stock");
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await page
@@ -1480,21 +1495,35 @@ let browser;
     .click();
   await expect(page.getByText("UF-0001841", { exact: true })).toBeVisible();
   await shot("item-barcodes");
-  await page.getByLabel("UF-0001841", { exact: true }).check();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
   await page
-    .getByRole("button", { name: "Print selected labels (1)", exact: true })
+    .getByRole("button", { name: "Print labels", exact: true })
     .click();
   await expect(
-    page.getByRole("dialog", { name: "Print selected labels", exact: true }),
+    page.getByRole("dialog", { name: "Print labels", exact: true }),
   ).toBeVisible();
+  await expect(page.getByRole("button",{name:"Send 4 labels",exact:true})).toBeVisible();
+  await expect(page.getByLabel("Printer",{exact:true})).toHaveValue(id(140));
+  await page.evaluate(async()=>{await Promise.all(document.getAnimations().filter(animation=>animation.effect?.getTiming().iterations!==Infinity).map(animation=>animation.finished.catch(()=>{})));});
+  const sheet=await page.getByRole("dialog",{name:"Print labels",exact:true}).boundingBox();
+  assert(sheet&&sheet.y>=0&&sheet.y+sheet.height<=844,"The complete settled print sheet fits the viewport");
   await shot("label-selection");
+  await page.getByRole("button",{name:"Send 4 labels",exact:true}).click();
+  await expect(page.getByText(/4 labels sent to the printer/)).toBeVisible();
+  assert.deepEqual([...printJobs.values()][0].labels.map(row=>row.fields.inventory_unit_id),[110,111,112,113].map(id));
+  assert([...printJobs.values()][0].labels.every(row=>row.copies===1));
+  await page.getByRole("button",{name:"Send 4 labels",exact:true}).click();await expect(page.getByText(/Already sent to the printer/)).toBeVisible();assert.equal(printJobs.size,1,"Retrying the same label send reuses the Bridge job");
+  await page.getByRole("button",{name:"Close",exact:true}).click();
   await goto("/more/purchases");
   await expect(
-    page.getByText("Fixture Textiles", { exact: true }),
+    page.getByText("PUR-1042 · Fixture Textiles", { exact: true }),
   ).toBeVisible();
   await page
     .getByRole("textbox", { name: "Search purchase records" })
     .fill("PUR-1042");
+  await page.getByRole("textbox",{name:"Search purchase records",exact:true}).blur();
+  const registerRow=page.locator('.more-purchase-records .pe-record').first();
+  assert.deepEqual(await registerRow.evaluate(node=>({radius:getComputedStyle(node).borderRadius,top:getComputedStyle(node).borderTopWidth,bottom:getComputedStyle(node).borderBottomWidth})),{radius:'0px',top:'0px',bottom:'1px'},'Purchase records use divider rows');
   await shot("purchase-records");
   await page
     .getByRole("button", { name: "Open PUR-1042", exact: true })
@@ -1523,7 +1552,9 @@ let browser;
   await page.getByText("SI-1042 · Meera Fixture", { exact: true }).click();
   await page.waitForURL((url) => url.pathname === `/r/${id(33)}`);
   await shot("sales-invoice-source");
-  for (const width of [320, 768, 1280]) {
+  }
+  await require("./more-parity-states.cjs")({page,expect,assert,id,entity,location,second,goto,shot,chooseInline,chooseGst,contacts,customers,employees,defaultPrices,seedProfile:patch=>{profile={...profile,...patch};},seedRule:()=>{rule=structuredClone(ruleBase);revision=1;ruleSaves.clear();},setPricingEligible:value=>{pricingEligible=value;},setDetailedAttributes:value=>{detailedAttributes=value;}});
+  for (const width of [320, 360, 412, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await goto("/more");
     await expect(page.locator(".tf-more-group")).toHaveCount(4);
@@ -1542,8 +1573,9 @@ let browser;
     JSON.stringify(
       {
         result: "PASS",
+        testMode:process.env.MORE_TEST_PARITY_ONLY?"alternate-states-only":"full",
         environment: base,
-        viewports: [390, 320, 768, 1280],
+        viewports: [390, 320, 360, 412, 768, 1280],
         browser: "Browser plugin not available; repository Playwright used",
         writes: writes.map((row) => ({
           path: row.path,
@@ -1552,6 +1584,8 @@ let browser;
         errors,
         unauthenticated,
         screenshots: out,
+        captures,
+        observedExpectedNetworkFailures,
       },
       null,
       2,

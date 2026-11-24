@@ -1,32 +1,38 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { MoreDisclosure } from "./MoreSurface";
+import { MoreSurface } from "./MoreSurface";
 import { Button } from "./ui";
 type Event = {
   id: string;
   event_type: string;
   created_at: string;
   actor_user_id: string | null;
+  actor_name?: string | null;
   reference: string;
   href: string;
 };
 export function EmployeeWorkHistory({
   id,
   entity,
+  name,
+  code,
+  onBack,
 }: {
   id: string;
   entity: string;
+  name: string;
+  code: string;
+  onBack: () => void;
 }) {
-  const [open, setOpen] = useState(false),
-    [rows, setRows] = useState<Event[]>([]),
+  const [rows, setRows] = useState<Event[]>([]),
     [offset, setOffset] = useState(0),
     [next, setNext] = useState<number | null>(null),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!open || !entity) return;
+    if (!entity) return;
     const controller = new AbortController();
     setLoading(true);
     setError("");
@@ -59,14 +65,23 @@ export function EmployeeWorkHistory({
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [entity, id, open, offset, attempt]);
+  }, [entity, id, offset, attempt]);
   return (
-    <MoreDisclosure
-      title="Work history"
-      description="Transactions explicitly linked to this employee"
-      open={open}
-      onToggle={() => setOpen((value) => !value)}
-    >
+    <MoreSurface title="Work history" onBack={onBack} node="2635:6135">
+      <div className="more-identity">
+        <span className="wf-initials">
+          {name
+            .split(/\s+/)
+            .map((part) => part[0])
+            .slice(0, 2)
+            .join("")}
+        </span>
+        <span>
+          <h2>{name}</h2>
+          <small>{code || "Code not set"}</small>
+        </span>
+      </div>
+      <h3 className="more-caption">Linked work</h3>
       {loading ? <p role="status">Loading linked work history…</p> : null}
       {error ? (
         <p role="alert">
@@ -86,9 +101,11 @@ export function EmployeeWorkHistory({
                   {new Date(row.created_at).toLocaleDateString("en-IN")}
                 </small>
                 <small>
-                  {row.actor_user_id
-                    ? `Posted by account ${row.actor_user_id}`
-                    : "Posting account not recorded"}
+                  {row.actor_name
+                    ? `Posted by ${row.actor_name}`
+                    : row.actor_user_id
+                      ? "Posting account recorded"
+                      : "Posting account not recorded"}
                 </small>
               </span>
               <span aria-hidden="true">›</span>
@@ -103,10 +120,6 @@ export function EmployeeWorkHistory({
           Load earlier work
         </Button>
       ) : null}
-      <p className="more-caption">
-        An operational employee and the authenticated posting account have
-        separate identities.
-      </p>
-    </MoreDisclosure>
+    </MoreSurface>
   );
 }

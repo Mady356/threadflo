@@ -12,7 +12,7 @@ import {
   type NamingField,
   type GroupCodeRule,
 } from "@/lib/threadflo/item-naming";
-import { MoreDisclosure, MoreSurface } from "./MoreSurface";
+import { MoreDisclosure, MoreSelect, MoreSurface } from "./MoreSurface";
 import { Button, SearchInput } from "./ui";
 const Passport = dynamic(() => import("@/components/passport/SharedPassport"), {
   loading: () => <p role="status">Loading item…</p>,
@@ -25,6 +25,27 @@ const names: Record<NamingField, string> = {
   size: "Size",
 };
 type Group = "finished" | "material";
+const separatorChoices = [
+  { value: "-", label: "Hyphen (-)" },
+  { value: "/", label: "Slash (/)" },
+  { value: " ", label: "Space" },
+  { value: "", label: "None" },
+];
+function primarySeparators(group: Group, value: string) {
+  const values = group === "material" ? ["", "-", "/"] : ["-", "/"];
+  const choices = values.map(
+    (separator) =>
+      separatorChoices.find((choice) => choice.value === separator)!,
+  );
+  if (!values.includes(value))
+    choices.push({
+      value,
+      label:
+        separatorChoices.find((choice) => choice.value === value)?.label ||
+        `${value} (saved separator)`,
+    });
+  return choices;
+}
 type Save = {
   rule: ItemNamingRule;
   revision: number;
@@ -237,7 +258,28 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
     }
   }
   return (
-    <MoreSurface title="Codes & names" back="/more/settings" node="2713:8717">
+    <MoreSurface
+      title="Codes & names"
+      back="/more/settings"
+      node={editing ? (review ? "2713:8767" : "2714:9016") : "2713:8717"}
+      action={
+        editing ? (
+          <Button
+            disabled={busy || Boolean(pending)}
+            onClick={() => {
+              if (review) setReview(false);
+              else {
+                setEditing(null);
+                setReview(false);
+                setError("");
+              }
+            }}
+          >
+            {review ? "Edit" : "Cancel"}
+          </Button>
+        ) : null
+      }
+    >
       {error ? (
         <div role="alert">
           <p>{error}</p>
@@ -289,127 +331,112 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
               >
                 {active ? (
                   <>
-                    <fieldset
-                      className="more-form"
-                      disabled={busy || Boolean(pending) || review}
-                    >
-                      {draft.fields.map((field, index) => (
-                        <label key={index}>
-                          <span>Part {index + 1}</span>
-                          <select
-                            value={field}
-                            onChange={(event) =>
-                              setDraft({
-                                ...draft,
-                                fields: draft.fields.map((old, i) =>
-                                  i === index
-                                    ? (event.target.value as NamingField)
-                                    : old,
-                                ),
-                              })
-                            }
-                          >
-                            {Object.entries(names).map(([key, label]) => (
-                              <option
-                                key={key}
-                                value={key}
-                                disabled={
-                                  draft.fields.includes(key as NamingField) &&
-                                  key !== field
-                                }
-                              >
-                                {label}
-                              </option>
-                            ))}
-                          </select>
-                          <Button
-                            disabled={draft.fields.length === 1}
-                            onClick={() =>
-                              setDraft({
-                                ...draft,
-                                fields: draft.fields.filter(
-                                  (_, i) => i !== index,
-                                ),
-                              })
-                            }
-                          >
-                            Remove part {index + 1}
-                          </Button>
-                        </label>
-                      ))}
-                      {draft.fields.length < 5 ? (
-                        <Button
-                          onClick={() => {
-                            const field = (
-                              Object.keys(names) as NamingField[]
-                            ).find((value) => !draft.fields.includes(value));
-                            if (field)
-                              setDraft({
-                                ...draft,
-                                fields: [...draft.fields, field],
-                              });
-                          }}
-                        >
-                          Add naming part
-                        </Button>
-                      ) : null}
-                      <label>
-                        <span>Separator</span>
-                        <input
-                          maxLength={8}
-                          value={draft.separator}
-                          onChange={(event) =>
-                            setDraft({
-                              ...draft,
-                              separator: event.target.value,
-                            })
-                          }
-                        />
-                      </label>
-                    </fieldset>
-                    <div className="more-fact">
-                      <span>Preview for a new item</span>
-                      <strong>{example(draft, group)}</strong>
-                    </div>
+                    <h2 className="more-code-editor-title">
+                      {review
+                        ? `Review ${group === "finished" ? "finished goods" : "purchased materials"} · draft v${revision + 1}`
+                        : `${group === "finished" ? "Finished goods" : "Purchased materials"} · editing new rule`}
+                    </h2>
                     {review ? (
-                      <div aria-label="Review new format">
-                        <h2>Review version {revision + 1}</h2>
-                        <p>Previous format: {example(format, group)}</p>
-                        <p>New format: {example(draft, group)}</p>
-                        <p className="more-caption">
-                          Only future items use this version. Existing codes and
-                          physical barcodes stay linked.
-                        </p>
-                        <div className="more-actions">
-                          <Button
-                            disabled={busy || Boolean(pending)}
-                            onClick={() => setReview(false)}
-                          >
-                            Keep editing
-                          </Button>
-                          <Button
-                            variant="primary"
-                            disabled={
-                              busy || Boolean(pending) || !valid || !changed
-                            }
-                            onClick={() => void save()}
-                          >
-                            Save new version
-                          </Button>
+                      <div
+                        aria-label="Review new format"
+                        className="more-code-review"
+                      >
+                        <div className="more-fact">
+                          <span>Code blocks</span>
+                          <strong>
+                            {draft.fields
+                              .map((field) => names[field])
+                              .join(" · ")}
+                          </strong>
                         </div>
+                        <div className="more-fact">
+                          <span>Separator</span>
+                          <strong>{draft.separator || "None"}</strong>
+                        </div>
+                        <div className="more-fact">
+                          <span>New design example</span>
+                          <strong>{example(draft, group)}</strong>
+                        </div>
+                        <div className="more-fact">
+                          <span>Existing codes</span>
+                          <strong>Unchanged · {example(format, group)}</strong>
+                        </div>
+                        <p className="more-caption">
+                          Only future items use this version. Existing codes,
+                          aliases and physical barcodes stay linked.
+                        </p>
+                        <Button
+                          variant="primary"
+                          disabled={
+                            busy || Boolean(pending) || !valid || !changed
+                          }
+                          onClick={() => void save()}
+                        >
+                          Save new version
+                        </Button>
                       </div>
                     ) : (
-                      <div className="more-actions">
-                        <Button
+                      <>
+                        <fieldset
+                          className="more-form"
                           disabled={busy || Boolean(pending)}
-                          onClick={() => {
-                            setEditing(null);
-                            setReview(false);
-                            setError("");
-                          }}
                         >
-                          Cancel
-                        </Button>
+                          {draft.fields.map((field, index) => (
+                            <label key={index}>
+                              <span>Part {index + 1}</span>
+                              <select
+                                aria-label={`Part ${index + 1}`}
+                                value={field}
+                                onChange={(event) =>
+                                  setDraft({
+                                    ...draft,
+                                    fields: draft.fields.map((old, i) =>
+                                      i === index
+                                        ? (event.target.value as NamingField)
+                                        : old,
+                                    ),
+                                  })
+                                }
+                              >
+                                {Object.entries(names).map(([key, label]) => (
+                                  <option
+                                    key={key}
+                                    value={key}
+                                    disabled={
+                                      draft.fields.includes(
+                                        key as NamingField,
+                                      ) && key !== field
+                                    }
+                                  >
+                                    {label}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          ))}
+                          <label>
+                            <span>Separator</span>
+                            <MoreSelect
+                              label="Separator"
+                              value={draft.separator}
+                              disabled={busy || Boolean(pending)}
+                              options={primarySeparators(
+                                group,
+                                draft.separator,
+                              )}
+                              onChange={(value) =>
+                                setDraft({ ...draft, separator: value })
+                              }
+                            />
+                          </label>
+                        </fieldset>
+                        <div className="more-fact">
+                          <span>New code preview</span>
+                          <strong>{example(draft, group)}</strong>
+                        </div>
+                        <p className="more-caption">
+                          Existing codes and physical barcodes stay unchanged.
+                        </p>
                         <Button
                           variant="primary"
                           disabled={
@@ -419,7 +446,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
                         >
                           Review new version
                         </Button>
-                      </div>
+                      </>
                     )}
                   </>
                 ) : (
@@ -440,6 +467,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
                     </div>
                     {editable ? (
                       <Button
+                        className="more-code-edit-rule"
                         disabled={
                           !supported || Boolean(pending) || Boolean(editing)
                         }
@@ -532,6 +560,78 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
           productId={product}
           onClose={() => setProduct("")}
         />
+      ) : null}
+      {editing && !review ? (
+        <details className="more-code-advanced">
+          <summary>Advanced configuration</summary>
+          <fieldset className="more-form" disabled={busy || Boolean(pending)}>
+            {draft.fields.map((_, index) => (
+              <Button
+                key={index}
+                disabled={draft.fields.length === 1}
+                onClick={() =>
+                  setDraft({
+                    ...draft,
+                    fields: draft.fields.filter((_, i) => i !== index),
+                  })
+                }
+              >
+                Remove part {index + 1}
+              </Button>
+            ))}
+            {draft.fields.length < 5 ? (
+              <Button
+                onClick={() => {
+                  const field = (Object.keys(names) as NamingField[]).find(
+                    (value) => !draft.fields.includes(value),
+                  );
+                  if (field)
+                    setDraft({
+                      ...draft,
+                      fields: [...draft.fields, field],
+                    });
+                }}
+              >
+                Add naming part
+              </Button>
+            ) : null}
+            <label>
+              <span>Other separator</span>
+              <select
+                value={draft.separator}
+                onChange={(event) =>
+                  setDraft({ ...draft, separator: event.target.value })
+                }
+              >
+                {!separatorChoices.some(
+                  (choice) => choice.value === draft.separator,
+                ) ? (
+                  <option value={draft.separator}>
+                    {draft.separator} (saved separator)
+                  </option>
+                ) : null}
+                {separatorChoices.map((choice) => (
+                  <option key={choice.value} value={choice.value}>
+                    {choice.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Custom separator</span>
+              <input
+                maxLength={8}
+                value={draft.separator}
+                onChange={(event) =>
+                  setDraft({
+                    ...draft,
+                    separator: event.target.value,
+                  })
+                }
+              />
+            </label>
+          </fieldset>
+        </details>
       ) : null}
     </MoreSurface>
   );

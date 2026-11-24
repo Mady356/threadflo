@@ -17,6 +17,8 @@ export type CatalogueDirectory = {
 };
 export type CatalogueContext = {
   parentId?: string | null;
+  defaultPrice?: number | null;
+  defaultHistory?: CatalogueContext["history"];
   id: string;
   code: string;
   barcode: string | null;
@@ -24,7 +26,17 @@ export type CatalogueContext = {
   unit: string | null;
   branch: string;
   aliases: { code: string; supplierId: string | null; source: string }[];
-  variants: { id: string; title: string; code: string; selected: boolean;colour?:string;size?:string;unit?:string;available?:number }[];
+  variants: {
+    id: string;
+    title: string;
+    code: string;
+    selected: boolean;
+    colour?: string;
+    size?: string;
+    unit?: string;
+    available?: number;
+    defaultPrice?: number | null;
+  }[];
   price: {
     amount: number | null;
     source: string;
@@ -40,6 +52,8 @@ export type CatalogueContext = {
     action: string;
     before: unknown;
     after: unknown;
+    productId?: string;
+    code?: string;
   }[];
 };
 export function canonicalCatalogueCode(p: {
