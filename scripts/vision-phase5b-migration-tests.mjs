@@ -6,12 +6,12 @@ import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { STUB_SCHEMA, id, seedReference } from "./vision-motif-identity-fixture.mjs";
 import { runVerifiedEvaluation } from "../lib/vision/verified-evaluation.ts";
 
-const names = (await readdir(new URL("../supabase/migrations/", import.meta.url))).filter(name => /^1(0[5-9]|1[0-5])_/.test(name)).sort();
+const names = (await readdir(new URL("../supabase/migrations/", import.meta.url))).filter(name => /^1(0[5-9]|1[0-6])_/.test(name)).sort();
 assert.deepEqual(names, [
   "105_vision_capture_sessions.sql", "106_vision_region_observations.sql", "107_vision_region_specialist_evidence.sql",
   "108_vision_motif_reference_gallery.sql", "109_vision_motif_identities.sql", "110_vision_evaluation_learning.sql",
   "111_vision_product_motif_links.sql", "112_vision_verified_evaluation.sql", "113_vision_attribute_promotions.sql",
-  "114_vision_verified_evaluation_trust.sql", "115_vision_function_grants.sql",
+  "114_vision_verified_evaluation_trust.sql", "115_vision_function_grants.sql", "116_vision_live_gallery_eligibility.sql",
 ]);
 assert.equal(new Set(names.map(name => name.slice(0, 3))).size, names.length, "one migration per version");
 const business = "00000000-0000-4000-8000-000000000001";

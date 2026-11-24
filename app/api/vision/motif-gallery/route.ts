@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { captureBody, captureError } from "@/lib/server/capture-http";
 import { AuthError } from "@/lib/server/auth";
-import { listMotifGallery, publishMotifSnapshot, retrieveMotifSnapshot, reviewMotif, saveMotifReference } from "@/lib/server/motif-gallery";
+import { listMotifGallery, publishMotifSnapshot, retrieveMotifSnapshot, reviewMotif, revokeMotifReference, saveMotifReference } from "@/lib/server/motif-gallery";
 import { captureActor } from "@/lib/server/vision-capture-session";
 import { motifGalleryEnabled } from "@/lib/vision/motif-gallery";
 
@@ -30,6 +30,7 @@ export async function POST(request: Request) {
     const saved = body.action === "review" ? await reviewMotif(actor, body)
       : body.action === "snapshot" ? await publishMotifSnapshot(actor, body.entityId)
       : body.action === "retrieve" ? await retrieveMotifSnapshot(actor, body)
+      : body.action === "revoke" ? await revokeMotifReference(actor, body)
       : await saveMotifReference(actor, body);
     return NextResponse.json({ saved }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

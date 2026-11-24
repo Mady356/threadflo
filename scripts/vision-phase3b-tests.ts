@@ -122,6 +122,11 @@ async function main() {
   assert.match(reviewSource, /\/api\/vision\/motif-gallery/);
   assert.match(reviewSource, /sourcePhotoUrl/);
   assert.match(reviewSource, /stays hidden until you record one/);
+  // Integration audit P1-4: a reviewer can revoke a crop, after confirming, and a revoked crop leaves the review list.
+  assert.match(reviewSource, /action: "revoke", referenceId: crop\.id/);
+  assert.match(reviewSource, /window\.confirm\("Revoke this crop\?/);
+  assert.match(reviewSource, /filter\(item => !item\.removed_at\)/);
+  assert.match(await readFile(new URL("../app/api/vision/motif-gallery/route.ts", import.meta.url), "utf8"), /body\.action === "revoke" \? await revokeMotifReference\(actor, body\)/);
   console.log("PASS review screen renders the source, crop, and decision contract");
   const { GET } = await import("../app/api/vision/motif-gallery/route");
   delete process.env.THREADFLO_MOTIF_GALLERY;

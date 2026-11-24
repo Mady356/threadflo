@@ -37,6 +37,7 @@ async function main() {
   await gated("regions", () => regions.listRegions(actor, UUID));
   await gated("specialists", () => specialists.listSpecialistEvidence(actor, UUID));
   await gated("gallery", () => gallery.listMotifGallery(actor, UUID));
+  await gated("revoke crop", () => gallery.revokeMotifReference(actor, { referenceId: UUID }));
   await gated("identities", () => identities.readMotifIdentities(actor, UUID));
   await gated("commerce", () => commerce.readMotifCommerce(actor, { entityId: UUID, identityId: UUID, from: "2026-01-01", to: "2026-01-31" }));
   await gated("promotion", () => promotions.readMotifPromotions(actor, { entityId: UUID, productId: UUID }));

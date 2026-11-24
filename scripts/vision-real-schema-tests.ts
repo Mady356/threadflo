@@ -122,12 +122,12 @@ async function main() {
   }
   const q = query(c.client);
   try {
-    // 1. The real chain: 001-104, then 105-115, once each, in order.
+    // 1. The real chain: 001-104, then 105-116, once each, in order.
     const files = await migrationFiles();
     const versions = files.map(file => file.name.slice(0, 3));
     assert.equal(new Set(versions).size, versions.length, "one migration per version");
     const vision = files.filter(file => file.name >= "105_").map(file => file.name);
-    assert.deepEqual(vision.map(name => name.slice(0, 3)), ["105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115"]);
+    assert.deepEqual(vision.map(name => name.slice(0, 3)), ["105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116"]);
     await applyChain(c.client, "105_");
     const before = await catalogue(q);
     for (const file of files.filter(file => file.name >= "105_")) await c.client.query(await migrationText(file));
@@ -157,7 +157,7 @@ async function main() {
     const tables = await q(`select c.relname, c.relrowsecurity rls, has_table_privilege('anon', c.oid, 'select,insert,update,delete,truncate,references,trigger') a, has_table_privilege('authenticated', c.oid, 'select,insert,update,delete,truncate,references,trigger') u
       from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and c.relname like 'vision\\_%'`);
     const created = tables.filter(row => !before.tables.has(row.relname));
-    assert.equal(created.length, 20, "migrations 105-115 create 20 Vision tables");
+    assert.equal(created.length, 20, "migrations 105-116 create 20 Vision tables");
     assert.deepEqual(created.filter(row => !row.rls || row.a || row.u).map(row => row.relname), [], "every new Vision table has RLS and no anon/authenticated privilege");
     assert.deepEqual((await q(`select conrelid::regclass::text t from pg_constraint where not convalidated and conrelid::regclass::text like 'vision\\_%'`)), []);
     assert.deepEqual((await q(`select indexrelid::regclass::text i from pg_index where not indisvalid`)), []);
@@ -374,13 +374,13 @@ async function main() {
     const legacyAfter = await c.connect("threadflo_passport_test_legacy_115");
     await applyChain(legacyAfter);
     const [was, now] = [await legacyGarmentRun(legacyBefore), await legacyGarmentRun(legacyAfter)];
-    assert.deepEqual(now, was, "legacy garment enqueue, claim, publish and Passport save are unchanged by migrations 105-115");
+    assert.deepEqual(now, was, "legacy garment enqueue, claim, publish and Passport save are unchanged by migrations 105-116");
     assert.equal(was.steps.imageReplay.ok, was.steps.image.ok);
     assert.match(was.steps.noSource.error, /Source required/);
     assert.match(was.steps.otherBusiness.error, /Source scope/);
     assert.deepEqual([was.steps.wrongToken.ok, was.steps.imagePublish.ok, was.steps.imageRepublish.ok, was.steps.capturePublish.ok, was.steps.stalePublish.ok], [false, true, true, true, false]);
     assert.equal(was.profile.revision, 2);
-    console.log("PASS 7: legacy product-image and capture-run garment jobs (enqueue, replay, scope refusals, claim, publish, replay, wrong token, Passport save, stale source) give identical results before and after 105-115");
+    console.log("PASS 7: legacy product-image and capture-run garment jobs (enqueue, replay, scope refusals, claim, publish, replay, wrong token, Passport save, stale source) give identical results before and after 105-116");
 
     // 8. The 20,000-source reporting limit refuses instead of returning a partial total.
     await q(`insert into sale_entries(id, business_group_id, company_entity_id, invoice_number, sale_date, total, status)
@@ -398,18 +398,22 @@ async function main() {
       select gen_random_uuid(), business_id, $1, id, k, case k when 'usability' then 'usable' else 'include' end from vision_motif_references, unnest(array['usability','inclusion']) k where idempotency_key like 'bulk-%'`, [MANAGER]);
     const timed = async <T>(work: () => Promise<T>) => { const started = performance.now(); const value = await work(); return { value, ms: Math.round(performance.now() - started) }; };
     const big = await timed(() => one(q, "select public.publish_motif_gallery_snapshot($1,$2,'manager',$3) as g", [B, MANAGER, E]).then(row => row.g));
-    // Audit finding P1-4: the snapshot and retrieval read review state and removed_at only, so these references, which have no live
-    // photograph or region, are admitted and ranked. Every acceptance step downstream re-checks liveness and refuses them.
-    assert.equal(big.value.references.length, SCALE);
+    // Audit finding P1-4 (fixed by 116): these references have no live photograph or region, so a new snapshot leaves them out.
+    const bulkIds = new Set((await q("select id::text from vision_motif_references where idempotency_key like 'bulk-%'")).map(row => row.id));
+    assert.equal(bulkIds.size, SCALE);
+    assert.equal(big.value.references.filter((item: { id: string }) => bulkIds.has(item.id)).length, 0, "a new snapshot admits no stale-source reference");
     const bulk = (await one(q, "select id from vision_motif_references where idempotency_key = 'bulk-1'")).id;
     assert.equal((await one(q, "select public.motif_identity_evidence_eligible($1,$2,$3) as ok", [B, E, bulk])).ok, false);
     await assert.rejects(decide("propose", { referenceId: bulk, name: "Stale crop" }), /evidence_ineligible/, "a stale-source reference cannot start or join an identity");
-    const bigGallery = big.value.id as string;
-    const search = await timed(() => one(q, "select public.retrieve_motif_snapshot($1,$2,'purchase',$3,$4,$5,$6) as r", [B, PURCHASER, E, bigGallery, S2.id, queryRegion.id]).then(row => row.r));
-    assert.equal(search.value.status, "candidates");
+    // A snapshot published while they were live keeps its recorded membership; retrieval re-checks each member and ranks none of them.
+    const frozen = { ...big.value, id: "gallery-frozenstale0001", checksum: "frozen-stale-checksum", references: [...bulkIds].map(id => ({ id, revision: 1, vectorSha256: "vec", cropSha256: "crop" })) };
+    await q("insert into vision_motif_gallery_snapshots(id,business_id,checksum,document,created_by) values ($1,$2,$3,$4,$5)", [frozen.id, B, frozen.checksum, frozen, MANAGER]);
+    const search = await timed(() => one(q, "select public.retrieve_motif_snapshot($1,$2,'purchase',$3,$4,$5,$6) as r", [B, PURCHASER, E, frozen.id, S2.id, queryRegion.id]).then(row => row.r));
+    assert.equal(search.value.status, "no_reliable_match", "retrieval ranks no member whose source changed after the snapshot");
+    assert.deepEqual(search.value.candidates, []);
     const catalogueRead = await timed(() => q("select public.read_motif_identities($1,$2,'manager',$3)", [B, MANAGER, E]));
     const promotionRead = await timed(() => readMotifPromotions(actor(ADMIN, "admin"), { entityId: "", productId: P1 }));
-    console.log(`PASS 9 stale-source references are refused by identities (but admitted to snapshots: finding P1-4). MEASURED (${SCALE} reviewed references, this machine): snapshot ${big.ms} ms, one retrieval ${search.ms} ms, identity catalogue read ${catalogueRead.ms} ms, one product's promotion history ${promotionRead.ms} ms`);
+    console.log(`PASS 9 stale-source references are left out of new snapshots, not ranked from an older snapshot, and refused by identities (P1-4 fixed). MEASURED (${SCALE} reviewed stale references, this machine): snapshot ${big.ms} ms, one retrieval re-checking all ${SCALE} members ${search.ms} ms, identity catalogue read ${catalogueRead.ms} ms, one product's promotion history ${promotionRead.ms} ms`);
 
     // 10. The real pinned DINOv2 ViT-S/14 worker on one synthetic crop, where the checkpoint is installed locally.
     const { existsSync } = await import("node:fs");

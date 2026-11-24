@@ -17,6 +17,7 @@ type Crop = {
   checkpoint_sha256: string | null;
   description: string | null;
   revision: number;
+  removed_at?: string | null;
 };
 
 const DECISIONS = [
@@ -71,7 +72,7 @@ export function MotifReview({ preview = false, entityId = "" }: { preview?: bool
     const response = await fetch(`/api/vision/motif-gallery?entity=${encodeURIComponent(entityId)}`);
     const payload = await response.json();
     if (!response.ok) { setMessage(payload.error || "The motif gallery could not be read."); return; }
-    setCrops(payload.references || []);
+    setCrops(((payload.references || []) as Crop[]).filter(item => !item.removed_at)); // A revoked crop leaves review.
     setReviews(payload.reviews || []);
     setMessage((payload.references || []).length ? "" : "No motif crop is waiting in this branch.");
   }, [entityId]);
@@ -88,6 +89,17 @@ export function MotifReview({ preview = false, entityId = "" }: { preview?: bool
     if (!response.ok) { setMessage(payload.error || "The decision could not be saved."); return; }
     await load();
     setMessage("Saved. Reload shows the same decision.");
+  }
+
+  async function revoke() {
+    if (preview || !crop) return;
+    if (!window.confirm("Revoke this crop? It leaves new gallery snapshots and search, its identity associations are closed, and a Passport attribute promoted from it needs review. The Passport value is not removed. This cannot be undone.")) return;
+    const response = await fetch("/api/vision/motif-gallery", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "revoke", referenceId: crop.id }) });
+    const payload = await response.json();
+    if (!response.ok) { setMessage(payload.error || "The crop could not be revoked."); return; }
+    setSelected("");
+    await load();
+    setMessage("Revoked. Its identity associations are closed; a promoted attribute that used it needs review.");
   }
 
   if (preview) {
@@ -117,6 +129,7 @@ export function MotifReview({ preview = false, entityId = "" }: { preview?: bool
         {DECISIONS.map(([value, label, kind]) => <button key={value} type="button" disabled={!crop || (kind === "pair" && !neighbour)} onClick={() => void choose(value, kind)}>{label}</button>)}
         <input aria-label="Provisional group" value={groupId} onChange={event => setGroupId(event.target.value)} placeholder="Provisional group" />
         <button type="button" disabled={!crop || !groupId} onClick={() => void choose("group_add", "group")}>Add group link</button>
+        <button type="button" disabled={!crop} onClick={() => void revoke()}>Revoke crop</button>
       </div>
       <section>
         <h2>Saved decision</h2>

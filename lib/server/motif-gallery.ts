@@ -52,6 +52,18 @@ export async function reviewMotif(actor: OperationalActor, body: { referenceId: 
   return data;
 }
 
+/** Integration audit P1-4: a reviewer withdraws a crop. 109's trigger closes its identity associations; a promotion from it reads needs_review. */
+export async function revokeMotifReference(actor: OperationalActor, body: { referenceId: string }) {
+  enabled();
+  const { data: reference, error: referenceError } = await captureDB().from("vision_motif_references").select("id,entity_id").eq("id", body.referenceId).eq("business_id", actor.businessId).maybeSingle();
+  fail(referenceError);
+  if (!reference) throw new AuthError("This motif reference is outside your branch.", 403);
+  await captureScope(actor, reference.entity_id, "product");
+  const { data, error } = await captureDB().rpc("revoke_motif_reference", { p_business: actor.businessId, p_actor: actor.userId, p_role: actor.role, p_reference: body.referenceId });
+  fail(error);
+  return data;
+}
+
 export async function publishMotifSnapshot(actor: OperationalActor, entityId: string) {
   enabled();
   await captureScope(actor, entityId, "product");

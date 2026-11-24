@@ -4,7 +4,7 @@ Branch `codex/vision-phases1-6-integration-audit`. Audited 2026-11-23. Nothing h
 
 **Verdict: FAIL for the end-to-end definition of done.**
 
-- **Backend:** passes on the real schema. Every migration from 001 to 115 applies in order. The chain from capture to an approved Product Passport attribute works through the real SQL functions and server code. Nothing operational changes except the approved Passport and the worker queue.
+- **Backend:** passes on the real schema. Every migration from 001 to 116 applies in order. The chain from capture to an approved Product Passport attribute works through the real SQL functions and server code. Nothing operational changes except the approved Passport and the worker queue.
 - **Shipped interface:** the Purchase camera creates draft-scoped references, which are excluded from the gallery onward. P1-3 is now fixed by a product-scoped capture screen opened from the Passport; it has not been exercised signed in (P1-5).
 - **Signed-in workflow with real grants:** not run, because there is no isolated authentication environment.
 
@@ -54,6 +54,7 @@ vision_attribute_promotions + events (113) ── save_clothing_profile (030, re
 Research (separate): vision_eval_manifests / model_cards / promotion_events (110), vision_eval_reports (112),
 vision_eval_publications + definer loaders (114). Research approval is always refused.
 115: revokes EXECUTE from anon/authenticated on the functions 108/110/112/114 left at the hosted default.
+116: snapshot publication and retrieval require live source eligibility (109).
 ```
 
 **Human review points:**
@@ -105,9 +106,11 @@ No model output is accepted as a product attribute. The specialist function refu
 | `93aeec9` | Phase 1 session API gated on `THREADFLO_GUIDED_CAPTURE`; link decisions also need `THREADFLO_MOTIF_IDENTITIES` | `test:vision-flags` (mutation-checked) |
 | `3f631b7` | Real-schema §8–10: 20,000-source refusal, scale measurement, pinned worker | `test:vision-real-schema` |
 | commit adding this document | Rename `module` in the Phase 3B test (lint error) and add this document | `npx eslint scripts/vision-phase3b-tests.ts`, `test:vision-phase3b` |
+| `8cb6eaf` | P1-3: product-scoped saree capture opened from the Passport | `test:vision-phase2` (mutation-checked) |
+| commit fixing P1-4 | Migration 116 (live eligibility in snapshots and retrieval) and a reviewer revoke action | `test:vision-real-schema` §9 (mutation-checked), `test:vision-flags`, `test:vision-phase3b` |
 
 **Inventory against `main`:**
-- 113 files and 11 migrations: `105`–`115`, one file per version.
+- 113 files and 11 migrations from #30 and #31 (`105`–`114`), plus the integration migrations `115` and `116`; one file per version.
 - No file is duplicated or omitted relative to the union of #30 and #31.
 
 **Other open PRs.**
@@ -126,8 +129,8 @@ No model output is accepted as a product attribute. The specialist function refu
 
 | Check | Result | Evidence |
 |---|---|---|
-| 001–115 apply once, in order | PASS | `test:vision-real-schema` §1 |
-| One file per version, 105–115 contiguous | PASS | §1, `test:vision-phase5b` |
+| 001–116 apply once, in order | PASS | `test:vision-real-schema` §1 |
+| One file per version, 105–116 contiguous | PASS | §1, `test:vision-phase5b` |
 | Pre-Vision functions replaced | Only `enqueue_garment_job` and `publish_garment_job`. Bodies are kept as `*_previous`, and security mode and grants are unchanged. | §2 |
 | Pre-Vision functions dropped | None | §2 |
 | Pre-Vision triggers, policies, table RLS or grants changed | None. Vision adds triggers only to Vision tables. | §2 |
@@ -145,7 +148,7 @@ No model output is accepted as a product attribute. The specialist function refu
 **Rollback.**
 - There are no down migrations.
 - Rolling back 105 must rename `enqueue_garment_previous` and `publish_garment_previous` back before dropping the wrappers.
-- 106–115 can be dropped in reverse order once their flags are off; their tables are referenced only by Vision.
+- 106–116 can be dropped in reverse order once their flags are off; their tables are referenced only by Vision.
 - 113 writes only through `save_clothing_profile`, so any Passport change it applied stays in the document history and must be corrected with a Passport review, not by dropping tables.
 
 ## E. Permission matrix
@@ -189,7 +192,7 @@ No model output is accepted as a product attribute. The specialist function refu
 | A. Photograph | PASS (backend), NOT RUN (signed-in UI) | A product-targeted session reopens idempotently, a retake supersedes earlier regions, and submit is retry-safe. The Purchase camera opens draft sessions; the Passport now opens product sessions (P1-3 fixed). |
 | B. Regions | PASS | Orientation-checked coordinates (asset orientation 6 → upright 800×1200), survive reopening, owner and role refusals, duplicate-safe |
 | C. Analysis | PASS | Evidence-only; accepting attributes is refused. The real pinned DINOv2 worker ran on one synthetic crop: 384-d, checkpoint verified, MPS, about 1.6–2.2 s wall time including process start. Not a latency benchmark. |
-| D. Gallery and retrieval | PASS with finding | Reproducible checksum; draft reference excluded; `not_run` without a feature; uncalibrated ranking; branch and business isolation. Snapshot and retrieval admit stale-source references (P1-4). |
+| D. Gallery and retrieval | PASS | Reproducible checksum; draft reference excluded; `not_run` without a feature; uncalibrated ranking; branch and business isolation. Stale-source references are left out of new snapshots and not ranked (P1-4 fixed by 116). |
 | E. Identities | PASS | Purchaser proposes, manager confirms; the draft reference cannot enter an identity. Merge, split, reversal and concurrency are covered by `test:vision-phase4` and its concurrency suite. |
 | F. Product link | PASS | Human approval, only the photographed product; purchaser approval refused |
 | G. Business records | PASS | Real 035 report source, coverage `complete` for the reconciled invoice. The 20,000-source limit refuses (§8). Units, returns, holds and merge conflicts are covered by `test:vision-phase6` on stub tables. |
@@ -281,14 +284,18 @@ None found.
 - **Browser check:** with flags on and no backend, the route renders and fails closed with the backend error and a "Return to Passport" button; the Passport shows the link.
 - **Remaining risk:** the signed-in screen journey is still not run (P1-5). Purchase-camera draft crops remain outside the gallery by design.
 
-### P1-4. Stale-source references enter snapshots and retrieval; there is no revocation path (NOT FIXED)
+### P1-4. Stale-source references entered snapshots and retrieval; there was no revocation path (FIXED)
 
-- **Where:** `publish_motif_gallery_snapshot` and `retrieve_motif_snapshot` (108) check review state and `removed_at` only. Nothing in `lib`, `app` or `components` calls `revoke_motif_reference`.
-- **Failure:** a reference whose photograph was removed or retaken, or whose region was superseded, can still appear in a new snapshot and be ranked as a candidate.
-- **Evidence:** §9 admitted 2,000 references with no live photograph into a snapshot and ranked them. Identity proposal for one of them is refused (`evidence_ineligible`).
-- **Impact:** limited to similarity suggestions. Every acceptance step downstream rechecks `motif_identity_evidence_eligible` (identity, link and promotion), and revocation after promotion gives `needs_review` (§5).
-- **Proposed correction:** a migration 116 that adds `motif_identity_evidence_eligible(...)` to the retrieval candidate filter, and to the snapshot if frozen membership is not required; plus a server and UI revoke action for a reviewer.
-- **Why not fixed here:** this changes Phase 3B snapshot semantics (frozen versus live membership) and needs the Phase 3B owner's decision.
+- **Where:** `publish_motif_gallery_snapshot` and `retrieve_motif_snapshot` (108) checked review state and `removed_at` only. Nothing in `lib`, `app` or `components` called `revoke_motif_reference`.
+- **Failure:** a reference whose photograph was removed or retaken, or whose region was superseded, could still appear in a new snapshot and be ranked as a candidate.
+- **Fix:**
+  - Migration `116_vision_live_gallery_eligibility.sql` replaces both functions, unchanged except that each now requires `motif_identity_evidence_eligible` (109), the same live check identities, product links and promotion apply. 108 stays byte-identical to the reviewed PR; `CREATE OR REPLACE` keeps the 115 grants.
+  - **Snapshot semantics:** a published snapshot is immutable and keeps its recorded membership and checksum. A new snapshot admits only live references. Retrieval re-checks each member live, so a member that went stale after publication is no longer ranked. Retrieval over an old snapshot is therefore reproducible only while its sources are unchanged, as it already was for `removed_at`.
+  - **Revoke action:** `revokeMotifReference` (server, branch-scoped, behind `THREADFLO_MOTIF_GALLERY`), the `revoke` action on `/api/vision/motif-gallery`, and a "Revoke crop" button with a confirmation on the review screen. `revoke_motif_reference` (108) still decides who may revoke (the crop's owner, or an owner, admin or manager; a draft crop only by its owner). 109's trigger closes the crop's identity associations, and a promotion from it reads `needs_review` (§5); the Passport value is not removed. Revoked crops leave the review list.
+- **Regression:**
+  - `test:vision-real-schema` §9: 2,000 reviewed stale references are left out of a new snapshot, and a snapshot recorded while they were live ranks none of them (mutation-checked: an empty 116 fails). §D still ranks the live reference.
+  - `test:vision-flags`: revoke refuses with 404 while the gallery flag is off. `test:vision-phase3b`: the screen sends `revoke` after confirming and drops revoked crops, and the route dispatches it.
+- **Remaining risk:** the revoke button has not been exercised signed in (P1-5).
 
 ### P1-5. Signed-in workflow with real Supabase grants (BLOCKED)
 
@@ -296,7 +303,7 @@ No isolated Supabase Auth and PostgREST environment was available. Server-level 
 
 ### P1-6. Merge and deployment coordination (OPEN)
 
-- **Migration ordering.** Open PRs #16, #21, #23 and #29 add timestamped migrations (`2026112…`) that sort after `115`. If any of them reaches the hosted history first, the Supabase CLI refuses 105–115 as out of order unless they are explicitly included. Decide the order and apply 105–115 as one batch.
+- **Migration ordering.** Open PRs #16, #21, #23 and #29 add timestamped migrations (`2026112…`) that sort after `116`. If any of them reaches the hosted history first, the Supabase CLI refuses 105–116 as out of order unless they are explicitly included. Decide the order and apply 105–115 as one batch.
 - **Shared Purchase entry.** #21 edits `PurchaseCamera.tsx` and `PurchaseEntry.tsx`, where Phase 2 mounts `SareeCapture`. Re-run `test:vision-phase2` and the guided-capture browser check after whichever merges second.
 
 ### P2 findings
@@ -312,7 +319,7 @@ No isolated Supabase Auth and PostgREST environment was available. Server-level 
 **P2-3. Obsolete migration assertion and duplicate script key in 5B (FIXED).** See section C.
 
 **P2-4. Retrieval cost grows with the gallery.** Cosine similarity is computed in SQL over `jsonb` vectors.
-- **Measured on this machine** with 2,000 reviewed references: snapshot about 1.7–2.1 s, one retrieval about 0.7–0.8 s, identity catalogue read 42 ms.
+- **Measured on this machine** before 116, when 2,000 reviewed references were ranked: snapshot about 1.7–2.1 s, one retrieval about 0.7–0.8 s, identity catalogue read 42 ms. After 116 those references are stale and short-circuit the eligibility check (snapshot about 40 ms, retrieval about 30 ms); that does not measure ranking 2,000 live references, which would also pay the per-reference eligibility joins.
 - Expect roughly linear growth.
 - **Remedy:** move to pgvector or precomputed norms before branch galleries reach several thousand references. No production throughput is claimed.
 
@@ -350,19 +357,19 @@ Synthetic fixtures prove only the contracts. Status stays `NOT_EVALUATED — ins
 
 | Area | Verdict | Condition |
 |---|---|---|
-| 1. Code integration | **CONDITIONAL GO** | Clean union and all Vision suites green. Merge order with #21 and #29 to be agreed (P1-6). Needs human review of the seven integration commits. |
-| 2. Database migrations | **CONDITIONAL GO** for staging only | 001–115 pass on the real schema locally. Ship 115 with 105–114. Verify hosted default privileges and the timestamped-migration order. Not applied anywhere. |
+| 1. Code integration | **CONDITIONAL GO** | Clean union and all Vision suites green. Merge order with #21 and #29 to be agreed (P1-6). Needs human review of the eight integration commits. |
+| 2. Database migrations | **CONDITIONAL GO** for staging only | 001–116 pass on the real schema locally. Ship 115 and 116 with 105–114. Verify hosted default privileges and the timestamped-migration order. Not applied anywhere. |
 | 3. Authenticated workflow | **NO-GO** | Signed-in run with real grants not executed (P1-5) |
-| 4. Controlled pilot | **NO-GO** | P1-4, P1-5 (P1-3 fixed) |
+| 4. Controlled pilot | **NO-GO** | P1-5 (P1-3 and P1-4 fixed) |
 | 5. Research evaluation | **NO-GO** | Section I |
 | 6. Production activation | **NO-GO** | All of the above |
 
 **Proposed staged activation.** This was not executed. Use one staging environment with all flags default OFF.
 
-1. **Apply 105–115 together.** Roll back if any pre-Vision function, policy or grant differs from §2's expectation.
+1. **Apply 105–116 together.** Roll back if any pre-Vision function, policy or grant differs from §2's expectation.
 2. **`THREADFLO_GUIDED_CAPTURE`** for named pilot users. Roll back on Purchase camera errors, failed sessions, or garment queue delay.
 3. **`THREADFLO_REGION_SPECIALISTS`.** Roll back on specialist write errors.
-4. **`THREADFLO_MOTIF_GALLERY`.** Only after P1-4 is resolved. Roll back on feature-job failures or unacceptable retrieval latency.
+4. **`THREADFLO_MOTIF_GALLERY`.** Roll back on feature-job failures or unacceptable retrieval latency.
 5. **`THREADFLO_MOTIF_IDENTITIES`.**
 6. **`THREADFLO_MOTIF_COMMERCE`.** Requires identities. Roll back on any coverage or permission anomaly.
 7. **`THREADFLO_MOTIF_ATTRIBUTE_PROMOTION`.** Requires identities and commerce. Roll back on any unexpected Passport change; correct with Passport reviews, not by deleting.
@@ -370,9 +377,9 @@ Synthetic fixtures prove only the contracts. Status stays `NOT_EVALUATED — ins
 
 ## K. Next steps (dependency order)
 
-1. Review the integration commits on the stacked PR and decide where 115 lives: a separate migration, as here, or folded into 108, 110, 112 and 114 before their PRs merge.
+1. Review the integration commits on the stacked PR and decide where 115 and 116 live: separate migrations, as here, or folded into 108, 110, 112 and 114 before their PRs merge.
 2. Review the P1-3 fix (product-scoped guided capture from the Passport).
-3. Decide P1-4 (live-eligibility filter for retrieval and snapshots, plus a reviewer revoke action) as a scoped follow-up.
+3. Review the P1-4 fix (migration 116 and the reviewer revoke action).
 4. Agree migration order and the Purchase-entry merge order with #16, #21, #23 and #29 (P1-6).
-5. Provision an isolated Supabase project (auth and PostgREST, migrations 001–115, test users per role) and run the signed-in journey A–H (P1-5).
+5. Provision an isolated Supabase project (auth and PostgREST, migrations 001–116, test users per role) and run the signed-in journey A–H (P1-5).
 6. Only then begin the staged activation in section J on staging.
