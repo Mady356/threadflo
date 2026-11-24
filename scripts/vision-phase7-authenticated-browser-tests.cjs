@@ -15,13 +15,14 @@ const entity=process.env.P15_ENTITY,ref=process.env.P15_REF_E;
 assert(entity&&ref,'Load the actual completed acceptance UI env file');
 const output='/private/tmp/threadflo-authenticated-vision-browser';mkdirSync(output,{recursive:true});
 const evidencePath='docs/integration/evidence/authenticated-vision-browser.json';
-const evidence={at:new Date().toISOString(),commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),sourceSha256:createHash('sha256').update(readFileSync(__filename)).digest('hex'),base,browserPlugin:'not available; Playwright fallback',noMocks:true,realAuthCookies:true,fixtureOnly:true,cameraHardware:'BLOCKED — no actual device',empiricalTesting:'NOT_RUN',sareeAccuracy:'NOT_EVALUATED',checks:[],screenshots:[],console:[],pageErrors:[]};
+const evidence={at:new Date().toISOString(),commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),sourceSha256:createHash('sha256').update(readFileSync(__filename)).digest('hex'),base,operationalBackend:process.env.NEXT_PUBLIC_OPERATIONAL_BACKEND,browserPlugin:'not available; Playwright fallback',noMocks:true,realAuthCookies:true,fixtureOnly:true,cameraHardware:'BLOCKED — no actual device',empiricalTesting:'NOT_RUN',sareeAccuracy:'NOT_EVALUATED',checks:[],screenshots:[],console:[],pageErrors:[]};
 let browser;
-async function session(email,password,viewport){
+async function session(email,password,viewport,options={}){
  const context=await browser.newContext({viewport,reducedMotion:'reduce'}),page=await context.newPage();
  page.on('pageerror',error=>evidence.pageErrors.push(error.message));
  page.on('console',message=>{if(['warning','error'].includes(message.type()))evidence.console.push({type:message.type(),message:message.text().slice(0,500)});});
- await page.goto(`${base}/login`,{timeout:120000});
+ if(options.observe)options.observe(page);
+ await page.goto(`${base}/login${options.destination?'?next='+encodeURIComponent(options.destination):''}`,{timeout:120000});
  await page.getByLabel('Email',{exact:true}).fill(email);await page.locator('input[type="password"]').fill(password);
  await page.getByRole('button',{name:'Log in',exact:true}).click();
  await page.waitForURL(url=>url.pathname!=='/login',{timeout:60000});
@@ -59,10 +60,25 @@ async function shot(page,name){const path=`${output}/${name}.png`;await page.scr
   const freshId=created.data.user.id;
   const profile=await admin.from('user_profiles').insert({user_id:freshId,business_id:rootEvidence.business.A,role:'manager',full_name:'Phase7 fresh browser reviewer'});if(profile.error)throw Error(profile.error.message);
   appendFileSync('.env.phase7-auth-ui.local',`P7_BROWSER_REVIEWER_EMAIL=${email}\nP7_BROWSER_REVIEWER_PASSWORD=${password}\n`);
-  const blind=await session(email,password,{width:1280,height:900}),requests=[],responses=[];
-  blind.page.on('request',request=>{const u=new URL(request.url());if(u.pathname.startsWith('/api/vision/'))requests.push({method:request.method(),path:u.pathname,query:u.search});});
-  blind.page.on('response',response=>{const u=new URL(response.url());if(u.pathname.startsWith('/api/vision/'))responses.push({path:u.pathname,status:response.status()});});
-  await blind.page.goto(`${base}/purchase/motif-identities/blind?entity=${entity}`,{timeout:120000});
+  const requests=[],responses=[],pending=[],violations=[],payloadFailures=[],safePayloads=[];let predecision=true;
+  evidence.blindPredecision={freshAuthUser:freshId,requests,responses,violations,payloadFailures,safePayloads,focusExercised:false,decisionSaved:false};
+  const strictKeys=(value,keys,label)=>{if(!value||typeof value!=='object'||JSON.stringify(Object.keys(value).sort())!==JSON.stringify([...keys].sort()))payloadFailures.push(label);};
+  const observe=page=>{
+   page.on('request',request=>{const u=new URL(request.url());if(!predecision||u.origin!==new URL(base).origin||!u.pathname.startsWith('/api/'))return;
+    requests.push({method:request.method(),path:u.pathname,query:u.search});
+    if(u.pathname==='/api/operational/query'||u.pathname==='/api/demo/seed'||u.pathname.startsWith('/api/vision/')&&u.pathname!=='/api/vision/motif-identities/reviews'||u.pathname==='/api/vision/motif-identities/reviews'&&request.method()==='GET'&&u.searchParams.has('reference'))violations.push({method:request.method(),path:u.pathname,query:u.search});
+   });
+   page.on('response',response=>{const u=new URL(response.url());if(!predecision||u.origin!==new URL(base).origin||!u.pathname.startsWith('/api/'))return;
+    responses.push({path:u.pathname,status:response.status()});
+    if(response.status()!==200||!['/api/workspace/bootstrap','/api/vision/motif-identities/reviews'].includes(u.pathname))return;
+    pending.push((async()=>{const value=await response.json();
+     if(u.pathname==='/api/workspace/bootstrap'){strictKeys(value,['user','business','entities','locations','activeEntityId'],'workspace bootstrap exceeded scope allowlist');safePayloads.push({path:u.pathname,keys:Object.keys(value).sort()});}
+     else if(response.request().method()==='GET'){if(!Array.isArray(value))payloadFailures.push('blind roster is not an array');else for(const row of value)strictKeys(row,['referenceId','revision'],'blind roster exceeded allowlist');safePayloads.push({path:u.pathname,kind:'roster',count:Array.isArray(value)?value.length:null});}
+     else if(response.request().postDataJSON()?.action==='begin'){strictKeys(value.saved,['sessionId','referenceId','revision','assetId','geometry','startedAt','priorExposure'],'blind begin exceeded allowlist');safePayloads.push({path:u.pathname,kind:'begin',keys:Object.keys(value.saved||{}).sort()});}
+    })().catch(error=>payloadFailures.push(error.message)));
+   });
+  };
+  const blind=await session(email,password,{width:1280,height:900},{destination:`/purchase/motif-identities/blind?entity=${entity}`,observe});
   await healthy(blind.page,'Blinded human review');
   await blind.page.getByLabel('Reviewed crop',{exact:true}).selectOption(ref);
   const opened=blind.page.waitForResponse(r=>r.url().includes('/api/vision/motif-identities/reviews')&&r.request().method()==='POST');
@@ -71,16 +87,21 @@ async function shot(page,name){const path=`${output}/${name}.png`;await page.scr
   await expect(blind.page.getByRole('group',{name:'Your judgment'})).toBeVisible();
   const source=blind.page.getByRole('img',{name:'Photograph and selected motif region',exact:true});
   await expect.poll(()=>source.evaluate(image=>image.naturalWidth),{timeout:30000}).toBeGreaterThan(0);
-  assert(!requests.some(r=>r.path==='/api/vision/motif-identities'||r.path==='/api/vision/motif-gallery'||r.query.includes('reference=')),'Blind screen requests no catalogue/suggestions/history');
   const content=await blind.page.locator('main.gpc').innerText();assert(!content.includes('P1-5 peacock'));assert(!content.includes('uncalibrated_ranking'));
   await shot(blind.page,'blind-desktop');
+  await blind.page.evaluate(()=>window.dispatchEvent(new Event('focus')));evidence.blindPredecision.focusExercised=true;
   await blind.page.setViewportSize({width:390,height:844});
   await blind.page.getByLabel('Decision',{exact:true}).selectOption('uncertain');
   assert.equal(await blind.page.getByLabel('Identity name from your own judgment',{exact:true}).count(),0);
   await blind.page.getByLabel('Describe the motif and your reasoning',{exact:true}).fill('Scripted browser fixture judgment: uncertain identity; no model suggestions or prior labels consulted.');
+  await blind.page.waitForLoadState('networkidle',{timeout:30000});await Promise.all(pending);
+  assert.deepEqual(violations,[],'Predecision blind login/focus/mobile must not request operational snapshots, demo seed, ordinary Vision or review history');
+  assert.deepEqual(payloadFailures,[],'Predecision workspace scope and blinded payloads must match exact allowlists');
+  assert(safePayloads.some(row=>row.kind==='roster'),'Actual blinded roster GET observed');
   const saved=blind.page.waitForResponse(r=>r.url().includes('/api/vision/motif-identities/reviews')&&r.request().method()==='POST');
   await blind.page.getByRole('button',{name:'Save human judgment',exact:true}).click();
-  const decision=await (await saved).json();assert.equal(decision.saved.label_independence,'independent');assert.equal(decision.saved.reviewer_id,freshId);
+  const decision=await (await saved).json();predecision=false;evidence.blindPredecision.decisionSaved=true;assert.equal(decision.saved.label_independence,'independent');assert.equal(decision.saved.reviewer_id,freshId);
+  assert.deepEqual(violations,[],'No forbidden request before the judgment committed');
   await expect(blind.page.getByRole('status')).toContainText('Judgment saved. Review independence: independent.');
   await expect(blind.page.getByRole('button',{name:'Save human judgment',exact:true})).toBeDisabled();
   const overflow=await blind.page.locator('main.gpc').evaluate(el=>el.scrollWidth>el.clientWidth+1);assert.equal(overflow,false);
