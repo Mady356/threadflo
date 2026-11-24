@@ -39,9 +39,9 @@ do $$ begin execute format('alter database %I set search_path = "$user", public,
 set search_path = "$user", public, extensions;
 `;
 
-export async function migrationFiles() {
+export async function migrationFiles(includeTimestamped = false) {
   const dir = new URL("../supabase/migrations/", import.meta.url);
-  return (await readdir(dir)).filter(name => /^\d{3}_.*\.sql$/.test(name)).sort().map(name => ({ name, url: new URL(name, dir) }));
+  return (await readdir(dir)).filter(name => (includeTimestamped ? /^\d+_.*\.sql$/ : /^\d{3}_.*\.sql$/).test(name)).sort().map(name => ({ name, url: new URL(name, dir) }));
 }
 
 export async function migrationText(file: { name: string; url: URL }) {

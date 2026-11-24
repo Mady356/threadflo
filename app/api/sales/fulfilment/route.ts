@@ -24,6 +24,25 @@ export async function GET(request: Request) {
       operation = q.get("operation"),
       actor = await scope(entity, order);
     const db = salesDatabase();
+    if (q.has("barcode")) {
+      const line = q.get("line") || "", barcode = q.get("barcode")?.trim() || "";
+      if (!UUID.test(line) || !barcode || barcode.length > 120)
+        throw new AuthError("Enter an exact barcode and choose a ready order line.", 400);
+      const result = await db.rpc("sales_v2_ready_barcode_lookup", {
+        p_business: actor.businessId, p_group: actor.businessGroupId,
+        p_entity: entity, p_actor: actor.userId, p_order: order,
+        p_line: line, p_barcode: barcode,
+      });
+      if (result.error) {
+        if (/scope_denied|permission denied/.test(result.error.message))
+          throw new AuthError("Permission denied for this order or branch.", 403);
+        if (/exact_barcode_required/.test(result.error.message))
+          throw new AuthError("Enter the exact piece barcode.", 400);
+        throw new AuthError("Barcode lookup unavailable. Try again.", 503);
+      }
+      if (result.data?.version !== 1) throw new AuthError("Barcode lookup unavailable. Try again.", 503);
+      return NextResponse.json(result.data, { headers });
+    }
     if (q.has("candidates")) {
       const line = q.get("candidates") || "";
       if (!UUID.test(line))
@@ -120,14 +139,16 @@ export async function POST(request: Request) {
       p_request: body.request,
     });
     if (result.error) {
+      if (/scope_denied|permission denied/.test(result.error.message))
+        return NextResponse.json({ error: "Permission denied for this order or branch.", outcome: "not_applied" }, { status: 403, headers });
       const known =
-        /order_not_open|order_revision_changed|exact_.*required|wrong_order|source_match_required|already_held|changed_or_reserved|sales_scope_denied|invalid_delivery/.test(
+        /order_not_open|order_revision_changed|exact_.*required|exact_piece_changed_or_reserved|ready_piece_not_eligible|ready_piece_unavailable|wrong_order|source_match_required|already_held|changed_or_reserved|sales_scope_denied|invalid_delivery/.test(
           result.error.message,
         );
       return NextResponse.json(
         {
           error: known
-            ? result.error.message.replaceAll("_", " ")
+            ? (/changed_or_reserved|order_revision_changed/.test(result.error.message) ? "Stale result. " : "") + result.error.message.replaceAll("_", " ")
             : "Fulfilment status unknown. Check the original request.",
           outcome: known ? "not_applied" : "unknown",
         },

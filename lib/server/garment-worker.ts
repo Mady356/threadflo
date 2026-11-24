@@ -43,7 +43,12 @@ export async function runOwnedGarment(job:GarmentJob,work:(ctx:WorkerContext)=>P
   }
   if(!(e instanceof LostGarmentLease))console.error('[garment-worker]',{job:job.id,attempt:job.attempts,error:controller.signal.aborted?'deadline_or_ownership':'worker_failed'});
  }finally{clearInterval(timer);clearTimeout(watchdog);controller.abort();}
- if(completed)await noteWorkerPhase(job,'success');
+ if(completed){
+  // A worker can publish a bounded model failure and return normally. Report the stored outcome.
+  const final=await getGarmentJob(job.id).catch(()=>null);
+  if(final?.status==='failed')await noteWorkerPhase(job,'failure',final.error||'worker_failed');
+  else if(final?.status==='needs_review'||final?.status==='ready')await noteWorkerPhase(job,'success');
+ }
 }
 
 export async function analyseGarmentBytes(bytes:Buffer,file:{name:string;type:string;assetId?:string;source?:{originalSha256:string;preprocessing:string;normalizeMs:number;alphaComposited?:boolean};categoryContext?:{componentId:string;pin:{id:string;version:string}}},job:GarmentJob,ctx:WorkerContext,previous?:Decomposition,onPreview?:(r:Decomposition)=>Promise<void>){

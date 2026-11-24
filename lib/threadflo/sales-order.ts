@@ -1,3 +1,4 @@
+import { salesUnitKind } from "./sales-units";
 /** Sales Orders are demand. No inventory, reservation or invoice is created here. */
 export type SalesOrderLine = {
   id: string;
@@ -89,12 +90,9 @@ export function validateSalesOrderLine(line: SalesOrderLine) {
     Math.abs(line.quantity * 1000 - Math.round(line.quantity * 1000)) > 1e-6
   )
     throw Error("Review order quantities and units.");
-  if (
-    !["m", "mtr", "metre", "meter", "kg", "g", "l", "litre"].includes(
-      line.unit.toLowerCase(),
-    ) &&
-    !Number.isInteger(line.quantity)
-  )
+  const unitKind = salesUnitKind(line.unit);
+  if (!unitKind) throw Error("Review the unclassified order unit.");
+  if (unitKind === "discrete" && !Number.isInteger(line.quantity))
     throw Error("Pieces require whole quantities.");
   if (
     !Number.isFinite(line.estimatedRate) ||

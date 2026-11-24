@@ -269,6 +269,15 @@ async function main() {
       /order_invoice_source_changed/,
       "A linked line cannot silently become an unrelated sale",
     );
+    const originalDraft = (await db.query<any>("select document from sales_visits where id=$1", [draft.id])).rows[0].document;
+    for (const change of [
+      (value: any) => { delete value.document.lines[0].sourceSalesOrderLineId; },
+      (value: any) => { value.document.lines[0].sourceSalesOrderId = id(1899); },
+    ]) {
+      const changed = structuredClone(draft); change(changed);
+      await assert.rejects(db.query("update sales_visits set document=$1 where id=$2", [changed, draft.id]), /order_invoice_source_changed/);
+      assert.deepEqual((await db.query<any>("select document from sales_visits where id=$1", [draft.id])).rows[0].document, originalDraft);
+    }
     const moved = structuredClone(draft) as any;
     moved.document.lines[0].sourceSalesOrderLineId = id(1812);
     await assert.rejects(
@@ -399,6 +408,7 @@ async function main() {
     );
 
     // 5. Matches are locked once invoiced (V2: no unmatch path at all).
+    const matchedHistory = (await db.query<any>("select to_jsonb(m) value from sales_order_source_matches m where stock_id=$1",[piece.id])).rows[0].value;
     await confirm(
       visitFor([
         {
@@ -424,6 +434,7 @@ async function main() {
       )
     ).rows[0];
     assert.deepEqual(rights, { upd: false, del: false, ins: false });
+    assert.deepEqual((await db.query<any>("select to_jsonb(m) value from sales_order_source_matches m where stock_id=$1",[piece.id])).rows[0].value,matchedHistory,"Invoicing and rejected unmatch preserve original source evidence");
     assert.equal(await allocated(), 2);
 
     // 6. Order stock path beyond the first page.
@@ -450,6 +461,65 @@ async function main() {
     ).rows[0];
     assert.equal(state.hasMore, true);
     assert(!state.pieces.some((p: any) => p.id === last.id));
+    const lookup = async (barcode: string, actor = id(9), lineId = id(1831)) => (await db.query<any>(
+      "select sales_v2_ready_barcode_lookup($1,$2,$3,$4,$5,$6,$7) result",
+      [id(1),id(2),id(3),actor,order.id,lineId,barcode])).rows[0].result;
+    const snapshot = async () => {
+      const tables = (await db.query<any>("select tablename from pg_tables where schemaname='public' and (tablename like 'sales_%' or tablename like 'sale_%' or tablename like 'purchase_%' or tablename in ('inventory_units','accounting_transactions')) order by tablename")).rows;
+      return Promise.all(tables.map(async ({tablename}) => ({table:tablename,rows:(await db.query<any>(`select coalesce(jsonb_agg(row order by row::text),'[]') value from (select to_jsonb(t) row from ${tablename} t) rows`)).rows[0].value})));
+    };
+    const lookupRights = (await db.query<any>("select has_function_privilege('anon','sales_v2_ready_barcode_lookup(uuid,uuid,uuid,uuid,uuid,uuid,text)','execute') anon,has_function_privilege('authenticated','sales_v2_ready_barcode_lookup(uuid,uuid,uuid,uuid,uuid,uuid,text)','execute') client,has_function_privilege('service_role','sales_v2_ready_barcode_lookup(uuid,uuid,uuid,uuid,uuid,uuid,text)','execute') server")).rows[0];
+    assert.deepEqual(lookupRights,{anon:false,client:false,server:true});
+    const beforeRead = await snapshot();
+    const found = await lookup(last.barcode);
+    assert.equal(found.status,"exact_match");
+    assert.equal(found.piece.id,last.id);
+    assert.equal(found.piece.name,"Bulk kurta");
+    assert.equal(found.piece.colour,"Navy");
+    assert.equal(found.piece.quantity,1);
+    assert.equal(found.piece.location_id,id(5));
+    assert(!JSON.stringify(found).includes("cost_price"));
+    assert.equal((await lookup("not-a-barcode")).status,"not_found");
+    await assert.rejects(lookup(last.barcode,id(1999)),/customer_scope_denied/);
+    assert.deepEqual(await snapshot(),beforeRead,"Barcode lookup must be read only across Sales, stock, Purchase and accounting records");
+    await db.query("insert into company_entities(id,business_group_id,name) values($1,$2,'Other branch')",[id(1870),id(2)]);
+    await db.query("insert into inventory_locations(id,company_entity_id,location_type) values($1,$2,'store')",[id(1871),id(1870)]);
+    await db.query("insert into inventory_units(id,product_id,quantity,company_entity_id,location_id,status,barcode,metadata) values($1,$2,1,$3,$4,'in_stock','OTHER-BRANCH',$5)",[id(1872),id(1896),id(1870),id(1871),{pieceColour:"Navy"}]);
+    assert.equal((await lookup("OTHER-BRANCH")).status,"not_found");
+    await db.query("insert into businesses(id) values($1)",[id(1874)]);
+    await db.query("insert into business_groups(id,auth_business_id) values($1,$2)",[id(1875),id(1874)]);
+    await db.query("insert into company_entities(id,business_group_id,name) values($1,$2,'Other business')",[id(1876),id(1875)]);
+    await db.query("insert into inventory_locations(id,company_entity_id,location_type) values($1,$2,'store')",[id(1877),id(1876)]);
+    await db.query("insert into products(id,business_group_id,title,status,current_entity_id) values($1,$2,'Foreign private article','active',$3)",[id(1878),id(1875),id(1876)]);
+    await db.query("insert into inventory_units(id,product_id,quantity,company_entity_id,location_id,status,barcode,metadata,cost_price) values($1,$2,1,$3,$4,'in_stock','OTHER-BUSINESS',$5,999)",[id(1879),id(1878),id(1876),id(1877),{pieceColour:"Navy"}]);
+    assert.deepEqual(await lookup("OTHER-BUSINESS"),{version:1,status:"not_found"});
+    await db.query("update inventory_units set metadata=metadata||$2 where id=$1",[last.id,{"pieceColour":"Red"}]);
+    assert.equal((await lookup(last.barcode)).status,"not_eligible");
+    await db.query("update inventory_units set metadata=metadata||$2 where id=$1",[last.id,{"pieceColour":"Navy","pieceRevision":1}]);
+    const duplicateStock = id(1873);
+    await db.query("insert into inventory_units(id,product_id,quantity,company_entity_id,location_id,status,barcode,metadata) values($1,$2,1,$3,$4,'in_stock',$5,$6)",[duplicateStock,id(1896),id(3),id(5),last.barcode,{pieceColour:"Navy"}]);
+    assert.equal((await lookup(last.barcode)).reason,"barcode_not_unique");
+    await db.query("delete from inventory_units where id=$1",[duplicateStock]);
+    for(const metadata of [{condition:"damaged"},{ownership:"customer"},{inventoryStage:"wip"}]) {
+      await db.query("update inventory_units set metadata=metadata||$2 where id=$1",[last.id,metadata]);
+      assert.equal((await lookup(last.barcode)).status,"unavailable");
+      await db.query("update inventory_units set metadata=metadata-$2 where id=$1",[last.id,Object.keys(metadata)[0]]);
+    }
+    await db.query("update inventory_units set status='sold' where id=$1",[last.id]);
+    assert.equal((await lookup(last.barcode)).status,"unavailable");
+    await db.query("update inventory_units set status='in_stock' where id=$1",[last.id]);
+    assert.equal((await lookup(last.barcode,id(9),id(1812))).status,"not_eligible","Source fulfilment cannot be bypassed by ready barcode");
+    const beforeStale = await snapshot();
+    const request = {action:"reserve",pieces:[{stockId:last.id,barcode:last.barcode,quantity:1,revision:0,lineId:id(1831)}]};
+    await assert.rejects(fulfil(request),/exact_piece_changed_or_reserved/);
+    assert.deepEqual(await snapshot(),beforeStale,"Stale reserve is atomic");
+    request.pieces[0].revision=1;
+    await assert.rejects(fulfil({...request,pieces:[...request.pieces,...request.pieces]}),/exact_reservation_pieces_required/);
+    assert.deepEqual(await snapshot(),beforeStale,"Duplicate selection is atomic");
+    await db.query("update inventory_units set status='reserved',metadata=metadata||jsonb_build_object('reservation','OTHER') where id=$1",[last.id]);
+    assert.equal((await lookup(last.barcode)).status,"unavailable");
+    await db.query("update inventory_units set status='in_stock',metadata=metadata-'reservation' where id=$1",[last.id]);
+    assert.equal((await lookup(last.barcode)).status,"exact_match");
     const held = await fulfil({
       action: "reserve",
       pieces: [
@@ -457,7 +527,7 @@ async function main() {
           stockId: last.id,
           barcode: last.barcode,
           quantity: 1,
-          revision: 0,
+          revision: 1,
           lineId: id(1831),
         },
       ],
@@ -467,6 +537,25 @@ async function main() {
       last.id,
       "Exact-lot command is not page-limited; only the read list is capped",
     );
+
+    await db.query("select append_item_tax_profile($1,$2,$3,null)",[id(2),id(1896),{...profile,id:id(1898)}]);
+    const bulkVisit = visitFor([{stockId:last.id,barcode:last.barcode,lineId:id(1831),productId:id(1896)}]);
+    bulkVisit.document.lines[0].stockRevision=1;
+    bulkVisit.document.lines[0].tax_profile=JSON.stringify({...profile,id:id(1898)});
+    bulkVisit.document.taxSnapshot=saleTax(bulkVisit.document).snapshot!;
+    await confirm(bulkVisit);
+    assert.equal(Number((await db.query<any>("select quantity from inventory_units where id=$1",[last.id])).rows[0].quantity),0);
+    assert.equal(Number((await db.query<any>("select quantity from sales_order_invoice_allocations where order_id=$1 and line_id=$2",[order.id,id(1831)])).rows[0].quantity),1);
+    assert.equal((await db.query<any>("select status from sales_order_reservations where stock_id=$1",[last.id])).rows[0].status,"invoiced");
+    assert.equal((await lookup(last.barcode)).status,"not_eligible");
+
+    await saveOrder(1880,[line(1881,{quantity:2})]);
+    const duplicateHeld=await stock(1882);
+    const holdAgain={action:"reserve",pieces:[{...duplicateHeld,quantity:1,revision:0,lineId:id(1881)}]};
+    await fulfil(holdAgain);
+    const beforeDuplicateHold=await snapshot();
+    await assert.rejects(fulfil(holdAgain,1),/exact_piece_already_held/);
+    assert.deepEqual(await snapshot(),beforeDuplicateHold,"A new operation cannot reserve the same held piece twice");
 
     if (db.native) {
       await db.query(
@@ -486,9 +575,16 @@ async function main() {
         "Two final invoices on different lots for one order commit exactly once",
       );
       assert.equal(await allocated(), 1);
+      const refusal = race.find((r) => r.status === "rejected") as PromiseRejectedResult;
+      assert.match(refusal.reason.message,/order_revision_changed/);
+      const balances = (await db.query<any>("select quantity from inventory_units where id=any($1) order by quantity",[[a.stockId,b.stockId]])).rows.map(row=>Number(row.quantity));
+      assert.deepEqual(balances,[0,2],"Only one competing stock lot is deducted");
+      const current = (await db.query<any>("select document from sales_orders where id=$1",[order.id])).rows[0].document;
+      assert.equal(current.lines[0].invoiced,2);
+      assert.equal(current.lines[0].quantity-current.lines[0].invoiced-current.lines[0].cancelled,0);
     }
     console.log(
-      "PASS Sales V2 / Sales A parity: unit + whole-piece + lot-unit guards, remaining and duplicate-lot caps, no silent order detach, stale/second final invoice rejected, matches immutable, exact lot reserve beyond the 200-row read page." +
+      "PASS Sales V2 / Sales A parity: unit + whole-piece + lot-unit guards, remaining and duplicate-lot caps, no silent order detach, stale/second final invoice rejected, matches immutable, read-only scoped barcode lookup, exact lot reserve and invoice beyond the 200-row read page; stale and duplicate selections atomic." +
         (db.native ? " Native concurrent final-invoice race passed." : ""),
     );
   } finally {

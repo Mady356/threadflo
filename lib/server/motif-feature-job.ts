@@ -3,7 +3,9 @@ import { AuthError } from "./auth";
 import { captureAsset, captureDB, sourceBytes } from "./smart-capture";
 import type { GarmentJob } from "./garment-queue";
 import { LostGarmentLease, type WorkerContext } from "./garment-worker";
-import { embedPinnedRegion } from "@/lib/visual-decomposition/pretrained";
+import { embedPinnedRegion, PinnedRegionExecutionFailure } from "@/lib/visual-decomposition/pretrained";
+import { BASELINE_PIN } from "@/lib/vision/evaluation";
+import { MODEL_EXECUTION_SCHEMA, verifiedModelExecution, type ModelExecution } from "@/lib/vision/worker-execution";
 import { acceptWorkerEmbedding, featureJobKey, motifGalleryEnabled } from "@/lib/vision/motif-gallery";
 import { regionCropBox, type RegionSource } from "@/lib/vision/region-specialists";
 import type { OperationalActor } from "./operational/authz";
@@ -61,7 +63,9 @@ function assertOwned(ctx: WorkerContext) {
 
 export async function runMotifFeatureJob(job: GarmentJob, ctx: WorkerContext, embed: typeof embedPinnedRegion = embedPinnedRegion, load: typeof loadAuthorizedSource = loadAuthorizedSource) {
   const input = inputOf(job);
-  const unavailable = { status: "not_run" as const, checkpointVerified: false, checkpointSha256: null, vector: null, vectorCanonical: null, reason: "DINOv2 ViT-S/14 did not run. No synthetic feature was substituted." };
+  const executionContext = { executionId: randomUUID(), jobId: job.id, jobAttempt: job.attempts };
+  const missing: ModelExecution = { schema: MODEL_EXECUTION_SCHEMA, ...executionContext, ...BASELINE_PIN, checkpointSha256: null, measurement: "synchronized-forward-pass", timer: "perf_counter_ns", device: null, startedAt: null, endedAt: null, elapsedMs: null, status: "unavailable", error: "worker_measurement_unavailable" };
+  const unavailable = { status: "not_run" as const, checkpointVerified: false, checkpointSha256: null, vector: null, vectorCanonical: null, modelExecution: missing, reason: "No eligible feature was published. Model execution availability is recorded separately; no synthetic feature was substituted." };
   assertOwned(ctx);
   let bytes: Buffer | null;
   try { bytes = await load(input); } catch { bytes = null; }
@@ -70,13 +74,20 @@ export async function runMotifFeatureJob(job: GarmentJob, ctx: WorkerContext, em
     await ctx.publish(`${job.claim_token}:complete`, { status: "needs_review", stages: [], output: { ...unavailable, reason: "The saved region changed before the model ran." } });
     return;
   }
-  const embedding = await embed(bytes, input.box);
+  let embedding: Awaited<ReturnType<typeof embedPinnedRegion>>;
+  try { embedding = await embed(bytes, input.box, executionContext); }
+  catch (error) {
+    assertOwned(ctx);
+    const modelExecution = error instanceof PinnedRegionExecutionFailure ? error.modelExecution : { ...missing, error: "worker_execution_failed" };
+    await ctx.publish(`${job.claim_token}:complete`, { status: "failed", error: "model_execution_failed", stages: [], output: { ...unavailable, modelExecution } });
+    return;
+  }
   assertOwned(ctx);
   let stillCurrent = false;
   try { stillCurrent = Boolean(await load(input)); } catch { stillCurrent = false; }
-  const verified = stillCurrent ? acceptWorkerEmbedding(embedding?.vector) : null;
+  const verified = stillCurrent && embedding?.modelExecution?.status !== "failed" ? acceptWorkerEmbedding(embedding?.vector) : null;
   if (!verified || !embedding) {
-    await ctx.publish(`${job.claim_token}:complete`, { status: "needs_review", stages: [], output: unavailable });
+    await ctx.publish(`${job.claim_token}:complete`, { status: stillCurrent ? "failed" : "needs_review", error: stillCurrent ? "model_execution_unavailable" : null, stages: [], output: { ...unavailable, modelExecution: embedding?.modelExecution ?? missing } });
     return;
   }
   const vectorCanonical = JSON.stringify(embedding.vector);
@@ -85,6 +96,7 @@ export async function runMotifFeatureJob(job: GarmentJob, ctx: WorkerContext, em
     output: {
       ...verified, status: "extracted", vector: embedding.vector, vectorCanonical, vectorSha256: createHash("sha256").update(vectorCanonical).digest("hex"),
       checkpointSha256: embedding.checkpointVerified ? embedding.checkpointSha256 : null, checkpointVerified: embedding.checkpointVerified === true, box: input.box,
+      modelExecution: verifiedModelExecution(embedding.modelExecution, { id: job.id, attempt: job.attempts }) ?? missing,
       reason: embedding.checkpointVerified ? "The loaded DINOv2 checkpoint matched the pinned checksum." : "The model pin was declared. The checkpoint file was not loaded, so it is not verified.",
     },
   });

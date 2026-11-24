@@ -4,7 +4,8 @@ import { readdir, readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { STUB_SCHEMA, id, seedReference } from "./vision-motif-identity-fixture.mjs";
-import { runVerifiedEvaluation } from "../lib/vision/verified-evaluation.ts";
+import { attestWorkerExecution, runVerifiedEvaluation } from "../lib/vision/verified-evaluation.ts";
+import { BASELINE_PIN } from "../lib/vision/evaluation.ts";
 
 const names = (await readdir(new URL("../supabase/migrations/", import.meta.url))).filter(name => /^1(0[5-9]|1[0-6])_/.test(name)).sort();
 assert.deepEqual(names, [
@@ -122,17 +123,33 @@ try {
   assert.deepEqual(jobBundle.retrievals[0].candidates, []);
   assert.equal(typeof jobBundle.retrievals[0].reason, "string");
   const jobSplit = jobManifest.document.items[0].split;
-  const jobReport = runVerifiedEvaluation({
+  const jobEvaluationInput = {
     manifest: { id: jobManifest.id, businessId: business, entityId: entity, checksum: jobManifest.checksum, evidenceClass: jobManifest.evidence_class, document: jobManifest.document },
     snapshot: { ...jobBundle.snapshot, dimension: Number(jobBundle.snapshot.dimension) },
     retrievals: jobBundle.retrievals,
     labels: [{ itemId: id(71), verdict: { schema: "threadflo.eval-verification.v1", eligible: true, empiricalEligible: false, expectedId: "identity", labelSource: "confirmed-association", canonicalIdentityId: "identity", reasons: [] } }],
     links: [],
     execution: { available: false, checkpointAttestation: "unavailable", latency: "unavailable", reason: "lineage_unavailable" },
-  });
-  assert.equal(jobReport.exclusions.some(row => row.id === id(71) && row.reason === "retrieval_unavailable"), true);
+  };
+  const jobReport = runVerifiedEvaluation(jobEvaluationInput);
+  assert.equal(jobReport.exclusions.some(row => row.id === id(71) && row.reason === "worker_execution_unavailable"), true);
   assert.equal(jobReport.metrics[jobSplit].novelAbstention.total, 0);
   assert.equal(jobReport.counts.scored, 0);
+  // Engineering checkpoint/lineage fixture: isolate retrieval refusal from missing-worker refusal.
+  // No model timing or successful retrieval result is fabricated by this attestation.
+  const queryReference = jobBundle.evidence[0].reference;
+  assert.ok(queryReference);
+  const availableExecution = attestWorkerExecution({
+    id: id(4010), businessId: business, observationId: queryReference.observationId,
+    revision: queryReference.revision, assetSha256: queryReference.originalSha256, vectorSha256: queryReference.vectorSha256,
+    output: { status: "extracted", checkpointVerified: true, checkpointSha256: BASELINE_PIN.checkpointSha256 },
+  }, { ...queryReference, checkpointVerified: true, checkpointSha256: BASELINE_PIN.checkpointSha256 });
+  assert.equal(availableExecution.available, true);
+  assert.equal(availableExecution.checkpointAttestation, "worker-execution");
+  const retrievalUnavailableReport = runVerifiedEvaluation({ ...jobEvaluationInput, execution: availableExecution });
+  assert.equal(retrievalUnavailableReport.exclusions.some(row => row.id === id(71) && row.reason === "retrieval_unavailable"), true);
+  assert.equal(retrievalUnavailableReport.metrics[jobSplit].novelAbstention.total, 0);
+  assert.equal(retrievalUnavailableReport.counts.scored, 0);
   const collidedItems = [crop("k1", "family-k", "photo-k", "development")];
   const incompatible = document({ "family-k": "development", "family-extra": "holdout" }, collidedItems);
   incompatible.entityId = other;

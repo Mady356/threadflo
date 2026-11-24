@@ -6,6 +6,7 @@ import { sourcePhotoUrl } from "@/lib/vision/guided-flow";
 import { identityView, resolveIdentity, type AssociationState, type IdentityCatalogue } from "@/lib/vision/motif-identities";
 import type { RegionGeometry } from "@/lib/vision/region-geometry";
 import "./motif-identities.css";
+import { MotifReviewProvenance } from "./MotifReviewProvenance";
 
 type Suggestion = { identityId: string; workingName: string; cosine: number };
 type Pending = { summary: string; body: Record<string, unknown>; key: string };
@@ -217,6 +218,8 @@ export function MotifIdentities({ entityId = "", preview = null }: { entityId?: 
           <ul>{view.recent.map(event => <li key={event.id}>{EVENT_LABEL[event.kind] || event.kind}, {event.actor_role}, {new Date(event.created_at).toLocaleString()}{event.rationale ? `. ${event.rationale}` : ""}</li>)}</ul>
         </section>
       ) : null}
+
+      {reference && !preview ? <MotifReviewProvenance key={reference.id} entityId={entityId} referenceId={reference.id} /> : null}
 
       {pending ? (
         <section role="dialog" aria-modal="false" aria-labelledby="motif-confirm" className="mid-confirm">

@@ -28,6 +28,7 @@ type Piece = {
   allocated_line: string | null;
   name: string;
   code: string;
+  availability?: string;
 };
 type State = {
   version: number;
@@ -98,9 +99,14 @@ function SalesOrderFulfilmentWorkspace() {
       null,
     ),
     [selected, setSelected] = useState<Record<string, string>>({}),
-    [purpose, setPurpose] = useState<"reserve" | "invoice">("reserve");
+    [purpose, setPurpose] = useState<"reserve" | "invoice">("reserve"),
+    [barcode, setBarcode] = useState(""),
+    [barcodeLine, setBarcodeLine] = useState(""),
+    [barcodeState, setBarcodeState] = useState("empty"),
+    [barcodeMessage, setBarcodeMessage] = useState("");
   const lock = useRef(false),
-    alive = useRef(true);
+    alive = useRef(true),
+    lookupSequence = useRef(0);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -165,6 +171,15 @@ function SalesOrderFulfilmentWorkspace() {
         localStorage.removeItem(key);
         setPending(null);
       }
+      if (body.outcome === "not_applied" && /piece|revision|variant|article|already held/.test(body.error || "")) {
+        setSelected({});
+        setBarcodeState("stale");
+        setBarcodeMessage("Stale result. The piece or order changed. Look up the barcode again.");
+        try {
+          const fresh = await fetch(`/api/sales/fulfilment?${new URLSearchParams({ entity, order: id })}`, { cache: "no-store" });
+          if (fresh.ok && alive.current) setState(await fresh.json());
+        } catch { /* Keep the authoritative refusal visible if refresh fails. */ }
+      }
       throw Error(body.error || "Check the original operation.");
     }
     localStorage.removeItem(key);
@@ -228,7 +243,43 @@ function SalesOrderFulfilmentWorkspace() {
   function choose(action: "reserve" | "invoice") {
     setPurpose(action);
     setSelected({});
+    setBarcode("");
+    setBarcodeLine(state?.order.lines.find((line) => line.kind === "ready" && line.quantity > line.invoiced + line.cancelled)?.id || "");
+    setBarcodeState("empty");
+    setBarcodeMessage("");
     setSheet("pieces");
+  }
+  async function lookupBarcode() {
+    if (!barcode.trim() || !barcodeLine || locked) return;
+    const sequence = ++lookupSequence.current;
+    setBarcodeState("searching");
+    setBarcodeMessage("Searching for exact piece…");
+    try {
+      const response = await fetch(`/api/sales/fulfilment?${new URLSearchParams({ entity, order: id, line: barcodeLine, barcode: barcode.trim() })}`, { cache: "no-store" });
+      const body = await response.json();
+      if (!alive.current || sequence !== lookupSequence.current) return;
+      if (!response.ok) {
+        setBarcodeState(response.status === 403 ? "permission_denied" : "error");
+        setBarcodeMessage(body.error || "Barcode lookup unavailable. Try again.");
+        return;
+      }
+      setBarcodeState(body.status);
+      const messages: Record<string, string> = {
+        exact_match: "Exact match. Select the piece below. Availability is checked again when you reserve or invoice.",
+        not_found: "Barcode not found in this branch.",
+        not_eligible: body.reason === "barcode_not_unique" ? "This barcode identifies more than one piece. Use its unique physical-piece barcode." : "Not eligible for this order line. Check the product, colour and size.",
+        unavailable: "Already reserved, sold or held from sale. Choose another piece.",
+      };
+      setBarcodeMessage(messages[body.status] || "Barcode lookup unavailable. Try again.");
+      if (body.status === "exact_match" && body.piece) {
+        setState((current) => current ? { ...current, pieces: [body.piece as Piece, ...current.pieces.filter((piece) => piece.id !== body.piece.id)] } : current);
+      }
+    } catch {
+      if (alive.current && sequence === lookupSequence.current) {
+        setBarcodeState("error");
+        setBarcodeMessage("Barcode lookup unavailable. Try again.");
+      }
+    }
   }
   function selection() {
     return Object.entries(selected).flatMap(([stockId, lineId]) => {
@@ -606,7 +657,7 @@ function SalesOrderFulfilmentWorkspace() {
             ))}
             {state.hasMore ? (
               <p role="status">
-                More than 200 eligible pieces. Narrow the order before choosing;
+                More pieces are available. Use an exact barcode when choosing;
                 availability totals shown here are bounded.
               </p>
             ) : null}
@@ -621,7 +672,7 @@ function SalesOrderFulfilmentWorkspace() {
           </strong>
           <Button
             variant="primary"
-            disabled={locked || ready <= 0}
+            disabled={locked || !order.lines.some((line) => line.quantity > line.invoiced + line.cancelled)}
             onClick={() =>
               choose(
                 state.preference === "together" && ready < open
@@ -630,7 +681,7 @@ function SalesOrderFulfilmentWorkspace() {
               )
             }
           >
-            {state.preference === "together" && ready < open
+            {ready <= 0 ? "Choose exact pieces" : state.preference === "together" && ready < open
               ? `Reserve ${ready} ready pieces`
               : `Invoice ${ready} ready pieces`}
           </Button>
@@ -664,7 +715,19 @@ function SalesOrderFulfilmentWorkspace() {
         </Sheet>
       ) : null}
       {state && sheet === "pieces" ? (
-        <Sheet title="Confirm exact pieces" onClose={() => setSheet(null)}>
+        <Sheet title="Confirm exact pieces" onClose={() => { lookupSequence.current++; setSheet(null); }}>
+          <form className="sales-v2-barcode" onSubmit={(event) => { event.preventDefault(); void lookupBarcode(); }}>
+            <label htmlFor="ready-barcode-line">Ready order line</label>
+            <select id="ready-barcode-line" value={barcodeLine} disabled={locked} onChange={(event) => { lookupSequence.current++; setBarcodeLine(event.target.value); setBarcodeState("empty"); setBarcodeMessage(""); }}>
+              {state.order.lines.filter((line) => line.kind === "ready" && line.quantity > line.invoiced + line.cancelled).map((line, index) => <option key={line.id} value={line.id}>{index + 1}. {line.name} · {line.colour || "Any colour"} · {line.size || "Any size"}</option>)}
+            </select>
+            <label htmlFor="ready-piece-barcode">Piece barcode</label>
+            <div className="sales-v2-barcode-entry">
+              <input id="ready-piece-barcode" value={barcode} maxLength={120} autoComplete="off" placeholder="Scan or enter exact barcode" disabled={locked || !barcodeLine} onChange={(event) => { lookupSequence.current++; setBarcode(event.target.value); setBarcodeState("empty"); setBarcodeMessage(""); }} />
+              <button type="submit" className="tf-button" disabled={locked || barcodeState === "searching" || !barcode.trim() || !barcodeLine}>Find piece</button>
+            </div>
+            <small role="status" data-barcode-state={barcodeState}>{barcodeMessage || (barcodeLine ? "Enter or scan the unique barcode on the physical piece." : "Barcode lookup applies to Ready order lines. Match Source items through Purchase.")}</small>
+          </form>
           {state.pieces.map((piece) => {
             const candidates = state.order.lines.filter((line) =>
               matchesOrderPiece(line, piece),
@@ -680,7 +743,7 @@ function SalesOrderFulfilmentWorkspace() {
                     onChange={(e) => {
                       const line =
                         candidates.find((l) => l.id === selected[piece.id]) ||
-                        candidates[0];
+                        candidates.find((l) => l.id === barcodeLine) || candidates[0];
                       if (line)
                         setSelected((old) => {
                           const next = { ...old };
@@ -693,10 +756,10 @@ function SalesOrderFulfilmentWorkspace() {
                   <span>
                     <strong>{piece.name}</strong>
                     <small>
-                      {piece.colour} · {piece.barcode || "Lot"} ·{" "}
+                      {piece.colour} · {piece.size || "Size not recorded"} · {Number(piece.quantity)} · {piece.barcode || "Lot"} ·{" "}
                       {boot.data?.locations.find(
                         (l) => l.id === piece.location_id,
-                      )?.name || "Recorded godown"}
+                      )?.name || "Recorded godown"} · {piece.availability || "Available for selection"}
                     </small>
                   </span>
                 </label>

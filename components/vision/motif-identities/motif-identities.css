@@ -28,3 +28,8 @@
 .mid-promotion-compare dt { color: var(--tf-muted); }
 .mid-promotion-compare dd { margin: 0; font-weight: 600; }
 .mid-promotion-history { display: grid; gap: 2px; padding-left: 18px; }
+
+.mid-blind fieldset { display: grid; gap: 12px; min-width: 0; padding: 12px; border: 1px solid var(--tf-border); border-radius: var(--tf-radius-input); }
+.mid-blind legend { font-size: 14px; font-weight: 600; }
+.mid textarea { width: 100%; min-height: 110px; padding: 10px; border: 1px solid var(--tf-border); border-radius: var(--tf-radius-input); font: inherit; resize: vertical; }
+.mid textarea:focus-visible { outline: 2px solid var(--tf-primary-dark); outline-offset: 2px; }

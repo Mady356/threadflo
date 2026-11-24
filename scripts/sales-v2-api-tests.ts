@@ -10,10 +10,10 @@ const configured = process.env.THREADFLO_SALES_TEST_DATABASE_URL || "",
   url = new URL(configured);
 assert(
   ["127.0.0.1", "localhost"].includes(url.hostname) &&
-    url.port === "55498" &&
+    url.port === (process.env.THREADFLO_SALES_TEST_PORT || "55498") &&
     (url.pathname === "/threadflo_sales_20261001" ||
       /^\/threadflo_sales_v2_test_[a-z0-9_]+$/.test(url.pathname)),
-  "Only the isolated Sales V2 API fixture on port 55498 is allowed",
+  "Only the explicitly configured loopback Sales V2 API fixture is allowed",
 );
 const base = process.env.SALES_API_TEST_BASE || "http://localhost:3199";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));

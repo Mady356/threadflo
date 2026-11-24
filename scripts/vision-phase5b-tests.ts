@@ -55,7 +55,9 @@ function association(patch: Partial<StoredAssociation> = {}): StoredAssociation 
 function identities(extra: StoredIdentity[] = []): StoredIdentity[] {
   return [{ id: identity, businessId: business, entityId: entity, status: "confirmed", canonicalId: null, confirmedBy: "reviewer" }, ...extra];
 }
-const independent = { labelIndependence: "independent" as const, acceptedSuggestion: false };
+const independent = { labelIndependence: "independent" as const, acceptedSuggestion: false,
+  provenanceSchema: "threadflo.independent-review.v1" as const, eligible: true, decision: "identity" as const,
+  identityId: identity, referenceId: "ref-1", referenceRevision: 1, vectorSha256: "abc", decisionIds: ["fixture-independent-review"], decisions: [], disagreement: false };
 const confirmed = verifyStoredLabel({ businessId: business, entityId: entity, reference: reference(), identities: identities(), associations: [association()], review: independent, item: { referenceRevision: 1, vectorSha256: "abc" } });
 assert.equal(confirmed.expectedId, identity);
 assert.equal(confirmed.empiricalEligible, true);
@@ -113,8 +115,8 @@ if (split !== "development" && split !== "validation" && split !== "holdout") th
 const verdict = (expected: string | null) => verifyStoredLabel({ businessId: business, entityId: entity, reference: reference(), identities: identities(), associations: [association({ identityId: expected || identity })], review: independent, item: { referenceRevision: 1, vectorSha256: "abc" } });
 const labels = [
   { itemId: "hit", verdict: { ...verdict(identity), expectedId: identity } },
-  { itemId: "novel-false", verdict: { ...verdict(null), expectedId: null, eligible: false } },
-  { itemId: "novel-empty", verdict: { ...verdict(null), expectedId: null, eligible: false } },
+  { itemId: "novel-false", verdict: { ...verdict(null), expectedId: null, eligible: true, empiricalEligible: true, novelVerified: true } },
+  { itemId: "novel-empty", verdict: { ...verdict(null), expectedId: null, eligible: true, empiricalEligible: true, novelVerified: true } },
   { itemId: "unresolved", verdict: { ...verdict(identity), expectedId: identity } },
   { itemId: "missing", verdict: { ...verdict(identity), expectedId: identity } },
 ];
@@ -134,7 +136,10 @@ assert.equal(report.researchApproval.reasons.includes("verification_unavailable"
 assert.equal(report.researchApproval.activatesProduction, false);
 assert.equal(scored.recallAt1.hit, 1);
 assert.equal(scored.recallAt1.total, 2);
-assert.equal(scored.falseMatches.count, 2);
+assert.equal(scored.falseMatches.count, 1);
+assert.equal(scored.unresolvedCandidateRate.unresolved, 1);
+assert.equal(scored.assessableCoverage.total, 6);
+assert.equal(scored.exclusionRate.excluded, 2);
 assert.equal(scored.novelAbstention.abstained, 1);
 assert.equal(scored.novelAbstention.total, 2);
 assert.equal(report.unresolved.some(row => row.id === "unresolved"), true);
@@ -156,14 +161,14 @@ assert.throws(() => runVerifiedEvaluation({ manifest: moved, snapshot, retrieval
 const unavailableManifest = stored(preparePublication({ businessId: business, entityId: entity, items: [{ ...item("novel-down", "family-down", "photo-down"), novel: true, expectedId: null }], gallery, prior: null }).manifest);
 const unavailableSplit = unavailableManifest.document.items?.[0].split || "holdout";
 if (unavailableSplit !== "development" && unavailableSplit !== "validation" && unavailableSplit !== "holdout") throw new Error("roster");
-const unavailable = runVerifiedEvaluation({ manifest: unavailableManifest, snapshot, retrievals: [{ itemId: "novel-down", status: "not_run", reason: "The query feature is missing or the saved photograph changed.", candidates: [] }], labels: [{ itemId: "novel-down", verdict: { ...verdict(null), expectedId: null, eligible: false } }], links, execution });
+const unavailable = runVerifiedEvaluation({ manifest: unavailableManifest, snapshot, retrievals: [{ itemId: "novel-down", status: "not_run", reason: "The query feature is missing or the saved photograph changed.", candidates: [] }], labels: [{ itemId: "novel-down", verdict: { ...verdict(null), expectedId: null, eligible: true, empiricalEligible: true, novelVerified: true } }], links, execution });
 assert.equal(unavailable.exclusions.some(row => row.id === "novel-down" && row.reason === "retrieval_unavailable"), true);
 assert.equal(unavailable.metrics[unavailableSplit].novelAbstention.total, 0);
 assert.equal(unavailable.metrics[unavailableSplit].novelAbstention.abstained, 0);
 const digestManifest = stored(preparePublication({ businessId: business, entityId: entity, items: [{ ...item("q1", "family-digest", "photo-d"), expectedId: identity, referenceId: "ref-1" }], gallery, prior: null }).manifest);
 const digestJob = { id: "job-1", businessId: business, observationId: "obs-1", revision: 1, assetSha256: "sha-1", vectorSha256: "abc", output: { status: "extracted", checkpointVerified: true, checkpointSha256: pin } };
 function digestInput(patch: Partial<StoredReference> = {}, retrieval: { status: "candidates" | "no_reliable_match" | "not_run"; reason: string; candidates: { referenceId: string; cosine: number }[] } = { status: "candidates", reason: "Uncalibrated ranking. A similar crop is not an accepted motif identity.", candidates: [{ referenceId: "ref-1", cosine: 0.9 }] }, labels: { identities?: StoredIdentity[]; association?: Partial<StoredAssociation> } = {}) {
-  const source = reference({ id: "ref-1", assetId: "photo-d", ...patch });
+  const source = reference({ id: "ref-1", assetId: "photo-d", observationId: "obs-1", originalSha256: "sha-1", checkpointVerified: true, checkpointSha256: pin, ...patch });
   const known = labels.identities ?? identities();
   return { published: true as const, manifest: digestManifest, snapshot, evidence: [{ itemId: "q1", reference: source, identities: known, associations: [association(labels.association)], review: independent, job: digestJob }], catalogue: [{ reference: source, identities: known, associations: [association(labels.association)], review: independent }], retrievals: [{ itemId: "q1", ...retrieval }] };
 }
@@ -179,6 +184,12 @@ const reranked = assembleVerifiedEvaluation(digestInput({}, { status: "candidate
 assert.notEqual(reranked.evidenceDigest, firstDigest.evidenceDigest);
 const reversedRanking = assembleVerifiedEvaluation(digestInput({}, { status: "candidates", reason: "Uncalibrated ranking. A similar crop is not an accepted motif identity.", candidates: [{ referenceId: "ref-1", cosine: 0.9 }, { referenceId: "ref-9", cosine: 0.4 }] }));
 assert.notEqual(reversedRanking.evidenceDigest, reranked.evidenceDigest);
+const digestSplit = digestManifest.document.items![0].split;
+assert.equal(reranked.metrics[digestSplit].recallAt1.hit, 0, "an unresolved first candidate cannot promote the next confirmed identity into rank 1");
+assert.equal(reranked.metrics[digestSplit].recallAtK.hit, 1);
+assert.equal(reranked.metrics[digestSplit].falseMatches.count, 0, "unknown identity is unresolved, not an asserted wrong identity");
+assert.equal(reranked.metrics[digestSplit].unresolvedCandidateRate.unresolved, 1);
+assert.equal(reversedRanking.metrics[digestSplit].recallAt1.hit, 1, "a correct first identity remains a hit when a later candidate is unresolved");
 const failedRetrieval = assembleVerifiedEvaluation(digestInput({}, { status: "not_run", reason: "The query feature is missing or the saved photograph changed.", candidates: [] }));
 const abstained = assembleVerifiedEvaluation(digestInput({}, { status: "no_reliable_match", reason: "No compatible reviewed reference is available for this query.", candidates: [] }));
 assert.notEqual(failedRetrieval.evidenceDigest, abstained.evidenceDigest);

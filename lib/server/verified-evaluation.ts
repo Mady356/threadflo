@@ -13,7 +13,7 @@ export function assertEvaluationEnabled() {
 
 function refused(error: { message?: string } | null, fallback: string) {
   if (!error) return;
-  if (/registry_refused|registry_required|snapshot_refused|report_refused|research_refused/.test(error.message || "")) throw new AuthError("The published evaluation registry does not match this dataset.", 409);
+  if (/registry_refused|registry_required|snapshot_refused|report_refused|research_refused|holdout_membership_frozen|dataset_leakage|eval_source_/.test(error.message || "")) throw new AuthError("The published evaluation registry does not match this dataset.", 409);
   throw new AuthError(fallback, 503);
 }
 

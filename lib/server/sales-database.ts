@@ -175,6 +175,7 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
         ![
           "sales_v2_purchase_candidates",
           "sales_v2_purchase_candidates_page",
+          "sales_v2_ready_barcode_lookup",
           "sales_v2_fulfilment_version",
           "sales_v2_order_fulfilment",
           "sales_v2_fulfilment_command",

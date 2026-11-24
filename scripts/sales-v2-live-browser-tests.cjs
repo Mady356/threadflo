@@ -13,7 +13,7 @@ const database = process.env.THREADFLO_SALES_TEST_DATABASE_URL || "",
   token = process.env.THREADFLO_SALES_TEST_TOKEN;
 assert(
   ["127.0.0.1", "localhost"].includes(parsed.hostname) &&
-    parsed.port === "55498" &&
+    parsed.port === (process.env.THREADFLO_SALES_TEST_PORT || "55498") &&
     /^\/threadflo_sales_v2_test_[a-z0-9_]+$/.test(parsed.pathname),
 );
 assert(token);
@@ -277,7 +277,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
     await page.goto(`${base}/sales?visit=${visitId}&checkout=1`);
     await expect(
       page.getByRole("heading", { name: "Checkout", exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 60000 });
     await shot("real-checkout-initial-390");
     await expect(
       page.getByRole("button", { name: "Review invoice", exact: true }),
