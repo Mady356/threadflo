@@ -58,7 +58,8 @@ exports.installPurchaseEvidence = (page, { out, fixtureIdentity }) => {
     assert(!identity.frameworkOverlay, "Screenshot has no framework error overlay");
     const result = await screenshot(options), file = basename(options.path);
     const state = file.replace(/-(?:320|360|390|412|430|1440)\.png$/, "").replace(/\.png$/, "");
-    const record = { file, state, figmaNode: frames[state] || null, route: new URL(page.url()).pathname + new URL(page.url()).search, viewport: page.viewportSize(), fixtureIdentity, baseCommit, sourceFingerprint, capturedAt: new Date().toISOString(), ...identity };
+    const nodeState = /^node-(\d+)-(\d+)$/.exec(state);
+    const record = { file, state, figmaNode: frames[state] || (nodeState ? `${nodeState[1]}:${nodeState[2]}` : null), route: new URL(page.url()).pathname + new URL(page.url()).search, viewport: page.viewportSize(), fixtureIdentity, baseCommit, sourceFingerprint, capturedAt: new Date().toISOString(), ...identity };
     records.push(record);
     writeFileSync(options.path + ".json", JSON.stringify(record, null, 2));
     writeFileSync(out + "/screenshot-provenance.json", JSON.stringify({ records, consoleMessages, visualAcceptance: "Separate independent comparison required; no automatic PASS." }, null, 2));

@@ -97,7 +97,7 @@ export function RecordedPurchase({
           </small>
           <div className="wf-review-row">
             <span>
-              {quantities} · {doc.lines.length} invoice lines
+              {quantities} · {doc.lines.length} invoice {doc.lines.length === 1 ? "line" : "lines"}
             </span>
             <strong>{money(totals.net)}</strong>
           </div>
@@ -209,14 +209,14 @@ export function RecordedPurchase({
             </Button>
           </div>
           <hr />
-          <Button
+          {hasPurchaseSource(doc) ? <Button
             variant="navigation"
             disabled={!original || !hasPurchaseSource(doc)}
             onClick={original}
           >
             <span>Original supplier invoice</span>
             <small>Open ›</small>
-          </Button>
+          </Button> : <div className="purchase-recorded-absent-source"><span>Original invoice</span><small>Not attached</small></div>}
           <hr />
           <Button
             variant="navigation"

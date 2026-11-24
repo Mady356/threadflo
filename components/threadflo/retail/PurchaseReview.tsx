@@ -11,11 +11,12 @@ import {
   invoiceInterstate,
   hasPurchaseSource,
 } from "@/lib/threadflo/purchase-invoice";
-import { receiptPartitions } from "@/lib/threadflo/receipt-partitions";
+import { receiptPartitions, partitionErrors } from "@/lib/threadflo/receipt-partitions";
 import {
   receiptSummary,
   receiptInvoicedSummary,
   receivingAllocations,
+  receivingErrors,
 } from "@/lib/threadflo/purchase-receiving";
 import {
   Button,
@@ -106,6 +107,25 @@ export function RetailPurchaseReview({
   const missingTax = errors.some((error) =>
     /HSN|GST|place of supply/i.test(error),
   );
+  const itemIssues = doc.lines.filter(item => item.ocrUnresolved ||
+    !/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(item.hsn || "").trim()) ||
+    item.gst === undefined || item.gst === "" || !Number.isFinite(Number(item.gst)) ||
+    Number(item.gst) < 0 || Number(item.gst) > 100);
+  const allocationErrors = new Map(doc.lines.map(item => [item.id, [
+    ...partitionErrors(item),
+    ...receivingErrors([item], String(doc.h.godown || ""), places.map(place => place.id)),
+  ]]));
+  const allocationIssues = doc.lines.filter(item => allocationErrors.get(item.id)?.length);
+  function allocationMessage(item: VoucherLine) {
+    const unassigned = receivingAllocations(item, String(doc.h.godown || "")).filter(row => !row.colour && !row.size).reduce((sum, row) => sum + number(row.quantity), 0);
+    return item.receiptVariantPlan && unassigned > 0
+      ? `${item.name}: ${unassigned} ${item.unit || "pcs"} not assigned to a colour/size.`
+      : allocationErrors.get(item.id)?.[0];
+  }
+  function reviewItem(id: string) {
+    setExpanded(id);
+    requestAnimationFrame(() => document.getElementById(`purchase-review-item-${id}`)?.scrollIntoView({ block: "nearest" }));
+  }
   let candidates: { id: string; name: string; code: string }[] = [];
   try {
     candidates = JSON.parse(String(line?.matchCandidates || "[]"));
@@ -248,6 +268,10 @@ export function RetailPurchaseReview({
             alt=""
           />
         </button>
+        {itemIssues.length ? <div className="purchase-review-attention" role="status">
+          <span>{itemIssues.length} {itemIssues.length === 1 ? "detail needs" : "details need"} checking</span>
+          <Button variant="navigation" onClick={() => reviewItem(itemIssues[0].id)}>{itemIssues[0].name} · {!/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(itemIssues[0].hsn || "").trim()) ? "HSN" : "Item details"} ›</Button>
+        </div> : null}
         <div className="purchase-items-heading">
           <strong>Items · {doc.lines.length}</strong>
           <TertiaryAction onClick={addItem}>
@@ -268,7 +292,7 @@ export function RetailPurchaseReview({
           const groups = receiptPartitions(item),
             photoUrl = photoFor(item);
           return (
-            <article className="purchase-product-card" key={item.id}>
+            <article className="purchase-product-card" id={`purchase-review-item-${item.id}`} key={item.id}>
               <div className="purchase-product-identity">
                 <button
                   type="button"
@@ -395,6 +419,7 @@ export function RetailPurchaseReview({
                 </div>
               ) : null}
               {expanded === item.id && groups.some((row) => row.colour) ? <small className="purchase-expanded-colour-help">Tap {[...new Set(groups.map((row) => row.colour).filter(Boolean))].join(" / ")} to edit sizes and quantities.</small> : null}
+              {allocationErrors.get(item.id)?.length ? <p className="purchase-item-validation" role="status">{allocationMessage(item)}<small>Fix quantities before confirming.</small></p> : null}
               <TertiaryAction
                 onClick={() => {
                   setAddingColour(true);
@@ -510,14 +535,22 @@ export function RetailPurchaseReview({
         <strong>
           {money(t.net)} ·{" "}
           {receiptInvoicedSummary(doc)}{" "}
-          · {doc.lines.length} items
+          · {doc.lines.length} {doc.lines.length === 1 ? "item" : "items"}
         </strong>
         <Button
           variant="primary"
-          disabled={busy || (!expanded && errors.length > 0)}
-          onClick={() => expanded ? setExpanded(null) : setPreview(true)}
+          disabled={busy || (!expanded && errors.length > 0 && !allocationIssues.length)}
+          onClick={() => {
+            if (expanded) setExpanded(null);
+            else if (allocationIssues.length) {
+              const first = allocationIssues[0];
+              if (allocationErrors.get(first.id)?.some(error => /location/i.test(error))) setReceiving(true);
+              else { setAddingColour(false); setColours(first.id); }
+            }
+            else setPreview(true);
+          }}
         >
-          {expanded ? "Apply item details" : "Review purchase entry"}
+          {expanded ? "Apply item details" : allocationIssues.length ? "Go to first issue" : "Review purchase entry"}
         </Button>
         <Button disabled={busy} onClick={leave}>
           Save draft

@@ -23,11 +23,12 @@ import {
   taxMoney,
 } from "../ui";
 import { PrimaryActionBar } from "../foundation";
+import { ProductionFlow } from "../production/ProductionFlow";
 import { ModuleNavigation } from "../ModuleNavigation";
 import "./purchase-receiving.css";
 import "./purchase-return.css";
 import { AmountCorrection } from "./AmountCorrection";
-import { SupplierCreditNote } from "./SupplierCreditNote";
+import { SupplierCreditNote, SupplierCreditNoteView } from "./SupplierCreditNote";
 import { PurchaseLinkedShare } from "./PurchaseLinkedShare";
 
 const Scanner = dynamic(() =>
@@ -96,6 +97,8 @@ const dateLabel = (value: string) =>
     year: "numeric",
   });
 const rounded = (value: number) => Math.round(value * 1000) / 1000;
+const returnQuantity = (value: number, unit: string) =>
+  `${rounded(value)} ${value === 1 && unit === "pcs" ? "pc" : unit}`;
 const returnMoney = (value: number) =>
   Math.round(value * 100) % 100 === 0 ? money(value) : taxMoney(value);
 
@@ -132,6 +135,8 @@ function PurchaseReturnFlow() {
     [reason, setReason] = useState("Incorrect goods"),
     [search, setSearch] = useState(""),
     [scan, setScan] = useState(false),
+    [scanMatch, setScanMatch] = useState<Item | null>(null),
+    [reasonOpen, setReasonOpen] = useState(false),
     [busy, setBusy] = useState(false),
     [intent, setIntent] = useState<Intent | null>(null),
     [result, setResult] = useState<any>(null),
@@ -511,7 +516,7 @@ function PurchaseReturnFlow() {
       return totals;
     }, {}),
     selectedUnitSummary = Object.entries(selectedUnitTotals)
-      .map(([unit, count]) => `${rounded(count)} ${unit}`)
+      .map(([unit, count]) => returnQuantity(count, unit))
       .join(" / "),
     selectedFooterSummary = !selectedItems.length
       ? `No items selected · source ${plan?.reference || plan?.invoice || ""}`
@@ -638,7 +643,7 @@ function PurchaseReturnFlow() {
             placeholder="Search or scan to add return item"
             value={search}
             onChange={setSearch}
-            onScan={() => setScan(true)}
+            onScan={() => { setScanMatch(null); setScan(true); }}
           />
         </div>
       ) : null}
@@ -706,25 +711,10 @@ function PurchaseReturnFlow() {
               </div>
               <small>{dateLabel(plan.date)}</small>
             </section>
-            <label className="purchase-return-reason">
+            <button type="button" className="purchase-return-reason" aria-label="Return reason" disabled={Boolean(intent)} onClick={() => setReasonOpen(true)}>
               <span>Reason</span>
-              <select
-                aria-label="Return reason"
-                disabled={Boolean(intent)}
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-              >
-                {[
-                  "Incorrect goods",
-                  "Damaged goods",
-                  "Short length",
-                  "Sent more than ordered",
-                  "Other",
-                ].map((value) => (
-                  <option key={value}>{value}</option>
-                ))}
-              </select>
-            </label>
+              <strong>{reason}</strong>
+            </button>
             <strong>Items being returned</strong>
             {plan.items
               .filter((item) =>
@@ -732,6 +722,7 @@ function PurchaseReturnFlow() {
                   .toLowerCase()
                   .includes(search.toLowerCase()),
               )
+              .sort((a, b) => Number(Boolean(allocations[b.id]?.length)) - Number(Boolean(allocations[a.id]?.length)))
               .map((item) => {
                 const rows = allocations[item.id],
                   received =
@@ -962,10 +953,9 @@ function PurchaseReturnFlow() {
                 </>
               ) : (
                 <strong>
-                  {new Set(lines.map((line) => line.itemId)).size} items ·{" "}
-                  {quantity}{" "}
-                  {plan.items.find((item) => item.id === lines[0]?.itemId)
-                    ?.unit || "pcs"}
+                  {selectedItems.length === 1
+                    ? [selectedItems[0].name, [selectedItems[0].colour, selectedItems[0].size].filter(Boolean).join(" / ")].filter(Boolean).join(" · ")
+                    : `${selectedItems.length} items · ${selectedUnitSummary}`}
                 </strong>
               )}
               {[...new Set(lines.map((line) => line.itemId))].map((itemId) => {
@@ -987,7 +977,7 @@ function PurchaseReturnFlow() {
                             .join(" · ")}
                         </span>
                         <span>
-                          {count} {item?.unit || "pcs"}
+                          {returnQuantity(count, item?.unit || "pcs")}
                         </span>
                       </div>
                     ) : null}
@@ -996,17 +986,15 @@ function PurchaseReturnFlow() {
                         recorded
                           ? ""
                           : [
-                              item?.name,
-                              [item?.colour, item?.size]
-                                .filter(Boolean)
-                                .join(" / "),
-                              `${count} ${item?.unit || "pcs"}`,
+                              ...(selectedItems.length === 1 ? [] : [item?.name,
+                                [item?.colour, item?.size].filter(Boolean).join(" / ")]),
+                              returnQuantity(count, item?.unit || "pcs"),
                             ]
                               .filter(Boolean)
                               .join(" · "),
                         ...parts.map(
                           (line) =>
-                            `${plan.locations.find((location) => location.id === line.location)?.name || "Location unavailable"} ${line.quantity}`,
+                            `${plan.locations.find((location) => location.id === line.location)?.name || "Location unavailable"}${!recorded && parts.length === 1 ? "" : ` ${line.quantity}`}`,
                         ),
                       ]
                         .filter(Boolean)
@@ -1069,7 +1057,7 @@ function PurchaseReturnFlow() {
             </section>
             {!recorded ? (
               <p>
-                The original invoice remains unchanged. Supplier credit note is
+                {lines.map(line => `${plan.locations.find(location => location.id === line.location)?.name || "Location unavailable"} −${returnQuantity(line.quantity, plan.items.find(item => item.id === line.itemId)?.unit || "units")}`).join(", ")} on confirmation. The original invoice remains unchanged. Supplier credit note is
                 tracked separately.
               </p>
             ) : (
@@ -1169,34 +1157,8 @@ function PurchaseReturnFlow() {
           onLinked={setLinked}
         />
       ) : null}
-      {creditView && linked ? (
-        <Sheet
-          title="Supplier credit note"
-          onClose={() => setCreditView(false)}
-        >
-          <section className="purchase-return-summary">
-            <strong>{linked.reference}</strong>
-            <small>{linked.accounting_date}</small>
-            <div className="purchase-financial-row">
-              <span>Credit amount</span>
-              <span>{returnMoney(linked.amount)}</span>
-            </div>
-            <small>
-              Linked supplier evidence · no refund settlement is recorded by
-              this link.
-            </small>
-            {linked.attachment_id ? (
-              <a
-                className="tf-navigation-row"
-                href={`/api/purchase-invoices/credit-file?purchase=${purchase}&id=${linked.attachment_id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View attached supplier document
-              </a>
-            ) : null}
-          </section>
-        </Sheet>
+      {creditView && linked && plan ? (
+        <SupplierCreditNoteView purchaseId={purchase} note={linked} invoice={plan.invoice} supplier={plan.supplier} expected={total} onClose={() => setCreditView(false)} />
       ) : null}
       {shareOpen ? (
         <PurchaseLinkedShare
@@ -1237,9 +1199,24 @@ function PurchaseReturnFlow() {
       {scan ? (
         <Scanner
           open
-          title="Find original purchase item"
+          title="Scan return item"
+          reviewOnly
           onClose={() => setScan(false)}
+          renderPresentation={({ cameraArea, status, manualCode, setManualCode, lookup }) => (
+            <ProductionFlow label="Scan return item" onClose={() => setScan(false)}>
+              <TaskHeader title="Scan return item" context={`${plan?.invoice || "Purchase"} · selected purchase`} onBack={() => setScan(false)} backLabel="Back to return" />
+              <div className="purchase-return-content purchase-return-scan" data-figma-node="2387:9992">
+                <section className="purchase-return-scan-camera"><p>Scan an item from the selected purchase</p>{cameraArea}</section>
+                <small>Only match items from {plan?.invoice}. Review the item and return quantity after scanning.</small>
+                <p role="status">{status}</p>
+                <details><summary>Enter a barcode manually</summary><EditableField label="Barcode"><input aria-label="Return item barcode" value={manualCode} onChange={event => { setScanMatch(null); setManualCode(event.target.value); }} onKeyDown={event => { if (event.key === "Enter") void lookup(); }} /></EditableField><Button onClick={() => void lookup()}>Find item</Button></details>
+                {scanMatch ? <section className="purchase-return-summary"><strong>{[scanMatch.name, scanMatch.colour, scanMatch.size].filter(Boolean).join(" · ")}</strong><small>Matched to this original purchase. Review available quantities before confirming a return.</small></section> : null}
+              </div>
+              <PrimaryActionBar flow><Button variant="primary" disabled={!scanMatch} onClick={() => { if (!scanMatch) return; if (!allocations[scanMatch.id]?.length) select(scanMatch); setSearch(""); setScan(false); }}>Use matched item</Button><Button onClick={() => setScan(false)}>Back to return</Button></PrimaryActionBar>
+            </ProductionFlow>
+          )}
           onScanValue={async (code) => {
+            setScanMatch(null);
             try {
               const response = await fetch(
                   `/api/purchase-invoices/reversal?id=${encodeURIComponent(purchase)}&code=${encodeURIComponent(code)}`,
@@ -1257,17 +1234,20 @@ function PurchaseReturnFlow() {
                     : "This barcode is not currently returnable against this original purchase.",
                 );
               const item = matches[0];
-              if (!allocations[item.id]?.length) select(item);
-              setSearch("");
-              setScan(false);
+              setScanMatch(item);
               return true;
             } catch (failure) {
-              setError((failure as Error).message);
+              // The scanner owns lookup errors; closing it preserves the return draft.
               throw failure;
             }
           }}
         />
       ) : null}
+      {reasonOpen ? <div className="purchase-return-reason-overlay" data-figma-node="2389:7103"><Sheet compact title="Return reason" headerAction={<span aria-hidden="true" />} onClose={() => setReasonOpen(false)}>
+        {["Incorrect goods", "Damaged goods"].map(value => <Button key={value} variant={reason === value ? "primary" : undefined} onClick={() => { setReason(value); setReasonOpen(false); }}>{value}</Button>)}
+        <details><summary>More reasons</summary>{["Short length", "Sent more than ordered", "Other"].map(value => <Button key={value} onClick={() => { setReason(value); setReasonOpen(false); }}>{value}</Button>)}</details>
+        <Button onClick={() => setReasonOpen(false)}>Cancel</Button>
+      </Sheet></div> : null}
     </section>
   );
 }

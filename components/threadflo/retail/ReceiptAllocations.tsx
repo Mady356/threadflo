@@ -44,6 +44,7 @@ export function ReceiptAllocations({
     variants.length > 1 &&
     (receiptQuantity(line) < number(line.qty) ||
       groups.length > 1 ||
+      rows.some(row => row.id === `${line.id}:unspecified` && row.quantity > 0) ||
       rows.reduce((sum, row) => sum + row.quantity, 0) !==
         receiptQuantity(line));
   return (

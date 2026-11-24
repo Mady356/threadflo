@@ -88,6 +88,9 @@
   min-height: 44px;
   background: var(--tf-card);
 }
+.purchase-review-attention { display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--tf-primary-soft); border-radius:10px; padding:0 10px; font:400 11px/15px var(--tf-font); }
+.purchase-item-validation { margin:0; padding:8px; background:#fff1d6; color:#80551c; border-radius:6px; font:400 11px/15px var(--tf-font); }
+.purchase-item-validation > small { display:block; margin-top:3px; font:inherit; }
 .purchase-items-heading > strong {
   font-size: 14px;
   font-weight: 600;
@@ -217,6 +220,23 @@
   display: grid;
   gap: 12px;
 }
+.tf-app.tf-approved .purchase-add-colour-overlay > .tf-overlay { background: transparent; }
+.tf-app.tf-approved .purchase-add-colour-overlay .tf-sheet {
+  height: min(586px, calc(100dvh - 16px));
+  max-height: calc(100dvh - 16px);
+  padding: 20px;
+  gap: 10px;
+  overflow: hidden;
+}
+.purchase-add-colour-overlay .tf-grab { flex:none; margin:0; }
+.purchase-add-colour-overlay .tf-sheet-head { height:29px; min-height:29px; flex:none; position:relative; }
+.purchase-add-colour-content { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+.purchase-add-colour-content > small { flex:none; color:var(--tf-muted); font:400 11px/15px var(--tf-font); }
+.purchase-add-colour-content > .purchase-variant-fields { flex:none; }
+.purchase-add-colour-overlay .tf-editable-field { min-height: 59px; padding: 10px; gap: 4px; }
+.purchase-add-colour-overlay .tf-editable-field > span { font: 400 11px/15px var(--tf-font); }
+.purchase-add-colour-overlay .tf-editable-field > input { min-height: 18px; font: 500 13px/18px var(--tf-font); }
+.purchase-add-colour-overlay .purchase-variant-fields { gap: 12px; }
 .purchase-variant-size {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -410,6 +430,9 @@
   transform-origin: top left;
 }
 .purchase-entry-document-preview > .wf-document-full { width: 595px; }
+.purchase-entry-document-preview:has(> .wf-document-full) { padding: 0; }
+.purchase-entry-document-preview .pi-table-head > :nth-child(2),
+.purchase-entry-document-preview .pi-table-total > :nth-child(2) { text-align: left; }
 .purchase-entry-document-preview .pi-preview-paper {
   width: 595px;
   min-height: 842px;
@@ -559,3 +582,4 @@
   overflow-wrap: anywhere;
   text-align: right;
 }
+.purchase-recorded-actions > .purchase-recorded-absent-source { min-height: 62px; justify-content: space-between; align-items: center; }

@@ -77,11 +77,11 @@ export function PurchaseEntryPreview({
       <TaskHeader
         title="Purchase entry"
         context={
-          readOnly ? String(doc.h.bill_no || "") : "Preview before confirming"
+          expanded ? "Full document" : readOnly ? String(doc.h.bill_no || "") : "Preview before confirming"
         }
-        onBack={back}
+        onBack={expanded ? () => setExpanded(false) : back}
         backLabel={
-          readOnly ? "Back to recorded purchase" : "Back to edit purchase"
+          expanded ? "Back to preview" : readOnly ? "Back to recorded purchase" : "Back to edit purchase"
         }
         backDisabled={busy}
       />
@@ -113,7 +113,7 @@ export function PurchaseEntryPreview({
             singlePagePreview={singlePage}
           />
         </div>
-        <button
+        {!expanded ? <button
           className="wf-text-action"
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
@@ -121,7 +121,7 @@ export function PurchaseEntryPreview({
           {expanded
             ? "Fit document"
             : "Full document · open to read all details"}
-        </button>
+        </button> : null}
       </div>
       {errors.length ? (
         <p className="wf-preview-error" role="alert">
@@ -129,6 +129,7 @@ export function PurchaseEntryPreview({
         </p>
       ) : null}
       <PrimaryActionBar flow>
+        {expanded ? <Button onClick={() => setExpanded(false)}>Close preview</Button> : <>
         <Button
           variant="primary"
           disabled={busy || errors.length > 0 || !Number.isFinite(totals.net)}
@@ -145,6 +146,7 @@ export function PurchaseEntryPreview({
             Back to edit
           </Button>
         ) : null}
+        </>}
       </PrimaryActionBar>
     </ProductionFlow>
   );

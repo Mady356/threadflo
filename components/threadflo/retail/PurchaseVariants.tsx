@@ -229,11 +229,14 @@ export function PurchaseVariants({
   );
   if (adding)
     return (
-      <Sheet compact title="Add colour" onClose={onClose}>
+      <div className="purchase-add-colour-overlay" data-figma-node="2387:2484">
+      <Sheet title="Add colour" onClose={onClose}>
+        <div className="purchase-add-colour-content">
         <small>
           {line.name} · Supplier article {line.supplierCode}
         </small>
         {fields}
+        </div>
         <Button
           variant="primary"
           disabled={
@@ -248,6 +251,7 @@ export function PurchaseVariants({
           Cancel
         </Button>
       </Sheet>
+      </div>
     );
   return (
     <ProductionFlow label="Colours & sizes" onClose={onClose}>

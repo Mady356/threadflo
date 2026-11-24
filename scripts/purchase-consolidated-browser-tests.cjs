@@ -274,6 +274,7 @@ let browser;
       },
     });
   });
+  let supplierSlice = { supplierId: supplier, products: [], itemMasters: [], lines: {}, codes: [] };
   await page.route("**/api/purchase-invoices/source?**", (r) =>
     r.fulfill({
       json: {
@@ -286,13 +287,7 @@ let browser;
           },
         ],
         codes: [],
-        slice: {
-          supplierId: supplier,
-          products: [],
-          itemMasters: [],
-          lines: {},
-          codes: [],
-        },
+        slice: supplierSlice,
       },
     }),
   );
@@ -362,13 +357,14 @@ let browser;
                 matchCandidates: JSON.stringify(choices),
               };
             }
+            const selectedSavedProduct = supplierSlice.products.some(product => product.id === line.selectedProductId && product.supplier_id === supplier);
             return {
               ...line,
               code:
                 line.code ||
                 "Fixture/Kurta/" + (line.supplierCode || "Pending"),
-              purchaseMatch: "new",
-              purchaseNewItem: true,
+              purchaseMatch: selectedSavedProduct ? "exact" : "new",
+              purchaseNewItem: !selectedSavedProduct,
               needsSetup: false,
             };
           }),
@@ -384,9 +380,11 @@ let browser;
       },
     }),
   );
-  await page.route("**/api/purchase-invoices/reversal?**", (r) =>
-    r.fulfill({ json: plan }),
-  );
+  await page.route("**/api/purchase-invoices/reversal?**", (r) => {
+    const url = new URL(r.request().url()), code = url.searchParams.get("code");
+    assert.equal(url.searchParams.get("id"), purchase, "Return lookup is scoped to the selected original Purchase");
+    return r.fulfill({ json: code ? { ...plan, scanItemIds: code === "VALID-FIXTURE-BARCODE" ? [plan.items[0].id] : [] } : plan });
+  });
   await page.route("**/api/purchase-invoices/return-batch**", (r) => {
     if (r.request().method() === "GET")
       return r.fulfill({
@@ -482,6 +480,27 @@ let browser;
       });
     return r.fulfill({ json: record });
   });
+  if (process.env.PURCHASE_FINAL_VARIANT_ONLY === "1") {
+    await require("./purchase-final-state-scenarios.cjs").incrementalVariantState({ page, out, base, document, entity, main, retainedDrafts });
+    assert.deepEqual(errors, []);
+    console.log("PASS explicit multi-size allocation when pending stock becomes fully received");
+    return;
+  }
+  if (process.env.PURCHASE_FINAL_CAMERA_ONLY === "1") {
+    await require("./purchase-final-state-scenarios.cjs").cameraStates({ page, out, base, document, entity, retainedDrafts });
+    assert.deepEqual(errors, []);
+    console.log("PASS simulated-browser Purchase camera readiness, capture, Retake and saved-photo recovery; physical hardware NOT VERIFIED");
+    return;
+  }
+  if (process.env.PURCHASE_FINAL_ENTRY_ONLY === "1" || process.env.PURCHASE_FINAL_CANCEL_ONLY === "1") {
+    await page.goto(base + "/purchase");
+    await require("./purchase-final-state-scenarios.cjs").entryAndReceivingStates({ page, out, base, document,
+      manual: { ...structuredClone(document), lines: [], h: { ...document.h, purchase_manual_entry: true } },
+      entity, supplier, main, showroom, retainedDrafts, setSupplierSlice: value => { supplierSlice = value; } });
+    assert.deepEqual(errors, []);
+    console.log("PASS additional populated-item, document and receiving states with fictional API fixtures");
+    return;
+  }
   await page.goto(base + "/purchase");
   await page.getByRole("heading", { name: "Purchase", exact: true }).waitFor();
   await expect(page.locator(".purchase-home-records article")).toHaveCount(2);
@@ -542,11 +561,16 @@ let browser;
   assert(new URL(page.url()).searchParams.get("purchase") === purchase);
   await expect(page.getByRole("button", { name: "Review return", exact: true })).toBeDisabled();
   await page.screenshot({ path: out + "/return-no-items-390.png" });
+  if (process.env.PURCHASE_FINAL_STATES === "1") {
+    await require("./purchase-final-state-scenarios.cjs").returnDraftStates({ page, out, plan, main, showroom });
+  }
   await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`No items selected · source ${plan.invoice}`);
   await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar small')).toHaveText('Select items and quantities before recording.');
   await expect(page.locator('.purchase-return-workspace[data-figma-node="2387:9277"] > .purchase-return-content')).toHaveCSS('background-color', 'rgb(249, 247, 250)');
   const unselectedCards=page.locator('.purchase-return-source').filter({has:page.getByRole('button',{name:'+ Add',exact:true})});
   await expect(unselectedCards).toHaveCount(2);
+  writeFileSync(out + "/unselected-return-geometry.json", JSON.stringify(await unselectedCards.evaluateAll(elements => elements.map(element => ({ text: element.textContent, height: element.getBoundingClientRect().height, width: element.getBoundingClientRect().width, font: getComputedStyle(element).font, html: element.innerHTML }))), null, 2));
+  await page.screenshot({ path: out + "/return-empty-restored-390.png" });
   assert.ok((await unselectedCards.evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().height))).every(height=>Math.abs(height-62)<=1),'Unselected return cards keep the source62px density and full44px Add target');
   await page
     .getByRole("button", { name: "+ Add", exact: true })
@@ -656,6 +680,16 @@ let browser;
     .waitFor();
   assert.equal(credit.amount, 1417.5);
   await page.screenshot({path:out+'/return-credit-linked-390.png'});
+  if (process.env.PURCHASE_FINAL_STATES === "1") {
+    await page.getByRole("button", { name: "Supplier credit note Linked", exact: true }).click();
+    const view = page.getByRole("dialog", { name: "Supplier credit note", exact: true });
+    await expect(view.getByLabel("Linked credit note number", { exact: true })).toHaveValue("CN-QA-1");
+    await expect(view.getByLabel("Linked credit note number", { exact: true })).not.toBeEditable();
+    await expect(view).toContainText("No document attached");
+    await page.screenshot({ path: out + "/node-2387-10235-390.png" });
+    await view.getByRole("button", { name: "Done", exact: true }).click();
+    assert.equal(returnCalls, 2, "Opening documentary evidence never posts another return");
+  }
   await page
     .getByRole("button", { name: "Share return record", exact: true })
     .click();
@@ -1411,6 +1445,12 @@ let browser;
   assert.deepEqual(partialPreviewSaved.lines.map(line => Number(line.receivedQty)), [8, 8]);
   assert.equal(partialPreviewSaved.confirmed, false, "Preview before confirmation does not record the Purchase");
   assert.equal(partialPreviewSaved.recordId, undefined, "Preview does not manufacture a recorded Purchase ID");
+  if (process.env.PURCHASE_FINAL_STATES === "1") {
+    await require("./purchase-final-state-scenarios.cjs").entryAndReceivingStates({
+      page, out, base, document, manual, entity, supplier, main, showroom, retainedDrafts,
+      setSupplierSlice: (value) => { supplierSlice = value; },
+    });
+  }
   assert.deepEqual(errors, []);
   writeFileSync(
     out + "/results.json",

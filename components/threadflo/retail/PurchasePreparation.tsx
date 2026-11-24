@@ -139,7 +139,17 @@ export function PurchaseSupplier({
   onClose: () => void;
   onCreated: () => void;
 }) {
-  const [adding, setAdding] = useState(false),
+  function retainedFields(): Record<string, string> {
+    try {
+      const request = JSON.parse(String(doc.h.purchase_supplier_create_request || "null"));
+      if (request) return { supplier_name: String(request.name || ""), supplier_gstin: String(request.gstin || ""), supplier_phone: String(request.phone || ""), supplier_address: String(request.address || "") };
+      const fields = JSON.parse(String(doc.h.purchase_supplier_form_draft || "null"));
+      if (fields) return fields;
+    } catch { /* Keep the original retained request; never replace its operation ID here. */ }
+    return {};
+  }
+  const [adding, setAdding] = useState(Boolean(doc.h.purchase_supplier_create_request || doc.h.purchase_supplier_form_draft)),
+    [formFields, setFormFields] = useState<Record<string, string>>(retainedFields),
     [query, setQuery] = useState(""),
     [records, setRecords] = useState<Supplier[]>([]),
     [offset, setOffset] = useState(0),
@@ -177,10 +187,28 @@ export function PurchaseSupplier({
       controller.abort();
     };
   }, [adding, query, offset, retry]);
-  const set = (key: string, value: string) =>
-    update((doc) => {
-      doc.h[key] = value;
-    });
+  function set(key: string, value: string) {
+    const next = { ...formFields, [key]: value };
+    setFormFields(next);
+    update(value => { value.h.purchase_supplier_form_draft = JSON.stringify(next); });
+  }
+  function beginAdding() {
+    let fields = retainedFields();
+    if (!Object.keys(fields).length) {
+      const name = query.trim() || (!doc.h.party ? String(doc.h.supplier_name || "") : ""),
+        retainGuess = !doc.h.party && (!query.trim() || name === String(doc.h.supplier_name || ""));
+      fields = { supplier_name: name, supplier_gstin: retainGuess ? String(doc.h.supplier_gstin || "") : "", supplier_phone: retainGuess ? String(doc.h.supplier_phone || "") : "", supplier_address: retainGuess ? String(doc.h.supplier_address || "") : "" };
+    }
+    setFormFields(fields); setAdding(true); setError("");
+    update(value => { value.h.purchase_supplier_form_draft = JSON.stringify(fields); });
+  }
+  function cancelAdding() {
+    if (!doc.h.purchase_supplier_create_request) {
+      update(value => { delete value.h.purchase_supplier_form_draft; });
+      setFormFields({}); setError("");
+    }
+    setAdding(false);
+  }
   function choose(record: Supplier) {
     update((value) => {
       Object.assign(value.h, {
@@ -192,19 +220,20 @@ export function PurchaseSupplier({
         purchase_supplier_state: "matched",
       });
       delete value.h.retail_matching_key;
+      delete value.h.purchase_supplier_form_draft;
     });
     onClose();
   }
   async function save() {
     if (busy) return;
     if (!doc.h.purchase_supplier_create_request) {
-      const gst = String(doc.h.supplier_gstin || "")
+      const gst = String(formFields.supplier_gstin || "")
           .trim()
           .toUpperCase(),
-        phone = String(doc.h.supplier_phone || "").trim(),
-        address = String(doc.h.supplier_address || "").trim();
+        phone = String(formFields.supplier_phone || "").trim(),
+        address = String(formFields.supplier_address || "").trim();
       if (
-        !String(doc.h.supplier_name || "").trim() ||
+        !String(formFields.supplier_name || "").trim() ||
         phone.length > 40 ||
         address.length > 1000 ||
         (gst && !/^\d{2}[A-Z0-9]{13}$/.test(gst))
@@ -224,15 +253,19 @@ export function PurchaseSupplier({
           String(doc.h.purchase_supplier_create_request || "null"),
         );
       } catch {}
+      if (doc.h.purchase_supplier_create_request &&
+          (!request || typeof request !== "object" || typeof request.id !== "string" || !request.id)) {
+        throw Error("The retained supplier request could not be read. Keep this draft and recover the original request before saving again.");
+      }
       request ||= {
         id: crypto.randomUUID(),
         kind: "supplier",
-        name: String(doc.h.supplier_name || "").trim(),
-        gstin: String(doc.h.supplier_gstin || "")
+        name: String(formFields.supplier_name || "").trim(),
+        gstin: String(formFields.supplier_gstin || "")
           .trim()
           .toUpperCase(),
-        phone: String(doc.h.supplier_phone || "").trim(),
-        address: String(doc.h.supplier_address || "").trim(),
+        phone: String(formFields.supplier_phone || "").trim(),
+        address: String(formFields.supplier_address || "").trim(),
       };
       update((value) => {
         value.h.purchase_supplier_create_request = JSON.stringify(request);
@@ -251,8 +284,8 @@ export function PurchaseSupplier({
       if ((failure as { status?: number }).status === 409) {
         // The server rejected the request without creating a new supplier.
         // Return to selection without locking this draft into retrying it.
-        update((value) => { delete value.h.purchase_supplier_create_request; });
-        setQuery(String(doc.h.supplier_name || ""));
+        update((value) => { delete value.h.purchase_supplier_create_request; delete value.h.purchase_supplier_form_draft; });
+        setQuery(String(formFields.supplier_name || ""));
         setAdding(false);
       }
     } finally {
@@ -263,12 +296,12 @@ export function PurchaseSupplier({
     <ProductionFlow
       label={adding ? "New supplier" : "Supplier"}
       locked={busy}
-      onClose={onClose}
+      onClose={() => { if (adding) cancelAdding(); onClose(); }}
     >
       <TaskHeader
         title={adding ? "New supplier" : "Supplier"}
         context={adding ? (doc.h.purchase_manual_entry ? "Manual purchase · create supplier" : "Review the invoice’s supplier details") : undefined}
-        onBack={() => (adding && !busy ? setAdding(false) : onClose())}
+        onBack={() => (adding && !busy ? cancelAdding() : onClose())}
       />
       <div
         className="purchase-return-content purchase-return-focused"
@@ -297,7 +330,7 @@ export function PurchaseSupplier({
                 <input
                   aria-label={label}
                   placeholder={key === "supplier_gstin" ? "Add GSTIN" : undefined}
-                  value={String(doc.h[key] || "")}
+                  value={String(formFields[key] || "")}
                   disabled={
                     busy || Boolean(doc.h.purchase_supplier_create_request)
                   }
@@ -353,7 +386,7 @@ export function PurchaseSupplier({
                 More suppliers
               </Button>
             ) : null}
-            <Button onClick={() => setAdding(true)}>+ Add new supplier</Button>
+            <Button onClick={beginAdding}>+ Add new supplier</Button>
           </>
         )}
       </div>
@@ -362,7 +395,7 @@ export function PurchaseSupplier({
           <Button
             variant="primary"
             loading={busy}
-            disabled={!String(doc.h.supplier_name || "").trim()}
+            disabled={!String(formFields.supplier_name || "").trim()}
             onClick={() => void save()}
           >
             {doc.h.purchase_supplier_create_request
@@ -413,20 +446,27 @@ export function PurchaseItemChooser({
     String(doc.h.party || ""),
     String(doc.h.company_entity_id || ""),
   );
+  const manual = Boolean(doc.h.purchase_manual_entry);
+  const visibleProducts = products.filter((product) =>
+    `${product.title} ${product.business_product_code || ""} ${product.supplier_item_code || ""}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
   return (
     <ProductionFlow label="Select saved item" onClose={onClose}>
       <TaskHeader
         title="Select saved item"
-        context={String(doc.h.supplier_name || "Supplier")}
+        context={manual ? "Manual purchase · find an existing item" : String(doc.h.supplier_name || "Supplier")}
         onBack={onClose}
       />
       <div
-        className="purchase-return-content purchase-return-focused"
-        data-figma-node="2387:2305"
+        className="purchase-return-content purchase-return-focused purchase-saved-item-picker"
+        data-figma-node={manual ? "2387:5703" : "2387:2305"}
       >
         <EditableField label="Find item">
           <input
             aria-label="Find saved item"
+            placeholder={manual ? "Search name or business code" : undefined}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -443,13 +483,8 @@ export function PurchaseItemChooser({
             </Button>
           </p>
         ) : null}
-        {products
-          .filter((product) =>
-            `${product.title} ${product.business_product_code} ${product.supplier_item_code}`
-              .toLowerCase()
-              .includes(query.toLowerCase()),
-          )
-          .map((product) => (
+        {!loading && !error && query.trim() && !visibleProducts.length ? <small role="status">No matching saved items.</small> : null}
+        {visibleProducts.map((product) => (
             <button
               type="button"
               className="tf-navigation-row"
@@ -470,7 +505,7 @@ export function PurchaseItemChooser({
               <span>
                 <strong>{product.title}</strong>
                 <small>
-                  {product.supplier_item_code || product.business_product_code}
+                  {product.business_product_code || product.supplier_item_code}
                 </small>
               </span>
             </button>

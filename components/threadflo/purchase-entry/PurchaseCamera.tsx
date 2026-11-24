@@ -302,10 +302,14 @@ export function PurchaseCamera({
     }
     // The document scanner owns the camera while scanning; never open a second stream.
     if (scanning) return;
+    // Review unmounts the live video. Retake must acquire a fresh stream for
+    // the new video element rather than retaining a stopped/detached stream.
+    if (candidate || preview || existingPhoto) return;
     if (!navigator.mediaDevices?.getUserMedia) {
       setMessage("Camera unavailable. Choose a photo from your phone.");
       return;
     }
+    setMessage("Opening camera…");
     void navigator.mediaDevices
       .getUserMedia({ video: { facingMode: "environment" }, audio: false })
       .then((s) => {
@@ -316,16 +320,17 @@ export function PurchaseCamera({
         stream = s;
         if (video.current) video.current.srcObject = s;
       })
-      .catch(() =>
-        setMessage(
+      .catch(() => {
+        if (alive) setMessage(
           "Camera access is blocked or unavailable. Allow camera access in your browser’s site settings, or upload an invoice.",
-        ),
-      );
+        );
+      });
     return () => {
       alive = false;
+      setCamera(false);
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, [initialUpload, scanning]);
+  }, [initialUpload, scanning, candidate, preview, existingPhoto]);
   useEffect(() => {
     if (!scanning) return;
     if (scanner.error && scanner.error !== "capture")

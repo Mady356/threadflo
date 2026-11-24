@@ -3,7 +3,28 @@ import { useEffect, useRef, useState } from "react";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { captureJSON } from "@/lib/smart-capture/client";
 import { accountingToday } from "@/lib/threadflo/accounting-date";
-import { Button, Sheet, EditableField, NavigationAction, money } from "../ui";
+import { Button, Sheet, EditableField, NavigationAction, IconButton, money, taxMoney } from "../ui";
+
+export function SupplierCreditNoteView({ purchaseId, note, invoice, supplier, expected, onClose }: {
+  purchaseId: string; note: { reference: string; accounting_date?: string; amount: number; attachment_id?: string | null };
+  invoice: string; supplier: string; expected: number; onClose: () => void;
+}) {
+  const savedDate = new Date(`${note.accounting_date || ""}T12:00:00`),
+    date = Number.isNaN(savedDate.getTime()) ? note.accounting_date || "Date unavailable" : savedDate.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  return <div className="purchase-supplier-credit-overlay">
+    <Sheet compact title="Supplier credit note" onClose={onClose} headerAction={<IconButton icon="return-close" label="Close" onClick={onClose} />}>
+      <div className="purchase-credit-note-form" data-figma-node="2387:10235">
+        <small>{invoice} · {supplier}</small>
+        <EditableField label="Credit note number"><input aria-label="Linked credit note number" readOnly value={note.reference} /></EditableField>
+        <EditableField label="Date"><input aria-label="Linked credit note date" readOnly value={date} /></EditableField>
+        <EditableField label="Credit amount (₹)"><input aria-label="Linked credit note amount" readOnly value={taxMoney(note.amount)} /></EditableField>
+        <small>Expected from return: {taxMoney(expected)} · verify supplier document</small>
+        {note.attachment_id ? <a className="tf-navigation-row" href={`/api/purchase-invoices/credit-file?purchase=${encodeURIComponent(purchaseId)}&id=${encodeURIComponent(note.attachment_id)}`} target="_blank" rel="noopener noreferrer">View attached supplier document</a> : <small>No document attached.</small>}
+      </div>
+      <Button variant="primary" onClick={onClose}>Done</Button>
+    </Sheet>
+  </div>;
+}
 export function SupplierCreditNote({
   purchaseId,
   batchId,

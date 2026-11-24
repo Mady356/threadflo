@@ -159,7 +159,15 @@
   gap: 5px;
   flex: none;
   font: 400 12px/17px var(--tf-font);
+  align-items: flex-start;
+  text-align: left;
 }
+.purchase-return-reason { min-height: 70px; }
+.purchase-return-scan-camera { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.purchase-return-scan-camera video { height: 260px; }
+.purchase-return-scan > details { display: grid; gap: 10px; }
+.purchase-return-reason-overlay .tf-sheet { gap: 10px; }
+.purchase-return-reason-overlay details > .tf-btn { width: 100%; margin-top: 10px; }
 .purchase-return-source > div,
 .purchase-return-item-actions,
 .purchase-financial-row {

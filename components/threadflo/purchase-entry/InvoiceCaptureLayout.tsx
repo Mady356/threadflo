@@ -100,7 +100,7 @@ export function InvoiceCaptureLayout({
   return (
     <section
       className="purchase-invoice-camera"
-      data-figma-node={pages.length ? "2387:1117" : "2387:1047"}
+      data-figma-node={unsaved ? "2387:1564" : reading ? "2387:1405" : pages.length === 3 ? "2387:1251" : pages.length ? "2387:1117" : "2387:1047"}
       data-page-count={pages.length}
     >
       <TaskHeader
