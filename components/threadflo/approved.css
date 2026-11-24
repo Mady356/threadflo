@@ -253,3 +253,8 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .purchase-share-actions .tf-button { min-height: 44px; height: 44px; border-radius: 10px; }
 .tf-app.tf-approved .pr-flow-page:has(.purchase-share-content) > .tf-primary-action-bar .tf-button { min-height: 44px; height: 44px; border-radius: 10px; }
 .tf-app.tf-approved .purchase-recorded-absent-source { color: var(--tf-muted); font: 400 14px/20px var(--tf-font); }
+.tf-app.tf-approved .purchase-accounting-action { padding: 0; min-height: 44px; height: auto; justify-content: space-between; font: 400 14px/20px var(--tf-font); color: var(--tf-ink); }
+.tf-app.tf-approved .purchase-location-choice { font: 400 14px/20px var(--tf-font); }
+.tf-app.tf-approved .purchase-location-choice input { appearance: none; border: 0; background: transparent; }
+.tf-app.tf-approved .purchase-location-choice input::before { content: ""; position: absolute; width: 12px; height: 12px; top: 16px; right: 0; border: 1px solid var(--tf-muted); border-radius: 50%; }
+.tf-app.tf-approved .purchase-location-choice input:checked::before { border-color: var(--tf-ink); background: var(--tf-ink); }

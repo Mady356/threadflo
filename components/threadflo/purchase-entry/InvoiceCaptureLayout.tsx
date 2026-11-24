@@ -59,6 +59,7 @@ export function InvoiceCaptureLayout({
   error,
   hint,
   unsaved,
+  unsavedPreview,
   pendingPhoto,
   reading = false,
   unavailable,
@@ -81,6 +82,7 @@ export function InvoiceCaptureLayout({
   error?: string;
   hint?: string;
   unsaved?: boolean;
+  unsavedPreview?: ReactNode;
   pendingPhoto?: ReactNode;
   reading?: boolean;
   unavailable?:{message:string;retry:()=>void};
@@ -124,34 +126,28 @@ export function InvoiceCaptureLayout({
         </div>
         <Button
           variant="primary"
-          disabled={
-            busy || reading || !pages.length || unsaved || Boolean(pendingPhoto)
-          }
-          onClick={onRead}
+          disabled={unsaved ? busy || !onRetry : busy || reading || !pages.length || Boolean(pendingPhoto)}
+          onClick={unsaved ? onRetry : onRead}
         >
-          {reading
+          {unsaved ? "Retry saving" : reading
             ? "Reading invoice…"
             : busy
               ? "Saving original…"
               : "Read invoice"}
         </Button>
         <small>
-          {pages.length} {pages.length === 1 ? "page" : "pages"} captured
-          {pages.length > 2 ? " · swipe for more" : ""}
+          {unsaved ? "Page not saved · retry before reading" : <>{pages.length} {pages.length === 1 ? "page" : "pages"} captured{pages.length > 2 ? " · swipe for more" : ""}</>}
         </small>
         {error ? <p role="alert">{error}</p> : null}
-        {hint ? (
+        {hint && !unsaved ? (
           <small className={!unsaved && !reading && pages.length && !pendingPhoto ? 'sr-only' : undefined} role={unsaved ? "alert" : "status"}>{hint}</small>
         ) : null}
         {unsaved ? (
-          <div className="purchase-capture-recovery">
-            <Button disabled={busy} onClick={onRetry}>
-              Retry saving
-            </Button>
-            <Button variant="navigation" disabled={busy} onClick={onDiscard}>
-              Discard unsaved photo
-            </Button>
-          </div>
+          <article className="purchase-captured-page purchase-unsaved-page">
+            <div className="purchase-unsaved-source">{unsavedPreview}<span>Unsaved photo<small>Not counted</small></span></div>
+            <div><Button disabled={busy} onClick={onDiscard}>Retake</Button><Button disabled={busy} onClick={onDiscard}>Discard</Button></div>
+            {hint ? <details><summary>Save details</summary><small>{hint}</small></details> : null}
+          </article>
         ) : null}
         {pendingPhoto}
         {pages.length ? (

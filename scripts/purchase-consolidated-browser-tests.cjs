@@ -275,6 +275,7 @@ let browser;
     });
   });
   let supplierSlice = { supplierId: supplier, products: [], itemMasters: [], lines: {}, codes: [] };
+  await page.route("**/api/bridge/erp/purchases?**", route => route.fulfill({ json: { status: "queued", automatic: true, state: "connected" } }));
   await page.route("**/api/purchase-invoices/source?**", (r) =>
     r.fulfill({
       json: {
@@ -833,6 +834,7 @@ let browser;
   await expect(page.getByLabel("Supplier article *", { exact: true })).toHaveValue("");
   await expect(page.getByRole("button", { name: "Add item to purchase", exact: true })).toBeDisabled();
   await page.screenshot({ path: out + "/manual-new-item-empty-390.png" });
+  await page.screenshot({ path: out + "/node-2387-2241-390.png" });
   assert.equal(await page.getByLabel('Product type *', {exact:true}).locator('..').evaluate(element => element.getBoundingClientRect().height),54,'Manual item field uses the consolidated54px density');
   await page
     .getByLabel("Item name *", { exact: true })
@@ -1193,6 +1195,11 @@ let browser;
     page.getByRole("button", { name: /^Received items/ }),
   ).toContainText("16 of 20");
   await page.screenshot({ path: out + "/recorded-partial-390.png" });
+  await page.getByRole("button", { name: "Accounting Queued", exact: true }).click();
+  const accountingDetails = page.getByRole("dialog", { name: "Accounting status", exact: true });
+  await expect(accountingDetails).toContainText("Waiting for Bridge connection");
+  await page.screenshot({ path: out + "/node-2387-8203-390.png" });
+  await accountingDetails.getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("button", { name: /^Received items/ }).click();
   await page.screenshot({ path: out + "/received-existing-16-of-20-390.png" });
   await page.getByLabel("Received Cotton kurta", { exact: true }).fill("12");

@@ -29,7 +29,7 @@ import { PurchaseLinkedHistory } from "./PurchaseLinkedHistory";
 import { PurchaseCreditEvidence } from "./PurchaseCreditEvidence";
 import { PurchaseEntryPreview } from "./PurchaseEntryPreview";
 import { receiptPartitions } from "@/lib/threadflo/receipt-partitions";
-import { receiptSummary } from "@/lib/threadflo/purchase-receiving";
+import { receiptSummary, receivingAllocations } from "@/lib/threadflo/purchase-receiving";
 const Scanner = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(
     (module) => module.ProductCodeScannerDialog,
@@ -81,6 +81,8 @@ export function RecordedPurchase({
   )
     .map(([unit, quantity]) => `${quantity} ${unit}`)
     .join(" / ");
+  const receivedPlaces = new Set(doc.lines.flatMap(line => receivingAllocations(line, String(doc.h.godown || "")).filter(row => row.quantity > 0).map(row => row.location)).filter(Boolean)),
+    receivingLocation = receivedPlaces.size > 1 ? `${receivedPlaces.size} locations` : locationName;
   return (
     <>
       <div className="purchase-recorded-content" data-figma-node="2387:7291">
@@ -103,10 +105,10 @@ export function RecordedPurchase({
           </div>
           <div className="wf-review-row">
             <span>Receiving location</span>
-            <span>{locationName}</span>
+            <span>{receivingLocation}</span>
           </div>
           {doc.recordId ? (
-            <AccountingStatus purchaseId={doc.recordId} row />
+            <AccountingStatus purchaseId={doc.recordId} row detailReference={String(doc.h.vchr || doc.h.bill_no || doc.recordId)} />
           ) : (
             <small>Received · accounting review needed</small>
           )}

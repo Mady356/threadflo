@@ -5,15 +5,21 @@ import {
   accountingLabel,
   type AccountingLabel,
 } from "@/lib/share/accounting-label";
+import { Button, TaskHeader, NavigationAction } from "./ui";
+import { PrimaryActionBar } from "./foundation";
+import { ProductionFlow } from "./production/ProductionFlow";
 
 /** Read-only. Ordinary purchase and sale screens do not send to Tally from here. */
 export function AccountingStatus({
   purchaseId,
   row = false,
+  detailReference,
 }: {
   purchaseId: string;
   row?: boolean;
+  detailReference?: string;
 }) {
+  const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<{
     label: AccountingLabel;
     provider?: string;
@@ -52,6 +58,14 @@ export function AccountingStatus({
     return () => controller.abort();
   }, [purchaseId]);
   if (!status) return null;
+  if (row && detailReference) return <>
+    <NavigationAction className="wf-review-row purchase-accounting-action" onClick={() => setOpen(true)}><span>Accounting</span><small>{status.label}</small></NavigationAction>
+    {open ? <ProductionFlow label="Accounting status" onClose={() => setOpen(false)}>
+      <TaskHeader title="Accounting status" context={detailReference} onBack={() => setOpen(false)} />
+      <div className="purchase-return-content purchase-return-focused" data-figma-node="2387:8203"><section className="purchase-return-summary"><strong>{status.label}</strong>{status.label === "Queued" ? <><small>Waiting for Bridge connection</small><p>The purchase is recorded. Accounting will continue when the configured connection is available.</p></> : status.label === "Synced" ? <p>The configured accounting connection reports this purchase as synced.</p> : <p>The purchase remains recorded. Check your configured accounting connection for the current status.</p>}</section></div>
+      <PrimaryActionBar flow><Button variant="primary" onClick={() => setOpen(false)}>Done</Button></PrimaryActionBar>
+    </ProductionFlow> : null}
+  </>;
   if (row)
     return (
       <div className="wf-review-row" role="status">

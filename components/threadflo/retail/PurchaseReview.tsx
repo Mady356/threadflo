@@ -59,6 +59,7 @@ export function RetailPurchaseReview({
   manage,
   onReceiptSaved,
   hasOriginal,
+  onLocationCreated,
 }: {
   doc: VoucherDocument;
   errors: string[];
@@ -76,6 +77,7 @@ export function RetailPurchaseReview({
   manage?: () => void;
   onReceiptSaved?: (doc: VoucherDocument) => void;
   hasOriginal?: boolean;
+  onLocationCreated?: () => void;
 }) {
   const [preview, setPreview] = useState(false),
     [taxReview, setTaxReview] = useState(false),
@@ -188,6 +190,7 @@ export function RetailPurchaseReview({
         leave={leave}
         manage={manage}
         hasOriginal={hasOriginal}
+        onLocationCreated={onLocationCreated}
       />
     );
   if (preview)

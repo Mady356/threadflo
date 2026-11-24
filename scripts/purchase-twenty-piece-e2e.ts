@@ -28,10 +28,10 @@ async function main() {
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
     const page = await context.newPage(); activePage = page; page.setDefaultTimeout(30000); page.setDefaultNavigationTimeout(120000);
-    const pageErrors: string[] = [], consoleErrors: string[] = [], failedUiResponses: { path: string; status: number }[] = [];
+    const pageErrors: string[] = [], consoleErrors: string[] = [], failedUiResponses: { path: string; status: number; documentId?: string }[] = [], expectedRefusalDrafts: string[] = [], expectedConsoleIndexes = new Set<number>();
     page.on("pageerror", error => pageErrors.push(error.message));
     page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
-    page.on("response", response => { if (response.status() >= 400) failedUiResponses.push({ path: new URL(response.url()).pathname, status: response.status() }); });
+    page.on("response", response => { if (response.status() >= 400) { let documentId: string | undefined; try { documentId = response.request().postDataJSON()?.document?.id; } catch {} failedUiResponses.push({ path: new URL(response.url()).pathname, status: response.status(), documentId }); } });
     const { installPurchaseEvidence } = createRequire(import.meta.url)("./purchase-browser-evidence.cjs");
     installPurchaseEvidence(page, { out, fixtureIdentity: "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions" });
     await page.route("**/*", route => ["localhost", "127.0.0.1"].includes(new URL(route.request().url()).hostname) || /^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort("blockedbyclient"));
@@ -149,6 +149,12 @@ async function main() {
     await original.getByRole("button", { name: "Fit", exact: true }).click();
     await original.locator("footer").getByRole("button", { name: "Back to purchase", exact: true }).click();
     await expect(original).toHaveCount(0);
+    await page.getByRole("button", { name: /^Share purchase files$/ }).click();
+    const originalFiles = page.getByRole("dialog", { name: "Share purchase", exact: true });
+    await expect(originalFiles.getByRole("checkbox")).toHaveCount(3);
+    await expect(originalFiles.getByRole("button", { name: "Share selected files", exact: true })).toBeEnabled();
+    await page.screenshot({ path: `${out}/node-2387-7486-390.png` });
+    await originalFiles.getByRole("button", { name: "Done", exact: true }).click();
     // The same actual Purchase now records a return and a retained-unit correction.
     await page.getByRole("link", { name: /^Return or adjust/ }).click();
     await page.getByRole("heading", { name: "Return or adjust", exact: true }).waitFor();
@@ -182,6 +188,46 @@ async function main() {
     assert.deepEqual(afterReturn.map(row => row.barcode).sort(), twenty.map(row => row.barcode).sort());
     assert.equal(Number((await invoice()).total), 9240);
     await page.screenshot({ path: `${out}/node-2387-9810-390.png` });
+    await page.getByRole("button", { name: "Supplier credit note Awaiting", exact: true }).click();
+    const creditForm = page.getByRole("dialog", { name: "Supplier credit note", exact: true });
+    await creditForm.getByLabel("Credit note number", { exact: true }).fill(`LOCAL-FIXTURE-${token}`);
+    // This pre-existing generated PDF is a byte-retention fixture, not a
+    // representation of a genuine supplier credit document or acknowledgment.
+    const evidenceBytes = await readFile("docs/implementation/evidence/purchase/runtime/purchase-entry-D01.pdf");
+    await creditForm.locator('input[type="file"]').setInputFiles({ name: "existing-generated-document-fixture.pdf", mimeType: "application/pdf", buffer: evidenceBytes });
+    await expect(creditForm.getByRole("button", { name: "Document attached · replace", exact: true })).toBeVisible();
+    await page.screenshot({ path: `${out}/node-2387-10186-390.png` });
+    const linking = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/supplier-credit");
+    await creditForm.getByRole("button", { name: "Link credit note", exact: true }).click();
+    const noteResponse = await linking, note = await json(noteResponse), noteIntent = noteResponse.request().postDataJSON();
+    const replayedNote = await post("/api/purchase-invoices/supplier-credit", noteIntent);
+    assert.equal(replayedNote.id, note.id); assert.equal(Number(replayedNote.amount), 1050);
+    assert.equal(replayedNote.attachment_id, note.attachment_id);
+    await page.getByRole("button", { name: "Supplier credit note Linked", exact: true }).waitFor();
+    await page.screenshot({ path: `${out}/node-2387-10101-390.png` });
+    await page.getByRole("button", { name: "Supplier credit note Linked", exact: true }).click();
+    const noteView = page.getByRole("dialog", { name: "Supplier credit note", exact: true });
+    await expect(noteView.getByLabel("Linked credit note number", { exact: true })).toHaveValue(`LOCAL-FIXTURE-${token}`);
+    await expect(noteView.getByLabel("Linked credit note number", { exact: true })).not.toBeEditable();
+    const fileLink = noteView.getByRole("link", { name: "View attached supplier document", exact: true });
+    const linkedFile = await context.request.get(base + await fileLink.getAttribute("href")); assert(linkedFile.ok());
+    assert.deepEqual(await linkedFile.body(), evidenceBytes);
+    await page.screenshot({ path: `${out}/node-2387-10235-390.png` });
+    await noteView.getByRole("button", { name: "Done", exact: true }).click();
+    assert.deepEqual(await pieces(), afterReturn, "Documentary evidence never changes stock");
+    assert.equal(Number((await invoice()).total), 9240); assert.equal(await accountingCount(), 1);
+    await page.goto(`${base}/r/${purchase}`); await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Print labels Choose ›", exact: true }).click();
+    const labels = page.getByRole("dialog", { name: "Print labels", exact: true });
+    await expect(labels.getByRole("textbox", { name: "Label quantity Cotton kurta Navy M", exact: true })).toHaveValue("6");
+    await expect(labels.getByRole("textbox", { name: "Label quantity Cotton kurta Navy L", exact: true })).toHaveValue("4");
+    await expect(labels.getByRole("textbox", { name: "Label quantity Kids shirt White 6Y", exact: true })).toHaveValue("8");
+    await page.screenshot({ path: `${out}/node-2387-7622-390.png` });
+    await labels.getByRole("button", { name: "Preview labels", exact: true }).click();
+    await page.getByRole("heading", { name: "Label preview", exact: true }).waitFor();
+    await page.screenshot({ path: `${out}/node-2387-8480-390.png` });
+    await page.getByRole("button", { name: "Back to label quantities", exact: true }).click();
+    await page.getByRole("button", { name: "Back to purchase", exact: true }).click();
     await page.goto(`${base}/purchase/purchase-returns?purchase=${purchase}&mode=correction`);
     await page.getByLabel("Correction line", { exact: true }).selectOption(`line:${draft.lines[0].id}`);
     await page.getByLabel("Corrected rate", { exact: true }).fill("510");
@@ -220,6 +266,12 @@ async function main() {
       const line = structuredClone(kind === "new" ? draft.lines[1] : recorded.document.lines[0]);
       line.id = randomUUID();
       if (kind === "new") { line.pid = ""; line.code = ""; line.supplierCode = `MANUAL-${token}`; delete line.selectedProductId; }
+      if (kind === "existing") {
+        const secondLocation = boot.locations.find((row: any) => row.company_entity_id === entity && row.id !== location)?.id;
+        assert(secondLocation, "The established fictional fixture has a second real stock location");
+        line.receivedQty = 12;
+        line.receiptPartitions = JSON.stringify([{ id: randomUUID(), colour: "Navy", size: "M", quantity: 7, location }, { id: randomUUID(), colour: "Navy", size: "M", quantity: 1, location: secondLocation }, { id: randomUUID(), colour: "Navy", size: "L", quantity: 4, location: secondLocation }]);
+      }
       const manual: VoucherDocument = { id: randomUUID(), form: "pe", conf: {}, history: [], h: { ...draft.h, purchase_manual_entry: true, physical_receipt_confirmed: false, bill_no: `MANUAL-${kind}-${token}` }, lines: [line] };
       delete manual.h.capture_pages;
       const prepared = (await post("/api/purchase-invoices/identity", { document: manual })).document;
@@ -229,6 +281,10 @@ async function main() {
       await page.goto(`${base}/purchase/purchase-entry?draft=${manual.id}`);
       await page.getByRole("heading", { name: "Review purchase", exact: true }).waitFor();
       await page.locator(".purchase-receiving-action").click();
+      if (kind === "existing") {
+        await expect(page.getByLabel("Received Cotton kurta", { exact: true })).toHaveValue("12");
+        await expect(page.getByLabel("Cotton kurta location 2", { exact: true })).toBeVisible();
+      }
       await page.getByRole("button", { name: "Continue", exact: true }).click();
       await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
       const manualView = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
@@ -243,7 +299,12 @@ async function main() {
       assert.equal(Number((await db.query("select total from purchase_entries where id=$1", [manualRecord.purchaseId])).rows[0].total), expectedTotal);
       await page.goto(`${base}/r/${manualRecord.purchaseId}`);
       await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
+      await page.getByRole("button", { name: /^Accounting / }).waitFor();
       await page.screenshot({ path: `${out}/node-2387-${kind === "new" ? "6332" : "6604"}-390.png` });
+      if (kind === "existing") {
+        await expect(page.locator(".purchase-recorded-summary").first()).toContainText("2 locations");
+        await page.screenshot({ path: `${out}/node-2387-4789-390.png` });
+      }
       await page.getByRole("button", { name: "Share purchase files", exact: true }).click();
       const sharing = page.getByRole("dialog", { name: "Share purchase", exact: true });
       await expect(sharing.getByRole("button", { name: /Share selected files/ })).toBeEnabled();
@@ -255,6 +316,7 @@ async function main() {
       await sharing.getByRole("button", { name: "Preview", exact: true }).click();
       const sharedPreview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
       await expect(sharedPreview.getByRole("button", { name: "Confirm purchase", exact: true })).toHaveCount(0);
+      if (kind === "new") await page.screenshot({ path: `${out}/node-2387-7338-390.png` });
       await sharedPreview.getByRole("button", { name: "Back to recorded purchase", exact: true }).click();
       await expect(sharing).toBeVisible();
       for (const width of [320, 360, 430]) {
@@ -265,6 +327,51 @@ async function main() {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.screenshot({ path: `${out}/node-2387-${kind === "new" ? "6651" : "6770"}-390.png` });
       await sharing.getByRole("button", { name: "Done", exact: true }).click();
+      if (kind === "new") {
+        const duplicate = structuredClone(prepared); duplicate.id = randomUUID();
+        const consoleBeforeRefusal = consoleErrors.length;
+        const duplicateKey = `threadflo:draft:v1:${me.businessId}:${me.id}:${entity}:pe:${duplicate.id}`;
+        await json(await context.request.put(base + "/api/visual-decomposition/draft", { data: { key: duplicateKey, businessId: me.businessId, savedAt: Date.now(), doc: duplicate } }));
+        await page.goto(`${base}/purchase/purchase-entry?draft=${duplicate.id}`);
+        await page.getByRole("heading", { name: "Review purchase", exact: true }).waitFor();
+        await page.locator(".purchase-receiving-action").click(); await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
+        const refusing = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/share-post");
+        await page.getByRole("button", { name: "Confirm purchase", exact: true }).click();
+        const refusal = await refusing; assert.equal(refusal.status(), 409);
+        const conflict = await refusal.json(); assert.equal(conflict.duplicates[0].id, manualRecord.purchaseId);
+        const duplicates = page.getByRole("dialog", { name: "Possible duplicate purchase", exact: true });
+        await expect(duplicates.getByRole("link", { name: "Review recorded purchase", exact: true })).toHaveAttribute("href", `/r/${manualRecord.purchaseId}`);
+        await page.screenshot({ path: `${out}/node-2387-3579-390.png` });
+        expectedRefusalDrafts.push(duplicate.id);
+        const expectedConsole = consoleErrors.slice(consoleBeforeRefusal);
+        assert(expectedConsole.every(message => /Failed to load resource.*409/.test(message)), "The duplicate attempt introduces only its expected HTTP 409 console message");
+        expectedConsole.forEach((_, index) => expectedConsoleIndexes.add(consoleBeforeRefusal + index));
+        assert.equal(Number((await db.query("select count(*) from purchase_entries where business_group_id=$1 and supplier_id=$2 and invoice_number=$3", [me.businessId, supplier.id, manual.h.bill_no])).rows[0].count), 1);
+        await page.goto(`${base}/r/${manualRecord.purchaseId}`); await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
+      }
+      await page.getByRole("link", { name: /^Return or adjust/ }).click();
+      await page.getByRole("button", { name: "Choose items & quantities", exact: true }).click();
+      await page.getByPlaceholder("Search or scan to add return item").fill(kind === "new" ? "White 6Y" : "Navy M");
+      await page.getByRole("button", { name: "+ Add", exact: true }).click();
+      const returnCount = kind === "new" ? 1 : 2;
+      if (kind === "existing") {
+        await page.getByLabel("Return Cotton kurta Navy M", { exact: true }).fill("2");
+        await page.getByRole("button", { name: "Add location", exact: true }).click();
+        await page.getByLabel("Cotton kurta return allocation 1", { exact: true }).fill("1");
+        await page.getByLabel("Cotton kurta return allocation 2", { exact: true }).fill("1");
+      }
+      await page.getByRole("button", { name: "Review return", exact: true }).click();
+      const confirmReturn = page.getByRole("button", { name: `Confirm return · ${returnCount} ${returnCount === 1 ? "pc" : "pcs"}`, exact: true });
+      await expect(confirmReturn).toBeEnabled();
+      const returningManual = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/return-batch");
+      await confirmReturn.click();
+      const manualReturnResponse = await returningManual, manualReturn = await json(manualReturnResponse);
+      assert.deepEqual(await post("/api/purchase-invoices/return-batch", manualReturnResponse.request().postDataJSON()), manualReturn);
+      await page.getByRole("heading", { name: "Purchase return recorded", exact: true }).waitFor();
+      await page.screenshot({ path: `${out}/node-2387-${kind === "new" ? "9918" : "9846"}-390.png` });
+      const remaining = (await db.query("select sum(quantity) as count from inventory_units where metadata->>'purchaseId'=$1 and status='in_stock'", [manualRecord.purchaseId])).rows[0].count;
+      assert.equal(Number(remaining), Number(line.qty) - returnCount);
       manualPurchases.push({ id: manualRecord.purchaseId, kind, total: expectedTotal });
     }
     const anonymous = await browser.newContext();
@@ -273,8 +380,10 @@ async function main() {
       assert([401, 403, 404].includes(response.status()), "Private original source bytes refuse anonymous access");
     }
     await anonymous.close();
-    assert.deepEqual(pageErrors, []); assert.deepEqual(consoleErrors, []); assert.deepEqual(failedUiResponses, []);
-    await writeFile(out + "/actual-twenty-result.json", JSON.stringify({ result: "PASS", purchase, originalDraft: draft.id, actor: me.id, invoiceTotal: 9240, invoiced: 20, initialPhysicalPieces: 16, laterPhysicalPieces: 4, finalPhysicalPieces: 20, accountingEvents: 1, returnedPieces: 2, returnCredit: 1050, retainedPieces: 18, retainedCottonPieces: 10, correctionDelta: 105, manualPurchases, exactReturnReplay: true, exactCorrectionReplay: true, linkedEvents: history.events.map((event: any) => ({id: event.id, href: event.href})), sourceIdentityPreserved: true, permanentBarcodes: 20, exactConfirmationReplay: true, exactReceivingReplay: true, originalSources, sourceNote: "Pre-existing repository supplier-page fixtures, byte-for-byte; values entered manually, not OCR.", pageErrors, consoleErrors, failedUiResponses, hostedProvidersVerified: false }, null, 2));
+    const unexpectedConsoleErrors = consoleErrors.filter((_, index) => !expectedConsoleIndexes.has(index)),
+      unexpectedUiResponses = failedUiResponses.filter(response => !(response.status === 409 && response.path === "/api/purchase-invoices/share-post" && expectedRefusalDrafts.includes(response.documentId || "")));
+    assert.deepEqual(pageErrors, []); assert.deepEqual(unexpectedConsoleErrors, []); assert.deepEqual(unexpectedUiResponses, []);
+    await writeFile(out + "/actual-twenty-result.json", JSON.stringify({ result: "PASS", purchase, originalDraft: draft.id, actor: me.id, invoiceTotal: 9240, invoiced: 20, initialPhysicalPieces: 16, laterPhysicalPieces: 4, finalPhysicalPieces: 20, accountingEvents: 1, returnedPieces: 2, returnCredit: 1050, retainedPieces: 18, retainedCottonPieces: 10, correctionDelta: 105, manualPurchases, exactReturnReplay: true, exactCorrectionReplay: true, linkedEvents: history.events.map((event: any) => ({id: event.id, href: event.href})), sourceIdentityPreserved: true, permanentBarcodes: 20, exactConfirmationReplay: true, exactReceivingReplay: true, originalSources, sourceNote: "Pre-existing repository supplier-page fixtures, byte-for-byte; values entered manually, not OCR.", pageErrors, consoleErrors, failedUiResponses, expectedRefusalDrafts, unexpectedConsoleErrors, unexpectedUiResponses, hostedProvidersVerified: false }, null, 2));
     console.log("PASS actual local browser/API/Postgres: 20 invoiced / 16 received / later4; full9240 liability; same Purchase, immutable original pieces and barcodes, one accounting event, exact replay and reload.");
   } catch (error) {
     if (activePage) {

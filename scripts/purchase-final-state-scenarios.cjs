@@ -121,9 +121,11 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
     await capture(page, out, "2387:2305", ["Photo review uses the same populated supplier-scoped saved-item search.", "The same-article product from another supplier is excluded."]);
     await photoPicker.getByRole("button", { name: "+ Add new item", exact: true }).click();
     const item = page.getByRole("dialog", { name: "New item", exact: true });
-    await capture(page, out, "2387:2166", ["New photo-context invoice item starts with required fields empty.", "The business code and unavailable garment photo are not fabricated."]);
+    await page.screenshot({ path: out + "/photo-new-item-awaiting-details-390.png" });
     for (const [label, value] of [["Item name · suggested", "Kids shirt"], ["Product type *", "shirt"], ["Supplier article *", "KS-LOCAL"], ["HSN *", "6205"], ["Quantity (pcs) *", "8"]]) await item.getByLabel(label, { exact: true }).fill(value);
-    await capture(page, out, "2387:2241", ["Entered new-item metadata remains on this invoice line.", "Optional garment photography and supplier GST remain unknown until supplied."]);
+    await item.getByLabel("Colour", { exact: true }).fill("White");
+    await item.getByLabel("Size", { exact: true }).fill("6Y");
+    await capture(page, out, "2387:2166", ["Entered new-item metadata remains on the photo-context invoice line.", "Optional garment photography and supplier GST remain unknown until supplied."]);
     await item.getByRole("button", { name: "Back", exact: true }).click();
   }
   const existingDraft = structuredClone(manual);
@@ -132,6 +134,23 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
   existingDraft.h.bill_no = "EX-SAVED-QA"; existingDraft.h.date = "2026-10-01";
   existingDraft.lines = [];
   const existing = await openDraft(existingDraft);
+  if (process.env.PURCHASE_FINAL_CANCEL_ONLY !== "1") {
+    await page.getByRole("button", { name: "Receiving location", exact: true }).click();
+    const locations = page.getByRole("dialog", { name: "Receiving location", exact: true });
+    await expect(locations.getByRole("radio", { name: "Main Godown", exact: true })).toBeChecked();
+    await capture(page, out, "2389:6979", ["The focused location selector uses real branch-scoped location choices.", "The default Main Godown remains selected; Back cancels a staged choice without changing the draft."]);
+    await locations.getByRole("radio", { name: "Showroom", exact: true }).check();
+    await locations.getByRole("button", { name: "Back", exact: true }).click();
+    assert.equal((await stored(existing.key)).h.godown, main);
+    await page.getByRole("button", { name: "Receiving location", exact: true }).click();
+    await locations.getByRole("radio", { name: "Showroom", exact: true }).check();
+    await locations.getByRole("button", { name: "Use Showroom", exact: true }).click();
+    await expect.poll(async () => (await stored(existing.key)).h.godown).toBe(showroom);
+    await page.getByRole("button", { name: "Receiving location", exact: true }).click();
+    await locations.getByRole("radio", { name: "Main Godown", exact: true }).check();
+    await locations.getByRole("button", { name: "Use Main Godown", exact: true }).click();
+    await expect.poll(async () => (await stored(existing.key)).h.godown).toBe(main);
+  }
   const beforeCancelledSupplier = await stored(existing.key);
   await page.getByRole("button", { name: "Choose supplier", exact: true }).click();
   await page.getByRole("button", { name: "+ Add new supplier", exact: true }).click();
@@ -173,11 +192,12 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
   await page.reload();
   await page.getByRole("heading", { name: "Review purchase", exact: true }).waitFor();
   assert.equal((await stored(existing.key)).lines[0].selectedProductId, savedProduct);
-  await capture(page, out, "2387:5777", ["Selecting the saved product retains its canonical ID and original source code.", "Reload restores the same manual draft and selected product."]);
+  await page.screenshot({ path: out + "/manual-saved-item-awaiting-receipt-390.png" });
   await page.locator(".purchase-receiving-action").click();
   await expect(page.locator(".purchase-receiving-count")).toHaveText("1 item · 12 pcs invoiced");
   await capture(page, out, "2387:4839", ["The manual existing-item receipt uses the same saved product.", "Invoiced quantity stays twelve; receiving is a separate edit."]);
   await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await capture(page, out, "2387:5777", ["The selected canonical saved product survives reload and explicit receipt confirmation.", "The manual existing-item review is ready for its financial preview."]);
   async function preview(fitNode, fullNode) {
     if (await page.getByRole("list", { name: "Details to check" }).isVisible()) writeFileSync(out + "/preview-blocking-details.txt", await page.getByRole("list", { name: "Details to check" }).innerText());
     await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeEnabled();
@@ -261,18 +281,19 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
   delete newManual.sourceTotal; newManual.lines = [structuredClone(document.lines[1])];
   newManual.lines[0].pid = ""; newManual.lines[0].purchaseNewItem = true;
   await openDraft(newManual);
-  await capture(page, out, "2387:5973", ["The manual new-item review has one actual fictional invoice line.", "No original supplier file is fabricated."]);
+  await page.screenshot({ path: out + "/manual-new-item-awaiting-receipt-390.png" });
   await page.locator(".purchase-receiving-action").click();
   await expect(page.locator(".purchase-receiving-count")).toHaveText("1 item · 8 pcs invoiced");
   await capture(page, out, "2387:4847", ["Manual new-item receiving uses eight actual invoiced pieces.", "The stock allocation remains separate from the full financial invoice."]);
   await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await capture(page, out, "2387:5973", ["The manual new-item review has one actual fictional invoice line and an explicitly confirmed receipt.", "No original supplier file is fabricated; financial preview is enabled."]);
   await preview("2387:6107", "2387:6255");
   await page.getByRole("button", { name: "White 6Y 8", exact: true }).click();
   await page.getByRole("dialog", { name: "Colours & sizes", exact: true }).waitFor();
   await expect(page.getByLabel("Variant 1 quantity", { exact: true })).toHaveValue("8");
   await capture(page, out, "2387:2573", ["The exact Kids shirt colour/size editor retains its eight invoiced pieces.", "Done preserves the original single product identity and explicit variant allocation."]);
   await page.getByRole("button", { name: "Done", exact: true }).click();
-  const taxDraft = structuredClone(newManual); taxDraft.lines[0].hsn = ""; taxDraft.lines[0].gst = "";
+  const taxDraft = structuredClone(photo); taxDraft.lines[0].hsn = ""; taxDraft.lines[0].gst = "";
   taxDraft.h.physical_receipt_confirmed = true;
   await openDraft(taxDraft);
   await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeDisabled();
@@ -282,14 +303,14 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
   await page.getByRole("heading", { name: "Purchase needs details", exact: true }).waitFor();
   await capture(page, out, "2387:3027", ["The missing-tax screen reports pending validation and no recorded Purchase.", "Review returns to the original item instead of inferring GST."]);
   await page.getByRole("button", { name: "Review item tax details", exact: true }).click();
-  await expect(page.getByLabel("Kids shirt HSN", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Cotton kurta HSN", { exact: true })).toHaveValue("");
   await capture(page, out, "2387:1764", ["Tax review opens the actual item HSN/GST fields inline.", "The retained blank source values remain editable and posting remains blocked."]);
-  await page.getByLabel("Kids shirt HSN", { exact: true }).fill("6205");
-  await page.getByLabel("Kids shirt GST rate %", { exact: true }).fill("5");
+  await page.getByLabel("Cotton kurta HSN", { exact: true }).fill("6206");
+  await page.getByLabel("Cotton kurta GST rate %", { exact: true }).fill("5");
   await page.getByRole("button", { name: "Apply item details", exact: true }).click();
   await expect(page.locator(".purchase-review-attention")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeEnabled();
-  const allocationDraft = structuredClone(document); allocationDraft.h.purchase_manual_entry = true;
+  const allocationDraft = structuredClone(document); allocationDraft.h.purchase_manual_entry = false;
   allocationDraft.h.physical_receipt_confirmed = true; delete allocationDraft.sourceTotal;
   allocationDraft.lines[0].receiptVariantPlan = JSON.stringify([{ colour: "Navy", size: "M", quantity: 8 }, { colour: "Navy", size: "L", quantity: 4 }]);
   allocationDraft.lines[0].receiptPartitions = JSON.stringify([{ id: "m", colour: "Navy", size: "M", quantity: 6, location: main }, { id: "l", colour: "Navy", size: "L", quantity: 4, location: main }]);
@@ -371,6 +392,15 @@ exports.cameraStates = async ({ page, out, base, document, entity, retainedDraft
   assert.equal(proof.tracks.filter(state => state === "live").length, 1, "Only the current live camera owns an active track");
   writeFileSync(out + "/camera-retake-proof.json", JSON.stringify(proof, null, 2));
   await page.getByRole("button", { name: "Back", exact: true }).click();
+  // Verify the other product contexts independently. The first scenario keeps
+  // its explicit offline upload failure; do not relabel that as a clean photo.
+  const otherDraft = structuredClone(draft); otherDraft.id = randomUUID();
+  otherDraft.lines = otherDraft.lines.map(line => ({ ...line, id: randomUUID() }));
+  const otherKey = `threadflo:draft:v1:bg-main:u-owner:${entity}:pe:${otherDraft.id}`;
+  retainedDrafts.set(otherKey, { savedAt: Date.now(), doc: otherDraft });
+  await page.evaluate(({ key, doc }) => localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), doc })), { key: otherKey, doc: otherDraft });
+  await page.goto(base + "/purchase/purchase-entry?draft=" + otherDraft.id);
+  await page.getByRole("heading", { name: "Review purchase", exact: true }).waitFor();
   await page.getByRole("button", { name: "Add photo for Kids shirt", exact: true }).click();
   await ready();
   await capture(page, out, "2387:2635", ["The optional camera opens with the correct Kids shirt / White / 6Y context.", "Decoded simulated-browser frames enable capture without claiming a physical device."]);
@@ -411,7 +441,9 @@ exports.cameraStates = async ({ page, out, base, document, entity, retainedDraft
   const originalBytes = readFileSync("public/design-review-assets/supplier-page-1.png");
   await page.getByLabel("Invoice document file", { exact: true }).setInputFiles({ name: "existing-repository-supplier-page-1.png", mimeType: "image/png", buffer: originalBytes });
   await expect(page.getByRole("button", { name: "Retry saving", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Read invoice", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Read invoice", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("img", { name: "Unsaved original invoice photo", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Capture invoice page", exact: true })).toBeDisabled();
   await capture(page, out, "2387:1564", ["An actual IndexedDB page-write failure retains the unsaved candidate for explicit retry.", "Reading/posting remains blocked; the fixture source bytes are not replaced or lost."]);
   await page.evaluate(() => { window.__failInvoicePageSave = false; });
   await page.getByRole("button", { name: "Retry saving", exact: true }).click();
@@ -424,14 +456,12 @@ exports.cameraStates = async ({ page, out, base, document, entity, retainedDraft
     return [...new Uint8Array(hash)].map(n => n.toString(16).padStart(2, "0")).join("");
   }, invoiceDraft);
   assert.equal(retainedHash, createHash("sha256").update(originalBytes).digest("hex"));
-  let releaseReserve;
-  const reserve = new Promise(resolve => { releaseReserve = resolve; });
-  await page.route("**/api/capture/assets", async route => { await reserve; return route.fulfill({ status: 503, json: { error: "Simulated unavailable upload reservation" } }); });
   await page.getByRole("button", { name: "Read invoice", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Reading invoice…", exact: true })).toBeDisabled();
-  await capture(page, out, "2387:1405", ["Reading uses the retained original and disables duplicate reading/capture actions.", "The known upload failure is held to observe the real reading state; no OCR result is substituted."]);
-  releaseReserve();
+  // This credential-disabled server cannot reserve an upload. The real loading
+  // state is verified separately by purchase-capture-recovery-e2e.ts against
+  // actual local Auth/private Storage, with the real response delayed.
   await page.getByRole("heading", { name: "Invoice reading paused", exact: true }).waitFor();
+  await capture(page, out, "2387:1557", ["Unavailable upload configuration pauses reading with the actual retained original intact.", "Retry, review saved pages and manual continuation remain available; no OCR result is substituted."]);
   await page.getByRole("button", { name: "Enter manually", exact: true }).click();
   await expect(page.getByText("Saved supplier invoice retained with this draft.", { exact: true })).toBeVisible();
   writeFileSync(out + "/invoice-recovery-proof.json", JSON.stringify({ retainedHash, originalBytes: originalBytes.length, simulatedQuotaFailure: true, successfulRetry: true, manualContinuationRetainsOriginal: true, providerResultSubstituted: false }, null, 2));

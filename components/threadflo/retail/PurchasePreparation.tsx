@@ -20,6 +20,7 @@ import { ProductionFlow } from "../production/ProductionFlow";
 import type { Place } from "../PlaceSelect";
 import { hasPurchaseSource } from "@/lib/threadflo/purchase-invoice";
 import "./purchase-return.css";
+import { PurchaseReceivingLocation } from "./PurchaseReceivingLocation";
 type Update = (fn: (doc: VoucherDocument) => void) => void;
 export function ManualPurchaseDetails({
   doc,
@@ -30,6 +31,7 @@ export function ManualPurchaseDetails({
   leave,
   manage,
   hasOriginal,
+  onLocationCreated,
 }: {
   doc: VoucherDocument;
   locations: Place[];
@@ -39,7 +41,10 @@ export function ManualPurchaseDetails({
   leave: () => void;
   manage?: () => void;
   hasOriginal?: boolean;
+  onLocationCreated?: () => void;
 }) {
+  const [choosingLocation, setChoosingLocation] = useState(false), [createdLocations, setCreatedLocations] = useState<Place[]>([]);
+  const places = [...new Map([...locations, ...createdLocations].map(place => [place.id, place])).values()];
   return (
     <>
       <div className="purchase-return-content" data-figma-node="2387:5612">
@@ -71,24 +76,7 @@ export function ManualPurchaseDetails({
               />
             </EditableField>
           </div>
-          <EditableField label="Receiving location">
-            <select
-              aria-label="Receiving location"
-              value={String(doc.h.godown || "")}
-              onChange={(event) =>
-                update((value) => {
-                  value.h.godown = event.target.value;
-                })
-              }
-            >
-              <option value="">Choose location</option>
-              {locations.map((location) => (
-                <option key={location.id} value={location.id}>
-                  {location.name}
-                </option>
-              ))}
-            </select>
-          </EditableField>
+          <EditableActionField label="Receiving location" aria-label="Receiving location" value={places.find(place => place.id === doc.h.godown)?.name || "Choose location"} onClick={() => setChoosingLocation(true)} />
         </section>
         <section className="purchase-return-summary">
           <strong>Supplier</strong>
@@ -118,6 +106,7 @@ export function ManualPurchaseDetails({
         </Button>
         <Button onClick={leave}>Save draft</Button>
       </PrimaryActionBar>
+      {choosingLocation ? <PurchaseReceivingLocation doc={doc} locations={places} update={update} onClose={() => setChoosingLocation(false)} onCreated={place => { setCreatedLocations(current => [...current.filter(row => row.id !== place.id), place]); onLocationCreated?.(); }} /> : null}
     </>
   );
 }

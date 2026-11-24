@@ -271,3 +271,8 @@
   font: 400 12px/17px var(--tf-font);
   color: var(--tf-muted);
 }
+.purchase-unsaved-source { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+.purchase-unsaved-source > img { width: 36px; height: 46px; object-fit: contain; flex: none; }
+.purchase-unsaved-source > span { display: grid; gap: 2px; }
+.purchase-unsaved-page > details { flex: 1 0 100%; }
+.purchase-unsaved-page { height: auto; min-height: 112px; }

@@ -410,3 +410,5 @@
   font-weight: 400;
   opacity: 1;
 }
+.purchase-location-choice { display: flex; align-items: center; justify-content: space-between; min-height: 44px; gap: 12px; }
+.purchase-location-choice input { width: 44px; height: 44px; flex: none; position: relative; }

@@ -446,6 +446,7 @@ export function PurchaseCamera({
           error={error}
           hint={caption}
           unsaved={Boolean(unsaved)}
+          unsavedPreview={preview ? <img src={preview} alt="Unsaved original invoice photo" /> : undefined}
           pendingPhoto={
             candidate && !unsaved ? (
               <div className="purchase-capture-recovery">

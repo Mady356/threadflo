@@ -5,6 +5,7 @@ const { execFileSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const assert = require("node:assert/strict");
 const frames = {
+  "local-manual-new-supplier": "2387:6041", "local-manual-new-supplier-selected": "2387:6054", "local-purchase-records": "2387:8335",
   "home-populated": "2387:557", "home-search": "2387:569", "home-no-matches": "2387:581",
   "return-picker-none": "2387:596", "return-picker-selected": "2387:609",
   "return-picker-second": "2387:622", "return-picker-third": "2387:635", "return-picker-empty": "2387:648",

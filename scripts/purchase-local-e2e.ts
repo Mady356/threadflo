@@ -28,7 +28,7 @@ async function main() {
   assert.equal(new URL(status.DB_URL).port, "55422");
   assert.equal(status.API_URL, "http://127.0.0.1:55421");
   const base = "http://127.0.0.1:3195",
-    output = "docs/implementation/evidence/purchase/runtime";
+    output = process.env.PURCHASE_LOCAL_E2E_OUTPUT || "docs/implementation/evidence/purchase/runtime";
   await mkdir(output, { recursive: true });
   const admin = createClient(status.API_URL, status.SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
@@ -47,7 +47,7 @@ async function main() {
       errors: string[] = [],
       consoleErrors: string[] = [],
       failedResponses: { method: string; path: string; status: number; stage: string }[] = [];
-    const provenanceOutput = "/private/tmp/threadflo-purchase-strict-tests/local-e2e-screenshots";
+    const provenanceOutput = output;
     await mkdir(provenanceOutput, { recursive: true });
     const { installPurchaseEvidence } = createRequire(import.meta.url)("./purchase-browser-evidence.cjs") as {
       installPurchaseEvidence: (page: Page, options: { out: string; fixtureIdentity: string }) => void;
@@ -388,6 +388,21 @@ async function main() {
     await expect(selectedSupplier).toContainText(manualSupplier.name);
     assert.equal((await readManualDraft()).doc.h.party, manualSupplierRecord.id);
     assert.deepEqual(await supplierFinancialSnapshot(), beforeSupplierForm, "Creating/selecting a supplier and restoring its draft does not record a Purchase, add stock, create accounting/payment rows or enqueue finance");
+    acceptanceStage = "branch-scoped default receiving location selection and exact creation replay";
+    await page.getByRole("button", { name: "Receiving location", exact: true }).click();
+    const locationPicker = page.getByRole("dialog", { name: "Receiving location", exact: true });
+    await page.screenshot({ path: `${output}/node-2389-6979-390.png` });
+    const createdLocationName = `Fictional receiving ${randomUUID().slice(0,8)}`;
+    await locationPicker.getByLabel("Location name", { exact: true }).fill(createdLocationName);
+    const creatingLocation = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/workspace/locations");
+    await locationPicker.getByRole("button", { name: "Add location & use", exact: true }).click();
+    const locationResponse = await creatingLocation, locationRequest = locationResponse.request().postDataJSON(), createdLocation = await json(locationResponse);
+    assert.equal(createdLocation.id, locationRequest.id); assert.equal(createdLocation.company_entity_id, entity);
+    await expect(page.getByRole("button", { name: "Receiving location", exact: true })).toContainText(createdLocationName);
+    await expect.poll(async () => (await readManualDraft()).doc?.h.godown).toBe(createdLocation.id);
+    assert.deepEqual(await post("/api/workspace/locations", locationRequest), createdLocation);
+    assert.equal(Number((await db.query("select count(*) from inventory_locations where id=$1 and company_entity_id=$2", [createdLocation.id, entity])).rows[0].count), 1);
+    assert.deepEqual(await supplierFinancialSnapshot(), beforeSupplierForm, "Location selection/creation is not a Purchase, stock receipt, accounting/payment write or finance enqueue");
     acceptanceStage = "saved draft restoration";
     const first = doc("Blue", 5, 2);
     first.lines[0].fabric = "Cotton";
@@ -857,7 +872,7 @@ async function main() {
     // Real private Storage bytes and credit-link replay; this is evidence only,
     // never another supplier credit or a refund/settlement.
     const fileId = randomUUID(),
-      file = await readFile(`${output}/purchase-entry-D01.pdf`),
+      file = await readFile("docs/implementation/evidence/purchase/runtime/purchase-entry-D01.pdf"),
       upload = {
         purchaseId: purchase,
         batchId: returned.body.id,
