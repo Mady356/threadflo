@@ -184,7 +184,7 @@ export function PurchaseVariants({
               }
             />
           </EditableField>
-          {!adding ? (
+          {!adding && rows.length > 1 ? (
             <Button
               variant="navigation"
               onClick={() =>
@@ -261,7 +261,7 @@ export function PurchaseVariants({
         onBack={onClose}
       />
       <div
-        className="purchase-return-content purchase-return-focused"
+        className="purchase-return-content purchase-return-focused purchase-colour-size-editor"
         data-figma-node="2387:2573"
       >
         {fields}

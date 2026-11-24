@@ -583,3 +583,5 @@
   text-align: right;
 }
 .purchase-recorded-actions > .purchase-recorded-absent-source { min-height: 62px; justify-content: space-between; align-items: center; }
+.purchase-colour-size-editor .purchase-photo-slot { width: 56px; height: 64px; }
+.purchase-colour-size-editor .tf-editable-field { min-height: 59px; padding: 10px; gap: 4px; }

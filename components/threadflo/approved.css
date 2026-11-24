@@ -262,3 +262,5 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .purchase-invoice-upload-overlay .tf-sheet-head h2 { font: 500 20px/28px var(--tf-font); }
 .tf-app.tf-approved .purchase-invoice-upload-options { background: var(--tf-card); border-radius: 24px 24px 0 0; }
 .tf-app.tf-approved .purchase-invoice-upload-options > .tf-button { height: 50px; min-height: 50px; flex: none; border-radius: 16px; }
+.tf-app.tf-approved .purchase-colour-size-editor .tf-editable-field > span { font: 400 11px/15px var(--tf-font); }
+.tf-app.tf-approved .purchase-colour-size-editor .tf-editable-field input { font: 400 13px/18px var(--tf-font); }
