@@ -59,7 +59,7 @@ Inherited verdicts (canonical rows, copied verbatim from each module's own matri
 
 Current-head verdicts: **visual NOT VERIFIED for all 750**; functional is evidenced at suite/journey level (C, E below), not per state. Rows this integration changed carry an `integrationNote` (2572:8959, 2567:5372, 2574:5427, O28 2464:15042, O43 2464:15988).
 
-O28/O43 linked creation-confirmation Edit: the created plan has a real id and C01 accepts `?order=<id>`, so routing is mechanically possible, but the full path (edit unissued → allocation/issuance guards) was not executed on this head. **Not implemented; remains FAIL/NOT VERIFIED.**
+O28/O43 linked creation-confirmation Edit (`2774:6085` route): **implemented** (`DemandPlanning.tsx`, `productionDetailHref` in `lib/production/detail-navigation.ts`). "Edit ›" sits on the item quantity row as in the Figma frames and opens the canonical C01 URL, the same entry Sales uses, with `returnTo` set only when the originating Sales Order is one of the order's own sources. C01/C02 keep every existing edit, allocation and issuance guard (no new edit semantics). Browser-verified on the full 173-file chain (`evidence/o28-o43-edit/`): O43 single order → C01 → C02 note saved (revision 1→2) → Back to `/sales/orders?id=SO-O28-A`; O28 two-order batch (340:2, 350:1) → C01 → Back to `/sales/orders?id=SO-O28-350`; 0 stock movements, 0 job issues, every Sales Order still revision 1. Production-origin Edit (no Sales source) falls back to Production — covered by unit test, not browser-driven. **Functional PASS on current head; visual NOT VERIFIED** ("Edit ›" renders as the shared navigation action, slightly heavier than the reference's muted label).
 
 ## C. Connected journey results (current head)
 
@@ -98,7 +98,7 @@ All on a fresh local PostgreSQL 17 with the complete 173-file integrated chain, 
 |---|---|---|---|---|---|
 | 1 | Security/release blocker | Critical | Security owner | hosted DB; PR #37 | Apply/verify #37 on the real target with owner authorisation, backup/PITR. |
 | 2 | Security/release blocker | High | Release owner | hosted migration history | Reconcile disposable/target history (105–118, 20261123235900, 52 unapplied, #37 out-of-order at #147) on a restored copy before any push. |
-| 3 | Functional gap | High | Sales + Production | `DemandPlanning.tsx` O28/O43 | Decide and implement Edit → C01 for linked creation confirmations; execute full path. |
+| 3 | Design-quality (Figma review) | Low | Design | `DemandPlanning.tsx` O28/O43 | Edit → C01 implemented and verified; "Edit ›" text weight vs reference to confirm. C02 Customer contact / Internal notes inputs have no accessible name (pre-existing). |
 | 4 | External/device | High | Sales, Purchase | connected harnesses | Rebuild Sales API / combined-UI and Purchase actual-browser fixtures on the full integrated chain; rerun Journeys A, B, D, F end-to-end. |
 | 5 | Integration defect (pre-existing rule) | Medium | Production (30), More (14) | `production-*.css`, `more.css` | `test:design-fidelity` FAIL: action appearance must be owned by `approved.css`. The 30 Production findings already fail at PR #29's head; More's 14 surface because #33 predates the #15 rule. |
 | 6 | Integration defect (test fixture) | Medium | Production | `scripts/share-tests.ts`, `comms-local-db.mjs` | Inherited from #29: job-slip share needs `production_change_requests`, absent from the share fixture's migration subset. |

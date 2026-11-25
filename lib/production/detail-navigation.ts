@@ -41,3 +41,20 @@ export function productionDetailReturnPath(
     return null;
   }
 }
+
+/** Canonical C01 entry for an existing Production Order (O28/O43 "Edit ›").
+ * Back returns to the originating Sales view only when that Sales Order is one
+ * of the order's own sources; otherwise C01 returns to Production. */
+export function productionDetailHref(
+  order: Pick<ProductionOrder, "id" | "sourceOrderId" | "sourceAllocations">,
+  entity: string,
+  originSalesOrder = "",
+  fulfilment = false,
+): string {
+  const params = new URLSearchParams({ section: "orders", entity, order: order.id }),
+    origin = originSalesOrder
+      ? `${fulfilment ? "/sales/orders/fulfilment" : "/sales/orders"}?id=${encodeURIComponent(originSalesOrder)}`
+      : "";
+  if (origin && productionDetailReturnPath(origin, order, entity)) params.set("returnTo", origin);
+  return `/production?${params}`;
+}

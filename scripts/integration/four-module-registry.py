@@ -25,8 +25,8 @@ INTEGRATION_NOTES = {
     "2572:8959": ("More S02 /more/purchases now renders Purchase's records list (2387:8335 layout) plus More's search/?q=; More's recaptured visual PASS is not inherited", "More + Purchase"),
     "2567:5372": ("More home keeps canReadMaster filtering and owner/admin-only Bridge row that PR #33 had removed", "More"),
     "2574:5427": ("More production record 'Open production workflow' now opens canonical C01 (?order=) with Back to the More record", "More + Production"),
-    "2464:15042": ("O28 linked creation-confirmation: no Edit rendered; C01 route is technically available via ?order=<id> but full path not executed - NOT implemented", "Production + Sales owner"),
-    "2464:15988": ("O43 linked creation-confirmation: same as O28 - NOT implemented", "Production + Sales owner"),
+    "2464:15042": ("O28 'Edit ›' now opens canonical C01 (?order=<id>&returnTo=<origin SO>); browser-verified on full chain: 2-order batch, allocations preserved, Back to origin SO, no stock/job/SO change. Functional PASS (current head); visual NOT VERIFIED (Edit label weight differs from reference)", "Production + Sales owner"),
+    "2464:15988": ("O43 'Edit ›' opens canonical C01; browser-verified: C02 save persisted revision 2, Back to origin SO, no stock/job/SO change. Functional PASS (current head); visual NOT VERIFIED", "Production + Sales owner"),
 }
 rows = []
 def add(module, workflow, node, name, route, entry, iv, ifn, evidence, commit=None, exception=""):
@@ -38,7 +38,7 @@ def add(module, workflow, node, name, route, entry, iv, ifn, evidence, commit=No
         "decision": SUPERSEDED.get(node, (None, None))[1],
         "route": route, "entryConditions": entry,
         "inherited": {"visual": iv, "functional": ifn, "sourceCommit": commit or SRC[module], "evidence": evidence},
-        "currentHead": {"visual": "NOT VERIFIED", "functional": "NOT VERIFIED (state level); see suite results",
+        "currentHead": {"visual": "NOT VERIFIED", "functional": "PASS (connected browser)" if node in ("2464:15042", "2464:15988") else "NOT VERIFIED (state level); see suite results",
                         "integrationNote": note[0] if note else None},
         "exception": exception or None,
         "owner": (note[1] if note else OWNER[module]),

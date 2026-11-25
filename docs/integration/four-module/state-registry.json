@@ -7254,8 +7254,8 @@
    },
    "currentHead": {
     "visual": "NOT VERIFIED",
-    "functional": "NOT VERIFIED (state level); see suite results",
-    "integrationNote": "O28 linked creation-confirmation: no Edit rendered; C01 route is technically available via ?order=<id> but full path not executed - NOT implemented"
+    "functional": "PASS (connected browser)",
+    "integrationNote": "O28 'Edit \u203a' now opens canonical C01 (?order=<id>&returnTo=<origin SO>); browser-verified on full chain: 2-order batch, allocations preserved, Back to origin SO, no stock/job/SO change. Functional PASS (current head); visual NOT VERIFIED (Edit label weight differs from reference)"
    },
    "exception": "Linked PRD native Edit has no target/field/quantity-impact semantics or safe linked revision command; original remains readonly, no dead Edit.; Use linked-planning O28-aggregate-created for same-spec batch. Native linked-PRD Edit target/fields/revision impacts undefined; source remains readonly without a dead Edit control.; Native linked-PRD Edit has no approved target/fields/revision semantics; no misleading dead Edit is rendered.",
    "owner": "Production + Sales owner"
@@ -7614,8 +7614,8 @@
    },
    "currentHead": {
     "visual": "NOT VERIFIED",
-    "functional": "NOT VERIFIED (state level); see suite results",
-    "integrationNote": "O43 linked creation-confirmation: same as O28 - NOT implemented"
+    "functional": "PASS (connected browser)",
+    "integrationNote": "O43 'Edit \u203a' opens canonical C01; browser-verified: C02 save persisted revision 2, Back to origin SO, no stock/job/SO change. Functional PASS (current head); visual NOT VERIFIED"
    },
    "exception": "Linked PRD native Edit has no target/field/quantity-impact semantics or safe linked revision command; original remains readonly, no dead Edit.; Linked PRD readonly; native Edit target and transaction impacts remain undefined.; Native linked-PRD Edit has no approved target/fields/revision semantics; actual source remains read-only.",
    "owner": "Production + Sales owner"

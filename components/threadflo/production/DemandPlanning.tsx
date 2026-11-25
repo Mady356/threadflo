@@ -1,4 +1,5 @@
 "use client";
+import { productionDetailHref } from "@/lib/production/detail-navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -924,8 +925,27 @@ export function DemandPlanning({
                 >
                   <strong>{item.description}</strong>
                   <p>
-                    {quantity} {item.unit} ·{" "}
-                    {String(item.instructions.sourceSnapshot?.code || "")}
+                    <span>
+                      {quantity} {item.unit} ·{" "}
+                      {String(item.instructions.sourceSnapshot?.code || "")}
+                    </span>
+                    {/* O28/O43 Edit opens the canonical C01 detail; C01 owns all edit guards. */}
+                    <Button
+                      variant="navigation"
+                      disabled={busy}
+                      onClick={() => {
+                        const href = productionDetailHref(
+                          created,
+                          entity,
+                          initialOrder,
+                          fulfilmentMode,
+                        );
+                        finish();
+                        router.push(href);
+                      }}
+                    >
+                      Edit ›
+                    </Button>
                   </p>
                   <p>
                     {item.instructions.text || "No additional instructions"}
