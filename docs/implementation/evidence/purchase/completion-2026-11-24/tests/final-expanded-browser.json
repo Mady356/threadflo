@@ -1,0 +1,21 @@
+{
+  "suite": "final-expanded-browser",
+  "command": [
+    "env",
+    "PURCHASE_FINAL_STATES=1",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-browser",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T23:56:34.865637+00:00",
+  "finishUtc": "2026-11-24T23:57:12.237833+00:00",
+  "seconds": 37.37,
+  "exitCode": 1,
+  "codeRevision": "f79861642c8aeaa3148dc615b2770910f1a9ba58",
+  "sourceManifestSha256": "0fe2bf82bc1271114c8428fc810e026be3e1aedcf2365bd473d74c529547e749",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-expanded-browser.log"
+}

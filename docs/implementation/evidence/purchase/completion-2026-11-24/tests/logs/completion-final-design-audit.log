@@ -1,0 +1,67 @@
+{
+  "suite": "completion-final-design-audit",
+  "command": [
+    "npm",
+    "run",
+    "test:design-fidelity"
+  ],
+  "startUtc": "2026-11-24T23:53:27.118788+00:00",
+  "codeRevision": "7692cd875fc454daa69e9cda847c979d19be097a",
+  "sourceManifestSha256": "0fe2bf82bc1271114c8428fc810e026be3e1aedcf2365bd473d74c529547e749",
+  "workingTreeCodeDiffSha256": "750231f6488f8f378fe6412d0ce514c39fbde5a15eaca4754ce6d62757fc059b",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+> satvaseekr-os@0.1.0 test:design-fidelity
+> node scripts/design-fidelity-audit.cjs && npm run test:final-redesign
+
+{
+  "cssFiles": 44,
+  "tsxFiles": 549,
+  "literalColours": 246,
+  "fontDeclarations": 514,
+  "importantDeclarations": 193,
+  "actionRules": 165,
+  "nativeButtonsToReview": 1291,
+  "inlineVisualsToReview": 19,
+  "spacingValues": 495,
+  "actionOwnerFailures": [],
+  "legacyFontFailures": [],
+  "supersededFailures": [],
+  "variantFailures": []
+}
+
+> satvaseekr-os@0.1.0 test:final-redesign
+> node --import tsx scripts/final-redesign-tests.ts && npm run test:production:planning
+
+PASS final redesign catalogue: same-variant facets, OR/AND, channel pricing before filtering, browsing/source isolation, missing prices, stable sort, clear-only-filters.
+PASS receipt eligibility and separate original-unit summaries without incompatible totals.
+
+> satvaseekr-os@0.1.0 test:production:planning
+> node --import tsx scripts/production-planning-tests.ts
+
+PASS atomic multiple Job Issues: distinct pcs/m ledgers, second-source conflict rolls back all, exact original replay, one receipt per issue and no duplicate stock effects.
+PASS grouped Job Receive: atomic consumption and new finished output, all PRD material balances close, SQL master/stock replay, over-consumption rejection, original barcode and archived custody evidence retained.
+PASS persisted existing SQL engine + snapshot wrapper: draft no stock, one physical multi-PRD issue, replay no second slip/move, immutable confirmed instruction snapshots.
+PASS planning SQL: one multi-item plan, cross-operation conversion reuse, hash replay, store isolation, no stock, service-only writes.
+PASS existing Production effects: zero-movement draft, multi-PRD partial handover, shared-source total bounds, partial receipt leaves other PRD outstanding, immutable instructions and customer ownership.
+
+{
+  "suite": "completion-final-design-audit",
+  "command": [
+    "npm",
+    "run",
+    "test:design-fidelity"
+  ],
+  "startUtc": "2026-11-24T23:53:27.118788+00:00",
+  "finishUtc": "2026-11-24T23:53:28.763735+00:00",
+  "seconds": 1.64,
+  "exitCode": 0,
+  "codeRevision": "7692cd875fc454daa69e9cda847c979d19be097a",
+  "sourceManifestSha256": "0fe2bf82bc1271114c8428fc810e026be3e1aedcf2365bd473d74c529547e749",
+  "workingTreeCodeDiffSha256": "750231f6488f8f378fe6412d0ce514c39fbde5a15eaca4754ce6d62757fc059b",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-final-design-audit.log"
+}

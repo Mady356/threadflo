@@ -1,0 +1,40 @@
+{
+  "suite": "completion-native-receiving-concurrency",
+  "command": [
+    "env",
+    "THREADFLO_PURCHASE_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_purchase_isolated_20261120",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-consolidated-concurrency-tests.ts"
+  ],
+  "startUtc": "2026-11-24T23:23:29.758998+00:00",
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "dc129a175570dac8182d6f7158758f269d836263619b4ef35f578b6845cab99f",
+  "workingTreeCodeDiffSha256": "044e855935566cec1276bf6805345229cdf8cc867e069c56f9f92b3d4315b801",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+PASS native PostgreSQL: one winning receipt revision, concurrent original-event replay, no duplicate accounting, one winning competing return, atomic return replay and deadlock-free receipt-versus-return custody.
+
+{
+  "suite": "completion-native-receiving-concurrency",
+  "command": [
+    "env",
+    "THREADFLO_PURCHASE_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_purchase_isolated_20261120",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-consolidated-concurrency-tests.ts"
+  ],
+  "startUtc": "2026-11-24T23:23:29.758998+00:00",
+  "finishUtc": "2026-11-24T23:23:30.580129+00:00",
+  "seconds": 0.82,
+  "exitCode": 0,
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "dc129a175570dac8182d6f7158758f269d836263619b4ef35f578b6845cab99f",
+  "workingTreeCodeDiffSha256": "044e855935566cec1276bf6805345229cdf8cc867e069c56f9f92b3d4315b801",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-native-receiving-concurrency.log"
+}

@@ -1,0 +1,119 @@
+{
+  "suite": "completion-purchase-invoice-upload",
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-invoice-upload-tests.ts"
+  ],
+  "startUtc": "2026-11-24T23:09:07.684174+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "8fac110644c82273346bbe5295b9be7ab37a1f77aade91d539e0ae74c01591d3",
+  "workingTreeCodeDiffSha256": "e485e9ee5fa687f913330c85e4746cfe04404ab2fcd6acde423ff2439fa13863",
+  "gitStatusAtStart": " M components/os/ProductCodeScannerDialog.tsx\n M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/invoice-capture.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-return.css\n M components/threadflo/retail/purchase-review.css\n M docs/implementation/evidence/purchase/runtime/purchase-entry-D01.pdf\n M docs/implementation/evidence/purchase/runtime/purchase-entry-pagination.pdf\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? components/threadflo/retail/PurchaseShareFiles.tsx\n?? components/threadflo/retail/purchase-share.css\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+[invoice-ingestion-client] { id: 'test-invoice', event: 'upload_start', elapsedMs: 1795561748265 }
+[invoice-ingestion-client] { id: 'test-invoice', event: 'upload_start', elapsedMs: 1795561748267 }
+[invoice-ingestion-client] {
+  id: 'test-invoice',
+  event: 'upload_complete',
+  elapsedMs: 1795561748267
+}
+[invoice-ingestion-client] { id: 'test-invoice', event: 'upload_start', elapsedMs: 1795561748267 }
+[invoice-ingestion-client] {
+  id: 'test-invoice',
+  event: 'upload_complete',
+  elapsedMs: 1795561748268
+}
+[invoice-ingestion-client] {
+  id: 'test-invoice',
+  event: 'extraction_queued',
+  elapsedMs: 1795561748269
+}
+[invoice-ingestion-client] { id: 'gap-invoice', event: 'upload_start', elapsedMs: 1795561748269 }
+[invoice-ingestion-client] { id: 'gap-invoice', event: 'upload_start', elapsedMs: 1795561748269 }
+[invoice-ingestion-client] {
+  id: 'gap-invoice',
+  event: 'upload_complete',
+  elapsedMs: 1795561748281
+}
+[invoice-ingestion-client] { id: 'gap-invoice', event: 'upload_start', elapsedMs: 1795561748282 }
+[invoice-ingestion-client] {
+  id: 'gap-invoice',
+  event: 'upload_complete',
+  elapsedMs: 1795561748283
+}
+[invoice-ingestion-client] {
+  id: 'gap-invoice',
+  event: 'extraction_queued',
+  elapsedMs: 1795561748285
+}
+[invoice-ingestion-client] {
+  id: 'camera-recovery',
+  event: 'upload_start',
+  elapsedMs: 1795561748286
+}
+[invoice-ingestion-client] {
+  id: 'camera-recovery',
+  event: 'upload_start',
+  elapsedMs: 1795561748287
+}
+[invoice-ingestion-client] {
+  id: 'camera-recovery',
+  event: 'upload_complete',
+  elapsedMs: 1795561748287
+}
+[invoice-ingestion-client] {
+  id: 'camera-recovery',
+  event: 'extraction_queued',
+  elapsedMs: 1795561748287
+}
+[invoice-ingestion-client] { id: 'id-1', event: 'upload_start', elapsedMs: 1795561747276 }
+[invoice-ingestion-client] { id: 'id-1', event: 'upload_start', elapsedMs: 1795561747276 }
+[invoice-ingestion-client] { id: 'id-1', event: 'upload_complete', elapsedMs: 1795561747276 }
+[invoice-ingestion-client] { id: 'id-1', event: 'upload_complete', elapsedMs: 1795561747276 }
+[invoice-ingestion-client] { id: 'id-1', event: 'pages_corrected', elapsedMs: 1795561747276 }
+[invoice-ingestion-client] { id: 'id-1', event: 'pages_corrected', elapsedMs: 1795561747277 }
+[invoice-ingestion-client] { id: 'id-1', event: 'extraction_queued', elapsedMs: 1795561747277 }
+[invoice-ingestion-client] {
+  id: 'rejected-crop',
+  event: 'upload_start',
+  elapsedMs: 1795561747277
+}
+[invoice-ingestion-client] {
+  id: 'rejected-crop',
+  event: 'upload_complete',
+  elapsedMs: 1795561747278
+}
+[invoice-ingestion-client] {
+  id: 'rejected-crop',
+  event: 'pages_corrected',
+  elapsedMs: 1795561747278
+}
+[invoice-ingestion-client] {
+  id: 'rejected-crop',
+  event: 'extraction_queued',
+  elapsedMs: 1795561747278
+}
+PASS invoice retry checkpoints, same-tab duplicate suppression, original retention until enqueue, and completed-run recovery without reupload; scan sessions retain/retake/reorder/recover locally, finalize once, and derive the corrected page before reading with original fallback.
+
+{
+  "suite": "completion-purchase-invoice-upload",
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-invoice-upload-tests.ts"
+  ],
+  "startUtc": "2026-11-24T23:09:07.684174+00:00",
+  "finishUtc": "2026-11-24T23:09:08.317576+00:00",
+  "seconds": 0.63,
+  "exitCode": 0,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "8fac110644c82273346bbe5295b9be7ab37a1f77aade91d539e0ae74c01591d3",
+  "workingTreeCodeDiffSha256": "e485e9ee5fa687f913330c85e4746cfe04404ab2fcd6acde423ff2439fa13863",
+  "gitStatusAtStart": " M components/os/ProductCodeScannerDialog.tsx\n M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/invoice-capture.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-return.css\n M components/threadflo/retail/purchase-review.css\n M docs/implementation/evidence/purchase/runtime/purchase-entry-D01.pdf\n M docs/implementation/evidence/purchase/runtime/purchase-entry-pagination.pdf\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? components/threadflo/retail/PurchaseShareFiles.tsx\n?? components/threadflo/retail/purchase-share.css\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-purchase-invoice-upload.log"
+}

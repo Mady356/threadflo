@@ -1,0 +1,53 @@
+{
+  "suite": "completion-actual-capture-2",
+  "command": [
+    "env",
+    "PURCHASE_CAPTURE_OUTPUT=/private/tmp/threadflo-purchase-final-completion/actual-capture-2",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-capture-recovery-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T23:31:04.033794+00:00",
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "0964fd9893cf03a9c87f296f337a33b21923ad76692ec758e1161d78205cbe2c",
+  "workingTreeCodeDiffSha256": "7d75017bc8c710cbcd3d9cf6f1520591142d3868270c2a54137a0ff4eb0cabdb",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(original.ok())
+
+    at main (/private/tmp/threadflo-purchase-figma/scripts/purchase-capture-recovery-e2e.ts:51:90) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+{
+  "suite": "completion-actual-capture-2",
+  "command": [
+    "env",
+    "PURCHASE_CAPTURE_OUTPUT=/private/tmp/threadflo-purchase-final-completion/actual-capture-2",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-capture-recovery-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T23:31:04.033794+00:00",
+  "finishUtc": "2026-11-24T23:31:06.491444+00:00",
+  "seconds": 2.46,
+  "exitCode": 1,
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "0964fd9893cf03a9c87f296f337a33b21923ad76692ec758e1161d78205cbe2c",
+  "workingTreeCodeDiffSha256": "7d75017bc8c710cbcd3d9cf6f1520591142d3868270c2a54137a0ff4eb0cabdb",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-actual-capture-2.log"
+}

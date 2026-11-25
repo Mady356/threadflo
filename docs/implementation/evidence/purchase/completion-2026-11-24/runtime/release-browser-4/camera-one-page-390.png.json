@@ -1,0 +1,22 @@
+{
+  "file": "camera-one-page-390.png",
+  "state": "camera-one-page",
+  "figmaNode": "2387:1117",
+  "route": "/purchase/purchase-entry?source=photo&draft=f6c5b254-c418-4fe1-9d70-17349cf385d3",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "a8463715d5935d780b263688feddbcc2e1200fe4",
+  "sourceFingerprint": "7fca2a9a46f269f64801a1f060198f4dcb1189b2187fb5b3d9dab1618420b6cc",
+  "capturedAt": "2026-11-25T00:28:56.613Z",
+  "title": "threadflo",
+  "headings": [
+    "Scan invoice"
+  ],
+  "nodeAnnotations": [
+    "2387:1117"
+  ],
+  "frameworkOverlay": false
+}

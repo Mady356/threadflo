@@ -1,0 +1,73 @@
+{
+  "suite": "supplier-cancel-reload-green",
+  "command": [
+    "env",
+    "PURCHASE_FINAL_CANCEL_ONLY=1",
+    "PURCHASE_BASE_URL=http://localhost:3194",
+    "PURCHASE_BROWSER_OUTPUT=/private/tmp/threadflo-purchase-final-completion/supplier-cancel-reload",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T22:53:44.766846+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "88e25fe04f5ae41109e1a23d75b81554896268d0645597fcf08fced2e62ab308",
+  "workingTreeCodeDiffSha256": "b2792665bf440360e340a121a7b88c652844ca1fb3431fed26c8fd877c60efe9",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/r4/5m4wkpz95td3ntz26wdz07lc0000gn/T/playwright_chromiumdev_profile-skIggs --remote-debugging-pipe --no-startup-window
+<launched> pid=45362
+[pid=45362] <process did exit: exitCode=null, signal=SIGABRT>
+[pid=45362] starting temporary directories cleanup
+Call log:
+[2m  - <launching> /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/r4/5m4wkpz95td3ntz26wdz07lc0000gn/T/playwright_chromiumdev_profile-skIggs --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=45362[22m
+[2m  - [pid=45362] <process did exit: exitCode=null, signal=SIGABRT>[22m
+[2m  - [pid=45362] starting temporary directories cleanup[22m
+[2m  - [pid=45362] <gracefully close start>[22m
+[2m  - [pid=45362] <kill>[22m
+[2m  - [pid=45362] <skipped force kill spawnedProcess.killed=false processClosed=true>[22m
+[2m  - [pid=45362] finished temporary directories cleanup[22m
+[2m  - [pid=45362] <gracefully close end>[22m
+
+    at /private/tmp/threadflo-purchase-figma/scripts/purchase-consolidated-browser-tests.cjs:15:28
+    at Object.<anonymous> (/private/tmp/threadflo-purchase-figma/scripts/purchase-consolidated-browser-tests.cjs:1461:3) {
+  log: [
+    '  - <launching> /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/r4/5m4wkpz95td3ntz26wdz07lc0000gn/T/playwright_chromiumdev_profile-skIggs --remote-debugging-pipe --no-startup-window',
+    '  - <launched> pid=45362',
+    '  - [pid=45362] <process did exit: exitCode=null, signal=SIGABRT>',
+    '  - [pid=45362] starting temporary directories cleanup',
+    '  - [pid=45362] <gracefully close start>',
+    '  - [pid=45362] <kill>',
+    '  - [pid=45362] <skipped force kill spawnedProcess.killed=false processClosed=true>',
+    '  - [pid=45362] finished temporary directories cleanup',
+    '  - [pid=45362] <gracefully close end>'
+  ]
+}
+
+{
+  "suite": "supplier-cancel-reload-green",
+  "command": [
+    "env",
+    "PURCHASE_FINAL_CANCEL_ONLY=1",
+    "PURCHASE_BASE_URL=http://localhost:3194",
+    "PURCHASE_BROWSER_OUTPUT=/private/tmp/threadflo-purchase-final-completion/supplier-cancel-reload",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T22:53:44.766846+00:00",
+  "finishUtc": "2026-11-24T22:53:45.812778+00:00",
+  "seconds": 1.05,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "88e25fe04f5ae41109e1a23d75b81554896268d0645597fcf08fced2e62ab308",
+  "workingTreeCodeDiffSha256": "b2792665bf440360e340a121a7b88c652844ca1fb3431fed26c8fd877c60efe9",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/supplier-cancel-reload-green.log"
+}

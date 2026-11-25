@@ -1,0 +1,40 @@
+{
+  "suite": "completion-native-retail-concurrency",
+  "command": [
+    "env",
+    "THREADFLO_RETAIL_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_retail_20261024",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/retail-concurrency-tests.ts"
+  ],
+  "startUtc": "2026-11-24T23:23:32.096121+00:00",
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "dc129a175570dac8182d6f7158758f269d836263619b4ef35f578b6845cab99f",
+  "workingTreeCodeDiffSha256": "044e855935566cec1276bf6805345229cdf8cc867e069c56f9f92b3d4315b801",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+PASS real PostgreSQL: simultaneous receipt replay, one winner for exact piece, same sale operation replay, revision race, customer-switch isolation and authenticated-role denial.
+
+{
+  "suite": "completion-native-retail-concurrency",
+  "command": [
+    "env",
+    "THREADFLO_RETAIL_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_retail_20261024",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/retail-concurrency-tests.ts"
+  ],
+  "startUtc": "2026-11-24T23:23:32.096121+00:00",
+  "finishUtc": "2026-11-24T23:23:32.538970+00:00",
+  "seconds": 0.44,
+  "exitCode": 0,
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "dc129a175570dac8182d6f7158758f269d836263619b4ef35f578b6845cab99f",
+  "workingTreeCodeDiffSha256": "044e855935566cec1276bf6805345229cdf8cc867e069c56f9f92b3d4315b801",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-native-retail-concurrency.log"
+}

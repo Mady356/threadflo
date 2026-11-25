@@ -1,0 +1,17 @@
+{
+  "suite": "final-photo-context-eslint",
+  "command": [
+    "npx",
+    "eslint",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:43:09.994442+00:00",
+  "finishUtc": "2026-11-25T00:43:11.629961+00:00",
+  "seconds": 1.64,
+  "exitCode": 0,
+  "codeRevision": "09bb555a71b94439cd2424162603434109dcb989",
+  "sourceManifestSha256": "383154fecc227f354501d25e1ea6de13733d00319e943c66c49d19a88fb2c167",
+  "workingTreeCodeDiffSha256": "7ba98482ef05b6619d6d8b9e810373a1efaeecab91ca51782c8c46ce1e429275",
+  "gitStatusAtStart": " M scripts/purchase-local-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-photo-context-eslint.log"
+}

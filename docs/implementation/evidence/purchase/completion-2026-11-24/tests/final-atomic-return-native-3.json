@@ -1,0 +1,20 @@
+{
+  "suite": "final-atomic-return-native-3",
+  "command": [
+    "env",
+    "THREADFLO_PURCHASE_ATOMIC_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_purchase_atomic_return_20261125",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-atomic-return-tests.ts"
+  ],
+  "startUtc": "2026-11-25T00:14:30.374046+00:00",
+  "finishUtc": "2026-11-25T00:14:31.117226+00:00",
+  "seconds": 0.74,
+  "exitCode": 0,
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "e6027203841d6bbb13f93738670eda25dd936ec3fb19e64342fea328963ef6c6",
+  "workingTreeCodeDiffSha256": "eb6b4796dce15a6cc1b68a84dd72cbb03c59617d55aa194fa81c9db7799b30b5",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-atomic-return-tests.ts\n?? supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-atomic-return-native-3.log"
+}

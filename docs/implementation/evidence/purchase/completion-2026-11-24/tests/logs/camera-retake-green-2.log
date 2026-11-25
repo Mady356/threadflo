@@ -1,0 +1,42 @@
+{
+  "suite": "camera-retake-green-2",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T21:48:25.556881+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "927ca6efb4b06c335a137226b6885fbeef4b52ad0f07bd9bba05eacc14734a5a",
+  "workingTreeCodeDiffSha256": "03dc75b0886c20940e9843e9bdc02b552a06db491fea81bb4c63a1ae72fba3b6",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Add photo for Cotton kurta', exact: true })[22m
+
+    at exports.cameraStates (/private/tmp/threadflo-purchase-figma/scripts/purchase-final-state-scenarios.cjs:223:87)
+    at async /private/tmp/threadflo-purchase-figma/scripts/purchase-consolidated-browser-tests.cjs:481:5 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Add photo for Cotton kurta', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+{
+  "suite": "camera-retake-green-2",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T21:48:25.556881+00:00",
+  "finishUtc": "2026-11-24T21:48:59.211597+00:00",
+  "seconds": 33.65,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "927ca6efb4b06c335a137226b6885fbeef4b52ad0f07bd9bba05eacc14734a5a",
+  "workingTreeCodeDiffSha256": "03dc75b0886c20940e9843e9bdc02b552a06db491fea81bb4c63a1ae72fba3b6",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/camera-retake-green-2.log"
+}

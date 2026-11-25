@@ -1,0 +1,33 @@
+{
+  "suite": "final-canonical-types",
+  "command": [
+    "npx",
+    "tsc",
+    "--noEmit"
+  ],
+  "startUtc": "2026-11-25T00:36:06.204351+00:00",
+  "codeRevision": "09bb555a71b94439cd2424162603434109dcb989",
+  "sourceManifestSha256": "f82195661f1f2300c3f6c6340ebc3c0ecf8a6e1167885d8e3810356c46842740",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": "",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+{
+  "suite": "final-canonical-types",
+  "command": [
+    "npx",
+    "tsc",
+    "--noEmit"
+  ],
+  "startUtc": "2026-11-25T00:36:06.204351+00:00",
+  "finishUtc": "2026-11-25T00:36:29.716156+00:00",
+  "seconds": 23.51,
+  "exitCode": 0,
+  "codeRevision": "09bb555a71b94439cd2424162603434109dcb989",
+  "sourceManifestSha256": "f82195661f1f2300c3f6c6340ebc3c0ecf8a6e1167885d8e3810356c46842740",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": "",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-canonical-types.log"
+}

@@ -1,0 +1,16 @@
+{
+  "suite": "additional-entry-states-1",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T21:57:03.253565+00:00",
+  "finishUtc": "2026-11-24T21:57:13.951543+00:00",
+  "seconds": 10.7,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "d6a5602a9c1f193c0facaccfdd1d9c7694237a8bf4ab35fcf590e1ca836d8e65",
+  "workingTreeCodeDiffSha256": "38888ad2dfc5c9acd1efc07d4563dc4756ebc93855be23a66d09cebd734f743b",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/additional-entry-states-1.log"
+}

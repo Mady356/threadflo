@@ -1,0 +1,21 @@
+{
+  "suite": "completion-actual-capture-3",
+  "command": [
+    "env",
+    "PURCHASE_CAPTURE_OUTPUT=/private/tmp/threadflo-purchase-final-completion/actual-capture-3",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-capture-recovery-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T23:32:43.142920+00:00",
+  "finishUtc": "2026-11-24T23:33:15.466781+00:00",
+  "seconds": 32.32,
+  "exitCode": 1,
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "d99be294efff45dd5325579d0053bebfb8382337a83b8cbadcb04cac44775597",
+  "workingTreeCodeDiffSha256": "2215490aeac0b92a42a7a1eda2bc6435e48849299c65543b9d1353bd86a9d248",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/purchase-entry/invoice-capture.css\n M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-actual-capture-3.log"
+}

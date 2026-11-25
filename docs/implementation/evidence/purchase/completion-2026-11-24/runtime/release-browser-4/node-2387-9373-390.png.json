@@ -1,0 +1,22 @@
+{
+  "file": "node-2387-9373-390.png",
+  "state": "node-2387-9373",
+  "figmaNode": "2387:9373",
+  "route": "/purchase/purchase-returns?mode=return&purchase=89522af0-3c54-45b1-883e-f9bf5be0bc48",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "a8463715d5935d780b263688feddbcc2e1200fe4",
+  "sourceFingerprint": "7fca2a9a46f269f64801a1f060198f4dcb1189b2187fb5b3d9dab1618420b6cc",
+  "capturedAt": "2026-11-25T00:28:36.347Z",
+  "title": "threadflo",
+  "headings": [
+    "Return goods"
+  ],
+  "nodeAnnotations": [
+    "2387:9277"
+  ],
+  "frameworkOverlay": false
+}

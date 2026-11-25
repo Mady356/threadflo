@@ -1,0 +1,47 @@
+{
+  "suite": "final-label-order-lint",
+  "command": [
+    "npx",
+    "eslint",
+    "app/api/retail/purchase-labels/route.ts",
+    "components/threadflo/purchase-entry/PurchaseHome.tsx",
+    "scripts/purchase-local-e2e.ts",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:30:34.334161+00:00",
+  "codeRevision": "a8463715d5935d780b263688feddbcc2e1200fe4",
+  "sourceManifestSha256": "9b759202747c8f70477b8a5b16c58923a517c2d6eee33b0fe1b04e982ad47cd9",
+  "workingTreeCodeDiffSha256": "4c2d6d1591cf7161e8f6cc16de15afa72ad6bb0355eaf5960ff090878479fc3c",
+  "gitStatusAtStart": " M app/api/retail/purchase-labels/route.ts\n M components/threadflo/purchase-entry/PurchaseHome.tsx\n M next-env.d.ts\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/purchase-entry/PurchaseHome.tsx
+   94:534  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+   97:75   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  100:19   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+✖ 3 problems (0 errors, 3 warnings)
+
+
+{
+  "suite": "final-label-order-lint",
+  "command": [
+    "npx",
+    "eslint",
+    "app/api/retail/purchase-labels/route.ts",
+    "components/threadflo/purchase-entry/PurchaseHome.tsx",
+    "scripts/purchase-local-e2e.ts",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:30:34.334161+00:00",
+  "finishUtc": "2026-11-25T00:30:36.245439+00:00",
+  "seconds": 1.91,
+  "exitCode": 0,
+  "codeRevision": "a8463715d5935d780b263688feddbcc2e1200fe4",
+  "sourceManifestSha256": "9b759202747c8f70477b8a5b16c58923a517c2d6eee33b0fe1b04e982ad47cd9",
+  "workingTreeCodeDiffSha256": "4c2d6d1591cf7161e8f6cc16de15afa72ad6bb0355eaf5960ff090878479fc3c",
+  "gitStatusAtStart": " M app/api/retail/purchase-labels/route.ts\n M components/threadflo/purchase-entry/PurchaseHome.tsx\n M next-env.d.ts\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-label-order-lint.log"
+}

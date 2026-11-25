@@ -1,0 +1,123 @@
+{
+  "suite": "completion-scoped-eslint-3",
+  "command": [
+    "node",
+    "node_modules/eslint/bin/eslint.js",
+    "components/os/ProductCodeScannerDialog.tsx",
+    "components/threadflo/VoucherForm.tsx",
+    "components/threadflo/retail/PurchaseShareFiles.tsx",
+    "components/threadflo/retail/RecordedPurchase.tsx",
+    "components/threadflo/retail/SupplierCreditNote.tsx",
+    "components/threadflo/retail/PurchasePreparation.tsx",
+    "components/threadflo/retail/PurchaseReturn.tsx",
+    "components/threadflo/retail/PurchaseReview.tsx",
+    "components/threadflo/retail/PurchaseVariants.tsx",
+    "components/threadflo/retail/ReceiptAllocations.tsx",
+    "components/threadflo/retail/PurchaseEntryPreview.tsx",
+    "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+    "components/threadflo/purchase-entry/PurchaseCamera.tsx",
+    "components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx"
+  ],
+  "startUtc": "2026-11-24T23:36:05.453170+00:00",
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "aecad5283d8b8e9caa8c83e31b30765771a11a3494b7b6af3d402fb7a59b9756",
+  "workingTreeCodeDiffSha256": "9ef5ea66190f3bc5138e697ae6869849d6ef25686790201a88885ae4b5978eeb",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/purchase-entry/invoice-capture.css\n M components/threadflo/retail/RecordedPurchase.tsx\n M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/VoucherForm.tsx
+  120:4     warning  React Hook useLayoutEffect has missing dependencies: 'purchaseId' and 'router'. Either include them or remove the dependency array                                                                                                                                                       react-hooks/exhaustive-deps
+  187:4     warning  React Hook useEffect has a missing dependency: 'doc'. Either include it or remove the dependency array                                                                                                                                                                                   react-hooks/exhaustive-deps
+  190:1063  warning  React Hook useEffect has a missing dependency: 'doc'. Either include it or remove the dependency array                                                                                                                                                                                   react-hooks/exhaustive-deps
+  364:210   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx
+  37:16  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/purchase-entry/PurchaseCamera.tsx
+  449:37  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  536:47  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  687:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  702:21  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  731:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  878:20  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/purchase-entry/PurchaseEntry.tsx
+   320:5    warning  React Hook useEffect has missing dependencies: 'colourFlow', 'continueColourPhotos', and 'doc'. Either include them or remove the dependency array                                                                                                                                       react-hooks/exhaustive-deps
+   436:5    warning  React Hook useEffect has a missing dependency: 'retailFlow'. Either include it or remove the dependency array                                                                                                                                                                            react-hooks/exhaustive-deps
+   460:6    warning  React Hook useEffect has a missing dependency: 'retailFlow'. Either include it or remove the dependency array                                                                                                                                                                            react-hooks/exhaustive-deps
+   967:844  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  1160:214  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  1290:36   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/retail/PurchasePreparation.tsx
+  660:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  663:19  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/retail/PurchaseReturn.tsx
+  779:27  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  872:25  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/retail/PurchaseReview.tsx
+  232:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  239:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  264:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  278:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  304:21  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  307:23  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  411:98  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  429:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/retail/PurchaseShareFiles.tsx
+  74:281  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  82:237  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  82:329  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/retail/PurchaseVariants.tsx
+  101:176  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  121:19   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  124:21   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  215:11   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/retail/ReceiptAllocations.tsx
+   55:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  164:9   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/retail/RecordedPurchase.tsx
+  136:19  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+✖ 39 problems (0 errors, 39 warnings)
+
+
+{
+  "suite": "completion-scoped-eslint-3",
+  "command": [
+    "node",
+    "node_modules/eslint/bin/eslint.js",
+    "components/os/ProductCodeScannerDialog.tsx",
+    "components/threadflo/VoucherForm.tsx",
+    "components/threadflo/retail/PurchaseShareFiles.tsx",
+    "components/threadflo/retail/RecordedPurchase.tsx",
+    "components/threadflo/retail/SupplierCreditNote.tsx",
+    "components/threadflo/retail/PurchasePreparation.tsx",
+    "components/threadflo/retail/PurchaseReturn.tsx",
+    "components/threadflo/retail/PurchaseReview.tsx",
+    "components/threadflo/retail/PurchaseVariants.tsx",
+    "components/threadflo/retail/ReceiptAllocations.tsx",
+    "components/threadflo/retail/PurchaseEntryPreview.tsx",
+    "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+    "components/threadflo/purchase-entry/PurchaseCamera.tsx",
+    "components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx"
+  ],
+  "startUtc": "2026-11-24T23:36:05.453170+00:00",
+  "finishUtc": "2026-11-24T23:36:06.787250+00:00",
+  "seconds": 1.33,
+  "exitCode": 0,
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "aecad5283d8b8e9caa8c83e31b30765771a11a3494b7b6af3d402fb7a59b9756",
+  "workingTreeCodeDiffSha256": "9ef5ea66190f3bc5138e697ae6869849d6ef25686790201a88885ae4b5978eeb",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/purchase-entry/invoice-capture.css\n M components/threadflo/retail/RecordedPurchase.tsx\n M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-scoped-eslint-3.log"
+}

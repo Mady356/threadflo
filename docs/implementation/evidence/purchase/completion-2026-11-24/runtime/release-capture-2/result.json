@@ -1,0 +1,14 @@
+{
+  "result": "PASS",
+  "draft": "5b388f4d-1449-4f9d-87ea-da3d1c17ec20",
+  "asset": "7af44ebb-6e23-40f0-bec2-a96d2f36837f",
+  "retainedOriginalSha256": "2ec84e4aeeb2c780c6f19f0be356dba69d53c7ec71c2b48b39f4f94c35284562",
+  "bytes": 112827,
+  "originalRetainedAfterTransportLoss": true,
+  "manualContinuationAndReload": true,
+  "anonymousSourceRefused": true,
+  "noBusinessPosts": true,
+  "physicalCameraVerified": false,
+  "hostedOcrVerified": false,
+  "injection": "Actual ingestion reservation response delayed, unchanged; subsequent ingestion-start request aborted as a network fault"
+}

@@ -1,0 +1,86 @@
+{
+  "suite": "final-entry-diagnostic",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_FINAL_ENTRY_ONLY=1",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-completion/entry-tax-diagnostic",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T00:10:07.049786+00:00",
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "212616b6bdc28e761dc69c5648e4e38a82079b41d3848e709f1ac0623b215cac",
+  "workingTreeCodeDiffSha256": "d2aee745bde1733bf3c777758d168ef0a369cd1db4da6d4b77384359e4ca5b69",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+ExpectError: expect(locator).toBeEnabled() failed
+
+Locator:  getByRole('button', { name: 'Review purchase entry', exact: true })
+Expected: enabled
+Received: disabled
+Timeout:  5000ms
+
+Call log:
+  - Expect "toBeEnabled" getByRole('button', { name: 'Review purchase entry', exact: true }) with timeout 5000ms
+  - waiting for getByRole('button', { name: 'Review purchase entry', exact: true })
+    14 × locator resolved to <button disabled type="button" data-tf-action="primary" class="tf-button tf-action-primary tf-primary ">Review purchase entry</button>
+       - unexpected value "disabled"
+
+    at captureRawStack (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright-core/lib/coreBundle.js:8588:17)
+    at callMatcherAsStep (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13310:57)
+    at Object.toBeEnabled (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13302:23)
+    at exports.entryAndReceivingStates (/private/tmp/threadflo-purchase-figma/scripts/purchase-final-state-scenarios.cjs:328:90)
+    at async /private/tmp/threadflo-purchase-figma/scripts/purchase-consolidated-browser-tests.cjs:498:5 {
+  matcherResult: {
+    message: 'expect(locator).toBeEnabled() failed\n' +
+      '\n' +
+      "Locator:  getByRole('button', { name: 'Review purchase entry', exact: true })\n" +
+      'Expected: enabled\n' +
+      'Received: disabled\n' +
+      'Timeout:  5000ms\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toBeEnabled" getByRole('button', { name: 'Review purchase entry', exact: true }) with timeout 5000ms\n` +
+      "  - waiting for getByRole('button', { name: 'Review purchase entry', exact: true })\n" +
+      '    14 × locator resolved to <button disabled type="button" data-tf-action="primary" class="tf-button tf-action-primary tf-primary ">Review purchase entry</button>\n' +
+      '       - unexpected value "disabled"\n',
+    pass: false,
+    actual: 'disabled',
+    name: 'toBeEnabled',
+    expected: 'enabled',
+    log: [
+      `  - Expect "toBeEnabled" getByRole('button', { name: 'Review purchase entry', exact: true }) with timeout 5000ms`,
+      "  - waiting for getByRole('button', { name: 'Review purchase entry', exact: true })",
+      '    14 × locator resolved to <button disabled type="button" data-tf-action="primary" class="tf-button tf-action-primary tf-primary ">Review purchase entry</button>',
+      '       - unexpected value "disabled"'
+    ],
+    timeout: 5000,
+    ariaSnapshot: '- button "Review purchase entry" [disabled]'
+  }
+}
+
+{
+  "suite": "final-entry-diagnostic",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_FINAL_ENTRY_ONLY=1",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-completion/entry-tax-diagnostic",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T00:10:07.049786+00:00",
+  "finishUtc": "2026-11-25T00:10:31.216542+00:00",
+  "seconds": 24.17,
+  "exitCode": 1,
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "212616b6bdc28e761dc69c5648e4e38a82079b41d3848e709f1ac0623b215cac",
+  "workingTreeCodeDiffSha256": "d2aee745bde1733bf3c777758d168ef0a369cd1db4da6d4b77384359e4ca5b69",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-entry-diagnostic.log"
+}

@@ -1,0 +1,22 @@
+{
+  "suite": "final-twenty-actual",
+  "command": [
+    "env",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3195",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-twenty",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T23:56:36.544958+00:00",
+  "finishUtc": "2026-11-24T23:57:17.092714+00:00",
+  "seconds": 40.55,
+  "exitCode": 1,
+  "codeRevision": "f79861642c8aeaa3148dc615b2770910f1a9ba58",
+  "sourceManifestSha256": "0fe2bf82bc1271114c8428fc810e026be3e1aedcf2365bd473d74c529547e749",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-twenty-actual.log"
+}

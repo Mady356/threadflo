@@ -1,0 +1,42 @@
+{
+  "suite": "final-detail-actual-5",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_LOCAL_E2E_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-legacy-details-5",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:36:57.083107+00:00",
+  "codeRevision": "09bb555a71b94439cd2424162603434109dcb989",
+  "sourceManifestSha256": "f82195661f1f2300c3f6c6340ebc3c0ecf8a6e1167885d8e3810356c46842740",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": "",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+PASS real local full stack: login, supplier creation/duplicate detection/exact replay, saved draft, preview/confirm, partial stock + full liability, receiving replay, supplier/article grouping across colours, source return + replay, kept-unit correction + later corrected return, immutable stock, private Storage hashes + separate original/correction/return evidence replay and actual browser form upload/link/reload, role/CSRF/stale guards and responsive actual UI.
+
+{
+  "suite": "final-detail-actual-5",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_LOCAL_E2E_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-legacy-details-5",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:36:57.083107+00:00",
+  "finishUtc": "2026-11-25T00:37:17.964907+00:00",
+  "seconds": 20.88,
+  "exitCode": 0,
+  "codeRevision": "09bb555a71b94439cd2424162603434109dcb989",
+  "sourceManifestSha256": "f82195661f1f2300c3f6c6340ebc3c0ecf8a6e1167885d8e3810356c46842740",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": "",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-detail-actual-5.log"
+}

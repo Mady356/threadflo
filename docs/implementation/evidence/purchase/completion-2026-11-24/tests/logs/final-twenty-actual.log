@@ -1,0 +1,176 @@
+{
+  "suite": "final-twenty-actual",
+  "command": [
+    "env",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3195",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-twenty",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T23:56:36.544958+00:00",
+  "codeRevision": "f79861642c8aeaa3148dc615b2770910f1a9ba58",
+  "sourceManifestSha256": "0fe2bf82bc1271114c8428fc810e026be3e1aedcf2365bd473d74c529547e749",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+ExpectError: expect(locator).toHaveValue(expected) failed
+
+Locator: getByRole('dialog', { name: 'Print labels', exact: true }).getByRole('textbox', { name: 'Label quantity Cotton kurta Navy M', exact: true })
+Expected: "6"
+Timeout: 30000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toHaveValue" getByRole('dialog', { name: 'Print labels', exact: true }).getByRole('textbox', { name: 'Label quantity Cotton kurta Navy M', exact: true }) with timeout 30000ms
+  - waiting for getByRole('dialog', { name: 'Print labels', exact: true }).getByRole('textbox', { name: 'Label quantity Cotton kurta Navy M', exact: true })
+
+    at captureRawStack (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright-core/lib/coreBundle.js:8588:17)
+    at callMatcherAsStep (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13310:57)
+    at Object.toHaveValue (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13302:23)
+    at main (/private/tmp/threadflo-purchase-figma/scripts/purchase-twenty-piece-e2e.ts:222:108) {
+  matcherResult: {
+    name: 'toHaveValue',
+    expected: '6',
+    message: 'expect(locator).toHaveValue(expected) failed\n' +
+      '\n' +
+      "Locator: getByRole('dialog', { name: 'Print labels', exact: true }).getByRole('textbox', { name: 'Label quantity Cotton kurta Navy M', exact: true })\n" +
+      'Expected: "6"\n' +
+      'Timeout: 30000ms\n' +
+      'Error: element(s) not found\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toHaveValue" getByRole('dialog', { name: 'Print labels', exact: true }).getByRole('textbox', { name: 'Label quantity Cotton kurta Navy M', exact: true }) with timeout 30000ms\n` +
+      "  - waiting for getByRole('dialog', { name: 'Print labels', exact: true }).getByRole('textbox', { name: 'Label quantity Cotton kurta Navy M', exact: true })\n",
+    pass: false,
+    actual: undefined,
+    log: [
+      `  - Expect "toHaveValue" getByRole('dialog', { name: 'Print labels', exact: true }).getByRole('textbox', { name: 'Label quantity Cotton kurta Navy M', exact: true }) with timeout 30000ms`,
+      "  - waiting for getByRole('dialog', { name: 'Print labels', exact: true }).getByRole('textbox', { name: 'Label quantity Cotton kurta Navy M', exact: true })"
+    ],
+    timeout: 30000,
+    ariaSnapshot: '- alert\n' +
+      '- button "Save draft and leave"\n' +
+      '- heading "Purchase recorded" [level=1]\n' +
+      '- text: TWENTY-256dddc7 · Example Textiles · Fictional\n' +
+      '- textbox "Find item within this purchase"\n' +
+      '- button "Scan invoice item"\n' +
+      '- strong: Example Textiles · Fictional\n' +
+      '- text: TWENTY-256dddc7 · 24 Nov 2026 20 pcs · 2 invoice lines\n' +
+      '- strong: ₹9,240\n' +
+      '- text: Receiving location Main Godown\n' +
+      '- button "Accounting Not connected"\n' +
+      '- button "Received items 20 of 20 pcs received"\n' +
+      '- heading "Items" [level=2]\n' +
+      '- article: Cotton kurta · Navy 12 pcs received Supplier article CK20-256dddc7 · M 8 · L 4 received\n' +
+      '- article: Kids shirt · White 8 pcs received Supplier article KS20-256dddc7 · 6Y 8 received\n' +
+      '- link "Return or adjust":\n' +
+      '  - /url: /purchase/purchase-returns?purchase=c20cc708-55b1-47ec-ae86-49fe89c893a3\n' +
+      '- button "View ›"\n' +
+      '- separator\n' +
+      '- button "Original supplier invoice Open ›"\n' +
+      '- separator\n' +
+      '- button "Print labels Choose ›"\n' +
+      '- separator\n' +
+      '- button "History & linked records View ›"\n' +
+      '- button "Supplier credit note Add"\n' +
+      '- button "Share purchase files"\n' +
+      '- navigation "Main navigation":\n' +
+      '  - link "Purchase":\n' +
+      '    - /url: /purchase\n' +
+      '  - link "Production":\n' +
+      '    - /url: /production\n' +
+      '  - link "Sales":\n' +
+      '    - /url: /sales\n' +
+      '  - link "More":\n' +
+      '    - /url: /more\n' +
+      '- dialog "Print labels":\n' +
+      '  - button "Back to purchase"\n' +
+      '  - heading "Print labels" [level=1]\n' +
+      '  - text: TWENTY-256dddc7 · 4 labels\n' +
+      '  - article:\n' +
+      '    - strong: Cotton kurta · Navy / L\n' +
+      '    - text: ET/Kurta/CK20-256dddc7 Quantity\n' +
+      '    - textbox "Label quantity Cotton kurta Navy L": "4"\n' +
+      '  - text: Printer / size\n' +
+      '  - combobox "Printer / size":\n' +
+      '    - option "Select printer and label size"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm" [selected]\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 25 mm"\n' +
+      '    - option "Fictional offline label queue · 50 × 30 mm"\n' +
+      '    - option "Fictional offline label queue · 100 × 50 mm"\n' +
+      '  - alert: This paper is too narrow for the issued piece barcode. Choose wider paper in Printer / size. Load that paper before printing.\n' +
+      '  - button "Preview labels"'
+  }
+}
+
+{
+  "suite": "final-twenty-actual",
+  "command": [
+    "env",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3195",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-twenty",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T23:56:36.544958+00:00",
+  "finishUtc": "2026-11-24T23:57:17.092714+00:00",
+  "seconds": 40.55,
+  "exitCode": 1,
+  "codeRevision": "f79861642c8aeaa3148dc615b2770910f1a9ba58",
+  "sourceManifestSha256": "0fe2bf82bc1271114c8428fc810e026be3e1aedcf2365bd473d74c529547e749",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-twenty-actual.log"
+}

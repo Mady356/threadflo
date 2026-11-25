@@ -1,0 +1,24 @@
+{
+  "file": "share-adjustment-390.png",
+  "state": "share-adjustment",
+  "figmaNode": "2387:8254",
+  "route": "/purchase/purchase-returns?purchase=d823da0c-dff4-49ba-bcb1-6508d3b2cb86&mode=correction&event=71461033-6d54-44c8-804e-f343ec915f9d",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "a8463715d5935d780b263688feddbcc2e1200fe4",
+  "sourceFingerprint": "7fca2a9a46f269f64801a1f060198f4dcb1189b2187fb5b3d9dab1618420b6cc",
+  "capturedAt": "2026-11-25T00:28:44.144Z",
+  "title": "threadflo",
+  "headings": [
+    "Amount correction recorded",
+    "Share adjustment"
+  ],
+  "nodeAnnotations": [
+    "2387:10041",
+    "2387:8254"
+  ],
+  "frameworkOverlay": false
+}

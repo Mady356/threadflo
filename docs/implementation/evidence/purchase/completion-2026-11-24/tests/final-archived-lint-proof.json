@@ -1,0 +1,17 @@
+{
+  "file": "design_handoff_purchase_invoice/support.js",
+  "unchangedSinceTaskBase": true,
+  "sha256": "8fe7df74405f3c55f49b7249c74ea1397e65d07dea2b1bd3b4a489bec2e28cbe",
+  "errors": [
+    "198:10 react/no-deprecated ReactDOM.render",
+    "1215:9 @next/next/no-assign-module-variable"
+  ],
+  "latestFullLint": {
+    "errors": 2,
+    "warnings": 162
+  },
+  "latestChangedCodeLint": {
+    "errors": 0,
+    "warnings": 43
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "suite": "supplier-cancel-red",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T22:46:12.670722+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "35616fde48d5bbe7a12278ea0040d88d836a3935f2f62501ad85dda868304242",
+  "workingTreeCodeDiffSha256": "d348560d372020bc1263bd35d1ae14ea9abd83ef0440db3c99b17f5666d69af9",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+ExpectError: expect(locator).toContainText(expected) failed
+
+Locator: getByRole('button', { name: 'Choose supplier', exact: true })
+Expected substring: "Example Textiles · QA fixture"
+Received string:    "SupplierCancelled supplier fixture"
+Timeout: 5000ms
+
+Call log:
+  - Expect "toContainText" getByRole('button', { name: 'Choose supplier', exact: true }) with timeout 5000ms
+  - waiting for getByRole('button', { name: 'Choose supplier', exact: true })
+    14 × locator resolved to <button type="button" data-figma-component="8:10" aria-label="Choose supplier" class="tf-editable-field tf-editable-action">…</button>
+       - unexpected value "SupplierCancelled supplier fixture"
+
+    at captureRawStack (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright-core/lib/coreBundle.js:8588:17)
+    at callMatcherAsStep (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13310:57)
+    at Object.toContainText (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13302:23)
+    at exports.entryAndReceivingStates (/private/tmp/threadflo-purchase-figma/scripts/purchase-final-state-scenarios.cjs:95:84)
+    at async /private/tmp/threadflo-purchase-figma/scripts/purchase-consolidated-browser-tests.cjs:495:5 {
+  matcherResult: {
+    name: 'toContainText',
+    expected: 'Example Textiles · QA fixture',
+    message: 'expect(locator).toContainText(expected) failed\n' +
+      '\n' +
+      "Locator: getByRole('button', { name: 'Choose supplier', exact: true })\n" +
+      'Expected substring: "Example Textiles · QA fixture"\n' +
+      'Received string:    "SupplierCancelled supplier fixture"\n' +
+      'Timeout: 5000ms\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toContainText" getByRole('button', { name: 'Choose supplier', exact: true }) with timeout 5000ms\n` +
+      "  - waiting for getByRole('button', { name: 'Choose supplier', exact: true })\n" +
+      '    14 × locator resolved to <button type="button" data-figma-component="8:10" aria-label="Choose supplier" class="tf-editable-field tf-editable-action">…</button>\n' +
+      '       - unexpected value "SupplierCancelled supplier fixture"\n',
+    pass: false,
+    actual: 'SupplierCancelled supplier fixture',
+    log: [
+      `  - Expect "toContainText" getByRole('button', { name: 'Choose supplier', exact: true }) with timeout 5000ms`,
+      "  - waiting for getByRole('button', { name: 'Choose supplier', exact: true })",
+      '    14 × locator resolved to <button type="button" data-figma-component="8:10" aria-label="Choose supplier" class="tf-editable-field tf-editable-action">…</button>',
+      '       - unexpected value "SupplierCancelled supplier fixture"'
+    ],
+    timeout: 5000,
+    ariaSnapshot: '- button "Choose supplier": Supplier Cancelled supplier fixture'
+  }
+}
+
+{
+  "suite": "supplier-cancel-red",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T22:46:12.670722+00:00",
+  "finishUtc": "2026-11-24T22:46:23.870974+00:00",
+  "seconds": 11.2,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "35616fde48d5bbe7a12278ea0040d88d836a3935f2f62501ad85dda868304242",
+  "workingTreeCodeDiffSha256": "d348560d372020bc1263bd35d1ae14ea9abd83ef0440db3c99b17f5666d69af9",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/supplier-cancel-red.log"
+}

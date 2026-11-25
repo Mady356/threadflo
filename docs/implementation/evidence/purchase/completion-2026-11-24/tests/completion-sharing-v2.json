@@ -1,0 +1,17 @@
+{
+  "suite": "completion-sharing-v2",
+  "command": [
+    "npm",
+    "run",
+    "test:sharing-v2"
+  ],
+  "startUtc": "2026-11-24T23:26:41.873340+00:00",
+  "finishUtc": "2026-11-24T23:26:45.499255+00:00",
+  "seconds": 3.63,
+  "exitCode": 0,
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "71dc0cbd3bcbc4acf3e0222653a8dae49dc7954d84596e870846e89f0c26ece0",
+  "workingTreeCodeDiffSha256": "3a403749bd7039095aa909686eb46bbdda0970a7ac46ffd2f16613204cf986fa",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-sharing-v2.log"
+}

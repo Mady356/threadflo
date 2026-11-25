@@ -1,0 +1,53 @@
+{
+  "suite": "final-twenty-actual-3",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3195",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-twenty-3",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:10:10.853859+00:00",
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "212616b6bdc28e761dc69c5648e4e38a82079b41d3848e709f1ac0623b215cac",
+  "workingTreeCodeDiffSha256": "d2aee745bde1733bf3c777758d168ef0a369cd1db4da6d4b77384359e4ca5b69",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+AssertionError [ERR_ASSERTION]: 409: {"error":"Return availability or values changed. No part of this return was posted. Retry the saved request or review the original purchase."}
+    at json (/private/tmp/threadflo-purchase-figma/scripts/purchase-twenty-piece-e2e.ts:45:78)
+    at async main (/private/tmp/threadflo-purchase-figma/scripts/purchase-twenty-piece-e2e.ts:394:74) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+{
+  "suite": "final-twenty-actual-3",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3195",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-twenty-3",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:10:10.853859+00:00",
+  "finishUtc": "2026-11-25T00:10:30.823042+00:00",
+  "seconds": 19.97,
+  "exitCode": 1,
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "212616b6bdc28e761dc69c5648e4e38a82079b41d3848e709f1ac0623b215cac",
+  "workingTreeCodeDiffSha256": "d2aee745bde1733bf3c777758d168ef0a369cd1db4da6d4b77384359e4ca5b69",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-twenty-actual-3.log"
+}

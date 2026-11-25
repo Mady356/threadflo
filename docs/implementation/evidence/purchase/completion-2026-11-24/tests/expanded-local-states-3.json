@@ -1,0 +1,16 @@
+{
+  "suite": "expanded-local-states-3",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T21:43:01.077858+00:00",
+  "finishUtc": "2026-11-24T21:44:02.055775+00:00",
+  "seconds": 60.98,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "2280f7df521803cd3c98d308f6cf844a4e1a6b5007815aca4ce1c6f7152d7708",
+  "workingTreeCodeDiffSha256": "71708ce5bc43a81f5d700be319e2c877d0f77001ccb9017789c488b90f242399",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/expanded-local-states-3.log"
+}

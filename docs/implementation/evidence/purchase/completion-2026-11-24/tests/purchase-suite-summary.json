@@ -1,0 +1,102 @@
+[
+  {
+    "suite": "branch",
+    "exitCode": 0
+  },
+  {
+    "suite": "credit-evidence-target",
+    "exitCode": 0
+  },
+  {
+    "suite": "display-regression",
+    "exitCode": 1
+  },
+  {
+    "suite": "duplicate",
+    "exitCode": 0
+  },
+  {
+    "suite": "entry-pdf",
+    "exitCode": 0
+  },
+  {
+    "suite": "entry",
+    "exitCode": 1
+  },
+  {
+    "suite": "financial-adjustment",
+    "exitCode": 0
+  },
+  {
+    "suite": "flow",
+    "exitCode": 0
+  },
+  {
+    "suite": "home",
+    "exitCode": 1
+  },
+  {
+    "suite": "invoice-lifecycle",
+    "exitCode": 0
+  },
+  {
+    "suite": "invoice-upload",
+    "exitCode": 0
+  },
+  {
+    "suite": "journey",
+    "exitCode": 0
+  },
+  {
+    "suite": "naming-audit",
+    "exitCode": 0
+  },
+  {
+    "suite": "partition",
+    "exitCode": 0
+  },
+  {
+    "suite": "photo-sequence",
+    "exitCode": 0
+  },
+  {
+    "suite": "receiving",
+    "exitCode": 0
+  },
+  {
+    "suite": "record-lifecycle",
+    "exitCode": 0
+  },
+  {
+    "suite": "records",
+    "exitCode": 0
+  },
+  {
+    "suite": "return-batch",
+    "exitCode": 0
+  },
+  {
+    "suite": "return-safety",
+    "exitCode": 0
+  },
+  {
+    "suite": "reversal-plan",
+    "exitCode": 0
+  },
+  {
+    "suite": "source",
+    "exitCode": 0
+  },
+  {
+    "suite": "supplier-creation",
+    "exitCode": 0
+  },
+  {
+    "suite": "valuation",
+    "exitCode": 1
+  },
+  {
+    "suite": "worklist-summary",
+    "exitCode": 0
+  }
+]

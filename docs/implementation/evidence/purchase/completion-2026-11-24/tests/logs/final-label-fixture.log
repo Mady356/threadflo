@@ -1,0 +1,40 @@
+{
+  "suite": "final-label-fixture",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-retail-labels",
+    "node",
+    "scripts/retail-purchase-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T00:06:20.375502+00:00",
+  "codeRevision": "f79861642c8aeaa3148dc615b2770910f1a9ba58",
+  "sourceManifestSha256": "25075b34d2b1e4471b76931aeff810fbc4bd4355d339fd4963a5c3ef828274c1",
+  "workingTreeCodeDiffSha256": "6e06994393fe8c9a8e34c7beff63ee1b2a3c782d217cacff3e795c4354ab421e",
+  "gitStatusAtStart": " M app/api/retail/purchase-labels/route.ts\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M next-env.d.ts\n M scripts/retail-purchase-browser-tests.cjs\n M tsconfig.json\n M vercel.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+PASS actual Purchase route, receipt distinction, same recorded record and durable label request: /private/tmp/threadflo-purchase-final-completion/release-retail-labels
+
+{
+  "suite": "final-label-fixture",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-retail-labels",
+    "node",
+    "scripts/retail-purchase-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T00:06:20.375502+00:00",
+  "finishUtc": "2026-11-25T00:06:32.909777+00:00",
+  "seconds": 12.53,
+  "exitCode": 0,
+  "codeRevision": "f79861642c8aeaa3148dc615b2770910f1a9ba58",
+  "sourceManifestSha256": "25075b34d2b1e4471b76931aeff810fbc4bd4355d339fd4963a5c3ef828274c1",
+  "workingTreeCodeDiffSha256": "6e06994393fe8c9a8e34c7beff63ee1b2a3c782d217cacff3e795c4354ab421e",
+  "gitStatusAtStart": " M app/api/retail/purchase-labels/route.ts\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M next-env.d.ts\n M scripts/retail-purchase-browser-tests.cjs\n M tsconfig.json\n M vercel.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-label-fixture.log"
+}

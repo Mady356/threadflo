@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-25T00:15:07.365848+00:00",
+  "target": "127.0.0.1:55422/postgres",
+  "method": "psql explicit SQL; no hosted operation or migration-history mutation",
+  "migrationSha256": "3e5dd0318f3906d20ebf6319c17ef64a5aff8184f51a02c5435519e408e74ccc",
+  "beforeFunctionSha256": "1c107d77f40dd0d7e60fc4c7263f639d793a3ac00ba810f90d096eaf92a1927f",
+  "afterFunctionSha256": "880938939bbee6bf9fe0352a675a029f3a180879d5b115b9ded0b4a3b4681f6b",
+  "securityUnchanged": true,
+  "result": "BEGIN\nDO\nNOTIFY\nCOMMIT"
+}

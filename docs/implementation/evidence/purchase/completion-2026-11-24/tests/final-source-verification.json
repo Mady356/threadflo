@@ -1,0 +1,71 @@
+{
+  "result": "PASS",
+  "applicationManifestMatchesOptimizedBuild": true,
+  "applicationSourceManifestSha256": "cf32314dc6fe7e2de92fd71ae9d4efd24a4e1e529990cd83b869b4ac1d89700d",
+  "buildRevision": "09bb555a71b94439cd2424162603434109dcb989",
+  "currentHead": "0d57d300fe83fcefd81cc12a5ac4474403456d1d",
+  "migrationBlobs": [
+    {
+      "file": "supabase/migrations/20261120194245_purchase_receiving_completion.sql",
+      "gitBlob": "b4cc4917563dfdf5784b0844e0bbb1042036822f",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/migrations/20261120195352_purchase_return_batches.sql",
+      "gitBlob": "a6a1663f19be2952e8c8a6319710e04a29093ba8",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/migrations/20261120202305_purchase_financial_adjustments.sql",
+      "gitBlob": "dc775452197141c7062a8f6b8c92399c760a4530",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/migrations/20261120221005_purchase_supplier_design_grouping.sql",
+      "gitBlob": "660c67f704382c1abb55db0a26dd4cf489c53d92",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/migrations/20261120222635_purchase_retained_unit_financial_basis.sql",
+      "gitBlob": "1d1c6a41e11fb6f82c0d1b074f813b3eef265ba3",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/migrations/20261120230039_purchase_amount_accounting_export.sql",
+      "gitBlob": "c633c7c8256b594ecc672782bfbda2dcf7657a20",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/migrations/20261120233720_purchase_item_details_and_colours.sql",
+      "gitBlob": "2e9517983846938e445802fe34a894dd36cd1b65",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/migrations/20261124072348_purchase_supplier_creation.sql",
+      "unchangedSinceTaskBase": true
+    },
+    {
+      "file": "supabase/migrations/20261124073226_purchase_credit_evidence_targets.sql",
+      "unchangedSinceTaskBase": true
+    }
+  ],
+  "retainedLegacyTests": [
+    {
+      "file": "scripts/purchase-home-tests.ts",
+      "unchanged": true,
+      "sha256": "85c03725608eb0c2590745fdf457c8ee509846e68345f5b8aae6827b0e6f9d47"
+    },
+    {
+      "file": "scripts/purchase-display-regression-tests.ts",
+      "unchanged": true,
+      "sha256": "21172955d2b7cc1c1966587e1d1a6f67ca6cd7a75e6173e46ac5696028d45b6b"
+    }
+  ],
+  "vercelBranchDeploymentGuard": {
+    "codex/purchase-consolidated-figma": false
+  },
+  "canonicalConfigDiff": "",
+  "finalExecutedSourceFilesMatchCommittedFiles": true,
+  "finalExecutedSourceFiles": 1908,
+  "finalPhotoContextExecutionManifestSha256": "383154fecc227f354501d25e1ea6de13733d00319e943c66c49d19a88fb2c167"
+}

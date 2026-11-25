@@ -1,0 +1,42 @@
+{
+  "suite": "completion-actual-legacy-fullstack-2",
+  "command": [
+    "env",
+    "PURCHASE_LOCAL_E2E_OUTPUT=/private/tmp/threadflo-purchase-final-completion/actual-legacy-optimized-2",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T23:31:25.211505+00:00",
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "0964fd9893cf03a9c87f296f337a33b21923ad76692ec758e1161d78205cbe2c",
+  "workingTreeCodeDiffSha256": "7d75017bc8c710cbcd3d9cf6f1520591142d3868270c2a54137a0ff4eb0cabdb",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+PASS real local full stack: login, supplier creation/duplicate detection/exact replay, saved draft, preview/confirm, partial stock + full liability, receiving replay, supplier/article grouping across colours, source return + replay, kept-unit correction + later corrected return, immutable stock, private Storage hashes + separate original/correction/return evidence replay and actual browser form upload/link/reload, role/CSRF/stale guards and responsive actual UI.
+
+{
+  "suite": "completion-actual-legacy-fullstack-2",
+  "command": [
+    "env",
+    "PURCHASE_LOCAL_E2E_OUTPUT=/private/tmp/threadflo-purchase-final-completion/actual-legacy-optimized-2",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T23:31:25.211505+00:00",
+  "finishUtc": "2026-11-24T23:31:40.756823+00:00",
+  "seconds": 15.55,
+  "exitCode": 0,
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "0964fd9893cf03a9c87f296f337a33b21923ad76692ec758e1161d78205cbe2c",
+  "workingTreeCodeDiffSha256": "7d75017bc8c710cbcd3d9cf6f1520591142d3868270c2a54137a0ff4eb0cabdb",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-actual-legacy-fullstack-2.log"
+}

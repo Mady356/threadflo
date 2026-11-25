@@ -1,0 +1,17 @@
+{
+  "suite": "completion-typescript-6",
+  "command": [
+    "node",
+    "node_modules/typescript/bin/tsc",
+    "--noEmit"
+  ],
+  "startUtc": "2026-11-24T23:35:38.653306+00:00",
+  "finishUtc": "2026-11-24T23:35:58.244520+00:00",
+  "seconds": 19.59,
+  "exitCode": 0,
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "aecad5283d8b8e9caa8c83e31b30765771a11a3494b7b6af3d402fb7a59b9756",
+  "workingTreeCodeDiffSha256": "9ef5ea66190f3bc5138e697ae6869849d6ef25686790201a88885ae4b5978eeb",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/purchase-entry/invoice-capture.css\n M components/threadflo/retail/RecordedPurchase.tsx\n M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-typescript-6.log"
+}
