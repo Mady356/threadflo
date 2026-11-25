@@ -1,0 +1,208 @@
+{
+  "suite": "actual-twenty-dev-4",
+  "command": [
+    "env",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3197",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/actual-twenty-dev-4",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T22:53:45.897146+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "88e25fe04f5ae41109e1a23d75b81554896268d0645597fcf08fced2e62ab308",
+  "workingTreeCodeDiffSha256": "b2792665bf440360e340a121a7b88c652844ca1fb3431fed26c8fd877c60efe9",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+Error: Command failed: /opt/homebrew/Cellar/node@22/22.22.0/bin/node /Users/maadhavangupta/.npm/_npx/aa8e5c70f9d8d161/node_modules/supabase/dist/supabase.js status -o json
+28 | `);i=r??sG(e)??aG(iQ(e.ast),e);break}default:i=r??LFe(e);break}return n?`${i}
+29 |   at ${n}`:i}function sG(e){if(e._tag==="Pointer"||e._tag==="Composite")return;if(e._tag==="Encoding")return sG(e.issue);let r=(e._tag==="Filter"?e.filter.annotations:("annotations"in e)?e.annotations:e.ast.annotations)?.[e._tag==="MissingKey"?"messageMissingKey":e._tag==="UnexpectedKey"?"messageUnexpectedKey":"message"];if(typeof r==="string")return r}var uQ="~effect/SchemaIssue/Issue",s0,Akt,ykt,LS,dQ,jFe,gh,Dy,rf,lG,pQ,Skt,LFe=(e)=>{let n=sG(e);if(n!==void 0)return n;switch(e._tag){case"InvalidType":return aG(iQ(e.ast),e);case"InvalidValue":{let r=vkt(e);if(r!==void 0)return aG(r,e);let i=dde(e);return i===void 0?"Expected a valid value":`Invalid data ${i}`}case"MissingKey":return"Missing key";case"UnexpectedKey":{let r=dde(e);return r===void 0?"Expected no excess property":`Unexpected key with value ${r}`}case"Forbidden":return"Forbidden operation";case"OneOf":{let r=dde(e);return r===void 0?"Expected exactly one member to match":`Expected exactly one member to match the input ${r}`}}},bkt=(e)=>sG(e)??sG(
+30 |   at ${ple(n)}`;return Error(e)}var yRt=_(()=>{fd()});function SRt(e){return`#/$defs/${aRt(e)}`}function Gde(e,n){if(e===void 0)return;let r={};for(let l of["title","description","format","contentEncoding","contentMediaType"]){let t=e[l];if(typeof t==="string")r[l]=t}for(let l of["readOnly","writeOnly"]){let t=e[l];if(typeof t==="boolean")r[l]=t}let i=e.expected;if(r.description===void 0&&n?.generateDescriptions===!0&&typeof i==="string")r.description=i;let a=e.default;if(HN(a))r.default=a;let u=e.examples;if(Array.isArray(u)&&HN(u))r.examples=u;let s=e.contentSchema;if(HN(s))r.contentSchema=s;if(n?.includeAnnotationKey!==void 0)for(let[l,t]of Object.entries(e)){if(Omr.has(l)||!n.includeAnnotationKey(l))continue;if(HN(t))$i(r,l,t)}return Object.keys(r).length===0?void 0:r}function ERt(e){let n=e.type==="number"||e.type==="integer"?e.type:void 0,r=e;if(n!==void 0)r={...e},delete r.type;if(Array.isArray(r.allOf)){let i=[],a=!1;for(let u of r.allOf){let s=ERt(u);if(s.type!==void 0){if(a=!0,n===void 0||s.type==="
+31 | `);if(i){if(A===0)f=1,A=p.indexOf(`
+32 | `,f);i=!1}while(h!==-1||A!==-1)if(h===-1||A!==-1&&A<h)c(p.substring(f,A)),f=A+1,A=p.indexOf(`
+33 | `,f);r=r+p.substring(f)}}return Xg(o)?o:null}let s=Pt(()=>{if(a._tag==="Some")return Za(a.value);return TN(e,{onSuccess:l,onFailure:ii,onDone:(t)=>{if(a=Ge(t),r.length>0){let o=r;return r="",i=!1,B([o])}return Za(t)}})});function l(t){let o=u(t);return o!==null?B(o):s}return s})),APt=(e,n)=>nl((r,i)=>Be(()=>{let a=new TextDecoder(e,n),u={stream:!0},s=r.pipe(re(vu((l)=>a.decode(l,u))),Uf((l)=>{s=Za(l);let t=a.decode();return t.length>0?B(ch(t)):s}));return Pt(()=>s)})),Wqe,yPt,SPt=(e)=>e._tag==="Die"&&U4(e.defect)&&xz(e.defect.value),EPt=(e)=>e.reasons.some(SPt),zqe=(e)=>mi(e,(n)=>r0(n)?ii(n):oa(Cz(n))),Ggr=(e)=>EPt(e)?rA(e.reasons.flatMap((n)=>SPt(n)?n.defect.value.reasons:[n])):e,Qqe=(e)=>$s((n)=>mi(n(e),(r)=>ii(Ggr(r)))),HQ=(e)=>nl((n,r)=>{let i;return B(Pt(()=>{if(i)return i;return e.pipe(Pi(r),ce((a)=>Cl(a)(n,r)),ce((a)=>i=a))}))}),Yqe,_Pt,bPt,vPt,Y2=(e,n,r)=>Pt(()=>{let i=oA(),a=Cl(e)(Za(),i);return Uf(ce(a,n),r?r:B).pipe(Aa((u)=>Ur(i,u)))}),TPt,Xqe,wPt,xPt=(e)=>Y2(e,(n)=>Gl(n,{disableYield:!0})),hpe,kPt
+
+error: PermissionDenied: FileSystem.writeFile (/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2)
+       _tag: "PlatformError",
+ ~effect/PlatformError: "~effect/PlatformError",
+
+      at xm (/$bunfs/root/supabase:33:14939)
+      at <anonymous> (/$bunfs/root/supabase:36:12797)
+      at guarded (internal:shared:112:26)
+
+28 | `);i=r??sG(e)??aG(iQ(e.ast),e);break}default:i=r??LFe(e);break}return n?`${i}
+29 |   at ${n}`:i}function sG(e){if(e._tag==="Pointer"||e._tag==="Composite")return;if(e._tag==="Encoding")return sG(e.issue);let r=(e._tag==="Filter"?e.filter.annotations:("annotations"in e)?e.annotations:e.ast.annotations)?.[e._tag==="MissingKey"?"messageMissingKey":e._tag==="UnexpectedKey"?"messageUnexpectedKey":"message"];if(typeof r==="string")return r}var uQ="~effect/SchemaIssue/Issue",s0,Akt,ykt,LS,dQ,jFe,gh,Dy,rf,lG,pQ,Skt,LFe=(e)=>{let n=sG(e);if(n!==void 0)return n;switch(e._tag){case"InvalidType":return aG(iQ(e.ast),e);case"InvalidValue":{let r=vkt(e);if(r!==void 0)return aG(r,e);let i=dde(e);return i===void 0?"Expected a valid value":`Invalid data ${i}`}case"MissingKey":return"Missing key";case"UnexpectedKey":{let r=dde(e);return r===void 0?"Expected no excess property":`Unexpected key with value ${r}`}case"Forbidden":return"Forbidden operation";case"OneOf":{let r=dde(e);return r===void 0?"Expected exactly one member to match":`Expected exactly one member to match the input ${r}`}}},bkt=(e)=>sG(e)??sG(
+30 |   at ${ple(n)}`;return Error(e)}var yRt=_(()=>{fd()});function SRt(e){return`#/$defs/${aRt(e)}`}function Gde(e,n){if(e===void 0)return;let r={};for(let l of["title","description","format","contentEncoding","contentMediaType"]){let t=e[l];if(typeof t==="string")r[l]=t}for(let l of["readOnly","writeOnly"]){let t=e[l];if(typeof t==="boolean")r[l]=t}let i=e.expected;if(r.description===void 0&&n?.generateDescriptions===!0&&typeof i==="string")r.description=i;let a=e.default;if(HN(a))r.default=a;let u=e.examples;if(Array.isArray(u)&&HN(u))r.examples=u;let s=e.contentSchema;if(HN(s))r.contentSchema=s;if(n?.includeAnnotationKey!==void 0)for(let[l,t]of Object.entries(e)){if(Omr.has(l)||!n.includeAnnotationKey(l))continue;if(HN(t))$i(r,l,t)}return Object.keys(r).length===0?void 0:r}function ERt(e){let n=e.type==="number"||e.type==="integer"?e.type:void 0,r=e;if(n!==void 0)r={...e},delete r.type;if(Array.isArray(r.allOf)){let i=[],a=!1;for(let u of r.allOf){let s=ERt(u);if(s.type!==void 0){if(a=!0,n===void 0||s.type==="
+31 | `);if(i){if(A===0)f=1,A=p.indexOf(`
+32 | `,f);i=!1}while(h!==-1||A!==-1)if(h===-1||A!==-1&&A<h)c(p.substring(f,A)),f=A+1,A=p.indexOf(`
+33 | `,f);r=r+p.substring(f)}}return Xg(o)?o:null}let s=Pt(()=>{if(a._tag==="Some")return Za(a.value);return TN(e,{onSuccess:l,onFailure:ii,onDone:(t)=>{if(a=Ge(t),r.length>0){let o=r;return r="",i=!1,B([o])}return Za(t)}})});function l(t){let o=u(t);return o!==null?B(o):s}return s})),APt=(e,n)=>nl((r,i)=>Be(()=>{let a=new TextDecoder(e,n),u={stream:!0},s=r.pipe(re(vu((l)=>a.decode(l,u))),Uf((l)=>{s=Za(l);let t=a.decode();return t.length>0?B(ch(t)):s}));return Pt(()=>s)})),Wqe,yPt,SPt=(e)=>e._tag==="Die"&&U4(e.defect)&&xz(e.defect.value),EPt=(e)=>e.reasons.some(SPt),zqe=(e)=>mi(e,(n)=>r0(n)?ii(n):oa(Cz(n))),Ggr=(e)=>EPt(e)?rA(e.reasons.flatMap((n)=>SPt(n)?n.defect.value.reasons:[n])):e,Qqe=(e)=>$s((n)=>mi(n(e),(r)=>ii(Ggr(r)))),HQ=(e)=>nl((n,r)=>{let i;return B(Pt(()=>{if(i)return i;return e.pipe(Pi(r),ce((a)=>Cl(a)(n,r)),ce((a)=>i=a))}))}),Yqe,_Pt,bPt,vPt,Y2=(e,n,r)=>Pt(()=>{let i=oA(),a=Cl(e)(Za(),i);return Uf(ce(a,n),r?r:B).pipe(Aa((u)=>Ur(i,u)))}),TPt,Xqe,wPt,xPt=(e)=>Y2(e,(n)=>Gl(n,{disableYield:!0})),hpe,kPt
+
+error: PermissionDenied: FileSystem.writeFile (/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2)
+       _tag: "PermissionDenied",
+     module: "FileSystem",
+     method: "writeFile",
+ pathOrDescriptor: "/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2",
+    syscall: "open",
+
+      at xm (/$bunfs/root/supabase:33:14946)
+      at <anonymous> (/$bunfs/root/supabase:36:12797)
+      at guarded (internal:shared:112:26)
+
+EPERM: operation not permitted, open '/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2'
+    path: "/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2",
+ syscall: "open",
+   errno: -1,
+    code: "EPERM"
+
+
+EPERM: operation not permitted, open '/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2'
+    path: "/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2",
+ syscall: "open",
+   errno: -1,
+    code: "EPERM"
+
+
+Bun v1.4.4 (macOS arm64)
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at main (/private/tmp/threadflo-purchase-figma/scripts/purchase-twenty-piece-e2e.ts:20:28)
+    at assert (/private/tmp/threadflo-purchase-figma/scripts/purchase-twenty-piece-e2e.ts:169:1)
+    at Object.<anonymous> (/private/tmp/threadflo-purchase-figma/scripts/purchase-twenty-piece-e2e.ts:169:70)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14)
+    at Object.transformer (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:3176)
+    at Module.load (node:internal/modules/cjs/loader:1441:32) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    '',
+    '28 | `);i=r??sG(e)??aG(iQ(e.ast),e);break}default:i=r??LFe(e);break}return n?`${i}\n' +
+      '29 |   at ${n}`:i}function sG(e){if(e._tag==="Pointer"||e._tag==="Composite")return;if(e._tag==="Encoding")return sG(e.issue);let r=(e._tag==="Filter"?e.filter.annotations:("annotations"in e)?e.annotations:e.ast.annotations)?.[e._tag==="MissingKey"?"messageMissingKey":e._tag==="UnexpectedKey"?"messageUnexpectedKey":"message"];if(typeof r==="string")return r}var uQ="~effect/SchemaIssue/Issue",s0,Akt,ykt,LS,dQ,jFe,gh,Dy,rf,lG,pQ,Skt,LFe=(e)=>{let n=sG(e);if(n!==void 0)return n;switch(e._tag){case"InvalidType":return aG(iQ(e.ast),e);case"InvalidValue":{let r=vkt(e);if(r!==void 0)return aG(r,e);let i=dde(e);return i===void 0?"Expected a valid value":`Invalid data ${i}`}case"MissingKey":return"Missing key";case"UnexpectedKey":{let r=dde(e);return r===void 0?"Expected no excess property":`Unexpected key with value ${r}`}case"Forbidden":return"Forbidden operation";case"OneOf":{let r=dde(e);return r===void 0?"Expected exactly one member to match":`Expected exactly one member to match the input ${r}`}}},bkt=(e)=>sG(e)??sG(\n' +
+      '30 |   at ${ple(n)}`;return Error(e)}var yRt=_(()=>{fd()});function SRt(e){return`#/$defs/${aRt(e)}`}function Gde(e,n){if(e===void 0)return;let r={};for(let l of["title","description","format","contentEncoding","contentMediaType"]){let t=e[l];if(typeof t==="string")r[l]=t}for(let l of["readOnly","writeOnly"]){let t=e[l];if(typeof t==="boolean")r[l]=t}let i=e.expected;if(r.description===void 0&&n?.generateDescriptions===!0&&typeof i==="string")r.description=i;let a=e.default;if(HN(a))r.default=a;let u=e.examples;if(Array.isArray(u)&&HN(u))r.examples=u;let s=e.contentSchema;if(HN(s))r.contentSchema=s;if(n?.includeAnnotationKey!==void 0)for(let[l,t]of Object.entries(e)){if(Omr.has(l)||!n.includeAnnotationKey(l))continue;if(HN(t))$i(r,l,t)}return Object.keys(r).length===0?void 0:r}function ERt(e){let n=e.type==="number"||e.type==="integer"?e.type:void 0,r=e;if(n!==void 0)r={...e},delete r.type;if(Array.isArray(r.allOf)){let i=[],a=!1;for(let u of r.allOf){let s=ERt(u);if(s.type!==void 0){if(a=!0,n===void 0||s.type==="\n' +
+      '31 | `);if(i){if(A===0)f=1,A=p.indexOf(`\n' +
+      '32 | `,f);i=!1}while(h!==-1||A!==-1)if(h===-1||A!==-1&&A<h)c(p.substring(f,A)),f=A+1,A=p.indexOf(`\n' +
+      '33 | `,f);r=r+p.substring(f)}}return Xg(o)?o:null}let s=Pt(()=>{if(a._tag==="Some")return Za(a.value);return TN(e,{onSuccess:l,onFailure:ii,onDone:(t)=>{if(a=Ge(t),r.length>0){let o=r;return r="",i=!1,B([o])}return Za(t)}})});function l(t){let o=u(t);return o!==null?B(o):s}return s})),APt=(e,n)=>nl((r,i)=>Be(()=>{let a=new TextDecoder(e,n),u={stream:!0},s=r.pipe(re(vu((l)=>a.decode(l,u))),Uf((l)=>{s=Za(l);let t=a.decode();return t.length>0?B(ch(t)):s}));return Pt(()=>s)})),Wqe,yPt,SPt=(e)=>e._tag==="Die"&&U4(e.defect)&&xz(e.defect.value),EPt=(e)=>e.reasons.some(SPt),zqe=(e)=>mi(e,(n)=>r0(n)?ii(n):oa(Cz(n))),Ggr=(e)=>EPt(e)?rA(e.reasons.flatMap((n)=>SPt(n)?n.defect.value.reasons:[n])):e,Qqe=(e)=>$s((n)=>mi(n(e),(r)=>ii(Ggr(r)))),HQ=(e)=>nl((n,r)=>{let i;return B(Pt(()=>{if(i)return i;return e.pipe(Pi(r),ce((a)=>Cl(a)(n,r)),ce((a)=>i=a))}))}),Yqe,_Pt,bPt,vPt,Y2=(e,n,r)=>Pt(()=>{let i=oA(),a=Cl(e)(Za(),i);return Uf(ce(a,n),r?r:B).pipe(Aa((u)=>Ur(i,u)))}),TPt,Xqe,wPt,xPt=(e)=>Y2(e,(n)=>Gl(n,{disableYield:!0})),hpe,kPt\n' +
+      '\n' +
+      'error: PermissionDenied: FileSystem.writeFile (/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2)\n' +
+      '       _tag: "PlatformError",\n' +
+      ' ~effect/PlatformError: "~effect/PlatformError",\n' +
+      '\n' +
+      '      at xm (/$bunfs/root/supabase:33:14939)\n' +
+      '      at <anonymous> (/$bunfs/root/supabase:36:12797)\n' +
+      '      at guarded (internal:shared:112:26)\n' +
+      '\n' +
+      '28 | `);i=r??sG(e)??aG(iQ(e.ast),e);break}default:i=r??LFe(e);break}return n?`${i}\n' +
+      '29 |   at ${n}`:i}function sG(e){if(e._tag==="Pointer"||e._tag==="Composite")return;if(e._tag==="Encoding")return sG(e.issue);let r=(e._tag==="Filter"?e.filter.annotations:("annotations"in e)?e.annotations:e.ast.annotations)?.[e._tag==="MissingKey"?"messageMissingKey":e._tag==="UnexpectedKey"?"messageUnexpectedKey":"message"];if(typeof r==="string")return r}var uQ="~effect/SchemaIssue/Issue",s0,Akt,ykt,LS,dQ,jFe,gh,Dy,rf,lG,pQ,Skt,LFe=(e)=>{let n=sG(e);if(n!==void 0)return n;switch(e._tag){case"InvalidType":return aG(iQ(e.ast),e);case"InvalidValue":{let r=vkt(e);if(r!==void 0)return aG(r,e);let i=dde(e);return i===void 0?"Expected a valid value":`Invalid data ${i}`}case"MissingKey":return"Missing key";case"UnexpectedKey":{let r=dde(e);return r===void 0?"Expected no excess property":`Unexpected key with value ${r}`}case"Forbidden":return"Forbidden operation";case"OneOf":{let r=dde(e);return r===void 0?"Expected exactly one member to match":`Expected exactly one member to match the input ${r}`}}},bkt=(e)=>sG(e)??sG(\n' +
+      '30 |   at ${ple(n)}`;return Error(e)}var yRt=_(()=>{fd()});function SRt(e){return`#/$defs/${aRt(e)}`}function Gde(e,n){if(e===void 0)return;let r={};for(let l of["title","description","format","contentEncoding","contentMediaType"]){let t=e[l];if(typeof t==="string")r[l]=t}for(let l of["readOnly","writeOnly"]){let t=e[l];if(typeof t==="boolean")r[l]=t}let i=e.expected;if(r.description===void 0&&n?.generateDescriptions===!0&&typeof i==="string")r.description=i;let a=e.default;if(HN(a))r.default=a;let u=e.examples;if(Array.isArray(u)&&HN(u))r.examples=u;let s=e.contentSchema;if(HN(s))r.contentSchema=s;if(n?.includeAnnotationKey!==void 0)for(let[l,t]of Object.entries(e)){if(Omr.has(l)||!n.includeAnnotationKey(l))continue;if(HN(t))$i(r,l,t)}return Object.keys(r).length===0?void 0:r}function ERt(e){let n=e.type==="number"||e.type==="integer"?e.type:void 0,r=e;if(n!==void 0)r={...e},delete r.type;if(Array.isArray(r.allOf)){let i=[],a=!1;for(let u of r.allOf){let s=ERt(u);if(s.type!==void 0){if(a=!0,n===void 0||s.type==="\n' +
+      '31 | `);if(i){if(A===0)f=1,A=p.indexOf(`\n' +
+      '32 | `,f);i=!1}while(h!==-1||A!==-1)if(h===-1||A!==-1&&A<h)c(p.substring(f,A)),f=A+1,A=p.indexOf(`\n' +
+      '33 | `,f);r=r+p.substring(f)}}return Xg(o)?o:null}let s=Pt(()=>{if(a._tag==="Some")return Za(a.value);return TN(e,{onSuccess:l,onFailure:ii,onDone:(t)=>{if(a=Ge(t),r.length>0){let o=r;return r="",i=!1,B([o])}return Za(t)}})});function l(t){let o=u(t);return o!==null?B(o):s}return s})),APt=(e,n)=>nl((r,i)=>Be(()=>{let a=new TextDecoder(e,n),u={stream:!0},s=r.pipe(re(vu((l)=>a.decode(l,u))),Uf((l)=>{s=Za(l);let t=a.decode();return t.length>0?B(ch(t)):s}));return Pt(()=>s)})),Wqe,yPt,SPt=(e)=>e._tag==="Die"&&U4(e.defect)&&xz(e.defect.value),EPt=(e)=>e.reasons.some(SPt),zqe=(e)=>mi(e,(n)=>r0(n)?ii(n):oa(Cz(n))),Ggr=(e)=>EPt(e)?rA(e.reasons.flatMap((n)=>SPt(n)?n.defect.value.reasons:[n])):e,Qqe=(e)=>$s((n)=>mi(n(e),(r)=>ii(Ggr(r)))),HQ=(e)=>nl((n,r)=>{let i;return B(Pt(()=>{if(i)return i;return e.pipe(Pi(r),ce((a)=>Cl(a)(n,r)),ce((a)=>i=a))}))}),Yqe,_Pt,bPt,vPt,Y2=(e,n,r)=>Pt(()=>{let i=oA(),a=Cl(e)(Za(),i);return Uf(ce(a,n),r?r:B).pipe(Aa((u)=>Ur(i,u)))}),TPt,Xqe,wPt,xPt=(e)=>Y2(e,(n)=>Gl(n,{disableYield:!0})),hpe,kPt\n' +
+      '\n' +
+      'error: PermissionDenied: FileSystem.writeFile (/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2)\n' +
+      '       _tag: "PermissionDenied",\n' +
+      '     module: "FileSystem",\n' +
+      '     method: "writeFile",\n' +
+      ' pathOrDescriptor: "/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2",\n' +
+      '    syscall: "open",\n' +
+      '\n' +
+      '      at xm (/$bunfs/root/supabase:33:14946)\n' +
+      '      at <anonymous> (/$bunfs/root/supabase:36:12797)\n' +
+      '      at guarded (internal:shared:112:26)\n' +
+      '\n' +
+      "EPERM: operation not permitted, open '/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2'\n" +
+      '    path: "/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2",\n' +
+      ' syscall: "open",\n' +
+      '   errno: -1,\n' +
+      '    code: "EPERM"\n' +
+      '\n' +
+      '\n' +
+      "EPERM: operation not permitted, open '/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2'\n" +
+      '    path: "/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2",\n' +
+      ' syscall: "open",\n' +
+      '   errno: -1,\n' +
+      '    code: "EPERM"\n' +
+      '\n' +
+      '\n' +
+      'Bun v1.4.4 (macOS arm64)\n'
+  ],
+  pid: 45387,
+  stdout: '',
+  stderr: '28 | `);i=r??sG(e)??aG(iQ(e.ast),e);break}default:i=r??LFe(e);break}return n?`${i}\n' +
+    '29 |   at ${n}`:i}function sG(e){if(e._tag==="Pointer"||e._tag==="Composite")return;if(e._tag==="Encoding")return sG(e.issue);let r=(e._tag==="Filter"?e.filter.annotations:("annotations"in e)?e.annotations:e.ast.annotations)?.[e._tag==="MissingKey"?"messageMissingKey":e._tag==="UnexpectedKey"?"messageUnexpectedKey":"message"];if(typeof r==="string")return r}var uQ="~effect/SchemaIssue/Issue",s0,Akt,ykt,LS,dQ,jFe,gh,Dy,rf,lG,pQ,Skt,LFe=(e)=>{let n=sG(e);if(n!==void 0)return n;switch(e._tag){case"InvalidType":return aG(iQ(e.ast),e);case"InvalidValue":{let r=vkt(e);if(r!==void 0)return aG(r,e);let i=dde(e);return i===void 0?"Expected a valid value":`Invalid data ${i}`}case"MissingKey":return"Missing key";case"UnexpectedKey":{let r=dde(e);return r===void 0?"Expected no excess property":`Unexpected key with value ${r}`}case"Forbidden":return"Forbidden operation";case"OneOf":{let r=dde(e);return r===void 0?"Expected exactly one member to match":`Expected exactly one member to match the input ${r}`}}},bkt=(e)=>sG(e)??sG(\n' +
+    '30 |   at ${ple(n)}`;return Error(e)}var yRt=_(()=>{fd()});function SRt(e){return`#/$defs/${aRt(e)}`}function Gde(e,n){if(e===void 0)return;let r={};for(let l of["title","description","format","contentEncoding","contentMediaType"]){let t=e[l];if(typeof t==="string")r[l]=t}for(let l of["readOnly","writeOnly"]){let t=e[l];if(typeof t==="boolean")r[l]=t}let i=e.expected;if(r.description===void 0&&n?.generateDescriptions===!0&&typeof i==="string")r.description=i;let a=e.default;if(HN(a))r.default=a;let u=e.examples;if(Array.isArray(u)&&HN(u))r.examples=u;let s=e.contentSchema;if(HN(s))r.contentSchema=s;if(n?.includeAnnotationKey!==void 0)for(let[l,t]of Object.entries(e)){if(Omr.has(l)||!n.includeAnnotationKey(l))continue;if(HN(t))$i(r,l,t)}return Object.keys(r).length===0?void 0:r}function ERt(e){let n=e.type==="number"||e.type==="integer"?e.type:void 0,r=e;if(n!==void 0)r={...e},delete r.type;if(Array.isArray(r.allOf)){let i=[],a=!1;for(let u of r.allOf){let s=ERt(u);if(s.type!==void 0){if(a=!0,n===void 0||s.type==="\n' +
+    '31 | `);if(i){if(A===0)f=1,A=p.indexOf(`\n' +
+    '32 | `,f);i=!1}while(h!==-1||A!==-1)if(h===-1||A!==-1&&A<h)c(p.substring(f,A)),f=A+1,A=p.indexOf(`\n' +
+    '33 | `,f);r=r+p.substring(f)}}return Xg(o)?o:null}let s=Pt(()=>{if(a._tag==="Some")return Za(a.value);return TN(e,{onSuccess:l,onFailure:ii,onDone:(t)=>{if(a=Ge(t),r.length>0){let o=r;return r="",i=!1,B([o])}return Za(t)}})});function l(t){let o=u(t);return o!==null?B(o):s}return s})),APt=(e,n)=>nl((r,i)=>Be(()=>{let a=new TextDecoder(e,n),u={stream:!0},s=r.pipe(re(vu((l)=>a.decode(l,u))),Uf((l)=>{s=Za(l);let t=a.decode();return t.length>0?B(ch(t)):s}));return Pt(()=>s)})),Wqe,yPt,SPt=(e)=>e._tag==="Die"&&U4(e.defect)&&xz(e.defect.value),EPt=(e)=>e.reasons.some(SPt),zqe=(e)=>mi(e,(n)=>r0(n)?ii(n):oa(Cz(n))),Ggr=(e)=>EPt(e)?rA(e.reasons.flatMap((n)=>SPt(n)?n.defect.value.reasons:[n])):e,Qqe=(e)=>$s((n)=>mi(n(e),(r)=>ii(Ggr(r)))),HQ=(e)=>nl((n,r)=>{let i;return B(Pt(()=>{if(i)return i;return e.pipe(Pi(r),ce((a)=>Cl(a)(n,r)),ce((a)=>i=a))}))}),Yqe,_Pt,bPt,vPt,Y2=(e,n,r)=>Pt(()=>{let i=oA(),a=Cl(e)(Za(),i);return Uf(ce(a,n),r?r:B).pipe(Aa((u)=>Ur(i,u)))}),TPt,Xqe,wPt,xPt=(e)=>Y2(e,(n)=>Gl(n,{disableYield:!0})),hpe,kPt\n' +
+    '\n' +
+    'error: PermissionDenied: FileSystem.writeFile (/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2)\n' +
+    '       _tag: "PlatformError",\n' +
+    ' ~effect/PlatformError: "~effect/PlatformError",\n' +
+    '\n' +
+    '      at xm (/$bunfs/root/supabase:33:14939)\n' +
+    '      at <anonymous> (/$bunfs/root/supabase:36:12797)\n' +
+    '      at guarded (internal:shared:112:26)\n' +
+    '\n' +
+    '28 | `);i=r??sG(e)??aG(iQ(e.ast),e);break}default:i=r??LFe(e);break}return n?`${i}\n' +
+    '29 |   at ${n}`:i}function sG(e){if(e._tag==="Pointer"||e._tag==="Composite")return;if(e._tag==="Encoding")return sG(e.issue);let r=(e._tag==="Filter"?e.filter.annotations:("annotations"in e)?e.annotations:e.ast.annotations)?.[e._tag==="MissingKey"?"messageMissingKey":e._tag==="UnexpectedKey"?"messageUnexpectedKey":"message"];if(typeof r==="string")return r}var uQ="~effect/SchemaIssue/Issue",s0,Akt,ykt,LS,dQ,jFe,gh,Dy,rf,lG,pQ,Skt,LFe=(e)=>{let n=sG(e);if(n!==void 0)return n;switch(e._tag){case"InvalidType":return aG(iQ(e.ast),e);case"InvalidValue":{let r=vkt(e);if(r!==void 0)return aG(r,e);let i=dde(e);return i===void 0?"Expected a valid value":`Invalid data ${i}`}case"MissingKey":return"Missing key";case"UnexpectedKey":{let r=dde(e);return r===void 0?"Expected no excess property":`Unexpected key with value ${r}`}case"Forbidden":return"Forbidden operation";case"OneOf":{let r=dde(e);return r===void 0?"Expected exactly one member to match":`Expected exactly one member to match the input ${r}`}}},bkt=(e)=>sG(e)??sG(\n' +
+    '30 |   at ${ple(n)}`;return Error(e)}var yRt=_(()=>{fd()});function SRt(e){return`#/$defs/${aRt(e)}`}function Gde(e,n){if(e===void 0)return;let r={};for(let l of["title","description","format","contentEncoding","contentMediaType"]){let t=e[l];if(typeof t==="string")r[l]=t}for(let l of["readOnly","writeOnly"]){let t=e[l];if(typeof t==="boolean")r[l]=t}let i=e.expected;if(r.description===void 0&&n?.generateDescriptions===!0&&typeof i==="string")r.description=i;let a=e.default;if(HN(a))r.default=a;let u=e.examples;if(Array.isArray(u)&&HN(u))r.examples=u;let s=e.contentSchema;if(HN(s))r.contentSchema=s;if(n?.includeAnnotationKey!==void 0)for(let[l,t]of Object.entries(e)){if(Omr.has(l)||!n.includeAnnotationKey(l))continue;if(HN(t))$i(r,l,t)}return Object.keys(r).length===0?void 0:r}function ERt(e){let n=e.type==="number"||e.type==="integer"?e.type:void 0,r=e;if(n!==void 0)r={...e},delete r.type;if(Array.isArray(r.allOf)){let i=[],a=!1;for(let u of r.allOf){let s=ERt(u);if(s.type!==void 0){if(a=!0,n===void 0||s.type==="\n' +
+    '31 | `);if(i){if(A===0)f=1,A=p.indexOf(`\n' +
+    '32 | `,f);i=!1}while(h!==-1||A!==-1)if(h===-1||A!==-1&&A<h)c(p.substring(f,A)),f=A+1,A=p.indexOf(`\n' +
+    '33 | `,f);r=r+p.substring(f)}}return Xg(o)?o:null}let s=Pt(()=>{if(a._tag==="Some")return Za(a.value);return TN(e,{onSuccess:l,onFailure:ii,onDone:(t)=>{if(a=Ge(t),r.length>0){let o=r;return r="",i=!1,B([o])}return Za(t)}})});function l(t){let o=u(t);return o!==null?B(o):s}return s})),APt=(e,n)=>nl((r,i)=>Be(()=>{let a=new TextDecoder(e,n),u={stream:!0},s=r.pipe(re(vu((l)=>a.decode(l,u))),Uf((l)=>{s=Za(l);let t=a.decode();return t.length>0?B(ch(t)):s}));return Pt(()=>s)})),Wqe,yPt,SPt=(e)=>e._tag==="Die"&&U4(e.defect)&&xz(e.defect.value),EPt=(e)=>e.reasons.some(SPt),zqe=(e)=>mi(e,(n)=>r0(n)?ii(n):oa(Cz(n))),Ggr=(e)=>EPt(e)?rA(e.reasons.flatMap((n)=>SPt(n)?n.defect.value.reasons:[n])):e,Qqe=(e)=>$s((n)=>mi(n(e),(r)=>ii(Ggr(r)))),HQ=(e)=>nl((n,r)=>{let i;return B(Pt(()=>{if(i)return i;return e.pipe(Pi(r),ce((a)=>Cl(a)(n,r)),ce((a)=>i=a))}))}),Yqe,_Pt,bPt,vPt,Y2=(e,n,r)=>Pt(()=>{let i=oA(),a=Cl(e)(Za(),i);return Uf(ce(a,n),r?r:B).pipe(Aa((u)=>Ur(i,u)))}),TPt,Xqe,wPt,xPt=(e)=>Y2(e,(n)=>Gl(n,{disableYield:!0})),hpe,kPt\n' +
+    '\n' +
+    'error: PermissionDenied: FileSystem.writeFile (/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2)\n' +
+    '       _tag: "PermissionDenied",\n' +
+    '     module: "FileSystem",\n' +
+    '     method: "writeFile",\n' +
+    ' pathOrDescriptor: "/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2",\n' +
+    '    syscall: "open",\n' +
+    '\n' +
+    '      at xm (/$bunfs/root/supabase:33:14946)\n' +
+    '      at <anonymous> (/$bunfs/root/supabase:36:12797)\n' +
+    '      at guarded (internal:shared:112:26)\n' +
+    '\n' +
+    "EPERM: operation not permitted, open '/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2'\n" +
+    '    path: "/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2",\n' +
+    ' syscall: "open",\n' +
+    '   errno: -1,\n' +
+    '    code: "EPERM"\n' +
+    '\n' +
+    '\n' +
+    "EPERM: operation not permitted, open '/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2'\n" +
+    '    path: "/Users/maadhavangupta/.supabase/telemetry.json.tmp.c193bf94-45aa-4cef-85fa-d57842dd1cf2",\n' +
+    ' syscall: "open",\n' +
+    '   errno: -1,\n' +
+    '    code: "EPERM"\n' +
+    '\n' +
+    '\n' +
+    'Bun v1.4.4 (macOS arm64)\n'
+}
+
+{
+  "suite": "actual-twenty-dev-4",
+  "command": [
+    "env",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3197",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/actual-twenty-dev-4",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T22:53:45.897146+00:00",
+  "finishUtc": "2026-11-24T22:53:48.119012+00:00",
+  "seconds": 2.22,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "88e25fe04f5ae41109e1a23d75b81554896268d0645597fcf08fced2e62ab308",
+  "workingTreeCodeDiffSha256": "b2792665bf440360e340a121a7b88c652844ca1fb3431fed26c8fd877c60efe9",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/actual-twenty-dev-4.log"
+}

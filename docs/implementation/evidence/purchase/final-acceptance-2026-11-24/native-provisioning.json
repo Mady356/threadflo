@@ -1,0 +1,42 @@
+{
+  "port": 55496,
+  "createdAt": "2026-11-25T03:47:00.710584+00:00",
+  "databases": [
+    {
+      "database": "threadflo_purchase_isolated_20261120",
+      "priorPreservedAs": "threadflo_purchase_isolated_20261120_before_acceptance_034659",
+      "freshEmpty": true,
+      "priorRequestedName": "threadflo_purchase_isolated_20261120_before_acceptance_034659"
+    },
+    {
+      "database": "threadflo_purchase_finance_isolated_20261120",
+      "priorPreservedAs": "threadflo_purchase_finance_isolated_20261120_before_acceptance_",
+      "freshEmpty": true,
+      "priorRequestedName": "threadflo_purchase_finance_isolated_20261120_before_acceptance_034659"
+    },
+    {
+      "database": "threadflo_purchase_identity_isolated_20261120",
+      "priorPreservedAs": "threadflo_purchase_identity_isolated_20261120_before_acceptance",
+      "freshEmpty": true,
+      "priorRequestedName": "threadflo_purchase_identity_isolated_20261120_before_acceptance_034659"
+    },
+    {
+      "database": "threadflo_purchase_supplier_isolated_20261124",
+      "priorPreservedAs": "threadflo_purchase_supplier_isolated_20261124_before_acceptance",
+      "freshEmpty": true,
+      "priorRequestedName": "threadflo_purchase_supplier_isolated_20261124_before_acceptance_034659"
+    },
+    {
+      "database": "threadflo_retail_20261024",
+      "priorPreservedAs": "threadflo_retail_20261024_before_acceptance_034659",
+      "freshEmpty": true,
+      "priorRequestedName": "threadflo_retail_20261024_before_acceptance_034659"
+    },
+    {
+      "database": "threadflo_purchase_atomic_return_20261125",
+      "priorPreservedAs": "threadflo_purchase_atomic_return_20261125_before_acceptance_034",
+      "freshEmpty": true,
+      "priorRequestedName": "threadflo_purchase_atomic_return_20261125_before_acceptance_034659"
+    }
+  ]
+}

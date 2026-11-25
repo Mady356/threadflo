@@ -1,0 +1,34 @@
+{
+  "suite": "acceptance-display-verified",
+  "command": [
+    "npx",
+    "tsx",
+    "scripts/purchase-display-regression-tests.ts"
+  ],
+  "startUtc": "2026-11-25T03:46:31.499384+00:00",
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "a8b2ec3d3aa5d1cfaaeccaa7fb95f7ec1e5151191c9a83142813a12eb1ca0af7",
+  "workingTreeCodeDiffSha256": "96bdab906b1b013dea80179d7ed2e57f9e60fdb45701849e34e61c7123f1fc89",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+Purchase display source regressions passed: review names, supplier invoice codes, branch-loading gate.
+
+{
+  "suite": "acceptance-display-verified",
+  "command": [
+    "npx",
+    "tsx",
+    "scripts/purchase-display-regression-tests.ts"
+  ],
+  "startUtc": "2026-11-25T03:46:31.499384+00:00",
+  "finishUtc": "2026-11-25T03:46:32.338052+00:00",
+  "seconds": 0.84,
+  "exitCode": 0,
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "a8b2ec3d3aa5d1cfaaeccaa7fb95f7ec1e5151191c9a83142813a12eb1ca0af7",
+  "workingTreeCodeDiffSha256": "96bdab906b1b013dea80179d7ed2e57f9e60fdb45701849e34e61c7123f1fc89",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-display-verified.log"
+}

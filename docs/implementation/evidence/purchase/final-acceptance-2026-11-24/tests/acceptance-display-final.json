@@ -1,0 +1,17 @@
+{
+  "suite": "acceptance-display-final",
+  "command": [
+    "npx",
+    "tsx",
+    "scripts/purchase-display-regression-tests.ts"
+  ],
+  "startUtc": "2026-11-25T03:46:01.575972+00:00",
+  "finishUtc": "2026-11-25T03:46:02.441307+00:00",
+  "seconds": 0.87,
+  "exitCode": 1,
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "1af3d5f357bb0198b85e67757c2defd534b3f48a5f6e45cbfe7dcc8f72cd053c",
+  "workingTreeCodeDiffSha256": "3f2da3346ed41e153b9e53491201767c82ec6acc99531bda089f6d7b50b19b80",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-display-final.log"
+}

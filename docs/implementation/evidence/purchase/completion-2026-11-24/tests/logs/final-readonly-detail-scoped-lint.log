@@ -1,0 +1,47 @@
+{
+  "suite": "final-readonly-detail-scoped-lint",
+  "command": [
+    "npx",
+    "eslint",
+    "components/threadflo/purchase-entry/PurchaseRecordDetails.tsx",
+    "app/more/purchases/[id]/page.tsx",
+    "components/threadflo/purchase-entry/PurchaseHome.tsx",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:25:15.002788+00:00",
+  "codeRevision": "f9d7bc92440f02f50c2f8f86b609b706f8bd28ba",
+  "sourceManifestSha256": "ffce125efb8feadf6deda35c49d7d191e4d41569196840200124ddec4d18fd86",
+  "workingTreeCodeDiffSha256": "db5f1e37cf05372f137584af932998ba1b49659720ae36b6c8000a6df3eedfc9",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseHome.tsx\n M next-env.d.ts\n M scripts/purchase-local-e2e.ts\n M tsconfig.json\n?? app/more/purchases/[id]/\n?? components/threadflo/purchase-entry/PurchaseRecordDetails.tsx\n?? components/threadflo/purchase-entry/purchase-record-details.css\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/purchase-entry/PurchaseHome.tsx
+   94:516  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+   97:75   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  100:19   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+✖ 3 problems (0 errors, 3 warnings)
+
+
+{
+  "suite": "final-readonly-detail-scoped-lint",
+  "command": [
+    "npx",
+    "eslint",
+    "components/threadflo/purchase-entry/PurchaseRecordDetails.tsx",
+    "app/more/purchases/[id]/page.tsx",
+    "components/threadflo/purchase-entry/PurchaseHome.tsx",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:25:15.002788+00:00",
+  "finishUtc": "2026-11-25T00:25:16.226166+00:00",
+  "seconds": 1.22,
+  "exitCode": 0,
+  "codeRevision": "f9d7bc92440f02f50c2f8f86b609b706f8bd28ba",
+  "sourceManifestSha256": "ffce125efb8feadf6deda35c49d7d191e4d41569196840200124ddec4d18fd86",
+  "workingTreeCodeDiffSha256": "db5f1e37cf05372f137584af932998ba1b49659720ae36b6c8000a6df3eedfc9",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseHome.tsx\n M next-env.d.ts\n M scripts/purchase-local-e2e.ts\n M tsconfig.json\n?? app/more/purchases/[id]/\n?? components/threadflo/purchase-entry/PurchaseRecordDetails.tsx\n?? components/threadflo/purchase-entry/purchase-record-details.css\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-readonly-detail-scoped-lint.log"
+}

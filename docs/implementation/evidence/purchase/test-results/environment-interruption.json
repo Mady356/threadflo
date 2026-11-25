@@ -1,0 +1,32 @@
+{
+  "checkedUtc": "2026-11-24T07:11:35.612823+00:00",
+  "attemptedCommand": [
+    "python3",
+    "/private/tmp/threadflo-purchase-strict-tests/run-local-build.py",
+    "final-local-build-confirmed"
+  ],
+  "result": "BLOCKED before npm run build; local-only supabase status waited on stopped Docker engine",
+  "observed": {
+    "dockerEngineLog": "2026-11-24T07:07:28.743055000Z engine linux/virtualization-framework shutdown requested; then host log no space left on device",
+    "dockerPing": "socket request timed out after5002ms with0bytes",
+    "purchaseAuth": "127.0.0.1:55421 connection refused",
+    "purchaseDatabase": "127.0.0.1:55422 no response",
+    "nativeFixture": "127.0.0.1:55494 accepting connections",
+    "hostDiskAvailable": "14GiB at check"
+  },
+  "action": "Stopped only own blocked runner/status PIDs8118/8130/8131; no Docker/global service restart performed",
+  "recovery": {
+    "checkedUtc": "2026-11-24T07:15:41.756262+00:00",
+    "authorizedScope": "routine reversible Docker Desktop engine recovery; no container/volume/config edits; only named Purchase stack startup if needed",
+    "actions": [
+      "docker desktop --help; status --help; start --help",
+      "docker desktop status --format json (stalled)",
+      "docker desktop start --detach --timeout30 (already running)",
+      "open -a Docker (no recovery)",
+      "docker desktop restart --help; restart --detach --timeout30 (failed to stop four stuck control-plane processes)",
+      "kill -TERM69968 70002 70004 70049 (threechildren exited; backend remained)",
+      "kill -KILL69968; open -a Docker (only stopped-engine backend force-ended; no VM existed)"
+    ],
+    "result": "Docker _ping OK; existing Purchase services healthy after relaunch; previous restart policies also restored existing unrelated containers automatically; no individual unrelated-container commands issued"
+  }
+}

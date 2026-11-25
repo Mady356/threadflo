@@ -1,0 +1,286 @@
+{
+  "analysis": "Same current ESLint configuration/dependencies; baseline content loaded from unchanged starting commit through lintText without editing worktrees",
+  "baseline": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "changedFiles": [
+    {
+      "file": "app/api/retail/purchase-labels/route.ts",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "app/more/purchases/[id]/page.tsx",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "components/os/ProductCodeScannerDialog.tsx",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "components/threadflo/AccountingStatus.tsx",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "components/threadflo/VoucherForm.tsx",
+      "baseline": {
+        "react-hooks/exhaustive-deps": 3,
+        "@next/next/no-img-element": 1
+      },
+      "current": {
+        "react-hooks/exhaustive-deps": 3,
+        "@next/next/no-img-element": 1
+      },
+      "baselineWarnings": 4,
+      "currentWarnings": 4
+    },
+    {
+      "file": "components/threadflo/purchase-entry/DuplicatePurchase.tsx",
+      "baseline": {
+        "@next/next/no-img-element": 1
+      },
+      "current": {
+        "@next/next/no-img-element": 1
+      },
+      "baselineWarnings": 1,
+      "currentWarnings": 1
+    },
+    {
+      "file": "components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx",
+      "baseline": {
+        "@next/next/no-img-element": 1
+      },
+      "current": {
+        "@next/next/no-img-element": 1
+      },
+      "baselineWarnings": 1,
+      "currentWarnings": 1
+    },
+    {
+      "file": "components/threadflo/purchase-entry/PurchaseCamera.tsx",
+      "baseline": {
+        "@next/next/no-img-element": 5
+      },
+      "current": {
+        "@next/next/no-img-element": 6
+      },
+      "baselineWarnings": 5,
+      "currentWarnings": 6
+    },
+    {
+      "file": "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+      "baseline": {
+        "react-hooks/exhaustive-deps": 3,
+        "@next/next/no-img-element": 3
+      },
+      "current": {
+        "react-hooks/exhaustive-deps": 3,
+        "@next/next/no-img-element": 3
+      },
+      "baselineWarnings": 6,
+      "currentWarnings": 6
+    },
+    {
+      "file": "components/threadflo/purchase-entry/PurchaseHome.tsx",
+      "baseline": {
+        "@next/next/no-img-element": 3
+      },
+      "current": {
+        "@next/next/no-img-element": 3
+      },
+      "baselineWarnings": 3,
+      "currentWarnings": 3
+    },
+    {
+      "file": "components/threadflo/purchase-entry/PurchaseRecordDetails.tsx",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "components/threadflo/retail/PurchaseEntryPreview.tsx",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "components/threadflo/retail/PurchaseLabels.tsx",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "components/threadflo/retail/PurchasePreparation.tsx",
+      "baseline": {
+        "@next/next/no-img-element": 2
+      },
+      "current": {
+        "@next/next/no-img-element": 2
+      },
+      "baselineWarnings": 2,
+      "currentWarnings": 2
+    },
+    {
+      "file": "components/threadflo/retail/PurchaseReceivingLocation.tsx",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "components/threadflo/retail/PurchaseReturn.tsx",
+      "baseline": {
+        "@next/next/no-img-element": 2
+      },
+      "current": {
+        "@next/next/no-img-element": 2
+      },
+      "baselineWarnings": 2,
+      "currentWarnings": 2
+    },
+    {
+      "file": "components/threadflo/retail/PurchaseReview.tsx",
+      "baseline": {
+        "@next/next/no-img-element": 8
+      },
+      "current": {
+        "@next/next/no-img-element": 8
+      },
+      "baselineWarnings": 8,
+      "currentWarnings": 8
+    },
+    {
+      "file": "components/threadflo/retail/PurchaseShareFiles.tsx",
+      "baseline": {},
+      "current": {
+        "@next/next/no-img-element": 3
+      },
+      "baselineWarnings": 0,
+      "currentWarnings": 3
+    },
+    {
+      "file": "components/threadflo/retail/PurchaseVariants.tsx",
+      "baseline": {
+        "@next/next/no-img-element": 4
+      },
+      "current": {
+        "@next/next/no-img-element": 4
+      },
+      "baselineWarnings": 4,
+      "currentWarnings": 4
+    },
+    {
+      "file": "components/threadflo/retail/ReceiptAllocations.tsx",
+      "baseline": {
+        "@next/next/no-img-element": 2
+      },
+      "current": {
+        "@next/next/no-img-element": 2
+      },
+      "baselineWarnings": 2,
+      "currentWarnings": 2
+    },
+    {
+      "file": "components/threadflo/retail/RecordedPurchase.tsx",
+      "baseline": {
+        "@next/next/no-img-element": 1
+      },
+      "current": {
+        "@next/next/no-img-element": 1
+      },
+      "baselineWarnings": 1,
+      "currentWarnings": 1
+    },
+    {
+      "file": "components/threadflo/retail/SupplierCreditNote.tsx",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "scripts/purchase-atomic-return-tests.ts",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "scripts/purchase-browser-evidence.cjs",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "scripts/purchase-capture-recovery-e2e.ts",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "scripts/purchase-consolidated-browser-tests.cjs",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "scripts/purchase-final-state-scenarios.cjs",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "scripts/purchase-financial-concurrency-tests.ts",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "scripts/purchase-local-e2e.ts",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "scripts/purchase-original-viewer-hydration-e2e.ts",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "scripts/purchase-twenty-piece-e2e.ts",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    },
+    {
+      "file": "scripts/retail-purchase-browser-tests.cjs",
+      "baseline": {},
+      "current": {},
+      "baselineWarnings": 0,
+      "currentWarnings": 0
+    }
+  ],
+  "baselineWarnings": 39,
+  "currentWarnings": 43
+}

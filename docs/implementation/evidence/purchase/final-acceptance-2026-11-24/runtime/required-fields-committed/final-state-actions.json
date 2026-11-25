@@ -1,0 +1,22 @@
+[
+  {
+    "node": "2387:5612",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=f615ca06-abe9-468d-88ee-86f24a9bf272",
+    "checks": [
+      "Blank invoice, date and supplier keep Add invoice item disabled under approved decision B.",
+      "D05 removes the obsolete Draft label; Save draft remains available."
+    ],
+    "at": "2026-11-25T03:57:07.674Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:6054",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=5152dda2-0ffe-4c89-a06a-c43cd85fcf04",
+    "checks": [
+      "A selected canonical supplier does not bypass required invoice number and date.",
+      "The approved guard stays disabled and the Draft label is absent."
+    ],
+    "at": "2026-11-25T03:57:12.103Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "suite": "completion-typescript-3",
+  "command": [
+    "node",
+    "node_modules/typescript/bin/tsc",
+    "--noEmit"
+  ],
+  "startUtc": "2026-11-24T23:07:12.525367+00:00",
+  "finishUtc": "2026-11-24T23:07:19.017095+00:00",
+  "seconds": 6.49,
+  "exitCode": 2,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "6bac2271199d033c35b695d8ef41658c3028393412217071e0cf15864ddae54d",
+  "workingTreeCodeDiffSha256": "49c7871f3753875b8b81fdaeb3a7a576e1d315b6d56c2756a62f4c1f1fb187d1",
+  "gitStatusAtStart": " M components/os/ProductCodeScannerDialog.tsx\n M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/invoice-capture.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-return.css\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? components/threadflo/retail/PurchaseShareFiles.tsx\n?? components/threadflo/retail/purchase-share.css\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-typescript-3.log"
+}

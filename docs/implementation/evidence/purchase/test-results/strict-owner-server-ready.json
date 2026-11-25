@@ -1,0 +1,7 @@
+{
+  "utc": "2026-11-24T09:42:10.944251+00:00",
+  "url": "http://127.0.0.1:3195/login",
+  "status": 200,
+  "sourceManifestGuard": "matches strict-owner-production-build",
+  "data": "isolated fictional local only"
+}

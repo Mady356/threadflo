@@ -1,0 +1,29 @@
+{
+  "patch": "more-33-purchase-reference-v2.patch",
+  "applied": false,
+  "runtimeIntegrated": false,
+  "reviewedMoreHead": "854628c727dc05551ae560ff639c1484514b02d6",
+  "commands": [
+    {
+      "command": [
+        "git",
+        "apply",
+        "--check",
+        "/private/tmp/threadflo-purchase-figma/docs/implementation/evidence/purchase/final-acceptance-2026-11-24/more-33-purchase-reference-v2.patch"
+      ],
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "node_modules/.bin/esbuild",
+        "/private/tmp/threadflo-purchase-final-acceptance/proposal/PurchaseMasterReference.tsx",
+        "--format=esm",
+        "--jsx=automatic",
+        "--outfile=/private/tmp/threadflo-purchase-final-acceptance/proposal/compiled.js"
+      ],
+      "exitCode": 0,
+      "output": "\n  ../threadflo-purchase-final-acceptance/proposal/compiled.js  3.9kb\n\n\u26a1 Done in 7ms\n"
+    }
+  ]
+}

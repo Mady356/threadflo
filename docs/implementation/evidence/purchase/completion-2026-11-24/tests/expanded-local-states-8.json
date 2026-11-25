@@ -1,0 +1,21 @@
+{
+  "suite": "expanded-local-states-8",
+  "command": [
+    "env",
+    "PURCHASE_FINAL_STATES=1",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-completion/expanded-local-states-8",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T23:02:36.915164+00:00",
+  "finishUtc": "2026-11-24T23:03:14.897428+00:00",
+  "seconds": 37.98,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "0596d00c8c1f22e56e45c486ff5c70cb247ec870980d9d35b65dfdd2f6422993",
+  "workingTreeCodeDiffSha256": "0256343d78b0de6b0fd5cdde5a78b0a4d0c3313b0a4ff577a366cf7cd1bf3518",
+  "gitStatusAtStart": " M components/os/ProductCodeScannerDialog.tsx\n M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-return.css\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/expanded-local-states-8.log"
+}

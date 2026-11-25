@@ -1,0 +1,187 @@
+/* 2387:4277/4286/4295: card composition, not a control appearance override. */
+.purchase-receiving-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--tf-card);
+  border-radius: 24px 24px 0 0;
+}
+.purchase-receiving-content p {
+  margin: 0;
+}
+.purchase-receiving-count {
+  font-size: 12px;
+  color: var(--tf-muted);
+}
+.purchase-receiving-content > .purchase-receiving-summary {
+  font: 500 14px/20px var(--tf-font);
+  color: var(--tf-ink);
+}
+.purchase-receipt-card {
+  padding: 15px 11px 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-card);
+  background: var(--tf-card);
+  flex: none;
+}
+.purchase-receipt-top {
+  display: flex;
+  gap: 12px;
+  padding: 0 4px;
+  align-items: flex-start;
+}
+.purchase-receipt-top > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+}
+.purchase-receipt-top strong {
+  font: 600 15px/21px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.purchase-receipt-top small {
+  color: var(--tf-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.purchase-received-field {
+  width: 104px;
+  flex: none;
+  min-height: 58px;
+  padding: 8px 12px;
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+}
+.purchase-received-field > span {
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .purchase-received-field input {
+  padding: 0;
+  min-height: 20px;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: 400 14px/20px var(--tf-font);
+}
+.purchase-receipt-invoiced {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 10px 4px;
+  min-height: 40px;
+}
+.purchase-receipt-invoiced > span,
+.purchase-receipt-invoiced small {
+  font-size: 12px;
+  color: var(--tf-muted);
+}
+.purchase-receipt-invoiced b {
+  font: 500 14px/20px var(--tf-font);
+}
+.purchase-receipt-locations {
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-input);
+  padding: 9px 9px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.purchase-location-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  border-radius: var(--tf-radius-input);
+  background: var(--tf-primary-soft);
+  padding: 0 12px;
+}
+.purchase-location-row > img {
+  flex: none;
+}
+.tf-app .purchase-location-row select {
+  appearance: none;
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 500 14px/20px var(--tf-font);
+  color: var(--tf-ink);
+  opacity: 1;
+}
+.tf-app .purchase-location-row input {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: 500 14px/20px var(--tf-font);
+  color: var(--tf-ink);
+  opacity: 1;
+}
+.purchase-location-row > .tf-icon-action {
+  margin-right: -8px;
+}
+.tf-app .purchase-allocation-toggle {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  text-align: left;
+  font: 500 14px/20px var(--tf-font);
+}
+.purchase-allocation-toggle:focus-visible { outline: 2px solid var(--tf-primary); }
+.purchase-receipt-locations > .tf-inline-add-action {
+  align-self: flex-start;
+  /* Keep the 44px hit area while matching the compact inset row's spacing. */
+  margin-block: -6px;
+}
+.purchase-receipt-card + .purchase-receipt-card,
+.purchase-receipt-card + .purchase-receiving-summary { margin-top: 10px; }
+.tf-app .purchase-receipt-locations > .tf-inline-add-action {
+  font: 500 13px/18px var(--tf-font);
+}
+.purchase-receipt-variant {
+  display: block;
+  color: var(--tf-muted);
+  margin: 4px 12px;
+  font-size: 12px;
+}
+.purchase-inline-variants {
+  display: grid;
+  gap: 6px;
+  margin: 8px 12px;
+}
+.purchase-inline-variants label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--tf-muted);
+}
+.tf-app .purchase-inline-variants input {
+  min-width: 0;
+  width: 64px;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-input);
+  background: var(--tf-card);
+}

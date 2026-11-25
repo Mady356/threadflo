@@ -1,0 +1,161 @@
+{
+  "previousApplicationManifestSha256": "6af2de856503f685d9604854871be895004e8448059dbf880bb67c4440e5b121",
+  "currentApplicationManifestSha256": "143c1ff9446c2f1087698b681f0a151fe65457b59f6d3c85de5698a08024aa75",
+  "changedApplicationFiles": [
+    {
+      "path": "app/api/purchase-invoices/worklist/route.ts",
+      "previousSha256": "eee3656fac71ae5f1d7e46e9a8a3fcbf6224a2a883804cbca1562dfb5cd0b835",
+      "currentSha256": "d8c4e6ae1e13723a65d03a0def9169afdd8c1201ac53e838401794dcc93c258f"
+    },
+    {
+      "path": "components/threadflo/PurchaseInvoiceDocument.tsx",
+      "previousSha256": "7d7a912a9052795ddab4f08a32f723c4cce81ad4385e361fcf28643b34744d8a",
+      "currentSha256": "749c6a8047bbcc3e87910fd98c9afa6d81a6a572467a201a2f6422265694de10"
+    },
+    {
+      "path": "components/threadflo/VoucherForm.tsx",
+      "previousSha256": "d16aaada4dc4939c75e4f75fe7e80dc5c179f42a0f9b8970bdf9b7c2fe2974ec",
+      "currentSha256": "f7c6071e8b96e186893b8cbf8adb38a0434413f1c7384c687a8aebc7da781941"
+    },
+    {
+      "path": "components/threadflo/approved.css",
+      "previousSha256": "0ef59f16ac24abbbd2a631c28191e5425b9ff3d25a14a226f4adfeaf5cf57b20",
+      "currentSha256": "c67099d80420f1ae3cf6ee09cd578207094331d1be86543d62de52a71b5ebf00"
+    },
+    {
+      "path": "components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx",
+      "previousSha256": "d520d5dd9ae64b1a2d9730615416d4e48db1530a0d486bc8ca2698d46d621667",
+      "currentSha256": "93da805fecd38565feb7b5a1b5912f41d6d41d5a9ffb1bfd7fb3e35280be99bb"
+    },
+    {
+      "path": "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+      "previousSha256": "e525f5267d2200f9adabaf3f525e7751f73181f48f51c96abebcb18219e172de",
+      "currentSha256": "f51b3388024608fde460fc85b2f77d57f035b0291e0601321ac876c4d0f28766"
+    },
+    {
+      "path": "components/threadflo/purchase-entry/PurchaseHome.tsx",
+      "previousSha256": "43c6390ebbde9be7521dd88c103fe054aeb13a5a48548bacabdc74d9141860f4",
+      "currentSha256": "5628b85648e792a0accd530fa2576bae0176cf941404af51642bebd5cd78c04d"
+    },
+    {
+      "path": "components/threadflo/purchase-entry/invoice-capture.css",
+      "previousSha256": "eb123a7c765cef9ede97949731816bfcc631ebc5cdfb1a549543224ddb55aa51",
+      "currentSha256": "206f1557fd700d46e55a922e8c7ab98c3d450550a5441ec2dc921f13b275ba15"
+    },
+    {
+      "path": "components/threadflo/purchase-entry/purchase-home.css",
+      "previousSha256": "e0cec98efde278fba1ca4eab8c00726c6293e4d0ea9f5ddb95ad0a23adef8fd4",
+      "currentSha256": "26a4b5e28df9a678017c43b6718f6d200913f9b4ab9d157e06d826fd4a856450"
+    },
+    {
+      "path": "components/threadflo/retail/PurchaseEntryPreview.tsx",
+      "previousSha256": "df50b9af36c90f3dfee8d951b501c1993baabe1e131a59538b10727dd72b37d1",
+      "currentSha256": "ae5667b97e273c3899f65abe44e57ba091f1de5e6f1826166d488a5402cf5942"
+    },
+    {
+      "path": "components/threadflo/retail/PurchasePreparation.tsx",
+      "previousSha256": "6fed526a369bc7d543cb02c571bc4f1468ead55783931f925acce34338c4619d",
+      "currentSha256": "814c494cb0de25f73ac130087b33172751df572531457ee489425f6cba5d7e48"
+    },
+    {
+      "path": "components/threadflo/retail/PurchaseReturn.tsx",
+      "previousSha256": "b2703c7224c1ae5c216911de233647d316da45cb1833dcf4a53eb7010c75024f",
+      "currentSha256": "b1eb3a4a4b86399957a36ce75851962aa4898997955025b051b935647cea50ea"
+    },
+    {
+      "path": "components/threadflo/retail/PurchaseReview.tsx",
+      "previousSha256": "4536e1f09bcde0c4c775098d3da5f4f67a97cd33b5cb0018b4c06ba4aef66558",
+      "currentSha256": "e7edcd76b7129c131fbf925fde99af52e5af15b67bcb95b7cea0aa0a71f7e5dd"
+    },
+    {
+      "path": "components/threadflo/retail/SupplierCreditNote.tsx",
+      "previousSha256": "359e5a9feaeb7d7c4e6d455676ac14e0835e042e6bb46eae8fa66b45d5fc4a75",
+      "currentSha256": "49cafa3ca8b8a15f9cf7268b796280c13f536661d404efdbad0f6940c4efb96c"
+    },
+    {
+      "path": "components/threadflo/retail/purchase-return.css",
+      "previousSha256": "eb09b5db3276acf1492bc1583a9c7474101f86094c49b89897c97efd8e664ae0",
+      "currentSha256": "b37d8c0b40812dee42b2007d5627b3e51761c849e45b06c3824d53bf59a3cedd"
+    },
+    {
+      "path": "components/threadflo/retail/purchase-review.css",
+      "previousSha256": "942834e7df0924f57baa50f4bdb7f796d0865661a6d94d3c11626c7fc3b906a3",
+      "currentSha256": "b91267fc1e375b968922cbeb1f265b9ec97e33b927925a8892eaf2669b0189d3"
+    },
+    {
+      "path": "lib/server/purchase-records-summary.ts",
+      "previousSha256": null,
+      "currentSha256": "a24d0e49746717b0c7c889089d59626519ea9fde7bbe452cd6287ceb48a29d26"
+    },
+    {
+      "path": "lib/threadflo/purchase-entry-pdf.ts",
+      "previousSha256": "3424db8f98ed3c8401d1cb404822daebec6218a30f590de77e311fc33877a057",
+      "currentSha256": "e579f98d931d1a54909faa13c8bfd36aafad982ad9702f67b394b58a654790aa"
+    },
+    {
+      "path": "lib/threadflo/purchase-worklist.ts",
+      "previousSha256": "6675ad000b72845047b919cd7660b5b467cbcb87036e791cb818eb892806494d",
+      "currentSha256": "cabf4c08a79f09e8f9da10658e4764edc6f433dfa868a66350d222047d911d50"
+    }
+  ],
+  "nonCssApplicationChanges": [
+    {
+      "path": "app/api/purchase-invoices/worklist/route.ts",
+      "reviewedPurpose": "Explicit recordsOnly read enrichment; existing authorization/default and return-list paths preserved, actual API guards rechecked"
+    },
+    {
+      "path": "components/threadflo/PurchaseInvoiceDocument.tsx",
+      "reviewedPurpose": "Optional compact purchase-entry HTML preview presentation and actual value formatting; existing default document rendering preserved"
+    },
+    {
+      "path": "components/threadflo/VoucherForm.tsx",
+      "reviewedPurpose": "Purchase-only autosave ordering fence before confirmation/post, plus queued timer saving guard; original stale-draft SQL/API safeguards unchanged and deterministic red/green ordering regression retained"
+    },
+    {
+      "path": "components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx",
+      "reviewedPurpose": "Captured-page header count/hint presentation"
+    },
+    {
+      "path": "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+      "reviewedPurpose": "Skip automatic item matching for a valid empty manual draft; matching resumes after first line"
+    },
+    {
+      "path": "components/threadflo/purchase-entry/PurchaseHome.tsx",
+      "reviewedPurpose": "Recorded-only More Purchase records uses exact flat source rows with actual persisted data and destinations"
+    },
+    {
+      "path": "components/threadflo/retail/PurchaseEntryPreview.tsx",
+      "reviewedPurpose": "Native paper preview fit/height presentation; confirmation gates unchanged and actual preview-to-confirm retested"
+    },
+    {
+      "path": "components/threadflo/retail/PurchasePreparation.tsx",
+      "reviewedPurpose": "Exact manual new-supplier header/helper text; nonmanual context preserved"
+    },
+    {
+      "path": "components/threadflo/retail/PurchaseReturn.tsx",
+      "reviewedPurpose": "Source card/footer/note text and layout"
+    },
+    {
+      "path": "components/threadflo/retail/PurchaseReview.tsx",
+      "reviewedPurpose": "Source item details and review presentation"
+    },
+    {
+      "path": "components/threadflo/retail/SupplierCreditNote.tsx",
+      "reviewedPurpose": "Source supplier-credit note sheet presentation"
+    },
+    {
+      "path": "lib/server/purchase-records-summary.ts",
+      "reviewedPurpose": "Scoped read-only recorded quantities/liability/reference enrichment; no financial or stock writes"
+    },
+    {
+      "path": "lib/threadflo/purchase-entry-pdf.ts",
+      "reviewedPurpose": "Exact A4 field, totals, payment, signoff and footer metrics; separately rerun PDF verification"
+    },
+    {
+      "path": "lib/threadflo/purchase-worklist.ts",
+      "reviewedPurpose": "Additional recorded-summary TypeScript shape; merge behavior unchanged"
+    }
+  ],
+  "financialStockWriteRoutesAndMigrationsUnchanged": true,
+  "interpretation": "The resumed source corrections are explicitly listed; this is not a CSS-only claim. Prior domain/native results remain attributed to their original command/source checkpoint. Current optimized build and complete actual full-stack acceptance are repeated, including actual empty manual draft/supplier creation. Purchase-only VoucherForm autosave/post ordering is separately covered by explicit held-PUT/timer regressions; prior native database races are not presented as fresh executions. The changed PDF rendering has separate current suite/render evidence from the coordinator."
+}

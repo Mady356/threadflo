@@ -1,0 +1,12 @@
+
+> satvaseekr-os@0.1.0 test:retail:browser
+> node scripts/retail-browser-tests.cjs && node scripts/retail-purchase-browser-tests.cjs && node scripts/retail-master-browser-tests.cjs
+
+locator.waitFor: Timeout 60000ms exceeded.
+Call log:
+[2m  - waiting for locator('.sv-products') to be visible[22m
+
+    at /private/tmp/threadflo-purchase-figma/scripts/retail-browser-tests.cjs:32:99 {
+  log: [ "  - waiting for locator('.sv-products') to be visible" ],
+  name: 'TimeoutError'
+}

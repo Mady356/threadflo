@@ -1,0 +1,17 @@
+{
+  "suite": "final-label-order-types",
+  "command": [
+    "npx",
+    "tsc",
+    "--noEmit"
+  ],
+  "startUtc": "2026-11-25T00:29:41.209307+00:00",
+  "finishUtc": "2026-11-25T00:29:43.636546+00:00",
+  "seconds": 2.43,
+  "exitCode": 0,
+  "codeRevision": "a8463715d5935d780b263688feddbcc2e1200fe4",
+  "sourceManifestSha256": "543b97e7428a52eb8a9d3c4e9a280f71c556239e8b9b797d13595004d63e1f0a",
+  "workingTreeCodeDiffSha256": "b78d35d6efcbe20c9d6c083bd904eac68c36beb0991869f0574bd1c65bc2bbce",
+  "gitStatusAtStart": " M app/api/retail/purchase-labels/route.ts\n M next-env.d.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-label-order-types.log"
+}

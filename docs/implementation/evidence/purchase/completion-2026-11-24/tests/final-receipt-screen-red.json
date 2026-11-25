@@ -1,0 +1,22 @@
+{
+  "suite": "final-receipt-screen-red",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3195",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/receipt-screen-red",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:18:38.580545+00:00",
+  "finishUtc": "2026-11-25T00:19:14.370161+00:00",
+  "seconds": 35.79,
+  "exitCode": 1,
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "05885963cc281cbf1d178e2f3e677a3293592c9cdb97255d16497968ef711ba1",
+  "workingTreeCodeDiffSha256": "5f5bcd929c61d85f8f444299fe972909a045122fffb3849f8a8784984df95776",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-financial-concurrency-tests.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? components/threadflo/purchase-entry/duplicate-purchase.css\n?? scripts/purchase-atomic-return-tests.ts\n?? supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-receipt-screen-red.log"
+}

@@ -127,6 +127,12 @@ export type TallyVoucherType = "Sales" | "Purchase" | "Credit Note" | "Debit Not
 export type ErpSettlement = { localId: string; number: string; date: string; kind: "Receipt" | "Payment"; partyLedger: string; paymentLedger: string; billReference: string; amount: number };
 
 export type ErpReturn = ErpVoucher & { kind: "sales_return" | "purchase_return" };
+/** Signed supplier-liability change. No item/quantity fields: never moves stock. */
+export type ErpAdjustment = {
+  localId: string; number: string; date: string; party: ErpParty;
+  againstNumber: string; delta: number; base: number; cgst: number;
+  sgst: number; igst: number; roundOff: number; narration: string;
+};
 
 export type ErpMappings = Partial<Record<
   "sales_ledger" | "purchase_ledger" | "payment_ledger" | "gst_ledger" | "customer_account" | "supplier_account" | "inventory_location",
@@ -168,6 +174,7 @@ export interface ThreadfloERPConnector {
   createPurchase(purchase: ErpVoucher): ConnectorPlan<{ remoteId?: string }>;
   getPurchase(number: string): ConnectorPlan<unknown>;
   createReturn(ret: ErpReturn): ConnectorPlan<{ remoteId?: string }>;
+  createAdjustment(adjustment: ErpAdjustment): ConnectorPlan<{ remoteId?: string }>;
 
   getVoucher(localId: string, kind: TallyVoucherType): ConnectorPlan<unknown>;
   createSettlement(payment: ErpSettlement): ConnectorPlan<{ remoteId?: string }>;
@@ -212,6 +219,7 @@ export abstract class BaseConnector implements ThreadfloERPConnector {
   createPurchase(_purchase: ErpVoucher): ConnectorPlan<{ remoteId?: string }> { return this.unsupported("create_purchase"); }
   getPurchase(_number: string): ConnectorPlan<unknown> { return this.unsupported("get_purchase"); }
   createReturn(_ret: ErpReturn): ConnectorPlan<{ remoteId?: string }> { return this.unsupported("create_return"); }
+  createAdjustment(_adjustment: ErpAdjustment): ConnectorPlan<{ remoteId?: string }> { return this.unsupported("create_return"); }
   getVoucher(_localId: string, _kind: TallyVoucherType): ConnectorPlan<unknown> { return this.unsupported("get_voucher"); }
   createSettlement(_payment: ErpSettlement): ConnectorPlan<{ remoteId?: string }> { return this.unsupported("create_settlement"); }
   getPayments(): ConnectorPlan<unknown> { return this.unsupported("get_payments"); }

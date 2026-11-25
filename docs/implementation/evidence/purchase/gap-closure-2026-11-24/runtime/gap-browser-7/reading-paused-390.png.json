@@ -1,0 +1,22 @@
+{
+  "file": "reading-paused-390.png",
+  "state": "reading-paused",
+  "figmaNode": "2387:1557",
+  "route": "/purchase/purchase-entry?source=photo&draft=7550cda2-af49-4e41-a105-e430885547b3",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceFingerprint": "4bc090e3955364b5a069f035ed1b3d7ea50d6e6f05f94f16f88b6073124adb58",
+  "capturedAt": "2026-11-25T02:45:44.524Z",
+  "title": "threadflo",
+  "headings": [
+    "Invoice reading paused"
+  ],
+  "nodeAnnotations": [
+    "2387:1557"
+  ],
+  "frameworkOverlay": false
+}

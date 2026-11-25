@@ -1,4 +1,10 @@
 import type { VoucherDocument } from "./voucher-config";
+export type PurchaseRecordSummary = {
+  reference: string | null;
+  invoice: string | null;
+  quantities: Array<{ unit: string | null; quantity: number }>;
+  total: number | null;
+};
 export type PurchaseRecord = {
   id: string;
   key?: string;
@@ -8,6 +14,7 @@ export type PurchaseRecord = {
   href: string;
   local?: boolean;
   itemCount?: number;
+  summary?: PurchaseRecordSummary;
 };
 export function mergePurchaseRecords(
   local: PurchaseRecord[],

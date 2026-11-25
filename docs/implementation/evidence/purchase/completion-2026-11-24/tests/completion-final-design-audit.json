@@ -1,0 +1,17 @@
+{
+  "suite": "completion-final-design-audit",
+  "command": [
+    "npm",
+    "run",
+    "test:design-fidelity"
+  ],
+  "startUtc": "2026-11-24T23:53:27.118788+00:00",
+  "finishUtc": "2026-11-24T23:53:28.763735+00:00",
+  "seconds": 1.64,
+  "exitCode": 0,
+  "codeRevision": "7692cd875fc454daa69e9cda847c979d19be097a",
+  "sourceManifestSha256": "0fe2bf82bc1271114c8428fc810e026be3e1aedcf2365bd473d74c529547e749",
+  "workingTreeCodeDiffSha256": "750231f6488f8f378fe6412d0ce514c39fbde5a15eaca4754ce6d62757fc059b",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-final-design-audit.log"
+}

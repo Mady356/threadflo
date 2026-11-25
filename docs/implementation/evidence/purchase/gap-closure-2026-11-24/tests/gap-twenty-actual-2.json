@@ -1,0 +1,21 @@
+{
+  "suite": "gap-twenty-actual-2",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/gap-twenty-2",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T02:36:48.405438+00:00",
+  "finishUtc": "2026-11-25T02:37:06.063741+00:00",
+  "seconds": 17.66,
+  "exitCode": 1,
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "d328e15f4200bc5573becab3a2c365a01b4be01a74b39c8c93ec3232b8d4d61a",
+  "workingTreeCodeDiffSha256": "c6807e8e9a33669e341a9b840e1a6e727c1fde1f8fbed573c3d32fab15fb093a",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? docs/implementation/evidence/purchase/gap-closure-2026-11-24/\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/gap-twenty-actual-2.log"
+}

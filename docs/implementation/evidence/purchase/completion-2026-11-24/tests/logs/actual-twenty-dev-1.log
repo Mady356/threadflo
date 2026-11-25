@@ -1,0 +1,62 @@
+{
+  "suite": "actual-twenty-dev-1",
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T22:39:02.267951+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "f03a18cf8d6ff229fb0d70adf0257d0f30a12c5d7622742607b6e4f9f35fc39f",
+  "workingTreeCodeDiffSha256": "486e9f327bc065e8f379c8de27d4e9fbe3d41aad94a3c6807418dfa91f2b5c75",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+Error: Command failed: /opt/homebrew/Cellar/node@22/22.22.0/bin/node /Users/maadhavangupta/.npm/_npx/aa8e5c70f9d8d161/node_modules/supabase/dist/supabase.js status -o json
+failed to inspect container health: failed to connect to the docker API at unix:///Users/maadhavangupta/.docker/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /Users/maadhavangupta/.docker/run/docker.sock: connect: no such file or directory
+Try rerunning the command with --debug to troubleshoot the error.
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at main (/private/tmp/threadflo-purchase-figma/scripts/purchase-twenty-piece-e2e.ts:20:28)
+    at assert (/private/tmp/threadflo-purchase-figma/scripts/purchase-twenty-piece-e2e.ts:161:1)
+    at Object.<anonymous> (/private/tmp/threadflo-purchase-figma/scripts/purchase-twenty-piece-e2e.ts:161:70)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14)
+    at Object.transformer (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:3176)
+    at Module.load (node:internal/modules/cjs/loader:1441:32) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    '',
+    'failed to inspect container health: failed to connect to the docker API at unix:///Users/maadhavangupta/.docker/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /Users/maadhavangupta/.docker/run/docker.sock: connect: no such file or directory\n' +
+      'Try rerunning the command with --debug to troubleshoot the error.\n'
+  ],
+  pid: 39859,
+  stdout: '',
+  stderr: 'failed to inspect container health: failed to connect to the docker API at unix:///Users/maadhavangupta/.docker/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /Users/maadhavangupta/.docker/run/docker.sock: connect: no such file or directory\n' +
+    'Try rerunning the command with --debug to troubleshoot the error.\n'
+}
+
+{
+  "suite": "actual-twenty-dev-1",
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T22:39:02.267951+00:00",
+  "finishUtc": "2026-11-24T22:39:04.651834+00:00",
+  "seconds": 2.38,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "f03a18cf8d6ff229fb0d70adf0257d0f30a12c5d7622742607b6e4f9f35fc39f",
+  "workingTreeCodeDiffSha256": "486e9f327bc065e8f379c8de27d4e9fbe3d41aad94a3c6807418dfa91f2b5c75",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/actual-twenty-dev-1.log"
+}

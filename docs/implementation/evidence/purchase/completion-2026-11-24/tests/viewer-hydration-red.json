@@ -1,0 +1,23 @@
+{
+  "suite": "viewer-hydration-red",
+  "command": [
+    "env",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3197",
+    "PURCHASE_VIEWER_ID=535ad73a-b110-4e4f-bfd1-2115da59dfd7",
+    "PURCHASE_VIEWER_OUTPUT=/private/tmp/threadflo-purchase-final-completion/viewer-hydration-red",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-original-viewer-hydration-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T23:11:34.919377+00:00",
+  "finishUtc": "2026-11-24T23:11:59.321592+00:00",
+  "seconds": 24.4,
+  "exitCode": 0,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "d3c0293d616d813dd5c52b6cd73f9c56e09096efbd32832e89f84b0386449388",
+  "workingTreeCodeDiffSha256": "e485e9ee5fa687f913330c85e4746cfe04404ab2fcd6acde423ff2439fa13863",
+  "gitStatusAtStart": " M components/os/ProductCodeScannerDialog.tsx\n M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/invoice-capture.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-return.css\n M components/threadflo/retail/purchase-review.css\n M docs/implementation/evidence/purchase/runtime/purchase-entry-D01.pdf\n M docs/implementation/evidence/purchase/runtime/purchase-entry-pagination.pdf\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? components/threadflo/retail/PurchaseShareFiles.tsx\n?? components/threadflo/retail/purchase-share.css\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-original-viewer-hydration-e2e.ts\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/viewer-hydration-red.log"
+}

@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "checkedAt": "2026-11-25T03:01:11.979Z",
+  "command": "node /private/tmp/threadflo-purchase-final-completion/gallery-gap-qa.cjs",
+  "articles": 142,
+  "decodedImages": 280,
+  "visualFailFilter": 2,
+  "visualUnverifiedFilter": 14,
+  "functionalUnverifiedFilter": 19,
+  "searchFilter": 1,
+  "pageErrors": [],
+  "boundary": "Local artifact gallery only; no product state or physical/hosted acceptance inferred"
+}

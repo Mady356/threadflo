@@ -1,0 +1,24 @@
+{
+  "suite": "completion-focused-location-accounting-eslint",
+  "command": [
+    "node",
+    "node_modules/eslint/bin/eslint.js",
+    "components/threadflo/AccountingStatus.tsx",
+    "components/threadflo/retail/PurchaseReceivingLocation.tsx",
+    "components/threadflo/retail/PurchasePreparation.tsx",
+    "components/threadflo/retail/PurchaseReview.tsx",
+    "components/threadflo/retail/RecordedPurchase.tsx",
+    "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+    "components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx",
+    "components/threadflo/purchase-entry/PurchaseCamera.tsx"
+  ],
+  "startUtc": "2026-11-24T23:44:19.293705+00:00",
+  "finishUtc": "2026-11-24T23:44:20.428551+00:00",
+  "seconds": 1.13,
+  "exitCode": 1,
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "e1082f9fd1d55fb77065cb905f7389eb5f8aeb06815a8b18e8a15ec78db722b5",
+  "workingTreeCodeDiffSha256": "93f23cb5b9ca477d11bc377fdceff3665e1e5c2f6906754291c96c234ed67da1",
+  "gitStatusAtStart": " M components/threadflo/AccountingStatus.tsx\n M components/threadflo/approved.css\nM  components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\nM  components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\nM  components/threadflo/purchase-entry/invoice-capture.css\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReview.tsx\nMM components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-return.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\nA  scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\nMM scripts/purchase-final-state-scenarios.cjs\nMM scripts/purchase-local-e2e.ts\nMM scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? components/threadflo/retail/PurchaseReceivingLocation.tsx\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-focused-location-accounting-eslint.log"
+}

@@ -1,0 +1,12 @@
+{
+  "utc": "2026-11-24T09:49:35.479989+00:00",
+  "buildRevision": "84fd8367282a044315b718e7ffed40d28b2cc895",
+  "currentTestRevision": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+  "applicationManifestSha256": "143c1ff9446c2f1087698b681f0a151fe65457b59f6d3c85de5698a08024aa75",
+  "applicationAssetsByteIdenticalToBuild": true,
+  "canonicalActualE2eScriptSha256": "60fc272c4ec7b030f0f7cadcee254351112886de2763a49f5e84f1256a3f079b",
+  "canonicalActualE2eScriptUnchanged": true,
+  "buildRecord": "strict-owner-production-build",
+  "newActualRunRecord": "strict-hydrated-local-e2e",
+  "reason": "One test-only readiness wait in separate retail fixture helper; fresh actual screenshots required because evidence helper fingerprints all test scripts. No application rebuild or retrospective attribution."
+}

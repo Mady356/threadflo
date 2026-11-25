@@ -1,0 +1,67 @@
+{
+  "suite": "gap-design-release",
+  "command": [
+    "npm",
+    "run",
+    "test:design-fidelity"
+  ],
+  "startUtc": "2026-11-25T02:50:49.014710+00:00",
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "3e7e06ad9cea08add53c4e398263570d16f181497fba315c29680bdfbb508004",
+  "workingTreeCodeDiffSha256": "adc52f40fa082633170275fa4bf56da138b576449d2988dd8b47b53721d2944f",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-review.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? docs/implementation/evidence/purchase/gap-closure-2026-11-24/\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+> satvaseekr-os@0.1.0 test:design-fidelity
+> node scripts/design-fidelity-audit.cjs && npm run test:final-redesign
+
+{
+  "cssFiles": 46,
+  "tsxFiles": 551,
+  "literalColours": 246,
+  "fontDeclarations": 522,
+  "importantDeclarations": 193,
+  "actionRules": 165,
+  "nativeButtonsToReview": 1295,
+  "inlineVisualsToReview": 19,
+  "spacingValues": 498,
+  "actionOwnerFailures": [],
+  "legacyFontFailures": [],
+  "supersededFailures": [],
+  "variantFailures": []
+}
+
+> satvaseekr-os@0.1.0 test:final-redesign
+> node --import tsx scripts/final-redesign-tests.ts && npm run test:production:planning
+
+PASS final redesign catalogue: same-variant facets, OR/AND, channel pricing before filtering, browsing/source isolation, missing prices, stable sort, clear-only-filters.
+PASS receipt eligibility and separate original-unit summaries without incompatible totals.
+
+> satvaseekr-os@0.1.0 test:production:planning
+> node --import tsx scripts/production-planning-tests.ts
+
+PASS atomic multiple Job Issues: distinct pcs/m ledgers, second-source conflict rolls back all, exact original replay, one receipt per issue and no duplicate stock effects.
+PASS grouped Job Receive: atomic consumption and new finished output, all PRD material balances close, SQL master/stock replay, over-consumption rejection, original barcode and archived custody evidence retained.
+PASS persisted existing SQL engine + snapshot wrapper: draft no stock, one physical multi-PRD issue, replay no second slip/move, immutable confirmed instruction snapshots.
+PASS planning SQL: one multi-item plan, cross-operation conversion reuse, hash replay, store isolation, no stock, service-only writes.
+PASS existing Production effects: zero-movement draft, multi-PRD partial handover, shared-source total bounds, partial receipt leaves other PRD outstanding, immutable instructions and customer ownership.
+
+{
+  "suite": "gap-design-release",
+  "command": [
+    "npm",
+    "run",
+    "test:design-fidelity"
+  ],
+  "startUtc": "2026-11-25T02:50:49.014710+00:00",
+  "finishUtc": "2026-11-25T02:50:51.102623+00:00",
+  "seconds": 2.09,
+  "exitCode": 0,
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "3e7e06ad9cea08add53c4e398263570d16f181497fba315c29680bdfbb508004",
+  "workingTreeCodeDiffSha256": "adc52f40fa082633170275fa4bf56da138b576449d2988dd8b47b53721d2944f",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-review.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? docs/implementation/evidence/purchase/gap-closure-2026-11-24/\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/gap-design-release.log"
+}

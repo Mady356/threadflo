@@ -1,0 +1,20 @@
+{
+  "suite": "acceptance-native-finance",
+  "command": [
+    "env",
+    "THREADFLO_PURCHASE_FINANCE_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_purchase_finance_isolated_20261120",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-financial-concurrency-tests.ts"
+  ],
+  "startUtc": "2026-11-25T03:47:00.757035+00:00",
+  "finishUtc": "2026-11-25T03:47:01.727507+00:00",
+  "seconds": 0.97,
+  "exitCode": 0,
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "2830be0291a8f796f86646f1eff23d1881e6168342ec19e066241998abb45c7c",
+  "workingTreeCodeDiffSha256": "803e0c04b3da306c9e5bd76163094db65ec46dd9904eed33889d748c652fd487",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-native-finance.log"
+}

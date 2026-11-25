@@ -1,0 +1,43 @@
+> satvaseekr-os@0.1.0 test:accounting
+> ACCOUNTING_USE_MEMORY=1 esbuild scripts/accounting-integration-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.accounting-test.bundle.cjs && ACCOUNTING_USE_MEMORY=1 node scripts/.accounting-test.bundle.cjs
+
+
+  scripts/.accounting-test.bundle.cjs  1.2mb ⚠️
+
+⚡ Done in 88ms
+
+✓ token encryption round-trip
+
+✓ oauth state generation + validation
+
+✓ customer / supplier / item mappers
+
+✓ invoice / bill / return mappers
+
+✓ match scoring
+
+✓ webhook signature rejection
+
+✓ event mapping + backoff
+
+✓ idempotent entity links + outbox does not block
+
+✓ AccountingService sanitize never exposes tokens
+
+✓ multi-data-center api domain is stored as-is
+
+✓ repeated enqueue keeps one open event
+
+✓ uncertain remote lookup does not authorize a second create
+
+✓ reports do not invent figures
+
+✓ tally connector does not post
+
+✓ enqueue without a connection is kept for later
+
+✓ stale processing is claimed again
+
+✓ scoped worker cannot reclaim another business's stale event
+
+All accounting integration tests passed.

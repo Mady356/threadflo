@@ -1,0 +1,23 @@
+{
+  "file": "original-invoice-viewer-390.png",
+  "state": "original-invoice-viewer",
+  "figmaNode": "2387:8161",
+  "route": "/purchase/purchase-entry?draft=1ae324bb-95d4-4f48-9680-561cdab62008",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+  "capturedAt": "2026-11-25T03:48:54.706Z",
+  "title": "threadflo",
+  "headings": [
+    "Review purchase",
+    "Original invoice"
+  ],
+  "nodeAnnotations": [
+    "2387:2047"
+  ],
+  "frameworkOverlay": false
+}

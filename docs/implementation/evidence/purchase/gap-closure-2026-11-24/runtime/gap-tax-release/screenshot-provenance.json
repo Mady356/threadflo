@@ -1,0 +1,862 @@
+{
+  "records": [
+    {
+      "file": "node-2387-2115-390.png",
+      "state": "node-2387-2115",
+      "figmaNode": "2387:2115",
+      "route": "/purchase/purchase-entry?draft=d0703be1-86b9-46cf-9db7-3205e62f4093",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:10.420Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Supplier"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2115"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-2153-390.png",
+      "state": "node-2387-2153",
+      "figmaNode": "2387:2153",
+      "route": "/purchase/purchase-entry?draft=d0703be1-86b9-46cf-9db7-3205e62f4093",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:10.519Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "New supplier"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2153"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-2305-390.png",
+      "state": "node-2387-2305",
+      "figmaNode": "2387:2305",
+      "route": "/purchase/purchase-entry?draft=d0703be1-86b9-46cf-9db7-3205e62f4093",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:10.668Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Select saved item"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2305"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "photo-new-item-awaiting-details-390.png",
+      "state": "photo-new-item-awaiting-details",
+      "figmaNode": null,
+      "route": "/purchase/purchase-entry?draft=d0703be1-86b9-46cf-9db7-3205e62f4093",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:10.753Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "New item"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2166"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-2166-390.png",
+      "state": "node-2387-2166",
+      "figmaNode": "2387:2166",
+      "route": "/purchase/purchase-entry?draft=d0703be1-86b9-46cf-9db7-3205e62f4093",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:10.904Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "New item"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2166"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2389-6979-390.png",
+      "state": "node-2389-6979",
+      "figmaNode": "2389:6979",
+      "route": "/purchase/purchase-entry?draft=8cbacfb9-7282-4651-a73f-ef4e40067f02",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:11.782Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase details",
+        "Receiving location"
+      ],
+      "nodeAnnotations": [
+        "2387:5612",
+        "2389:6979"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-5703-390.png",
+      "state": "node-2387-5703",
+      "figmaNode": "2387:5703",
+      "route": "/purchase/purchase-entry?draft=8cbacfb9-7282-4651-a73f-ef4e40067f02",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:12.951Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase details",
+        "Select saved item"
+      ],
+      "nodeAnnotations": [
+        "2387:5612",
+        "2387:5703"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "manual-saved-item-awaiting-receipt-390.png",
+      "state": "manual-saved-item-awaiting-receipt",
+      "figmaNode": null,
+      "route": "/purchase/purchase-entry?draft=8cbacfb9-7282-4651-a73f-ef4e40067f02",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:14.204Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4839-390.png",
+      "state": "node-2387-4839",
+      "figmaNode": "2387:4839",
+      "route": "/purchase/purchase-entry?draft=8cbacfb9-7282-4651-a73f-ef4e40067f02",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:14.310Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-5777-390.png",
+      "state": "node-2387-5777",
+      "figmaNode": "2387:5777",
+      "route": "/purchase/purchase-entry?draft=8cbacfb9-7282-4651-a73f-ef4e40067f02",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:14.402Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-6379-390.png",
+      "state": "node-2387-6379",
+      "figmaNode": "2387:6379",
+      "route": "/purchase/purchase-entry?draft=8cbacfb9-7282-4651-a73f-ef4e40067f02",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:14.502Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Purchase entry",
+        "Purchase entry"
+      ],
+      "nodeAnnotations": [],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-6527-390.png",
+      "state": "node-2387-6527",
+      "figmaNode": "2387:6527",
+      "route": "/purchase/purchase-entry?draft=8cbacfb9-7282-4651-a73f-ef4e40067f02",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:14.588Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Purchase entry",
+        "Purchase entry"
+      ],
+      "nodeAnnotations": [],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4304-390.png",
+      "state": "node-2387-4304",
+      "figmaNode": "2387:4304",
+      "route": "/purchase/purchase-entry?draft=195bfaf1-c31e-4168-9ff5-1231cd17a9da",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:15.936Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4372-390.png",
+      "state": "node-2387-4372",
+      "figmaNode": "2387:4372",
+      "route": "/purchase/purchase-entry?draft=903dcf6e-7d42-4ad2-a301-6ff3ccfaf968",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:17.295Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-3431-390.png",
+      "state": "node-2387-3431",
+      "figmaNode": "2387:3431",
+      "route": "/purchase/purchase-entry?draft=903dcf6e-7d42-4ad2-a301-6ff3ccfaf968",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:17.403Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Purchase entry",
+        "Purchase entry"
+      ],
+      "nodeAnnotations": [],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4440-390.png",
+      "state": "node-2387-4440",
+      "figmaNode": "2387:4440",
+      "route": "/purchase/purchase-entry?draft=43965039-da4b-46fa-93b8-5d4d6cf3977c",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:18.735Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4603-390.png",
+      "state": "node-2387-4603",
+      "figmaNode": "2387:4603",
+      "route": "/purchase/purchase-entry?draft=43965039-da4b-46fa-93b8-5d4d6cf3977c",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:18.821Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4449-390.png",
+      "state": "node-2387-4449",
+      "figmaNode": "2387:4449",
+      "route": "/purchase/purchase-entry?draft=ff3b9b33-011b-4949-962f-2c3f2eae5f4b",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:20.102Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4535-390.png",
+      "state": "node-2387-4535",
+      "figmaNode": "2387:4535",
+      "route": "/purchase/purchase-entry?draft=ff3b9b33-011b-4949-962f-2c3f2eae5f4b",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:20.187Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4458-390.png",
+      "state": "node-2387-4458",
+      "figmaNode": "2387:4458",
+      "route": "/purchase/purchase-entry?draft=4dcbd19e-9f58-465c-a624-5869a44c55f9",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:20.952Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4467-390.png",
+      "state": "node-2387-4467",
+      "figmaNode": "2387:4467",
+      "route": "/purchase/purchase-entry?draft=4dcbd19e-9f58-465c-a624-5869a44c55f9",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:21.037Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-3058-390.png",
+      "state": "node-2387-3058",
+      "figmaNode": "2387:3058",
+      "route": "/purchase/purchase-entry?draft=8908de9a-6652-453f-8ea8-ee3d9c2530e3",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:22.337Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Purchase entry",
+        "Purchase entry"
+      ],
+      "nodeAnnotations": [],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-3206-390.png",
+      "state": "node-2387-3206",
+      "figmaNode": "2387:3206",
+      "route": "/purchase/purchase-entry?draft=8908de9a-6652-453f-8ea8-ee3d9c2530e3",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:22.420Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Purchase entry",
+        "Purchase entry"
+      ],
+      "nodeAnnotations": [],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "manual-new-item-awaiting-receipt-390.png",
+      "state": "manual-new-item-awaiting-receipt",
+      "figmaNode": null,
+      "route": "/purchase/purchase-entry?draft=9cec92aa-1bb5-45b9-9577-8752e5dd6912",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:23.603Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4847-390.png",
+      "state": "node-2387-4847",
+      "figmaNode": "2387:4847",
+      "route": "/purchase/purchase-entry?draft=9cec92aa-1bb5-45b9-9577-8752e5dd6912",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:23.704Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-5973-390.png",
+      "state": "node-2387-5973",
+      "figmaNode": "2387:5973",
+      "route": "/purchase/purchase-entry?draft=9cec92aa-1bb5-45b9-9577-8752e5dd6912",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:23.786Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-6107-390.png",
+      "state": "node-2387-6107",
+      "figmaNode": "2387:6107",
+      "route": "/purchase/purchase-entry?draft=9cec92aa-1bb5-45b9-9577-8752e5dd6912",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:23.885Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Purchase entry",
+        "Purchase entry"
+      ],
+      "nodeAnnotations": [],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-6255-390.png",
+      "state": "node-2387-6255",
+      "figmaNode": "2387:6255",
+      "route": "/purchase/purchase-entry?draft=9cec92aa-1bb5-45b9-9577-8752e5dd6912",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:23.969Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Purchase entry",
+        "Purchase entry"
+      ],
+      "nodeAnnotations": [],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-2573-390.png",
+      "state": "node-2387-2573",
+      "figmaNode": "2387:2573",
+      "route": "/purchase/purchase-entry?draft=9cec92aa-1bb5-45b9-9577-8752e5dd6912",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:24.118Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Colours & sizes"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2573"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-1698-390.png",
+      "state": "node-2387-1698",
+      "figmaNode": "2387:1698",
+      "route": "/purchase/purchase-entry?draft=5f57e920-508b-4531-8de0-a4f8d457d3d4",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:25.318Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-1764-390.png",
+      "state": "node-2387-1764",
+      "figmaNode": "2387:1764",
+      "route": "/purchase/purchase-entry?draft=5f57e920-508b-4531-8de0-a4f8d457d3d4",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:25.436Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2410"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "missing-tax-values-blocked-390.png",
+      "state": "missing-tax-values-blocked",
+      "figmaNode": null,
+      "route": "/purchase/purchase-entry?draft=cfb7da60-582f-4e30-aa4e-f7a1893ddf4c",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:26.219Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-3027-390.png",
+      "state": "node-2387-3027",
+      "figmaNode": "2387:3027",
+      "route": "/purchase/purchase-entry?draft=cfb7da60-582f-4e30-aa4e-f7a1893ddf4c",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:26.302Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Purchase needs details"
+      ],
+      "nodeAnnotations": [
+        "2387:3027"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "missing-tax-editor-blocked-390.png",
+      "state": "missing-tax-editor-blocked",
+      "figmaNode": null,
+      "route": "/purchase/purchase-entry?draft=cfb7da60-582f-4e30-aa4e-f7a1893ddf4c",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:26.388Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:2410"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2389-6913-390.png",
+      "state": "node-2389-6913",
+      "figmaNode": "2389:6913",
+      "route": "/purchase/purchase-entry?draft=6ca24062-f470-4908-ae4a-918b5e087e13",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+      "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+      "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+      "capturedAt": "2026-11-25T02:52:27.619Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false
+    }
+  ],
+  "consoleMessages": [
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    }
+  ],
+  "visualAcceptance": "Separate independent comparison required; no automatic PASS."
+}

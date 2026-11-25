@@ -1,0 +1,44 @@
+{
+  "suite": "final-scope-lint",
+  "command": [
+    "npx",
+    "eslint",
+    "components/threadflo/purchase-entry/PurchaseRecordDetails.tsx",
+    "components/threadflo/retail/PurchasePreparation.tsx",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:27:39.495899+00:00",
+  "codeRevision": "1c185c0a97038db02a51852b4ebfb0a84dd37111",
+  "sourceManifestSha256": "9ddea899b0f48908d6a220fffc719728a7217d86853490cb85f62a9b1c7cb2c5",
+  "workingTreeCodeDiffSha256": "fd2cafbf0e54c111863b3ff4fb67e9ee02665148d4b19b7a27aa9f6cacf109fa",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-local-e2e.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/retail/PurchasePreparation.tsx
+  649:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  652:19  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+✖ 2 problems (0 errors, 2 warnings)
+
+
+{
+  "suite": "final-scope-lint",
+  "command": [
+    "npx",
+    "eslint",
+    "components/threadflo/purchase-entry/PurchaseRecordDetails.tsx",
+    "components/threadflo/retail/PurchasePreparation.tsx",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:27:39.495899+00:00",
+  "finishUtc": "2026-11-25T00:27:41.031662+00:00",
+  "seconds": 1.54,
+  "exitCode": 0,
+  "codeRevision": "1c185c0a97038db02a51852b4ebfb0a84dd37111",
+  "sourceManifestSha256": "9ddea899b0f48908d6a220fffc719728a7217d86853490cb85f62a9b1c7cb2c5",
+  "workingTreeCodeDiffSha256": "fd2cafbf0e54c111863b3ff4fb67e9ee02665148d4b19b7a27aa9f6cacf109fa",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-local-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-scope-lint.log"
+}

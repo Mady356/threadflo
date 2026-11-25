@@ -1,0 +1,22 @@
+{
+  "file": "purchase-home-390.png",
+  "state": "purchase-home",
+  "figmaNode": "2387:557",
+  "route": "/purchase",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "retail-purchase-browser-tests · fictional API fixtures",
+  "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceFingerprint": "8fd48f579e1b7c02fe5dab26196618af3dfd8114f80dd2e30b76b7852c7d2618",
+  "capturedAt": "2026-11-25T02:43:34.550Z",
+  "title": "threadflo",
+  "headings": [
+    "Purchase"
+  ],
+  "nodeAnnotations": [
+    "2387:557"
+  ],
+  "frameworkOverlay": false
+}

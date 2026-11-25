@@ -93,6 +93,56 @@ export const canonicalComponents = {
     ],
     rule: "Native immediate/dispatch/partial/final/discrepancy grammar with exact lot/piece identities, actual private evidence, source history and original-operation recovery. Delta summaries are truthful; historical before/after location totals are not fabricated.",
   },
+  PurchaseLabels: {
+    file: "components/threadflo/retail/PurchaseLabels.tsx",
+    node: "2387:7604",
+    variants: ["2387:7622", "2387:7640"],
+    rule: "Quantity cards and preview use actual issued UF identities. Illustrative Figma variant barcodes are data, never static runtime assets. Retried printing resolves the original immutable job.",
+  },
+  PurchaseEntryDocument: {
+    file: "components/threadflo/PurchaseInvoiceDocument.tsx",
+    node: "2387:8409",
+    pdf: "lib/threadflo/purchase-entry-pdf.ts",
+    rule: "A4 595×842, Manrope; original invoice and product photos stay separate. Full invoiced finances remain independent of physical receipts.",
+  },
+  EditableActionField: {
+    file: "components/threadflo/ui.tsx",
+    node: "8:10",
+    rule: "Same 62px label/value field as EditableField, with the whole field a native button for supplier selection. Avoid nested 44px buttons inflating the approved field. No new action appearance.",
+  },
+  NavigationAction: {
+    file: "components/threadflo/ui.tsx",
+    node: "1764:239",
+    rule: "Existing navigation button with left title/right outcome layout. No new colour, border, radius, height or action variant.",
+  },
+  PurchaseItemMatch: {
+    file: "components/threadflo/retail/PurchaseItemMatch.tsx",
+    node: "2387:2326",
+    rule: "Use the existing item for one supplier/article. Latest user decision removes the distinctly-new-design alternative for the same code; Add colour retains separate variant quantities without changing the printed article. Historical ambiguity still requires a reviewed choice.",
+  },
+  InlineAddAction: {
+    file: "components/threadflo/ui.tsx",
+    node: "2335:18315",
+    frame: "2387:4277",
+    stylesheet: "components/threadflo/approved.css",
+    rule: "Source-approved accent-text inline allocation action. Navigation is document-link ink and TertiaryAction is outlined; neither represents this unfilled mutation. Keep the current shared minimum 44px target instead of the copied 32px preview target.",
+  },
+  CameraShutter: {
+    file: "components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx",
+    node: "2387:1047",
+    rule: "Existing approved circular capture control, not a generic action role. Rectangular progression buttons cannot represent a shutter; disabled while retaining pixels.",
+  },
+  EditableField: {
+    file: "components/threadflo/ui.tsx",
+    node: "8:10",
+    rule: "62px label/value field; 10px radius; real native input/select with preserved controlled value.",
+  },
+  PurchaseReceiving: {
+    file: "components/threadflo/retail/ReceivedItems.tsx",
+    node: "2387:4277",
+    variants: ["2387:4286", "2387:4295", "2387:4671", "2387:4680"],
+    rule: "Consolidated card; received beside name, variant identity, invoiced secondary, inset allocations. Partial variants never inferred.",
+  },
   SearchInput: {
     file: "components/threadflo/ui.tsx",
     frames: ["2188:12371", "2188:12314", "2251:296"],
@@ -643,6 +693,22 @@ export const designPrecedence = [
     supersedes: ["2475:10084"],
     decision:
       "The later approved A-family operational correction flow replaces I27’s historical Section6-not-implemented preview; never regress a completed correction to that obsolete placeholder.",
+  },
+  {
+    canonical: "2387:2326",
+    supersedes: ["2387:2405", "2188:20764 distinctly-new-design alternative"],
+    decision:
+      "20 Nov explicit user rule: the same supplier design code is one item; staff add multiple colours rather than creating a separate product under that code.",
+  },
+  {
+    canonical: "2386:62",
+    supersedes: [
+      "old Purchase Home",
+      "R01/R02 item-first without Received items",
+      "P17 old recorded Purchase",
+    ],
+    decision:
+      "20 Nov consolidated Purchase copies are authoritative; original SRC references provide traceability, not precedence.",
   },
   {
     canonical: "2268:237",

@@ -1,0 +1,17 @@
+{
+  "suite": "final-detail-types",
+  "command": [
+    "npx",
+    "tsc",
+    "--noEmit"
+  ],
+  "startUtc": "2026-11-25T00:24:15.659855+00:00",
+  "finishUtc": "2026-11-25T00:24:33.070207+00:00",
+  "seconds": 17.41,
+  "exitCode": 0,
+  "codeRevision": "f9d7bc92440f02f50c2f8f86b609b706f8bd28ba",
+  "sourceManifestSha256": "9f5393128e22c3f10c87956bdff6bf61e68f65ec8d476fe6ed62af78bfec0196",
+  "workingTreeCodeDiffSha256": "5e2d17e5c817c351e5ca092dbba37d2b66c1d550c2c22ae7c9cad93a9b9dd09e",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseHome.tsx\n M next-env.d.ts\n M tsconfig.json\n?? app/more/purchases/[id]/\n?? components/threadflo/purchase-entry/PurchaseRecordDetails.tsx\n?? components/threadflo/purchase-entry/purchase-record-details.css\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-detail-types.log"
+}

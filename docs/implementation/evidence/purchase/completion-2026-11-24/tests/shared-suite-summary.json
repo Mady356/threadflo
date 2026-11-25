@@ -1,0 +1,34 @@
+[
+  {
+    "suite": "inventory",
+    "exitCode": 0
+  },
+  {
+    "suite": "accounting",
+    "exitCode": 0
+  },
+  {
+    "suite": "bridge",
+    "exitCode": 0
+  },
+  {
+    "suite": "smart-capture",
+    "exitCode": 0
+  },
+  {
+    "suite": "capture-v2",
+    "exitCode": 0
+  },
+  {
+    "suite": "design-fidelity",
+    "exitCode": 0
+  },
+  {
+    "suite": "retail",
+    "exitCode": 0
+  },
+  {
+    "suite": "purchase-source",
+    "exitCode": 0
+  }
+]

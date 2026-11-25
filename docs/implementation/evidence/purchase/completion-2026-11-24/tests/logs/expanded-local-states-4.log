@@ -1,0 +1,72 @@
+{
+  "suite": "expanded-local-states-4",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T21:50:20.710112+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "b488c679417247279c262f43176ac4c6b3fa03517a50c7d6b6f599e54b760792",
+  "workingTreeCodeDiffSha256": "6b9267b8f8befd09b8fda7cf2286bcfcd3ed0acc28292f124fc433615f5ad54a",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('Cotton kurta allocation 1', { exact: true })[22m
+[2m    - locator resolved to <input min="0" disabled value="8" step="any" type="number" aria-label="Cotton kurta allocation 1"/>[22m
+[2m    - fill("8")[22m
+[2m  - attempting fill action[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying fill action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying fill action[22m
+[2m      - waiting 100ms[22m
+[2m    60 × waiting for element to be visible, enabled and editable[22m
+[2m       - element is not enabled[22m
+[2m     - retrying fill action[22m
+[2m       - waiting 500ms[22m
+
+    at exports.entryAndReceivingStates (/private/tmp/threadflo-purchase-figma/scripts/purchase-final-state-scenarios.cjs:132:71)
+    at async /private/tmp/threadflo-purchase-figma/scripts/purchase-consolidated-browser-tests.cjs:1419:5 {
+  log: [
+    "  - waiting for getByLabel('Cotton kurta allocation 1', { exact: true })",
+    '    - locator resolved to <input min="0" disabled value="8" step="any" type="number" aria-label="Cotton kurta allocation 1"/>',
+    '    - fill("8")',
+    '  - attempting fill action',
+    '    2 × waiting for element to be visible, enabled and editable',
+    '      - element is not enabled',
+    '    - retrying fill action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and editable',
+    '      - element is not enabled',
+    '    - retrying fill action',
+    '      - waiting 100ms',
+    '    60 × waiting for element to be visible, enabled and editable',
+    '       - element is not enabled',
+    '     - retrying fill action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+{
+  "suite": "expanded-local-states-4",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T21:50:20.710112+00:00",
+  "finishUtc": "2026-11-24T21:51:23.447622+00:00",
+  "seconds": 62.74,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "b488c679417247279c262f43176ac4c6b3fa03517a50c7d6b6f599e54b760792",
+  "workingTreeCodeDiffSha256": "6b9267b8f8befd09b8fda7cf2286bcfcd3ed0acc28292f124fc433615f5ad54a",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/expanded-local-states-4.log"
+}

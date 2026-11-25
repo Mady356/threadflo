@@ -1,0 +1,111 @@
+{
+  "sourceCommit": "6a85a1105e02bb4f9e7238085565b34e60b52ff1",
+  "method": "Exact committed PNG bytes and original sidecar provenance; no pixel or text edits.",
+  "records": [
+    {
+      "file": "before-nine-fixes-camera-one-page-390.png",
+      "state": "camera-one-page",
+      "figmaNode": "2387:1117",
+      "route": "/purchase/purchase-entry?source=photo&draft=eddee59a-a795-4d96-9bed-12e9851c056a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:31.872Z",
+      "title": "threadflo",
+      "headings": [
+        "Scan invoice"
+      ],
+      "nodeAnnotations": [
+        "2387:1117"
+      ],
+      "frameworkOverlay": false,
+      "sourceCommit": "6a85a1105e02bb4f9e7238085565b34e60b52ff1",
+      "originalEvidencePath": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/camera-one-page-390.png",
+      "sha256": "e72f8f21ede80dd734fc0354d803192c1dc6a9a4ac106115fd23eb30e44b9a91",
+      "scope": "Unaltered earlier committed screenshot before the nine scoped visual fixes."
+    },
+    {
+      "file": "before-nine-fixes-review-photo-items-390.png",
+      "state": "review-photo-items",
+      "figmaNode": "2387:2047",
+      "route": "/purchase/purchase-entry?draft=9a4d4398-b19f-4479-8cc0-bf98a9c5155d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:35.738Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false,
+      "sourceCommit": "6a85a1105e02bb4f9e7238085565b34e60b52ff1",
+      "originalEvidencePath": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/review-photo-items-390.png",
+      "sha256": "cc7431e80ea67256d803981319abd5ea3c6cf64adf86eaf39b447406eced43ff",
+      "scope": "Unaltered earlier committed screenshot before the nine scoped visual fixes."
+    },
+    {
+      "file": "before-nine-fixes-return-item-note-390.png",
+      "state": "return-item-note",
+      "figmaNode": "2387:9427",
+      "route": "/purchase/purchase-returns?mode=return&purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:06.417Z",
+      "title": "threadflo",
+      "headings": [
+        "Return goods"
+      ],
+      "nodeAnnotations": [
+        "2387:9277",
+        "2387:9427"
+      ],
+      "frameworkOverlay": false,
+      "sourceCommit": "6a85a1105e02bb4f9e7238085565b34e60b52ff1",
+      "originalEvidencePath": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-item-note-390.png",
+      "sha256": "df623bf0d896959e810bf5ae032996a725eff26b1968a36048a01f6501220ad2",
+      "scope": "Unaltered earlier committed screenshot before the nine scoped visual fixes."
+    },
+    {
+      "file": "before-nine-fixes-return-one-item-390.png",
+      "state": "return-one-item",
+      "figmaNode": "2387:9277",
+      "route": "/purchase/purchase-returns?mode=return&purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+      "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+      "capturedAt": "2026-11-24T07:53:06.666Z",
+      "title": "threadflo",
+      "headings": [
+        "Return goods"
+      ],
+      "nodeAnnotations": [
+        "2387:9277"
+      ],
+      "frameworkOverlay": false,
+      "sourceCommit": "6a85a1105e02bb4f9e7238085565b34e60b52ff1",
+      "originalEvidencePath": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-one-item-390.png",
+      "sha256": "786ad83369b2a5838a92c0b5719113579943c2068347a45f67781a9d828dd270",
+      "scope": "Unaltered earlier committed screenshot before the nine scoped visual fixes."
+    }
+  ]
+}

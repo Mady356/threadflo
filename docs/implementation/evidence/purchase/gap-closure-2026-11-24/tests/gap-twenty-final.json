@@ -1,0 +1,21 @@
+{
+  "suite": "gap-twenty-final",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/gap-twenty-final",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T02:46:49.472537+00:00",
+  "finishUtc": "2026-11-25T02:47:17.142769+00:00",
+  "seconds": 27.67,
+  "exitCode": 0,
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "1f707700ceb68b31e4e66849b70684df29eeeb2ba87273480909b761d9e0999c",
+  "workingTreeCodeDiffSha256": "1323838a1b26a28b3b6159ffa73a1f367eed7b17967c46cfe42483fe4939a158",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-review.css\n M components/threadflo/retail/purchase-share.css\n M docs/implementation/evidence/purchase/runtime/purchase-entry-D01.pdf\n M docs/implementation/evidence/purchase/runtime/purchase-entry-pagination.pdf\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? docs/implementation/evidence/purchase/gap-closure-2026-11-24/\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/gap-twenty-final.log"
+}

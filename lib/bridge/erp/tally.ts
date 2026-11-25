@@ -17,6 +17,7 @@ import {
   type ErpCapabilities,
   type ErpOperation,
   type ErpReturn,
+  type ErpAdjustment,
   type ErpVoucher,
   type ErpSettlement,
   type TallyVoucherType,
@@ -203,6 +204,20 @@ export function buildVoucherXml(
     voucher.roundOff ? ledger(opts.roundOffLedger || "Round Off", roundOffDebit, Math.abs(voucher.roundOff)) : "",
     "</VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>",
   ].join("");
+}
+
+/** Ledger-only debit/credit note. Tally's Accounting Voucher View has no stock
+ * entries: https://help.tallysolutions.com/sample-xml/ */
+export function buildAdjustmentXml(v: ErpAdjustment, opts: { company: string; partyLedger: string; itemLedger: string; taxLedgers: {cgst:string;sgst:string;igst:string}; roundOffLedger: string }) {
+  const values=[v.delta,v.base,v.cgst,v.sgst,v.igst,v.roundOff];
+  if(values.some(n=>!Number.isFinite(n)||Math.abs(Math.round(n*100)-n*100)>0.000001)||!v.delta||Math.abs(v.delta-v.base-v.cgst-v.sgst-v.igst-v.roundOff)>0.001||!opts.company.trim()||!opts.partyLedger.trim()||!opts.itemLedger.trim()||opts.partyLedger===opts.itemLedger||!v.againstNumber.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) throw Error('Review the signed financial adjustment and exact accounting ledgers.');
+  const kind=v.delta<0?'Debit Note':'Credit Note';
+  const entry=(ledger:string,value:number,party=false)=>{
+    if(!value)return '';
+    if(!ledger.trim())throw Error('Choose the exact adjustment/GST ledger.');
+    return `<ALLLEDGERENTRIES.LIST>${tag('LEDGERNAME',ledger)}${tag('ISDEEMEDPOSITIVE',value<0?'Yes':'No')}${tag('ISPARTYLEDGER',party?'Yes':'No')}${tag('AMOUNT',amount(value))}${party?`<BILLALLOCATIONS.LIST>${tag('NAME',v.againstNumber)}<BILLTYPE>Agst Ref</BILLTYPE>${tag('AMOUNT',amount(value))}</BILLALLOCATIONS.LIST>`:''}</ALLLEDGERENTRIES.LIST>`;
+  };
+  return `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME><STATICVARIABLES>${tag('SVCURRENTCOMPANY',opts.company)}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="${xmlEscape(tallyVoucherRemoteId(v.localId))}" VCHTYPE="${kind}" ACTION="Create" OBJVIEW="Accounting Voucher View">${tag('DATE',tallyDate(v.date))}${tag('VOUCHERTYPENAME',kind)}${tag('VOUCHERNUMBER',v.number)}${tag('REFERENCE',v.againstNumber)}${tag('PARTYLEDGERNAME',opts.partyLedger)}<PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW><ISINVOICE>No</ISINVOICE>${tag('NARRATION',v.narration)}${entry(opts.partyLedger,v.delta,true)}${entry(opts.itemLedger,-v.base)}${entry(opts.taxLedgers.cgst,-v.cgst)}${entry(opts.taxLedgers.sgst,-v.sgst)}${entry(opts.taxLedgers.igst,-v.igst)}${entry(opts.roundOffLedger,-v.roundOff)}</VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
 }
 
 /** Accounting-only settlement; it never moves stock or initiates a bank transfer. */
@@ -446,6 +461,11 @@ export class TallyConnector extends BaseConnector {
       godown: this.map("inventory_location", "default", ""),
     });
     return { operation: "create_return", category: "erp", direction: "push", idempotent: false, title: `${sales ? "Sales return" : "Purchase return"} ${ret.number} → Tally`, instruction: this.post(xml) };
+  }
+
+  createAdjustment(v: ErpAdjustment): ConnectorPlan<{remoteId?:string}> {
+    const xml=buildAdjustmentXml(v,{company:this.company||'',partyLedger:v.party.ledgerName||this.map('supplier_account',v.party.name,v.party.name),itemLedger:this.map('purchase_ledger','default',''),taxLedgers:this.taxLedgers('input'),roundOffLedger:this.settings.mappings.gst_ledger?.round_off||''});
+    return {operation:'create_return',category:'erp',direction:'push',idempotent:false,title:`Amount correction ${v.number} → Tally`,instruction:this.post(xml)};
   }
 
   sync(): ConnectorPlan[] {

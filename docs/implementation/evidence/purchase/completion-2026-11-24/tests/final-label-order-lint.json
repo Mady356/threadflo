@@ -1,0 +1,20 @@
+{
+  "suite": "final-label-order-lint",
+  "command": [
+    "npx",
+    "eslint",
+    "app/api/retail/purchase-labels/route.ts",
+    "components/threadflo/purchase-entry/PurchaseHome.tsx",
+    "scripts/purchase-local-e2e.ts",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:30:34.334161+00:00",
+  "finishUtc": "2026-11-25T00:30:36.245439+00:00",
+  "seconds": 1.91,
+  "exitCode": 0,
+  "codeRevision": "a8463715d5935d780b263688feddbcc2e1200fe4",
+  "sourceManifestSha256": "9b759202747c8f70477b8a5b16c58923a517c2d6eee33b0fe1b04e982ad47cd9",
+  "workingTreeCodeDiffSha256": "4c2d6d1591cf7161e8f6cc16de15afa72ad6bb0355eaf5960ff090878479fc3c",
+  "gitStatusAtStart": " M app/api/retail/purchase-labels/route.ts\n M components/threadflo/purchase-entry/PurchaseHome.tsx\n M next-env.d.ts\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-label-order-lint.log"
+}

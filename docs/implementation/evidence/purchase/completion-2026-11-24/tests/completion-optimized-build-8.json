@@ -1,0 +1,18 @@
+{
+  "applicationSourceManifestSha256": "11737bf6ed0780c4ca874fe86dba77013ff68255a163f76874727986126d4fe9",
+  "applicationCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "startUtc": "2026-11-25T00:28:03.222281+00:00",
+  "codeRevision": "a8463715d5935d780b263688feddbcc2e1200fe4",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "environment": "local Supabase API127.0.0.1:55421 / DB127.0.0.1:55422 only; NEXT_DIST_DIR=.next-purchase-production; NODE_ENV=production; ACCOUNTING_USE_MEMORY=1; inherited hosted/provider/ERP credentials removed",
+  "finishUtc": "2026-11-25T00:28:45.334613+00:00",
+  "seconds": 42.11,
+  "exitCode": 0,
+  "suite": "completion-optimized-build-8"
+}

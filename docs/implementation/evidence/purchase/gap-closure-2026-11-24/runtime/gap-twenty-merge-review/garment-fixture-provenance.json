@@ -1,0 +1,23 @@
+{
+  "boundary": "Pre-existing repository photographs reused solely for fictional local acceptance; no target-device camera, actual goods authenticity or provider analysis claim",
+  "sources": [
+    {
+      "node": "2389:7012",
+      "asset": "54c64b96-0899-48d0-b7c0-984f750b116d",
+      "originalSha256": "0e74c52bf11b48e36858b3f8bcb028c517414006b0bc3e4aad7aebd5934d65f8",
+      "fixture": "public/visual-decomposition/kurta_front.png"
+    },
+    {
+      "node": "2389:7024",
+      "asset": "3d491a32-1620-441e-b427-c9d488b5bea4",
+      "originalSha256": "ae9ee0adaa303166e0a97fd0b207945c64453d10f93a99075c47d23fa025cabd",
+      "fixture": "public/visual-decomposition/garment_patchwork.jpg"
+    },
+    {
+      "node": "2389:7036",
+      "asset": "04f6aa61-946d-4bcf-94f8-7b2308ff90bd",
+      "originalSha256": "ae9ee0adaa303166e0a97fd0b207945c64453d10f93a99075c47d23fa025cabd",
+      "fixture": "public/marketing/products/p1.jpg"
+    }
+  ]
+}

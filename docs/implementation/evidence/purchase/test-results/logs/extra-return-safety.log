@@ -1,0 +1,1 @@
+PASS isolated SQL: reserved-stock rejection, rollback, credit validation, cross-business rejection, open-job blocking, stock return + credit, retained original accounting and remaining-quantity cap.

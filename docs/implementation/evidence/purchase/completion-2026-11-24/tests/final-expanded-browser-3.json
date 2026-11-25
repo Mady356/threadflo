@@ -1,0 +1,21 @@
+{
+  "suite": "final-expanded-browser-3",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_FINAL_STATES=1",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-browser-3",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T00:14:12.255184+00:00",
+  "finishUtc": "2026-11-25T00:15:00.351211+00:00",
+  "seconds": 48.1,
+  "exitCode": 0,
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "e8eba4db5eb7859a52da6a37e90ad2b9dea1a55588ded58d4d8a1056d71e798d",
+  "workingTreeCodeDiffSha256": "eb6b4796dce15a6cc1b68a84dd72cbb03c59617d55aa194fa81c9db7799b30b5",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-atomic-return-tests.ts\n?? supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-expanded-browser-3.log"
+}

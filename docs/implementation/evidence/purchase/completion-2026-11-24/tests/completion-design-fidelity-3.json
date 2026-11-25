@@ -1,0 +1,17 @@
+{
+  "suite": "completion-design-fidelity-3",
+  "command": [
+    "npm",
+    "run",
+    "test:design-fidelity"
+  ],
+  "startUtc": "2026-11-24T23:51:02.960483+00:00",
+  "finishUtc": "2026-11-24T23:51:04.823896+00:00",
+  "seconds": 1.86,
+  "exitCode": 0,
+  "codeRevision": "71b6dbc301f73c998edccd6d7ddaef99e3dae908",
+  "sourceManifestSha256": "49066fa1180453c092bb8b5ed863decac13743438746a1afd778dde17bbb3a75",
+  "workingTreeCodeDiffSha256": "6cf8b6a14e35352e12e794cbf4b0029c18266d1a8743108b8ad02abed29601db",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/purchase-entry/invoice-capture.css\n M next-env.d.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-design-fidelity-3.log"
+}

@@ -1,0 +1,14 @@
+{
+  "utc": "2026-11-24T07:58:35.964159+00:00",
+  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+  "currentCommittedRevision": "7f6b402f7d8536ed9a040a50c72e5454c9e7017a",
+  "applicationSourceManifestSha256": "6af2de856503f685d9604854871be895004e8448059dbf880bb67c4440e5b121",
+  "buildManifestMatchesCurrentApplication": true,
+  "e2eTestScriptMatchesExecutedVersion": true,
+  "finalE2eSourceManifestSha256": "6f898f806e21ed7f2fd4598cd8f7b779f97b08e72e691231918050f634ffd76a",
+  "finalE2eScriptSha256": "3d121aad2c67e45f0e128bc59d32b4f4dc331a6bf8b3d9fc61072b6a1d79c346",
+  "finalBuild": "final-closed-production-build",
+  "finalE2e": "final-closed-local-e2e",
+  "committedApplicationContentEqualsExecutedBuild": true,
+  "executionRevisionInterpretation": "Tests actually executed from baseCommit plus the recorded dirty source manifests; currentCommittedRevision was subsequently verified byte-equivalent for all1436 built application/assets files. No command was retrospectively attributed to the later commit."
+}

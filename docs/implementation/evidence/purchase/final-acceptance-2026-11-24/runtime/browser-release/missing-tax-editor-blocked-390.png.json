@@ -1,0 +1,23 @@
+{
+  "file": "missing-tax-editor-blocked-390.png",
+  "state": "missing-tax-editor-blocked",
+  "figmaNode": null,
+  "route": "/purchase/purchase-entry?draft=a93f62ea-b4a7-4d58-b28b-96468533b9c2",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+  "capturedAt": "2026-11-25T03:49:13.939Z",
+  "title": "threadflo",
+  "headings": [
+    "Review purchase"
+  ],
+  "nodeAnnotations": [
+    "2387:2047",
+    "2387:2410"
+  ],
+  "frameworkOverlay": false
+}

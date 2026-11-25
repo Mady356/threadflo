@@ -1,0 +1,37 @@
+{
+  "suite": "typescript-initial",
+  "command": [
+    "npx",
+    "tsc",
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "startUtc": "2026-11-24T21:50:34.772159+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "b488c679417247279c262f43176ac4c6b3fa03517a50c7d6b6f599e54b760792",
+  "workingTreeCodeDiffSha256": "6b9267b8f8befd09b8fda7cf2286bcfcd3ed0acc28292f124fc433615f5ad54a",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+{
+  "suite": "typescript-initial",
+  "command": [
+    "npx",
+    "tsc",
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "startUtc": "2026-11-24T21:50:34.772159+00:00",
+  "finishUtc": "2026-11-24T21:50:57.246439+00:00",
+  "seconds": 22.47,
+  "exitCode": 0,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "b488c679417247279c262f43176ac4c6b3fa03517a50c7d6b6f599e54b760792",
+  "workingTreeCodeDiffSha256": "6b9267b8f8befd09b8fda7cf2286bcfcd3ed0acc28292f124fc433615f5ad54a",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/typescript-initial.log"
+}

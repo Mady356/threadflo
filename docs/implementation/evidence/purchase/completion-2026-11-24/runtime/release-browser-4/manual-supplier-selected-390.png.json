@@ -1,0 +1,22 @@
+{
+  "file": "manual-supplier-selected-390.png",
+  "state": "manual-supplier-selected",
+  "figmaNode": "2387:5724",
+  "route": "/purchase/purchase-entry?draft=d4e07119-b763-44f5-9f61-654031438e77",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "a8463715d5935d780b263688feddbcc2e1200fe4",
+  "sourceFingerprint": "7fca2a9a46f269f64801a1f060198f4dcb1189b2187fb5b3d9dab1618420b6cc",
+  "capturedAt": "2026-11-25T00:28:47.130Z",
+  "title": "threadflo",
+  "headings": [
+    "Purchase details"
+  ],
+  "nodeAnnotations": [
+    "2387:5612"
+  ],
+  "frameworkOverlay": false
+}

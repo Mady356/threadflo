@@ -1,0 +1,24 @@
+node:internal/modules/cjs/loader:1383
+  const err = new Error(message);
+              ^
+
+Error: Cannot find module '@playwright/test'
+Require stack:
+- /private/tmp/threadflo-purchase-strict-tests/purchase-local-e2e-diagnostic.ts
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+    at T._resolveFilename (file:///Users/maadhavangupta/Downloads/CS/threadflo/node_modules/tsx/dist/register-CqMfTiWi.mjs:2:14889)
+    at nextResolveSimple (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/tsx/dist/register-BOkp8V6j.cjs:10:1017)
+    at /Users/maadhavangupta/Downloads/CS/threadflo/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:4388
+    at /Users/maadhavangupta/Downloads/CS/threadflo/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:3818
+    at resolveTsPaths (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/tsx/dist/register-BOkp8V6j.cjs:10:770)
+    at Function._resolveFilename (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/tsx/dist/register-BOkp8V6j.cjs:10:1155)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+    at Module._load (node:internal/modules/cjs/loader:1192:37) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/private/tmp/threadflo-purchase-strict-tests/purchase-local-e2e-diagnostic.ts'
+  ]
+}
+
+Node.js v22.22.0

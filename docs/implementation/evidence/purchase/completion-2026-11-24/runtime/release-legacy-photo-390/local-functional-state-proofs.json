@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "boundary": "Actual isolated local browser → authenticated APIs → local Auth/Postgres/private Storage, fictional data, no substituted API responses. Functional evidence does not certify visual parity.",
+  "states": [
+    {
+      "figmaNode": "2387:6041",
+      "screenshot": "local-manual-new-supplier-390.png",
+      "draftId": "6bc8d741-3a06-4ab3-9f02-0223d25d8078",
+      "supplierId": "5aa9ce58-c514-4eba-b56d-400e00159b15",
+      "actions": [
+        "Open Supplier from empty manual Purchase details",
+        "Add new supplier",
+        "Fill fictional name, phone and address; leave GSTIN unknown",
+        "Submit actual supplier form"
+      ],
+      "assertions": [
+        "Blank name disables save",
+        "Actual request UUID equals saved Supplier Master identity",
+        "Exact form request replay returns original identity",
+        "No Purchase, stock, accounting, payment or finance outbox changes"
+      ],
+      "fixtureNote": "Source sample name/phone/address replaced with unique fictional values; GSTIN remains blank as in source. Device status is preview-only."
+    },
+    {
+      "figmaNode": "2387:6054",
+      "screenshot": "local-manual-new-supplier-selected-390.png",
+      "draftId": "6bc8d741-3a06-4ab3-9f02-0223d25d8078",
+      "supplierId": "5aa9ce58-c514-4eba-b56d-400e00159b15",
+      "actions": [
+        "Return from successful new-supplier form to manual Purchase details",
+        "Read actual durable draft",
+        "Reload actual page"
+      ],
+      "assertions": [
+        "New Supplier Master ID/name/phone/address persist in same empty draft",
+        "Pending supplier-create request cleared",
+        "Blank invoice number/date remain blank and Add invoice item stays disabled",
+        "No Unregistered inference for missing GSTIN",
+        "No standalone Draft status per later handoff D05"
+      ],
+      "fixtureNote": "Exact newly created supplier-selected manual state with no invoice source and no items. Copied Draft text is deliberately removed by accepted handoff D05."
+    },
+    {
+      "figmaNode": "2387:8335",
+      "screenshot": "local-purchase-records-390.png",
+      "purchaseId": "04cadc74-6828-49a2-9b4a-4da337623c41",
+      "actions": [
+        "Read actual recordsOnly summary API after partial receipt",
+        "Open /more/purchases route",
+        "Read actual persisted invoice and supplier in canonical record link",
+        "Open that record"
+      ],
+      "assertions": [
+        "Source summary retains original five invoiced pieces and full525 liability despite two initially received pieces",
+        "Recorded-only Purchase records list and actual invoice row visible",
+        "Empty manual draft omitted",
+        "No Draft status or unrelated search toolbar",
+        "Matched link opens read-only Purchase details, actual return/correction details and exact canonical Purchase recorded ID",
+        "Invalid flag combinations400 and foreign branch/read-only role403"
+      ],
+      "fixtureNote": "Fictional recorded invoices and suppliers replace source sample records; actual local persisted rows are displayed."
+    }
+  ]
+}

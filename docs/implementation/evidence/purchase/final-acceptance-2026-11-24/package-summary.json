@@ -1,0 +1,37 @@
+{
+  "counts": {
+    "visualParity": {
+      "PASS": 131,
+      "NOT VERIFIED": 9,
+      "FAIL": 2
+    },
+    "functionalParity": {
+      "PASS": 124,
+      "NOT VERIFIED": 18
+    }
+  },
+  "states": 142,
+  "freshBrowserCapturesMapped": 138,
+  "freshA4RenderMapped": 1,
+  "sourceOnly": [
+    "2387:6889",
+    "2387:6907",
+    "2389:6994"
+  ],
+  "replacementRuntimeIsExplicit": [
+    "2387:2785"
+  ],
+  "freshFigmaExports": 83,
+  "all142SourcesFreshlyExported": false,
+  "sourceExportGate": "source-export-gate.json",
+  "all142InventoryAndRetainedReferenceHashesVerified": true,
+  "applicationCommit": "ce1cefbf272ae17bf59d5ba7f995858feff9687b",
+  "tests": {
+    "executions": 48,
+    "exitZero": 35,
+    "failedAttempts": 13,
+    "theseAreNotUniquePassingSuites": true,
+    "currentRemainingFailure": "Full repository lint:2 unchanged archived errors /163 warnings",
+    "priorHomeAndDisplayFailures": "Updated for the approved Home and current PDF/HTML renderer; final assertions PASS. Earlier failed checkpoints remain visible."
+  }
+}

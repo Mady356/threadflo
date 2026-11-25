@@ -1,0 +1,1083 @@
+{
+  "page": {
+    "id": "2386:62",
+    "name": "14 \u00b7 Purchase \u00b7 consolidated prototype"
+  },
+  "frames": [
+    {
+      "id": "2387:557",
+      "name": "P37 \u00b7 Purchase home \u00b7 module parity \u00b7 FINAL [SRC 2188:30573]",
+      "parent": "2386:63",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:569",
+      "name": "P37S \u00b7 Purchase home \u00b7 matching drafts [SRC 2289:17293]",
+      "parent": "2386:63",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:581",
+      "name": "P37E \u00b7 Purchase home \u00b7 no matching drafts [SRC 2289:17303]",
+      "parent": "2386:63",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:596",
+      "name": "P37R0 \u00b7 Purchase home \u00b7 return mode \u00b7 none selected [SRC 2297:17376]",
+      "parent": "2386:63",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:609",
+      "name": "P37R1 \u00b7 Purchase home \u00b7 return mode \u00b7 first selected [SRC 2297:17388]",
+      "parent": "2386:63",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:622",
+      "name": "P37R2 \u00b7 Purchase home \u00b7 return mode \u00b7 second selected [SRC 2297:17400]",
+      "parent": "2386:63",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:635",
+      "name": "P37R3 \u00b7 Purchase home \u00b7 return mode \u00b7 third selected [SRC 2298:308]",
+      "parent": "2386:63",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:648",
+      "name": "P37RE \u00b7 Purchase home \u00b7 return mode \u00b7 no matching purchases [SRC 2297:17412]",
+      "parent": "2386:63",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:1047",
+      "name": "P02 \u00b7 Scan invoice [SRC 2188:19012]",
+      "parent": "2386:64",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:1117",
+      "name": "P03 \u00b7 Scan invoice [SRC 2188:19525]",
+      "parent": "2386:64",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:1251",
+      "name": "P57 \u00b7 Capture \u00b7 three-page example [SRC 2188:20106]",
+      "parent": "2386:64",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:1405",
+      "name": "P04 \u00b7 Scan invoice [SRC 2188:19659]",
+      "parent": "2386:64",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:1532",
+      "name": "P05 \u00b7 Upload invoice [SRC 2188:19786]",
+      "parent": "2386:64",
+      "width": 390,
+      "height": 300
+    },
+    {
+      "id": "2387:1550",
+      "name": "P35 \u00b7 Camera unavailable [SRC 2188:20099]",
+      "parent": "2386:64",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:1557",
+      "name": "P58 \u00b7 Invoice reading interrupted \u00b7 APPROVED [SRC 2301:17635]",
+      "parent": "2386:64",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:1564",
+      "name": "P03S \u00b7 Invoice photo not saved \u00b7 inline recovery \u00b7 PROPOSED [SRC 2342:18607]",
+      "parent": "2386:64",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:1698",
+      "name": "R02U \u00b7 Invoice details need checking \u00b7 inline review \u00b7 PROPOSED [SRC 2342:18741]",
+      "parent": "2386:64",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:1764",
+      "name": "R03U \u00b7 Verify invoice item HSN \u00b7 proposed inline correction [SRC 2344:18651]",
+      "parent": "2386:64",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:1838",
+      "name": "P08MS \u00b7 Manual entry \u00b7 saved invoice retained \u00b7 PROPOSED [SRC 2346:18684]",
+      "parent": "2386:64",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2047",
+      "name": "P60 \u00b7 Purchase review \u00b7 Received items action \u00b7 SIMPLIFIED PROPOSED [SRC 2326:18755]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2115",
+      "name": "P09 \u00b7 Supplier [SRC 2188:20260]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2153",
+      "name": "P10 \u00b7 New supplier [SRC 2188:20298]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2166",
+      "name": "P11 \u00b7 New item [SRC 2188:20604]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2230",
+      "name": "P52 \u00b7 More item details [SRC 2188:20668]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2241",
+      "name": "P53 \u00b7 New item [SRC 2188:20679]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2305",
+      "name": "P42 \u00b7 Select saved item [SRC 2188:20743]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2326",
+      "name": "S05 \u00b7 Possible item match \u00b7 contextual selection [SRC 2188:20764]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2410",
+      "name": "R03 \u00b7 Review purchase \u00b7 expanded item edits [SRC 2188:21341]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2484",
+      "name": "S03 \u00b7 Add colour \u00b7 existing or new variant [SRC 2188:21415]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2573",
+      "name": "P46 \u00b7 Colours & sizes [SRC 2188:21313]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2601",
+      "name": "P14 \u00b7 Add photo [SRC 2188:21505]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2615",
+      "name": "P15 \u00b7 Item photo [SRC 2188:21519]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2635",
+      "name": "P40 \u00b7 Add photo [SRC 2188:21539]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2649",
+      "name": "P41 \u00b7 Item photo [SRC 2188:21553]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2669",
+      "name": "P48 \u00b7 Add photo [SRC 2188:21573]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2679",
+      "name": "P49 \u00b7 Item photo [SRC 2188:21583]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2691",
+      "name": "R13 \u00b7 Purchase item note \u00b7 contextual sheet [SRC 2197:14208]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:2785",
+      "name": "P07 \u00b7 Review purchase [SRC 2188:19804]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:3027",
+      "name": "P59 \u00b7 Purchase tax details missing \u00b7 PROPOSED [SRC 2312:17981]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:3058",
+      "name": "P16 \u00b7 Purchase entry preview [SRC 2188:19082]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:3206",
+      "name": "P56 \u00b7 Purchase entry [SRC 2188:19230]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:3283",
+      "name": "P16P \u00b7 Purchase entry preview \u00b7 16 received / 4 pending \u00b7 conditional [SRC 2376:19609]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:3431",
+      "name": "P16L \u00b7 Purchase entry preview \u00b7 2 receiving locations \u00b7 conditional [SRC 2376:19757]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:3579",
+      "name": "P16MD \u00b7 Possible duplicate recorded Purchase \u00b7 CONDITIONAL / PROPOSED [SRC 2312:33758]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2389:6913",
+      "name": "S06 \u00b7 Validation \u00b7 errors at source [SRC 2188:30441]",
+      "parent": "2386:65",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4277",
+      "name": "P61 \u00b7 Received items \u00b7 APPROVED redesigned card [SRC 2326:18818]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4286",
+      "name": "P61P \u00b7 Received items \u00b7 partial \u00b7 APPROVED redesigned card [SRC 2326:18833]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4295",
+      "name": "P61L \u00b7 Received items \u00b7 extra location \u00b7 APPROVED redesigned card [SRC 2326:18848]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4304",
+      "name": "P60P \u00b7 Purchase review \u00b7 16 of 20 received \u00b7 SIMPLIFIED PROPOSED [SRC 2328:18939]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4372",
+      "name": "P60L \u00b7 Purchase review \u00b7 2 stock locations \u00b7 SIMPLIFIED PROPOSED [SRC 2328:19007]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4440",
+      "name": "P61LK \u00b7 Kids shirt with additional location \u00b7 interaction example [SRC 2337:34308]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4449",
+      "name": "P61PL \u00b7 Partial receipt and added location \u00b7 interaction example [SRC 2337:34317]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4458",
+      "name": "P61PK \u00b7 Kids shirt partially received \u00b7 interaction example [SRC 2337:34326]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4467",
+      "name": "P60PK \u00b7 Purchase review \u00b7 Kids shirt partial \u00b7 interaction example [SRC 2338:20098]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4535",
+      "name": "P60PL \u00b7 Purchase review \u00b7 partial receipt, 2 locations \u00b7 interaction example [SRC 2338:20166]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4603",
+      "name": "P60LK \u00b7 Purchase review \u00b7 Kids shirt extra location \u00b7 interaction example [SRC 2338:20314]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4671",
+      "name": "P61ER \u00b7 Existing purchase \u00b7 edit received quantities (16/20) [SRC 2379:19731]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4680",
+      "name": "P61ERU \u00b7 Existing purchase \u00b7 four more received (20/20) [SRC 2379:19740]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4689",
+      "name": "P62 \u00b7 Purchase active \u00b7 pending quantities \u00b7 SIMPLIFIED PROPOSED [SRC 2326:18863]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4739",
+      "name": "P62U \u00b7 Original Purchase \u00b7 all 20 now received \u00b7 same invoice [SRC 2379:19749]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4789",
+      "name": "R07L \u00b7 Purchase recorded \u00b7 2 locations \u00b7 conditional [SRC 2376:19929]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4839",
+      "name": "P61ME \u00b7 Manual Purchase Received items \u00b7 Cotton kurta [SRC 2376:20045]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:4847",
+      "name": "P61MN \u00b7 Manual Purchase Received items \u00b7 Kids shirt [SRC 2376:20054]",
+      "parent": "2386:66",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:5612",
+      "name": "P08M2 \u00b7 Manual Purchase entry \u00b7 no attachment \u00b7 default [SRC 2302:17645]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:5665",
+      "name": "P09M \u00b7 Supplier selection \u00b7 from manual Purchase \u00b7 PROPOSED [SRC 2305:17663]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:5703",
+      "name": "P42M \u00b7 Saved Item Master selection \u00b7 from manual Purchase \u00b7 PROPOSED [SRC 2305:17701]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:5724",
+      "name": "P08M3 \u00b7 Manual Purchase \u00b7 supplier selected \u00b7 PROPOSED [SRC 2305:17722]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:5777",
+      "name": "R02M \u00b7 Manual Purchase review \u00b7 item-first \u00b7 PROPOSED [SRC 2305:17775]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:5845",
+      "name": "P53M0 \u00b7 Manual new item \u00b7 required fields \u00b7 PROPOSED [SRC 2305:17931]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:5909",
+      "name": "P53M1 \u00b7 Manual new item \u00b7 completed example \u00b7 PROPOSED [SRC 2305:17995]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:5973",
+      "name": "R02MN \u00b7 Manual Purchase review \u00b7 new item created \u00b7 PROPOSED [SRC 2305:18135]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:6041",
+      "name": "P10M \u00b7 New supplier \u00b7 from manual purchase \u00b7 PROPOSED [SRC 2309:17819]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:6054",
+      "name": "P08M4 \u00b7 Manual Purchase \u00b7 newly created supplier selected \u00b7 PROPOSED [SRC 2309:17832]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:6107",
+      "name": "P16M \u00b7 Manual Purchase entry \u00b7 one-item preview \u00b7 PROPOSED [SRC 2309:17885]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:6255",
+      "name": "P56M \u00b7 Manual Purchase entry \u00b7 full document \u00b7 PROPOSED [SRC 2309:18033]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:6332",
+      "name": "R07M \u00b7 Recorded manual Purchase \u00b7 1 item / no attachment \u00b7 PROPOSED [SRC 2311:17876]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:6379",
+      "name": "P16ME \u00b7 Manual Purchase \u00b7 existing Item Master preview \u00b7 PROPOSED [SRC 2311:17976]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:6527",
+      "name": "P56ME \u00b7 Manual Purchase \u00b7 existing item full document \u00b7 PROPOSED [SRC 2311:18124]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:6604",
+      "name": "R07ME \u00b7 Recorded manual Purchase \u00b7 existing item \u00b7 PROPOSED [SRC 2311:18201]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:6651",
+      "name": "P18MN \u00b7 Share manual Purchase \u00b7 generated entry only \u00b7 PROPOSED [SRC 2312:33952]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:6770",
+      "name": "P18ME \u00b7 Share manual Purchase \u00b7 saved item / entry only \u00b7 PROPOSED [SRC 2312:34070]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:6889",
+      "name": "P38MN \u00b7 Share manual entry \u00b7 new item \u00b7 PROPOSED [SRC 2312:34226]",
+      "parent": "2386:67",
+      "width": 350,
+      "height": 223
+    },
+    {
+      "id": "2387:6907",
+      "name": "P38ME \u00b7 Share manual entry \u00b7 saved item \u00b7 PROPOSED [SRC 2312:34244]",
+      "parent": "2386:67",
+      "width": 350,
+      "height": 223
+    },
+    {
+      "id": "2389:6979",
+      "name": "P39 \u00b7 Receiving location [SRC 2188:30613]",
+      "parent": "2386:67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:7291",
+      "name": "R07 \u00b7 Recorded purchase \u00b7 grouped actions [SRC 2188:30628]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:7338",
+      "name": "P20 \u00b7 Purchase entry [SRC 2188:26235]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:7486",
+      "name": "P18 \u00b7 Share purchase [SRC 2188:26117]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:7604",
+      "name": "P21 \u00b7 Print labels [SRC 2188:26383]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:7622",
+      "name": "P44 \u00b7 Print labels [SRC 2188:26401]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:7640",
+      "name": "P45 \u00b7 Label preview [SRC 2188:26419]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:8161",
+      "name": "R09 \u00b7 Original supplier invoice \u00b7 full-screen viewer [SRC 2188:27011]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:8203",
+      "name": "P29 \u00b7 Accounting status [SRC 2188:30507]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:8218",
+      "name": "P30 \u00b7 Purchase history [SRC 2188:30522]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:8239",
+      "name": "P32 \u00b7 Share return [SRC 2188:30543]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:8254",
+      "name": "P34 \u00b7 Share adjustment [SRC 2188:30558]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:8269",
+      "name": "CURRENT V2 \u00b7 More home \u00b7 Records, Masters, Inventory, Connections [SRC 2188:12248]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:8335",
+      "name": "R16 \u00b7 Purchase records [SRC 2188:12584]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:8341",
+      "name": "S13 \u00b7 PUR-1042 and EX-1042 \u00b7 purchase details [SRC 2188:18117]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:8357",
+      "name": "P31 \u00b7 Purchase return record [SRC 2188:30389]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:8383",
+      "name": "P33 \u00b7 Purchase amount adjustment [SRC 2188:30415]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:8409",
+      "name": "D01 \u00b7 Purchase entry \u00b7 complete printable document [SRC 2188:26940]",
+      "parent": "2386:68",
+      "width": 595,
+      "height": 842
+    },
+    {
+      "id": "2387:8480",
+      "name": "R10 \u00b7 Return label preview \u00b7 remaining quantities [SRC 2188:27053]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2389:6994",
+      "name": "P38 \u00b7 Share files [SRC 2188:30595]",
+      "parent": "2386:68",
+      "width": 350,
+      "height": 223
+    },
+    {
+      "id": "2389:7012",
+      "name": "Shared photo preview \u00b7 M [SRC 2188:26081]",
+      "parent": "2386:68",
+      "width": 350,
+      "height": 512
+    },
+    {
+      "id": "2389:7024",
+      "name": "Shared photo preview \u00b7 L [SRC 2188:26093]",
+      "parent": "2386:68",
+      "width": 350,
+      "height": 512
+    },
+    {
+      "id": "2389:7036",
+      "name": "Shared photo preview \u00b7 K [SRC 2188:26105]",
+      "parent": "2386:68",
+      "width": 350,
+      "height": 512
+    },
+    {
+      "id": "2389:7048",
+      "name": "R03 \u00b7 Design detail \u00b7 Cotton kurta [SRC 2188:12673]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2389:7090",
+      "name": "S02 \u00b7 Example Textiles \u00b7 details [SRC 2188:17664]",
+      "parent": "2386:68",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9266",
+      "name": "P23 \u00b7 Return / Adjust [SRC 2188:27574]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9277",
+      "name": "R05C \u00b7 Return goods \u00b7 compact item \u00b7 PROPOSED [SRC 2353:18706]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9302",
+      "name": "R05L \u00b7 Return goods \u00b7 second location inline \u00b7 PROPOSED [SRC 2353:18753]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9327",
+      "name": "R05V \u00b7 Return goods \u00b7 exceeds eligible \u00b7 PROPOSED [SRC 2353:18800]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9352",
+      "name": "R05B \u00b7 Return goods \u00b7 two selected items \u00b7 PROPOSED [SRC 2355:19013]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9373",
+      "name": "R05K \u00b7 Return goods \u00b7 Kids shirt selected \u00b7 PROPOSED [SRC 2360:19113]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9398",
+      "name": "R14C \u00b7 Return goods \u00b7 no items selected \u00b7 all eligible shown \u00b7 PROPOSED [SRC 2356:19046]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9427",
+      "name": "R16C \u00b7 Return item note \u00b7 compact contextual sheet \u00b7 PROPOSED [SRC 2359:19064]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9486",
+      "name": "R16K \u00b7 Kids shirt note \u00b7 same return context \u00b7 PROPOSED [SRC 2361:19220]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9545",
+      "name": "R16L \u00b7 Cotton note \u00b7 2 return locations \u00b7 same context [SRC 2364:19407]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9604",
+      "name": "R16BC \u00b7 Cotton note \u00b7 2 returned items \u00b7 same context [SRC 2364:19480]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9659",
+      "name": "R16BK \u00b7 Kids note \u00b7 2 returned items \u00b7 same context [SRC 2364:19553]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9714",
+      "name": "P36C \u00b7 Review purchase return \u00b7 stock and credit distinct \u00b7 PROPOSED [SRC 2353:18847]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9738",
+      "name": "P36L \u00b7 Review return \u00b7 Main 1 + Showroom 1 \u00b7 PROPOSED [SRC 2355:18899]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9762",
+      "name": "P36B \u00b7 Review return \u00b7 2 items \u00b7 3 pcs \u00b7 PROPOSED [SRC 2355:19052]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9786",
+      "name": "P36K \u00b7 Review return \u00b7 Kids shirt 1 pc \u00b7 PROPOSED [SRC 2360:19152]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9810",
+      "name": "P25C \u00b7 Purchase return recorded \u00b7 minimal \u00b7 PROPOSED [SRC 2353:18871]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9846",
+      "name": "P25L \u00b7 Return recorded \u00b7 two source locations \u00b7 PROPOSED [SRC 2355:18923]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9882",
+      "name": "P25B \u00b7 Return recorded \u00b7 2 items \u00b7 3 pcs \u00b7 PROPOSED [SRC 2355:19076]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9918",
+      "name": "P25K \u00b7 Return recorded \u00b7 Kids shirt 1 pc \u00b7 PROPOSED [SRC 2360:19176]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9954",
+      "name": "R05Q \u00b7 Kalpnaa purchase \u00b7 choose return items \u00b7 contextual [SRC 2364:19233]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9962",
+      "name": "R05M \u00b7 Meera purchase \u00b7 choose return items \u00b7 contextual [SRC 2364:19271]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9970",
+      "name": "R08Q \u00b7 Scan Kalpnaa purchase item \u00b7 empty example [SRC 2364:19345]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9981",
+      "name": "R08M \u00b7 Scan Meera purchase item \u00b7 empty example [SRC 2364:19356]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:9992",
+      "name": "R08 \u00b7 Scan barcode \u00b7 add eligible return item [SRC 2188:30301]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:10003",
+      "name": "P26 \u00b7 Amount correction [SRC 2188:30312]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:10027",
+      "name": "P27 \u00b7 Confirm correction? [SRC 2188:30336]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:10041",
+      "name": "P28C \u00b7 Amount correction recorded \u00b7 minimal \u00b7 PROPOSED [SRC 2353:18913]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:10074",
+      "name": "P30RC \u00b7 Purchase history \u00b7 return and correction linked \u00b7 PROPOSED [SRC 2359:19176]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:10101",
+      "name": "P25CL \u00b7 Return recorded \u00b7 supplier credit note linked \u00b7 PROPOSED [SRC 2366:19456]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:10137",
+      "name": "P25CN \u00b7 Return recorded \u00b7 link supplier credit note \u00b7 contextual sheet [SRC 2366:19525]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:10186",
+      "name": "P25CNA \u00b7 Supplier credit note \u00b7 document attached \u00b7 illustrative [SRC 2366:19614]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2387:10235",
+      "name": "P25CNV \u00b7 View linked supplier credit note \u00b7 contextual details [SRC 2367:19569]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "2389:7103",
+      "name": "R15 \u00b7 Purchase return reason [SRC 2197:14866]",
+      "parent": "2386:69",
+      "width": 390,
+      "height": 300
+    }
+  ],
+  "top": [
+    {
+      "id": "2386:63",
+      "name": "01 \u00b7 Purchase home & navigation",
+      "type": "SECTION"
+    },
+    {
+      "id": "2386:64",
+      "name": "02 \u00b7 Invoice capture & recovery",
+      "type": "SECTION"
+    },
+    {
+      "id": "2386:65",
+      "name": "03 \u00b7 Review, item masters & documents",
+      "type": "SECTION"
+    },
+    {
+      "id": "2386:66",
+      "name": "04 \u00b7 Receiving, locations & partial stock",
+      "type": "SECTION"
+    },
+    {
+      "id": "2386:67",
+      "name": "05 \u00b7 Manual purchase & supplier/item selection",
+      "type": "SECTION"
+    },
+    {
+      "id": "2386:68",
+      "name": "06 \u00b7 Recorded purchases, documents & More",
+      "type": "SECTION"
+    },
+    {
+      "id": "2386:69",
+      "name": "07 \u00b7 Purchase returns & corrections",
+      "type": "SECTION"
+    },
+    {
+      "id": "2395:3622",
+      "name": "00 \u00b7 CODEX HANDOFF \u00b7 Purchase-only source of truth \u00b7 NOT MOBILE UI",
+      "type": "FRAME"
+    }
+  ],
+  "handoff": {
+    "id": "2395:3622",
+    "name": "00 \u00b7 CODEX HANDOFF \u00b7 Purchase-only source of truth \u00b7 NOT MOBILE UI",
+    "text": [
+      "PURCHASE \u00b7 CONSOLIDATED CODEX HANDOFF",
+      "DESIGN SOURCE OF TRUTH \u00b7 20 NOV 2026 \u00b7 Page 14 / 2386:62. All mobile frames are editable copies of agreed Figma screens, with original source IDs retained in layer names as [SRC ID]. Use THESE copies, never archive/legacy screens. The 2 SCENARIO NAVIGATOR frames and SCOPE boundary are prototype aids only and MUST NOT be implemented as app UI.",
+      "FIVE PROTOTYPE STARTING POINTS: Purchase Home 2387:557; Manual entry 2387:5612; Purchase Return select 2387:596; Recorded Purchase 2387:7291; Exceptional states navigator 2393:3612.",
+      "MAIN PURCHASE: Home 2387:557 \u2192 camera 2387:1047 \u2192 page captured 2387:1117 \u2192 reading 2387:1405 \u2192 current Review purchase 2387:2047 \u2192 compact Received items 2387:4277 \u2192 Purchase entry preview 2387:3058 \u2192 Recorded 2387:7291. DO NOT use superseded R01, R02, or P17 source frames.",
+      "PARTIAL/LOCATIONS: Received partial 2387:4286 \u2192 Review partial 2387:4304 \u2192 Preview partial 2387:3283 \u2192 Recorded pending 2387:4689; later receipt on SAME purchase 2387:4671/2387:4680 \u2192 2387:4739. Split locations 2387:4295 \u2192 2387:4372 \u2192 2387:3431 \u2192 2387:4789. The original invoice amount does NOT become smaller because fewer pieces arrived. Save received is a delta-only posting, NOT a second purchase confirmation.",
+      "MANUAL: 2387:5612 \u2192 supplier/item selection \u2192 existing-item review 2387:5777 + Received 2387:4839 \u2192 2387:6379 \u2192 recorded 2387:6604, or new-item review 2387:5973 + Received 2387:4847 \u2192 2387:6107 \u2192 recorded 2387:6332. Original supplier invoice is absent if no file was attached; share only the generated Purchase entry document.",
+      "RETURN: Purchase Home return-mode 2387:596 \u2192 selected purchase 2387:609 \u2192 compact Return items 2387:9277 \u2192 review 2387:9714 \u2192 recorded 2387:9810; separate supplier credit link 2387:10137 \u2192 linked 2387:10101. Amount-only correction: recorded 2387:7291 \u2192 Return/Adjust 2387:9266 \u2192 amount editor 2387:10003 \u2192 confirm 2387:10027 \u2192 linked correction 2387:10041. Return takes real eligible stock by purchase/variant/location, never sold/unreceived/previously returned; correction never changes inventory.",
+      "STRICT VISUALS: use existing Manrope font, design tokens and components from Figma + code component-map.ts. 390\u00d7844 reference. Standard search 350\u00d752 at that viewport, normal primary 48 px / 14 px radius, contextual 44 px / 10 px radius, min 44 px tap targets, consistent header, cards, footer and button semantics. Figma phone status strip is a presentation fixture, NOT native app UI.",
+      "STRICT LOGIC: drafts not marked \u201cDraft\u201d; independent drafts may share supplier/invoice. Recorded purchases under More \u2192 Purchase records. Photo first default, PDF/manual fallback. Original scanned invoice and generated entry are separate; OCR uncertainty/invalid HSN must require review, not invented tax. Receiving shows product + Received same line, invoiced secondary, inset locations + Add. No quality hold button, no extra wizard. Record purchase/receipt/return once; permanent piece barcode only assigned when saleable physical piece created/received, not reissued on retry.",
+      "DEFERRED DETAIL: partially received multi-size item can be ambiguous at variant level; never invent M/L allocation from total item count. Block ambiguous physical stock posting unless real per-variant identity has been confirmed using the smallest existing inline interaction. Do not create new navigation or visual flow without explicit review.",
+      "REPO HANDOFF: Mady356/threadflo. Existing app/purchase/page.tsx \u2192 components/threadflo/purchase-entry/PurchaseHome.tsx; More records app/more/purchases/page.tsx; reuse shared Button, Sheet, TaskHeader, HomeHeader, RecordList, PrimaryActionBar. Canonical appearance owner: components/threadflo/design-system/component-map.ts, approved.css, app/globals.css. Do not create parallel Purchase routes or generic rebuilt mock screens.",
+      "ACCEPTANCE: Play through all five starts, compare real browser screenshots at 320/360/390/430 and 1440, test source/variant/location receipt, idempotent retries, HSN/GST, supplier-credit, More records and Bridge queued/ack states. Keep existing Sales/Production/More work untouched. Do not apply hosted DB migrations automatically. Deliver a frame-by-frame parity matrix, test logs and exact unresolved deviations. Prototype link checks passed 41/41 critical transitions; that does NOT certify backend/real-device integration."
+    ]
+  },
+  "readAt": "2026-11-24T06:50:32Z",
+  "source": "Live read-only Figma Plugin API inventory",
+  "sessionId": "95dc8058-3fab-4417-be02-2cb9fd56d8b0",
+  "excludedArtifacts": [
+    {
+      "id": "2389:7218",
+      "name": "SCOPE \u00b7 Outside Purchase prototype \u00b7 NOT IMPLEMENTATION UI"
+    },
+    {
+      "id": "2393:3612",
+      "name": "SCENARIO NAVIGATOR \u00b7 Exceptions & alternative states \u00b7 1/2 \u00b7 NOT CODEX UI"
+    },
+    {
+      "id": "2393:3642",
+      "name": "SCENARIO NAVIGATOR \u00b7 Exceptions & documents \u00b7 2/2 \u00b7 NOT CODEX UI"
+    },
+    {
+      "id": "2395:3622",
+      "name": "00 \u00b7 CODEX HANDOFF \u00b7 Purchase-only source of truth \u00b7 NOT MOBILE UI"
+    }
+  ]
+}

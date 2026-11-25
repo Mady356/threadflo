@@ -1,0 +1,1 @@
+PASS consolidated Purchase SQL: full invoice + partial stock, zero initial stock, delta-only same purchase, replay, immutable earlier pieces/costs, no duplicate accounting, stale/role/location/whole-piece guards, atomic rollback and no inferred partial variant split.

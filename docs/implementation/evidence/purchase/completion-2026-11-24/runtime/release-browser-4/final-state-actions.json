@@ -1,0 +1,413 @@
+[
+  {
+    "node": "2389:7103",
+    "route": "http://localhost:3194/purchase/purchase-returns?mode=return&purchase=89522af0-3c54-45b1-883e-f9bf5be0bc48",
+    "checks": [
+      "The approved reason sheet offers Incorrect goods and Damaged goods; existing additional reasons remain under More reasons.",
+      "Cancel preserves the current reason and submits no financial transaction."
+    ],
+    "at": "2026-11-25T00:28:34.595Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:9992",
+    "route": "http://localhost:3194/purchase/purchase-returns?mode=return&purchase=89522af0-3c54-45b1-883e-f9bf5be0bc48",
+    "checks": [
+      "The focused scanner identifies the selected original Purchase.",
+      "Use matched item remains disabled before an authorised unique match; physical decoding is not accepted by this test."
+    ],
+    "at": "2026-11-25T00:28:35.482Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:9714",
+    "route": "http://localhost:3194/purchase/purchase-returns?mode=return&purchase=89522af0-3c54-45b1-883e-f9bf5be0bc48",
+    "checks": [
+      "One selected Cotton item reviews exactly two eligible pieces.",
+      "Review has an explicit confirmation; Back retains selection without posting."
+    ],
+    "at": "2026-11-25T00:28:35.844Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:9302",
+    "route": "http://localhost:3194/purchase/purchase-returns?mode=return&purchase=89522af0-3c54-45b1-883e-f9bf5be0bc48",
+    "checks": [
+      "Two explicit eligible source locations allocate one piece each.",
+      "Review is enabled only when allocations equal the selected return quantity."
+    ],
+    "at": "2026-11-25T00:28:35.979Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:9545",
+    "route": "http://localhost:3194/purchase/purchase-returns?mode=return&purchase=89522af0-3c54-45b1-883e-f9bf5be0bc48",
+    "checks": [
+      "The note sheet retains the exact selected item/location context.",
+      "The staged note is editable; Cancel returns without saving."
+    ],
+    "at": "2026-11-25T00:28:36.079Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:9738",
+    "route": "http://localhost:3194/purchase/purchase-returns?mode=return&purchase=89522af0-3c54-45b1-883e-f9bf5be0bc48",
+    "checks": [
+      "The return review retains Main Godown and Showroom allocations.",
+      "Review does not submit a return transaction."
+    ],
+    "at": "2026-11-25T00:28:36.195Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:9373",
+    "route": "http://localhost:3194/purchase/purchase-returns?mode=return&purchase=89522af0-3c54-45b1-883e-f9bf5be0bc48",
+    "checks": [
+      "Selecting Kids shirt adds only that eligible source item.",
+      "Cotton remains unselected and total quantity is one."
+    ],
+    "at": "2026-11-25T00:28:36.347Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:9486",
+    "route": "http://localhost:3194/purchase/purchase-returns?mode=return&purchase=89522af0-3c54-45b1-883e-f9bf5be0bc48",
+    "checks": [
+      "The note sheet retains the exact selected item/location context.",
+      "The staged note is editable; Cancel returns without saving."
+    ],
+    "at": "2026-11-25T00:28:36.502Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:9786",
+    "route": "http://localhost:3194/purchase/purchase-returns?mode=return&purchase=89522af0-3c54-45b1-883e-f9bf5be0bc48",
+    "checks": [
+      "Review contains exactly one Kids shirt piece.",
+      "Back returns to the retained Kids-only selection."
+    ],
+    "at": "2026-11-25T00:28:36.627Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:9604",
+    "route": "http://localhost:3194/purchase/purchase-returns?mode=return&purchase=89522af0-3c54-45b1-883e-f9bf5be0bc48",
+    "checks": [
+      "The note sheet retains the exact selected item/location context.",
+      "The staged note is editable; Cancel returns without saving."
+    ],
+    "at": "2026-11-25T00:28:36.931Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:9659",
+    "route": "http://localhost:3194/purchase/purchase-returns?mode=return&purchase=89522af0-3c54-45b1-883e-f9bf5be0bc48",
+    "checks": [
+      "The note sheet retains the exact selected item/location context.",
+      "The staged note is editable; Cancel returns without saving."
+    ],
+    "at": "2026-11-25T00:28:37.151Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:2115",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=96198187-45ec-4fc5-bdf5-90f6ef9d524b",
+    "checks": [
+      "The photo-review supplier picker lists actual supplier fixture records.",
+      "Back preserves the original selected supplier identity."
+    ],
+    "at": "2026-11-25T00:29:02.211Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:2153",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=96198187-45ec-4fc5-bdf5-90f6ef9d524b",
+    "checks": [
+      "Photo supplier creation stages entered values without changing the selected supplier.",
+      "An unavailable GSTIN remains empty; Cancel makes no master or Purchase write."
+    ],
+    "at": "2026-11-25T00:29:02.329Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:2305",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=96198187-45ec-4fc5-bdf5-90f6ef9d524b",
+    "checks": [
+      "Photo review uses the same populated supplier-scoped saved-item search.",
+      "The same-article product from another supplier is excluded."
+    ],
+    "at": "2026-11-25T00:29:02.475Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:2166",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=96198187-45ec-4fc5-bdf5-90f6ef9d524b",
+    "checks": [
+      "Entered new-item metadata remains on the photo-context invoice line.",
+      "Optional garment photography and supplier GST remain unknown until supplied."
+    ],
+    "at": "2026-11-25T00:29:02.762Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2389:6979",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=b0eb7ce7-3916-4a2d-a665-d2a52897ee20",
+    "checks": [
+      "The focused location selector uses real branch-scoped location choices.",
+      "The default Main Godown remains selected; Back cancels a staged choice without changing the draft."
+    ],
+    "at": "2026-11-25T00:29:04.127Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:5703",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=b0eb7ce7-3916-4a2d-a665-d2a52897ee20",
+    "checks": [
+      "The populated picker shows the selected supplier's actual fixture product.",
+      "A different supplier with the same article is excluded.",
+      "Manual context and search hint match the approved source."
+    ],
+    "at": "2026-11-25T00:29:06.309Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:4839",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=b0eb7ce7-3916-4a2d-a665-d2a52897ee20",
+    "checks": [
+      "The manual existing-item receipt uses the same saved product.",
+      "Invoiced quantity stays twelve; receiving is a separate edit."
+    ],
+    "at": "2026-11-25T00:29:07.877Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:5777",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=b0eb7ce7-3916-4a2d-a665-d2a52897ee20",
+    "checks": [
+      "The selected canonical saved product survives reload and explicit receipt confirmation.",
+      "The manual existing-item review is ready for its financial preview."
+    ],
+    "at": "2026-11-25T00:29:07.962Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:6379",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=b0eb7ce7-3916-4a2d-a665-d2a52897ee20",
+    "checks": [
+      "Preview projects the actual retained draft without posting.",
+      "The confirmation remains explicit and Back preserves the draft."
+    ],
+    "at": "2026-11-25T00:29:08.063Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:6527",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=b0eb7ce7-3916-4a2d-a665-d2a52897ee20",
+    "checks": [
+      "Full document preserves all invoice content in its scrollable view.",
+      "Close preview returns to fit review; it does not confirm or leave the purchase."
+    ],
+    "at": "2026-11-25T00:29:08.147Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:4304",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=737f66de-e65a-4102-87f6-af13670965ce",
+    "checks": [
+      "The reviewed invoice remains twenty pieces with full original rates/tax.",
+      "Only sixteen pieces are allocated as received; four remain pending."
+    ],
+    "at": "2026-11-25T00:29:09.512Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:4372",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=3e08f55a-6caa-47b0-a5f2-2857e9bd474b",
+    "checks": [
+      "The review retains both explicitly chosen stock locations.",
+      "Splitting custody changes neither invoice quantity nor financial liability."
+    ],
+    "at": "2026-11-25T00:29:10.862Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:3431",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=3e08f55a-6caa-47b0-a5f2-2857e9bd474b",
+    "checks": [
+      "Preview projects the actual retained draft without posting.",
+      "The confirmation remains explicit and Back preserves the draft."
+    ],
+    "at": "2026-11-25T00:29:10.963Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:4440",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=a0c23b66-92e1-4c65-b967-8769b5be447d",
+    "checks": [
+      "Kids shirt is explicitly split five Main Godown plus three Showroom.",
+      "Cotton remains twelve; total received equals the twenty invoiced pieces."
+    ],
+    "at": "2026-11-25T00:29:12.279Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:4603",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=a0c23b66-92e1-4c65-b967-8769b5be447d",
+    "checks": [
+      "The reviewed Kids allocation retains two locations after Continue.",
+      "The invoice amounts remain unchanged."
+    ],
+    "at": "2026-11-25T00:29:12.363Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:4449",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=6b6a9511-3451-4371-85e6-5f114527f4ef",
+    "checks": [
+      "A partial receipt can use two explicit locations.",
+      "Four pending pieces are not assigned stock or a location by inference."
+    ],
+    "at": "2026-11-25T00:29:13.696Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:4535",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=6b6a9511-3451-4371-85e6-5f114527f4ef",
+    "checks": [
+      "Review preserves partial receiving and both actual locations.",
+      "All twenty pieces remain on the financial invoice."
+    ],
+    "at": "2026-11-25T00:29:13.777Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:4458",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=f0709d2e-06bb-4090-896b-2a1c99a3d9a0",
+    "checks": [
+      "Kids shirt can be received partially without changing Cotton quantities.",
+      "Explicit custody must equal the received quantity."
+    ],
+    "at": "2026-11-25T00:29:15.012Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:4467",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=f0709d2e-06bb-4090-896b-2a1c99a3d9a0",
+    "checks": [
+      "Review identifies Kids shirt as the pending item.",
+      "The original invoice quantities and rates survive receiving edits."
+    ],
+    "at": "2026-11-25T00:29:15.097Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:3058",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=4ac66de8-618e-482c-bf40-4be554fb193a",
+    "checks": [
+      "Preview projects the actual retained draft without posting.",
+      "The confirmation remains explicit and Back preserves the draft."
+    ],
+    "at": "2026-11-25T00:29:15.928Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:3206",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=4ac66de8-618e-482c-bf40-4be554fb193a",
+    "checks": [
+      "Full document preserves all invoice content in its scrollable view.",
+      "Close preview returns to fit review; it does not confirm or leave the purchase."
+    ],
+    "at": "2026-11-25T00:29:16.019Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:4847",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=232bb084-2e92-4ece-865a-a12b94054e4e",
+    "checks": [
+      "Manual new-item receiving uses eight actual invoiced pieces.",
+      "The stock allocation remains separate from the full financial invoice."
+    ],
+    "at": "2026-11-25T00:29:17.379Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:5973",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=232bb084-2e92-4ece-865a-a12b94054e4e",
+    "checks": [
+      "The manual new-item review has one actual fictional invoice line and an explicitly confirmed receipt.",
+      "No original supplier file is fabricated; financial preview is enabled."
+    ],
+    "at": "2026-11-25T00:29:17.463Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:6107",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=232bb084-2e92-4ece-865a-a12b94054e4e",
+    "checks": [
+      "Preview projects the actual retained draft without posting.",
+      "The confirmation remains explicit and Back preserves the draft."
+    ],
+    "at": "2026-11-25T00:29:17.561Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:6255",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=232bb084-2e92-4ece-865a-a12b94054e4e",
+    "checks": [
+      "Full document preserves all invoice content in its scrollable view.",
+      "Close preview returns to fit review; it does not confirm or leave the purchase."
+    ],
+    "at": "2026-11-25T00:29:17.645Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:2573",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=232bb084-2e92-4ece-865a-a12b94054e4e",
+    "checks": [
+      "The exact Kids shirt colour/size editor retains its eight invoiced pieces.",
+      "Done preserves the original single product identity and explicit variant allocation."
+    ],
+    "at": "2026-11-25T00:29:17.792Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:1698",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=68dda989-6568-40e5-afb0-11b26955cc22",
+    "checks": [
+      "Missing source HSN/GST is identified at the actual item.",
+      "Preview/posting stays disabled; no tax value is inferred."
+    ],
+    "at": "2026-11-25T00:29:18.715Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:3027",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=68dda989-6568-40e5-afb0-11b26955cc22",
+    "checks": [
+      "The missing-tax screen reports pending validation and no recorded Purchase.",
+      "Review returns to the original item instead of inferring GST."
+    ],
+    "at": "2026-11-25T00:29:18.888Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:1764",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=68dda989-6568-40e5-afb0-11b26955cc22",
+    "checks": [
+      "Tax review opens the actual item HSN/GST fields inline.",
+      "The retained blank source values remain editable and posting remains blocked."
+    ],
+    "at": "2026-11-25T00:29:18.978Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2389:6913",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=b0a70d0a-6f71-461f-bf53-6b6452ba57fd",
+    "checks": [
+      "Under-assigned known variants are flagged at the original invoice line.",
+      "The UI offers the existing quantity editor; it does not invent an M/L split or post stock."
+    ],
+    "at": "2026-11-25T00:29:20.218Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  }
+]

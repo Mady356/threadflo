@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {hashPayload} from '../lib/server/operational/authz';
 import {calculate,type VoucherDocument} from '../lib/threadflo/voucher-config';
 import {newDesignPhotoIndices,purchaseIntent,receiptErrors} from '../lib/threadflo/retail-workflow';
@@ -6,9 +7,13 @@ import {retailPurchaseFixture,id} from './retail-test-fixture';
 async function main(){
  const db=await retailPurchaseFixture();
  try{
+  await db.exec(await readFile('supabase/migrations/20261120221005_purchase_supplier_design_grouping.sql','utf8'));
+  const permissions=(await db.query<{allowed:boolean}>("select has_function_privilege('authenticated','preview_retail_purchase(uuid,uuid,jsonb)','execute') or has_function_privilege('anon','preview_retail_purchase_before_article_grouping(uuid,uuid,jsonb)','execute') allowed")).rows[0];assert.equal(permissions.allowed,false,'Both identity RPC paths remain private service-role operations.');
   const fixture=(n:number,unit='pcs',qty=11):VoucherDocument=>({id:id(n),form:'pe',h:{item_identity_version:3,party:id(4),supplier_name:'Kalpana',company_entity_id:id(3),godown:id(5),bill_no:`RETAIL-${n}`,date:'2026-10-01',physical_receipt_confirmed:true,reverse:false},conf:{},history:[],lines:[{id:id(n+1),pid:'',code:'Kalpana/Saree/NEW-DESIGN',supplierCode:'NEW-DESIGN',category:'saree',name:'New saree',qty,rate:100,unit,gst:0}]});
   const call=async(doc:VoucherDocument)=>{doc.h.retailRequestHash=hashPayload(purchaseIntent(doc));const t=calculate(doc,false);return(await db.query<{r:{document:VoucherDocument;purchaseId:string;stage:string}}>('select share_post_purchase($1,$2,$3,$4,$5,false) r',[id(1),id(2),id(9),doc,{...t,tax:t.cgst+t.sgst+t.igst}])).rows[0].r;};
   const doc=fixture(200);assert.deepEqual(receiptErrors(doc),[]);assert.deepEqual(newDesignPhotoIndices([...doc.lines,{...doc.lines[0],id:id(202)}]),[0]);
+  assert.deepEqual(newDesignPhotoIndices([doc.lines[0],{...doc.lines[0],id:id(203),supplierCode:' new-design ',name:'Another colour / OCR description',category:'kurta',colour:'Red',size:'L'}]),[0],'The supplier article identifies a design regardless of colour, size, name or OCR category.');
+  assert.deepEqual(newDesignPhotoIndices([doc.lines[0],{...doc.lines[0],id:id(204),supplierCode:'NEW-DESIGN-RED'}]),[0,1],'Do not strip meaningful suffixes from printed supplier codes.');
   const noReceipt=fixture(210);noReceipt.h.physical_receipt_confirmed=false;await assert.rejects(call(noReceipt),/physical_receipt/);
   const result=await call(doc);assert.equal(result.stage,'posted');
   const units=(await db.query<{barcode:string;quantity:number;metadata:Record<string,unknown>}>('select barcode,quantity,metadata from inventory_units where metadata->>\'purchaseId\'=$1',[result.purchaseId])).rows;
@@ -30,6 +35,8 @@ async function main(){
   assert.deepEqual((await db.query("select * from inventory_units where metadata->>'physicalIdentityVersion'='1' order by id")).rows,beforePieces,'Legacy aggregate replenishment does not increase a serialized piece.');
   await db.query("insert into products(id,business_group_id,sku,title,category,status,product_type,supplier_id,metadata,internal_code,current_entity_id) values($1,$2,'old-second','Legacy second','saree','active','item',$3,jsonb_build_object('supplier_item_code','RTS10','business_product_code','OLD-SECOND'),'OLD-SECOND',$4)",[id(16),id(2),id(4),id(3)]);
   const ambiguous=fixture(260);ambiguous.lines[0].supplierCode='RTS10';await assert.rejects(call(ambiguous),/ambiguous_design/);
+  const conflicting=structuredClone(ambiguous);conflicting.lines[0].selectedProductId=id(6);conflicting.lines.push({...conflicting.lines[0],id:id(262),selectedProductId:id(16)});await assert.rejects(call(conflicting),/same_article_selection_conflict/,'Two source lines with the same supplier article cannot choose different historical products.');
+  const reviewed=structuredClone(ambiguous);reviewed.lines[0].selectedProductId=id(6);reviewed.lines.push({...ambiguous.lines[0],id:id(263),name:'Same article in another colour'});const reviewedPreview=(await db.query<{r:{lines:VoucherDocument['lines']}}>('select preview_retail_purchase($1,$2,$3) r',[id(1),id(2),reviewed])).rows[0].r;assert(reviewedPreview.lines.every(line=>line.pid===id(6)),'One explicit historical choice consistently links all same-article source rows without merging historical products.');
   ambiguous.lines[0].selectedProductId=id(6);const linked=await call(ambiguous);assert.equal(linked.document.lines[0].pid,id(6));assert.equal(linked.document.lines[0].code,'OLD-CODE');
   const downgraded=structuredClone(short);downgraded.h.item_identity_version=1;await assert.rejects(call(downgraded),/cannot_downgrade/);
   const staleChoice=fixture(270);staleChoice.lines[0].supplierCode='RTS10';staleChoice.lines[0].selectedProductId=id(16);await assert.rejects(call(staleChoice),/selected_design_changed/);

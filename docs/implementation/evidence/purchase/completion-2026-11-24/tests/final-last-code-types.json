@@ -1,0 +1,17 @@
+{
+  "suite": "final-last-code-types",
+  "command": [
+    "npx",
+    "tsc",
+    "--noEmit"
+  ],
+  "startUtc": "2026-11-25T00:19:49.384288+00:00",
+  "finishUtc": "2026-11-25T00:19:54.554999+00:00",
+  "seconds": 5.17,
+  "exitCode": 0,
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "0b895ba7397c472375985bf402b59fb7d76faad4c1f1491a09232f8a6eb89330",
+  "workingTreeCodeDiffSha256": "8c0908f64dcfb92ba4cee96875522656b180babeb5ce0a178198c8ae4849afff",
+  "gitStatusAtStart": " M components/threadflo/VoucherForm.tsx\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-financial-concurrency-tests.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? components/threadflo/purchase-entry/duplicate-purchase.css\n?? scripts/purchase-atomic-return-tests.ts\n?? supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-last-code-types.log"
+}

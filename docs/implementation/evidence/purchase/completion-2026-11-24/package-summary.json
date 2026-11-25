@@ -1,0 +1,25 @@
+{
+  "generatedAt": "2026-11-25T00:48:26.697811+00:00",
+  "headAtPackaging": "0d57d300fe83fcefd81cc12a5ac4474403456d1d",
+  "build": "09bb555a71b94439cd2424162603434109dcb989",
+  "applicationManifestSha256": "cf32314dc6fe7e2de92fd71ae9d4efd24a4e1e529990cd83b869b4ac1d89700d",
+  "counts": {
+    "visualParity": {
+      "PASS": 108,
+      "NOT VERIFIED": 32,
+      "FAIL": 2
+    },
+    "functionalParity": {
+      "PASS": 120,
+      "NOT VERIFIED": 22
+    }
+  },
+  "states": 142,
+  "browserStates": 134,
+  "documentStates": 1,
+  "sourceOnlyStates": 7,
+  "executions": 174,
+  "executionPasses": 117,
+  "executionFailuresOrRefusals": 57,
+  "archiveSha256": "7fda4224fcf12f492ee352b5b8ebae9e4177063d9be2766db34cc7b9669e3f61"
+}

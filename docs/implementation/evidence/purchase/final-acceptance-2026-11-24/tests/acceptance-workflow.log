@@ -1,0 +1,43 @@
+{
+  "suite": "acceptance-workflow",
+  "command": [
+    "npm",
+    "run",
+    "test:workflow-corrections"
+  ],
+  "startUtc": "2026-11-25T03:48:34.924677+00:00",
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+  "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+> satvaseekr-os@0.1.0 test:workflow-corrections
+> node --import tsx scripts/workflow-correction-tests.ts && node --import tsx scripts/transfer-lifecycle-tests.ts && node --import tsx scripts/master-code-corrections-tests.ts
+
+PASS shared customer creation/search/profile identity, optional phones, full address/type persistence, same-request replay, phone collision, literal search, old-client field preservation, stale revision, role/entity fences and zero stock/payment effects.
+PASS read-only source-linked customer/supplier accounts: net invoice due, receipts/refunds, spendable versus document credit, original due dates, unapplied supplier credit without cross-invoice netting, drafts/entity exclusion, permissions, pagination and no stock effects.
+PASS draft rename/discard/restore CAS, replay, creator isolation, issued guard; optional-phone customer edits, immutable note replay, stale-profile rejection and no stock/payment effects.
+PASS workflow corrections: six missing-code fallback positions; saved-demand scope/role/revision checks; remaining Make quantities only; authoritative source snapshots; idempotent single plan; no stock; independent employees with no login or grants; godown identity and zero stock effects.
+PASS real SQL transfer lifecycle: draft no effects; dispatch unavailable at both locations; partial/final arrival; exact retry; no duplicate moves; original reservation/hold/barcode/cost retained; role fence; conserved quantities.
+PASS real SQL: editable code at zero-stock master creation; duplicate/current/alias namespace; creation replay; future grouped rules including size; immutable versions/CAS/retry/roles; existing codes/barcodes unchanged; exact ambiguous alias lookup and branch fences.
+
+{
+  "suite": "acceptance-workflow",
+  "command": [
+    "npm",
+    "run",
+    "test:workflow-corrections"
+  ],
+  "startUtc": "2026-11-25T03:48:34.924677+00:00",
+  "finishUtc": "2026-11-25T03:48:39.333785+00:00",
+  "seconds": 4.41,
+  "exitCode": 0,
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+  "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-workflow.log"
+}

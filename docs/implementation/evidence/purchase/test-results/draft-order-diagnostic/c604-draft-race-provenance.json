@@ -1,0 +1,13 @@
+{
+  "codeRevision": "c604174f6c6ef2f926e0bcc84c82b60eca14e10a",
+  "actualAcceptance": "strict-parity-delivery-local-e2e",
+  "actualResult": "FAIL: unchanged no-console assertion; actual PUT /api/visual-decomposition/draft409 during preview and initial confirmation",
+  "exact409ResponseBody": "NOT RETAINED: original test recorded method/path/status/stage only. Diagnostic reproduced409 but its added response.json collection hung and was terminated. No inferred body is labeled observed.",
+  "diagnostic": "draft-post-order-diagnostic-localcopy",
+  "diagnosticScope": "Forwarded one actual local draft PUT after actual posting response or5s maximum; no backend response replaced. Diagnostic only, not acceptance.",
+  "diagnosticTermination": "Verified owned diagnostic Node PID19469 SIGTERM after240.99s; wrapper retained nonzero result.",
+  "diagnosticScriptSha256": "75b70ec276f1cad3df1f93139613ff2e0a971abe426b77fb102b64e32027b7cc",
+  "preparedV2": "purchase-local-e2e-diagnostic-v2.ts was prepared but NOT EXECUTED after root began the fix.",
+  "interpretation": "Root separately reproduced POST dispatch before held PUT acknowledgment in an explicit red regression. Unchanged SQL saved_at guards are reviewed as mechanism; the actual409body was not directly observed.",
+  "recordedUtc": "2026-11-24T09:29:20.879817+00:00"
+}

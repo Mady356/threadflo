@@ -14,5 +14,5 @@ export default function PrintPurchaseEntryPage(){
   const doc=stored||documents.find(d=>d.form==='pe'&&(d.id===id||d.recordId===id));
   if(!doc)return <section className="p-8">{s.operationalHydrated?'Purchase invoice not found in this business.':'Loading invoice…'}</section>;
   const supplier=s.parties.find(p=>p.id===doc.h.party),buyer=s.companyEntities.find(e=>e.id===(doc.h.company_entity_id||s.activeEntityId));
-  return <main className="pi-print-root"><div data-noprint className="mb-4 text-center print:hidden"><button className="tf-button" onClick={()=>window.print()}>Print / Save PDF</button></div><PurchaseInvoiceDocument doc={doc} supplier={supplier} buyer={{name:buyer?.legal_name||buyer?.name,address:String(doc.h.buyer_address||''),gstin:buyer?.gstin}} location={s.locations.find(l=>l.id===doc.h.godown)?.name}/></main>;
+  return <main className="pi-print-root"><div data-noprint className="mb-4 text-center print:hidden"><button className="tf-button" onClick={()=>window.print()}>Print / Save PDF</button></div><PurchaseInvoiceDocument preview doc={doc} supplier={supplier} buyer={{name:buyer?.legal_name||buyer?.name,address:String(doc.h.buyer_address||''),gstin:buyer?.gstin}} location={s.locations.find(l=>l.id===doc.h.godown)?.name}/></main>;
 }

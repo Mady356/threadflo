@@ -1,0 +1,23 @@
+{
+  "suite": "final-post-fence-scoped-lint",
+  "command": [
+    "npx",
+    "eslint",
+    "components/threadflo/purchase-entry/DuplicatePurchase.tsx",
+    "components/threadflo/VoucherForm.tsx",
+    "scripts/purchase-atomic-return-tests.ts",
+    "scripts/purchase-financial-concurrency-tests.ts",
+    "scripts/purchase-twenty-piece-e2e.ts",
+    "scripts/purchase-final-state-scenarios.cjs",
+    "scripts/retail-purchase-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T00:20:22.538061+00:00",
+  "finishUtc": "2026-11-25T00:20:24.278039+00:00",
+  "seconds": 1.74,
+  "exitCode": 0,
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "f6e226e420f2c51bd9ff0e6f770d756f9054ded027022037f5d187e4d6b22dbe",
+  "workingTreeCodeDiffSha256": "d168f37afb097153f8eb2b100db0b72973bb5ce14e9804046baa7ca2de17a05d",
+  "gitStatusAtStart": " M components/threadflo/VoucherForm.tsx\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-financial-concurrency-tests.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M scripts/retail-purchase-browser-tests.cjs\n M tsconfig.json\n?? components/threadflo/purchase-entry/duplicate-purchase.css\n?? scripts/purchase-atomic-return-tests.ts\n?? supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-post-fence-scoped-lint.log"
+}

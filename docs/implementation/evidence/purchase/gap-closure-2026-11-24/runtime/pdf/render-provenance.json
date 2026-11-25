@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-25T02:46:51.341740+00:00",
+  "records": [
+    {
+      "pdf": "purchase-entry-D01.pdf",
+      "sha256": "44750eb8b50fd6eecf7ea8437ba99288dad46ad62c7c8af40bad2cdf6e1eb6fa",
+      "command": [
+        "/opt/homebrew/bin/pdftoppm",
+        "-r",
+        "72",
+        "-png",
+        "/private/tmp/threadflo-purchase-final-completion/gap-pdf/purchase-entry-D01.pdf",
+        "/private/tmp/threadflo-purchase-final-completion/gap-pdf/purchase-entry-D01"
+      ],
+      "renders": [
+        "purchase-entry-D01-1.png"
+      ]
+    },
+    {
+      "pdf": "purchase-entry-pagination.pdf",
+      "sha256": "7e57bf4ca1c3f9966c0c486d611929b41f61ae2978c2adc430eab2b9a82f8695",
+      "command": [
+        "/opt/homebrew/bin/pdftoppm",
+        "-r",
+        "72",
+        "-png",
+        "/private/tmp/threadflo-purchase-final-completion/gap-pdf/purchase-entry-pagination.pdf",
+        "/private/tmp/threadflo-purchase-final-completion/gap-pdf/purchase-entry-pagination"
+      ],
+      "renders": [
+        "purchase-entry-pagination-8.png",
+        "purchase-entry-pagination-9.png",
+        "purchase-entry-pagination-2.png",
+        "purchase-entry-pagination-3.png",
+        "purchase-entry-pagination-1.png",
+        "purchase-entry-pagination-4.png",
+        "purchase-entry-pagination-5.png",
+        "purchase-entry-pagination-7.png",
+        "purchase-entry-pagination-6.png"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "suite": "gap-legacy-display",
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-display-regression-tests.ts"
+  ],
+  "startUtc": "2026-11-25T02:49:19.195217+00:00",
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "3e7e06ad9cea08add53c4e398263570d16f181497fba315c29680bdfbb508004",
+  "workingTreeCodeDiffSha256": "adc52f40fa082633170275fa4bf56da138b576449d2988dd8b47b53721d2944f",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-review.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? docs/implementation/evidence/purchase/gap-closure-2026-11-24/\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Supplier code: \$\{item\.supplierCode/. Input:
+
+'import type { VoucherDocument } from "./voucher-config";\n' +
+  'import { shareFilename } from "./purchase-entry";\n' +
+  "import {stampPurchasePhoto} from './purchase-share-photo';\n" +
+  "import {mapConcurrent} from '@/lib/async-work';\n" +
+  '\n' +
+  'export type PurchaseShareBundle = {\n' +
+  '  invoice: File;\n' +
+  '  photos: File[];\n' +
+  '};\n' +
+  'export type LocalSharePhotos = ReadonlyMap<string, Blob | string>;\n' +
+  "export function sharePhotoLines(doc: Pick<VoucherDocument, 'lines'>, localPhotos: LocalSharePhotos = new Map()) {\n" +
+  '  return doc.lines.map((item, i) => ({item, i})).filter(({item}) => localPhotos.has(item.id) || Boolean(item.photo) || Boolean(item.photoUploadId));\n' +
+  '}\n' +
+  "// Public immutable font bytes only. Never cache a tenant's invoice or photos globally.\n" +
+  'const fontBytes = new Map<string, Promise<ArrayBuffer>>();\n' +
+  'export function loadFont(url: string) {\n' +
+  '  let pending = fontBytes.get(url);\n' +
+  '  if (!pending) {\n' +
+  "    pending = fetch(url, {cache: 'force-cache'}).then(r => {\n" +
+  "      if (!r.ok) throw Error('Invoice font could not be loaded. Retry sharing.');\n" +
+  '      return r.arrayBuffer();\n' +
+  '    }).catch(error => { fontBytes.delete(url); throw error; });\n' +
+  '    fontBytes.set(url, pending);\n' +
+  '  }\n' +
+  '  return pending;\n' +
+  '}\n' +
+  "export async function loadPurchaseSharePhotos(doc: Pick<VoucherDocument, 'lines'>, includeOriginals = true, localPhotos:LocalSharePhotos=new Map(), selectedIds?: readonly string[]): Promise<File[]> {\n" +
+  '    let totalBytes = 0;\n' +
+  '    let failed = false;\n' +
+  '    return mapConcurrent(sharePhotoLines(doc, localPhotos).filter(({item}) => !selectedIds || selectedIds.includes(item.id)), 3, async ({item,i}) => {\n' +
+  "      if(failed)throw Error('Photo sharing preparation stopped. Retry sharing; the purchase is unchanged.');\n" +
+  '      try {\n' +
+  '      const local=localPhotos.get(item.id);\n' +
+  '      let blob:Blob;\n' +
+  '      if(local instanceof Blob)blob=local;\n' +
+  '      else {\n' +
+  `      const url = typeof local==='string'?local:String(item.photo || "");\n` +
+  '      if (!/^\\/api\\/(capture\\/assets|visual-decomposition\\/photos)\\//.test(url))\n' +
+  "        throw Error(`Item ${i + 1}'s photo is still on the capturing device. Share from that device or retry its upload; do not post again.`);\n" +
+  '      const r = await fetch(includeOriginals ? url : `${url}?view=thumbnail`);\n' +
+  '      if (!r.ok)\n' +
+  '        throw Error(\n' +
+  '          `Could not load item ${i + 1}. Retry sharing; do not post again.`,\n' +
+  '        );\n' +
+  '      blob = await r.blob();\n' +
+  '      }\n' +
+  '      if (!blob.type.startsWith("image/"))\n' +
+  '        throw Error("The item attachment is not an image.");\n' +
+  '      totalBytes += blob.size;\n' +
+  '      if (totalBytes > 50 * 1024 * 1024) {\n' +
+  '        failed = true;\n' +
+  '        throw Error(\n' +
+  '          "These original photos exceed the 50 MB sharing bundle limit. Download the individual photos below. The posted purchase is unchanged.",\n' +
+  '        );\n' +
+  '      }\n' +
+  '      const role = shareFilename(item.photoRole || "front") || "front";\n' +
+  '      return new File(\n' +
+  '          [blob],\n' +
+  '          `${shareFilename(item.code)}_${role}.${blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg"}`,\n' +
+  '          { type: blob.type },\n' +
+  '        );\n' +
+  '      } catch(error) { failed=true; throw error; }\n' +
+  '    });\n' +
+  '}\n' +
+  '\n' +
+  '/** Original video bytes. Nothing here transcodes or flattens a video into a document. */\n' +
+  'export async function loadPurchaseShareVideos(doc: Pick<VoucherDocument, "lines">, localVideos: LocalSharePhotos = new Map(), selectedIds?: readonly string[]): Promise<File[]> {\n' +
+  '  const lines = doc.lines.map((item, i) => ({ item, i })).filter(({ item }) => localVideos.has(item.id) || (typeof item.video === "string" && item.video));\n' +
+  '  return mapConcurrent(lines.filter(({ item }) => !selectedIds || selectedIds.includes(item.id)), 2, async ({ item, i }) => {\n' +
+  '    const local = localVideos.get(item.id);\n' +
+  '    let blob: Blob;\n' +
+  '    if (local instanceof Blob) blob = local;\n' +
+  '    else {\n' +
+  '      const url = String(item.video || "");\n' +
+  '      if (!/^\\/api\\/(capture\\/assets|visual-decomposition\\/photos)\\//.test(url))\n' +
+  "        throw Error(`Item ${i + 1}'s video is still on the capturing device. Download it there; the purchase is unchanged.`);\n" +
+  '      const response = await fetch(url);\n' +
+  "      if (!response.ok) throw Error(`Could not load item ${i + 1}'s video. Retry sharing; the purchase is unchanged.`);\n" +
+  '      blob = await response.blob();\n' +
+  '    }\n' +
+  '    if (!blob.type.startsWith("video/")) throw Error("This attachment is not a video, so it was left out rather than converted.");\n' +
+  '    const ext = blob.type === "video/quicktime" ? "mov" : blob.type === "video/webm" ? "webm" : "mp4";\n' +
+  '    const role = shareFilename(item.videoRole || "work") || "work";\n' +
+  '    return new File([blob], `${shareFilename(item.code)}_${role}.${ext}`, { type: blob.type });\n' +
+  '  });\n' +
+  '}\n' +
+  '\n' +
+  'export async function preparePurchaseShare(\n' +
+  '  doc: VoucherDocument,\n' +
+  '  includeOriginals = true,\n' +
+  '  localPhotos: LocalSharePhotos = new Map(),\n' +
+  '  includePhotos = true,\n' +
+  '): Promise<PurchaseShareBundle> {\n' +
+  '  const [{purchaseEntryPdf},manrope,indic,medium,rawPhotos] = await Promise.all([\n' +
+  "    import('./purchase-entry-pdf'),\n" +
+  "    loadFont('/fonts/threadflo/Manrope-PDF-Regular.ttf'),\n" +
+  "    loadFont('/fonts/threadflo/TiroDevanagariHindi-Regular.ttf'),\n" +
+  "    loadFont('/fonts/threadflo/Manrope-PDF-Medium.ttf'),\n" +
+  '    includePhotos?loadPurchaseSharePhotos(doc,includeOriginals,localPhotos):Promise.resolve([]),\n' +
+  '  ]);\n' +
+  '  const bytes=await purchaseEntryPdf(doc,manrope,indic,medium);\n' +
+  '  const lines=sharePhotoLines(doc,localPhotos);\n' +
+  '  const photos=await mapConcurrent(rawPhotos,3,(file,i)=>stampPurchasePhoto(file,lines[i].item.code));\n' +
+  "  return {invoice:new File([bytes],`Threadflo-purchase-${shareFilename(doc.h.bill_no)}.pdf`,{type:'application/pdf'}),photos};\n" +
+  '}\n' +
+  'export function downloadShareFile(file: File) {\n' +
+  '  const url = URL.createObjectURL(file),\n' +
+  '    a = document.createElement("a");\n' +
+  '  a.href = url;\n' +
+  '  a.download = file.name;\n' +
+  '  a.click();\n' +
+  '  setTimeout(() => URL.revokeObjectURL(url), 30000);\n' +
+  '}\n' +
+  '\n' +
+  'export async function openPurchaseShare(\n' +
+  '  bundle: PurchaseShareBundle,\n' +
+  '  kind: "all" | "invoice" | "photos",\n' +
+  ') {\n' +
+  '  const files =\n' +
+  '    kind === "all"\n' +
+  '      ? [bundle.invoice, ...bundle.photos]\n' +
+  '      : kind === "invoice"\n' +
+  '        ? [bundle.invoice]\n' +
+  '        : bundle.photos;\n' +
+  "  if(files.reduce((total,file)=>total+file.size,0)>50*1024*1024)throw Error('The sharing bundle exceeds 50 MB. Download the individual attachments instead.');\n" +
+  '  if (!navigator.canShare?.({ files }) || !navigator.share)\n' +
+  '    throw Error(\n' +
+  '      "This phone cannot share these attachments together. Share the invoice and photos separately, or download them below.",\n' +
+  '    );\n' +
+  '  await navigator.share({\n' +
+  '    files,\n' +
+  '    title: "Purchase invoice",\n' +
+  '  });\n' +
+  '}\n' +
+  '\n' +
+  '/** Per-file fallback has exactly the same stamp as bundled sharing. */\n' +
+  'export async function prepareSinglePurchasePhoto(doc:VoucherDocument,lineId:string,localPhotos:LocalSharePhotos=new Map()) {\n' +
+  ' const line=doc.lines.find(l=>l.id===lineId);\n' +
+  " if(!line)throw Error('Item photo not found.');\n" +
+  ' const [file]=await loadPurchaseSharePhotos({lines:[line]},true,localPhotos);\n' +
+  " if(!file)throw Error('No saved photo for this item.');\n" +
+  ' return stampPurchasePhoto(file,line.code);\n' +
+  '}\n'
+
+    at assert (/private/tmp/threadflo-purchase-figma/scripts/purchase-display-regression-tests.ts:10:8)
+    at Object.<anonymous> (/private/tmp/threadflo-purchase-figma/scripts/purchase-display-regression-tests.ts:19:117)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14)
+    at Object.transformer (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:3176)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Module._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at cjsLoader (node:internal/modules/esm/translators:309:5)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:202:7) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'import type { VoucherDocument } from "./voucher-config";\n' +
+    'import { shareFilename } from "./purchase-entry";\n' +
+    "import {stampPurchasePhoto} from './purchase-share-photo';\n" +
+    "import {mapConcurrent} from '@/lib/async-work';\n" +
+    '\n' +
+    'export type PurchaseShareBundle = {\n' +
+    '  invoice: File;\n' +
+    '  photos: File[];\n' +
+    '};\n' +
+    'export type LocalSharePhotos = ReadonlyMap<string, Blob | string>;\n' +
+    "export function sharePhotoLines(doc: Pick<VoucherDocument, 'lines'>, localPhotos: LocalSharePhotos = new Map()) {\n" +
+    '  return doc.lines.map((item, i) => ({item, i})).filter(({item}) => localPhotos.has(item.id) || Boolean(item.photo) || Boolean(item.photoUploadId));\n' +
+    '}\n' +
+    "// Public immutable font bytes only. Never cache a tenant's invoice or photos globally.\n" +
+    'const fontBytes = new Map<string, Promise<ArrayBuffer>>();\n' +
+    'export function loadFont(url: string) {\n' +
+    '  let pending = fontBytes.get(url);\n' +
+    '  if (!pending) {\n' +
+    "    pending = fetch(url, {cache: 'force-cache'}).then(r => {\n" +
+    "      if (!r.ok) throw Error('Invoice font could not be loaded. Retry sharing.');\n" +
+    '      return r.arrayBuffer();\n' +
+    '    }).catch(error => { fontBytes.delete(url); throw error; });\n' +
+    '    fontBytes.set(url, pending);\n' +
+    '  }\n' +
+    '  return pending;\n' +
+    '}\n' +
+    "export async function loadPurchaseSharePhotos(doc: Pick<VoucherDocument, 'lines'>, includeOriginals = true, localPhotos:LocalSharePhotos=new Map(), selectedIds?: readonly string[]): Promise<File[]> {\n" +
+    '    let totalBytes = 0;\n' +
+    '    let failed = false;\n' +
+    '    return mapConcurrent(sharePhotoLines(doc, localPhotos).filter(({item}) => !selectedIds || selectedIds.includes(item.id)), 3, async ({item,i}) => {\n' +
+    "      if(failed)throw Error('Photo sharing preparation stopped. Retry sharing; the purchase is unchanged.');\n" +
+    '      try {\n' +
+    '      const local=localPhotos.get(item.id);\n' +
+    '      let blob:Blob;\n' +
+    '      if(local instanceof Blob)blob=local;\n' +
+    '      else {\n' +
+    `      const url = typeof local==='string'?local:String(item.photo || "");\n` +
+    '      if (!/^\\/api\\/(capture\\/assets|visual-decomposition\\/photos)\\//.test(url))\n' +
+    "        throw Error(`Item ${i + 1}'s photo is still on the capturing device. Share from that device or retry its upload; do not post again.`);\n" +
+    '      const r = await fetch(includeOriginals ? url : `${url}?view=thumbnail`);\n' +
+    '      if (!r.ok)\n' +
+    '        throw Error(\n' +
+    '          `Could not load item ${i + 1}. Retry sharing; do not post again.`,\n' +
+    '        );\n' +
+    '      blob = await r.blob();\n' +
+    '      }\n' +
+    '      if (!blob.type.startsWith("image/"))\n' +
+    '        throw Error("The item attachment is not an image.");\n' +
+    '      totalBytes += blob.size;\n' +
+    '      if (totalBytes > 50 * 1024 * 1024) {\n' +
+    '        failed = true;\n' +
+    '        throw Error(\n' +
+    '          "These original photos exceed the 50 MB sharing bundle limit. Download the individual photos below. The posted purchase is unchanged.",\n' +
+    '        );\n' +
+    '      }\n' +
+    '      const role = shareFilename(item.photoRole || "front") || "front";\n' +
+    '      return new File(\n' +
+    '          [blob],\n' +
+    '          `${shareFilename(item.code)}_${role}.${blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg"}`,\n' +
+    '          { type: blob.type },\n' +
+    '        );\n' +
+    '      } catch(error) { failed=true; throw error; }\n' +
+    '    });\n' +
+    '}\n' +
+    '\n' +
+    '/** Original video bytes. Nothing here transcodes or flattens a video into a document. */\n' +
+    'export async function loadPurchaseShareVideos(doc: Pick<VoucherDocument, "lines">, localVideos: LocalSharePhotos = new Map(), selectedIds?: readonly string[]): Promise<File[]> {\n' +
+    '  const lines = doc.lines.map((item, i) => ({ item, i })).filter(({ item }) => localVideos.has(item.id) || (typeof item.video === "string" && item.video));\n' +
+    '  return mapConcurrent(lines.filter(({ item }) => !selectedIds || selectedIds.includes(item.id)), 2, async ({ item, i }) => {\n' +
+    '    const local = localVideos.get(item.id);\n' +
+    '    let blob: Blob;\n' +
+    '    if (local instanceof Blob) blob = local;\n' +
+    '    else {\n' +
+    '      const url = String(item.video || "");\n' +
+    '      if (!/^\\/api\\/(capture\\/assets|visual-decomposition\\/photos)\\//.test(url))\n' +
+    "        throw Error(`Item ${i + 1}'s video is still on the capturing device. Download it there; the purchase is unchanged.`);\n" +
+    '      const response = await fetch(url);\n' +
+    "      if (!response.ok) throw Error(`Could not load item ${i + 1}'s video. Retry sharing; the purchase is unchanged.`);\n" +
+    '      blob = await response.blob();\n' +
+    '    }\n' +
+    '    if (!blob.type.startsWith("video/")) throw Error("This attachment is not a video, so it was left out rather than converted.");\n' +
+    '    const ext = blob.type === "video/quicktime" ? "mov" : blob.type === "video/webm" ? "webm" : "mp4";\n' +
+    '    const role = shareFilename(item.videoRole || "work") || "work";\n' +
+    '    return new File([blob], `${shareFilename(item.code)}_${role}.${ext}`, { type: blob.type });\n' +
+    '  });\n' +
+    '}\n' +
+    '\n' +
+    'export async function preparePurchaseShare(\n' +
+    '  doc: VoucherDocument,\n' +
+    '  includeOriginals = true,\n' +
+    '  localPhotos: LocalSharePhotos = new Map(),\n' +
+    '  includePhotos = true,\n' +
+    '): Promise<PurchaseShareBundle> {\n' +
+    '  const [{purchaseEntryPdf},manrope,indic,medium,rawPhotos] = await Promise.all([\n' +
+    "    import('./purchase-entry-pdf'),\n" +
+    "    loadFont('/fonts/threadflo/Manrope-PDF-Regular.ttf'),\n" +
+    "    loadFont('/fonts/threadflo/TiroDevanagariHindi-Regular.ttf'),\n" +
+    "    loadFont('/fonts/threadflo/Manrope-PDF-Medium.ttf'),\n" +
+    '    includePhotos?loadPurchaseSharePhotos(doc,includeOriginals,localPhotos):Promise.resolve([]),\n' +
+    '  ]);\n' +
+    '  const bytes=await purchaseEntryPdf(doc,manrope,indic,medium);\n' +
+    '  const lines=sharePhotoLines(doc,localPhotos);\n' +
+    '  const photos=await mapConcurrent(rawPhotos,3,(file,i)=>stampPurchasePhoto(file,lines[i].item.code));\n' +
+    "  return {invoice:new File([bytes],`Threadflo-purchase-${shareFilename(doc.h.bill_no)}.pdf`,{type:'application/pdf'}),photos};\n" +
+    '}\n' +
+    'export function downloadShareFile(file: File) {\n' +
+    '  const url = URL.createObjectURL(file),\n' +
+    '    a = document.createElement("a");\n' +
+    '  a.href = url;\n' +
+    '  a.download = file.name;\n' +
+    '  a.click();\n' +
+    '  setTimeout(() => URL.revokeObjectURL(url), 30000);\n' +
+    '}\n' +
+    '\n' +
+    'export async function openPurchaseShare(\n' +
+    '  bundle: PurchaseShareBundle,\n' +
+    '  kind: "all" | "invoice" | "photos",\n' +
+    ') {\n' +
+    '  const files =\n' +
+    '    kind === "all"\n' +
+    '      ? [bundle.invoice, ...bundle.photos]\n' +
+    '      : kind === "invoice"\n' +
+    '        ? [bundle.invoice]\n' +
+    '        : bundle.photos;\n' +
+    "  if(files.reduce((total,file)=>total+file.size,0)>50*1024*1024)throw Error('The sharing bundle exceeds 50 MB. Download the individual attachments instead.');\n" +
+    '  if (!navigator.canShare?.({ files }) || !navigator.share)\n' +
+    '    throw Error(\n' +
+    '      "This phone cannot share these attachments together. Share the invoice and photos separately, or download them below.",\n' +
+    '    );\n' +
+    '  await navigator.share({\n' +
+    '    files,\n' +
+    '    title: "Purchase invoice",\n' +
+    '  });\n' +
+    '}\n' +
+    '\n' +
+    '/** Per-file fallback has exactly the same stamp as bundled sharing. */\n' +
+    'export async function prepareSinglePurchasePhoto(doc:VoucherDocument,lineId:string,localPhotos:LocalSharePhotos=new Map()) {\n' +
+    ' const line=doc.lines.find(l=>l.id===lineId);\n' +
+    " if(!line)throw Error('Item photo not found.');\n" +
+    ' const [file]=await loadPurchaseSharePhotos({lines:[line]},true,localPhotos);\n' +
+    " if(!file)throw Error('No saved photo for this item.');\n" +
+    ' return stampPurchasePhoto(file,line.code);\n' +
+    '}\n',
+  expected: /Supplier code: \$\{item\.supplierCode/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v22.22.0
+
+{
+  "suite": "gap-legacy-display",
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-display-regression-tests.ts"
+  ],
+  "startUtc": "2026-11-25T02:49:19.195217+00:00",
+  "finishUtc": "2026-11-25T02:49:19.532317+00:00",
+  "seconds": 0.34,
+  "exitCode": 1,
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "3e7e06ad9cea08add53c4e398263570d16f181497fba315c29680bdfbb508004",
+  "workingTreeCodeDiffSha256": "adc52f40fa082633170275fa4bf56da138b576449d2988dd8b47b53721d2944f",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-review.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? docs/implementation/evidence/purchase/gap-closure-2026-11-24/\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/gap-legacy-display.log"
+}

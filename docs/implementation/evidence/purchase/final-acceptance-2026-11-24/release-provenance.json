@@ -1,0 +1,14 @@
+{
+  "implementationCommit": "ce1cefbf272ae17bf59d5ba7f995858feff9687b",
+  "buildBase": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "applicationManifestSha256": "71a045875542983588307166260077c973951a5ff954fe802f763eae34c1c17a",
+  "applicationDiffSha256": "b4f2667b3076a2f9bba6f9a03632710e82aab897f62dbc02c43859ffba96e176",
+  "applicationFilesMatched": 1444,
+  "executedSourceFilesMatched": 1908,
+  "allMatched": true,
+  "migrationsUnchanged": 114,
+  "hostedMigrationApplied": false,
+  "deploymentPerformed": false,
+  "merged": false,
+  "buildAndCapturesAreBoundToExactManifests": true
+}

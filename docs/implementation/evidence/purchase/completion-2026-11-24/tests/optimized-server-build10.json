@@ -1,0 +1,17 @@
+{
+  "pid": 73946,
+  "startUtc": "2026-11-25T00:35:42.651631+00:00",
+  "command": [
+    "node",
+    "node_modules/next/dist/bin/next",
+    "start",
+    "--hostname",
+    "127.0.0.1",
+    "--port",
+    "3195"
+  ],
+  "applicationSourceManifestSha256": "cf32314dc6fe7e2de92fd71ae9d4efd24a4e1e529990cd83b869b4ac1d89700d",
+  "applicationBuildRevision": "09bb555a71b94439cd2424162603434109dcb989",
+  "url": "http://127.0.0.1:3195",
+  "boundary": "Validated loopback Supabase only; no seed/reset or hosted/provider/ERP credentials"
+}

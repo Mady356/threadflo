@@ -1,0 +1,141 @@
+{
+  "suite": "incremental-variant-red",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T22:02:13.645534+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "94dce3c0161ce74bf0fd642657be5cc303a96e3e2b8b99b31f65f1670b9cf5d3",
+  "workingTreeCodeDiffSha256": "36c74e55349e26da8bdd4dbbc69bf351da7d9b5b79946e8e8c1ac1b795874722",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+ExpectError: expect(locator).toBeVisible() failed
+
+Locator: getByLabel('Cotton kurta Navy L quantity at location 1', { exact: true })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByLabel('Cotton kurta Navy L quantity at location 1', { exact: true }) with timeout 5000ms
+  - waiting for getByLabel('Cotton kurta Navy L quantity at location 1', { exact: true })
+
+    at captureRawStack (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright-core/lib/coreBundle.js:8588:17)
+    at callMatcherAsStep (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13310:57)
+    at Object.toBeVisible (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13302:23)
+    at exports.incrementalVariantState (/private/tmp/threadflo-purchase-figma/scripts/purchase-final-state-scenarios.cjs:321:23)
+    at async /private/tmp/threadflo-purchase-figma/scripts/purchase-consolidated-browser-tests.cjs:482:5 {
+  matcherResult: {
+    message: 'expect(locator).toBeVisible() failed\n' +
+      '\n' +
+      "Locator: getByLabel('Cotton kurta Navy L quantity at location 1', { exact: true })\n" +
+      'Expected: visible\n' +
+      'Timeout: 5000ms\n' +
+      'Error: element(s) not found\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toBeVisible" getByLabel('Cotton kurta Navy L quantity at location 1', { exact: true }) with timeout 5000ms\n` +
+      "  - waiting for getByLabel('Cotton kurta Navy L quantity at location 1', { exact: true })\n",
+    pass: false,
+    actual: undefined,
+    name: 'toBeVisible',
+    expected: 'visible',
+    log: [
+      `  - Expect "toBeVisible" getByLabel('Cotton kurta Navy L quantity at location 1', { exact: true }) with timeout 5000ms`,
+      "  - waiting for getByLabel('Cotton kurta Navy L quantity at location 1', { exact: true })"
+    ],
+    timeout: 5000,
+    ariaSnapshot: '- alert\n' +
+      '- button "Save draft and leave"\n' +
+      '- heading "Review purchase" [level=1]\n' +
+      '- text: Manual entry\n' +
+      '- textbox "Find or add invoice item"\n' +
+      '- button "Scan invoice item"\n' +
+      '- button "Edit supplier":\n' +
+      '  - strong: Example Textiles · QA fixture\n' +
+      '- text: EX-1042-FIXTURE · 01 Oct 2026 · Main Godown\n' +
+      '- button "Received items 20 of 20 pcs received · Main Godown":\n' +
+      '  - strong: Received items\n' +
+      '  - text: 20 of 20 pcs received · Main Godown\n' +
+      '- strong: Items · 2\n' +
+      '- button "Add item"\n' +
+      '- article:\n' +
+      '  - button "Add photo for Cotton kurta": Photo\n' +
+      '  - button "Edit Cotton kurta":\n' +
+      '    - strong: Cotton kurta\n' +
+      '    - text: Supplier article CK18-NV-M\n' +
+      '  - text: 12 pcs · ₹500/pc\n' +
+      '  - strong: ₹6,000\n' +
+      '  - button "Navy M 8 · L 0"\n' +
+      '  - status: "Cotton kurta: received exceeds its invoiced variant quantity. Fix quantities before confirming."\n' +
+      '  - button "Add colour"\n' +
+      '  - button "HSN 6204 · GST 5%"\n' +
+      '  - button "+ Add note"\n' +
+      '- article:\n' +
+      '  - button "Add photo for Kids shirt": Photo\n' +
+      '  - button "Edit Kids shirt":\n' +
+      '    - strong: Kids shirt\n' +
+      '    - text: Supplier article KS07-WH-6Y\n' +
+      '  - text: 8 pcs · ₹350/pc\n' +
+      '  - strong: ₹2,800\n' +
+      '  - button "White 6Y 8"\n' +
+      '  - button "Add colour"\n' +
+      '  - button "HSN 6205 · GST 5%"\n' +
+      '  - button "+ Add note"\n' +
+      '- button "Discounts, charges & GST Edit ›"\n' +
+      '- text: CGST ₹220 · SGST ₹220 ₹9,240\n' +
+      '- group: Invoice and delivery details\n' +
+      '- strong: ₹9,240 · 20 pcs · 2 items\n' +
+      '- button "Go to first issue"\n' +
+      '- button "Save draft"\n' +
+      '- dialog "Received items":\n' +
+      '  - button "Back to purchase"\n' +
+      '  - heading "Received items" [level=1]\n' +
+      '  - text: Example Textiles · QA fixture · EX-1042-FIXTURE\n' +
+      '  - paragraph: 2 items · 20 pcs invoiced\n' +
+      '  - article:\n' +
+      '    - strong: Cotton kurta\n' +
+      '    - text: Navy · M 8 · L 4 Received\n' +
+      '    - spinbutton "Received Cotton kurta": "12"\n' +
+      '    - text: Invoiced 12 pcs\n' +
+      '    - combobox "Cotton kurta location 1":\n' +
+      '      - option "Choose location"\n' +
+      '      - option "Main Godown" [selected]\n' +
+      '      - option "Showroom"\n' +
+      '    - spinbutton "Cotton kurta allocation 1" [disabled]: "12"\n' +
+      '    - button "Add location"\n' +
+      '  - article:\n' +
+      '    - strong: Kids shirt\n' +
+      '    - text: White · 6Y Received\n' +
+      '    - spinbutton "Received Kids shirt": "8"\n' +
+      '    - text: Invoiced 8 pcs\n' +
+      '    - combobox "Kids shirt location 1":\n' +
+      '      - option "Choose location"\n' +
+      '      - option "Main Godown" [selected]\n' +
+      '      - option "Showroom"\n' +
+      '    - spinbutton "Kids shirt allocation 1" [disabled]: "8"\n' +
+      '    - button "Add location"\n' +
+      '  - paragraph: 20 received\n' +
+      '  - button "Continue"'
+  }
+}
+
+{
+  "suite": "incremental-variant-red",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T22:02:13.645534+00:00",
+  "finishUtc": "2026-11-24T22:02:23.089585+00:00",
+  "seconds": 9.44,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "94dce3c0161ce74bf0fd642657be5cc303a96e3e2b8b99b31f65f1670b9cf5d3",
+  "workingTreeCodeDiffSha256": "36c74e55349e26da8bdd4dbbc69bf351da7d9b5b79946e8e8c1ac1b795874722",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/incremental-variant-red.log"
+}

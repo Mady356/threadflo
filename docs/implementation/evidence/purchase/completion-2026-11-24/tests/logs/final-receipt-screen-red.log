@@ -1,0 +1,87 @@
+{
+  "suite": "final-receipt-screen-red",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3195",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/receipt-screen-red",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:18:38.580545+00:00",
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "05885963cc281cbf1d178e2f3e677a3293592c9cdb97255d16497968ef711ba1",
+  "workingTreeCodeDiffSha256": "5f5bcd929c61d85f8f444299fe972909a045122fffb3849f8a8784984df95776",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-financial-concurrency-tests.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? components/threadflo/purchase-entry/duplicate-purchase.css\n?? scripts/purchase-atomic-return-tests.ts\n?? supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+ExpectError: expect(locator).toContainText(expected) failed
+
+Locator: getByRole('button', { name: /^Received items/ })
+Expected substring: "20 of 20 pcs received"
+Received string:    "Received items16 of 20 pcs received"
+Timeout: 30000ms
+
+Call log:
+  - Expect "toContainText" getByRole('button', { name: /^Received items/ }) with timeout 30000ms
+  - waiting for getByRole('button', { name: /^Received items/ })
+    63 × locator resolved to <button type="button" data-tf-action="navigation" class="tf-button tf-action-navigation  tf-action-row ">…</button>
+       - unexpected value "Received items16 of 20 pcs received"
+
+    at captureRawStack (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright-core/lib/coreBundle.js:8588:17)
+    at callMatcherAsStep (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13310:57)
+    at Object.toContainText (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13302:23)
+    at main (/private/tmp/threadflo-purchase-figma/scripts/purchase-twenty-piece-e2e.ts:134:73) {
+  matcherResult: {
+    name: 'toContainText',
+    expected: '20 of 20 pcs received',
+    message: 'expect(locator).toContainText(expected) failed\n' +
+      '\n' +
+      "Locator: getByRole('button', { name: /^Received items/ })\n" +
+      'Expected substring: "20 of 20 pcs received"\n' +
+      'Received string:    "Received items16 of 20 pcs received"\n' +
+      'Timeout: 30000ms\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toContainText" getByRole('button', { name: /^Received items/ }) with timeout 30000ms\n` +
+      "  - waiting for getByRole('button', { name: /^Received items/ })\n" +
+      '    63 × locator resolved to <button type="button" data-tf-action="navigation" class="tf-button tf-action-navigation  tf-action-row ">…</button>\n' +
+      '       - unexpected value "Received items16 of 20 pcs received"\n',
+    pass: false,
+    actual: 'Received items16 of 20 pcs received',
+    log: [
+      `  - Expect "toContainText" getByRole('button', { name: /^Received items/ }) with timeout 30000ms`,
+      "  - waiting for getByRole('button', { name: /^Received items/ })",
+      '    63 × locator resolved to <button type="button" data-tf-action="navigation" class="tf-button tf-action-navigation  tf-action-row ">…</button>',
+      '       - unexpected value "Received items16 of 20 pcs received"'
+    ],
+    timeout: 30000,
+    ariaSnapshot: '- button "Received items 16 of 20 pcs received"'
+  }
+}
+
+{
+  "suite": "final-receipt-screen-red",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3195",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/receipt-screen-red",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:18:38.580545+00:00",
+  "finishUtc": "2026-11-25T00:19:14.370161+00:00",
+  "seconds": 35.79,
+  "exitCode": 1,
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "05885963cc281cbf1d178e2f3e677a3293592c9cdb97255d16497968ef711ba1",
+  "workingTreeCodeDiffSha256": "5f5bcd929c61d85f8f444299fe972909a045122fffb3849f8a8784984df95776",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-financial-concurrency-tests.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? components/threadflo/purchase-entry/duplicate-purchase.css\n?? scripts/purchase-atomic-return-tests.ts\n?? supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-receipt-screen-red.log"
+}

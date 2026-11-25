@@ -1,0 +1,34 @@
+{
+  "suite": "acceptance-home",
+  "command": [
+    "npx",
+    "tsx",
+    "scripts/purchase-home-tests.ts"
+  ],
+  "startUtc": "2026-11-25T03:44:50.010592+00:00",
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "d68157292ad0422dd104b6c29a9783bc3ab15ff89196e8e411eb88d484da192d",
+  "workingTreeCodeDiffSha256": "91baa8e90165b0cc6ddbc2dc0bbe2c58daf39df12088996c3f59fd73451f88c8",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+PASS approved Purchase home: unfinished drafts, supplier/invoice search, one photo-first start, explicit single-source returns, canonical More records, scoped bounded catalogue, honest OCR states, empty/error states and navigation tap guard. Browser actions are verified separately.
+
+{
+  "suite": "acceptance-home",
+  "command": [
+    "npx",
+    "tsx",
+    "scripts/purchase-home-tests.ts"
+  ],
+  "startUtc": "2026-11-25T03:44:50.010592+00:00",
+  "finishUtc": "2026-11-25T03:44:50.867046+00:00",
+  "seconds": 0.86,
+  "exitCode": 0,
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "d68157292ad0422dd104b6c29a9783bc3ab15ff89196e8e411eb88d484da192d",
+  "workingTreeCodeDiffSha256": "91baa8e90165b0cc6ddbc2dc0bbe2c58daf39df12088996c3f59fd73451f88c8",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-home.log"
+}

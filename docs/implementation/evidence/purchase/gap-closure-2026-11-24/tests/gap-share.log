@@ -1,0 +1,49 @@
+{
+  "suite": "gap-share",
+  "command": [
+    "env",
+    "THREADFLO_LOCAL_PG_PORT=55494",
+    "npm",
+    "run",
+    "test:share"
+  ],
+  "startUtc": "2026-11-25T02:35:24.514901+00:00",
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "d328e15f4200bc5573becab3a2c365a01b4be01a74b39c8c93ec3232b8d4d61a",
+  "workingTreeCodeDiffSha256": "c6807e8e9a33669e341a9b840e1a6e727c1fde1f8fbed573c3d32fab15fb093a",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+> satvaseekr-os@0.1.0 test:share
+> node --import tsx scripts/share-tests.ts
+
+  ✓ policy: export needs the module's working permission; viewers can't export; unknown intents refused
+  ✓ production: slip has worker, work, item/code, quantity, instructions, due date, agreed rate (or 'to be agreed'), signature line, revision; no internal notes, costs or other workers; print and share create no movement, event or issue
+  ✓ security: no session or wrong token → 401; cross-tenant and unknown records → 404; viewer/sales can't export slips; foreign origins refused
+  ✓ audit: export prepared and handoff recorded in activity_log, with no recipient or delivery claim
+  ✓ product: summary states only reviewed attributes (no AI guesses, costs or supplier data); stock summary counts available pieces only
+  ✓ purchase: original invoice offered only when every page is stored (2 pages, in order); generated record is labelled as Threadflo's, never the supplier's
+
+6 sharing checks passed
+
+{
+  "suite": "gap-share",
+  "command": [
+    "env",
+    "THREADFLO_LOCAL_PG_PORT=55494",
+    "npm",
+    "run",
+    "test:share"
+  ],
+  "startUtc": "2026-11-25T02:35:24.514901+00:00",
+  "finishUtc": "2026-11-25T02:35:27.563599+00:00",
+  "seconds": 3.05,
+  "exitCode": 0,
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "d328e15f4200bc5573becab3a2c365a01b4be01a74b39c8c93ec3232b8d4d61a",
+  "workingTreeCodeDiffSha256": "c6807e8e9a33669e341a9b840e1a6e727c1fde1f8fbed573c3d32fab15fb093a",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/gap-share.log"
+}

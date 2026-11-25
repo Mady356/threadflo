@@ -1,0 +1,36 @@
+Review purchase
+Cotton kurta · verify HSN / GST
+Example Textiles · QA fixture
+EX-1042-FIXTURE · 01 Oct 2026 · Main Godown
+Received items
+20 of 20 pcs received · Main Godown
+Items · 2
+Add item
+Photo
+Cotton kurta
+Supplier article CK18-NV-M
+12 pcs · ₹500/pc
+₹6,000
+Navy
+M 12
+Add colour
+HSN 6206 · GST 5%
++ Add note
+Photo
+Kids shirt
+Supplier article KS07-WH-6Y
+8 pcs · ₹350/pc
+₹2,800
+White
+6Y 8
+Add colour
+HSN 6205 · GST 5%
++ Add note
+Discounts, charges & GST
+Edit ›
+CGST ₹220 · SGST ₹220
+₹9,240
+Invoice and delivery details
+₹9,240 · 20 pcs · 2 items
+Review purchase entry
+Save draft

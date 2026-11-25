@@ -1,0 +1,84 @@
+[invoice-ingestion-client] { id: 'test-invoice', event: 'upload_start', elapsedMs: 1795503293400 }
+[invoice-ingestion-client] { id: 'test-invoice', event: 'upload_start', elapsedMs: 1795503293401 }
+[invoice-ingestion-client] {
+  id: 'test-invoice',
+  event: 'upload_complete',
+  elapsedMs: 1795503293402
+}
+[invoice-ingestion-client] { id: 'test-invoice', event: 'upload_start', elapsedMs: 1795503293402 }
+[invoice-ingestion-client] {
+  id: 'test-invoice',
+  event: 'upload_complete',
+  elapsedMs: 1795503293402
+}
+[invoice-ingestion-client] {
+  id: 'test-invoice',
+  event: 'extraction_queued',
+  elapsedMs: 1795503293403
+}
+[invoice-ingestion-client] { id: 'gap-invoice', event: 'upload_start', elapsedMs: 1795503293403 }
+[invoice-ingestion-client] { id: 'gap-invoice', event: 'upload_start', elapsedMs: 1795503293403 }
+[invoice-ingestion-client] {
+  id: 'gap-invoice',
+  event: 'upload_complete',
+  elapsedMs: 1795503293415
+}
+[invoice-ingestion-client] { id: 'gap-invoice', event: 'upload_start', elapsedMs: 1795503293415 }
+[invoice-ingestion-client] {
+  id: 'gap-invoice',
+  event: 'upload_complete',
+  elapsedMs: 1795503293418
+}
+[invoice-ingestion-client] {
+  id: 'gap-invoice',
+  event: 'extraction_queued',
+  elapsedMs: 1795503293418
+}
+[invoice-ingestion-client] {
+  id: 'camera-recovery',
+  event: 'upload_start',
+  elapsedMs: 1795503293418
+}
+[invoice-ingestion-client] {
+  id: 'camera-recovery',
+  event: 'upload_start',
+  elapsedMs: 1795503293419
+}
+[invoice-ingestion-client] {
+  id: 'camera-recovery',
+  event: 'upload_complete',
+  elapsedMs: 1795503293419
+}
+[invoice-ingestion-client] {
+  id: 'camera-recovery',
+  event: 'extraction_queued',
+  elapsedMs: 1795503293419
+}
+[invoice-ingestion-client] { id: 'id-1', event: 'upload_start', elapsedMs: 1795503292400 }
+[invoice-ingestion-client] { id: 'id-1', event: 'upload_start', elapsedMs: 1795503292401 }
+[invoice-ingestion-client] { id: 'id-1', event: 'upload_complete', elapsedMs: 1795503292401 }
+[invoice-ingestion-client] { id: 'id-1', event: 'upload_complete', elapsedMs: 1795503292401 }
+[invoice-ingestion-client] { id: 'id-1', event: 'pages_corrected', elapsedMs: 1795503292401 }
+[invoice-ingestion-client] { id: 'id-1', event: 'pages_corrected', elapsedMs: 1795503292401 }
+[invoice-ingestion-client] { id: 'id-1', event: 'extraction_queued', elapsedMs: 1795503292401 }
+[invoice-ingestion-client] {
+  id: 'rejected-crop',
+  event: 'upload_start',
+  elapsedMs: 1795503292401
+}
+[invoice-ingestion-client] {
+  id: 'rejected-crop',
+  event: 'upload_complete',
+  elapsedMs: 1795503292401
+}
+[invoice-ingestion-client] {
+  id: 'rejected-crop',
+  event: 'pages_corrected',
+  elapsedMs: 1795503292401
+}
+[invoice-ingestion-client] {
+  id: 'rejected-crop',
+  event: 'extraction_queued',
+  elapsedMs: 1795503292401
+}
+PASS invoice retry checkpoints, same-tab duplicate suppression, original retention until enqueue, and completed-run recovery without reupload; scan sessions retain/retake/reorder/recover locally, finalize once, and derive the corrected page before reading with original fallback.

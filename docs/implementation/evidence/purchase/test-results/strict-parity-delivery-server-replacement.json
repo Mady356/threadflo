@@ -1,0 +1,10 @@
+{
+  "utc": "2026-11-24T09:17:35.411143+00:00",
+  "oldLauncherPid": 9618,
+  "verifiedCommand": "node scripts/purchase-local-review.mjs --production --no-build",
+  "verifiedCwd": "/private/tmp/threadflo-purchase-figma",
+  "signal": "SIGTERM",
+  "port3195ConfirmedClosed": true,
+  "reason": "Release only task-owned superseded c688 optimized server before the next final build; prior metadata/results retained",
+  "unrelatedProcessesChanged": false
+}

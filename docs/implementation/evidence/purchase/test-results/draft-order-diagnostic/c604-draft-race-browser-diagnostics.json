@@ -1,0 +1,14 @@
+{
+  "errors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "failedResponses": [
+    {
+      "method": "PUT",
+      "path": "/api/visual-decomposition/draft",
+      "status": 409,
+      "stage": "preview and initial confirmation"
+    }
+  ]
+}

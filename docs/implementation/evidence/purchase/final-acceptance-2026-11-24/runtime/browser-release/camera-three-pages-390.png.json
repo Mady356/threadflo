@@ -1,0 +1,22 @@
+{
+  "file": "camera-three-pages-390.png",
+  "state": "camera-three-pages",
+  "figmaNode": "2387:1251",
+  "route": "/purchase/purchase-entry?source=photo&draft=36095fbe-740b-4352-a040-6dd4a9bebdcd",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+  "capturedAt": "2026-11-25T03:48:51.289Z",
+  "title": "threadflo",
+  "headings": [
+    "Scan invoice"
+  ],
+  "nodeAnnotations": [
+    "2387:1251"
+  ],
+  "frameworkOverlay": false
+}

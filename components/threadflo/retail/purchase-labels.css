@@ -1,0 +1,72 @@
+/* 2387:7604/7622/7640 composition; shared headers, fields and actions stay canonical. */
+.purchase-labels-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--tf-card);
+  border-radius: 24px 24px 0 0;
+}
+.purchase-labels-content.is-preview {
+  padding-top: 8px;
+  background: var(--tf-background);
+}
+.purchase-labels-content p {
+  margin: 0;
+  font: 400 14px/20px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.purchase-label-card {
+  flex: none;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-card);
+  background: var(--tf-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.purchase-label-card > strong {
+  font: 500 13px/18px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.purchase-label-card > small,
+.purchase-label-card details {
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}
+.purchase-label-card details p {
+  font-size: 11px;
+  line-height: 17px;
+}
+.purchase-label-card details > summary { list-style: none; cursor: pointer; }
+.purchase-label-card details > summary::-webkit-details-marker { display: none; }
+.purchase-label-card details > summary:focus-visible { outline: 2px solid var(--tf-primary); }
+.purchase-label-quantity {
+  display: flex;
+  justify-content: space-between;
+  font: 400 14px/20px var(--tf-font);
+}
+.purchase-label-quantity > :last-child {
+  color: var(--tf-muted);
+  font-size: 13px;
+}
+.purchase-label-barcode {
+  width: 100%;
+  height: 52px;
+  color: var(--tf-ink);
+}
+.purchase-label-paper {
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+}
+.purchase-label-paper svg {
+  max-width: 100%;
+  height: auto;
+  margin-top: 12px;
+}

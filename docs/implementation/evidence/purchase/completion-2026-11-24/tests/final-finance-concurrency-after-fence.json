@@ -1,0 +1,20 @@
+{
+  "suite": "final-finance-concurrency-after-fence",
+  "command": [
+    "env",
+    "THREADFLO_PURCHASE_FINANCE_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_purchase_finance_isolated_20261120",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-financial-concurrency-tests.ts"
+  ],
+  "startUtc": "2026-11-25T00:19:53.518048+00:00",
+  "finishUtc": "2026-11-25T00:19:54.290049+00:00",
+  "seconds": 0.77,
+  "exitCode": 0,
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "0b895ba7397c472375985bf402b59fb7d76faad4c1f1491a09232f8a6eb89330",
+  "workingTreeCodeDiffSha256": "8c0908f64dcfb92ba4cee96875522656b180babeb5ce0a178198c8ae4849afff",
+  "gitStatusAtStart": " M components/threadflo/VoucherForm.tsx\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-financial-concurrency-tests.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? components/threadflo/purchase-entry/duplicate-purchase.css\n?? scripts/purchase-atomic-return-tests.ts\n?? supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-finance-concurrency-after-fence.log"
+}

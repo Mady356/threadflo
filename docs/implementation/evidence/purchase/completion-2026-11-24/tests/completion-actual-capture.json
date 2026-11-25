@@ -1,0 +1,21 @@
+{
+  "suite": "completion-actual-capture",
+  "command": [
+    "env",
+    "PURCHASE_CAPTURE_OUTPUT=/private/tmp/threadflo-purchase-final-completion/actual-capture",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-capture-recovery-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T23:27:39.879072+00:00",
+  "finishUtc": "2026-11-24T23:31:00.665664+00:00",
+  "seconds": 200.78,
+  "exitCode": 0,
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "1c536ddc6dc92bd45ad2984864127346d4e294e0f806d425f978a8ac6c3c7d59",
+  "workingTreeCodeDiffSha256": "07e9918379a9faa888ec99cfb026b505542a6512cabb896552618f9ccb895519",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-actual-capture.log"
+}

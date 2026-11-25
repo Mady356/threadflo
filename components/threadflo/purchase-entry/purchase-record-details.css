@@ -1,0 +1,92 @@
+.purchase-details-workspace {
+  position: fixed;
+  inset: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  background: var(--tf-card);
+  z-index: 45;
+}
+.purchase-details-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.purchase-details-content p,
+.purchase-details-content dl,
+.purchase-details-content dd {
+  margin: 0;
+}
+.purchase-details-content small {
+  display: block;
+  color: var(--tf-muted);
+}
+.purchase-details-content article p {
+  margin-top: 4px;
+}
+.purchase-details-party {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.purchase-details-party > span {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 16px;
+  background: var(--tf-primary-soft);
+}
+.purchase-details-party small {
+  margin-top: 4px;
+}
+.purchase-details-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.purchase-details-row > :last-child {
+  text-align: right;
+}
+.purchase-details-total {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--tf-primary-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.purchase-details-total > strong {
+  font-size: 28px;
+}
+.purchase-linked-card {
+  padding: 20px 16px;
+  border: 1px solid var(--tf-border);
+  border-radius: 18px;
+  background: var(--tf-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.purchase-linked-card > small {
+  overflow-wrap: anywhere;
+}
+.purchase-linked-card dl {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.purchase-details-workspace:has(.purchase-linked-card) {
+  background: var(--tf-background);
+}
+
+.purchase-details-content > .tf-action-navigation { justify-content: space-between; text-align: left; padding: 8px 0; border-radius: 0; border-bottom: 1px solid var(--tf-border); }

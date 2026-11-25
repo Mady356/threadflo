@@ -1,0 +1,26 @@
+{
+  "file": "before-nine-fixes-return-one-item-390.png",
+  "state": "return-one-item",
+  "figmaNode": "2387:9277",
+  "route": "/purchase/purchase-returns?mode=return&purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+  "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+  "capturedAt": "2026-11-24T07:53:06.666Z",
+  "title": "threadflo",
+  "headings": [
+    "Return goods"
+  ],
+  "nodeAnnotations": [
+    "2387:9277"
+  ],
+  "frameworkOverlay": false,
+  "sourceCommit": "6a85a1105e02bb4f9e7238085565b34e60b52ff1",
+  "originalEvidencePath": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-one-item-390.png",
+  "sha256": "786ad83369b2a5838a92c0b5719113579943c2068347a45f67781a9d828dd270",
+  "scope": "Unaltered earlier committed screenshot before the nine scoped visual fixes."
+}

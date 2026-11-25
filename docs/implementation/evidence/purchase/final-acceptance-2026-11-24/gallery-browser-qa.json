@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "checkedAt": "2026-11-25T04:11:37.712Z",
+  "command": "node /private/tmp/threadflo-purchase-final-acceptance/gallery-qa.cjs",
+  "articles": 142,
+  "decodedImages": 281,
+  "visualFailFilter": 2,
+  "visualUnverifiedFilter": 9,
+  "functionalUnverifiedFilter": 18,
+  "searchFilter": 1,
+  "pageErrors": [],
+  "boundary": "Local artifact gallery only; no product state or physical/hosted acceptance inferred"
+}

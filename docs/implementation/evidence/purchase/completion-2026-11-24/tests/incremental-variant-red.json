@@ -1,0 +1,16 @@
+{
+  "suite": "incremental-variant-red",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T22:02:13.645534+00:00",
+  "finishUtc": "2026-11-24T22:02:23.089585+00:00",
+  "seconds": 9.44,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "94dce3c0161ce74bf0fd642657be5cc303a96e3e2b8b99b31f65f1670b9cf5d3",
+  "workingTreeCodeDiffSha256": "36c74e55349e26da8bdd4dbbc69bf351da7d9b5b79946e8e8c1ac1b795874722",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/incremental-variant-red.log"
+}

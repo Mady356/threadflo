@@ -1,0 +1,40 @@
+{
+  "suite": "final-label-unknown-recovery",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-retail-labels-2",
+    "node",
+    "scripts/retail-purchase-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T00:21:11.364073+00:00",
+  "codeRevision": "f9d7bc92440f02f50c2f8f86b609b706f8bd28ba",
+  "sourceManifestSha256": "f6e226e420f2c51bd9ff0e6f770d756f9054ded027022037f5d187e4d6b22dbe",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+PASS actual Purchase route, receipt distinction, same recorded record and durable label request: /private/tmp/threadflo-purchase-final-completion/release-retail-labels-2
+
+{
+  "suite": "final-label-unknown-recovery",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-retail-labels-2",
+    "node",
+    "scripts/retail-purchase-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T00:21:11.364073+00:00",
+  "finishUtc": "2026-11-25T00:21:24.608339+00:00",
+  "seconds": 13.25,
+  "exitCode": 0,
+  "codeRevision": "f9d7bc92440f02f50c2f8f86b609b706f8bd28ba",
+  "sourceManifestSha256": "f6e226e420f2c51bd9ff0e6f770d756f9054ded027022037f5d187e4d6b22dbe",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-label-unknown-recovery.log"
+}

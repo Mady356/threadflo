@@ -1,0 +1,102 @@
+[
+  {
+    "node": "2387:2601",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=8031a7e3-b558-4c4f-8116-47cbcf2114f6",
+    "checks": [
+      "A browser MediaStream reaches the live video with decoded frames.",
+      "The shutter is enabled only after readiness; this is simulated camera evidence, not physical hardware."
+    ],
+    "at": "2026-11-25T02:50:53.167Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:2615",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=8031a7e3-b558-4c4f-8116-47cbcf2114f6",
+    "checks": [
+      "Taking a frame produces actual review image bytes from the simulated stream.",
+      "The photo is not retained until Use photo."
+    ],
+    "at": "2026-11-25T02:50:53.266Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:2635",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=7406b9d7-0970-441f-aba1-1483d991c545",
+    "checks": [
+      "The optional camera opens with the correct Kids shirt / White / 6Y context.",
+      "Decoded simulated-browser frames enable capture without claiming a physical device."
+    ],
+    "at": "2026-11-25T02:50:54.930Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:2649",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=7406b9d7-0970-441f-aba1-1483d991c545",
+    "checks": [
+      "The review image belongs to the selected Kids variant.",
+      "Retake returns to a fresh live stream without overwriting the Cotton photograph."
+    ],
+    "at": "2026-11-25T02:50:55.065Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:2669",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=7406b9d7-0970-441f-aba1-1483d991c545",
+    "checks": [
+      "The photo flow targets Cotton / Navy / L separately from its M variant.",
+      "No product or stock identity is created by opening the camera."
+    ],
+    "at": "2026-11-25T02:50:55.382Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:2679",
+    "route": "http://localhost:3194/purchase/purchase-entry?draft=7406b9d7-0970-441f-aba1-1483d991c545",
+    "checks": [
+      "The captured review retains the L context and source article.",
+      "Retake discards the unretained candidate and reopens the live stream."
+    ],
+    "at": "2026-11-25T02:50:55.481Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:1047",
+    "route": "http://localhost:3194/purchase/purchase-entry?source=photo&draft=a41533ba-3d09-4890-9f7e-d20d34c318fd",
+    "checks": [
+      "The invoice scanner reaches ready decoded browser video with zero retained pages.",
+      "Read invoice remains disabled until an original page is retained; physical hardware is not accepted."
+    ],
+    "at": "2026-11-25T02:50:56.720Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:1532",
+    "route": "http://localhost:3194/purchase/purchase-entry?source=photo&draft=a41533ba-3d09-4890-9f7e-d20d34c318fd",
+    "checks": [
+      "The upload chooser exposes actual photo-library and PDF controls.",
+      "Cancel returns to the unchanged live invoice capture."
+    ],
+    "at": "2026-11-25T02:50:56.835Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:1564",
+    "route": "http://localhost:3194/purchase/purchase-entry?source=photo&draft=a41533ba-3d09-4890-9f7e-d20d34c318fd",
+    "checks": [
+      "An actual IndexedDB page-write failure retains the unsaved candidate for explicit retry.",
+      "Reading/posting remains blocked; the fixture source bytes are not replaced or lost."
+    ],
+    "at": "2026-11-25T02:50:56.933Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  },
+  {
+    "node": "2387:1557",
+    "route": "http://localhost:3194/purchase/purchase-entry?source=photo&draft=a41533ba-3d09-4890-9f7e-d20d34c318fd",
+    "checks": [
+      "Unavailable upload configuration pauses reading with the actual retained original intact.",
+      "Retry, review saved pages and manual continuation remain available; no OCR result is substituted."
+    ],
+    "at": "2026-11-25T02:50:57.148Z",
+    "boundary": "Actual local operational UI; fictional substituted API responses; physical devices/providers not accepted."
+  }
+]

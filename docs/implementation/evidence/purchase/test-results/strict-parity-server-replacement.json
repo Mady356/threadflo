@@ -1,0 +1,9 @@
+{
+  "utc": "2026-11-24T09:05:52.855367+00:00",
+  "oldLauncherPid": 46802,
+  "verifiedCommand": "node scripts/purchase-local-review.mjs --production --no-build",
+  "verifiedCwd": "/private/tmp/threadflo-purchase-figma",
+  "signal": "SIGTERM",
+  "port3195ConfirmedClosed": true,
+  "unrelatedProcessesChanged": false
+}

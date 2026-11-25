@@ -1,0 +1,160 @@
+{
+  "suite": "actual-twenty-return-dev-4",
+  "command": [
+    "env",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3197",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/actual-twenty-return-dev-4",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T23:13:26.362829+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "4f003f7759d79b1f2f406d01722bab168a184156c1fbda6cc7449fc2c222186f",
+  "workingTreeCodeDiffSha256": "a9feb88305beb6b51b4ad04537e46ed40853dded01acee595b0525696864dd6a",
+  "gitStatusAtStart": " M components/os/ProductCodeScannerDialog.tsx\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/invoice-capture.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-return.css\n M components/threadflo/retail/purchase-review.css\n M docs/implementation/evidence/purchase/runtime/purchase-entry-D01.pdf\n M docs/implementation/evidence/purchase/runtime/purchase-entry-pagination.pdf\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? components/threadflo/retail/PurchaseShareFiles.tsx\n?? components/threadflo/retail/purchase-share.css\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-original-viewer-hydration-e2e.ts\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  {
+    accounting_date: '2026-11-24',
+    accounting_status: 'needs_attention',
+-   actor_id: '2fcd3d32-167c-4252-92e9-d4edcfa3dae0',
+-   business_id: '1a8cc51a-1b0b-417d-b18d-9193cc3a4a33',
+    corrected_value: 510,
+    created_at: '2026-11-24T23:14:29.247818+00:00',
+    id: '30e66800-178f-49f0-9f80-c80c394dc704',
+    original_value: 500,
+-   purchase_id: 'd4c9823a-6815-4311-9ca3-3c3cb392188c',
+    reason: 'Fictional local retained-unit verification',
+    request: {
+      basisVersion: 'b8162f54783f70e838d40656938bd426',
+      date: '2026-11-24',
+      id: '30e66800-178f-49f0-9f80-c80c394dc704',
+...
+    revision: 1,
+-   source_document: {
+-     conf: {},
+-     confirmed: true,
+-     form: 'pe',
+-     h: {
+-       approved_by: '2fcd3d32-167c-4252-92e9-d4edcfa3dae0',
+-       bill_no: 'TWENTY-bed3e7f6',
+-       capture_pages: '[{"id":"4689f897-46bd-47e7-8722-c3a668b8ba1a","url":"/api/capture/assets/4689f897-46bd-47e7-8722-c3a668b8ba1a","mime":"image/png"},{"id":"6205a015-b835-45ec-a067-57d7298f3e73","url":"/api/capture/assets/6205a015-b835-45ec-a067-57d7298f3e73","mime":"image/png"}]',
+-       company_entity_id: 'e85c408d-fb16-458d-994a-f32e10947107',
+-       date: '2026-11-24',
+-       godown: '969e8c11-611a-47e7-99f9-adf33cbf520f',
+-       item_identity_version: 3,
+-       item_naming_rule: '{"fields":["who","product","design","colour"],"version":2,"separator":"/","colourLabels":{"red":"Red","blue":"Blue","grey":"Grey","navy":"Navy","pink":"Pink","teal":"Teal","beige":"Beige","black":"Black","brown":"Brown","green":"Green","ivory":"Ivory","other":"Other","peach":"Peach","white":"White","maroon":"Maroon","orange":"Orange","purple":"Purple","yellow":"Yellow","mustard":"Mustard","lavender":"Lavender","gold_tone":"Gold","copper_tone":"Copper","multicolour":"Multicolour","silver_tone":"Silver"},"productLabels":{"kurta":"Kurta","other":"Other","saree":"Saree","fabric":"Fabric","kurta_set":"Kurta set","uncategorised":"Uncategorised"},"supplierLabels":{}}',
+-       party: '70f4559b-f152-4f4e-8e9f-1a332e1f2091',
+-       physical_receipt_confirmed: true,
+-       purchase_draft_id: '2108aea8-8a22-450c-b0e7-7c844a48a7df',
+-       purchase_manual_entry: true,
+-       purchase_receiving_version: 1,
+-       purchase_stage: 'posted',
+-       purchase_supplier_state: 'matched',
+-       receipt_revision: 1,
+-       retailRequestHash: 'ec3fc7a7a5a8e29f552d070a3a522dc76d19501f93fc80d364cc43f7e10b8548',
+-       retail_matching_key: '["e85c408d-fb16-458d-994a-f32e10947107","70f4559b-f152-4f4e-8e9f-1a332e1f2091","Example Textiles · Fictional",null,[["2cd44d3d-db0b-4caf-b612-ccff9dda1aed","CK20-bed3e7f6","kurta","Cotton kurta",null],["70d9c4d5-2107-47c3-8b05-3fad248d5e12","KS20-bed3e7f6","shirt","Kids shirt",null]]]',
+-       reverse: false,
+-       supplier_name: 'Example Textiles · Fictional',
+-       tax_treatment: 'cgst_sgst'
+-     },
+-     history: [
+-       {
+-         at: '2026-11-24T23:14:07.765227+00:00',
+-         detail: 'Additional receipt on the same purchase',
+-         eventId: '5d546f20-e97e-4923-b65f-634aae7e7e61',
+-         title: 'Received items saved'
+-       }
+-     ],
+-     id: '2108aea8-8a22-450c-b0e7-7c844a48a7df',
+-     lines: [
+-       {
+-         category: 'kurta',
+-         code: 'ET/Kurta/CK20-bed3e7f6',
+-         gst: 5,
+-         hsn: '6206',
+-         id: '2cd44d3d-db0b-4caf-b612-ccff9dda1aed',
+-         matchCandidates: '[]',
+-         name: 'Cotton kurta',
+-         needsSetup: false,
+-         pid: 'dadd360b-bd03-4771-84ba-bc27a9e75f96',
+-         purchaseMatch: 'new',
+-         purchaseNewItem: true,
+-         qty: 12,
+-         rate: 500,
+-         receiptPartitions: '[{"id": "navy-m", "size": "M", "colour": "Navy", "location": "969e8c11-611a-47e7-99f9-adf33cbf520f", "quantity": 8}, {"id": "navy-l", "size": "L", "colour": "Navy", "location": "969e8c11-611a-47e7-99f9-adf33cbf520f", "quantity": 4}, {"id": "2cd44d3d-db0b-4caf-b612-ccff9dda1aed:unspecified", "colour": "", "location": "969e8c11-611a-47e7-99f9-adf33cbf520f", "quantity": 0}]',
+-         receiptVariantPlan: '[{"colour":"Navy","size":"M","quantity":8},{"colour":"Navy","size":"L","quantity":4}]',
+-         receivedQty: 12,
+-         supplierCode: 'CK20-bed3e7f6',
+-         unit: 'pcs'
+-       },
+-       {
+-         category: 'shirt',
+-         code: 'ET/shirt/KS20-bed3e7f6',
+-         gst: 5,
+-         hsn: '6205',
+-         id: '70d9c4d5-2107-47c3-8b05-3fad248d5e12',
+-         matchCandidates: '[]',
+-         name: 'Kids shirt',
+-         needsSetup: false,
+-         pid: 'fb85a906-7ac6-4231-85f8-e8f5f6f7fe54',
+-         purchaseMatch: 'new',
+-         purchaseNewItem: true,
+-         qty: 8,
+-         rate: 350,
+-         receiptPartitions: '[{"id": "white-6y", "size": "6Y", "colour": "White", "location": "969e8c11-611a-47e7-99f9-adf33cbf520f", "quantity": 8}]',
+-         receivedQty: 8,
+-         supplierCode: 'KS20-bed3e7f6',
+-         unit: 'pcs'
+-       }
+-     ],
+-     recordId: 'd4c9823a-6815-4311-9ca3-3c3cb392188c',
+-     source: 'photo',
+-     sourceTotal: 9240,
+-     sourceUrl: '/api/capture/assets/4689f897-46bd-47e7-8722-c3a668b8ba1a'
+-   },
+    target: 'line:2cd44d3d-db0b-4caf-b612-ccff9dda1aed',
+    tax_snapshot: {
+      after: 8295,
+      base: 100,
+      before: 8190,
+
+    at main (/private/tmp/threadflo-purchase-figma/scripts/purchase-twenty-piece-e2e.ts:196:12) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [Object],
+  expected: [Object],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+{
+  "suite": "actual-twenty-return-dev-4",
+  "command": [
+    "env",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3197",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/actual-twenty-return-dev-4",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T23:13:26.362829+00:00",
+  "finishUtc": "2026-11-24T23:14:30.425651+00:00",
+  "seconds": 64.06,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "4f003f7759d79b1f2f406d01722bab168a184156c1fbda6cc7449fc2c222186f",
+  "workingTreeCodeDiffSha256": "a9feb88305beb6b51b4ad04537e46ed40853dded01acee595b0525696864dd6a",
+  "gitStatusAtStart": " M components/os/ProductCodeScannerDialog.tsx\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/invoice-capture.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-return.css\n M components/threadflo/retail/purchase-review.css\n M docs/implementation/evidence/purchase/runtime/purchase-entry-D01.pdf\n M docs/implementation/evidence/purchase/runtime/purchase-entry-pagination.pdf\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? components/threadflo/retail/PurchaseShareFiles.tsx\n?? components/threadflo/retail/purchase-share.css\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-original-viewer-hydration-e2e.ts\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/actual-twenty-return-dev-4.log"
+}

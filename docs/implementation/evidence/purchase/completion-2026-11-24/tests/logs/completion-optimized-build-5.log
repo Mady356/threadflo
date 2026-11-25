@@ -1,0 +1,817 @@
+{
+  "applicationSourceManifestSha256": "5e645b2ea7f4eb25a565ee792f708c44d481dcee330bf12b148dad6ff46036c9",
+  "applicationCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "startUtc": "2026-11-25T00:07:36.102772+00:00",
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "environment": "local Supabase API127.0.0.1:55421 / DB127.0.0.1:55422 only; NEXT_DIST_DIR=.next-purchase-production; NODE_ENV=production; ACCOUNTING_USE_MEMORY=1; inherited hosted/provider/ERP credentials removed"
+}
+
+> satvaseekr-os@0.1.0 build
+> next build
+
+   ▲ Next.js 15.5.19
+
+   Creating an optimized production build ...
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ Compiled successfully in 11.0s
+   Linting and checking validity of types ...
+
+./app/accounting/page.tsx
+25:6  Warning: React Hook useEffect has missing dependencies: 'tab' and 'visibleTabs'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+./app/add/page.tsx
+157:62  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/flow/page.tsx
+349:56  Warning: React Hook useMemo has a missing dependency: 's'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./app/print/person-id/[id]/page.tsx
+27:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/products/[id]/page.tsx
+715:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+1195:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/profiles/[id]/page.tsx
+105:67  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/settings/page.tsx
+43:6  Warning: React Hook useEffect has missing dependencies: 'tab' and 'visibleTabs'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+./components/design-review/pickers.tsx
+360:6  Warning: React Hook useEffect has a missing dependency: 'resolve'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./components/design-review/record-sheets.tsx
+269:6  Warning: React Hook useEffect has missing dependencies: 'purchase', 'sale', 'slip', 'state.items', and 'state.media'. Either include them or remove the dependency array. If 'setSelected' needs the current value of 'purchase', you can also switch to useReducer instead of useState and read 'purchase' in the reducer.  react-hooks/exhaustive-deps
+373:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/design-review/sales.tsx
+236:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/design-review/ui.tsx
+330:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/master/InventoryMasterWorkspace.tsx
+193:6  Warning: React Hook useMemo has a missing dependency: 's'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+540:23  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+542:23  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+673:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/master/ProductionWorkspace.tsx
+185:6  Warning: React Hook useEffect has missing dependencies: 'tab' and 'visibleTabs'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+215:6  Warning: React Hook useEffect has a missing dependency: 's'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+226:6  Warning: React Hook useEffect has a missing dependency: 's'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./components/master/ProfilesWorkspace.tsx
+349:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/master/PurchaseWorkspace.tsx
+136:6  Warning: React Hook useEffect has missing dependencies: 'tab' and 'visibleTabs'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+./components/master/SalesWorkspace.tsx
+394:12  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/my-work/MyWorkWorkspace.tsx
+2230:6  Warning: React Hook useEffect has a missing dependency: 'makeRow'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./components/os/EvidenceMediaCard.tsx
+7:209  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/os/ProductPassportCard.tsx
+70:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/os/ProductPassportFinder.tsx
+338:33  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/passport/PassportOverview.tsx
+151:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+219:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+539:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/passport/PhotoShadePicker.tsx
+70:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/passport/ProductImageViewer.tsx
+157:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/passport/SharedPassport.tsx
+1294:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+1403:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/production/CreateIssueSlipDrawer.tsx
+181:40  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/profiles/PerformancePersonCard.tsx
+80:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/profiles/ProfileIdentityCard.tsx
+50:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+121:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/share/ShareSheet.tsx
+175:32  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+254:42  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/ApprovedIcon.tsx
+4:10  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/CodeRules.tsx
+220:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+228:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/ColourInventory.tsx
+53:387  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+70:91  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+73:248  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+89:419  Warning: React Hook useEffect has a missing dependency: 'row.asset'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+100:12  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/Connections.tsx
+78:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/ContactEditor.tsx
+165:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/CustomerEditor.tsx
+298:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/Customers.tsx
+14:7  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+104:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+326:7  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/Desk.tsx
+141:22  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+283:50  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/Employees.tsx
+234:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+280:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/GodownEditor.tsx
+125:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/Godowns.tsx
+85:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/Intelligence.tsx
+34:1160  Warning: The attribute aria-selected is not supported by the role button. This role is implicit on the element button.  jsx-a11y/role-supports-aria-props
+
+./components/threadflo/ItemCapture.tsx
+335:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/ItemMasterV2.tsx
+257:27  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/MasterRecords.tsx
+477:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/NewMasterItem.tsx
+320:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/PartyAccount.tsx
+163:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+287:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+312:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+347:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/PurchaseInvoiceDocument.tsx
+269:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/PurchasePhotoReview.tsx
+128:50  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+186:40  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+232:462  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/RetainedItemPhoto.tsx
+98:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/VoucherForm.tsx
+120:4  Warning: React Hook useLayoutEffect has missing dependencies: 'purchaseId' and 'router'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+187:4  Warning: React Hook useEffect has a missing dependency: 'doc'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+190:1063  Warning: React Hook useEffect has a missing dependency: 'doc'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+364:210  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/production/JobListCard.tsx
+38:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/production/JobReceive.tsx
+174:285  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/production/MultiIssueReceive.tsx
+192:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+238:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+409:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/production/TransferWorkspace.tsx
+291:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/purchase-entry/DuplicatePurchase.tsx
+38:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx
+37:16  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/purchase-entry/InvoiceScanPreview.tsx
+39:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/purchase-entry/InvoiceSource.tsx
+66:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/purchase-entry/PurchaseCamera.tsx
+449:37  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+536:47  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+690:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+705:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+734:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+881:20  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/purchase-entry/PurchaseEntry.tsx
+320:5  Warning: React Hook useEffect has missing dependencies: 'colourFlow', 'continueColourPhotos', and 'doc'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+436:5  Warning: React Hook useEffect has a missing dependency: 'retailFlow'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+460:6  Warning: React Hook useEffect has a missing dependency: 'retailFlow'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+967:844  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+1160:214  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+1290:36  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/purchase-entry/PurchaseHome.tsx
+94:396  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+97:75  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+100:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/purchase-entry/PurchaseReview.tsx
+35:239  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/purchase-entry/ScanPages.tsx
+36:51  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/retail/ColourEditor.tsx
+26:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/retail/PurchasePreparation.tsx
+649:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+652:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/retail/PurchaseReturn.tsx
+779:27  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+872:25  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/retail/PurchaseReview.tsx
+235:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+242:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+267:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+281:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+307:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+310:23  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+414:98  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+432:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/retail/PurchaseShareFiles.tsx
+74:281  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+82:237  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+82:329  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/retail/PurchaseVariants.tsx
+101:176  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+121:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+124:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+215:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/retail/ReceiptAllocations.tsx
+55:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+164:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/retail/ReceiptColours.tsx
+17:139  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/retail/RecordedPurchase.tsx
+136:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/sales/CatalogueFilters.tsx
+109:5  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+247:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/sales/CustomerProfile.tsx
+189:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/sales/DraftSales.tsx
+160:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/sales/RefundDetails.tsx
+123:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+444:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/sales/ReturnSettlement.tsx
+45:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+141:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/sales/SalesCatalogue.tsx
+242:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+259:21  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/sales/SalesOrders.tsx
+25:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/threadflo/sales/useSalesVisit.ts
+113:6  Warning: React Hook useEffect has a missing dependency: 'initial.document.h.company_entity_id'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./components/threadflo/ui.tsx
+100:7  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+136:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+145:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+232:7  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+311:7  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+326:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+380:7  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+416:9  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+461:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+610:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/vision/ClothingEnrichment.tsx
+94:193  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/vision/ClothingSuggestions.tsx
+33:220  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/vision/EvidenceCrop.tsx
+10:3  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/vision/GuidedProductCamera.tsx
+78:18  Warning: The ref value 'generation.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'generation.current' to a variable inside the effect, and use that variable in the cleanup function.  react-hooks/exhaustive-deps
+397:17  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/vision/PageCorners.tsx
+14:193  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/vision/SourceCapture.tsx
+52:234  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./components/vision/VisualEvidenceReview.tsx
+17:40  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./lib/os-store.tsx
+1035:6  Warning: React Hook useEffect has a missing dependency: 'applyOperationalSnapshot'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+1073:6  Warning: React Hook useEffect has missing dependencies: 'accounting', 'activeEntityId', 'activeUserId', 'analyticsAsOf', 'businessGroup', 'companyEntities', 'customerPassports', 'entityAccess', 'itemMasters', 'jobIssueSlips', 'jobReceiveRecords', 'jobReceives', 'locations', 'media', 'productVersions', 'purchaseLines', 'saleLines', and 'users'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+   Collecting page data ...
+   Generating static pages (0/302) ...
+   Generating static pages (75/302) 
+   Generating static pages (150/302) 
+   Generating static pages (226/302) 
+ ✓ Generating static pages (302/302)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                                     Size  First Load JS
+┌ ƒ /                                                         2.7 kB         178 kB
+├ ƒ /_not-found                                              1.01 kB         106 kB
+├ ƒ /accounting                                              3.45 kB         269 kB
+├ ƒ /add                                                     7.03 kB         270 kB
+├ ƒ /alterations                                               196 B         276 kB
+├ ƒ /api/auth/activate                                         891 B         105 kB
+├ ƒ /api/auth/me                                               891 B         105 kB
+├ ƒ /api/auth/provision                                        891 B         105 kB
+├ ƒ /api/auth/register                                         891 B         105 kB
+├ ƒ /api/auth/resend                                           891 B         105 kB
+├ ƒ /api/auth/signout                                          891 B         105 kB
+├ ƒ /api/bridge/agent/heartbeat                                891 B         105 kB
+├ ƒ /api/bridge/agent/logs                                     891 B         105 kB
+├ ƒ /api/bridge/agent/pair                                     891 B         105 kB
+├ ƒ /api/bridge/agent/poll                                     891 B         105 kB
+├ ƒ /api/bridge/agent/print-jobs/[id]                          891 B         105 kB
+├ ƒ /api/bridge/agent/sync-jobs/[id]                           891 B         105 kB
+├ ƒ /api/bridge/agent/token                                    891 B         105 kB
+├ ƒ /api/bridge/agent/workspace                                891 B         105 kB
+├ ƒ /api/bridge/cloud/worker                                   891 B         105 kB
+├ ƒ /api/bridge/devices/[id]                                   891 B         105 kB
+├ ƒ /api/bridge/devices/pairing-codes                          891 B         105 kB
+├ ƒ /api/bridge/diagnostics                                    891 B         105 kB
+├ ƒ /api/bridge/documents                                      891 B         105 kB
+├ ƒ /api/bridge/erp                                            891 B         105 kB
+├ ƒ /api/bridge/erp/[id]                                       891 B         105 kB
+├ ƒ /api/bridge/erp/[id]/identities                            891 B         105 kB
+├ ƒ /api/bridge/erp/[id]/receipts                              891 B         105 kB
+├ ƒ /api/bridge/erp/[id]/shop                                  891 B         105 kB
+├ ƒ /api/bridge/erp/financial-status                           891 B         105 kB
+├ ƒ /api/bridge/erp/post                                       891 B         105 kB
+├ ƒ /api/bridge/erp/purchases                                  891 B         105 kB
+├ ƒ /api/bridge/erp/supplier-payments                          891 B         105 kB
+├ ƒ /api/bridge/identities/search                              891 B         105 kB
+├ ƒ /api/bridge/jobs/[source]/[id]                             891 B         105 kB
+├ ƒ /api/bridge/onboarding                                     891 B         105 kB
+├ ƒ /api/bridge/preview                                        891 B         105 kB
+├ ƒ /api/bridge/print-jobs                                     891 B         105 kB
+├ ƒ /api/bridge/print-jobs/[id]                                891 B         105 kB
+├ ƒ /api/bridge/printers                                       891 B         105 kB
+├ ƒ /api/bridge/printers/[id]                                  891 B         105 kB
+├ ƒ /api/bridge/receipt-evidence/[id]                          891 B         105 kB
+├ ƒ /api/bridge/settings                                       891 B         105 kB
+├ ƒ /api/bridge/status                                         891 B         105 kB
+├ ƒ /api/bridge/sync                                           891 B         105 kB
+├ ƒ /api/bridge/sync-jobs/[id]                                 891 B         105 kB
+├ ƒ /api/bridge/templates                                      891 B         105 kB
+├ ƒ /api/bridge/templates/[id]                                 891 B         105 kB
+├ ƒ /api/bridge/zoho                                           891 B         105 kB
+├ ƒ /api/capture/assets                                        891 B         105 kB
+├ ƒ /api/capture/assets/[id]                                   891 B         105 kB
+├ ƒ /api/capture/assets/[id]/finalize                          891 B         105 kB
+├ ƒ /api/capture/assets/[id]/perspective                       891 B         105 kB
+├ ƒ /api/capture/invoices/start                                891 B         105 kB
+├ ƒ /api/capture/profiles                                      891 B         105 kB
+├ ƒ /api/capture/profiles/[id]                                 891 B         105 kB
+├ ƒ /api/capture/profiles/[id]/category                        891 B         105 kB
+├ ƒ /api/capture/profiles/[id]/visual-labels                   891 B         105 kB
+├ ƒ /api/capture/runs                                          891 B         105 kB
+├ ƒ /api/capture/runs/[id]                                     891 B         105 kB
+├ ƒ /api/capture/runs/[id]/breakdown                           891 B         105 kB
+├ ƒ /api/capture/selection                                     891 B         105 kB
+├ ƒ /api/colour-inventory                                      891 B         105 kB
+├ ƒ /api/colour-inventory/[id]/colour                          891 B         105 kB
+├ ƒ /api/communications/automations                            891 B         105 kB
+├ ƒ /api/communications/connection                             891 B         105 kB
+├ ƒ /api/communications/contacts                               891 B         105 kB
+├ ƒ /api/communications/contacts/[id]                          891 B         105 kB
+├ ƒ /api/communications/contacts/connect                       891 B         105 kB
+├ ƒ /api/communications/contacts/link                          891 B         105 kB
+├ ƒ /api/communications/conversations/[id]                     891 B         105 kB
+├ ƒ /api/communications/conversations/[id]/reply               891 B         105 kB
+├ ƒ /api/communications/conversations/[id]/seen                891 B         105 kB
+├ ƒ /api/communications/dev/simulate                           891 B         105 kB
+├ ƒ /api/communications/inbox                                  891 B         105 kB
+├ ƒ /api/communications/outbox/[id]                            891 B         105 kB
+├ ƒ /api/communications/production/jobs/[id]                   891 B         105 kB
+├ ƒ /api/communications/production/summary                     891 B         105 kB
+├ ƒ /api/communications/status                                 891 B         105 kB
+├ ƒ /api/communications/webhooks/whatsapp                      891 B         105 kB
+├ ƒ /api/demo/seed                                             891 B         105 kB
+├ ƒ /api/dev/local-session                                     891 B         105 kB
+├ ƒ /api/integrations/accounting/enqueue                       891 B         105 kB
+├ ƒ /api/integrations/zoho/callback                            891 B         105 kB
+├ ƒ /api/integrations/zoho/connect                             891 B         105 kB
+├ ƒ /api/integrations/zoho/disconnect                          891 B         105 kB
+├ ƒ /api/integrations/zoho/organizations                       891 B         105 kB
+├ ƒ /api/integrations/zoho/select-organization                 891 B         105 kB
+├ ƒ /api/integrations/zoho/status                              891 B         105 kB
+├ ƒ /api/integrations/zoho/test                                891 B         105 kB
+├ ƒ /api/intelligence/ask                                      891 B         105 kB
+├ ƒ /api/intelligence/evaluate                                 891 B         105 kB
+├ ƒ /api/intelligence/explore                                  891 B         105 kB
+├ ƒ /api/intelligence/improvement                              891 B         105 kB
+├ ƒ /api/intelligence/invoice                                  891 B         105 kB
+├ ƒ /api/intelligence/knowledge                                891 B         105 kB
+├ ƒ /api/intelligence/predictions                              891 B         105 kB
+├ ƒ /api/intelligence/workspace                                891 B         105 kB
+├ ƒ /api/internal/living-map/assessments                       891 B         105 kB
+├ ƒ /api/internal/living-map/graph                             891 B         105 kB
+├ ƒ /api/internal/living-map/nodes/[id]                        891 B         105 kB
+├ ƒ /api/internal/living-map/nodes/[id]/agent-context          891 B         105 kB
+├ ƒ /api/internal/living-map/nodes/[id]/metrics                891 B         105 kB
+├ ƒ /api/internal/living-map/overview                          891 B         105 kB
+├ ƒ /api/internal/ops/issues/[id]                              891 B         105 kB
+├ ƒ /api/internal/ops/prune                                    891 B         105 kB
+├ ƒ /api/internal/ops/signals                                  891 B         105 kB
+├ ƒ /api/internal/product-analysis                             891 B         105 kB
+├ ƒ /api/internal/product-capture-readiness                    891 B         105 kB
+├ ƒ /api/invoices/confirm                                      891 B         105 kB
+├ ƒ /api/invoices/drafts                                       891 B         105 kB
+├ ƒ /api/invoices/read                                         891 B         105 kB
+├ ƒ /api/item-code-lookup                                      891 B         105 kB
+├ ƒ /api/item-master                                           891 B         105 kB
+├ ƒ /api/item-naming                                           891 B         105 kB
+├ ƒ /api/observability/client-error                            891 B         105 kB
+├ ƒ /api/ocr                                                   891 B         105 kB
+├ ƒ /api/ocr/document                                          891 B         105 kB
+├ ƒ /api/ocr/invoice                                           891 B         105 kB
+├ ƒ /api/ocr/product-photo                                     891 B         105 kB
+├ ƒ /api/ocr/status                                            891 B         105 kB
+├ ƒ /api/onboarding/business                                   891 B         105 kB
+├ ƒ /api/onboarding/invitations                                891 B         105 kB
+├ ƒ /api/onboarding/invitations/[token]                        891 B         105 kB
+├ ƒ /api/onboarding/invitations/[token]/accept                 891 B         105 kB
+├ ƒ /api/onboarding/otp/send                                   891 B         105 kB
+├ ƒ /api/operational/migrate-local                             891 B         105 kB
+├ ƒ /api/operational/mutate                                    891 B         105 kB
+├ ƒ /api/operational/query                                     891 B         105 kB
+├ ƒ /api/production/home                                       891 B         105 kB
+├ ƒ /api/production/jobs/[id]                                  891 B         105 kB
+├ ƒ /api/production/media                                      891 B         105 kB
+├ ƒ /api/production/orders                                     891 B         105 kB
+├ ƒ /api/production/orders/history                             891 B         105 kB
+├ ƒ /api/production/orders/media                               891 B         105 kB
+├ ƒ /api/production/products/search                            891 B         105 kB
+├ ƒ /api/production/receive-batch                              891 B         105 kB
+├ ƒ /api/production/slip                                       891 B         105 kB
+├ ƒ /api/production/stock/search                               891 B         105 kB
+├ ƒ /api/production/transfers                                  891 B         105 kB
+├ ƒ /api/production/workers/search                             891 B         105 kB
+├ ƒ /api/production/workspace                                  891 B         105 kB
+├ ƒ /api/products/[id]/catalog-lifecycle                       891 B         105 kB
+├ ƒ /api/products/[id]/passport                                891 B         105 kB
+├ ƒ /api/products/[id]/passport/legacy-photo/[media]           891 B         105 kB
+├ ƒ /api/products/[id]/passport/photo/[asset]                  891 B         105 kB
+├ ƒ /api/products/[id]/tax-profile                             891 B         105 kB
+├ ƒ /api/purchase-invoices/adjustments                         891 B         105 kB
+├ ƒ /api/purchase-invoices/credit-file                         891 B         105 kB
+├ ƒ /api/purchase-invoices/discard                             891 B         105 kB
+├ ƒ /api/purchase-invoices/identity                            891 B         105 kB
+├ ƒ /api/purchase-invoices/items                               891 B         105 kB
+├ ƒ /api/purchase-invoices/lifecycle                           891 B         105 kB
+├ ƒ /api/purchase-invoices/linked-records                      891 B         105 kB
+├ ƒ /api/purchase-invoices/masters                             891 B         105 kB
+├ ƒ /api/purchase-invoices/match                               891 B         105 kB
+├ ƒ /api/purchase-invoices/receiving                           891 B         105 kB
+├ ƒ /api/purchase-invoices/return-batch                        891 B         105 kB
+├ ƒ /api/purchase-invoices/return-origins                      891 B         105 kB
+├ ƒ /api/purchase-invoices/reversal                            891 B         105 kB
+├ ƒ /api/purchase-invoices/share-post                          891 B         105 kB
+├ ƒ /api/purchase-invoices/source                              891 B         105 kB
+├ ƒ /api/purchase-invoices/supplier-credit                     891 B         105 kB
+├ ƒ /api/purchase-invoices/tax-review                          891 B         105 kB
+├ ƒ /api/purchase-invoices/worklist                            891 B         105 kB
+├ ƒ /api/retail/colours                                        891 B         105 kB
+├ ƒ /api/retail/purchase-labels                                891 B         105 kB
+├ ƒ /api/sales/catalogue                                       891 B         105 kB
+├ ƒ /api/sales/customer-balance                                891 B         105 kB
+├ ƒ /api/sales/customer-permission                             891 B         105 kB
+├ ƒ /api/sales/customer-profile                                891 B         105 kB
+├ ƒ /api/sales/customer-verification                           891 B         105 kB
+├ ƒ /api/sales/customers                                       891 B         105 kB
+├ ƒ /api/sales/drafts                                          891 B         105 kB
+├ ƒ /api/sales/home                                            891 B         105 kB
+├ ƒ /api/sales/media                                           891 B         105 kB
+├ ƒ /api/sales/orders                                          891 B         105 kB
+├ ƒ /api/sales/pieces                                          891 B         105 kB
+├ ƒ /api/sales/refunds                                         891 B         105 kB
+├ ƒ /api/sales/return-disposition                              891 B         105 kB
+├ ƒ /api/sales/visits                                          891 B         105 kB
+├ ƒ /api/sales/visits/[id]/eway                                891 B         105 kB
+├ ƒ /api/sales/visits/[id]/invoice                             891 B         105 kB
+├ ƒ /api/sales/visits/[id]/invoice/pages                       891 B         105 kB
+├ ƒ /api/share/authorize                                       891 B         105 kB
+├ ƒ /api/share/production/jobs/[id]/slip                       891 B         105 kB
+├ ƒ /api/share/products                                        891 B         105 kB
+├ ƒ /api/support/issues                                        891 B         105 kB
+├ ƒ /api/team                                                  891 B         105 kB
+├ ƒ /api/team/active                                           891 B         105 kB
+├ ƒ /api/team/invitations/[id]                                 891 B         105 kB
+├ ƒ /api/team/members/[userId]                                 891 B         105 kB
+├ ƒ /api/uploads                                               891 B         105 kB
+├ ƒ /api/uploads/file/[businessId]/[id]                        891 B         105 kB
+├ ƒ /api/vision/documents                                      891 B         105 kB
+├ ƒ /api/vision/documents/[id]                                 891 B         105 kB
+├ ƒ /api/vision/documents/cleanup                              891 B         105 kB
+├ ƒ /api/vision/documents/extract                              891 B         105 kB
+├ ƒ /api/vision/documents/reserve                              891 B         105 kB
+├ ƒ /api/vision/extractions/[id]                               891 B         105 kB
+├ ƒ /api/vision/ingestions/[id]                                891 B         105 kB
+├ ƒ /api/vision/products/analyze                               891 B         105 kB
+├ ƒ /api/vision/products/confirm                               891 B         105 kB
+├ ƒ /api/visual-decomposition/catalog                          891 B         105 kB
+├ ƒ /api/visual-decomposition/corrections                      891 B         105 kB
+├ ƒ /api/visual-decomposition/draft                            891 B         105 kB
+├ ƒ /api/visual-decomposition/fixtures/[id]/annotations        891 B         105 kB
+├ ƒ /api/visual-decomposition/jobs                             891 B         105 kB
+├ ƒ /api/visual-decomposition/jobs/[id]                        891 B         105 kB
+├ ƒ /api/visual-decomposition/photos                           891 B         105 kB
+├ ƒ /api/visual-decomposition/photos/[businessId]/[imageId]    891 B         105 kB
+├ ƒ /api/visual-decomposition/photos/associate                 891 B         105 kB
+├ ƒ /api/visual-decomposition/photos/reconcile                 891 B         105 kB
+├ ƒ /api/visual-decomposition/refine                           891 B         105 kB
+├ ƒ /api/visual-decomposition/session                          891 B         105 kB
+├ ƒ /api/visual-decomposition/similarity                       891 B         105 kB
+├ ƒ /api/webhooks/zoho                                         891 B         105 kB
+├ ƒ /api/workspace/bootstrap                                   891 B         105 kB
+├ ƒ /api/workspace/contacts                                    891 B         105 kB
+├ ƒ /api/workspace/customers                                   891 B         105 kB
+├ ƒ /api/workspace/employees                                   891 B         105 kB
+├ ƒ /api/workspace/locations                                   891 B         105 kB
+├ ƒ /api/workspace/party-account                               891 B         105 kB
+├ ƒ /approvals                                                 197 B         276 kB
+├ ƒ /auth/callback                                             891 B         105 kB
+├ ƒ /auth/recovery                                           1.47 kB         185 kB
+├ ƒ /auth/reset-password                                     1.76 kB         185 kB
+├ ƒ /boards                                                    891 B         105 kB
+├ ƒ /bridge                                                    142 B         122 kB
+├ ƒ /bridge/activity                                           891 B         105 kB
+├ ƒ /bridge/devices                                            891 B         105 kB
+├ ƒ /bridge/download                                           925 B         111 kB
+├ ƒ /bridge/erp                                                143 B         122 kB
+├ ƒ /bridge/erp/[id]                                         9.03 kB         127 kB
+├ ƒ /bridge/erp/[id]/identities                              3.63 kB         114 kB
+├ ƒ /bridge/erp/[id]/receipts                                2.39 kB         113 kB
+├ ƒ /bridge/erp/[id]/shop                                      174 B         109 kB
+├ ƒ /bridge/erp/add                                            891 B         105 kB
+├ ƒ /bridge/print-requests/[id]                              1.32 kB         119 kB
+├ ƒ /bridge/printers                                           142 B         122 kB
+├ ƒ /bridge/printers/add                                       891 B         105 kB
+├ ƒ /bridge/printers/templates/[id]                            891 B         105 kB
+├ ƒ /bridge/settings                                           891 B         105 kB
+├ ƒ /bridge/setup                                              891 B         105 kB
+├ ƒ /catalogue                                                 891 B         105 kB
+├ ƒ /customer/login                                          1.42 kB         265 kB
+├ ƒ /customer/me                                               616 B         109 kB
+├ ƒ /customers                                                 193 B         276 kB
+├ ƒ /design-review                                           54.6 kB         159 kB
+├ ƒ /discover                                                  891 B         105 kB
+├ ƒ /exports                                                   891 B         105 kB
+├ ƒ /finance                                                   891 B         105 kB
+├ ƒ /flow                                                    6.41 kB         282 kB
+├ ƒ /gst                                                       195 B         276 kB
+├ ○ /icon.svg                                                    0 B            0 B
+├ ƒ /insights                                                  891 B         105 kB
+├ ƒ /intelligence                                            25.6 kB         221 kB
+├ ƒ /intelligence/evaluate                                   4.86 kB         188 kB
+├ ƒ /intelligence/insights/[id]                                213 B         294 kB
+├ ƒ /intelligence/reports/[id]                                 212 B         294 kB
+├ ƒ /internal/ops                                            2.69 kB         186 kB
+├ ƒ /inventory                                                 228 B         216 kB
+├ ƒ /inventory/items/[id]                                    7.69 kB         273 kB
+├ ƒ /inventory/movements                                       321 B         301 kB
+├ ƒ /inventory/overview                                        318 B         301 kB
+├ ƒ /inventory/product-passport                                320 B         301 kB
+├ ƒ /inventory/stock                                           318 B         301 kB
+├ ƒ /inventory/wip                                             316 B         301 kB
+├ ƒ /inward                                                    891 B         105 kB
+├ ƒ /issue                                                     195 B         276 kB
+├ ƒ /jobwork                                                   891 B         105 kB
+├ ƒ /join/[token]                                            2.83 kB         186 kB
+├ ƒ /legacy                                                    891 B         105 kB
+├ ƒ /login                                                     150 B         187 kB
+├ ƒ /logout                                                   1.2 kB         176 kB
+├ ƒ /marketing-preview                                       1.96 kB         107 kB
+├ ƒ /master                                                  16.9 kB         277 kB
+├ ƒ /materials                                                 197 B         276 kB
+├ ƒ /messages                                                4.16 kB         264 kB
+├ ƒ /more                                                    1.89 kB         271 kB
+├ ƒ /more/audit                                                232 B         295 kB
+├ ƒ /more/communications                                       891 B         105 kB
+├ ƒ /more/communications/automations                           891 B         105 kB
+├ ƒ /more/communications/c/[id]                                891 B         105 kB
+├ ƒ /more/communications/contacts                              891 B         105 kB
+├ ƒ /more/communications/settings                              891 B         105 kB
+├ ƒ /more/customers                                          4.55 kB         192 kB
+├ ƒ /more/customers/[id]                                     4.55 kB         192 kB
+├ ƒ /more/customers/[id]/account                               152 B         195 kB
+├ ƒ /more/customers/legacy                                   1.04 kB         292 kB
+├ ƒ /more/import-export                                        232 B         295 kB
+├ ƒ /more/integrations                                       2.49 kB         186 kB
+├ ƒ /more/integrations/tally                                   224 B         295 kB
+├ ƒ /more/integrations/whatsapp                                224 B         295 kB
+├ ƒ /more/integrations/zoho                                    891 B         105 kB
+├ ƒ /more/items/[id]                                           240 B         318 kB
+├ ƒ /more/items/[id]/edit                                      238 B         318 kB
+├ ƒ /more/karigars                                             246 B         318 kB
+├ ƒ /more/locations                                             4 kB         187 kB
+├ ƒ /more/locations/[id]                                       232 B         295 kB
+├ ƒ /more/naming-logic                                         206 B         275 kB
+├ ƒ /more/naming-logic/labels                                  207 B         275 kB
+├ ƒ /more/parties/[id]                                         236 B         318 kB
+├ ƒ /more/parties/[id]/account                                 152 B         195 kB
+├ ƒ /more/product-analysis                                    4.8 kB         180 kB
+├ ƒ /more/products                                             246 B         318 kB
+├ ƒ /more/products/[id]                                        240 B         318 kB
+├ ƒ /more/products/new                                         238 B         318 kB
+├ ƒ /more/products/stock-move                                2.44 kB         195 kB
+├ ƒ /more/purchases                                            163 B         203 kB
+├ ƒ /more/return-approvals                                   2.86 kB         186 kB
+├ ƒ /more/settings                                             232 B         295 kB
+├ ƒ /more/settings/bridge                                     2.2 kB         185 kB
+├ ƒ /more/settings/bridge/shop                               2.22 kB         190 kB
+├ ƒ /more/settings/bridge/zoho                                6.1 kB         189 kB
+├ ƒ /more/settings/documents                                   224 B         295 kB
+├ ƒ /more/smart-capture-test                                 4.57 kB         379 kB
+├ ƒ /more/staff                                                246 B         318 kB
+├ ƒ /more/stock-movements                                     1.9 kB         271 kB
+├ ƒ /more/suppliers                                            246 B         318 kB
+├ ƒ /more/team                                               2.23 kB         271 kB
+├ ƒ /more/unavailable                                          938 B         184 kB
+├ ƒ /more/users                                                232 B         295 kB
+├ ƒ /more/users/[id]                                           232 B         295 kB
+├ ƒ /more/vision-lab                                         8.97 kB         189 kB
+├ ƒ /my-work                                                 59.6 kB         325 kB
+├ ƒ /onboarding                                                891 B         105 kB
+├ ƒ /orders                                                    891 B         105 kB
+├ ƒ /os                                                        891 B         105 kB
+├ ƒ /owner                                                   1.47 kB         284 kB
+├ ƒ /owner/ask                                               3.66 kB         281 kB
+├ ƒ /owner/customers                                           293 B         286 kB
+├ ƒ /owner/decisions                                         2.67 kB         274 kB
+├ ƒ /owner/insights/[id]                                     4.49 kB         283 kB
+├ ƒ /owner/inventory                                         1.25 kB         284 kB
+├ ƒ /owner/inventory/ageing                                  4.32 kB         283 kB
+├ ƒ /owner/inventory/items                                   1.85 kB         284 kB
+├ ƒ /owner/inventory/items/[id]                              5.46 kB         284 kB
+├ ƒ /owner/more                                              2.67 kB         274 kB
+├ ƒ /owner/production                                          293 B         286 kB
+├ ƒ /owner/reports/[key]                                     1.81 kB         284 kB
+├ ƒ /owner/sales                                               292 B         286 kB
+├ ƒ /owner/suppliers                                           289 B         286 kB
+├ ƒ /payments                                                  196 B         276 kB
+├ ƒ /print/alteration-request/[id]                            1.3 kB         261 kB
+├ ƒ /print/barcode-labels/[id]                               1.95 kB         266 kB
+├ ƒ /print/barcode/[id]                                      1.97 kB         266 kB
+├ ƒ /print/barcodes                                          4.99 kB         265 kB
+├ ƒ /print/credit-note/[id]                                  1.38 kB         261 kB
+├ ƒ /print/debit-note/[id]                                    2.2 kB         265 kB
+├ ƒ /print/godown-transfer/[id]                              1.68 kB         262 kB
+├ ƒ /print/job-issue/[id]                                    2.27 kB         262 kB
+├ ƒ /print/job-receive/[id]                                  2.12 kB         262 kB
+├ ƒ /print/person-id/[id]                                    2.06 kB         262 kB
+├ ƒ /print/production/[id]                                   3.26 kB         186 kB
+├ ƒ /print/purchase-entry/[id]                               6.43 kB         287 kB
+├ ƒ /print/purchase-return/[id]                              2.17 kB         265 kB
+├ ƒ /print/sale-invoice/[id]                                 2.27 kB         266 kB
+├ ƒ /print/sales-return/[id]                                 1.61 kB         261 kB
+├ ƒ /print/sales-visit/[id]                                    992 B         106 kB
+├ ƒ /production                                                174 B         241 kB
+├ ƒ /production/analysis                                       891 B         105 kB
+├ ƒ /production/finished-goods-tagging                         891 B         105 kB
+├ ƒ /production/godown-transfer                                173 B         241 kB
+├ ƒ /production/job-issue                                      173 B         241 kB
+├ ƒ /production/job-receive                                    173 B         241 kB
+├ ƒ /production/jobs/[id]                                    1.95 kB         283 kB
+├ ƒ /production/passport/[id]                                15.2 kB         289 kB
+├ ƒ /production/qc-correction                                  891 B         105 kB
+├ ƒ /production/timeline                                       891 B         105 kB
+├ ƒ /production/wip                                            891 B         105 kB
+├ ƒ /products                                                6.47 kB         274 kB
+├ ƒ /products/[id]                                           33.9 kB         297 kB
+├ ƒ /products/[id]/passport                                  30.6 kB         235 kB
+├ ƒ /products/new                                              891 B         105 kB
+├ ƒ /profiles                                                  282 B         274 kB
+├ ƒ /profiles/[id]                                           8.13 kB         278 kB
+├ ƒ /profiles/customers                                        295 B         274 kB
+├ ƒ /profiles/dyers                                            293 B         274 kB
+├ ƒ /profiles/finishers                                        295 B         274 kB
+├ ƒ /profiles/karigars                                         296 B         274 kB
+├ ƒ /profiles/manufacturers                                    297 B         274 kB
+├ ƒ /profiles/staff                                            293 B         274 kB
+├ ƒ /profiles/suppliers                                        296 B         274 kB
+├ ƒ /profiles/tailors                                          295 B         274 kB
+├ ƒ /purchase                                                  163 B         203 kB
+├ ƒ /purchase/analysis                                         891 B         105 kB
+├ ƒ /purchase/credit-notes                                     891 B         105 kB
+├ ƒ /purchase/debit-notes                                      891 B         105 kB
+├ ƒ /purchase/inventory-master                                 228 B         216 kB
+├ ƒ /purchase/inventory-master/[id]                            224 B         216 kB
+├ ƒ /purchase/inventory-master/add                             225 B         216 kB
+├ ƒ /purchase/purchase-entry                                   475 B         433 kB
+├ ƒ /purchase/purchase-returns                               19.9 kB         221 kB
+├ ƒ /purchase/purchases                                        891 B         105 kB
+├ ƒ /purchase/reverse                                          265 B         432 kB
+├ ƒ /purchases                                                 194 B         276 kB
+├ ƒ /r/[id]                                                    265 B         432 kB
+├ ƒ /rates                                                     193 B         276 kB
+├ ƒ /receive                                                   194 B         276 kB
+├ ƒ /reports                                                   193 B         276 kB
+├ ƒ /requests                                                  196 B         276 kB
+├ ƒ /retail                                                    891 B         105 kB
+├ ƒ /sales                                                     178 B         242 kB
+├ ƒ /sales/alterations                                         891 B         105 kB
+├ ƒ /sales/analysis                                            891 B         105 kB
+├ ƒ /sales/catalogue                                           891 B         105 kB
+├ ƒ /sales/customer-feedback                                   891 B         105 kB
+├ ƒ /sales/customers/[id]                                     5.2 kB         268 kB
+├ ƒ /sales/discount-approval                                   891 B         105 kB
+├ ƒ /sales/drafts                                            4.31 kB         195 kB
+├ ƒ /sales/history                                           5.93 kB         196 kB
+├ ƒ /sales/orders                                            9.34 kB         197 kB
+├ ƒ /sales/record-sale                                         177 B         242 kB
+├ ƒ /sales/refunds                                           10.4 kB         193 kB
+├ ƒ /sales/sales-returns                                     9.66 kB         290 kB
+├ ƒ /scan                                                    3.52 kB         278 kB
+├ ƒ /search                                                  5.47 kB         287 kB
+├ ƒ /sell                                                      891 B         105 kB
+├ ƒ /settings                                                32.9 kB         299 kB
+├ ƒ /settings/bridge                                           891 B         105 kB
+├ ƒ /settings/integrations                                     891 B         105 kB
+├ ƒ /settings/phase-readiness                                2.11 kB         115 kB
+├ ƒ /setup                                                   1.94 kB         185 kB
+├ ƒ /signup                                                    149 B         187 kB
+├ ƒ /stock                                                     891 B         105 kB
+├ ƒ /supplier-products                                         195 B         276 kB
+├ ƒ /transfer                                                  194 B         276 kB
+├ ƒ /vocabulary                                                891 B         105 kB
+├ ƒ /welcome                                                   891 B         105 kB
+└ ƒ /work                                                      891 B         105 kB
++ First Load JS shared by all                                 105 kB
+  ├ chunks/513f8216-580002709dc56f01.js                      54.2 kB
+  ├ chunks/59430-10dc56839cb46f44.js                         46.5 kB
+  └ other shared chunks (total)                              3.83 kB
+
+
+ƒ Middleware                                                 93.1 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

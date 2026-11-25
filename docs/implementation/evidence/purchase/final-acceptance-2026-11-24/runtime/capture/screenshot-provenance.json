@@ -1,0 +1,77 @@
+{
+  "records": [
+    {
+      "file": "node-2387-1405-390.png",
+      "state": "node-2387-1405",
+      "figmaNode": "2387:1405",
+      "route": "/purchase/purchase-entry?draft=e381e0aa-52f1-4cc2-8dfe-09381ea5ec28&source=photo",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual local Auth/API/private Storage; pre-existing repository source bytes; explicit network delay/loss, no OCR substitution or physical camera acceptance",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:54:01.898Z",
+      "title": "threadflo",
+      "headings": [
+        "Scan invoice"
+      ],
+      "nodeAnnotations": [
+        "2387:1405"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-1557-390.png",
+      "state": "node-2387-1557",
+      "figmaNode": "2387:1557",
+      "route": "/purchase/purchase-entry?draft=e381e0aa-52f1-4cc2-8dfe-09381ea5ec28&source=photo",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual local Auth/API/private Storage; pre-existing repository source bytes; explicit network delay/loss, no OCR substitution or physical camera acceptance",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:54:02.105Z",
+      "title": "threadflo",
+      "headings": [
+        "Invoice reading paused"
+      ],
+      "nodeAnnotations": [
+        "2387:1557"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-1838-390.png",
+      "state": "node-2387-1838",
+      "figmaNode": "2387:1838",
+      "route": "/purchase/purchase-entry?draft=e381e0aa-52f1-4cc2-8dfe-09381ea5ec28&source=photo",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual local Auth/API/private Storage; pre-existing repository source bytes; explicit network delay/loss, no OCR substitution or physical camera acceptance",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:54:02.205Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase details"
+      ],
+      "nodeAnnotations": [
+        "2387:5612"
+      ],
+      "frameworkOverlay": false
+    }
+  ],
+  "consoleMessages": [
+    {
+      "level": "error",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    }
+  ],
+  "visualAcceptance": "Separate independent comparison required; no automatic PASS."
+}

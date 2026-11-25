@@ -1,0 +1,34 @@
+{
+  "utc": "2026-11-24T09:52:16.615264+00:00",
+  "currentRevision": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+  "baselineRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+  "tests": [
+    {
+      "commandRecord": "strict-hydrated-home-source",
+      "test": "scripts/purchase-home-tests.ts",
+      "assertionLine": 14,
+      "testBaselineGitBlob": "20bb70300207fdbb0518d0898410fe8c63cb6062",
+      "currentTestGitBlob": "20bb70300207fdbb0518d0898410fe8c63cb6062",
+      "testUnchanged": true,
+      "currentCheckedSource": "components/threadflo/purchase-entry/PurchaseHome.tsx",
+      "currentSourceGitBlob": "6d86406bb0c974da0ef0187b27c8ac4b4b8f0ba4",
+      "result": "FAIL",
+      "exitCode": 1,
+      "sourceManifestSha256": "b1ea55fdc01c835f1a4536320a89ec76e1a9480c2425ce3fb9d5c5ab9393f68f"
+    },
+    {
+      "commandRecord": "strict-hydrated-display-source",
+      "test": "scripts/purchase-display-regression-tests.ts",
+      "assertionLine": 10,
+      "testBaselineGitBlob": "8b660d98191d086061ca59f05bad0b2c296a634c",
+      "currentTestGitBlob": "8b660d98191d086061ca59f05bad0b2c296a634c",
+      "testUnchanged": true,
+      "currentCheckedSource": "lib/threadflo/purchase-share.ts",
+      "currentSourceGitBlob": "66d224d9758629277ea62595e3308f32b86b7142",
+      "result": "FAIL",
+      "exitCode": 1,
+      "sourceManifestSha256": "b1ea55fdc01c835f1a4536320a89ec76e1a9480c2425ce3fb9d5c5ab9393f68f"
+    }
+  ],
+  "interpretation": "Original assertions were rerun on current changed application sources. Historical baseline identity proof is preserved separately; current PurchaseHome is not claimed unchanged."
+}

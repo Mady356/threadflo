@@ -1,0 +1,1 @@
+PASS native PostgreSQL: one winning receipt revision, concurrent original-event replay, no duplicate accounting, one winning competing return, atomic return replay and deadlock-free receipt-versus-return custody.

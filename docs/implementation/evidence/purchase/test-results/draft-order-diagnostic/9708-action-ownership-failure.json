@@ -1,0 +1,44 @@
+{
+  "revision": "9708f5d4645e8e6613b4351b1c78f81190e0e6aa",
+  "commandRecord": "strict-closed-design-fidelity",
+  "result": "FAIL",
+  "assertion": "Action appearance has one stylesheet owner",
+  "assertionPath": "scripts/design-fidelity-audit.cjs",
+  "assertionLine": 163,
+  "testBaselineGitBlob": "22db6dcffc7abb0b7f59e99d901332dfd09ea01c",
+  "currentTestGitBlob": "22db6dcffc7abb0b7f59e99d901332dfd09ea01c",
+  "testUnchanged": true,
+  "allowedOwner": "components/threadflo/approved.css",
+  "actualViolations": [
+    {
+      "file": "components/threadflo/purchase-entry/invoice-capture.css",
+      "lines": [
+        190,
+        191,
+        192,
+        207,
+        208,
+        209
+      ],
+      "properties": [
+        "height",
+        "min-height",
+        "border-radius"
+      ]
+    },
+    {
+      "file": "components/threadflo/retail/purchase-return.css",
+      "lines": [
+        405,
+        407
+      ],
+      "properties": [
+        "background",
+        "color",
+        "border",
+        "opacity"
+      ]
+    }
+  ],
+  "interpretation": "New current-source regression introduced during presentation corrections; not baseline and no assertion was weakened. Chained test:final-redesign did not execute because this first audit failed."
+}
