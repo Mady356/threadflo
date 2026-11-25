@@ -11,7 +11,7 @@ import { ProductionFlow } from "../production/ProductionFlow";
 import { PurchaseEntryPreview } from "./PurchaseEntryPreview";
 import "./purchase-share.css";
 
-type SharedFile = { id: string; label: string; detail: string; file: File; url: string; photo?: boolean };
+type SharedFile = { id: string; label: string; detail: string; file: File; url: string; photo?: boolean; itemLabel?: string };
 /** A read-only selection over existing bytes. It never posts a Purchase. */
 export function PurchaseShareFiles({ doc, bundle, prepare, sourceFiles, onClose }: {
   doc: VoucherDocument; bundle: PurchaseShareBundle | null;
@@ -44,7 +44,11 @@ export function PurchaseShareFiles({ doc, bundle, prepare, sourceFiles, onClose 
         }));
       }
       originals.forEach((file, index) => rows.push({ id: `original-${index}`, label: originals.length === 1 ? "Original supplier invoice" : `Original supplier invoice · page ${index + 1}`, detail: file.type === "application/pdf" ? "PDF · saved original" : "Image · saved original", file }));
-      prepared.photos.forEach((file, index) => rows.push({ id: `photo-${index}`, label: file.name, detail: "Saved item photo", file, photo: true }));
+      const photoLines = doc.lines.filter(line => line.photo || line.photoUploadId);
+      prepared.photos.forEach((file, index) => {
+        const line = photoLines[index];
+        rows.push({ id: `photo-${index}`, label: file.name, detail: "Saved item photo", file, photo: true, itemLabel: line ? [line.name, line.size || receiptPartitions(line).find(part => part.photo === line.photo)?.size || [...new Set(receiptPartitions(line).map(part => part.size).filter(Boolean))].join(" / ")].filter(Boolean).join(" · ") : undefined });
+      });
       // Optional variant photos are genuine attachments too. Do not substitute
       // a design image when a variant has no photograph.
       const seen = new Set(doc.lines.map(line => String(line.photo || "")).filter(Boolean));
@@ -53,7 +57,7 @@ export function PurchaseShareFiles({ doc, bundle, prepare, sourceFiles, onClose 
         seen.add(part.photo);
         const photoLine = { ...line, photo: part.photo, photoUploadId: "", photoRole: [part.colour, part.size].filter(Boolean).join("-") || "variant" };
         const file = await prepareSinglePurchasePhoto({ ...doc, lines: [photoLine] }, line.id, new Map());
-        rows.push({ id: `variant-${line.id}-${part.id}`, label: [line.name, part.colour, part.size].filter(Boolean).join(" · "), detail: "Saved variant photo", file, photo: true });
+        rows.push({ id: `variant-${line.id}-${part.id}`, label: [line.name, part.colour, part.size].filter(Boolean).join(" · "), itemLabel: [line.name, part.size].filter(Boolean).join(" · "), detail: "Saved variant photo", file, photo: true });
       }
       const ready = rows.map(row => { const url = URL.createObjectURL(row.file); urls.push(url); return { ...row, url }; });
       if (alive) { setFiles(ready); setSelected(ready.map(row => row.id)); }
@@ -71,6 +75,15 @@ export function PurchaseShareFiles({ doc, bundle, prepare, sourceFiles, onClose 
     void handOff({ files: rows.map(row => row.file), title: "Purchase files", text: "" }, { withText: false }).then(outcome => setNotice(outcome.status === "shared" ? "Sharing opened. Delivery is not confirmed." : outcome.status === "cancelled" ? "Sharing cancelled." : outcome.reason));
   }
   if (entry) return <PurchaseEntryPreview doc={doc} location={String(doc.h.received_at_name || "")} busy={false} errors={[]} back={() => setEntry(false)} confirm={() => setEntry(false)} readOnly />;
+  if (preview?.photo) return <ProductionFlow label="Photo to share" onClose={() => setPreview(null)}>
+    <div className="purchase-photo-share-surface"><section className="purchase-photo-share-card">
+      <h1>Photo to share</h1>
+      <small>{preview.file.name}</small>
+      <div><img src={preview.url} alt={preview.itemLabel || preview.label} /></div>
+      <small>{preview.itemLabel || preview.label}</small>
+      <Button onClick={() => setPreview(null)}>Close preview</Button>
+    </section></div>
+  </ProductionFlow>;
   if (preview) return <ProductionFlow label="Purchase file preview" onClose={() => setPreview(null)}><TaskHeader title={preview.label} context="Saved purchase file" onBack={() => setPreview(null)} /><div className="purchase-file-preview">{preview.file.type.startsWith("image/") ? <img src={preview.url} alt={preview.label} /> : <iframe src={preview.url} title={preview.label} />}</div><PrimaryActionBar flow><Button onClick={() => setPreview(null)}>Back to files</Button></PrimaryActionBar></ProductionFlow>;
   return <ProductionFlow label="Share purchase" onClose={onClose}>
     <TaskHeader title="Share purchase" context="Select individual files" onBack={onClose} />

@@ -92,10 +92,10 @@
 .purchase-receipt-locations {
   border: 1px solid var(--tf-border);
   border-radius: var(--tf-radius-input);
-  padding: 9px;
+  padding: 9px 9px 4px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0;
 }
 .purchase-location-row {
   display: flex;
@@ -136,9 +136,24 @@
 .purchase-location-row > .tf-icon-action {
   margin-right: -8px;
 }
+.tf-app .purchase-allocation-toggle {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  text-align: left;
+  font: 500 14px/20px var(--tf-font);
+}
+.purchase-allocation-toggle:focus-visible { outline: 2px solid var(--tf-primary); }
 .purchase-receipt-locations > .tf-inline-add-action {
   align-self: flex-start;
+  /* Keep the 44px hit area while matching the compact inset row's spacing. */
+  margin-block: -6px;
 }
+.purchase-receipt-card + .purchase-receipt-card,
+.purchase-receipt-card + .purchase-receiving-summary { margin-top: 10px; }
 .tf-app .purchase-receipt-locations > .tf-inline-add-action {
   font: 500 13px/18px var(--tf-font);
 }

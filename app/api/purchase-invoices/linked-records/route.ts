@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     const db = createSupabaseAdminClient(),
       purchase = await db
         .from("purchase_entries")
-        .select("id,company_entity_id,supplier_id,invoice_number,invoice_date,total,created_at")
+        .select("id,company_entity_id,supplier_id,invoice_number,invoice_date,total,created_at,created_by")
         .eq("id", id)
         .eq("business_group_id", actor.businessGroupId)
         .maybeSingle();
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
       purchase.data.company_entity_id,
       "invoice",
     );
-    const [receipts, returns, adjustments, credits, original, locations] = await Promise.all([
+    const [receipts, returns, adjustments, credits, original, locations, recorder] = await Promise.all([
       db
         .from("purchase_receiving_events")
         .select("id,created_at,revision,response")
@@ -64,6 +64,10 @@ export async function GET(request: Request) {
         .from("inventory_locations")
         .select("id,name")
         .eq("company_entity_id", purchase.data.company_entity_id),
+      db.from("user_profiles").select("full_name")
+        .eq("business_id", actor.businessId)
+        .eq("user_id", purchase.data.created_by)
+        .maybeSingle(),
     ]);
     if (receipts.error || returns.error || adjustments.error || credits.error || original.error || locations.error)
       throw new AuthError(
@@ -77,6 +81,7 @@ export async function GET(request: Request) {
           invoice: purchase.data.invoice_number,
           date: purchase.data.invoice_date,
           createdAt: purchase.data.created_at,
+          recordedBy: recorder.error ? null : recorder.data?.full_name || null,
           total: Number(purchase.data.total),
           supplierId: purchase.data.supplier_id,
           document: original.data?.document || null,
@@ -85,6 +90,7 @@ export async function GET(request: Request) {
         events: [
           ...(receipts.data || []).map((row) => ({
             id: row.id,
+            kind: "receipt",
             at: row.created_at,
             title: "Received items saved",
             detail: `Receipt revision ${row.revision} · same original purchase`,
@@ -92,6 +98,7 @@ export async function GET(request: Request) {
           })),
           ...(returns.data || []).map((row) => ({
             id: row.id,
+            kind: "return",
             at: row.created_at,
             title: "Purchase return recorded",
             detail: purchaseReturnReason(row.request),
@@ -99,6 +106,7 @@ export async function GET(request: Request) {
           })),
           ...(adjustments.data || []).map((row) => ({
             id: row.id,
+            kind: "correction",
             at: row.created_at,
             title: "Amount correction recorded",
             detail: `${row.total_delta < 0 ? "Reduction" : "Increase"} ₹${Math.abs(row.total_delta)} · ${row.reason}`,
@@ -106,6 +114,7 @@ export async function GET(request: Request) {
           })),
           ...(credits.data || []).map((row) => ({
             id: row.id,
+            kind: "credit",
             at: row.created_at,
             title: "Supplier credit note linked",
             detail: `${row.reference} · ₹${row.amount} · refund not settled by this link`,

@@ -359,6 +359,9 @@
   margin: 0;
   font: 600 14px/20px var(--tf-font);
 }
+.tf-app.tf-approved .purchase-recorded-summary > h2 { font: 500 14px/20px var(--tf-font); }
+.purchase-recorded-content.is-compact-manual > :first-child { margin-bottom: 8px; }
+.purchase-recorded-content.is-compact-manual > .purchase-recorded-summary:nth-child(2) { gap: 9px; }
 .purchase-recorded-summary small {
   font: 400 11px/17px var(--tf-font);
   color: var(--tf-muted);

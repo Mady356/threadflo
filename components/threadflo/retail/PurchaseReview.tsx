@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   type VoucherDocument,
@@ -60,6 +60,7 @@ export function RetailPurchaseReview({
   onReceiptSaved,
   hasOriginal,
   onLocationCreated,
+  onContextChange,
 }: {
   doc: VoucherDocument;
   errors: string[];
@@ -78,6 +79,7 @@ export function RetailPurchaseReview({
   onReceiptSaved?: (doc: VoucherDocument) => void;
   hasOriginal?: boolean;
   onLocationCreated?: () => void;
+  onContextChange?: (context: string) => void;
 }) {
   const [preview, setPreview] = useState(false),
     [taxReview, setTaxReview] = useState(false),
@@ -90,6 +92,7 @@ export function RetailPurchaseReview({
     [colours, setColours] = useState<string | null>(null),
     [addingColour, setAddingColour] = useState(false),
     [expanded, setExpanded] = useState<string | null>(null),
+    [taxConfirmation, setTaxConfirmation] = useState<string | null>(null),
     [newPlaces, setNewPlaces] = useState<Place[]>([]);
   const places = [...locations, ...newPlaces],
     recorded = Boolean(doc.confirmed) || doc.h.purchase_stage === "received",
@@ -118,6 +121,10 @@ export function RetailPurchaseReview({
     ...receivingErrors([item], String(doc.h.godown || ""), places.map(place => place.id)),
   ]]));
   const allocationIssues = doc.lines.filter(item => allocationErrors.get(item.id)?.length);
+  const checkingTax = doc.lines.find(item => item.id === expanded && item.id === taxConfirmation),
+    validTaxDetails = !checkingTax || (/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(checkingTax.hsn || "").trim()) && checkingTax.gst !== "" && checkingTax.gst !== undefined && Number.isFinite(Number(checkingTax.gst)) && Number(checkingTax.gst) >= 0 && Number(checkingTax.gst) <= 100 && number(checkingTax.qty) > 0 && Number.isFinite(Number(checkingTax.rate)) && number(checkingTax.rate) >= 0),
+    reviewContext = checkingTax ? `${checkingTax.name} · verify HSN / GST` : itemIssues.length ? `Invoice read · ${itemIssues.length} ${itemIssues.length === 1 ? "detail needs" : "details need"} checking` : "";
+  useEffect(() => { onContextChange?.(recorded ? "" : reviewContext); }, [onContextChange, recorded, reviewContext]);
   function allocationMessage(item: VoucherLine) {
     const unassigned = receivingAllocations(item, String(doc.h.godown || "")).filter(row => !row.colour && !row.size).reduce((sum, row) => sum + number(row.quantity), 0);
     return item.receiptVariantPlan && unassigned > 0
@@ -125,8 +132,18 @@ export function RetailPurchaseReview({
       : allocationErrors.get(item.id)?.[0];
   }
   function reviewItem(id: string) {
+    const tax = itemIssues.some(item => item.id === id);
+    if (tax) setTaxConfirmation(id);
     setExpanded(id);
-    requestAnimationFrame(() => document.getElementById(`purchase-review-item-${id}`)?.scrollIntoView({ block: "nearest" }));
+    requestAnimationFrame(() => {
+      const element = document.getElementById(`purchase-review-item-${id}`),
+        container = element?.closest<HTMLElement>(".purchase-review-content");
+      if (!element || !container) return;
+      // Scroll only the item list. scrollIntoView also moved the surrounding
+      // workspace and hid its search when the next draft was opened.
+      if (tax) container.scrollTop = 0;
+      else container.scrollTop += Math.max(0, element.getBoundingClientRect().top - container.getBoundingClientRect().top);
+    });
   }
   let candidates: { id: string; name: string; code: string }[] = [];
   try {
@@ -149,7 +166,7 @@ export function RetailPurchaseReview({
             doc.lines.find(
               (item) => !item.hsn || item.gst == null || item.gst === "",
             ) || doc.lines[0];
-          if (line) setExpanded(line.id);
+          if (line) reviewItem(line.id);
           else edit("totals");
         }}
       />
@@ -253,7 +270,7 @@ export function RetailPurchaseReview({
             {location}
           </small>
         </section>
-        <button
+        {!itemIssues.length && !allocationIssues.length && !checkingTax ? <button
           type="button"
           className="tf-navigation-row purchase-receiving-action"
           onClick={() => setReceiving(true)}
@@ -270,10 +287,10 @@ export function RetailPurchaseReview({
             height="16"
             alt=""
           />
-        </button>
-        {itemIssues.length ? <div className="purchase-review-attention" role="status">
+        </button> : null}
+        {itemIssues.length && !checkingTax ? <div className="purchase-review-attention" role="status">
           <span>{itemIssues.length} {itemIssues.length === 1 ? "detail needs" : "details need"} checking</span>
-          <Button variant="navigation" onClick={() => reviewItem(itemIssues[0].id)}>{itemIssues[0].name} · {!/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(itemIssues[0].hsn || "").trim()) ? "HSN" : "Item details"} ›</Button>
+          <Button variant="navigation" onClick={() => reviewItem(itemIssues[0].id)}>{itemIssues[0].name} · {!/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(itemIssues[0].hsn || "").trim()) || /HSN/i.test(String(itemIssues[0].ocrUnresolved || "")) ? "HSN" : "Item details"} ›</Button>
         </div> : null}
         <div className="purchase-items-heading">
           <strong>Items · {doc.lines.length}</strong>
@@ -345,7 +362,7 @@ export function RetailPurchaseReview({
                     ["hsn", "HSN"],
                     ["disc", "Item discount %"],
                   ].map(([key, label]) => (
-                    <EditableField key={key} label={label}>
+                    <EditableField key={key} label={key === "hsn" && checkingTax?.id === item.id ? "HSN · verify" : label}>
                       <input
                         aria-label={`${item.name} ${label}`}
                         type={key === "hsn" ? "text" : "number"}
@@ -441,10 +458,10 @@ export function RetailPurchaseReview({
                 <button
                   type="button"
                   className="purchase-identity-action"
-                  onClick={() => setExpanded(item.id)}
+                  onClick={() => reviewItem(item.id)}
                 >
                   HSN {String(item.hsn || "Not set")} · GST{" "}
-                  {item.gst == null ? "Not set" : `${number(item.gst)}%`}
+                  {item.gst == null || item.gst === "" ? "Not set" : `${number(item.gst)}%`}
                 </button>
                 <Button
                   variant="navigation"
@@ -536,15 +553,16 @@ export function RetailPurchaseReview({
       </div>
       <PrimaryActionBar flow className="purchase-review-footer">
         <strong>
-          {money(t.net)} ·{" "}
-          {receiptInvoicedSummary(doc)}{" "}
-          · {doc.lines.length} {doc.lines.length === 1 ? "item" : "items"}
+          {checkingTax ? "Verify the HSN and GST before continuing" : allocationIssues.length ? `${allocationIssues.length} ${allocationIssues.length === 1 ? "item needs" : "items need"} review` : <>{money(Number.isFinite(doc.sourceTotal) ? Number(doc.sourceTotal) : t.net)}{itemIssues.length && Number.isFinite(doc.sourceTotal) ? " on invoice" : ""} · {receiptInvoicedSummary(doc)} · {itemIssues.length ? "check HSN / GST" : `${doc.lines.length} ${doc.lines.length === 1 ? "item" : "items"}`}</>}
         </strong>
         <Button
           variant="primary"
-          disabled={busy || (!expanded && errors.length > 0 && !allocationIssues.length)}
+          disabled={busy || !validTaxDetails || (!expanded && errors.length > 0 && !allocationIssues.length)}
           onClick={() => {
-            if (expanded) setExpanded(null);
+            if (expanded) {
+              if (checkingTax) update(value => { const item = value.lines.find(line => line.id === checkingTax.id); if (item) delete item.ocrUnresolved; });
+              setExpanded(null); setTaxConfirmation(null);
+            }
             else if (allocationIssues.length) {
               const first = allocationIssues[0];
               if (allocationErrors.get(first.id)?.some(error => /location/i.test(error))) setReceiving(true);
@@ -553,7 +571,7 @@ export function RetailPurchaseReview({
             else setPreview(true);
           }}
         >
-          {expanded ? "Apply item details" : allocationIssues.length ? "Go to first issue" : "Review purchase entry"}
+          {checkingTax ? "Confirm item details" : expanded ? "Apply item details" : allocationIssues.length ? "Go to first issue" : "Review purchase entry"}
         </Button>
         <Button disabled={busy} onClick={leave}>
           Save draft

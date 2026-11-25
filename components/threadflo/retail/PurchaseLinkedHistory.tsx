@@ -8,10 +8,11 @@ import { invoiceInterstate, hasPurchaseSource } from "@/lib/threadflo/purchase-i
 import { receivingAllocations } from "@/lib/threadflo/purchase-receiving";
 import "./purchase-history.css";
 
-type Event = { id: string; at: string; title: string; detail: string; href: string };
+type Event = { id: string; at: string; title: string; detail: string; href: string; kind?: "receipt" | "return" | "correction" | "credit" };
 type Purchase = {
   id: string; invoice: string; date: string; createdAt: string; total: number;
   supplierId: string; document: VoucherDocument | null;
+  recordedBy?: string | null;
   locations: { id: string; name: string }[];
 };
 const dateLabel = (value: string) => {
@@ -61,14 +62,14 @@ export function PurchaseLinkedHistory({ purchaseId, onClose, document, locationN
     <div className="purchase-history-content" data-figma-node="2387:10074">
       {(doc || purchase) ? <section className="purchase-history-summary">
         <strong>Purchase recorded</strong>
-        {date ? <small>{dateLabel(date)}</small> : null}
+        {date ? <small>{[purchase?.recordedBy, dateLabel(date)].filter(Boolean).join(" · ")}</small> : null}
         {doc?.lines.length ? <p>{doc.lines.map(line => `${number(line.qty)} ${line.unit || "pcs"} ${line.name}`).join(" · ")}</p> : null}
         {placeNames ? <p>{placeNames}</p> : null}
         <p>{invoice}{total !== undefined ? ` · ${money(total)}` : ""}</p>
       </section> : null}
       {loading ? <p role="status">Loading linked records…</p> : null}
       {error ? <div role="alert">{error}<Button variant="navigation" onClick={() => setRetry(value => value + 1)}>Retry linked history</Button></div> : null}
-      {events.map(event => <ActionLink key={event.id} variant="navigation" className="tf-action-row purchase-history-link" href={event.href} title={[event.detail, event.at ? dateLabel(event.at) : ""].filter(Boolean).join(" · ")}>
+      {events.filter(event => event.kind !== "receipt" && event.kind !== "credit").map(event => <ActionLink key={event.id} variant="navigation" className="tf-action-row purchase-history-link" href={event.href} title={[event.detail, event.at ? dateLabel(event.at) : ""].filter(Boolean).join(" · ")}>
         <span>{event.title}</span><span>View</span>
       </ActionLink>)}
       {supplierId ? <ActionLink variant="navigation" className="tf-action-row purchase-history-link" href={`/more/parties/${encodeURIComponent(supplierId)}`}>
@@ -78,8 +79,11 @@ export function PurchaseLinkedHistory({ purchaseId, onClose, document, locationN
         <span>{line.name}</span><span>Item details</span>
       </ActionLink>)}
       {doc && original && hasPurchaseSource(doc) ? <NavigationAction onClick={original}><span>Original invoice</span><span>View</span></NavigationAction> : doc?.sourceUrl ? <ActionLink variant="navigation" className="tf-action-row purchase-history-link" href={doc.sourceUrl} target="_blank" rel="noopener noreferrer"><span>Original invoice</span><span>View</span></ActionLink> : null}
-      {doc?.history.length ? <details><summary>Earlier activity</summary>{doc.history.map((event, index) => <article key={index}><strong>{event.title}</strong><p>{event.detail}</p></article>)}</details> : null}
-      {extras}
+      {events.some(event => event.kind === "receipt" || event.kind === "credit") || doc?.history.length || extras ? <details className="purchase-history-activity"><summary>Earlier activity &amp; account details</summary>
+        {events.filter(event => event.kind === "receipt" || event.kind === "credit").map(event => <ActionLink key={event.id} variant="navigation" className="tf-action-row purchase-history-link" href={event.href} title={event.detail}><span>{event.title}</span><span>View</span></ActionLink>)}
+        {doc?.history.map((event, index) => <article key={index}><strong>{event.title}</strong><p>{event.detail}</p></article>)}
+        {extras}
+      </details> : null}
     </div>
     <PrimaryActionBar flow><Button variant="primary" onClick={onClose}>Back to purchase</Button></PrimaryActionBar>
   </ProductionFlow>;

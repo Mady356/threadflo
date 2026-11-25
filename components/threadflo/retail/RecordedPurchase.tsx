@@ -82,10 +82,15 @@ export function RecordedPurchase({
     .map(([unit, quantity]) => `${quantity} ${unit}`)
     .join(" / ");
   const receivedPlaces = new Set(doc.lines.flatMap(line => receivingAllocations(line, String(doc.h.godown || "")).filter(row => row.quantity > 0).map(row => row.location)).filter(Boolean)),
-    receivingLocation = receivedPlaces.size > 1 ? `${receivedPlaces.size} locations` : locationName;
+    receivingLocation = receivedPlaces.size > 1 ? `${receivedPlaces.size} locations` : locationName,
+    compactManual = Boolean(doc.h.purchase_manual_entry) && !hasPurchaseSource(doc) && Number(doc.h.receipt_revision || 0) === 0 && !doc.lines.some(line => number(line.receivedQty ?? line.qty) < number(line.qty));
+  const receiptInspection = <NavigationAction
+    disabled={!onReceived || Number(doc.h.purchase_receiving_version) !== 1}
+    onClick={() => setReceiving(true)}
+  ><span>Received items</span><small>{receiptSummary(doc)}</small></NavigationAction>;
   return (
     <>
-      <div className="purchase-recorded-content" data-figma-node="2387:7291">
+      <div className={`purchase-recorded-content${compactManual ? " is-compact-manual" : ""}`} data-figma-node="2387:7291">
         <SearchInput
           placeholder="Find item within this purchase"
           value={query}
@@ -112,15 +117,7 @@ export function RecordedPurchase({
           ) : (
             <small>Received · accounting review needed</small>
           )}
-          <NavigationAction
-            disabled={
-              !onReceived || Number(doc.h.purchase_receiving_version) !== 1
-            }
-            onClick={() => setReceiving(true)}
-          >
-            <span>Received items</span>
-            <small>{receiptSummary(doc)}</small>
-          </NavigationAction>
+          {!compactManual ? receiptInspection : null}
         </section>
         <section className="purchase-recorded-summary">
           <h2>Items</h2>
@@ -147,20 +144,20 @@ export function RecordedPurchase({
                               .map((row) => row.colour)
                               .filter(Boolean),
                           ),
-                        ].join(" / "),
+                        ].join(" / ") + (compactManual ? ` / ${[...new Set(receiptPartitions(line).map(row => row.size).filter(Boolean))].join(", ")}` : ""),
                       ]
                         .filter(Boolean)
                         .join(" · ")}
                     </span>
                     <span>
                       {number(line.receivedQty ?? line.qty)}{" "}
-                      {String(line.unit || "pcs")} received
+                      {String(line.unit || "pcs")}{compactManual ? "" : " received"}
                     </span>
                   </div>
-                  <small>
+                  {!compactManual || receiptPartitions(line).filter(row => row.quantity > 0).length > 1 ? <small>
                     Supplier article{" "}
                     {String(line.supplierCode || "Not recorded")}
-                    {receiptPartitions(line).length
+                    {compactManual ? ` · ${receiptPartitions(line).filter(row => row.quantity > 0).length} variants` : receiptPartitions(line).length
                       ? ` · ${receiptPartitions(line)
                           .filter((row) => row.quantity > 0)
                           .map(
@@ -169,7 +166,7 @@ export function RecordedPurchase({
                           )
                           .join(" · ")} received`
                       : ""}
-                  </small>
+                  </small> : null}
                   {new Set(receiptPartitions(line).map((row) => row.location))
                     .size > 1 ||
                   number(line.heldQty) ||
@@ -297,7 +294,7 @@ export function RecordedPurchase({
           locationName={locationName}
           onClose={() => setHistory(false)}
           original={original ? () => { setHistory(false); original(); } : undefined}
-          extras={doc.recordId ? <SupplierPayments purchaseId={doc.recordId} /> : undefined}
+          extras={<>{compactManual ? receiptInspection : null}{doc.recordId ? <SupplierPayments purchaseId={doc.recordId} /> : null}</>}
         />
       ) : null}
     </>

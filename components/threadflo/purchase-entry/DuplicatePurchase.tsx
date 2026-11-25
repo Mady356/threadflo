@@ -46,11 +46,12 @@ export function DuplicatePurchase({
           <ActionLink
             key={invoice.id}
             variant="navigation"
+            className="purchase-duplicate-original"
             href={`/r/${encodeURIComponent(invoice.id)}`}
           >
             <span>
               {String(invoice.document?.h.supplier_name || "Recorded supplier")}
-              <small>{invoice.invoice} · recorded</small>
+              <small>{[invoice.document?.h.vchr, invoice.invoice, "recorded"].filter(Boolean).join(" · ")}</small>
             </span>
             <img
               src="/approved/icons/filter-chevron.svg"
@@ -82,11 +83,6 @@ export function DuplicatePurchase({
         >
           Record separately
         </Button>
-        <small>
-          Recording separately requires confirming this draft again. It creates
-          an additional purchase with its own stock and accounting effects; it
-          never replaces or edits the original.
-        </small>
       </Sheet>
     </dialog>
   );

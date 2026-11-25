@@ -428,11 +428,9 @@ export function PurchaseLabels({
                           <span>Quantity</span>
                           <span>{chosen.length}</span>
                         </div>
-                        {first ? <PieceBarcode value={first.barcode} /> : null}
                         <details>
-                          <summary>
-                            {chosen.length} unique piece{" "}
-                            {chosen.length === 1 ? "label" : "labels"}
+                          <summary aria-label={`Inspect ${chosen.length} unique piece labels for ${group.name} ${group.colour} ${group.size}`}>
+                            {first ? <PieceBarcode value={first.barcode} /> : null}
                           </summary>
                           {chosen.map((unit) => (
                             <p key={unit.id}>{unit.barcode}</p>
@@ -503,7 +501,8 @@ export function PurchaseLabels({
                   )}
                 </select>
               </EditableField>
-            ) : layout && selected.length ? (
+            ) : null}
+            {!preview && layout && selected.length ? (
               <details className="purchase-label-paper">
                 <summary>
                   Paper layout · {layout.widthMm} × {layout.heightMm} mm

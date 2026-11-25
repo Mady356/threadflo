@@ -57,7 +57,7 @@ async function main() {
       id: randomUUID(), form: "pe", conf: {}, history: [],
       h: { item_identity_version: 3, purchase_receiving_version: 1, company_entity_id: entity, godown: location, party: supplier.id, supplier_name: supplier.name, purchase_supplier_state: "matched", bill_no: `TWENTY-${token}`, date: "2026-11-24", purchase_manual_entry: true, physical_receipt_confirmed: false, tax_treatment: "cgst_sgst", reverse: false },
       lines: [
-        { id: randomUUID(), pid: "", name: "Cotton kurta", code: "", supplierCode: `CK20-${token}`, category: "kurta", qty: 12, receivedQty: 12, unit: "pcs", rate: 500, gst: 5, hsn: "6206", receiptPartitions: JSON.stringify([{ id: "navy-m", colour: "Navy", size: "M", quantity: 8, location }, { id: "navy-l", colour: "Navy", size: "L", quantity: 4, location }]) },
+        { id: randomUUID(), pid: "", name: "Cotton kurta", code: "", supplierCode: `CK20-${token}`, ocrUnresolved: "Verify printed HSN before confirming", category: "kurta", qty: 12, receivedQty: 12, unit: "pcs", rate: 500, gst: 5, hsn: "6206", receiptPartitions: JSON.stringify([{ id: "navy-m", colour: "Navy", size: "M", quantity: 8, location }, { id: "navy-l", colour: "Navy", size: "L", quantity: 4, location }]) },
         { id: randomUUID(), pid: "", name: "Kids shirt", code: "", supplierCode: `KS20-${token}`, category: "shirt", qty: 8, receivedQty: 8, unit: "pcs", rate: 350, gst: 5, hsn: "6205", receiptPartitions: JSON.stringify([{ id: "white-6y", colour: "White", size: "6Y", quantity: 8, location }]) },
       ],
     };
@@ -84,12 +84,44 @@ async function main() {
     draft.h.capture_pages = JSON.stringify(originalSources.map(({ id, url, mime }) => ({ id, url, mime })));
     const key = `threadflo:draft:v1:${me.businessId}:${me.id}:${entity}:pe:${draft.id}`;
     await json(await context.request.put(base + "/api/visual-decomposition/draft", { data: { key, businessId: me.businessId, savedAt: Date.now(), doc: draft } }));
+    // Existing repository garment photography is deterministic fixture input,
+    // not an invented photograph of the fictional purchased stock or camera evidence.
+    const garmentFixtures: { node: string; asset: string; originalSha256: string; fixture: string }[] = [];
+    for (const [lineIndex, size, node, fixture] of [[0, "M", "2389:7012", "public/visual-decomposition/kurta_front.png"], [0, "L", "2389:7024", "public/visual-decomposition/garment_patchwork.jpg"], [1, "6Y", "2389:7036", "public/marketing/products/p1.jpg"]] as const) {
+      const line = draft.lines[lineIndex], bytes = await readFile(fixture), mime = fixture.endsWith("png") ? "image/png" : "image/jpeg", operationId = randomUUID();
+      const reserved = await post("/api/capture/assets", { entity, mode: "product", targetType: "draft", targetId: draft.id, lineId: line.id, size: bytes.length, mime, method: "upload" });
+      const uploaded = await storage.storage.from(reserved.bucket).uploadToSignedUrl(reserved.path, reserved.token, bytes, { contentType: mime, upsert: false });
+      assert.equal(uploaded.error, null);
+      const finalized = await post(`/api/capture/assets/${reserved.id}/finalize`, { operationId, role: "overview", makeMain: lineIndex === 1 || size === "M" });
+      assert.equal(finalized.status, "attached");
+      const url = `/api/capture/assets/${reserved.id}`;
+      assert.deepEqual(await (await context.request.get(base + url)).body(), bytes, "Private garment original bytes are unchanged");
+      const parts = JSON.parse(String(line.receiptPartitions));
+      const part = parts.find((part: any) => part.size === size); assert(part);
+      part.photo = url; part.photoUploadId = operationId;
+      line.receiptPartitions = JSON.stringify(parts);
+      if (!line.photo) Object.assign(line, { photo: url, photoUploadId: operationId, visualImageId: reserved.id, clothingProfileId: finalized.profileId, visualUploadStatus: "stored" });
+      garmentFixtures.push({ node, asset: reserved.id, originalSha256: createHash("sha256").update(bytes).digest("hex"), fixture });
+      await json(await context.request.put(base + "/api/visual-decomposition/draft", { data: { key, businessId: me.businessId, savedAt: Date.now(), doc: draft } }));
+    }
+    await writeFile(`${out}/garment-fixture-provenance.json`, JSON.stringify({ boundary: "Pre-existing repository photographs reused solely for fictional local acceptance; no target-device camera, actual goods authenticity or provider analysis claim", sources: garmentFixtures }, null, 2));
     await page.goto(`${base}/purchase/purchase-entry?draft=${draft.id}`);
     await page.getByRole("heading", { name: "Review purchase", exact: true }).waitFor();
+    // This uncertainty is a labelled fixture input, not a substituted OCR result.
+    const beforeTaxConfirmation = (await db.query("select (select count(*) from inventory_units) stock,(select count(*) from accounting_transactions) ledger")).rows[0];
+    await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeDisabled();
+    await page.locator(".purchase-review-attention").getByRole("button").click();
+    await expect(page.getByLabel("Cotton kurta HSN", { exact: true })).toHaveValue("6206");
+    assert((await get(`/api/visual-decomposition/draft?key=${encodeURIComponent(key)}`)).doc.lines[0].ocrUnresolved);
+    await page.getByRole("button", { name: "Confirm item details", exact: true }).click();
+    await expect.poll(async () => Boolean((await get(`/api/visual-decomposition/draft?key=${encodeURIComponent(key)}`)).doc.lines[0].ocrUnresolved)).toBe(false);
+    assert.deepEqual((await db.query("select (select count(*) from inventory_units) stock,(select count(*) from accounting_transactions) ledger")).rows[0], beforeTaxConfirmation, "Explicit tax confirmation alone creates no stock or ledger transaction");
     await page.locator(".purchase-receiving-action").click();
     await page.getByLabel("Received Cotton kurta", { exact: true }).fill("8");
     await page.getByLabel("Cotton kurta Navy L quantity at location 1", { exact: true }).fill("0");
     await expect(page.locator(".purchase-receiving-summary")).toHaveText("16 received · 4 pending");
+    await page.getByRole("button", { name: "Done allocating Cotton kurta at location 1", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Edit Cotton kurta variant allocations at location 1", exact: true })).toHaveAttribute("aria-expanded", "false");
     await page.screenshot({ path: `${out}/node-2387-4286-390.png` });
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await page.screenshot({ path: `${out}/node-2387-4304-390.png` });
@@ -115,10 +147,12 @@ async function main() {
     await page.getByRole("button", { name: /^Received items/ }).click();
     await expect(page.getByLabel("Received Cotton kurta", { exact: true })).toHaveValue("8");
     await page.screenshot({ path: `${out}/node-2387-4671-390.png` });
+    await page.screenshot({ path: `${out}/node-2387-4671-390.png` });
     await page.getByLabel("Received Cotton kurta", { exact: true }).fill("12");
     await expect(page.getByLabel("Cotton kurta Navy L quantity at location 1", { exact: true })).toBeVisible();
     await page.getByLabel("Cotton kurta Navy L quantity at location 1", { exact: true }).fill("4");
     await page.getByLabel("Cotton kurta  quantity at location 1", { exact: true }).fill("0");
+    await page.screenshot({ path: `${out}/node-2387-4680-390.png` });
     await page.screenshot({ path: `${out}/node-2387-4680-390.png` });
     const receiving = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/receiving");
     await page.getByRole("button", { name: "Save received", exact: true }).click();
@@ -141,12 +175,12 @@ async function main() {
     const original = page.getByRole("dialog", { name: "Original supplier invoice", exact: true });
     await expect(original.getByRole("img", { name: "Original invoice page 1", exact: true })).toHaveAttribute("src", originalSources[0].url);
     await expect.poll(() => original.getByRole("img", { name: "Original invoice page 1", exact: true }).evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
-    await expect(original.getByText("1 / 2", { exact: true })).toBeVisible();
+    await expect(original.getByText("Page 1 of 2", { exact: true })).toBeVisible();
     await page.screenshot({ path: `${out}/node-2387-8161-390.png` });
-    await original.getByRole("button", { name: "Next", exact: true }).click();
+    await original.getByRole("button", { name: "Next invoice page", exact: true }).click();
     await expect(original.getByRole("img", { name: "Original invoice page 2", exact: true })).toHaveAttribute("src", originalSources[1].url);
-    await original.getByRole("button", { name: "Previous", exact: true }).click();
-    await expect(original.getByRole("button", { name: "Previous", exact: true })).toBeDisabled();
+    await original.getByRole("button", { name: "Previous invoice page", exact: true }).click();
+    await expect(original.getByRole("button", { name: "Previous invoice page", exact: true })).toBeDisabled();
     await original.getByRole("button", { name: "Zoom", exact: true }).click();
     await original.getByRole("button", { name: "Fit", exact: true }).click();
     await original.locator("footer").getByRole("button", { name: "Back to purchase", exact: true }).click();
@@ -183,9 +217,25 @@ async function main() {
     await initialHistory.locator(".tf-primary-action-bar").getByRole("button", { name: "Back to purchase", exact: true }).click();
     await page.getByRole("button", { name: /^Share purchase files$/ }).click();
     const originalFiles = page.getByRole("dialog", { name: "Share purchase", exact: true });
-    await expect(originalFiles.getByRole("checkbox")).toHaveCount(3);
+    await expect(originalFiles.getByRole("checkbox")).toHaveCount(6);
     await expect(originalFiles.getByRole("button", { name: "Share selected files", exact: true })).toBeEnabled();
     await page.screenshot({ path: `${out}/node-2387-7486-390.png` });
+    const shareStockBefore = await pieces(), shareAccountingBefore = await accountingCount();
+    const photoRows = originalFiles.locator(".purchase-share-file").filter({ hasText: /Saved (item|variant) photo/ });
+    await expect(photoRows).toHaveCount(3);
+    // Files are ordered line M, line Kids, then optional variant L.
+    for (const [index, node] of [[0, "2389-7012"], [2, "2389-7024"], [1, "2389-7036"]] as const) {
+      const checkbox = photoRows.nth(index).getByRole("checkbox"); await checkbox.uncheck(); await expect(checkbox).not.toBeChecked(); await checkbox.check();
+      await photoRows.nth(index).getByRole("button", { name: "Preview", exact: true }).click();
+      const preview = page.getByRole("dialog", { name: "Photo to share", exact: true });
+      await expect(preview.locator("img")).toBeVisible();
+      await expect.poll(() => preview.locator("img").evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+      await page.screenshot({ path: `${out}/node-${node}-390.png` });
+      await preview.getByRole("button", { name: "Close preview", exact: true }).click();
+      await expect(originalFiles).toBeVisible();
+    }
+    assert.deepEqual(await pieces(), shareStockBefore, "Photo selection and preview do not change any permanent piece or stock");
+    assert.equal(await accountingCount(), shareAccountingBefore, "Photo selection and preview create no ledger event");
     await originalFiles.getByRole("button", { name: "Done", exact: true }).click();
     // The same actual Purchase now records a return and a retained-unit correction.
     await page.getByRole("link", { name: /^Return or adjust/ }).click();
@@ -303,6 +353,11 @@ async function main() {
     await page.getByRole("heading", { name: "Amount correction recorded", exact: true }).waitFor();
     await page.screenshot({ path: `${out}/node-2387-10041-390.png` });
     const history = await get(`/api/purchase-invoices/linked-records?purchase=${purchase}`);
+    const recorder = (await db.query("select full_name from user_profiles where business_id=$1 and user_id=$2", [me.businessId, me.id])).rows[0];
+    assert.equal(history.purchase.recordedBy, recorder.full_name);
+    assert(history.events.some((event: any) => event.kind === "receipt"));
+    assert(history.events.some((event: any) => event.kind === "return"));
+    assert(history.events.some((event: any) => event.kind === "correction"));
     assert.equal(history.purchase.id, purchase); assert.equal(history.purchase.total, 9240);
     assert.equal(history.purchase.document.lines[0].rate, 500); assert.equal(history.purchase.document.lines[0].qty, 12);
     assert(history.events.some((event: any) => event.id === returnResult.id));
@@ -318,6 +373,9 @@ async function main() {
     for (const kind of ["new", "existing", "existing-single"] as const) {
       const line = structuredClone(kind === "new" ? draft.lines[1] : recorded.document.lines[0]);
       line.id = randomUUID();
+      // Another Purchase cannot adopt private captures bound to this source.
+      for (const key of ["photo", "photoUploadId", "visualImageId", "clothingProfileId", "visualUploadStatus"]) delete line[key];
+      line.receiptPartitions = JSON.stringify(JSON.parse(String(line.receiptPartitions)).map((part: any) => { delete part.photo; delete part.photoUploadId; return part; }));
       if (kind === "new") { line.pid = ""; line.code = ""; line.supplierCode = `MANUAL-${token}`; delete line.selectedProductId; }
       if (kind === "existing") {
         const secondLocation = boot.locations.find((row: any) => row.company_entity_id === entity && row.id !== location)?.id;
@@ -329,7 +387,7 @@ async function main() {
         line.receivedQty = 12;
         line.receiptPartitions = JSON.stringify([{ id: randomUUID(), colour: "Navy", size: "M", quantity: 8, location }, { id: randomUUID(), colour: "Navy", size: "L", quantity: 4, location }]);
       }
-      const manual: VoucherDocument = { id: randomUUID(), form: "pe", conf: {}, history: [], h: { ...draft.h, purchase_manual_entry: true, physical_receipt_confirmed: false, bill_no: `MANUAL-${kind}-${token}` }, lines: [line] };
+      const manual: VoucherDocument = { id: randomUUID(), form: "pe", conf: {}, history: [], h: { ...draft.h, purchase_manual_entry: true, physical_receipt_confirmed: false, bill_no: kind === "existing-single" ? `ME-${token}` : `MANUAL-${kind}-${token}` }, lines: [line] };
       delete manual.h.capture_pages;
       const prepared = (await post("/api/purchase-invoices/identity", { document: manual })).document;
       if (kind !== "new") assert.equal(prepared.lines[0].pid, line.pid, "Saved manual item keeps its original canonical product");
@@ -402,6 +460,11 @@ async function main() {
         await duplicates.getByRole("link", { name: "Review recorded purchase", exact: true }).click({ trial: true });
         await expect(duplicates.getByRole("link", { name: "Review recorded purchase", exact: true })).toHaveAttribute("href", `/r/${manualRecord.purchaseId}`);
         await page.screenshot({ path: `${out}/node-2387-3579-390.png` });
+        const duplicateChoiceBefore = await pieces();
+        await duplicates.getByRole("button", { name: "Record separately", exact: true }).click();
+        await expect(duplicates).toHaveCount(0);
+        assert.deepEqual(await pieces(), duplicateChoiceBefore, "Duplicate choice alone creates no stock; another explicit confirmation is required");
+        assert.equal(Number((await invoice()).total), 9240, "Duplicate choice does not edit original liability");
         expectedRefusalDrafts.push(duplicate.id);
         const expectedConsole = consoleErrors.slice(consoleBeforeRefusal);
         assert(expectedConsole.every(message => /Failed to load resource.*409/.test(message)), "The duplicate attempt introduces only its expected HTTP 409 console message");

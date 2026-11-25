@@ -12,3 +12,9 @@
 .purchase-file-preview { flex: 1; min-height: 0; overflow: auto; display: grid; place-items: center; padding: 16px; }
 .purchase-file-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .purchase-file-preview iframe { width: 100%; height: 100%; border: 0; }
+.purchase-photo-share-surface { flex: 1; min-height: 0; overflow: auto; display: grid; place-items: center; padding: 20px; background: var(--tf-background); }
+.purchase-photo-share-card { width: 350px; max-width: 100%; padding: 20px; border: 1px solid var(--tf-border); border-radius: 20px; background: var(--tf-card); display: grid; gap: 12px; }
+.tf-app .purchase-photo-share-card h1 { margin: 0; font: 600 20px/28px var(--tf-font); }
+.purchase-photo-share-card > small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); overflow-wrap: anywhere; }
+.purchase-photo-share-card > div { aspect-ratio: 1; min-width: 0; overflow: hidden; border-radius: 32px; background: var(--tf-background); }
+.purchase-photo-share-card img { display: block; width: 100%; height: 100%; object-fit: contain; }

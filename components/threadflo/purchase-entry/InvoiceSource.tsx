@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { ZoomIn, RotateCw, FileText, Crop } from "lucide-react";
+import { ZoomIn, RotateCw, FileText, Crop, ChevronLeft, ChevronRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { PageCorners } from "@/components/vision/PageCorners";
@@ -11,9 +11,11 @@ const Pdf = dynamic(() => import("./InvoicePdfPreview"), {
 export function InvoiceSource({
   doc,
   localFiles,
+  readOnly = false,
 }: {
   doc: VoucherDocument;
   localFiles?: File[];
+  readOnly?: boolean;
 }) {
   const [localPages, setLocalPages] = useState<{ url: string; mime: string }[]>(
     [],
@@ -54,7 +56,13 @@ export function InvoiceSource({
       />
     );
   return (
-    <div className={`pe-source${zoom ? " pe-source-zoom" : ""}`}>
+    <div className={`pe-source${zoom ? " pe-source-zoom" : ""}${readOnly ? " pe-source-readonly" : ""}`}>
+      {readOnly && current ? <div className="purchase-original-toolbar">
+        <span>Page {page + 1} of {pages.length}</span>
+        <button aria-label="Previous invoice page" disabled={!page} onClick={() => setPage(n => n - 1)}><ChevronLeft size={14}/></button>
+        <button aria-label="Next invoice page" disabled={page >= pages.length - 1} onClick={() => setPage(n => n + 1)}><ChevronRight size={14}/></button>
+        <button aria-pressed={zoom} onClick={() => setZoom(v => !v)}>{zoom ? "Fit" : "Zoom"}</button>
+      </div> : null}
       <div
         className="pe-source-frame"
         style={{ transform: `rotate(${rotation}deg)` }}
@@ -71,7 +79,7 @@ export function InvoiceSource({
           </p>
         )}
       </div>
-      <div className="pe-source-tools">
+      {!readOnly ? <div className="pe-source-tools">
         <button onClick={() => setZoom((v) => !v)}>
           <ZoomIn size={16} />
           {zoom ? "Fit" : "Zoom"}
@@ -89,8 +97,8 @@ export function InvoiceSource({
             Download
           </a>
         ) : null}
-      </div>
-      {pages.length > 1 ? (
+      </div> : null}
+      {!readOnly && pages.length > 1 ? (
         <div className="pe-page-controls">
           <button disabled={!page} onClick={() => setPage((n) => n - 1)}>
             Previous
@@ -106,11 +114,14 @@ export function InvoiceSource({
           </button>
         </div>
       ) : null}
-      <small>
+      {readOnly && current ? <div className="purchase-original-caption">
+        <small>Original supplier file · {pages.length} captured {pages.length === 1 ? "page" : "pages"}</small>
+        <small>Saved with this purchase for reference.</small>
+      </div> : <small>
         {corrected
           ? "Straightened copy saved. Use Read invoice again to read it; the original is unchanged."
           : "Display changes do not alter the original."}
-      </small>
+      </small>}
     </div>
   );
 }

@@ -44,6 +44,9 @@
   font-size: 11px;
   line-height: 17px;
 }
+.purchase-label-card details > summary { list-style: none; cursor: pointer; }
+.purchase-label-card details > summary::-webkit-details-marker { display: none; }
+.purchase-label-card details > summary:focus-visible { outline: 2px solid var(--tf-primary); }
 .purchase-label-quantity {
   display: flex;
   justify-content: space-between;

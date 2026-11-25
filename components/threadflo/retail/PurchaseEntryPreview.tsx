@@ -129,23 +129,19 @@ export function PurchaseEntryPreview({
         </p>
       ) : null}
       <PrimaryActionBar flow>
-        {expanded ? <Button onClick={() => setExpanded(false)}>Close preview</Button> : <>
+        {expanded ? <Button onClick={() => setExpanded(false)}>Close preview</Button> : readOnly ? <Button variant="primary" onClick={back}>Back to purchase</Button> : <>
         <Button
           variant="primary"
           disabled={busy || errors.length > 0 || !Number.isFinite(totals.net)}
           onClick={confirm}
         >
-          {readOnly
-            ? "Share purchase files"
-            : busy
+          {busy
               ? "Recording…"
               : "Confirm purchase"}
         </Button>
-        {!readOnly ? (
           <Button disabled={busy} onClick={back}>
             Back to edit
           </Button>
-        ) : null}
         </>}
       </PrimaryActionBar>
     </ProductionFlow>

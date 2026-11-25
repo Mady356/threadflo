@@ -1,5 +1,6 @@
 "use client";
-import { InlineAddAction, IconButton } from "../ui";
+import { useEffect, useState } from "react";
+import { Button, InlineAddAction, IconButton } from "../ui";
 import { number, type VoucherLine } from "@/lib/threadflo/voucher-config";
 import {
   receivingAllocations,
@@ -47,6 +48,16 @@ export function ReceiptAllocations({
       rows.some(row => row.id === `${line.id}:unspecified` && row.quantity > 0) ||
       rows.reduce((sum, row) => sum + row.quantity, 0) !==
         receiptQuantity(line));
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const groupIds = groups.map(([, parts]) => parts[0].id).join(","),
+    unresolved = rows.some(row => row.id === `${line.id}:unspecified` && row.quantity > 0) ||
+      rows.reduce((sum, row) => sum + row.quantity, 0) !== receiptQuantity(line),
+    needsAttention = unresolved || groups.some(([location]) => !location);
+  useEffect(() => {
+    // Never tuck unidentified physical stock behind a disclosure. Opening an
+    // editor does not allocate a variant or change any received quantity.
+    if (needsAttention) setExpanded(current => [...new Set([...current, ...groupIds.split(",")])]);
+  }, [needsAttention, groupIds]);
   return (
     <div className="purchase-receipt-locations">
       {groups.map(([location, parts], index) => (
@@ -79,7 +90,14 @@ export function ReceiptAllocations({
                 </option>
               ))}
             </select>
-            <input
+            {needsVariants ? <button
+              type="button"
+              className="purchase-allocation-toggle"
+              aria-label={`Edit ${line.name} variant allocations at location ${index + 1}`}
+              aria-expanded={expanded.includes(parts[0].id)}
+              disabled={disabled}
+              onClick={() => setExpanded(current => current.includes(parts[0].id) ? current.filter(id => id !== parts[0].id) : [...current, parts[0].id])}
+            >{parts.reduce((sum, row) => sum + row.quantity, 0)}</button> : <input
               aria-label={`${line.name} allocation ${index + 1}`}
               type="number"
               min="0"
@@ -95,7 +113,7 @@ export function ReceiptAllocations({
                   ),
                 )
               }
-            />
+            />}
             {index > 0 ? (
               <IconButton
                 icon="return-close"
@@ -111,7 +129,7 @@ export function ReceiptAllocations({
               />
             ) : null}
           </div>
-          {needsVariants ? (
+          {needsVariants && expanded.includes(parts[0].id) ? (
             <div className="purchase-inline-variants">
               {parts.map((part) => (
                 <label key={part.id}>
@@ -138,6 +156,7 @@ export function ReceiptAllocations({
                   />
                 </label>
               ))}
+              <Button disabled={unresolved} onClick={() => setExpanded(current => current.filter(id => id !== parts[0].id))}>Done allocating {line.name} at location {index + 1}</Button>
             </div>
           ) : null}
         </div>
