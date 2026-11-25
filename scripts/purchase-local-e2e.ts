@@ -1302,5 +1302,6 @@ async function main() {
 void main().catch((error) => {
   // Playwright request diagnostics include auth cookies; never print that log.
   console.error(`${acceptanceStage}: ${error instanceof Error?error.message.split('\n')[0]:'Local Purchase acceptance failed'}`);
+  if (error?.matcherResult) console.error(JSON.stringify({ assertion: error.matcherResult.message, actual: error.matcherResult.actual, expected: error.matcherResult.expected, testFrames: String(error.stack||"").split("\n").filter(line=>line.includes("scripts/purchase-local-e2e.ts")) }, null, 2));
   process.exitCode = 1;
 });

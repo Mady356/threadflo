@@ -6,6 +6,7 @@ import { requireOperationalActor } from "@/lib/server/operational/authz";
 import { assertCaptureAccess } from "@/lib/server/capture-access";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { UUID } from "@/lib/server/sales-workspace";
+import { receiptPartitions } from "@/lib/threadflo/receipt-partitions";
 import { productLabelV1 } from "@/lib/bridge/labels";
 import { createHash } from "node:crypto";
 
@@ -150,6 +151,30 @@ export const GET = bridgeRoute(async (ctx, _body, _params, request) => {
         elements: prior.template_snapshot.elements,
       }
     : standard;
+  const displayOrder = new Map<string, number>();
+  doc.lines.forEach((line: any, index: number) => {
+    receiptPartitions(line).forEach((part) => {
+      const key = JSON.stringify([
+        lineIds[index],
+        part.colour,
+        part.size || "",
+      ]);
+      if (!displayOrder.has(key)) displayOrder.set(key, displayOrder.size);
+    });
+  });
+  const order = (unit: any) =>
+    displayOrder.get(
+      JSON.stringify([
+        unit.metadata?.purchaseLineId,
+        unit.metadata?.pieceColour || "",
+        unit.metadata?.pieceSize || "",
+      ]),
+    ) ?? Number.MAX_SAFE_INTEGER;
+  const displayed = all
+    ? [...eligible].sort(
+        (a, b) => order(a) - order(b) || a.barcode.localeCompare(b.barcode),
+      )
+    : eligible;
   return {
     paper: settings.productLabelPaper,
     job: prior || null,
@@ -161,7 +186,7 @@ export const GET = bridgeRoute(async (ctx, _body, _params, request) => {
         : doc.h.bill_no || id,
     locationId: doc.h.godown,
     layout,
-    units: eligible.map((u) => {
+    units: displayed.map((u) => {
       const line =
         doc.lines[lineIds.indexOf(u.metadata?.purchaseLineId)] ||
         doc.lines.find((l: { pid: string }) => l.pid === u.product_id);
