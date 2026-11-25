@@ -1245,6 +1245,47 @@ async function main() {
     }
     // Distinct, actually persisted suppliers using the same article remain separate
     // in the contextual return picker. This is read-only; no sample history is invented.
+    acceptanceStage = "actual photo-context supplier creation and new-item preparation";
+    await page.setViewportSize({ width: 390, height: 844 });
+    const photoPreparationBefore = await financialSnapshot();
+    const photoPreparation = doc("Blue", 1, 1); photoPreparation.h.purchase_manual_entry = false;
+    photoPreparation.source = "photo"; photoPreparation.sourceTotal = 105;
+    const sourceBytes = await readFile("public/design-review-assets/supplier-page-1.png");
+    const sourceReserved = await post("/api/capture/assets", { entity, mode: "invoice", targetType: "draft", targetId: photoPreparation.id, size: sourceBytes.length, mime: "image/png", method: "upload" });
+    const uploadedSource = await admin.storage.from(sourceReserved.bucket).uploadToSignedUrl(sourceReserved.path, sourceReserved.token, sourceBytes, { contentType: "image/png", upsert: false });
+    assert.equal(uploadedSource.error, null);
+    await post(`/api/capture/assets/${sourceReserved.id}`, {});
+    photoPreparation.sourceUrl = `/api/capture/assets/${sourceReserved.id}`;
+    photoPreparation.h.capture_pages = JSON.stringify([{ id: sourceReserved.id, url: photoPreparation.sourceUrl, mime: "image/png" }]);
+    // The source fixture is retained verbatim; these values are manually entered.
+    // This test does not assert OCR accuracy or supplier-document authenticity.
+    await save(photoPreparation);
+    await page.goto(`${base}/purchase/purchase-entry?draft=${photoPreparation.id}`);
+    await page.getByRole("heading", { name: "Review purchase", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Edit supplier", exact: true }).click();
+    await page.getByRole("button", { name: "+ Add new supplier", exact: true }).click();
+    const photoSupplier = page.getByRole("dialog", { name: "New supplier", exact: true }), photoName = `Photo-context supplier ${randomUUID().slice(0,8)} · Fictional`;
+    await photoSupplier.getByLabel("Supplier name", { exact: true }).fill(photoName);
+    await photoSupplier.getByLabel("Phone", { exact: true }).fill("9000000000");
+    await expect(photoSupplier.getByLabel("GSTIN · if available", { exact: true })).toHaveValue("");
+    await page.screenshot({ path: `${output}/node-2387-2153-390.png` });
+    const photoCreating = page.waitForResponse(response=>response.request().method()==="POST"&&new URL(response.url()).pathname==="/api/purchase-invoices/masters");
+    await photoSupplier.getByRole("button", { name: "Add to master & continue", exact: true }).click();
+    const photoCreatedResponse = await photoCreating, photoCreated = await json(photoCreatedResponse), photoCreateIntent = photoCreatedResponse.request().postDataJSON();
+    assert.equal((await post("/api/purchase-invoices/masters",photoCreateIntent)).id,photoCreated.id);
+    await expect(page.getByRole("button", { name: "Edit supplier", exact: true })).toContainText(photoName);
+    await page.getByRole("button", { name: "Add item", exact: true }).click();
+    await page.getByRole("button", { name: "+ Add new item", exact: true }).click();
+    const photoItem = page.getByRole("dialog", { name: "New item", exact: true }), photoArticle = `PHOTO-${randomUUID().slice(0,8)}`;
+    for(const [label,value] of [["Item name · suggested","Kids shirt"],["Product type *","shirt"],["Supplier article *",photoArticle],["HSN *","6205"],["Quantity (pcs) *","8"],["Colour","White"],["Size","6Y"]]) await photoItem.getByLabel(label,{exact:true}).fill(value);
+    await expect(photoItem.getByRole("button", { name: "Add item to purchase", exact: true })).toBeEnabled();
+    await page.screenshot({ path: `${output}/node-2387-2166-390.png` });
+    await photoItem.getByRole("button", { name: "Add item to purchase", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Edit Kids shirt", exact: true })).toBeVisible();
+    const photoDraftKey=`threadflo:draft:v1:${user.businessId}:${user.id}:${entity}:pe:${photoPreparation.id}`;
+    await expect.poll(async()=> (await get(`/api/visual-decomposition/draft?key=${encodeURIComponent(photoDraftKey)}`)).doc?.lines.find((line:any)=>line.supplierCode===photoArticle)?.qty).toBe("8");
+    await page.reload(); await expect(page.getByRole("button", { name: "Edit Kids shirt", exact: true })).toBeVisible();
+    assert.deepEqual(await financialSnapshot(),photoPreparationBefore,"Photo supplier/item preparation changes no stock, invoice liability, return, correction, accounting, payment or outbox effects");
     acceptanceStage = "actual distinct-supplier return and scanner contexts";
     for (const [original, chooseNode, scanNode] of [[other, "9954", "9970"], [separateSupplierPurchase, "9962", "9981"]] as const) {
       await page.setViewportSize({ width: 390, height: 844 });
