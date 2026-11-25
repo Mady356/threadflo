@@ -503,6 +503,12 @@ let browser;
     return;
   }
   await page.goto(base + "/purchase");
+  if (process.env.PURCHASE_APPROVED_DECISIONS_ONLY === "1") {
+    await require("./purchase-final-state-scenarios.cjs").approvedDecisionStates({ page, out, base, document, entity, supplier, main, retainedDrafts });
+    assert.deepEqual(errors, []);
+    console.log("PASS approved Purchase required-field decisions, whitespace refusal and D05 Draft-label removal");
+    return;
+  }
   await page.getByRole("heading", { name: "Purchase", exact: true }).waitFor();
   await expect(page.locator(".purchase-home-records article")).toHaveCount(2);
   assert.equal(await page.locator(".tf-tabbar .tf-tab").count(), 4);

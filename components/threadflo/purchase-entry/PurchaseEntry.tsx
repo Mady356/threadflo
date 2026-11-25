@@ -1224,6 +1224,7 @@ export function PurchaseEntry(p: Props) {
                 <label>
                   Receive at
                   <select
+                    aria-label="Receive at"
                     value={String(doc.h.godown || "")}
                     onChange={(e) => setH("godown", e.target.value)}
                   >

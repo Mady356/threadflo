@@ -95,10 +95,10 @@ export function ManualPurchaseDetails({
         <Button
           variant="primary"
           disabled={
-            !doc.h.bill_no ||
-            !doc.h.date ||
+            !String(doc.h.bill_no || "").trim() ||
+            !String(doc.h.date || "").trim() ||
             !doc.h.godown ||
-            (!doc.h.party && !doc.h.supplier_name)
+            (!doc.h.party && !String(doc.h.supplier_name || "").trim())
           }
           onClick={add}
         >

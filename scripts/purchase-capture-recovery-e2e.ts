@@ -63,6 +63,9 @@ async function main() {
     assert.deepEqual(await original.body(), bytes, "Network interruption never replaces the retained supplier source bytes");
     await page.getByRole("button", { name: "Enter manually", exact: true }).click();
     await expect(page.getByText("Saved supplier invoice retained with this draft.", { exact: true })).toBeVisible();
+    await page.getByLabel("Invoice date", { exact: true }).fill("");
+    await expect(page.getByRole("button", { name: "Add invoice item", exact: true })).toBeDisabled();
+    await expect(page.getByText("Draft", { exact: true })).toHaveCount(0);
     await page.screenshot({ path: out + "/node-2387-1838-390.png" });
     await page.reload();
     await expect(page.getByText("Saved supplier invoice retained with this draft.", { exact: true })).toBeVisible();

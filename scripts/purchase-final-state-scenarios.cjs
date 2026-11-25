@@ -18,9 +18,27 @@ exports.returnDraftStates = async ({ page, out, plan, main, showroom }) => {
   async function add(index) { await page.getByRole("button", { name: "+ Add", exact: true }).nth(index).click(); }
   await page.getByRole("button", { name: "Return reason", exact: true }).click();
   const reasons = page.getByRole("dialog", { name: "Return reason", exact: true });
+  await expect(reasons.getByRole("button", { name: "Incorrect goods", exact: true })).toBeVisible();
+  await expect(reasons.getByRole("button", { name: "Damaged goods", exact: true })).toBeVisible();
+  for (const value of ["Short length", "Sent more than ordered", "Other"]) {
+    await expect(reasons.getByRole("button", { name: value, exact: true })).not.toBeVisible();
+  }
   await capture(page, out, "2389:7103", ["The approved reason sheet offers Incorrect goods and Damaged goods; existing additional reasons remain under More reasons.", "Cancel preserves the current reason and submits no financial transaction."]);
+  await reasons.getByText("More reasons", { exact: true }).click();
+  for (const value of ["Short length", "Sent more than ordered", "Other"]) {
+    await expect(reasons.getByRole("button", { name: value, exact: true })).toBeVisible();
+  }
+  await page.screenshot({ path: out + "/return-more-reasons-390.png" });
   await reasons.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByRole("button", { name: "Return reason", exact: true })).toContainText("Incorrect goods");
+  for (const value of ["Damaged goods", "Short length", "Sent more than ordered", "Other", "Incorrect goods"]) {
+    await page.getByRole("button", { name: "Return reason", exact: true }).click();
+    if (!["Incorrect goods", "Damaged goods"].includes(value)) await reasons.getByText("More reasons", { exact: true }).click();
+    await reasons.getByRole("button", { name: value, exact: true }).click();
+    await expect(reasons).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Return reason", exact: true })).toContainText(value);
+    await expect.poll(() => page.evaluate(value => Object.entries(sessionStorage).filter(([key]) => key.startsWith("threadflo:purchase-return:")).some(([, raw]) => { try { return JSON.parse(raw).reason === value; } catch { return false; } }), value)).toBe(true);
+  }
   await page.getByRole("button", { name: "Scan invoice item", exact: true }).click();
   const scanner = page.getByRole("dialog", { name: "Scan return item", exact: true });
   await expect(scanner.getByRole("button", { name: "Use matched item", exact: true })).toBeDisabled();
@@ -80,6 +98,43 @@ exports.returnDraftStates = async ({ page, out, plan, main, showroom }) => {
   for (const name of ["Cotton kurta", "Kids shirt"]) await card(name).getByRole("button", { name: "Remove", exact: true }).click();
   await expect(page.getByRole("button", { name: "Review return", exact: true })).toBeDisabled();
   assert.equal(await page.getByRole("button", { name: "+ Add", exact: true }).count(), 2);
+};
+
+// User-approved decisions A/B, verified on the operational route. API values
+// remain fictional; this does not certify an OCR result or a recorded Purchase.
+exports.approvedDecisionStates = async ({ page, out, base, document, entity, supplier, main, retainedDrafts }) => {
+  const checks = [];
+  async function open(header) {
+    const doc = structuredClone(document);
+    doc.id = randomUUID(); delete doc.recordId; delete doc.sourceTotal; delete doc.sourceUrl;
+    doc.confirmed = false; doc.source = "manual"; doc.lines = [];
+    doc.h = { ...doc.h, purchase_manual_entry: true, purchase_stage: "draft", godown: main, party: "", supplier_name: "", bill_no: "", date: "", ...header };
+    const key = `threadflo:draft:v1:bg-main:u-owner:${entity}:pe:${doc.id}`;
+    retainedDrafts.set(key, { savedAt: Date.now(), doc });
+    await page.evaluate(({ key, doc }) => localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), doc })), { key, doc });
+    await page.goto(base + "/purchase/purchase-entry?draft=" + doc.id);
+    await page.getByRole("heading", { name: "Purchase details", exact: true }).waitFor();
+  }
+  for (let mask = 0; mask < 8; mask++) {
+    await open({ bill_no: mask & 1 ? "APPROVED-QA" : "", date: mask & 2 ? "2026-11-24" : "", party: mask & 4 ? supplier : "", supplier_name: mask & 4 ? "Example Textiles · QA fixture" : "" });
+    const action = page.getByRole("button", { name: "Add invoice item", exact: true });
+    if (mask === 7) await expect(action).toBeEnabled(); else await expect(action).toBeDisabled();
+    await expect(page.getByText("Draft", { exact: true })).toHaveCount(0);
+    if (mask === 0) await capture(page, out, "2387:5612", ["Blank invoice, date and supplier keep Add invoice item disabled under approved decision B.", "D05 removes the obsolete Draft label; Save draft remains available."]);
+    if (mask === 4) await capture(page, out, "2387:6054", ["A selected canonical supplier does not bypass required invoice number and date.", "The approved guard stays disabled and the Draft label is absent."]);
+    checks.push({ invoice: Boolean(mask & 1), date: Boolean(mask & 2), supplier: Boolean(mask & 4), enabled: mask === 7 });
+  }
+  for (const header of [
+    { bill_no: "   ", date: "2026-11-24", party: supplier, supplier_name: "Example Textiles · QA fixture" },
+    { bill_no: "APPROVED-QA", date: "2026-11-24", party: "", supplier_name: "   " },
+  ]) {
+    await open(header);
+    await expect(page.getByRole("button", { name: "Add invoice item", exact: true })).toBeDisabled();
+  }
+  await open({ bill_no: "APPROVED-QA", date: "2026-11-24", party: supplier, supplier_name: "Example Textiles · QA fixture", godown: "" });
+  await expect(page.getByRole("button", { name: "Receiving location", exact: true })).toContainText("Main Godown");
+  await expect(page.getByRole("button", { name: "Add invoice item", exact: true })).toBeEnabled();
+  writeFileSync(out + "/approved-required-fields.json", JSON.stringify({ result: "PASS", combinations: checks, whitespaceRefused: true, existingBranchDefaultLocationResolved: true }, null, 2));
 };
 
 exports.entryAndReceivingStates = async ({ page, out, base, document, manual, entity, supplier, main, showroom, retainedDrafts, setSupplierSlice }) => {
@@ -299,6 +354,19 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
   const uncertainCurrent = await openDraft(uncertainTax);
   await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeDisabled();
   await capture(page, out, "2387:1698", ["A labelled fictional uncertain-HSN fixture remains unresolved despite retaining known invoice values.", "The full original supplier total stays visible; no uncertainty is silently cleared."]);
+  await expect(page.getByRole("button", { name: "Edit supplier", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Create separate item|Create new item/ })).toHaveCount(0);
+  await capture(page, out, "2387:2785", ["Approved decision A maps obsolete P07 to current item-first2047 with the uncertainty state1698; the obsolete composition is not reproduced.", "Supplier/source identity, original total, inline item correction, Save draft and blocked preview remain available; subsequent actions verify correction and receiving."]);
+  await page.getByText("Invoice and delivery details", { exact: true }).click();
+  await page.getByRole("button", { name: "Edit invoice details", exact: true }).click();
+  const invoiceEditor = page.getByRole("dialog", { name: "Invoice details", exact: true });
+  await expect(invoiceEditor.getByLabel("Invoice no.", { exact: true })).toHaveValue(String(photo.h.bill_no));
+  await expect(invoiceEditor.getByLabel("Date", { exact: true })).toHaveValue(String(photo.h.date));
+  await expect(invoiceEditor.getByLabel("Receive at", { exact: true })).toHaveValue(main);
+  await page.screenshot({ path: out + "/approved-p07-invoice-editor-390.png" });
+  await invoiceEditor.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByText("Invoice and delivery details", { exact: true }).click();
+  await page.locator(".purchase-review-content").evaluate(element => { element.scrollTop = 0; });
   await page.locator(".purchase-review-attention").getByRole("button").click();
   await expect(page.getByLabel("Cotton kurta HSN", { exact: true })).toHaveValue(String(photo.lines[0].hsn));
   await expect(page.getByRole("button", { name: "Confirm item details", exact: true })).toBeEnabled();
