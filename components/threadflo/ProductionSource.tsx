@@ -106,7 +106,7 @@ function ScopedSource({
               ))}
               <Link
                 className="tf-button"
-                href={`/production?section=orders&order=${order.id}`}
+                href={`/production?section=orders&order=${order.id}&returnTo=${encodeURIComponent(`/more/production/source/order/${order.id}`)}`}
               >
                 Open production workflow
               </Link>

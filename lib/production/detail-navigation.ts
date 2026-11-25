@@ -19,9 +19,11 @@ export function productionDetailReturnPath(
         order.sourceOrderId,
         ...(order.sourceAllocations || []).map((row) => row.orderId),
       ];
+    if (url.origin !== "https://threadflo.invalid" || url.hash) return null;
+    // More record navigation (PR #33): the originating Production record of this order.
+    if (/^\/more\/production\/source\/order\/[^/]+$/.test(url.pathname))
+      return !url.search ? url.pathname : null;
     if (
-      url.origin !== "https://threadflo.invalid" ||
-      url.hash ||
       !["/sales/orders", "/sales/orders/fulfilment"].includes(url.pathname) ||
       url.searchParams.getAll("id").length !== 1 ||
       !url.searchParams.get("id") ||

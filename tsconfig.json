@@ -32,12 +32,14 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "next-env.d.ts"
+    "next-env.d.ts",
+    ".next-integration/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
     "e2e",
     "external",
-    "scripts/.*.bundle.*"
+    "scripts/.*.bundle.*",
+    "docs/**/evidence/**"
   ]
 }

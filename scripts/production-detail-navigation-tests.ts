@@ -7,6 +7,7 @@ const source = "source-a",
 for (const path of [
   `/sales/orders?id=${source}`,
   `/sales/orders/fulfilment?id=${source}&entity=${entity}`,
+  "/more/production/source/order/po-1",
 ])
   assert.equal(productionDetailReturnPath(path, order, entity), path);
 for (const path of [
@@ -21,6 +22,9 @@ for (const path of [
   `/sales/orders?id=${source}#actions`,
   `/sales/services?id=${source}`,
   "javascript:alert(1)",
+  "/more/production/source/order/po-1?next=/x",
+  "/more/production/source/order/po-1/../../users",
+  "/more/users",
   "",
 ])
   assert.equal(productionDetailReturnPath(path, order, entity), null, path);
