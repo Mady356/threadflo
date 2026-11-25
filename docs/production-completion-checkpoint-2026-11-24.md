@@ -6,6 +6,11 @@ It continues PR23’s existing `codex/production-consolidated-figma` history fro
 The original dirty Vision worktree, Purchase21 and More are untouched.
 No main merge, force-push, deployment or hosted database write occurred.
 
+Tested functional commit: `0288b32` (full SHA recorded on PR23). Subsequent
+evidence/documentation packaging does not change these operational bytes.
+No manual/production deployment is requested; normal repository CI may run
+when the authorized PR branches are pushed.
+
 ## Operational changes
 
 - `/production`: consolidated Jobs, in-list receive selection/deselection and

@@ -1,0 +1,11 @@
+
+> satvaseekr-os@0.1.0 lint
+> eslint . --ext .js,.jsx,.ts,.tsx --quiet
+
+
+/private/tmp/threadflo-production-figma.CWZuTQ/design_handoff_purchase_invoice/support.js
+   198:10  error  ReactDOM.render is deprecated since React 18.0.0, use createRoot instead, see https://reactjs.org/link/switch-to-createroot  react/no-deprecated
+  1215:9   error  Do not assign to the variable `module`. See: https://nextjs.org/docs/messages/no-assign-module-variable                      @next/next/no-assign-module-variable
+
+✖ 2 problems (2 errors, 0 warnings)
+
