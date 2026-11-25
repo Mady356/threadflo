@@ -1,0 +1,1 @@
+Screen-specific performance checks passed: bounded Sales/Production home reads, exact Production detail, targeted command context, and POST-result cache patching.

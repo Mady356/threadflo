@@ -1,0 +1,25 @@
+ok - graph is structurally valid
+ok - core node ids are stable
+ok - every evidence path exists in the repository
+ok - invalid graphs are rejected
+ok - every emitted ops event maps to exactly one node; reserved events are declared
+ok - insight rules and proposal capabilities map to nodes with matching status
+ok - neighbourhood returns both directions and only real nodes
+ok - engagement events are sanitised, versioned and idempotent
+ok - metadata allowlist still drops sensitive values
+ok - engagement body validation is strict
+ok - duplicate engagement inserts once
+ok - analytics failure never throws into the caller
+ok - proposal stages separate accepted from executed
+ok - assessment rows keep version references and refuse overclaims
+ok - failure rate uses declared denominators and states
+ok - retry and unfinished rates count operations, not events
+ok - pending instrumentation returns unavailable, never zero
+ok - insight and proposal metrics
+ok - extraction metrics break down by model and prompt version
+ok - business filter isolates metrics and loaders select no sensitive columns
+ok - assessment links to the authoritative operation of the same business
+ok - insight assessment attributes a decision only when unambiguous
+ok - agent boundaries are unchanged and the node context is restricted
+ok - internal routes are operator-only
+living map tests passed

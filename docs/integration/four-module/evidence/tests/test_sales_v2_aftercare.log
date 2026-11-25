@@ -1,0 +1,16 @@
+PASS correction recovery: exact original scope/UUID/source lines/request, deliberate legacy adoption, malformed cache fails closed, later rejection cannot clear unknown operation, committed result identity validated.
+PASS correction display: only actual source-linked refund/payable/payment evidence; no invented RF/SC number or method; malformed histories fail closed.
+PASS correction price: blur-only Indian grouping, decimal/caret editing source retained, correctly grouped paste normalized wholly, invalid grouping not reinterpreted.
+PASS correction source: malformed nested history, non-finite balances, missing retained basis and null rows fail closed before render; no source amount inferred.
+PASS source return records: actual immutable SR, scoped original event/refund ledger, actual optional RF/external references, held/saleable/unknown names; malformed and cross-visit source fail closed.
+PASS aftercare source contracts: exact original/replacement/SR event scope, immutable line values and real cash only; malformed, duplicate, foreign and unproven document/payment data fail closed.
+PASS draft recovery: exact scoped operation/revision; malformed recovery fails closed; first known rejection can clear, but unknown503→later403 never drops the original identity.
+PASS saved visit review: exact source holds, receipt-bound and negotiated prices, actual aliases/variants/revisions and aggregate stock; no silent saved-draft mutation.
+PASS customer-account sale continuation: exact store/customer scope, preserve any meaningful current draft before starting, strict actual contact only; no injected payment/credit/consent.
+Store-credit strict scope, genuine document references, grant-level paging and paise-only draft allocations PASS
+PASS Exchange source immutability, fresh defaults, exact scope, cumulative/whole-unit caps, corrected kept-unit value, native state mapping, actual receipt vs exchange settlement, strict linked history paging.
+PASS PostgreSQL DATE calendar projection in IST/UTC/Los Angeles; positive offsets never move an original accounting date to yesterday.
+PASS receipt source display: actual split methods/amounts, initial checkout origin, no inferred current balance, no credit-as-cash, strict amount conservation, immutable snapshot.
+PASS PGlite checkout source RC: actual split money, original scope/date, zero cash means no receipt, one immutable identity/replay, method conservation, no historical minting or browser/private bypass.
+PASS custody display: scope, immutable source, request identity, UTC dates, real issued values and partial payment status
+PASS custody issue receipt (PGlite): immutable actual source, canonical reference, cross-document collisions, historical no-backfill, atomic replay, role/scope, zero owned stock/jobs/accounting effects

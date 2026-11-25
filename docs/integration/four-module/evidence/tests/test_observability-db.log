@@ -1,0 +1,1 @@
+PASS observability database: tenant select, denied internal tables, denied status changes, suspected_shared without auto confirm, lock preserved, unresolved evidence kept, audit log kept.

@@ -1,0 +1,3 @@
+PASS classification, historical and current thresholds, inclusive boundaries, allocations, GST components, Purchase comparison and compliance eligibility
+PASS migration 087 on isolated PostgreSQL WASM, atomic issue and retry, historical return, immutable tax and Bridge payload
+PASS multi-page invoice, rasters, label formatting and selling-price permissions

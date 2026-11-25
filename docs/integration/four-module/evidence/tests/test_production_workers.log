@@ -1,0 +1,8 @@
+AuthError: Branch is not authorised
+    at assertProductionEntity (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/lib/server/production-workspace.ts:97:11)
+    at productionAccess (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/lib/server/production-workspace.ts:122:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async main (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/production-worker-directory-tests.ts:18:15) {
+  status: 403,
+  code: undefined
+}

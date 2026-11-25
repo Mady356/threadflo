@@ -1,0 +1,8 @@
+PASS original visit recovery: exact visit/store/document, complete event history and no older revision required before authoritative absence/replay; malformed or foreign200 is never proof of failure; source retained unchanged.
+PASS issued-invoice projection: real split cash only, separate advance/credit/refund, unknown methods never Cash, source event grouping, immutable receipts and authoritative corrected due.
+PASS PGlite invoice index source: actual latest source-revision ADJ, nullable historical absence, no cross-source leakage, paging, auth, malformed DTO/cache fence and zero read-side effects
+PASS customer account forward34: unchanged raw ledger/financial fields, exact original total and unique outstanding identity, no arbitrary selection, authorization/default-deny; strict linked RC split grouping across raw page boundaries, corrupted/cross-customer/non-monotonic/source-mismatch guards, original snapshots unchanged.
+Issued source/method reconciliation, immutable at-issue amounts, legacy neutral numbering and no mutation PASS
+PASS actual plan work read: only observed active issue implies In progress, complete scoped absence implies Planned, incomplete/malformed history unavailable, discarded drafts ignored, original document unchanged.
+PASS identical-spec planning presentation: exact immutable identity/spec/media/execution equality only; 2+3 displays5 without merging allocations, quantities or sources; separate instructions remain separate.
+PASS actual-money cents, overcollection/zero/precision/duplicate/reference guards, India accounting calendar, immutable corrected-balance receipt model, full-glyph Manrope/Hindi PDF and long-reference pagination.

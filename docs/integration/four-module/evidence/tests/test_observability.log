@@ -1,0 +1,2 @@
+local diagnostic build p50=0.0026ms p95=0.0061ms (CPU only, no database, 40 batches of 100)
+observability tests passed

@@ -1,0 +1,5 @@
+PASS scoped immutable transfer intent, original JSON hash, malformed/foreign recovery, strict source/revision/action/partial-quantity acknowledgements.
+PASS actual SQL transfer search: literal filtering before paging; active/completed, business/entity/location/actor fences; private invoker privileges.
+PASS actual SQL plan progress: planning/issue closure not output; exact partial/cross-issue cumulative fulfilment; ambiguous history needs review; active/completed/store/literal filters; no stock effects; private invoker read.
+PASS bounded actual SQL source projection: literal search before paging; original IDs/quantities/instructions retained; customer prices and internal costs excluded; entity and private RPC fence.
+PASS receipt PDF generated from immutable quantities, mixed units and exact destinations; no posting code. Render and inspect before visual acceptance.

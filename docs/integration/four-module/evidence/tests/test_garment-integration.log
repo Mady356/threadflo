@@ -1,0 +1,21 @@
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(db)
+
+    at main (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/garment-integration-tests.ts:10:36)
+    at assert (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/garment-integration-tests.ts:48:1)
+    at Object.<anonymous> (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/garment-integration-tests.ts:48:77)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14)
+    at Object.transformer (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:3176)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Module._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at cjsLoader (node:internal/modules/esm/translators:309:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: null,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

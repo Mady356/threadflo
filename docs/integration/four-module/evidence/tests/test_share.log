@@ -1,0 +1,15 @@
+  ✓ policy: export needs the module's working permission; viewers can't export; unknown intents refused
+[share] job slip relation "public.production_change_requests" does not exist
+AssertionError [ERR_ASSERTION]: {"error":"The job slip couldn't be prepared. Try again."}
+
+503 !== 200
+
+    at main (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/share-tests.ts:88:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 503,
+  expected: 200,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

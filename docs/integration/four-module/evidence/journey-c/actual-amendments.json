@@ -1,0 +1,582 @@
+{
+  "database": "/threadflo_production_isolated_amendments_20261125b",
+  "requests": {
+    "edit": {
+      "version": 1,
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+      "operationId": "641450dc-6459-496c-951f-2b760a00c0d9",
+      "revision": 1,
+      "action": "edit",
+      "due": "2026-11-29",
+      "contact": "+91 90000 00000",
+      "internalNotes": "Fictional early collection",
+      "items": [
+        {
+          "id": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+          "description": "Cotton kurta",
+          "quantity": 6,
+          "instructions": "Silver cuffs for unissued work only"
+        },
+        {
+          "id": "08178026-2839-4aae-8ab0-a97d1ed2cfe8",
+          "description": "Dupatta",
+          "quantity": 6,
+          "instructions": "Plain border"
+        }
+      ]
+    },
+    "change": {
+      "version": 1,
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+      "operationId": "70716a31-8ade-4478-84ae-59a6c22b8467",
+      "revision": 2,
+      "action": "request",
+      "jobId": "e0a318ee-d224-484d-a481-499333fe54db",
+      "itemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+      "pieces": [
+        "5eeb926b-8f85-4f4c-adfc-539e57aa231b",
+        "dbba313d-2c86-4046-8fcd-fdd768ea3ba0"
+      ],
+      "instructions": "Add gold trim to cuff of 2 kurtas",
+      "reason": "Customer requested a change"
+    },
+    "response": {
+      "version": 1,
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+      "operationId": "385faca4-b3ec-430b-96c7-2b08c2546e9c",
+      "revision": 2,
+      "action": "respond",
+      "requestId": "70716a31-8ade-4478-84ae-59a6c22b8467",
+      "accepted": true,
+      "method": "Phone call",
+      "note": "Fixture karigar confirmed cuff detail"
+    },
+    "rejectRequest": {
+      "version": 1,
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+      "operationId": "fb5b8f83-0f7a-4f74-b62c-1660cfda3859",
+      "revision": 2,
+      "action": "request",
+      "jobId": "e0a318ee-d224-484d-a481-499333fe54db",
+      "itemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+      "pieces": [
+        "82b2a0d0-32b9-4564-aa33-b42ca07b4f24"
+      ],
+      "instructions": "Different trim for third piece",
+      "reason": "Customer requested a change"
+    }
+  },
+  "results": {},
+  "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "jobId": "e0a318ee-d224-484d-a481-499333fe54db",
+  "originalJob": {
+    "id": "e0a318ee-d224-484d-a481-499333fe54db",
+    "due": "",
+    "mode": "same",
+    "name": "Fictional issued kurtas",
+    "paid": 0,
+    "rate": {
+      "due": "approval",
+      "rate": null,
+      "basis": "accepted",
+      "status": "to_agree",
+      "version": 1,
+      "approved": 0
+    },
+    "notes": "",
+    "entity": "77000000-0000-4000-8000-000000000004",
+    "inputs": [
+      {
+        "id": "9a21fdcf-b761-4062-8b1d-829d48751742",
+        "code": "TEST-KURTA",
+        "loss": 0,
+        "name": "Cotton kurta",
+        "unit": "pcs",
+        "used": 0,
+        "scrap": 0,
+        "short": 0,
+        "unused": 0,
+        "stockId": "5eeb926b-8f85-4f4c-adfc-539e57aa231b",
+        "quantity": 1,
+        "productId": "77000000-0000-4000-8000-000000000010",
+        "orderItemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+        "orderGroupId": "a4aee79a-6a6e-490d-bd7e-4c5b2fdbcbe5"
+      },
+      {
+        "id": "980eadfa-175b-45b1-883b-2404f1839964",
+        "code": "TEST-KURTA",
+        "loss": 0,
+        "name": "Cotton kurta",
+        "unit": "pcs",
+        "used": 0,
+        "scrap": 0,
+        "short": 0,
+        "unused": 0,
+        "stockId": "dbba313d-2c86-4046-8fcd-fdd768ea3ba0",
+        "quantity": 1,
+        "productId": "77000000-0000-4000-8000-000000000010",
+        "orderItemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+        "orderGroupId": "a4aee79a-6a6e-490d-bd7e-4c5b2fdbcbe5"
+      },
+      {
+        "id": "1e79c44f-0be0-4273-a46a-50ffffacb006",
+        "code": "TEST-KURTA",
+        "loss": 0,
+        "name": "Cotton kurta",
+        "unit": "pcs",
+        "used": 0,
+        "scrap": 0,
+        "short": 0,
+        "unused": 0,
+        "stockId": "82b2a0d0-32b9-4564-aa33-b42ca07b4f24",
+        "quantity": 1,
+        "productId": "77000000-0000-4000-8000-000000000010",
+        "orderItemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+        "orderGroupId": "a4aee79a-6a6e-490d-bd7e-4c5b2fdbcbe5"
+      }
+    ],
+    "source": "77000000-0000-4000-8000-000000000006",
+    "status": "active",
+    "worker": "77000000-0000-4000-8000-000000000008",
+    "outputs": [],
+    "process": "Embroidery",
+    "revision": 2,
+    "createdAt": "2026-11-25T20:29:22.110Z",
+    "reference": "JI/E0A318EED224484D",
+    "references": [],
+    "completedAt": null,
+    "orderGroups": [
+      {
+        "id": "a4aee79a-6a6e-490d-bd7e-4c5b2fdbcbe5",
+        "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+        "snapshot": {
+          "id": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+          "due": "2026-11-28",
+          "name": "Fictional festive order",
+          "items": [
+            {
+              "id": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+              "unit": "pcs",
+              "quantity": 10,
+              "productId": "77000000-0000-4000-8000-000000000010",
+              "description": "Cotton kurta",
+              "instructions": {
+                "text": "Small gold motifs; neckline plain.",
+                "version": 1,
+                "attachmentIds": []
+              }
+            },
+            {
+              "id": "08178026-2839-4aae-8ab0-a97d1ed2cfe8",
+              "unit": "pcs",
+              "quantity": 6,
+              "productId": "77000000-0000-4000-8000-000000000010",
+              "description": "Dupatta",
+              "instructions": {
+                "text": "Plain border",
+                "version": 1,
+                "attachmentIds": []
+              }
+            }
+          ],
+          "entity": "77000000-0000-4000-8000-000000000004",
+          "status": "planned",
+          "revision": 1,
+          "workType": "Embroidery",
+          "reference": "PRD-AMENDMENT-TEST"
+        },
+        "orderRevision": 1
+      }
+    ],
+    "receiptMode": "grouped",
+    "instructions": "",
+    "receiptReconciliation": "incremental",
+    "receiptWorkflowVersion": 2
+  },
+  "context": {
+    "items": [
+      {
+        "id": "08178026-2839-4aae-8ab0-a97d1ed2cfe8",
+        "issued": 0,
+        "unissued": 6,
+        "ambiguous": false
+      },
+      {
+        "id": "5d007c2f-0633-4b1b-8877-20a82bbc833c",
+        "issued": 0,
+        "unissued": 6,
+        "ambiguous": false
+      },
+      {
+        "id": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+        "issued": 3,
+        "unissued": 0,
+        "ambiguous": false
+      }
+    ],
+    "order": {
+      "id": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+      "due": "2026-11-29",
+      "name": "Fictional festive order",
+      "items": [
+        {
+          "id": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+          "unit": "pcs",
+          "quantity": 3,
+          "productId": "77000000-0000-4000-8000-000000000010",
+          "description": "Cotton kurta",
+          "instructions": {
+            "text": "Small gold motifs; neckline plain.",
+            "version": 1,
+            "attachmentIds": []
+          }
+        },
+        {
+          "id": "5d007c2f-0633-4b1b-8877-20a82bbc833c",
+          "unit": "pcs",
+          "quantity": 6,
+          "productId": "77000000-0000-4000-8000-000000000010",
+          "description": "Cotton kurta",
+          "instructions": {
+            "text": "Silver cuffs for unissued work only",
+            "version": 2,
+            "attachmentIds": []
+          }
+        },
+        {
+          "id": "08178026-2839-4aae-8ab0-a97d1ed2cfe8",
+          "unit": "pcs",
+          "quantity": 6,
+          "productId": "77000000-0000-4000-8000-000000000010",
+          "description": "Dupatta",
+          "instructions": {
+            "text": "Plain border",
+            "version": 1,
+            "attachmentIds": []
+          }
+        }
+      ],
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "status": "planned",
+      "contact": "+91 90000 00000",
+      "revision": 2,
+      "workType": "Embroidery",
+      "reference": "PRD-AMENDMENT-TEST",
+      "internalNotes": "Fictional early collection"
+    },
+    "issues": [
+      {
+        "id": "e0a318ee-d224-484d-a481-499333fe54db",
+        "items": [
+          {
+            "id": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+            "unit": "pcs",
+            "quantity": 10,
+            "description": "Cotton kurta",
+            "instructions": "Small gold motifs; neckline plain."
+          }
+        ],
+        "pieces": [
+          {
+            "code": "TEST-KURTA",
+            "itemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+            "barcode": "UF-FIXTURE-1",
+            "stockId": "5eeb926b-8f85-4f4c-adfc-539e57aa231b",
+            "changeBlocked": null
+          },
+          {
+            "code": "TEST-KURTA",
+            "itemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+            "barcode": "UF-FIXTURE-2",
+            "stockId": "dbba313d-2c86-4046-8fcd-fdd768ea3ba0",
+            "changeBlocked": null
+          },
+          {
+            "code": "TEST-KURTA",
+            "itemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+            "barcode": "UF-FIXTURE-3",
+            "stockId": "82b2a0d0-32b9-4564-aa33-b42ca07b4f24",
+            "changeBlocked": "return_required"
+          }
+        ],
+        "status": "active",
+        "worker": "77000000-0000-4000-8000-000000000008",
+        "groupId": "a4aee79a-6a6e-490d-bd7e-4c5b2fdbcbe5",
+        "process": "Embroidery",
+        "issuedAt": "2026-11-25T20:29:22.110Z",
+        "revision": 2,
+        "reference": "JI/E0A318EED224484D",
+        "workerName": "Fixture karigar"
+      }
+    ],
+    "version": 1,
+    "requests": [
+      {
+        "id": "70716a31-8ade-4478-84ae-59a6c22b8467",
+        "jobId": "e0a318ee-d224-484d-a481-499333fe54db",
+        "itemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+        "pieces": [
+          {
+            "code": "TEST-KURTA",
+            "itemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+            "barcode": "UF-FIXTURE-1",
+            "stockId": "5eeb926b-8f85-4f4c-adfc-539e57aa231b",
+            "changeBlocked": null
+          },
+          {
+            "code": "TEST-KURTA",
+            "itemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+            "barcode": "UF-FIXTURE-2",
+            "stockId": "dbba313d-2c86-4046-8fcd-fdd768ea3ba0",
+            "changeBlocked": null
+          }
+        ],
+        "reason": "Customer requested a change",
+        "worker": "77000000-0000-4000-8000-000000000008",
+        "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+        "response": {
+          "note": "Fixture karigar confirmed cuff detail",
+          "method": "Phone call",
+          "accepted": true,
+          "staffName": "Fixture owner",
+          "recordedAt": "2026-11-25T12:29:23.580962-08:00",
+          "recordedBy": "00000000-0000-4000-8000-000000000001"
+        },
+        "revision": 2,
+        "staffName": "Fixture owner",
+        "requestedAt": "2026-11-25T12:29:23.344808-08:00",
+        "requestedBy": "00000000-0000-4000-8000-000000000001",
+        "instructions": "Add gold trim to cuff of 2 kurtas",
+        "originalInstructions": "Small gold motifs; neckline plain."
+      },
+      {
+        "id": "fb5b8f83-0f7a-4f74-b62c-1660cfda3859",
+        "jobId": "e0a318ee-d224-484d-a481-499333fe54db",
+        "itemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+        "pieces": [
+          {
+            "code": "TEST-KURTA",
+            "itemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+            "barcode": "UF-FIXTURE-3",
+            "stockId": "82b2a0d0-32b9-4564-aa33-b42ca07b4f24",
+            "changeBlocked": null
+          }
+        ],
+        "reason": "Customer requested a change",
+        "worker": "77000000-0000-4000-8000-000000000008",
+        "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+        "response": {
+          "note": "Karigar cannot accommodate; return to boutique required",
+          "method": "Phone call",
+          "accepted": false,
+          "staffName": "Fixture owner",
+          "recordedAt": "2026-11-25T12:29:23.798726-08:00",
+          "recordedBy": "00000000-0000-4000-8000-000000000001"
+        },
+        "revision": 3,
+        "staffName": "Fixture owner",
+        "requestedAt": "2026-11-25T12:29:23.738242-08:00",
+        "requestedBy": "00000000-0000-4000-8000-000000000001",
+        "instructions": "Different trim for third piece",
+        "originalInstructions": "Small gold motifs; neckline plain."
+      }
+    ]
+  },
+  "protectedState": {
+    "stocks": [
+      {
+        "id": "5eeb926b-8f85-4f4c-adfc-539e57aa231b",
+        "sku": "TEST-KURTA",
+        "status": "in_production",
+        "barcode": "UF-FIXTURE-1",
+        "location": null,
+        "metadata": {
+          "unit": "pcs",
+          "worker": "77000000-0000-4000-8000-000000000008",
+          "inputId": "9a21fdcf-b761-4062-8b1d-829d48751742",
+          "pieceColour": "Navy",
+          "originStockId": "77000000-0000-4000-8000-000000000020",
+          "pieceRevision": 0,
+          "productionJob": "e0a318ee-d224-484d-a481-499333fe54db",
+          "physicalIdentityVersion": 1
+        },
+        "quantity": 1,
+        "barcode_qr": null,
+        "cost_price": 200,
+        "created_at": "2026-11-25T12:29:22.676566-08:00",
+        "product_id": "77000000-0000-4000-8000-000000000010",
+        "updated_at": "2026-11-25T12:29:22.676573-08:00",
+        "location_id": "77000000-0000-4000-8000-000000000006",
+        "component_id": null,
+        "received_date": null,
+        "selling_price": 1000,
+        "company_entity_id": "77000000-0000-4000-8000-000000000004",
+        "production_batch_id": null
+      },
+      {
+        "id": "77000000-0000-4000-8000-000000000020",
+        "sku": "TEST-KURTA",
+        "status": "archived",
+        "barcode": "UF-FIXTURE-1",
+        "location": null,
+        "metadata": {
+          "unit": "pcs",
+          "pieceColour": "Navy",
+          "pieceRevision": 0,
+          "physicalIdentityVersion": 1
+        },
+        "quantity": 0,
+        "barcode_qr": null,
+        "cost_price": 200,
+        "created_at": "2026-11-25T12:29:09.458891-08:00",
+        "product_id": "77000000-0000-4000-8000-000000000010",
+        "updated_at": "2026-11-25T12:29:22.676095-08:00",
+        "location_id": "77000000-0000-4000-8000-000000000006",
+        "component_id": null,
+        "received_date": null,
+        "selling_price": 1000,
+        "company_entity_id": "77000000-0000-4000-8000-000000000004",
+        "production_batch_id": null
+      },
+      {
+        "id": "77000000-0000-4000-8000-000000000021",
+        "sku": "TEST-KURTA",
+        "status": "archived",
+        "barcode": "UF-FIXTURE-2",
+        "location": null,
+        "metadata": {
+          "unit": "pcs",
+          "pieceColour": "Navy",
+          "pieceRevision": 0,
+          "physicalIdentityVersion": 1
+        },
+        "quantity": 0,
+        "barcode_qr": null,
+        "cost_price": 200,
+        "created_at": "2026-11-25T12:29:09.458891-08:00",
+        "product_id": "77000000-0000-4000-8000-000000000010",
+        "updated_at": "2026-11-25T12:29:22.677105-08:00",
+        "location_id": "77000000-0000-4000-8000-000000000006",
+        "component_id": null,
+        "received_date": null,
+        "selling_price": 1000,
+        "company_entity_id": "77000000-0000-4000-8000-000000000004",
+        "production_batch_id": null
+      },
+      {
+        "id": "77000000-0000-4000-8000-000000000022",
+        "sku": "TEST-KURTA",
+        "status": "archived",
+        "barcode": "UF-FIXTURE-3",
+        "location": null,
+        "metadata": {
+          "unit": "pcs",
+          "pieceColour": "Navy",
+          "pieceRevision": 0,
+          "physicalIdentityVersion": 1
+        },
+        "quantity": 0,
+        "barcode_qr": null,
+        "cost_price": 200,
+        "created_at": "2026-11-25T12:29:09.458891-08:00",
+        "product_id": "77000000-0000-4000-8000-000000000010",
+        "updated_at": "2026-11-25T12:29:22.677483-08:00",
+        "location_id": "77000000-0000-4000-8000-000000000006",
+        "component_id": null,
+        "received_date": null,
+        "selling_price": 1000,
+        "company_entity_id": "77000000-0000-4000-8000-000000000004",
+        "production_batch_id": null
+      },
+      {
+        "id": "77000000-0000-4000-8000-000000000023",
+        "sku": "TEST-LINING",
+        "status": "in_stock",
+        "barcode": "LOT-FIXTURE",
+        "location": null,
+        "metadata": {
+          "unit": "m"
+        },
+        "quantity": 20,
+        "barcode_qr": null,
+        "cost_price": 50,
+        "created_at": "2026-11-25T12:29:09.458891-08:00",
+        "product_id": "77000000-0000-4000-8000-000000000011",
+        "updated_at": "2026-11-25T12:29:09.458891-08:00",
+        "location_id": "77000000-0000-4000-8000-000000000006",
+        "component_id": null,
+        "received_date": null,
+        "selling_price": null,
+        "company_entity_id": "77000000-0000-4000-8000-000000000004",
+        "production_batch_id": null
+      },
+      {
+        "id": "82b2a0d0-32b9-4564-aa33-b42ca07b4f24",
+        "sku": "TEST-KURTA",
+        "status": "in_production",
+        "barcode": "UF-FIXTURE-3",
+        "location": null,
+        "metadata": {
+          "unit": "pcs",
+          "worker": "77000000-0000-4000-8000-000000000008",
+          "inputId": "1e79c44f-0be0-4273-a46a-50ffffacb006",
+          "pieceColour": "Navy",
+          "originStockId": "77000000-0000-4000-8000-000000000022",
+          "pieceRevision": 0,
+          "productionJob": "e0a318ee-d224-484d-a481-499333fe54db",
+          "physicalIdentityVersion": 1
+        },
+        "quantity": 1,
+        "barcode_qr": null,
+        "cost_price": 200,
+        "created_at": "2026-11-25T12:29:22.677587-08:00",
+        "product_id": "77000000-0000-4000-8000-000000000010",
+        "updated_at": "2026-11-25T12:29:22.677587-08:00",
+        "location_id": "77000000-0000-4000-8000-000000000006",
+        "component_id": null,
+        "received_date": null,
+        "selling_price": 1000,
+        "company_entity_id": "77000000-0000-4000-8000-000000000004",
+        "production_batch_id": null
+      },
+      {
+        "id": "dbba313d-2c86-4046-8fcd-fdd768ea3ba0",
+        "sku": "TEST-KURTA",
+        "status": "in_production",
+        "barcode": "UF-FIXTURE-2",
+        "location": null,
+        "metadata": {
+          "unit": "pcs",
+          "worker": "77000000-0000-4000-8000-000000000008",
+          "inputId": "980eadfa-175b-45b1-883b-2404f1839964",
+          "pieceColour": "Navy",
+          "originStockId": "77000000-0000-4000-8000-000000000021",
+          "pieceRevision": 0,
+          "productionJob": "e0a318ee-d224-484d-a481-499333fe54db",
+          "physicalIdentityVersion": 1
+        },
+        "quantity": 1,
+        "barcode_qr": null,
+        "cost_price": 200,
+        "created_at": "2026-11-25T12:29:22.677216-08:00",
+        "product_id": "77000000-0000-4000-8000-000000000010",
+        "updated_at": "2026-11-25T12:29:22.677216-08:00",
+        "location_id": "77000000-0000-4000-8000-000000000006",
+        "component_id": null,
+        "received_date": null,
+        "selling_price": 1000,
+        "company_entity_id": "77000000-0000-4000-8000-000000000004",
+        "production_batch_id": null
+      }
+    ],
+    "moves": "3",
+    "receipts": "0",
+    "issues": "1",
+    "accounting": "0",
+    "invoices": "0"
+  }
+}

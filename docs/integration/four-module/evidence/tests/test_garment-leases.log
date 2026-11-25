@@ -1,0 +1,11 @@
+Error: SUPABASE_SERVICE_ROLE_KEY is required for server-side provisioning.
+    at createSupabaseAdminClient (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/lib/supabase/admin.ts:8:11)
+    at garmentRPC (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/lib/server/garment-queue.ts:18:27)
+    at enqueueGarment (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/lib/server/garment-queue.ts:46:17)
+    at make (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/garment-lease-tests.ts:7:69)
+    at main (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/garment-lease-tests.ts:15:16)
+    at assert (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/garment-lease-tests.ts:44:1)
+    at Object.<anonymous> (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/garment-lease-tests.ts:44:77)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14)
+    at Object.transformer (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:3176)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
