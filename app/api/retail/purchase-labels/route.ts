@@ -7,6 +7,27 @@ import { assertCaptureAccess } from "@/lib/server/capture-access";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { UUID } from "@/lib/server/sales-workspace";
 import { productLabelV1 } from "@/lib/bridge/labels";
+import { createHash } from "node:crypto";
+
+const saleable = (unit: any) =>
+  unit.status === "in_stock" &&
+  Number(unit.quantity) > 0 &&
+  !unit.metadata?.condition &&
+  !unit.metadata?.reservation;
+const scopeVersion = (units: { id: string }[]) =>
+  createHash("sha256")
+    .update(JSON.stringify(units.map((unit) => unit.id).sort()))
+    .digest("hex");
+function allScope(value: unknown) {
+  if (
+    value !== undefined &&
+    value !== null &&
+    value !== "receipt" &&
+    value !== "all"
+  )
+    throw new BridgeError("Choose a supported label scope.", 400);
+  return value === "all";
+}
 
 async function source(id: string) {
   if (!UUID.test(id)) throw new BridgeError("Choose a recorded purchase.");
@@ -34,6 +55,7 @@ async function issued(
   doc: any,
   id: string,
   revision: number,
+  all = false,
 ) {
   if (
     !Number.isInteger(revision) ||
@@ -42,7 +64,7 @@ async function issued(
   )
     throw new BridgeError("Choose an original receipt batch.", 400);
   let receivingEvent = "";
-  if (revision > 0) {
+  if (revision > 0 && !all) {
     const event = await db
       .from("purchase_receiving_events")
       .select("id")
@@ -70,9 +92,10 @@ async function issued(
     (u) =>
       String(u.metadata?.physicalIdentityVersion) === "1" &&
       u.barcode === `UF-${u.id}` &&
-      (receivingEvent
-        ? u.metadata?.receivingEvent === receivingEvent
-        : !u.metadata?.receivingEvent),
+      (all ||
+        (receivingEvent
+          ? u.metadata?.receivingEvent === receivingEvent
+          : !u.metadata?.receivingEvent)),
   );
   if (rows.length > 2000)
     throw new BridgeError(
@@ -86,11 +109,18 @@ export const GET = bridgeRoute(async (ctx, _body, _params, request) => {
     { actor, db, doc, lineIds } = await source(id);
   if (actor.businessId !== ctx.businessId)
     throw new BridgeError("Business mismatch.", 403);
-  const revision = Number(
-      new URL(request.url).searchParams.get("receiptRevision") || 0,
-    ),
-    units = await issued(db, doc, id, revision),
-    key = `retail-label:${id}${revision ? `:receipt:${revision}` : ""}`,
+  const params = new URL(request.url).searchParams,
+    all = allScope(params.get("scope")),
+    requestedVersion = params.get("scopeVersion");
+  if (requestedVersion && (!all || !/^[a-f0-9]{64}$/.test(requestedVersion)))
+    throw new BridgeError("The original label scope could not be read.", 400);
+  const revision = Number(params.get("receiptRevision") || 0),
+    units = await issued(db, doc, id, revision, all),
+    currentVersion = all ? scopeVersion(units.filter(saleable)) : undefined,
+    version = requestedVersion || currentVersion,
+    key = all
+      ? `retail-label:${id}:all:${version}`
+      : `retail-label:${id}${revision ? `:receipt:${revision}` : ""}`,
     prior = (
       await getBridgeStore().select<PrintJobRow>(
         "print_jobs",
@@ -98,17 +128,20 @@ export const GET = bridgeRoute(async (ctx, _body, _params, request) => {
         { limit: 1 },
       )
     )[0];
+  if (all && requestedVersion && requestedVersion !== currentVersion && !prior)
+    throw new BridgeError(
+      "Remaining stock changed while a print request was unresolved. Check the original request and output in Bridge before starting another.",
+      409,
+    );
   const settings = await getSettings(ctx.businessId),
     standard = productLabelV1(settings.productLabelPaper);
   const eligible = prior
-    ? units
-    : units.filter(
-        (u) =>
-          u.status === "in_stock" &&
-          Number(u.quantity) > 0 &&
-          !u.metadata?.condition &&
-          !u.metadata?.reservation,
-      );
+    ? all
+      ? units.filter((unit) =>
+          prior.payload.some((row) => row.fields.barcode === unit.barcode),
+        )
+      : units
+    : units.filter(saleable);
   const layout = prior?.template_snapshot
     ? {
         widthMm: prior.template_snapshot.width_mm,
@@ -121,6 +154,7 @@ export const GET = bridgeRoute(async (ctx, _body, _params, request) => {
     paper: settings.productLabelPaper,
     job: prior || null,
     receiptRevision: revision,
+    ...(all ? { scope: "all", scopeVersion: version } : {}),
     reference:
       doc.h.vchr && doc.h.vchr !== "Auto on confirmation"
         ? doc.h.vchr
@@ -159,8 +193,14 @@ export const POST = bridgeRoute(async (ctx, body) => {
   )
     throw new BridgeError("Choose exact issued pieces and confirm printing.");
   const revision = Number(body.receiptRevision || 0),
-    units = await issued(db, doc, id, revision),
+    all = allScope(body.scope),
+    units = await issued(db, doc, id, revision, all),
     selected = units.filter((u) => (body.unitIds as string[]).includes(u.id));
+  if (all && !/^[a-f0-9]{64}$/.test(String(body.scopeVersion || "")))
+    throw new BridgeError(
+      "Reload the remaining issued identities before printing.",
+      400,
+    );
   if (selected.length !== body.unitIds.length)
     throw new BridgeError(
       "Choose exact issued pieces from this receipt batch. No labels were queued.",
@@ -184,7 +224,9 @@ export const POST = bridgeRoute(async (ctx, body) => {
         },
       };
     });
-  const key = `retail-label:${id}${revision ? `:receipt:${revision}` : ""}`,
+  const key = all
+      ? `retail-label:${id}:all:${body.scopeVersion}`
+      : `retail-label:${id}${revision ? `:receipt:${revision}` : ""}`,
     prior = (
       await getBridgeStore().select<PrintJobRow>(
         "print_jobs",
@@ -215,6 +257,11 @@ export const POST = bridgeRoute(async (ctx, body) => {
     check(prior);
     return { job: prior, duplicate: true };
   }
+  if (all && body.scopeVersion !== scopeVersion(units.filter(saleable)))
+    throw new BridgeError(
+      "Remaining stock changed after review. No new labels were queued. Keep the original request and check its state before printing again.",
+      409,
+    );
   if (
     selected.some(
       (u) =>

@@ -35,6 +35,7 @@ type Selection = {
   printer: string;
   layout?: LabelLayout;
   paper?: Paper;
+  scopeVersion?: string;
 };
 type Job = {
   id: string;
@@ -71,10 +72,12 @@ export function PurchaseLabels({
   purchaseId,
   onClose,
   receiptRevision = 0,
+  allReceipts = false,
 }: {
   purchaseId: string;
   onClose: () => void;
   receiptRevision?: number;
+  allReceipts?: boolean;
 }) {
   const [units, setUnits] = useState<Unit[]>([]),
     [selected, setSelected] = useState<string[]>([]),
@@ -83,6 +86,7 @@ export function PurchaseLabels({
     [paper, setPaper] = useState<Paper>("50x30"),
     [layout, setLayout] = useState<LabelLayout | null>(null),
     [reference, setReference] = useState(""),
+    [scopeVersion, setScopeVersion] = useState(""),
     [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false),
     [recoveryBlocked, setRecoveryBlocked] = useState(false),
@@ -93,7 +97,7 @@ export function PurchaseLabels({
     [quantities, setQuantities] = useState<Record<string, string>>({});
   const identity = useRef(""),
     submitted = useRef<Selection | null>(null),
-    key = `threadflo:retail-labels:${purchaseId}${receiptRevision ? `:receipt:${receiptRevision}` : ""}`;
+    key = `threadflo:retail-labels:${purchaseId}${allReceipts ? ":all" : receiptRevision ? `:receipt:${receiptRevision}` : ""}`;
   const groups = useMemo(() => {
     const result = new Map<
       string,
@@ -134,9 +138,28 @@ export function PurchaseLabels({
     let live = true;
     setLoading(true);
     setError("");
+    setRecoveryBlocked(false);
+    identity.current = "";
+    submitted.current = null;
+    let retainedVersion = "";
+    try {
+      const pending = JSON.parse(localStorage.getItem(key) || "null");
+      if (pending && allReceipts) {
+        if (!/^[a-f0-9]{64}$/.test(pending.selection?.scopeVersion || ""))
+          throw Error("Invalid print recovery scope");
+        if (!pending.job) retainedVersion = pending.selection.scopeVersion;
+      }
+    } catch {
+      setRecoveryBlocked(true);
+      setError(
+        "Print recovery could not be read. Check the original job and output in Bridge before starting another print request.",
+      );
+      setLoading(false);
+      return () => abort.abort();
+    }
     void Promise.all([
       fetch(
-        `/api/retail/purchase-labels?purchase=${purchaseId}&receiptRevision=${receiptRevision}`,
+        `/api/retail/purchase-labels?purchase=${purchaseId}&receiptRevision=${receiptRevision}${allReceipts ? `&scope=all${retainedVersion ? `&scopeVersion=${retainedVersion}` : ""}` : ""}`,
         { cache: "no-store", signal: abort.signal },
       ),
       fetch("/api/bridge/printers", {
@@ -156,6 +179,12 @@ export function PurchaseLabels({
               row.purpose === "labels" &&
               (!row.location_id || row.location_id === body.locationId),
           );
+        if (allReceipts && !/^[a-f0-9]{64}$/.test(body.scopeVersion || ""))
+          throw Error(
+            "The remaining issued identities could not be verified. Reload before printing.",
+          );
+        setScopeVersion(body.scopeVersion || "");
+        setJob(body.job || null);
         setUnits(rows);
         setLayout(body.layout);
         setPaper(body.paper || "50x30");
@@ -180,7 +209,16 @@ export function PurchaseLabels({
         }
         try {
           const pending = JSON.parse(localStorage.getItem(key) || "null");
-          if (pending) {
+          if (
+            pending &&
+            allReceipts &&
+            pending.job &&
+            pending.selection?.scopeVersion !== body.scopeVersion
+          ) {
+            // Only an acknowledged old job can be left behind when the eligible
+            // stock changes. An unresolved request always keeps its exact scope.
+            localStorage.removeItem(key);
+          } else if (pending) {
             if (
               typeof pending.id !== "string" ||
               !Array.isArray(pending.selection?.ids) ||
@@ -212,7 +250,7 @@ export function PurchaseLabels({
       live = false;
       abort.abort();
     };
-  }, [purchaseId, key, receiptRevision, attempt]);
+  }, [purchaseId, key, receiptRevision, allReceipts, attempt]);
   const quantity = (group: (typeof groups)[number]) =>
     quantities[group.key] ??
     String(group.units.filter((unit) => selected.includes(unit.id)).length);
@@ -235,9 +273,17 @@ export function PurchaseLabels({
     setBusy(true);
     setError("");
     try {
+      if (allReceipts && !/^[a-f0-9]{64}$/.test(scopeVersion))
+        throw Error("Reload the remaining issued identities before printing.");
       if (!identity.current) identity.current = crypto.randomUUID();
       if (!submitted.current)
-        submitted.current = { ids: selected, printer, layout, paper };
+        submitted.current = {
+          ids: selected,
+          printer,
+          layout,
+          paper,
+          ...(allReceipts ? { scopeVersion } : {}),
+        };
       localStorage.setItem(
         key,
         JSON.stringify({
@@ -252,6 +298,9 @@ export function PurchaseLabels({
           body: JSON.stringify({
             purchaseId,
             receiptRevision,
+            ...(allReceipts
+              ? { scope: "all", scopeVersion: submitted.current.scopeVersion }
+              : {}),
             requestId: identity.current,
             unitIds: submitted.current.ids,
             printerId: submitted.current.printer || undefined,

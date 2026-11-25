@@ -275,10 +275,13 @@ let browser;
     }),
   );
   await page.route("**/api/retail/purchase-labels**", (r) => {
-    if (r.request().method() === "GET")
+    if (r.request().method() === "GET") {
+      assert.equal(new URL(r.request().url()).searchParams.get("scope"), "all");
       return r.fulfill({
         json: {
           units,
+          scope: "all",
+          scopeVersion: "a".repeat(64),
           reference: "PUR-1042",
           layout: {
             widthMm: 50,
@@ -300,8 +303,11 @@ let browser;
           },
         },
       });
+    }
     printRequests++;
     printBody = r.request().postDataJSON();
+    assert.equal(printBody.scope, "all");
+    assert.equal(printBody.scopeVersion, "a".repeat(64));
     return r.fulfill({ json: { job: { id: randomUUID(), status: "queued" } } });
   });
   await page.goto(base + "/purchase", { waitUntil: "domcontentloaded" });

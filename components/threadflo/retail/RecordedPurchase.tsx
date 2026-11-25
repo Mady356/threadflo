@@ -285,6 +285,7 @@ export function RecordedPurchase({
       {printing && doc.recordId ? (
         <PurchaseLabels
           purchaseId={doc.recordId}
+          allReceipts
           receiptRevision={Number(doc.h.receipt_revision || 0)}
           onClose={() => setPrinting(false)}
         />
