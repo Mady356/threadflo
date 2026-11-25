@@ -152,6 +152,7 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+.production-task .production-tertiary.sh-button{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;min-height:44px;justify-content:flex-start;font:400 12px/17px var(--tf-font);color:var(--tf-muted)}
 .production-receive-card {
   border: 1px solid var(--tf-border);
   border-radius: 16px;

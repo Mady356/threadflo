@@ -1,5 +1,10 @@
 # Consolidated Production implementation — working checklist
 
+Latest continuation: [tested Production integration checkpoint](production-completion-checkpoint-2026-11-24.md).
+The notes below remain historical baseline evidence. They are not a current
+claim that the subsequently implemented transfer, planning or record controls
+are absent; see the continuation and per-frame matrix for exact current scope.
+
 Branch: `codex/production-consolidated-figma`.
 Base: `8a84da0cf467e9940937805f78420a1aab0f3da0`.
 Contract: user-supplied “Threadflo Production — Strict Frontend Implementation”.

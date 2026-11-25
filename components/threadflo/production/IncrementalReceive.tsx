@@ -11,6 +11,9 @@ import { Button, Sheet } from "../ui";
 import { ProductionTask } from "./ProductionTask";
 import { OutputVariantPicker } from "./OutputVariantPicker";
 import type { ProductionData } from "./useProduction";
+import { operationHash } from "@/lib/production/operation-hash";
+import { ShareButton } from "@/components/share/ShareSheet";
+import { productionReceiptShareAdapter } from "@/lib/share/adapters/production";
 
 type Allocation = { location: string; quantity: string };
 type MaterialEdit = {
@@ -37,6 +40,7 @@ type ReceiptRequest = {
   commands: Command[];
 };
 type ReceiptResult = {
+  requestHash: string;
   version: number;
   entity: string;
   operation: string;
@@ -120,78 +124,108 @@ export function IncrementalReceive({
   });
   const blocked = busy || Boolean(pending) || !ready || rejected;
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(cache) || "null");
-      if (saved) {
-        if (
-          !Array.isArray(saved.jobs) ||
-          saved.jobs.length !== basis.length ||
-          saved.jobs.some(
-            (job: Job) =>
-              job.entity !== basis[0].entity ||
-              job.receiptWorkflowVersion !== 2 ||
-              !basis.some((initial) => initial.id === job.id),
-          ) ||
-          !saved.edits ||
-          saved.jobs.some(
-            (job: Job) =>
-              !Array.isArray(saved.edits[job.id]?.materials) ||
-              !Array.isArray(saved.edits[job.id]?.outputs) ||
-              job.inputs.some(
-                (input) =>
-                  !saved.edits[job.id].materials.some(
-                    (row: MaterialEdit) =>
-                      row.inputId === input.id &&
-                      Array.isArray(row.allocations),
-                  ),
-              ),
-          )
-        )
-          throw Error("Invalid receipt recovery");
-        if (
-          saved.pending &&
-          (saved.pending.entity !== basis[0].entity ||
-            !Array.isArray(saved.pending.commands) ||
-            saved.pending.commands.length !== saved.jobs.length ||
-            saved.pending.commands.some(
-              (command: Command) =>
-                command.action !== "receive" ||
-                !saved.jobs.some(
-                  (job: Job) =>
-                    job.id === command.id && job.revision === command.revision,
-                ),
-            ))
-        )
-          throw Error("Invalid retained confirmation");
-        if (
-          saved.result &&
-          (!saved.pending ||
-            saved.result.version !== 1 ||
-            saved.result.entity !== saved.pending.entity ||
-            saved.result.operation !== saved.pending.operation ||
-            !Array.isArray(saved.result.results) ||
-            saved.result.results.length !== saved.jobs.length ||
+    let active = true;
+    async function recover() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(cache) || "null");
+        if (saved) {
+          if (
+            !Array.isArray(saved.jobs) ||
+            saved.jobs.length !== basis.length ||
+            new Set(saved.jobs.map((job: Job) => job.id)).size !==
+              basis.length ||
             saved.jobs.some(
               (job: Job) =>
-                !saved.result.results.some(
-                  (row: any) =>
-                    row.job?.id === job.id && row.receipt?.jobId === job.id,
+                job.entity !== basis[0].entity ||
+                job.receiptWorkflowVersion !== 2 ||
+                !basis.some((initial) => initial.id === job.id),
+            ) ||
+            !saved.edits ||
+            saved.jobs.some(
+              (job: Job) =>
+                !Array.isArray(saved.edits[job.id]?.materials) ||
+                !Array.isArray(saved.edits[job.id]?.outputs) ||
+                job.inputs.some(
+                  (input) =>
+                    !saved.edits[job.id].materials.some(
+                      (row: MaterialEdit) =>
+                        row.inputId === input.id &&
+                        Array.isArray(row.allocations),
+                    ),
                 ),
-            ))
-        )
-          throw Error("Invalid retained acknowledgement");
-        setJobs(saved.jobs);
-        setEdits(saved.edits);
-        setPending(saved.pending || null);
-        setResult(saved.result || null);
-        setView(saved.result ? "recorded" : saved.pending ? "review" : "edit");
+            )
+          )
+            throw Error("Invalid receipt recovery");
+          if (
+            saved.pending &&
+            (saved.pending.entity !== basis[0].entity ||
+              !Array.isArray(saved.pending.commands) ||
+              saved.pending.commands.length !== saved.jobs.length ||
+              new Set(
+                saved.pending.commands.map((command: Command) => command.id),
+              ).size !== saved.jobs.length ||
+              new Set(
+                saved.pending.commands.map(
+                  (command: Command) => command.operationId,
+                ),
+              ).size !== saved.jobs.length ||
+              saved.pending.commands.some(
+                (command: Command) =>
+                  command.action !== "receive" ||
+                  !saved.jobs.some(
+                    (job: Job) =>
+                      job.id === command.id &&
+                      job.revision === command.revision,
+                  ),
+              ))
+          )
+            throw Error("Invalid retained confirmation");
+          if (
+            saved.result &&
+            (!saved.pending ||
+              saved.result.version !== 1 ||
+              saved.result.entity !== saved.pending.entity ||
+              saved.result.operation !== saved.pending.operation ||
+              !Array.isArray(saved.result.results) ||
+              saved.result.results.length !== saved.jobs.length ||
+              saved.jobs.some(
+                (job: Job) =>
+                  !saved.result.results.some(
+                    (row: any) =>
+                      row.job?.id === job.id && row.receipt?.jobId === job.id,
+                  ),
+              ))
+          )
+            throw Error("Invalid retained acknowledgement");
+          if (
+            saved.result?.requestHash &&
+            saved.result.requestHash !== (await operationHash(saved.pending))
+          )
+            throw Error("Retained receipt request hash changed");
+          if (!active) return;
+          // Earlier clients did not bind the reply to its complete request hash.
+          // Recover by retrying the same immutable operation, not by re-posting anew.
+          if (saved.result && !saved.result.requestHash) saved.result = null;
+          setJobs(saved.jobs);
+          setEdits(saved.edits);
+          setPending(saved.pending || null);
+          setResult(saved.result || null);
+          setView(
+            saved.result ? "recorded" : saved.pending ? "review" : "edit",
+          );
+        }
+        setReady(true);
+      } catch {
+        if (!active) return;
+        setError(
+          "The retained receipt could not be read. Resolve its original confirmation before recording again.",
+        );
       }
-      setReady(true);
-    } catch {
-      setError(
-        "The retained receipt could not be read. Resolve its original confirmation before recording again.",
-      );
     }
+    void recover();
+    return () => {
+      active = false;
+    };
   }, [cache, basis]);
   function retain(nextEdits = edits, request = pending, ack = result) {
     try {
@@ -356,6 +390,7 @@ export function IncrementalReceive({
   }
   async function confirm() {
     if (lock.current || !ready || rejected) return;
+    const retry = Boolean(pending);
     let request: ReceiptRequest;
     try {
       request = pending || {
@@ -385,6 +420,7 @@ export function IncrementalReceive({
     setPending(request);
     setError("");
     try {
+      const requestHash = await operationHash(request);
       const response = await fetch("/api/production/receive-batch", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -392,7 +428,9 @@ export function IncrementalReceive({
         }),
         body = await response.json();
       if (!response.ok) {
-        if (body.outcome === "not_applied") {
+        // A later rejected retry does not disprove an earlier interrupted
+        // submission. Keep its original identity until its result is known.
+        if (!retry && body.outcome === "not_applied") {
           retain(edits, null, null);
           setPending(null);
           setRejected(true);
@@ -406,8 +444,13 @@ export function IncrementalReceive({
         body.version !== 1 ||
         body.entity !== request.entity ||
         body.operation !== request.operation ||
+        body.requestHash !== requestHash ||
         !Array.isArray(body.results) ||
         body.results.length !== request.commands.length ||
+        new Set(body.results.map((row: any) => row.job?.id)).size !==
+          request.commands.length ||
+        new Set(body.results.map((row: any) => row.receipt?.id)).size !==
+          request.commands.length ||
         request.commands.some(
           (command) =>
             !body.results.some(
@@ -957,10 +1000,14 @@ export function IncrementalReceive({
                     </span>
                     <span>
                       {view === "recorded"
-                        ? `${row.used} used · ${row.unused} back`
+                        ? remaining > 0
+                          ? `${Number(row.used) > 0 ? `${row.used} used · ` : ""}${Number(row.unused) > 0 ? `${row.unused} back · ` : ""}${remaining} with worker`
+                          : `${row.used} used · ${row.unused} back`
                         : materialOnly && withWorker
                           ? `Back ${row.unused} · Worker ${remaining}`
-                          : `Used ${row.used} · Back ${row.unused}`}
+                          : remaining > 0
+                            ? `Used ${row.used}${Number(row.unused) > 0 ? ` · Back ${row.unused}` : ""} · With worker ${remaining}`
+                            : `Used ${row.used} · Back ${row.unused}`}
                       {input.unit !== "pcs" ? ` ${input.unit}` : ""}
                     </span>
                   </div>
@@ -1026,12 +1073,25 @@ export function IncrementalReceive({
                     </div>
                   ))}
               </div>
+              <ShareButton
+                className="production-tertiary"
+                adapter={() => productionReceiptShareAdapter(result!.results)}
+                label="Share receipt files ›"
+              >
+                <span>Share receipt files ›</span>
+              </ShareButton>
             </>
           )}
         </>
       )}
       {adding ? (
-        <Sheet title="Add finished item" onClose={() => setAdding(null)}>
+        <Sheet
+          compact
+          closeLabel="Close"
+          className="production-selector-sheet"
+          title="Add finished item"
+          onClose={() => setAdding(null)}
+        >
           <div className="production-add-output">
             <label>
               Original planned item

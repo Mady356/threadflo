@@ -1,0 +1,720 @@
+{
+  "scope": "63 canonical Production frames; checkpoint, not full parity acceptance",
+  "matrix": [
+    {
+      "state": "P01",
+      "node": "2435:4388",
+      "name": "P01 · Jobs home",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P01-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P02",
+      "node": "2435:4418",
+      "name": "P02 · New Job Issue",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P02-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P03",
+      "node": "2435:4439",
+      "name": "P03 · Select karigar",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P03-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P04",
+      "node": "2435:4474",
+      "name": "P04 · Job Issue · one order",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P04-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P05",
+      "node": "2435:4504",
+      "name": "P05 · Job Issue · two orders",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P05-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P06",
+      "node": "2435:4542",
+      "name": "P06 · Select materials",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P06-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P07",
+      "node": "2435:4611",
+      "name": "P07 · Job Issue recorded",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P07-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P08",
+      "node": "2435:4642",
+      "name": "P08 · Issue slip and share",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P08-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P09",
+      "node": "2435:4685",
+      "name": "P09 · Select Job Issues · none",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P09-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P10",
+      "node": "2435:4715",
+      "name": "P10 · Select Job Issues · one",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P10-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P11",
+      "node": "2435:4745",
+      "name": "P11 · Receive finished work",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P12",
+      "node": "2435:4767",
+      "name": "P12 · Review finished receipt",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P13",
+      "node": "2435:4791",
+      "name": "P13 · Receipt recorded · complete",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P14",
+      "node": "2435:4823",
+      "name": "P14 · Receive work · partial",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P15",
+      "node": "2435:4845",
+      "name": "P15 · Review partial receipt",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P16",
+      "node": "2435:4869",
+      "name": "P16 · Receipt recorded · partial",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P17",
+      "node": "2435:4901",
+      "name": "P17 · Return source materials only",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P17-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P18",
+      "node": "2435:4924",
+      "name": "P18 · Review material-only return",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P18-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P19",
+      "node": "2435:4948",
+      "name": "P19 · Material-only return recorded",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P19-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P20",
+      "node": "2435:4981",
+      "name": "P20 · Partial material return",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P21",
+      "node": "2435:5004",
+      "name": "P21 · Review partial material return",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P21-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P22",
+      "node": "2435:5028",
+      "name": "P22 · Partial material return recorded",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P22-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P23",
+      "node": "2435:5061",
+      "name": "P23 · Production Orders home",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P23-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P24",
+      "node": "2435:5079",
+      "name": "P24 · New Production Order · choose source",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P24-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P25",
+      "node": "2435:5088",
+      "name": "P25 · Sales needs production",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P26",
+      "node": "2435:5104",
+      "name": "P26 · Sales Order · needs production",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P27",
+      "node": "2435:5150",
+      "name": "P27 · Select Sales Order lines · none",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P27-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P28",
+      "node": "2435:5173",
+      "name": "P28 · Select Sales Order lines · two",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P28-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P29",
+      "node": "2435:5196",
+      "name": "P29 · Batch Production Order",
+      "route": "/production",
+      "visual": "FAIL",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P29-comparison.png",
+      "differences": [
+        "Source-specific quantity editing/media/linked-Edit or detail layout requires final canonical comparison; immutable source allocations cannot be silently merged."
+      ]
+    },
+    {
+      "state": "P30",
+      "node": "2435:5233",
+      "name": "P30 · Production Order created",
+      "route": "/production",
+      "visual": "FAIL",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "Creation/read-only original records tested; the complete approved linked-Edit/media actions are not accepted.",
+      "comparison": null,
+      "differences": [
+        "Source-specific quantity editing/media/linked-Edit or detail layout requires final canonical comparison; immutable source allocations cannot be silently merged."
+      ]
+    },
+    {
+      "state": "P31",
+      "node": "2435:5257",
+      "name": "P31 · Production Order details",
+      "route": "/production",
+      "visual": "FAIL",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "Creation/read-only original records tested; the complete approved linked-Edit/media actions are not accepted.",
+      "comparison": null,
+      "differences": [
+        "Source-specific quantity editing/media/linked-Edit or detail layout requires final canonical comparison; immutable source allocations cannot be silently merged."
+      ]
+    },
+    {
+      "state": "P32",
+      "node": "2435:5289",
+      "name": "P32 · Production for stock",
+      "route": "/production",
+      "visual": "FAIL",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P32-comparison.png",
+      "differences": [
+        "Source-specific quantity editing/media/linked-Edit or detail layout requires final canonical comparison; immutable source allocations cannot be silently merged."
+      ]
+    },
+    {
+      "state": "P33",
+      "node": "2435:5323",
+      "name": "P33 · Transfers home",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P34",
+      "node": "2435:5351",
+      "name": "P34 · New Transfer · immediate",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P34-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P35",
+      "node": "2435:5380",
+      "name": "P35 · Review · immediate",
+      "route": "/production",
+      "visual": "FAIL",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P35-comparison.png",
+      "differences": [
+        "Truthful deltas; exact historical before/after location totals are not yet recorded under the transaction."
+      ]
+    },
+    {
+      "state": "P36",
+      "node": "2435:5404",
+      "name": "P36 · Transfer completed",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P36-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P37",
+      "node": "2435:5425",
+      "name": "P37 · New Transfer · dispatch",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P37-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P38",
+      "node": "2435:5454",
+      "name": "P38 · Review · dispatch",
+      "route": "/production",
+      "visual": "FAIL",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P38-comparison.png",
+      "differences": [
+        "Truthful deltas; exact historical before/after location totals are not yet recorded under the transaction."
+      ]
+    },
+    {
+      "state": "P39",
+      "node": "2435:5478",
+      "name": "P39 · Transfer dispatched",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P39-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P40",
+      "node": "2435:5499",
+      "name": "P40 · Receive Transfer",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P41",
+      "node": "2435:5528",
+      "name": "P41 · Transfer received",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P42",
+      "node": "2435:5549",
+      "name": "P42 · Partial transfer arrival",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P42-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P43",
+      "node": "2435:5578",
+      "name": "P43 · Partial receipt recorded",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P43-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P44",
+      "node": "2435:5599",
+      "name": "P44 · Receive remaining piece",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P44-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P45",
+      "node": "2435:5628",
+      "name": "P45 · Report discrepancy",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P45-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P46",
+      "node": "2435:5661",
+      "name": "P46 · Discrepancy recorded",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P46-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P47",
+      "node": "2435:5682",
+      "name": "P47 · More · Records",
+      "route": "/production?records=1",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P48",
+      "node": "2435:5690",
+      "name": "P48 · Production records categories",
+      "route": "/production?records=1",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P48-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P49",
+      "node": "2435:5698",
+      "name": "P49 · Completed transfers history",
+      "route": "/production?records=1",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P49-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P50",
+      "node": "2435:5706",
+      "name": "P50 · Completed transfer detail",
+      "route": "/production?records=1",
+      "visual": "FAIL",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P50-comparison.png",
+      "differences": [
+        "Truthful deltas; exact historical before/after location totals are not yet recorded under the transaction."
+      ]
+    },
+    {
+      "state": "P51",
+      "node": "2435:5727",
+      "name": "P51 · Raw material transfer",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P52",
+      "node": "2435:5756",
+      "name": "P52 · Review raw material transfer",
+      "route": "/production",
+      "visual": "FAIL",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": [
+        "Truthful deltas; exact historical before/after location totals are not yet recorded under the transaction."
+      ]
+    },
+    {
+      "state": "P53",
+      "node": "2435:5780",
+      "name": "P53 · Invalid · insufficient stock",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P53-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P54",
+      "node": "2435:5807",
+      "name": "P54 · Unknown transfer confirmation",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P54-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P55",
+      "node": "2435:5831",
+      "name": "P55 · Job Receive · two issues",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P55-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P56",
+      "node": "2435:5854",
+      "name": "P56 · Review two issues",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P56-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P57",
+      "node": "2435:5878",
+      "name": "P57 · Recorded · two issues",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P57-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P58",
+      "node": "2435:7183",
+      "name": "P58 · Select Sales Order lines · one",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P58-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P59",
+      "node": "2435:7206",
+      "name": "P59 · Raw material dispatched",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "No complete current operational UI capture/assertion packet.",
+      "comparison": null,
+      "differences": []
+    },
+    {
+      "state": "P60",
+      "node": "2435:7227",
+      "name": "P60 · Remaining transfer piece received",
+      "route": "/production",
+      "visual": "NOT VERIFIED",
+      "functional": "PASS",
+      "functionalScope": "Named operational UI assertions with fictional HTTP; actual database proofs listed separately.",
+      "comparison": "P60-comparison.png",
+      "differences": []
+    },
+    {
+      "state": "P61",
+      "node": "2435:7287",
+      "name": "P61 · Single Sales Order production form",
+      "route": "/production",
+      "visual": "FAIL",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "Creation/read-only original records tested; the complete approved linked-Edit/media actions are not accepted.",
+      "comparison": null,
+      "differences": [
+        "Source-specific quantity editing/media/linked-Edit or detail layout requires final canonical comparison; immutable source allocations cannot be silently merged."
+      ]
+    },
+    {
+      "state": "P62",
+      "node": "2435:7324",
+      "name": "P62 · Batch Production Order created",
+      "route": "/production",
+      "visual": "FAIL",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "Creation/read-only original records tested; the complete approved linked-Edit/media actions are not accepted.",
+      "comparison": "P62-comparison.png",
+      "differences": [
+        "Source-specific quantity editing/media/linked-Edit or detail layout requires final canonical comparison; immutable source allocations cannot be silently merged."
+      ]
+    },
+    {
+      "state": "P63",
+      "node": "2435:7348",
+      "name": "P63 · Stock Production Order created",
+      "route": "/production",
+      "visual": "FAIL",
+      "functional": "NOT VERIFIED",
+      "functionalScope": "Creation/read-only original records tested; the complete approved linked-Edit/media actions are not accepted.",
+      "comparison": "P63-comparison.png",
+      "differences": [
+        "Source-specific quantity editing/media/linked-Edit or detail layout requires final canonical comparison; immutable source allocations cannot be silently merged."
+      ]
+    }
+  ]
+}

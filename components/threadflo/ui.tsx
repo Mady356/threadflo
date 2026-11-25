@@ -110,7 +110,22 @@ export function TaskHeader({
       className={`tf-task-header ${directory ? "tf-directory-header" : ""}`}
       data-figma-component="554:166"
     >
-      {onBack ? <button type="button" className="tf-back" aria-label={backLabel} disabled={disabled} onClick={onBack}><img src="/approved/icons/people-back.svg" width="20" height="20" alt=""/></button> : back ? (
+      {onBack ? (
+        <button
+          type="button"
+          className="tf-back"
+          aria-label={backLabel}
+          disabled={disabled}
+          onClick={onBack}
+        >
+          <img
+            src="/approved/icons/people-back.svg"
+            width="20"
+            height="20"
+            alt=""
+          />
+        </button>
+      ) : back ? (
         <Link className="tf-back" href={back} aria-label={backLabel}>
           <img
             src="/approved/icons/people-back.svg"
@@ -120,7 +135,14 @@ export function TaskHeader({
           />
         </Link>
       ) : null}
-      {context ? <div className="tf-task-context-title"><h1>{title}</h1><p>{context}</p></div> : <h1>{title}</h1>}
+      {context ? (
+        <div className="tf-task-context-title">
+          <h1>{title}</h1>
+          <p>{context}</p>
+        </div>
+      ) : (
+        <h1>{title}</h1>
+      )}
       {action}
     </header>
   );
@@ -404,6 +426,8 @@ export function Sheet({
   compact = false,
   onBack,
   headerAction,
+  className = "",
+  closeLabel,
 }: {
   title: string;
   children: ReactNode;
@@ -412,6 +436,8 @@ export function Sheet({
   compact?: boolean;
   onBack?: () => void;
   headerAction?: ReactNode;
+  className?: string;
+  closeLabel?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -478,7 +504,7 @@ export function Sheet({
       }}
     >
       <div
-        className={`tf-sheet ${compact ? "tf-sheet-compact" : ""}`}
+        className={`tf-sheet ${compact ? "tf-sheet-compact" : ""} ${className}`}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
@@ -506,7 +532,7 @@ export function Sheet({
           {headerAction || (
             <IconButton
               icon="return-close"
-              label={compact ? "Close filters" : "Close"}
+              label={closeLabel || (compact ? "Close filters" : "Close")}
               disabled={paused}
               onClick={onClose}
             />
