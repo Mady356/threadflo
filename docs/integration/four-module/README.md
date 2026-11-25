@@ -74,6 +74,15 @@ All on a fresh local PostgreSQL 17 with the complete 173-file integrated chain, 
 | **E** Shared masters & permissions | **PARTIAL.** `test:more:schema` (full chain: GST unknown stays null, atomic edits, revisions/replay, audited contacts, scope) and `test:more:catalogue` (no stock/price mutation, role fence) PASS; `test:more` PASS. Cross-module navigation to the same item/supplier from Purchase/Sales: not browser-driven. | `evidence/tests/` |
 | **F** Failure & replay | Covered within C (replay/tamper/stale/concurrent/foreign) and `retail:concurrency`; not exercised end-to-end for Purchase/Sales HTTP. | — |
 
+### Browser route sweep (current head)
+
+`scripts/integration/route-sweep.cjs` → `evidence/route-sweep/` (75 checks: 25 routes × 390×844, 320×700, 1280×900; fixture owner on the local connected server, Production adapter only).
+
+- **Horizontal overflow: 0 of 75. "Page not found": 0 of 75.** Every Purchase, Production, Sales and More route resolves under the merged Shell.
+- 5xx responses are environmental: the harness binds only the Production test adapter, so Supabase-backed Purchase/Sales/More APIs answer 503 "Operational backend is not configured" and those screens show their retry states (no data verified).
+- `/more/production` → `500 /api/workspace/production-records` ("Authentication failed") under this harness; More's production-records read was not verified against the integrated DB.
+- The C01 deep link was captured while loading (2 s capture); C01 itself is verified at 390×844 by the Journey C browser suite.
+
 ## D. Migration and security audit
 
 - Integrated count **173** = main 104 + #29 55 + #21 10 + #33 4. No duplicate versions; no function or view is (re)defined by more than one branch. Checksums and source per file: `evidence/migration-manifest.json`.
@@ -99,6 +108,7 @@ All on a fresh local PostgreSQL 17 with the complete 173-file integrated chain, 
 | 10 | Design-quality (Figma review) | Medium | More + Purchase | `/more/purchases` | S02 2572:8959 now renders Purchase's records list + More search; More's recaptured PASS not inherited. |
 | 11 | Approved design difference | — | Purchase/More | 2389:7048, 2389:7090 | Superseded by More masters; navigation verified only by unit/More suites. |
 | 12 | Functional gap | Low | Production | `test:production:workers`, `test:sales:catalogue` | Fixture-dependent; not verified on this head. |
+| 14 | External/hosted | Medium | More + Production | `/api/workspace/production-records` | 500 "Authentication failed" under the Production-only local adapter; verify More production records against an integrated backend. |
 | 13 | Process | Low | Sales/Production agent | `/private/tmp/threadflo-production-amendment-qa/actual-amendments.json` | First amendments run overwrote this scratch trace (hard-coded path); later runs were redirected. Committed `docs/` evidence untouched. |
 
 ## F. Release verdict
