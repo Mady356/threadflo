@@ -688,12 +688,9 @@ export function PurchaseItemPreparation({
             <span>Open</span>
           </NavigationAction>
         ) : (
-          <Button
-            variant="navigation"
-            onClick={() => setDetails(true)}
-          >
-            More item details
-          </Button>
+          <NavigationAction aria-label="More item details" onClick={() => setDetails(true)}>
+            <span>More item details · optional</span><span>Open</span>
+          </NavigationAction>
         )}
       </div>
       <PrimaryActionBar flow>
