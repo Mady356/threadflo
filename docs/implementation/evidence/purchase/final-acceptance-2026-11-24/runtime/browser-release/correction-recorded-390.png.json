@@ -1,0 +1,22 @@
+{
+  "file": "correction-recorded-390.png",
+  "state": "correction-recorded",
+  "figmaNode": "2387:10041",
+  "route": "/purchase/purchase-returns?purchase=bc32b926-f027-4754-9e0d-9789147e3086&mode=correction&event=6592d188-31d7-4821-add3-20dc42a68d3d",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+  "capturedAt": "2026-11-25T03:48:39.177Z",
+  "title": "threadflo",
+  "headings": [
+    "Amount correction recorded"
+  ],
+  "nodeAnnotations": [
+    "2387:10041"
+  ],
+  "frameworkOverlay": false
+}

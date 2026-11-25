@@ -1,0 +1,18 @@
+{
+  "suite": "acceptance-pdf",
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-entry-pdf-tests.ts"
+  ],
+  "startUtc": "2026-11-25T03:55:43.322828+00:00",
+  "finishUtc": "2026-11-25T03:55:45.921001+00:00",
+  "seconds": 2.6,
+  "exitCode": 0,
+  "codeRevision": "ce1cefbf272ae17bf59d5ba7f995858feff9687b",
+  "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": "",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-pdf.log"
+}

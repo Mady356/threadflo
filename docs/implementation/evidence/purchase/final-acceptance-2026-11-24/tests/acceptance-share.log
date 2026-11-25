@@ -1,0 +1,49 @@
+{
+  "suite": "acceptance-share",
+  "command": [
+    "env",
+    "THREADFLO_LOCAL_PG_PORT=55494",
+    "npm",
+    "run",
+    "test:share"
+  ],
+  "startUtc": "2026-11-25T03:48:36.277636+00:00",
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+  "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+> satvaseekr-os@0.1.0 test:share
+> node --import tsx scripts/share-tests.ts
+
+  ✓ policy: export needs the module's working permission; viewers can't export; unknown intents refused
+  ✓ production: slip has worker, work, item/code, quantity, instructions, due date, agreed rate (or 'to be agreed'), signature line, revision; no internal notes, costs or other workers; print and share create no movement, event or issue
+  ✓ security: no session or wrong token → 401; cross-tenant and unknown records → 404; viewer/sales can't export slips; foreign origins refused
+  ✓ audit: export prepared and handoff recorded in activity_log, with no recipient or delivery claim
+  ✓ product: summary states only reviewed attributes (no AI guesses, costs or supplier data); stock summary counts available pieces only
+  ✓ purchase: original invoice offered only when every page is stored (2 pages, in order); generated record is labelled as Threadflo's, never the supplier's
+
+6 sharing checks passed
+
+{
+  "suite": "acceptance-share",
+  "command": [
+    "env",
+    "THREADFLO_LOCAL_PG_PORT=55494",
+    "npm",
+    "run",
+    "test:share"
+  ],
+  "startUtc": "2026-11-25T03:48:36.277636+00:00",
+  "finishUtc": "2026-11-25T03:48:40.953853+00:00",
+  "seconds": 4.67,
+  "exitCode": 0,
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+  "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-share.log"
+}

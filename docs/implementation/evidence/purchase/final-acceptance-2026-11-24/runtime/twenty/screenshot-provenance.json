@@ -1,0 +1,991 @@
+{
+  "records": [
+    {
+      "file": "node-2387-4286-390.png",
+      "state": "node-2387-4286",
+      "figmaNode": "2387:4286",
+      "route": "/purchase/purchase-entry?draft=b858b16e-a1a4-44a6-ac6a-0ed351fc32b5",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:28.962Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:2047",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4304-390.png",
+      "state": "node-2387-4304",
+      "figmaNode": "2387:4304",
+      "route": "/purchase/purchase-entry?draft=b858b16e-a1a4-44a6-ac6a-0ed351fc32b5",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:29.046Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:2047"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-3283-390.png",
+      "state": "node-2387-3283",
+      "figmaNode": "2387:3283",
+      "route": "/purchase/purchase-entry?draft=b858b16e-a1a4-44a6-ac6a-0ed351fc32b5",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:29.128Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Purchase entry",
+        "Purchase entry"
+      ],
+      "nodeAnnotations": [],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4689-390.png",
+      "state": "node-2387-4689",
+      "figmaNode": "2387:4689",
+      "route": "/purchase/purchase-entry?draft=b858b16e-a1a4-44a6-ac6a-0ed351fc32b5",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:29.590Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4671-390.png",
+      "state": "node-2387-4671",
+      "figmaNode": "2387:4671",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:30.226Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4671-390.png",
+      "state": "node-2387-4671",
+      "figmaNode": "2387:4671",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:30.276Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4680-390.png",
+      "state": "node-2387-4680",
+      "figmaNode": "2387:4680",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:30.344Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4680-390.png",
+      "state": "node-2387-4680",
+      "figmaNode": "2387:4680",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:30.394Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Received items"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:4277"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4739-390.png",
+      "state": "node-2387-4739",
+      "figmaNode": "2387:4739",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:30.626Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-7291-390.png",
+      "state": "node-2387-7291",
+      "figmaNode": "2387:7291",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:31.046Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-8161-390.png",
+      "state": "node-2387-8161",
+      "figmaNode": "2387:8161",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:31.360Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Original invoice"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-7338-390.png",
+      "state": "node-2387-7338",
+      "figmaNode": "2387:7338",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:31.610Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Purchase entry",
+        "Purchase entry"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-7604-390.png",
+      "state": "node-2387-7604",
+      "figmaNode": "2387:7604",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:31.827Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Print labels"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:7604"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-7640-390.png",
+      "state": "node-2387-7640",
+      "figmaNode": "2387:7640",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:31.910Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Label preview"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:7640"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-8218-390.png",
+      "state": "node-2387-8218",
+      "figmaNode": "2387:8218",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:32.059Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Purchase history"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:10074"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-7486-390.png",
+      "state": "node-2387-7486",
+      "figmaNode": "2387:7486",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:33.468Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Share purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:7486"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2389-7012-390.png",
+      "state": "node-2389-7012",
+      "figmaNode": "2389:7012",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:33.639Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Photo to share"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2389-7024-390.png",
+      "state": "node-2389-7024",
+      "figmaNode": "2389:7024",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:33.839Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Photo to share"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2389-7036-390.png",
+      "state": "node-2389-7036",
+      "figmaNode": "2389:7036",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:34.038Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Photo to share"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-9266-390.png",
+      "state": "node-2387-9266",
+      "figmaNode": "2387:9266",
+      "route": "/purchase/purchase-returns?purchase=94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:34.964Z",
+      "title": "threadflo",
+      "headings": [
+        "Return or adjust"
+      ],
+      "nodeAnnotations": [
+        "2387:9266"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-9714-390.png",
+      "state": "node-2387-9714",
+      "figmaNode": "2387:9714",
+      "route": "/purchase/purchase-returns?purchase=94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:36.059Z",
+      "title": "threadflo",
+      "headings": [
+        "Confirm return?"
+      ],
+      "nodeAnnotations": [
+        "2387:9714"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-9810-390.png",
+      "state": "node-2387-9810",
+      "figmaNode": "2387:9810",
+      "route": "/purchase/purchase-returns?purchase=94ea1294-2064-4739-81dc-54322216c6ec&event=3627064f-0586-4633-bc5d-0bec32b603c6",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:36.227Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase return recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:9810"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-10186-390.png",
+      "state": "node-2387-10186",
+      "figmaNode": "2387:10186",
+      "route": "/purchase/purchase-returns?purchase=94ea1294-2064-4739-81dc-54322216c6ec&event=3627064f-0586-4633-bc5d-0bec32b603c6",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:36.328Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase return recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:9810",
+        "2387:10137"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-10101-390.png",
+      "state": "node-2387-10101",
+      "figmaNode": "2387:10101",
+      "route": "/purchase/purchase-returns?purchase=94ea1294-2064-4739-81dc-54322216c6ec&event=3627064f-0586-4633-bc5d-0bec32b603c6",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:36.494Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase return recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:9810"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-10235-390.png",
+      "state": "node-2387-10235",
+      "figmaNode": "2387:10235",
+      "route": "/purchase/purchase-returns?purchase=94ea1294-2064-4739-81dc-54322216c6ec&event=3627064f-0586-4633-bc5d-0bec32b603c6",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:36.596Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase return recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:9810",
+        "2387:10235"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-7622-390.png",
+      "state": "node-2387-7622",
+      "figmaNode": "2387:7622",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:37.426Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Print labels"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:7604"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-8480-390.png",
+      "state": "node-2387-8480",
+      "figmaNode": "2387:8480",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:37.510Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Label preview"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:7640"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-10003-390.png",
+      "state": "node-2387-10003",
+      "figmaNode": "2387:10003",
+      "route": "/purchase/purchase-returns?purchase=94ea1294-2064-4739-81dc-54322216c6ec&mode=correction",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:38.582Z",
+      "title": "threadflo",
+      "headings": [
+        "Amount correction"
+      ],
+      "nodeAnnotations": [
+        "2387:10003"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-10027-390.png",
+      "state": "node-2387-10027",
+      "figmaNode": "2387:10027",
+      "route": "/purchase/purchase-returns?purchase=94ea1294-2064-4739-81dc-54322216c6ec&mode=correction",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:38.677Z",
+      "title": "threadflo",
+      "headings": [
+        "Confirm correction?"
+      ],
+      "nodeAnnotations": [
+        "2387:10027"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-10041-390.png",
+      "state": "node-2387-10041",
+      "figmaNode": "2387:10041",
+      "route": "/purchase/purchase-returns?purchase=94ea1294-2064-4739-81dc-54322216c6ec&mode=correction&event=34a00662-f130-464a-84b4-c1ef98a439ba",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:38.860Z",
+      "title": "threadflo",
+      "headings": [
+        "Amount correction recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:10041"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-10074-390.png",
+      "state": "node-2387-10074",
+      "figmaNode": "2387:10074",
+      "route": "/r/94ea1294-2064-4739-81dc-54322216c6ec",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:39.844Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Purchase history"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:10074"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-6332-390.png",
+      "state": "node-2387-6332",
+      "figmaNode": "2387:6332",
+      "route": "/r/3f8a7867-7f40-4f53-a124-c01752e7c90b",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:41.742Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-6651-390.png",
+      "state": "node-2387-6651",
+      "figmaNode": "2387:6651",
+      "route": "/r/3f8a7867-7f40-4f53-a124-c01752e7c90b",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:42.006Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Share purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:6651"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-3579-390.png",
+      "state": "node-2387-3579",
+      "figmaNode": "2387:3579",
+      "route": "/purchase/purchase-entry?draft=1e15e628-d0c9-4f57-a47b-024c3b8e189f",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:43.179Z",
+      "title": "threadflo",
+      "headings": [
+        "Review purchase",
+        "Purchase entry",
+        "Purchase entry"
+      ],
+      "nodeAnnotations": [],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-9918-390.png",
+      "state": "node-2387-9918",
+      "figmaNode": "2387:9918",
+      "route": "/purchase/purchase-returns?purchase=3f8a7867-7f40-4f53-a124-c01752e7c90b&event=c168a9c1-e640-44e1-aa46-1d2d9ea74fc2",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:44.392Z",
+      "title": "",
+      "headings": [
+        "Purchase return recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:9810"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-4789-390.png",
+      "state": "node-2387-4789",
+      "figmaNode": "2387:4789",
+      "route": "/r/22175e53-775d-4ca4-a9f5-9756ac4dcafc",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:46.242Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-6770-390.png",
+      "state": "node-2387-6770",
+      "figmaNode": "2387:6770",
+      "route": "/r/22175e53-775d-4ca4-a9f5-9756ac4dcafc",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:46.509Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Share purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:6651"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-9846-390.png",
+      "state": "node-2387-9846",
+      "figmaNode": "2387:9846",
+      "route": "/purchase/purchase-returns?purchase=22175e53-775d-4ca4-a9f5-9756ac4dcafc&event=3a8e5ef1-0e0a-4e51-a6df-0e81edd5d23a",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:47.625Z",
+      "title": "",
+      "headings": [
+        "Purchase return recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:9810"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-6604-390.png",
+      "state": "node-2387-6604",
+      "figmaNode": "2387:6604",
+      "route": "/r/2100d84c-9d9a-40c3-b391-c2674dae9984",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:49.442Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded"
+      ],
+      "nodeAnnotations": [
+        "2387:7291"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-6770-390.png",
+      "state": "node-2387-6770",
+      "figmaNode": "2387:6770",
+      "route": "/r/2100d84c-9d9a-40c3-b391-c2674dae9984",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:49.706Z",
+      "title": "threadflo",
+      "headings": [
+        "Purchase recorded",
+        "Share purchase"
+      ],
+      "nodeAnnotations": [
+        "2387:7291",
+        "2387:6651"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2387-8269-390.png",
+      "state": "node-2387-8269",
+      "figmaNode": "2387:8269",
+      "route": "/more",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:49.860Z",
+      "title": "threadflo",
+      "headings": [
+        "More"
+      ],
+      "nodeAnnotations": [
+        "2188:12248"
+      ],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2389-7048-390.png",
+      "state": "node-2389-7048",
+      "figmaNode": "2389:7048",
+      "route": "/more/products/0bb28fe9-c0b5-4767-a9be-fa2e14b4e424",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:50.756Z",
+      "title": "threadflo",
+      "headings": [
+        "Cotton kurta"
+      ],
+      "nodeAnnotations": [],
+      "frameworkOverlay": false
+    },
+    {
+      "file": "node-2389-7090-390.png",
+      "state": "node-2389-7090",
+      "figmaNode": "2389:7090",
+      "route": "/more/parties/70f4559b-f152-4f4e-8e9f-1a332e1f2091",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+      "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+      "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+      "capturedAt": "2026-11-25T03:52:51.160Z",
+      "title": "threadflo",
+      "headings": [
+        "Suppliers"
+      ],
+      "nodeAnnotations": [],
+      "frameworkOverlay": false
+    }
+  ],
+  "consoleMessages": [
+    {
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    }
+  ],
+  "visualAcceptance": "Separate independent comparison required; no automatic PASS."
+}

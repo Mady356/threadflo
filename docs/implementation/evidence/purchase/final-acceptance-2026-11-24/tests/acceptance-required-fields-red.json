@@ -1,0 +1,21 @@
+{
+  "suite": "acceptance-required-fields-red",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/required-fields-red",
+    "PURCHASE_APPROVED_DECISIONS_ONLY=1",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T03:43:27.245990+00:00",
+  "finishUtc": "2026-11-25T03:43:44.220197+00:00",
+  "seconds": 16.97,
+  "exitCode": 1,
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "157975aba94d26fdea1d569813d3b25b7c8af563682160fe3e9b2041f5bbcddd",
+  "workingTreeCodeDiffSha256": "6dc77fe2292801418ea014ef6b47ff2956327ec0bbee187911b13bdd39de9901",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-final-state-scenarios.cjs\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-required-fields-red.log"
+}

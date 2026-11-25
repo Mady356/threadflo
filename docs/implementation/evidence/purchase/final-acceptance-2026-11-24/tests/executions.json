@@ -1,0 +1,912 @@
+[
+  {
+    "suite": "acceptance-accounting",
+    "command": [
+      "npm",
+      "run",
+      "test:accounting"
+    ],
+    "startUtc": "2026-11-25T03:48:28.080766+00:00",
+    "finishUtc": "2026-11-25T03:48:28.838690+00:00",
+    "seconds": 0.76,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-accounting.log"
+  },
+  {
+    "suite": "acceptance-baseline-browser-chrome",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "RETAIL_TEST_URL=http://localhost:3194",
+      "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/baseline-browser-chrome",
+      "PURCHASE_FINAL_STATES=1",
+      "node",
+      "scripts/purchase-consolidated-browser-tests.cjs"
+    ],
+    "startUtc": "2026-11-25T03:39:21.656862+00:00",
+    "finishUtc": "2026-11-25T03:39:58.212558+00:00",
+    "seconds": 36.56,
+    "exitCode": 1,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "f895b75c0ec0ba1e783a14b50f5e698bcb72faa6e575f1f57be542f87d5fae17",
+    "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-baseline-browser-chrome.log"
+  },
+  {
+    "suite": "acceptance-baseline-browser-warm",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "RETAIL_TEST_URL=http://localhost:3194",
+      "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/baseline-browser-warm",
+      "PURCHASE_FINAL_STATES=1",
+      "node",
+      "scripts/purchase-consolidated-browser-tests.cjs"
+    ],
+    "startUtc": "2026-11-25T03:40:23.701881+00:00",
+    "finishUtc": "2026-11-25T03:41:17.139815+00:00",
+    "seconds": 53.44,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "f895b75c0ec0ba1e783a14b50f5e698bcb72faa6e575f1f57be542f87d5fae17",
+    "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-baseline-browser-warm.log"
+  },
+  {
+    "suite": "acceptance-baseline-browser",
+    "command": [
+      "env",
+      "RETAIL_TEST_URL=http://localhost:3194",
+      "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/baseline-browser",
+      "PURCHASE_FINAL_STATES=1",
+      "node",
+      "scripts/purchase-consolidated-browser-tests.cjs"
+    ],
+    "startUtc": "2026-11-25T03:38:54.119769+00:00",
+    "finishUtc": "2026-11-25T03:38:54.458094+00:00",
+    "seconds": 0.34,
+    "exitCode": 1,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "f895b75c0ec0ba1e783a14b50f5e698bcb72faa6e575f1f57be542f87d5fae17",
+    "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-baseline-browser.log"
+  },
+  {
+    "suite": "acceptance-baseline-display",
+    "command": [
+      "npx",
+      "tsx",
+      "scripts/purchase-display-regression-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:38:51.116176+00:00",
+    "finishUtc": "2026-11-25T03:38:51.754177+00:00",
+    "seconds": 0.64,
+    "exitCode": 1,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "f895b75c0ec0ba1e783a14b50f5e698bcb72faa6e575f1f57be542f87d5fae17",
+    "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-baseline-display.log"
+  },
+  {
+    "suite": "acceptance-baseline-home-source",
+    "command": [
+      "npx",
+      "tsx",
+      "scripts/purchase-home-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:39:03.632817+00:00",
+    "finishUtc": "2026-11-25T03:39:04.364281+00:00",
+    "seconds": 0.73,
+    "exitCode": 1,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "f895b75c0ec0ba1e783a14b50f5e698bcb72faa6e575f1f57be542f87d5fae17",
+    "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-baseline-home-source.log"
+  },
+  {
+    "suite": "acceptance-baseline-home",
+    "command": [
+      "npm",
+      "run",
+      "test:purchase:home"
+    ],
+    "startUtc": "2026-11-25T03:38:48.805434+00:00",
+    "finishUtc": "2026-11-25T03:38:49.156089+00:00",
+    "seconds": 0.35,
+    "exitCode": 1,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "f895b75c0ec0ba1e783a14b50f5e698bcb72faa6e575f1f57be542f87d5fae17",
+    "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-baseline-home.log"
+  },
+  {
+    "suite": "acceptance-bridge",
+    "command": [
+      "npm",
+      "run",
+      "test:bridge"
+    ],
+    "startUtc": "2026-11-25T03:48:29.086019+00:00",
+    "finishUtc": "2026-11-25T03:48:37.776849+00:00",
+    "seconds": 8.69,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-bridge.log"
+  },
+  {
+    "suite": "acceptance-browser-final",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "RETAIL_TEST_URL=http://localhost:3194",
+      "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/browser-final",
+      "PURCHASE_FINAL_STATES=1",
+      "node",
+      "scripts/purchase-consolidated-browser-tests.cjs"
+    ],
+    "startUtc": "2026-11-25T03:46:04.419270+00:00",
+    "finishUtc": "2026-11-25T03:46:13.705975+00:00",
+    "seconds": 9.29,
+    "exitCode": 1,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "1af3d5f357bb0198b85e67757c2defd534b3f48a5f6e45cbfe7dcc8f72cd053c",
+    "workingTreeCodeDiffSha256": "3f2da3346ed41e153b9e53491201767c82ec6acc99531bda089f6d7b50b19b80",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-browser-final.log"
+  },
+  {
+    "suite": "acceptance-browser-release",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "RETAIL_TEST_URL=http://localhost:3194",
+      "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/browser-release",
+      "PURCHASE_FINAL_STATES=1",
+      "node",
+      "scripts/purchase-consolidated-browser-tests.cjs"
+    ],
+    "startUtc": "2026-11-25T03:48:23.456825+00:00",
+    "finishUtc": "2026-11-25T03:49:14.996077+00:00",
+    "seconds": 51.54,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-browser-release.log"
+  },
+  {
+    "suite": "acceptance-browser-verified",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "RETAIL_TEST_URL=http://localhost:3194",
+      "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/browser-verified",
+      "PURCHASE_FINAL_STATES=1",
+      "node",
+      "scripts/purchase-consolidated-browser-tests.cjs"
+    ],
+    "startUtc": "2026-11-25T03:46:54.059020+00:00",
+    "finishUtc": "2026-11-25T03:47:46.778624+00:00",
+    "seconds": 52.72,
+    "exitCode": 1,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "2830be0291a8f796f86646f1eff23d1881e6168342ec19e066241998abb45c7c",
+    "workingTreeCodeDiffSha256": "803e0c04b3da306c9e5bd76163094db65ec46dd9904eed33889d748c652fd487",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-browser-verified.log"
+  },
+  {
+    "applicationSourceManifestSha256": "71a045875542983588307166260077c973951a5ff954fe802f763eae34c1c17a",
+    "applicationCodeDiffSha256": "b4f2667b3076a2f9bba6f9a03632710e82aab897f62dbc02c43859ffba96e176",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "cwd": "/private/tmp/threadflo-purchase-figma",
+    "startUtc": "2026-11-25T03:50:57.373791+00:00",
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "environment": "local Supabase API127.0.0.1:55421 / DB127.0.0.1:55422 only; NEXT_DIST_DIR=.next-purchase-production; NODE_ENV=production; ACCOUNTING_USE_MEMORY=1; inherited hosted/provider/ERP credentials removed",
+    "finishUtc": "2026-11-25T03:51:31.717162+00:00",
+    "seconds": 34.34,
+    "exitCode": 0,
+    "suite": "acceptance-build"
+  },
+  {
+    "suite": "acceptance-camera",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "RETAIL_TEST_URL=http://localhost:3194",
+      "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/camera",
+      "PURCHASE_FINAL_CAMERA_ONLY=1",
+      "node",
+      "scripts/purchase-consolidated-browser-tests.cjs"
+    ],
+    "startUtc": "2026-11-25T03:50:19.692881+00:00",
+    "finishUtc": "2026-11-25T03:50:27.411816+00:00",
+    "seconds": 7.72,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-camera.log"
+  },
+  {
+    "suite": "acceptance-canonical-types",
+    "command": [
+      "npx",
+      "tsc",
+      "--noEmit",
+      "--pretty",
+      "false"
+    ],
+    "startUtc": "2026-11-25T03:54:28.035348+00:00",
+    "finishUtc": "2026-11-25T03:54:45.122806+00:00",
+    "seconds": 17.09,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-canonical-types.log"
+  },
+  {
+    "suite": "acceptance-capture-v2",
+    "command": [
+      "npm",
+      "run",
+      "test:capture-v2"
+    ],
+    "startUtc": "2026-11-25T03:48:31.339193+00:00",
+    "finishUtc": "2026-11-25T03:48:34.872965+00:00",
+    "seconds": 3.53,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-capture-v2.log"
+  },
+  {
+    "suite": "acceptance-capture",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "PURCHASE_CAPTURE_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/capture",
+      "node",
+      "--import",
+      "tsx",
+      "scripts/purchase-capture-recovery-e2e.ts"
+    ],
+    "startUtc": "2026-11-25T03:53:59.835832+00:00",
+    "finishUtc": "2026-11-25T03:54:03.152566+00:00",
+    "seconds": 3.32,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-capture.log"
+  },
+  {
+    "suite": "acceptance-display-current-renderer",
+    "command": [
+      "npx",
+      "tsx",
+      "scripts/purchase-display-regression-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:45:33.459547+00:00",
+    "finishUtc": "2026-11-25T03:45:34.205165+00:00",
+    "seconds": 0.74,
+    "exitCode": 1,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "1b7d31821e885c521e9d2d9546f9b2feedfb615d6bb249a79c71a345a04d638a",
+    "workingTreeCodeDiffSha256": "5ae64479e136bdbfc0ab7dc6bf3b377f7fe542faead1e8e3d64b0f8d5a3c1cfc",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-display-current-renderer.log"
+  },
+  {
+    "suite": "acceptance-display-final",
+    "command": [
+      "npx",
+      "tsx",
+      "scripts/purchase-display-regression-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:46:01.575972+00:00",
+    "finishUtc": "2026-11-25T03:46:02.441307+00:00",
+    "seconds": 0.87,
+    "exitCode": 1,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "1af3d5f357bb0198b85e67757c2defd534b3f48a5f6e45cbfe7dcc8f72cd053c",
+    "workingTreeCodeDiffSha256": "3f2da3346ed41e153b9e53491201767c82ec6acc99531bda089f6d7b50b19b80",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-display-final.log"
+  },
+  {
+    "suite": "acceptance-display-verified",
+    "command": [
+      "npx",
+      "tsx",
+      "scripts/purchase-display-regression-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:46:31.499384+00:00",
+    "finishUtc": "2026-11-25T03:46:32.338052+00:00",
+    "seconds": 0.84,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "a8b2ec3d3aa5d1cfaaeccaa7fb95f7ec1e5151191c9a83142813a12eb1ca0af7",
+    "workingTreeCodeDiffSha256": "96bdab906b1b013dea80179d7ed2e57f9e60fdb45701849e34e61c7123f1fc89",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-display-verified.log"
+  },
+  {
+    "suite": "acceptance-display",
+    "command": [
+      "npx",
+      "tsx",
+      "scripts/purchase-display-regression-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:44:52.754843+00:00",
+    "finishUtc": "2026-11-25T03:44:53.218032+00:00",
+    "seconds": 0.46,
+    "exitCode": 1,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "d68157292ad0422dd104b6c29a9783bc3ab15ff89196e8e411eb88d484da192d",
+    "workingTreeCodeDiffSha256": "91baa8e90165b0cc6ddbc2dc0bbe2c58daf39df12088996c3f59fd73451f88c8",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-display.log"
+  },
+  {
+    "suite": "acceptance-finance",
+    "command": [
+      "node",
+      "--import",
+      "tsx",
+      "scripts/purchase-financial-adjustment-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:48:40.993872+00:00",
+    "finishUtc": "2026-11-25T03:48:42.279694+00:00",
+    "seconds": 1.29,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-finance.log"
+  },
+  {
+    "suite": "acceptance-full-lint",
+    "command": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "startUtc": "2026-11-25T03:52:05.703567+00:00",
+    "finishUtc": "2026-11-25T03:52:13.861959+00:00",
+    "seconds": 8.16,
+    "exitCode": 1,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-full-lint.log"
+  },
+  {
+    "suite": "acceptance-home",
+    "command": [
+      "npx",
+      "tsx",
+      "scripts/purchase-home-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:44:50.010592+00:00",
+    "finishUtc": "2026-11-25T03:44:50.867046+00:00",
+    "seconds": 0.86,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "d68157292ad0422dd104b6c29a9783bc3ab15ff89196e8e411eb88d484da192d",
+    "workingTreeCodeDiffSha256": "91baa8e90165b0cc6ddbc2dc0bbe2c58daf39df12088996c3f59fd73451f88c8",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-home.log"
+  },
+  {
+    "suite": "acceptance-inventory",
+    "command": [
+      "npm",
+      "run",
+      "test:inventory"
+    ],
+    "startUtc": "2026-11-25T03:48:28.080896+00:00",
+    "finishUtc": "2026-11-25T03:48:28.725313+00:00",
+    "seconds": 0.64,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-inventory.log"
+  },
+  {
+    "suite": "acceptance-label-browser",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "RETAIL_TEST_URL=http://localhost:3194",
+      "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/label-browser",
+      "node",
+      "scripts/retail-purchase-browser-tests.cjs"
+    ],
+    "startUtc": "2026-11-25T03:50:20.319316+00:00",
+    "finishUtc": "2026-11-25T03:50:31.380533+00:00",
+    "seconds": 11.06,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-label-browser.log"
+  },
+  {
+    "suite": "acceptance-local",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "PURCHASE_LOCAL_E2E_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/local",
+      "node",
+      "--import",
+      "tsx",
+      "scripts/purchase-local-e2e.ts"
+    ],
+    "startUtc": "2026-11-25T03:53:06.619175+00:00",
+    "finishUtc": "2026-11-25T03:53:29.303938+00:00",
+    "seconds": 22.68,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-local.log"
+  },
+  {
+    "suite": "acceptance-native-atomic",
+    "command": [
+      "env",
+      "THREADFLO_PURCHASE_ATOMIC_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_purchase_atomic_return_20261125",
+      "node",
+      "--import",
+      "tsx",
+      "scripts/purchase-atomic-return-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:47:01.764896+00:00",
+    "finishUtc": "2026-11-25T03:47:02.417746+00:00",
+    "seconds": 0.65,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "2830be0291a8f796f86646f1eff23d1881e6168342ec19e066241998abb45c7c",
+    "workingTreeCodeDiffSha256": "803e0c04b3da306c9e5bd76163094db65ec46dd9904eed33889d748c652fd487",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-native-atomic.log"
+  },
+  {
+    "suite": "acceptance-native-finance",
+    "command": [
+      "env",
+      "THREADFLO_PURCHASE_FINANCE_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_purchase_finance_isolated_20261120",
+      "node",
+      "--import",
+      "tsx",
+      "scripts/purchase-financial-concurrency-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:47:00.757035+00:00",
+    "finishUtc": "2026-11-25T03:47:01.727507+00:00",
+    "seconds": 0.97,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "2830be0291a8f796f86646f1eff23d1881e6168342ec19e066241998abb45c7c",
+    "workingTreeCodeDiffSha256": "803e0c04b3da306c9e5bd76163094db65ec46dd9904eed33889d748c652fd487",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-native-finance.log"
+  },
+  {
+    "suite": "acceptance-native-identity",
+    "command": [
+      "env",
+      "THREADFLO_PURCHASE_IDENTITY_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_purchase_identity_isolated_20261120",
+      "node",
+      "--import",
+      "tsx",
+      "scripts/purchase-design-identity-concurrency-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:47:00.756323+00:00",
+    "finishUtc": "2026-11-25T03:47:01.639358+00:00",
+    "seconds": 0.88,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "2830be0291a8f796f86646f1eff23d1881e6168342ec19e066241998abb45c7c",
+    "workingTreeCodeDiffSha256": "803e0c04b3da306c9e5bd76163094db65ec46dd9904eed33889d748c652fd487",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-native-identity.log"
+  },
+  {
+    "suite": "acceptance-native-receiving",
+    "command": [
+      "env",
+      "THREADFLO_PURCHASE_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_purchase_isolated_20261120",
+      "node",
+      "--import",
+      "tsx",
+      "scripts/purchase-consolidated-concurrency-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:47:00.760242+00:00",
+    "finishUtc": "2026-11-25T03:47:01.705419+00:00",
+    "seconds": 0.95,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "2830be0291a8f796f86646f1eff23d1881e6168342ec19e066241998abb45c7c",
+    "workingTreeCodeDiffSha256": "803e0c04b3da306c9e5bd76163094db65ec46dd9904eed33889d748c652fd487",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-native-receiving.log"
+  },
+  {
+    "suite": "acceptance-native-retail",
+    "command": [
+      "env",
+      "THREADFLO_RETAIL_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_retail_20261024",
+      "node",
+      "--import",
+      "tsx",
+      "scripts/retail-concurrency-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:47:01.748871+00:00",
+    "finishUtc": "2026-11-25T03:47:02.397834+00:00",
+    "seconds": 0.65,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "2830be0291a8f796f86646f1eff23d1881e6168342ec19e066241998abb45c7c",
+    "workingTreeCodeDiffSha256": "803e0c04b3da306c9e5bd76163094db65ec46dd9904eed33889d748c652fd487",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-native-retail.log"
+  },
+  {
+    "suite": "acceptance-native-supplier",
+    "command": [
+      "env",
+      "THREADFLO_PURCHASE_SUPPLIER_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_purchase_supplier_isolated_20261124",
+      "node",
+      "--import",
+      "tsx",
+      "scripts/purchase-supplier-concurrency-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:47:01.668932+00:00",
+    "finishUtc": "2026-11-25T03:47:02.269627+00:00",
+    "seconds": 0.6,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "2830be0291a8f796f86646f1eff23d1881e6168342ec19e066241998abb45c7c",
+    "workingTreeCodeDiffSha256": "803e0c04b3da306c9e5bd76163094db65ec46dd9904eed33889d748c652fd487",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-native-supplier.log"
+  },
+  {
+    "suite": "acceptance-pdf",
+    "command": [
+      "node",
+      "--import",
+      "tsx",
+      "scripts/purchase-entry-pdf-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:55:43.322828+00:00",
+    "finishUtc": "2026-11-25T03:55:45.921001+00:00",
+    "seconds": 2.6,
+    "exitCode": 0,
+    "codeRevision": "ce1cefbf272ae17bf59d5ba7f995858feff9687b",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitStatusAtStart": "",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-pdf.log"
+  },
+  {
+    "suite": "acceptance-photos",
+    "command": [
+      "node",
+      "--import",
+      "tsx",
+      "scripts/product-photo-finalization-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:48:37.816116+00:00",
+    "finishUtc": "2026-11-25T03:48:40.030838+00:00",
+    "seconds": 2.21,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-photos.log"
+  },
+  {
+    "suite": "acceptance-receiving",
+    "command": [
+      "node",
+      "--import",
+      "tsx",
+      "scripts/purchase-receiving-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:48:39.378544+00:00",
+    "finishUtc": "2026-11-25T03:48:41.078507+00:00",
+    "seconds": 1.7,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-receiving.log"
+  },
+  {
+    "suite": "acceptance-required-fields-committed",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "RETAIL_TEST_URL=http://localhost:3194",
+      "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/required-fields-committed",
+      "PURCHASE_APPROVED_DECISIONS_ONLY=1",
+      "node",
+      "scripts/purchase-consolidated-browser-tests.cjs"
+    ],
+    "startUtc": "2026-11-25T03:57:02.249112+00:00",
+    "finishUtc": "2026-11-25T03:57:18.787987+00:00",
+    "seconds": 16.54,
+    "exitCode": 0,
+    "codeRevision": "ce1cefbf272ae17bf59d5ba7f995858feff9687b",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-required-fields-committed.log"
+  },
+  {
+    "suite": "acceptance-required-fields-final",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "RETAIL_TEST_URL=http://localhost:3194",
+      "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/required-fields-final",
+      "PURCHASE_APPROVED_DECISIONS_ONLY=1",
+      "node",
+      "scripts/purchase-consolidated-browser-tests.cjs"
+    ],
+    "startUtc": "2026-11-25T03:45:30.594020+00:00",
+    "finishUtc": "2026-11-25T03:45:43.583827+00:00",
+    "seconds": 12.99,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "1b7d31821e885c521e9d2d9546f9b2feedfb615d6bb249a79c71a345a04d638a",
+    "workingTreeCodeDiffSha256": "5ae64479e136bdbfc0ab7dc6bf3b377f7fe542faead1e8e3d64b0f8d5a3c1cfc",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-required-fields-final.log"
+  },
+  {
+    "suite": "acceptance-required-fields-green",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "RETAIL_TEST_URL=http://localhost:3194",
+      "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/required-fields-green",
+      "PURCHASE_APPROVED_DECISIONS_ONLY=1",
+      "node",
+      "scripts/purchase-consolidated-browser-tests.cjs"
+    ],
+    "startUtc": "2026-11-25T03:44:17.933414+00:00",
+    "finishUtc": "2026-11-25T03:44:37.166920+00:00",
+    "seconds": 19.23,
+    "exitCode": 1,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "e8593527ef96b74ec8ed0e06e9bbb1a220c28cab1796bdb63eada6e3653f9503",
+    "workingTreeCodeDiffSha256": "920f03f4cdc824fa6545cd79a1d1e829bbe14c7b8042f7c1afb4e4ac1307d603",
+    "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-final-state-scenarios.cjs\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-required-fields-green.log"
+  },
+  {
+    "suite": "acceptance-required-fields-red",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "RETAIL_TEST_URL=http://localhost:3194",
+      "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/required-fields-red",
+      "PURCHASE_APPROVED_DECISIONS_ONLY=1",
+      "node",
+      "scripts/purchase-consolidated-browser-tests.cjs"
+    ],
+    "startUtc": "2026-11-25T03:43:27.245990+00:00",
+    "finishUtc": "2026-11-25T03:43:44.220197+00:00",
+    "seconds": 16.97,
+    "exitCode": 1,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "157975aba94d26fdea1d569813d3b25b7c8af563682160fe3e9b2041f5bbcddd",
+    "workingTreeCodeDiffSha256": "6dc77fe2292801418ea014ef6b47ff2956327ec0bbee187911b13bdd39de9901",
+    "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-final-state-scenarios.cjs\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-required-fields-red.log"
+  },
+  {
+    "suite": "acceptance-retail",
+    "command": [
+      "npm",
+      "run",
+      "test:retail"
+    ],
+    "startUtc": "2026-11-25T03:48:28.889900+00:00",
+    "finishUtc": "2026-11-25T03:48:36.210801+00:00",
+    "seconds": 7.32,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-retail.log"
+  },
+  {
+    "suite": "acceptance-return",
+    "command": [
+      "node",
+      "--import",
+      "tsx",
+      "scripts/purchase-return-batch-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:48:40.078971+00:00",
+    "finishUtc": "2026-11-25T03:48:41.628681+00:00",
+    "seconds": 1.55,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-return.log"
+  },
+  {
+    "suite": "acceptance-scoped-eslint",
+    "command": [
+      "npx",
+      "eslint",
+      "components/threadflo/retail/PurchasePreparation.tsx",
+      "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+      "scripts/purchase-capture-recovery-e2e.ts",
+      "scripts/purchase-consolidated-browser-tests.cjs",
+      "scripts/purchase-final-state-scenarios.cjs",
+      "scripts/purchase-home-tests.ts",
+      "scripts/purchase-display-regression-tests.ts"
+    ],
+    "startUtc": "2026-11-25T03:50:59.609581+00:00",
+    "finishUtc": "2026-11-25T03:51:01.090368+00:00",
+    "seconds": 1.48,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-scoped-eslint.log"
+  },
+  {
+    "suite": "acceptance-share",
+    "command": [
+      "env",
+      "THREADFLO_LOCAL_PG_PORT=55494",
+      "npm",
+      "run",
+      "test:share"
+    ],
+    "startUtc": "2026-11-25T03:48:36.277636+00:00",
+    "finishUtc": "2026-11-25T03:48:40.953853+00:00",
+    "seconds": 4.67,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-share.log"
+  },
+  {
+    "suite": "acceptance-smart-capture",
+    "command": [
+      "npm",
+      "run",
+      "test:smart-capture"
+    ],
+    "startUtc": "2026-11-25T03:48:28.763622+00:00",
+    "finishUtc": "2026-11-25T03:48:31.299728+00:00",
+    "seconds": 2.54,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-smart-capture.log"
+  },
+  {
+    "suite": "acceptance-source",
+    "command": [
+      "npm",
+      "run",
+      "test:purchase-source"
+    ],
+    "startUtc": "2026-11-25T03:48:28.078633+00:00",
+    "finishUtc": "2026-11-25T03:48:29.043261+00:00",
+    "seconds": 0.96,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-source.log"
+  },
+  {
+    "suite": "acceptance-twenty",
+    "command": [
+      "env",
+      "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/twenty",
+      "node",
+      "--import",
+      "tsx",
+      "scripts/purchase-twenty-piece-e2e.ts"
+    ],
+    "startUtc": "2026-11-25T03:52:22.976499+00:00",
+    "finishUtc": "2026-11-25T03:52:51.236700+00:00",
+    "seconds": 28.26,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-twenty.log"
+  },
+  {
+    "suite": "acceptance-types",
+    "command": [
+      "npx",
+      "tsc",
+      "--noEmit",
+      "--pretty",
+      "false"
+    ],
+    "startUtc": "2026-11-25T03:52:02.472575+00:00",
+    "finishUtc": "2026-11-25T03:52:21.286179+00:00",
+    "seconds": 18.81,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-types.log"
+  },
+  {
+    "suite": "acceptance-workflow",
+    "command": [
+      "npm",
+      "run",
+      "test:workflow-corrections"
+    ],
+    "startUtc": "2026-11-25T03:48:34.924677+00:00",
+    "finishUtc": "2026-11-25T03:48:39.333785+00:00",
+    "seconds": 4.41,
+    "exitCode": 0,
+    "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+    "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+    "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+    "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+    "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-workflow.log"
+  }
+]

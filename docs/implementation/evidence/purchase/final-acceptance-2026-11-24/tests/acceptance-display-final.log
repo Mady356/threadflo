@@ -1,0 +1,638 @@
+{
+  "suite": "acceptance-display-final",
+  "command": [
+    "npx",
+    "tsx",
+    "scripts/purchase-display-regression-tests.ts"
+  ],
+  "startUtc": "2026-11-25T03:46:01.575972+00:00",
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "1af3d5f357bb0198b85e67757c2defd534b3f48a5f6e45cbfe7dcc8f72cd053c",
+  "workingTreeCodeDiffSha256": "3f2da3346ed41e153b9e53491201767c82ec6acc99531bda089f6d7b50b19b80",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /<strong>\{String\(line\.supplierCode/. Input:
+
+'"use client";\n' +
+  'import type { ReactNode } from "react";\n' +
+  'import type { VoucherDocument } from "@/lib/threadflo/voucher-config";\n' +
+  'import { calculate, number } from "@/lib/threadflo/voucher-config";\n' +
+  'import {\n' +
+  '  amountInWords,\n' +
+  '  invoiceInterstate,\n' +
+  '  invoiceMismatch,\n' +
+  '  invoiceTaxSummary,\n' +
+  '  purchaseStage,\n' +
+  '  hasPurchaseSource,\n' +
+  '} from "@/lib/threadflo/purchase-invoice";\n' +
+  'import { receiptPartitions } from "@/lib/threadflo/receipt-partitions";\n' +
+  'import { taxMoney } from "./ui";\n' +
+  'import "./purchase-invoice.css";\n' +
+  '\n' +
+  'export type InvoiceParty = {\n' +
+  '  name?: string | null;\n' +
+  '  address?: string | null;\n' +
+  '  phone?: string | null;\n' +
+  '  gstin?: string | null;\n' +
+  '  location?: string | null;\n' +
+  '};\n' +
+  'type Props = {\n' +
+  '  doc: VoucherDocument;\n' +
+  '  preview?: boolean;\n' +
+  '  compactPreview?: boolean;\n' +
+  '  singlePagePreview?: boolean;\n' +
+  '  supplier?: InvoiceParty;\n' +
+  '  buyer?: InvoiceParty;\n' +
+  '  location?: string;\n' +
+  '  selected?: string | null;\n' +
+  '  flags?: string[];\n' +
+  '  onSelect?: (key: string) => void;\n' +
+  '  editor?: (key: string) => ReactNode;\n' +
+  '  onAdd?: () => void;\n' +
+  '};\n' +
+  '\n' +
+  '/** Shared screen/print document. Interactive controls are never included in print. */\n' +
+  'export function PurchaseInvoiceDocument({\n' +
+  '  doc,\n' +
+  '  preview = false,\n' +
+  '  compactPreview = false,\n' +
+  '  singlePagePreview = false,\n' +
+  '  supplier,\n' +
+  '  buyer,\n' +
+  '  location,\n' +
+  '  selected,\n' +
+  '  flags = [],\n' +
+  '  onSelect,\n' +
+  '  editor,\n' +
+  '  onAdd,\n' +
+  '}: Props) {\n' +
+  '  const t = calculate(doc, invoiceInterstate(doc)),\n' +
+  '    inter = invoiceInterstate(doc),\n' +
+  '    h = doc.h,\n' +
+  '    stage = purchaseStage(doc);\n' +
+  '  const show = (key: string, fallback = "—") => String(compactPreview\n' +
+  "    ? h[key] == null || h[key] === '' ? fallback : h[key]\n" +
+  '    : h[key] || fallback);\n' +
+  '  const date = (value: string) => {\n' +
+  '    const parsed = /^\\d{4}-\\d{2}-\\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : null;\n' +
+  '    return parsed && Number.isFinite(parsed.getTime())\n' +
+  "      ? parsed.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric', timeZone:'UTC' })\n" +
+  '      : value;\n' +
+  '  };\n' +
+  "  const summaryMoney = (value: number) => `₹${value.toLocaleString('en-IN', {\n" +
+  '    minimumFractionDigits: Number.isInteger(Math.round(value * 100) / 100) ? 0 : 2,\n' +
+  '    maximumFractionDigits: 2,\n' +
+  '  })}`;\n' +
+  '  const quantities = new Map<string, number>();\n' +
+  '  if (compactPreview) for (const line of doc.lines) {\n' +
+  "    const unit = String(line.unit || 'units');\n" +
+  '    quantities.set(unit, (quantities.get(unit) || 0) + number(line.qty));\n' +
+  '  }\n' +
+  "  const compactQuantity = [...quantities].map(([unit, quantity]) => `${Math.round(quantity * 1000) / 1000} ${unit}`).join(' / ');\n" +
+  '  const region = (key: string, label: string, children: ReactNode) => (\n' +
+  '    <section\n' +
+  '      key={key}\n' +
+  '      data-invoice-region={key}\n' +
+  '      className={`pi-region ${selected === key ? "pi-selected" : ""} ${flags.includes(key) ? "pi-flagged" : ""}`}\n' +
+  '      tabIndex={onSelect ? 0 : undefined}\n' +
+  '      role={onSelect ? "group" : undefined}\n' +
+  '      aria-label={onSelect ? `Edit ${label}` : label}\n' +
+  '      onClick={() => {\n' +
+  '        if (selected !== key) onSelect?.(key);\n' +
+  '      }}\n' +
+  '      onKeyDown={(e) => {\n' +
+  '        if (\n' +
+  '          e.target === e.currentTarget &&\n' +
+  '          (e.key === "Enter" || e.key === " ")\n' +
+  '        ) {\n' +
+  '          e.preventDefault();\n' +
+  '          onSelect?.(key);\n' +
+  '        }\n' +
+  '      }}\n' +
+  '    >\n' +
+  '      <div\n' +
+  '        className={\n' +
+  '          selected === key ? "pi-read-view pi-editing-read" : "pi-read-view"\n' +
+  '        }\n' +
+  '      >\n' +
+  '        {children}\n' +
+  '      </div>\n' +
+  '      {selected === key && (\n' +
+  '        <div className="pi-editor" data-noprint>\n' +
+  '          {editor?.(key)}\n' +
+  '        </div>\n' +
+  '      )}\n' +
+  '    </section>\n' +
+  '  );\n' +
+  '  const charge = (label: string, value: number) => (\n' +
+  '    <div className="pi-charge" key={label}>\n' +
+  '      <span>{label}</span>\n' +
+  '      <span>{taxMoney(compactPreview && Math.abs(value) < .005 ? 0 : value)}</span>\n' +
+  '    </div>\n' +
+  '  );\n' +
+  '  const variants = (id: string) => {\n' +
+  '    const line = doc.lines.find((line) => line.id === id);\n' +
+  '    return line\n' +
+  '      ? [\n' +
+  '          ...new Set(\n' +
+  '            receiptPartitions(line)\n' +
+  '              .filter((part) => part.quantity > 0)\n' +
+  '              .map((part) =>\n' +
+  '                [part.colour, part.size].filter(Boolean).join(" / "),\n' +
+  '              )\n' +
+  '              .filter(Boolean),\n' +
+  '          ),\n' +
+  '        ].join(" · ")\n' +
+  '      : "";\n' +
+  '  };\n' +
+  '  return (\n' +
+  '    <article\n' +
+  '      className={`pi-paper${preview ? " pi-preview-paper" : ""}`}\n' +
+  '      aria-label="Purchase invoice document"\n' +
+  '    >\n' +
+  '      {stage !== "posted" && !preview && (\n' +
+  '        <div className="pi-watermark" data-noprint>\n' +
+  '          {stage.toUpperCase()}\n' +
+  '        </div>\n' +
+  '      )}\n' +
+  '      <header className="pi-document-header">\n' +
+  '        <div>\n' +
+  '          <div className="pi-wordmark">\n' +
+  '            thread<span>flo</span>\n' +
+  '          </div>\n' +
+  '          <h1>{preview ? "Purchase entry" : "Purchase invoice"}</h1>\n' +
+  '          <div className="pi-document-stage">\n' +
+  `            <span>{compactPreview ? h.vchr && h.vchr !== 'Auto on confirmation' ? String(h.vchr) : String(h.bill_no || '') : show("vchr", "Draft")}</span>\n` +
+  '            {!preview ? (\n' +
+  '              <small>\n' +
+  '                {stage === "draft"\n' +
+  '                  ? "Draft · not yet received"\n' +
+  '                  : stage === "received"\n' +
+  '                    ? "Received · accounts pending"\n' +
+  '                    : "Posted to accounts"}\n' +
+  '              </small>\n' +
+  '            ) : (\n' +
+  '              <small>· Purchase entry</small>\n' +
+  '            )}\n' +
+  '          </div>\n' +
+  '        </div>\n' +
+  '        <div className="pi-buyer">\n' +
+  "          <label>{compactPreview ? 'BILL TO / BUYING BUSINESS' : 'Bill to · receiver'}</label>\n" +
+  `          <strong>{buyer?.name || (compactPreview ? String(h.buyer_name || '') : '') || "Your business"}</strong>\n` +
+  `          <p>{buyer?.address || (compactPreview ? String(h.buyer_address || '') : '') || "Address not recorded"}</p>\n` +
+  '          <p>\n' +
+  '            {compactPreview\n' +
+  "              ? [String(h.buyer_phone || buyer?.phone || ''), `GSTIN ${show('buyer_gstin', buyer?.gstin || '—')}`].filter(Boolean).join(' · ')\n" +
+  '              : <>{buyer?.location || ""} · GSTIN <b>{show("buyer_gstin", buyer?.gstin || "—")}</b></>}\n' +
+  '          </p>\n' +
+  '        </div>\n' +
+  '      </header>\n' +
+  '      <div className="pi-two-columns">\n' +
+  '        {region(\n' +
+  '          "supplier",\n' +
+  '          "supplier",\n' +
+  '          <>\n' +
+  '            <label>Supplier</label>\n' +
+  '            <strong className="pi-supplier-name">\n' +
+  '              {supplier?.name ||\n' +
+  '                String(\n' +
+  '                  h.supplier_name ||\n' +
+  '                    h.supplier_guess ||\n' +
+  '                    doc.extractedInvoice?.supplier.name ||\n' +
+  '                    "",\n' +
+  '                ) ||\n' +
+  '                "Choose supplier"}\n' +
+  '            </strong>\n' +
+  '            {!h.party &&\n' +
+  '            (h.supplier_name ||\n' +
+  '              h.supplier_guess ||\n' +
+  '              doc.extractedInvoice?.supplier.name) ? (\n' +
+  '              <small data-noprint>\n' +
+  '                Read from invoice · confirm or add supplier before receiving\n' +
+  '              </small>\n' +
+  '            ) : null}\n' +
+  '            <p>\n' +
+  '              {show(\n' +
+  '                "supplier_address",\n' +
+  '                supplier?.address ||\n' +
+  '                  supplier?.location ||\n' +
+  '                  "Address not recorded",\n' +
+  '              )}\n' +
+  '            </p>\n' +
+  '            <p>Phone {show("supplier_phone", supplier?.phone || "—")}</p>\n' +
+  '            <p>\n' +
+  '              GSTIN <b>{show("supplier_gstin", supplier?.gstin || "—")}</b>\n' +
+  '            </p>\n' +
+  '          </>,\n' +
+  '        )}\n' +
+  '        {region(\n' +
+  '          "meta",\n' +
+  '          "invoice details",\n' +
+  '          <>\n' +
+  '            <label>Invoice details</label>\n' +
+  '            <dl className="pi-meta">\n' +
+  '              {[\n' +
+  '                [compactPreview ? "Supplier invoice" : "Supplier invoice no.", show("bill_no")],\n' +
+  '                ["Invoice date", compactPreview ? date(show("date")) : show("date")],\n' +
+  '                ...(preview\n' +
+  '                  ? [["Entry date", compactPreview ? date(show("entry_date", show("date"))) : show("entry_date", show("date"))]]\n' +
+  '                  : []),\n' +
+  '                [\n' +
+  '                  "Place of supply",\n' +
+  '                  `${show("pos", show("buyer_state", show("buyer_gstin").slice(0, 2)))} · ${inter ? "IGST" : "CGST + SGST"}`,\n' +
+  '                ],\n' +
+  '                ["Reverse charge", h.reverse ? "Yes" : "No"],\n' +
+  '                ["Received at", location || "Choose location"],\n' +
+  '                ["Agent", show("agent")],\n' +
+  '                ["Payment terms", show("payment_terms")],\n' +
+  '              ].map(([k, v]) => (\n' +
+  '                <div key={k}>\n' +
+  '                  <dt>{k}</dt>\n' +
+  '                  <dd>{v}</dd>\n' +
+  '                </div>\n' +
+  '              ))}\n' +
+  '            </dl>\n' +
+  '          </>,\n' +
+  '        )}\n' +
+  '      </div>\n' +
+  '      <div className="pi-items">\n' +
+  '        <div className="pi-table-row pi-table-head">\n' +
+  '          {[\n' +
+  '            "#",\n' +
+  '            preview ? "Item / variants" : "Item",\n' +
+  '            "HSN",\n' +
+  '            "Qty",\n' +
+  '            "Rate",\n' +
+  '            preview ? "Disc" : "Taxable",\n' +
+  '            "GST",\n' +
+  '            "Amount",\n' +
+  '          ].map((x) => (\n' +
+  '            <span key={x}>\n' +
+  '              {x}\n' +
+  '              {preview && x === "Amount" ? <small>incl. GST</small> : null}\n' +
+  '            </span>\n' +
+  '          ))}\n' +
+  '        </div>\n' +
+  '        {t.lines.map((line, i) =>\n' +
+  '          region(\n' +
+  '            `line:${line.id}`,\n' +
+  '            `item ${i + 1}`,\n' +
+  '            <div className="pi-table-row" key={line.id}>\n' +
+  '              <span>{i + 1}</span>\n' +
+  '              <div className="pi-item-name">\n' +
+  '                {line.photo ? (\n' +
+  '                  <img src={line.photo} alt="" />\n' +
+  '                ) : (\n' +
+  '                  <span className="pi-photo-empty">Photo</span>\n' +
+  '                )}\n' +
+  '                <div>\n' +
+  '                  <strong>\n' +
+  '                    {preview\n' +
+  '                      ? [String(line.name), variants(line.id)]\n' +
+  '                          .filter(Boolean)\n' +
+  '                          .join(" · ")\n' +
+  '                      : String(\n' +
+  '                          line.supplierCode || "Supplier code not provided",\n' +
+  '                        )}\n' +
+  '                  </strong>\n' +
+  '                  <small>\n' +
+  '                    {preview\n' +
+  '                      ? [\n' +
+  '                          receiptPartitions(line).length > 1\n' +
+  '                            ? receiptPartitions(line)\n' +
+  '                                .map(\n' +
+  '                                  (part) =>\n' +
+  '                                    `${part'... 11311 more characters
+
+    at assert (/private/tmp/threadflo-purchase-figma/scripts/purchase-display-regression-tests.ts:14:8)
+    at Object.<anonymous> (/private/tmp/threadflo-purchase-figma/scripts/purchase-display-regression-tests.ts:21:117)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14)
+    at Object.transformer (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:3176)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Module._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at cjsLoader (node:internal/modules/esm/translators:309:5)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:202:7) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '"use client";\n' +
+    'import type { ReactNode } from "react";\n' +
+    'import type { VoucherDocument } from "@/lib/threadflo/voucher-config";\n' +
+    'import { calculate, number } from "@/lib/threadflo/voucher-config";\n' +
+    'import {\n' +
+    '  amountInWords,\n' +
+    '  invoiceInterstate,\n' +
+    '  invoiceMismatch,\n' +
+    '  invoiceTaxSummary,\n' +
+    '  purchaseStage,\n' +
+    '  hasPurchaseSource,\n' +
+    '} from "@/lib/threadflo/purchase-invoice";\n' +
+    'import { receiptPartitions } from "@/lib/threadflo/receipt-partitions";\n' +
+    'import { taxMoney } from "./ui";\n' +
+    'import "./purchase-invoice.css";\n' +
+    '\n' +
+    'export type InvoiceParty = {\n' +
+    '  name?: string | null;\n' +
+    '  address?: string | null;\n' +
+    '  phone?: string | null;\n' +
+    '  gstin?: string | null;\n' +
+    '  location?: string | null;\n' +
+    '};\n' +
+    'type Props = {\n' +
+    '  doc: VoucherDocument;\n' +
+    '  preview?: boolean;\n' +
+    '  compactPreview?: boolean;\n' +
+    '  singlePagePreview?: boolean;\n' +
+    '  supplier?: InvoiceParty;\n' +
+    '  buyer?: InvoiceParty;\n' +
+    '  location?: string;\n' +
+    '  selected?: string | null;\n' +
+    '  flags?: string[];\n' +
+    '  onSelect?: (key: string) => void;\n' +
+    '  editor?: (key: string) => ReactNode;\n' +
+    '  onAdd?: () => void;\n' +
+    '};\n' +
+    '\n' +
+    '/** Shared screen/print document. Interactive controls are never included in print. */\n' +
+    'export function PurchaseInvoiceDocument({\n' +
+    '  doc,\n' +
+    '  preview = false,\n' +
+    '  compactPreview = false,\n' +
+    '  singlePagePreview = false,\n' +
+    '  supplier,\n' +
+    '  buyer,\n' +
+    '  location,\n' +
+    '  selected,\n' +
+    '  flags = [],\n' +
+    '  onSelect,\n' +
+    '  editor,\n' +
+    '  onAdd,\n' +
+    '}: Props) {\n' +
+    '  const t = calculate(doc, invoiceInterstate(doc)),\n' +
+    '    inter = invoiceInterstate(doc),\n' +
+    '    h = doc.h,\n' +
+    '    stage = purchaseStage(doc);\n' +
+    '  const show = (key: string, fallback = "—") => String(compactPreview\n' +
+    "    ? h[key] == null || h[key] === '' ? fallback : h[key]\n" +
+    '    : h[key] || fallback);\n' +
+    '  const date = (value: string) => {\n' +
+    '    const parsed = /^\\d{4}-\\d{2}-\\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : null;\n' +
+    '    return parsed && Number.isFinite(parsed.getTime())\n' +
+    "      ? parsed.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric', timeZone:'UTC' })\n" +
+    '      : value;\n' +
+    '  };\n' +
+    "  const summaryMoney = (value: number) => `₹${value.toLocaleString('en-IN', {\n" +
+    '    minimumFractionDigits: Number.isInteger(Math.round(value * 100) / 100) ? 0 : 2,\n' +
+    '    maximumFractionDigits: 2,\n' +
+    '  })}`;\n' +
+    '  const quantities = new Map<string, number>();\n' +
+    '  if (compactPreview) for (const line of doc.lines) {\n' +
+    "    const unit = String(line.unit || 'units');\n" +
+    '    quantities.set(unit, (quantities.get(unit) || 0) + number(line.qty));\n' +
+    '  }\n' +
+    "  const compactQuantity = [...quantities].map(([unit, quantity]) => `${Math.round(quantity * 1000) / 1000} ${unit}`).join(' / ');\n" +
+    '  const region = (key: string, label: string, children: ReactNode) => (\n' +
+    '    <section\n' +
+    '      key={key}\n' +
+    '      data-invoice-region={key}\n' +
+    '      className={`pi-region ${selected === key ? "pi-selected" : ""} ${flags.includes(key) ? "pi-flagged" : ""}`}\n' +
+    '      tabIndex={onSelect ? 0 : undefined}\n' +
+    '      role={onSelect ? "group" : undefined}\n' +
+    '      aria-label={onSelect ? `Edit ${label}` : label}\n' +
+    '      onClick={() => {\n' +
+    '        if (selected !== key) onSelect?.(key);\n' +
+    '      }}\n' +
+    '      onKeyDown={(e) => {\n' +
+    '        if (\n' +
+    '          e.target === e.currentTarget &&\n' +
+    '          (e.key === "Enter" || e.key === " ")\n' +
+    '        ) {\n' +
+    '          e.preventDefault();\n' +
+    '          onSelect?.(key);\n' +
+    '        }\n' +
+    '      }}\n' +
+    '    >\n' +
+    '      <div\n' +
+    '        className={\n' +
+    '          selected === key ? "pi-read-view pi-editing-read" : "pi-read-view"\n' +
+    '        }\n' +
+    '      >\n' +
+    '        {children}\n' +
+    '      </div>\n' +
+    '      {selected === key && (\n' +
+    '        <div className="pi-editor" data-noprint>\n' +
+    '          {editor?.(key)}\n' +
+    '        </div>\n' +
+    '      )}\n' +
+    '    </section>\n' +
+    '  );\n' +
+    '  const charge = (label: string, value: number) => (\n' +
+    '    <div className="pi-charge" key={label}>\n' +
+    '      <span>{label}</span>\n' +
+    '      <span>{taxMoney(compactPreview && Math.abs(value) < .005 ? 0 : value)}</span>\n' +
+    '    </div>\n' +
+    '  );\n' +
+    '  const variants = (id: string) => {\n' +
+    '    const line = doc.lines.find((line) => line.id === id);\n' +
+    '    return line\n' +
+    '      ? [\n' +
+    '          ...new Set(\n' +
+    '            receiptPartitions(line)\n' +
+    '              .filter((part) => part.quantity > 0)\n' +
+    '              .map((part) =>\n' +
+    '                [part.colour, part.size].filter(Boolean).join(" / "),\n' +
+    '              )\n' +
+    '              .filter(Boolean),\n' +
+    '          ),\n' +
+    '        ].join(" · ")\n' +
+    '      : "";\n' +
+    '  };\n' +
+    '  return (\n' +
+    '    <article\n' +
+    '      className={`pi-paper${preview ? " pi-preview-paper" : ""}`}\n' +
+    '      aria-label="Purchase invoice document"\n' +
+    '    >\n' +
+    '      {stage !== "posted" && !preview && (\n' +
+    '        <div className="pi-watermark" data-noprint>\n' +
+    '          {stage.toUpperCase()}\n' +
+    '        </div>\n' +
+    '      )}\n' +
+    '      <header className="pi-document-header">\n' +
+    '        <div>\n' +
+    '          <div className="pi-wordmark">\n' +
+    '            thread<span>flo</span>\n' +
+    '          </div>\n' +
+    '          <h1>{preview ? "Purchase entry" : "Purchase invoice"}</h1>\n' +
+    '          <div className="pi-document-stage">\n' +
+    `            <span>{compactPreview ? h.vchr && h.vchr !== 'Auto on confirmation' ? String(h.vchr) : String(h.bill_no || '') : show("vchr", "Draft")}</span>\n` +
+    '            {!preview ? (\n' +
+    '              <small>\n' +
+    '                {stage === "draft"\n' +
+    '                  ? "Draft · not yet received"\n' +
+    '                  : stage === "received"\n' +
+    '                    ? "Received · accounts pending"\n' +
+    '                    : "Posted to accounts"}\n' +
+    '              </small>\n' +
+    '            ) : (\n' +
+    '              <small>· Purchase entry</small>\n' +
+    '            )}\n' +
+    '          </div>\n' +
+    '        </div>\n' +
+    '        <div className="pi-buyer">\n' +
+    "          <label>{compactPreview ? 'BILL TO / BUYING BUSINESS' : 'Bill to · receiver'}</label>\n" +
+    `          <strong>{buyer?.name || (compactPreview ? String(h.buyer_name || '') : '') || "Your business"}</strong>\n` +
+    `          <p>{buyer?.address || (compactPreview ? String(h.buyer_address || '') : '') || "Address not recorded"}</p>\n` +
+    '          <p>\n' +
+    '            {compactPreview\n' +
+    "              ? [String(h.buyer_phone || buyer?.phone || ''), `GSTIN ${show('buyer_gstin', buyer?.gstin || '—')}`].filter(Boolean).join(' · ')\n" +
+    '              : <>{buyer?.location || ""} · GSTIN <b>{show("buyer_gstin", buyer?.gstin || "—")}</b></>}\n' +
+    '          </p>\n' +
+    '        </div>\n' +
+    '      </header>\n' +
+    '      <div className="pi-two-columns">\n' +
+    '        {region(\n' +
+    '          "supplier",\n' +
+    '          "supplier",\n' +
+    '          <>\n' +
+    '            <label>Supplier</label>\n' +
+    '            <strong className="pi-supplier-name">\n' +
+    '              {supplier?.name ||\n' +
+    '                String(\n' +
+    '                  h.supplier_name ||\n' +
+    '                    h.supplier_guess ||\n' +
+    '                    doc.extractedInvoice?.supplier.name ||\n' +
+    '                    "",\n' +
+    '                ) ||\n' +
+    '                "Choose supplier"}\n' +
+    '            </strong>\n' +
+    '            {!h.party &&\n' +
+    '            (h.supplier_name ||\n' +
+    '              h.supplier_guess ||\n' +
+    '              doc.extractedInvoice?.supplier.name) ? (\n' +
+    '              <small data-noprint>\n' +
+    '                Read from invoice · confirm or add supplier before receiving\n' +
+    '              </small>\n' +
+    '            ) : null}\n' +
+    '            <p>\n' +
+    '              {show(\n' +
+    '                "supplier_address",\n' +
+    '                supplier?.address ||\n' +
+    '                  supplier?.location ||\n' +
+    '                  "Address not recorded",\n' +
+    '              )}\n' +
+    '            </p>\n' +
+    '            <p>Phone {show("supplier_phone", supplier?.phone || "—")}</p>\n' +
+    '            <p>\n' +
+    '              GSTIN <b>{show("supplier_gstin", supplier?.gstin || "—")}</b>\n' +
+    '            </p>\n' +
+    '          </>,\n' +
+    '        )}\n' +
+    '        {region(\n' +
+    '          "meta",\n' +
+    '          "invoice details",\n' +
+    '          <>\n' +
+    '            <label>Invoice details</label>\n' +
+    '            <dl className="pi-meta">\n' +
+    '              {[\n' +
+    '                [compactPreview ? "Supplier invoice" : "Supplier invoice no.", show("bill_no")],\n' +
+    '                ["Invoice date", compactPreview ? date(show("date")) : show("date")],\n' +
+    '                ...(preview\n' +
+    '                  ? [["Entry date", compactPreview ? date(show("entry_date", show("date"))) : show("entry_date", show("date"))]]\n' +
+    '                  : []),\n' +
+    '                [\n' +
+    '                  "Place of supply",\n' +
+    '                  `${show("pos", show("buyer_state", show("buyer_gstin").slice(0, 2)))} · ${inter ? "IGST" : "CGST + SGST"}`,\n' +
+    '                ],\n' +
+    '                ["Reverse charge", h.reverse ? "Yes" : "No"],\n' +
+    '                ["Received at", location || "Choose location"],\n' +
+    '                ["Agent", show("agent")],\n' +
+    '                ["Payment terms", show("payment_terms")],\n' +
+    '              ].map(([k, v]) => (\n' +
+    '                <div key={k}>\n' +
+    '                  <dt>{k}</dt>\n' +
+    '                  <dd>{v}</dd>\n' +
+    '                </div>\n' +
+    '              ))}\n' +
+    '            </dl>\n' +
+    '          </>,\n' +
+    '        )}\n' +
+    '      </div>\n' +
+    '      <div className="pi-items">\n' +
+    '        <div className="pi-table-row pi-table-head">\n' +
+    '          {[\n' +
+    '            "#",\n' +
+    '            preview ? "Item / variants" : "Item",\n' +
+    '            "HSN",\n' +
+    '            "Qty",\n' +
+    '            "Rate",\n' +
+    '            preview ? "Disc" : "Taxable",\n' +
+    '            "GST",\n' +
+    '            "Amount",\n' +
+    '          ].map((x) => (\n' +
+    '            <span key={x}>\n' +
+    '              {x}\n' +
+    '              {preview && x === "Amount" ? <small>incl. GST</small> : null}\n' +
+    '            </span>\n' +
+    '          ))}\n' +
+    '        </div>\n' +
+    '        {t.lines.map((line, i) =>\n' +
+    '          region(\n' +
+    '            `line:${line.id}`,\n' +
+    '            `item ${i + 1}`,\n' +
+    '            <div className="pi-table-row" key={line.id}>\n' +
+    '              <span>{i + 1}</span>\n' +
+    '              <div className="pi-item-name">\n' +
+    '                {line.photo ? (\n' +
+    '                  <img src={line.photo} alt="" />\n' +
+    '                ) : (\n' +
+    '                  <span className="pi-photo-empty">Photo</span>\n' +
+    '                )}\n' +
+    '                <div>\n' +
+    '                  <strong>\n' +
+    '                    {preview\n' +
+    '                      ? [String(line.name), variants(line.id)]\n' +
+    '                          .filter(Boolean)\n' +
+    '                          .join(" · ")\n' +
+    '                      : String(\n' +
+    '                          line.supplierCode || "Supplier code not provided",\n' +
+    '                        )}\n' +
+    '                  </strong>\n' +
+    '                  <small>\n' +
+    '                    {preview\n' +
+    '                      ? [\n' +
+    '                          receiptPartitions(line).length > 1\n' +
+    '                            ? receiptPartitions(line)\n' +
+    '                                .map(\n' +
+    '                                  (part) =>\n' +
+    '                                    `${part'... 11311 more characters,
+  expected: /<strong>\{String\(line\.supplierCode/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v22.22.0
+
+{
+  "suite": "acceptance-display-final",
+  "command": [
+    "npx",
+    "tsx",
+    "scripts/purchase-display-regression-tests.ts"
+  ],
+  "startUtc": "2026-11-25T03:46:01.575972+00:00",
+  "finishUtc": "2026-11-25T03:46:02.441307+00:00",
+  "seconds": 0.87,
+  "exitCode": 1,
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "1af3d5f357bb0198b85e67757c2defd534b3f48a5f6e45cbfe7dcc8f72cd053c",
+  "workingTreeCodeDiffSha256": "3f2da3346ed41e153b9e53491201767c82ec6acc99531bda089f6d7b50b19b80",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-display-final.log"
+}

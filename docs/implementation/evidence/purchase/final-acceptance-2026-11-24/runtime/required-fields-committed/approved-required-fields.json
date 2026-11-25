@@ -1,0 +1,55 @@
+{
+  "result": "PASS",
+  "combinations": [
+    {
+      "invoice": false,
+      "date": false,
+      "supplier": false,
+      "enabled": false
+    },
+    {
+      "invoice": true,
+      "date": false,
+      "supplier": false,
+      "enabled": false
+    },
+    {
+      "invoice": false,
+      "date": true,
+      "supplier": false,
+      "enabled": false
+    },
+    {
+      "invoice": true,
+      "date": true,
+      "supplier": false,
+      "enabled": false
+    },
+    {
+      "invoice": false,
+      "date": false,
+      "supplier": true,
+      "enabled": false
+    },
+    {
+      "invoice": true,
+      "date": false,
+      "supplier": true,
+      "enabled": false
+    },
+    {
+      "invoice": false,
+      "date": true,
+      "supplier": true,
+      "enabled": false
+    },
+    {
+      "invoice": true,
+      "date": true,
+      "supplier": true,
+      "enabled": true
+    }
+  ],
+  "whitespaceRefused": true,
+  "existingBranchDefaultLocationResolved": true
+}

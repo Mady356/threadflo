@@ -1,0 +1,23 @@
+{
+  "file": "node-2387-10186-390.png",
+  "state": "node-2387-10186",
+  "figmaNode": "2387:10186",
+  "route": "/purchase/purchase-returns?purchase=94ea1294-2064-4739-81dc-54322216c6ec&event=3627064f-0586-4633-bc5d-0bec32b603c6",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+  "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+  "capturedAt": "2026-11-25T03:52:36.328Z",
+  "title": "threadflo",
+  "headings": [
+    "Purchase return recorded"
+  ],
+  "nodeAnnotations": [
+    "2387:9810",
+    "2387:10137"
+  ],
+  "frameworkOverlay": false
+}

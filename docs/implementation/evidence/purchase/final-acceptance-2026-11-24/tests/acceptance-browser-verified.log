@@ -1,0 +1,148 @@
+{
+  "suite": "acceptance-browser-verified",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/browser-verified",
+    "PURCHASE_FINAL_STATES=1",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T03:46:54.059020+00:00",
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "2830be0291a8f796f86646f1eff23d1881e6168342ec19e066241998abb45c7c",
+  "workingTreeCodeDiffSha256": "803e0c04b3da306c9e5bd76163094db65ec46dd9904eed33889d748c652fd487",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+ExpectError: expect(locator).toHaveValue(expected) failed
+
+Locator: getByRole('dialog', { name: 'Invoice details', exact: true }).getByLabel('Receive at', { exact: true })
+Expected: "fe36afda-2922-473e-96ec-4ac20ea642bf"
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toHaveValue" getByRole('dialog', { name: 'Invoice details', exact: true }).getByLabel('Receive at', { exact: true }) with timeout 5000ms
+  - waiting for getByRole('dialog', { name: 'Invoice details', exact: true }).getByLabel('Receive at', { exact: true })
+
+    at captureRawStack (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright-core/lib/coreBundle.js:8588:17)
+    at callMatcherAsStep (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13310:57)
+    at Object.toHaveValue (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13302:23)
+    at exports.entryAndReceivingStates (/private/tmp/threadflo-purchase-figma/scripts/purchase-final-state-scenarios.cjs:365:73)
+    at async /private/tmp/threadflo-purchase-figma/scripts/purchase-consolidated-browser-tests.cjs:1467:5 {
+  matcherResult: {
+    name: 'toHaveValue',
+    expected: 'fe36afda-2922-473e-96ec-4ac20ea642bf',
+    message: 'expect(locator).toHaveValue(expected) failed\n' +
+      '\n' +
+      "Locator: getByRole('dialog', { name: 'Invoice details', exact: true }).getByLabel('Receive at', { exact: true })\n" +
+      'Expected: "fe36afda-2922-473e-96ec-4ac20ea642bf"\n' +
+      'Timeout: 5000ms\n' +
+      'Error: element(s) not found\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toHaveValue" getByRole('dialog', { name: 'Invoice details', exact: true }).getByLabel('Receive at', { exact: true }) with timeout 5000ms\n` +
+      "  - waiting for getByRole('dialog', { name: 'Invoice details', exact: true }).getByLabel('Receive at', { exact: true })\n",
+    pass: false,
+    actual: undefined,
+    log: [
+      `  - Expect "toHaveValue" getByRole('dialog', { name: 'Invoice details', exact: true }).getByLabel('Receive at', { exact: true }) with timeout 5000ms`,
+      "  - waiting for getByRole('dialog', { name: 'Invoice details', exact: true }).getByLabel('Receive at', { exact: true })"
+    ],
+    timeout: 5000,
+    ariaSnapshot: '- alert\n' +
+      '- button "Save draft and leave"\n' +
+      '- heading "Review purchase" [level=1]\n' +
+      '- text: Invoice read · 1 detail needs checking\n' +
+      '- textbox "Find or add invoice item"\n' +
+      '- button "Scan invoice item"\n' +
+      '- button "Edit supplier":\n' +
+      '  - strong: Example Textiles · QA fixture\n' +
+      '- text: EX-1042-FIXTURE · 01 Oct 2026 · Main Godown\n' +
+      '- status:\n' +
+      '  - text: 1 detail needs checking\n' +
+      '  - button "Cotton kurta · HSN ›"\n' +
+      '- strong: Items · 2\n' +
+      '- button "Add item"\n' +
+      '- article:\n' +
+      '  - button "Add photo for Cotton kurta": Photo\n' +
+      '  - button "Edit Cotton kurta":\n' +
+      '    - strong: Cotton kurta\n' +
+      '    - text: Supplier article CK18-NV-M\n' +
+      '  - text: 12 pcs · ₹500/pc\n' +
+      '  - strong: ₹6,000\n' +
+      '  - button "Navy M 12"\n' +
+      '  - button "Add colour"\n' +
+      '  - button "HSN 6204 · GST 5%"\n' +
+      '  - button "+ Add note"\n' +
+      '- article:\n' +
+      '  - button "Add photo for Kids shirt": Photo\n' +
+      '  - button "Edit Kids shirt":\n' +
+      '    - strong: Kids shirt\n' +
+      '    - text: Supplier article KS07-WH-6Y\n' +
+      '  - text: 8 pcs · ₹350/pc\n' +
+      '  - strong: ₹2,800\n' +
+      '  - button "White 6Y 8"\n' +
+      '  - button "Add colour"\n' +
+      '  - button "HSN 6205 · GST 5%"\n' +
+      '  - button "+ Add note"\n' +
+      '- button "Discounts, charges & GST Edit ›"\n' +
+      '- text: CGST ₹220 · SGST ₹220 ₹9,240\n' +
+      '- group:\n' +
+      '  - text: Invoice and delivery details\n' +
+      '  - button "Edit invoice details"\n' +
+      '  - button "Transport details"\n' +
+      '  - combobox "Default receiving location":\n' +
+      '    - option "Choose place" [disabled]\n' +
+      '    - option "Main Godown" [selected]\n' +
+      '    - option "Showroom"\n' +
+      '    - option "＋ Add new place…"\n' +
+      '  - button "Invoice actions"\n' +
+      '- list "Details to check":\n' +
+      '  - listitem: Correct the quantity or rate for item 1.\n' +
+      '- strong: ₹9,240 on invoice · 20 pcs · check HSN / GST\n' +
+      '- button "Review purchase entry" [disabled]\n' +
+      '- button "Save draft"\n' +
+      '- dialog "Invoice details":\n' +
+      '  - heading "Invoice details" [level=2]\n' +
+      '  - button "Close"\n' +
+      '  - text: Invoice no.\n' +
+      '  - textbox "Invoice no.": EX-1042-FIXTURE\n' +
+      '  - text: Date\n' +
+      '  - textbox "Date": 2026-10-01\n' +
+      '  - text: Terms\n' +
+      '  - textbox "Terms"\n' +
+      '  - text: Buyer GSTIN\n' +
+      '  - textbox "Buyer GSTIN"\n' +
+      '  - text: Receive at\n' +
+      '  - combobox "Receive at":\n' +
+      '    - option "Main Godown" [selected]\n' +
+      '    - option "Showroom"\n' +
+      '  - button "Done"'
+  }
+}
+
+{
+  "suite": "acceptance-browser-verified",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/browser-verified",
+    "PURCHASE_FINAL_STATES=1",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T03:46:54.059020+00:00",
+  "finishUtc": "2026-11-25T03:47:46.778624+00:00",
+  "seconds": 52.72,
+  "exitCode": 1,
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "2830be0291a8f796f86646f1eff23d1881e6168342ec19e066241998abb45c7c",
+  "workingTreeCodeDiffSha256": "803e0c04b3da306c9e5bd76163094db65ec46dd9904eed33889d748c652fd487",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-browser-verified.log"
+}

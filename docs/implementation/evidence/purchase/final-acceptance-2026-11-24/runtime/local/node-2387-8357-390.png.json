@@ -1,0 +1,22 @@
+{
+  "file": "node-2387-8357-390.png",
+  "state": "node-2387-8357",
+  "figmaNode": "2387:8357",
+  "route": "/more/purchases/639c27d9-e745-429d-bbbe-efad863844ff?event=f4f20953-03c8-49de-896b-d7ae121b05d3&kind=return",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "Actual isolated local Auth/Postgres/private Storage with fictional data; no substituted API responses",
+  "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+  "capturedAt": "2026-11-25T03:53:19.263Z",
+  "title": "threadflo",
+  "headings": [
+    "Purchase return record"
+  ],
+  "nodeAnnotations": [
+    "2387:8357"
+  ],
+  "frameworkOverlay": false
+}

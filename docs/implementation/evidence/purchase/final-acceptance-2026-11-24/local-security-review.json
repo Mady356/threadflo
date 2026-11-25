@@ -1,0 +1,10 @@
+{
+  "boundary": "Read-only metadata from fictional local Docker Supabase via127.0.0.1:55422; no hosted query or privileged mutation",
+  "query": "local-security-query.sql",
+  "result": "local-security-catalog.json",
+  "securityPr": 37,
+  "securityHead": "0859733c4f32a3e49ba71104039f45e561d1e4cf",
+  "hostedRemediationApplied": false,
+  "pilot": "NO-GO",
+  "noClaimOfUniversalLegacyContractEquivalence": true
+}

@@ -1,0 +1,24 @@
+{
+  "file": "node-2387-2166-390.png",
+  "state": "node-2387-2166",
+  "figmaNode": "2387:2166",
+  "route": "/purchase/purchase-entry?draft=7026a08e-96df-486b-a2f6-fcd19580eea4",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "Actual isolated local Auth/Postgres/private Storage with fictional data; no substituted API responses",
+  "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+  "capturedAt": "2026-11-25T03:53:25.031Z",
+  "title": "threadflo",
+  "headings": [
+    "Review purchase",
+    "New item"
+  ],
+  "nodeAnnotations": [
+    "2387:2047",
+    "2387:2166"
+  ],
+  "frameworkOverlay": false
+}
