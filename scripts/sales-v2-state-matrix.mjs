@@ -119,6 +119,23 @@ export function appendApprovedAdvance(registry) {
   return registry;
 }
 const unique = (values) => [...new Set(values.filter(Boolean))];
+// Latest owner decision replaces only saved linked-detail presentations.
+// O28/O43 creation confirmations are deliberately not included.
+const linkedDetailSupersessions = new Map([
+  ["2464:15759", "O38"],
+  ["2471:9974", "F33"],
+  ["2471:10470", "F35"],
+]);
+const linkedDetailAuthority = {
+  date: "2026-11-25",
+  status: "SUPERSEDED",
+  canonicalNode: "2774:6085",
+  component: "ProductionOrderAmendments",
+  decision: "Owner: Use C01 for all linked Production Order details",
+  evidence: "docs/sales-v2/production-c01-entry-2026-11-25.md",
+};
+const linkedDetailSupersededReason =
+  "Owner's 25 November decision supersedes this saved linked-detail presentation with Production C01 (2774:6085). Old native/app evidence is historical, not a current C01 parity verdict. Scoped current entry tests are documented separately; no automatic PASS.";
 const noteText = (value) =>
   typeof value === "string"
     ? value
@@ -137,15 +154,12 @@ const visualFailures = {
   O01: "Existing Customer alterations / Saved drafts destinations are visible supplemental navigation absent from this older native frame.",
   O22: "Existing secondary navigation remains supplemental to the native filtered Orders frame.",
   O28: "Native linked-PRD Edit has no approved target/fields/revision semantics; no misleading dead Edit is rendered.",
-  O38: "Native linked-PRD Edit has no approved target/fields/revision semantics; actual source remains read-only.",
   O43: "Native linked-PRD Edit has no approved target/fields/revision semantics; actual source remains read-only.",
   N22: "Essential existing Invoice actions disclosure has no approved replacement entry and differs from this native frame.",
   N25: "Existing optional Split payment control and actual staff-recorded evidence remain supplemental to the native frame.",
   N27: "Existing optional Split payment control and actual staff-recorded evidence remain supplemental to the native frame.",
   A14: "Actual multi-line source requires a safe original-line selector absent from the native single-item correction example.",
   A15: "Actual multi-line selector plus essential legal/actual-money attestation have no exact native counterpart.",
-  F33: "Native No Job Issue yet / View Job Issue-Receipt and Edit are contradictory or undefined; actual no-JI source exposes truthful Create and no dead Edit.",
-  F35: "Native No Job Issue yet / View Job Issue-Receipt and Edit are contradictory or undefined; actual no-JI source exposes truthful Create and no dead Edit.",
   T35: "Essential existing Split payment link is absent from this native frame; retained pending an approved replacement entry.",
   T41: "Essential existing Split payment link is absent from this native frame; retained pending an approved replacement entry.",
 };
@@ -154,6 +168,9 @@ for (const id of ["A07", "A08", "A09", "A21", "A22"])
     "Essential legal/actual-money attestation and disabled-until-confirmed safeguard are absent from the exact native frame; not removed to obtain visual parity.";
 const visualPending = {
   I32: "Latest explicit owner approval supersedes the old I32 presentation with ADV01–29. Historical capture is retained, not accepted as new Manage advance visual proof.",
+  ...Object.fromEntries(
+    [...linkedDetailSupersessions.values()].map((state) => [state, linkedDetailSupersededReason]),
+  ),
 };
 const functionalPending = {
   I27: "Native I27 is a Section6 source preview, superseded by actual M01/X01/A01 routes; no preview-only merchant screen was invented.",
@@ -162,12 +179,12 @@ const functionalPending = {
   O19: "Saved revision and pending Production-review obligation are tested, not an approved resolution command.",
   O29: "The direct actions destination is tested, but the owner declined the invented header entry; no approved entry is asserted.",
   O42: "Source-derived plan status/navigation is tested; a Production-impact resolution operation remains an authority gap.",
-  F33: "No actual JI exists in this source; native contradictory open-JI action and undefined Edit cannot be certified.",
-  F35: "No actual JI exists in this source; native contradictory open-JI action and undefined Edit cannot be certified.",
+  ...Object.fromEntries(
+    [...linkedDetailSupersessions.values()].map((state) => [state, linkedDetailSupersededReason]),
+  ),
 };
 const functionalFailures = {
   O28: visualFailures.O28,
-  O38: visualFailures.O38,
   O43: visualFailures.O43,
 };
 
@@ -593,7 +610,7 @@ export function build() {
           "Named state is represented, but no attributable state-specific interaction assertion was reconciled; capture/build/suite count is insufficient.",
         evidence: {
           representation:
-            state === "I32"
+            state === "I32" || linkedDetailSupersessions.has(frame.id)
               ? "historical-superseded-presentation"
               : state === "I27"
                 ? "source-only-preview"
@@ -637,8 +654,13 @@ export function build() {
                 .flatMap((s) => s.frames)
                 .filter((f) => f.sourceExtension === extensionKey)
                 .map(stateOf)
-            : r.supersededBy || [],
-        supersededPresentation: state === "I32",
+            : linkedDetailSupersessions.has(frame.id)
+              ? [linkedDetailAuthority.canonicalNode]
+              : r.supersededBy || [],
+        supersededPresentation: state === "I32" || linkedDetailSupersessions.has(frame.id),
+        ...(linkedDetailSupersessions.has(frame.id)
+          ? { authorityUpdate: linkedDetailAuthority }
+          : {}),
         acceptance: {
           merchant: false,
           device: false,
@@ -665,6 +687,7 @@ export function build() {
         matrix: "docs/sales-v2/state-matrix.json",
         record: state,
         baseline: `${tested.baseline}; ${tested.codeFingerprint}`,
+        ...(current.authorityUpdate ? { authorityUpdate: current.authorityUpdate } : {}),
       };
       rows.push(current);
     }
@@ -720,6 +743,9 @@ export function build() {
       )
       .map((r) => r.state),
     sourceOnly: ["I27"],
+    linkedDetailSupersessions: rows
+      .filter((row) => row.authorityUpdate)
+      .map((row) => ({ state: row.state, oldNode: row.figmaId, ...row.authorityUpdate })),
     visual: count("visualStatus"),
     functional: count("functionalStatus"),
     missingActualRecordedUrl: rows
@@ -778,6 +804,8 @@ function markdown(matrix) {
     "",
     "This is a scoped evidence reconciliation, not a release or merchant sign-off. PASS refers only to the stated local comparison/assertions. Known source/control/authority differences remain FAIL or NOT VERIFIED; native sample data is never fabricated. Browser packets use fictional HTTP unless an additional actual-API proof is explicitly named.",
     "",
+    "25 November authority update: O38/F33/F35 linked detail presentations are SUPERSEDED by Production C01 `2774:6085`. Their old verdicts are NOT VERIFIED/historical, not new C01 passes; they no longer count as active runtime references. See [actual C01 entry verification](production-c01-entry-2026-11-25.md). Other rows retain their earlier scoped evidence; this reconciliation is not a fresh full current-head 415-state acceptance sweep. Creation confirmations O28/O43 are not superseded.",
+    "",
     "| Inventory | Count |",
     "| --- | ---: |",
     `| Historical registry / merchant references | ${matrix.historicalRegistryFrames} / ${matrix.historicalMerchantFrames} |`,
@@ -789,7 +817,7 @@ function markdown(matrix) {
     `| Visual PASS / FAIL / NOT VERIFIED | ${matrix.visual.PASS} / ${matrix.visual.FAIL} / ${matrix.visual["NOT VERIFIED"]} |`,
     `| Functional PASS / FAIL / NOT VERIFIED | ${matrix.functional.PASS} / ${matrix.functional.FAIL} / ${matrix.functional["NOT VERIFIED"]} |`,
     "",
-    "I27 is a Section6 source preview, not an omitted invented merchant screen. I32's older render/pair is retained as explicitly historical evidence: ADV01–29 supersedes its presentation, so it is not counted as a current runtime workflow or accepted parity. The owner-declined O29 entry, undefined linked-PRD Edit and Production-impact resolution remain explicit. Actual URL is not inferred where old packets did not record one; the route contract is labelled separately. Full source hashes, native/application/pair paths, scripts, packets, human reports and exact remaining differences are in [state-matrix.json](state-matrix.json).",
+    "I27 is a Section6 source preview, not an omitted invented merchant screen. I32's older render/pair is retained as explicitly historical evidence: ADV01–29 supersedes its presentation, so it is not counted as a current runtime workflow or accepted parity. The owner-declined O29 entry, separate creation-confirmation differences and Production-impact resolution remain explicit. Actual URL is not inferred where old packets did not record one; the route contract is labelled separately. Full source hashes, native/application/pair paths, scripts, packets, human reports and exact remaining differences are in [state-matrix.json](state-matrix.json).",
     "",
     "| State / exact Figma node | Operational route / UI state | Visual | Functional | Evidence / remaining difference |",
     "| --- | --- | --- | --- | --- |",
@@ -805,7 +833,7 @@ function markdown(matrix) {
         ),
     );
     lines.push(
-      `| [${row.state} · ${row.figmaId}](${href}) | ${escape(route)} · ${escape(row.uiState)} | ${row.visualStatus} | ${row.functionalStatus} | ${row.evidence.comparison ? `[native/app](evidence/comparisons/${row.state}-native-app.png)` : "Exact source linked above; runtime comparison not verified"}${differences.length ? " — " + escape(differences.join(" ")) : ""} |`,
+      `| [${row.state} · ${row.figmaId}](${href})${row.authorityUpdate ? " · SUPERSEDED → Production C01" : ""} | ${escape(route)} · ${escape(row.uiState)} | ${row.visualStatus} | ${row.functionalStatus} | ${row.evidence.comparison ? `[${row.authorityUpdate ? "historical " : ""}native/app](evidence/comparisons/${row.state}-native-app.png)` : "Exact source linked above; runtime comparison not verified"}${differences.length ? " — " + escape(differences.join(" ")) : ""} |`,
     );
   }
   return lines.join("\n") + "\n";

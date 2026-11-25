@@ -1,0 +1,143 @@
+{
+  "captures": [
+    "connected-order-0-persisted-source-invoice",
+    "connected-order-0-persisted-complete-fulfilment",
+    "C01-from-actual-Sales-order-0",
+    "C01-direct-reload-order-0",
+    "connected-order-1-persisted-source-invoice",
+    "connected-order-1-persisted-complete-fulfilment",
+    "C01-from-actual-Sales-order-1",
+    "C01-direct-reload-order-1"
+  ],
+  "requests": [],
+  "errors": [],
+  "consoleHealth": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "failedResponses": [
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    }
+  ],
+  "stats": {
+    "issues": 1,
+    "receipts": 2,
+    "invoices": 2,
+    "remaining_output": "0",
+    "sold_pieces": 5,
+    "raw_remaining": "15"
+  },
+  "invoices": [
+    {
+      "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+      "customer": "20000000-0000-4000-8000-000000000010",
+      "total": 2100,
+      "paid": 2100,
+      "reference": "TF/2627/0000001"
+    },
+    {
+      "id": "89174a70-1625-41b6-9c0b-5d220b37e1d4",
+      "customer": "20000000-0000-4000-8000-000000000011",
+      "total": 3150,
+      "paid": 3150,
+      "reference": "TF/2627/0000002"
+    }
+  ],
+  "proof": "Connected browser→actual local API→native PostgreSQL; only shell/auth/bootstrap reads intercepted"
+}

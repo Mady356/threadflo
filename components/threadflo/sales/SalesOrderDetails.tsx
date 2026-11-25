@@ -129,8 +129,8 @@ export function SalesOrderDetails({
   const uniqueReference = planIds.length === 1 ? plans[0]?.reference : "";
   const planDestination =
     planIds.length === 1
-      ? `/production?section=orders&entity=${order.entity}&order=${planIds[0]}`
-      : `/production?section=orders&entity=${order.entity}&sourceOrderFilter=${order.id}`;
+      ? `/production?section=orders&entity=${order.entity}&order=${planIds[0]}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`
+      : `/production?section=orders&entity=${order.entity}&sourceOrderFilter=${order.id}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`;
   const destination = overview?.custodyId
     ? `/sales/services?id=${overview.custodyId}`
     : canPlan

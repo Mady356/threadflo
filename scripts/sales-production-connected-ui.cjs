@@ -306,11 +306,19 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
           exact: true,
         }),
       ).toBeVisible();
-      // The source-linked F33 record is retained while the C01 entry conflict
-      // is awaiting the owner; assert its verified no-issue state, not P29's title.
+      // Owner approved C01 for every linked detail, including this saved result.
+      await expect(
+        page.getByRole("heading", {
+          name: "Production Order created",
+          exact: true,
+        }),
+      ).toBeVisible();
       await expect(
         page.getByText("No Job Issue yet", { exact: true }),
       ).toBeVisible();
+      await expect(page.locator('[data-figma-node="2774:6085"]')).toHaveCount(
+        0,
+      );
       plans = (await db.query("select document from production_orders")).rows;
       await shot("PRD-actual-source-linked-created");
     }
@@ -330,8 +338,8 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
       ).rows.length
     )
       await expect(
-        page.getByText("No Job Issue yet", { exact: true }),
-      ).toBeVisible();
+        page.getByRole("button", { name: "Request change", exact: true }),
+      ).toBeDisabled();
     assert(
       trace.requests.some(
         (row) =>

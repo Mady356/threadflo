@@ -1,5 +1,11 @@
 # Connected Production amendment checkpoint — 24 November 2026
 
+**25 November continuation:** the owner chose C01 for all linked details. The
+former F33/O38 entry conflict below is now resolved and the actual operational
+Sales entries use C01. See [the dated C01 checkpoint](production-c01-entry-2026-11-25.md)
+for current tests, screenshots, exact code inventory and remaining exceptions.
+The older functional commit and counts in this report remain historical.
+
 Current PR29 continuation. Controlled merge parents are Sales `44282d6` and
 Production `290ef97be70e053fd215826638da745899c7a980`. PR29 remains based on
 `codex/production-consolidated-figma`; neither PR is merged to main. No hosted
@@ -27,12 +33,12 @@ Explicit selected permanent piece identities, immutable request/response
 records, actual staff-recorded acceptance and return-before-reissue enforce the
 owner's behavioral contract. Neither requests nor responses post stock/money.
 
-**Unresolved exact design conflict:** C01 `2774:6085` replaces the Production
-detail in the Production checkpoint. Sales-linked F33/O38 `2464:15759` has a
-different approved layout and no new Edit entry. Pending the owner's answer,
-PR29 retains that existing Sales detail, its source-linked history and its
-planning navigation. The protected C01 component is not silently mounted over
-F33/O38. Backend support is implemented; full Sales entry parity is not claimed.
+**Resolved 25 November:** C01 `2774:6085` is now authoritative for every linked
+Production Order detail, including Sales entry. F33 `2471:9974` and O38
+`2464:15759` are superseded detail references, not alternative runtime layouts.
+PR29 mounts the real protected C01 component; the historical implementation
+remains unmounted for traceability. Separate source planning editors and
+unrelated creation confirmations are not replaced.
 
 O18/O19's existing `needs_production_review` Sales impact records are also not
 automatically marked resolved by an unrelated amendment. The new contract does
@@ -136,7 +142,8 @@ old fixtures and did not weaken original-identity or transaction assertions.
 
 ## Remaining exceptions — READY FOR MERGE: NO
 
-- Owner decision on C01 replacing Sales F33/O38 and its allowed Edit entry.
+- **Resolved 25 November:** C01 replaces Sales F33/O38 and uses its approved
+  Edit / Request change controls. Other exceptions below remain open.
 - Explicit link/disposition for existing Sales Production-impact review records.
 - Legacy/raw issues cannot infer issued garment identities or convert metres
   into pieces; metadata remains editable, ambiguous quantity changes stay locked.

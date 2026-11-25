@@ -105,6 +105,58 @@ const plan = {
         });
       if (url.pathname === "/api/production/home")
         return route.fulfill({ json: f.production });
+      if (url.pathname === "/api/production/orders/amendments") {
+        assert.equal(
+          req.method(),
+          "GET",
+          "Opening/editing/back must not post an amendment",
+        );
+        if (historyMode === "loading")
+          await new Promise((r) => setTimeout(r, 1400));
+        if (historyMode === "error")
+          return route.fulfill({
+            status: 503,
+            json: { error: "Original Production context unavailable" },
+          });
+        const issued = historyMode === "actual";
+        return route.fulfill({
+          json: {
+            version: historyMode === "malformed" ? 0 : 1,
+            order: plan,
+            items: plan.items.map((item) => ({
+              id: item.id,
+              issued: issued ? 1 : 0,
+              unissued: issued ? 0 : item.quantity,
+              ambiguous: false,
+            })),
+            issues: issued
+              ? [
+                  {
+                    id: f.jobs[0].id,
+                    reference: f.jobs[0].reference,
+                    worker: f.workers[0].id,
+                    workerName: f.workers[0].name,
+                    process: "Stitching",
+                    revision: 1,
+                    status: "active",
+                    issuedAt: "2026-11-25",
+                    groupId: f.id(22204),
+                    items: plan.items,
+                    pieces: [
+                      {
+                        stockId: f.id(22205),
+                        barcode: "UF-FICTIONAL-01",
+                        itemId: plan.items[0].id,
+                        code: "REF-LH12",
+                      },
+                    ],
+                  },
+                ]
+              : [],
+            requests: [],
+          },
+        });
+      }
       if (url.pathname === "/api/production/orders") {
         if (planMode === "loading")
           await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -194,76 +246,92 @@ const plan = {
       await page.goto(
         base + `/production?section=orders&entity=${f.entity}&order=${plan.id}`,
       );
-      await expect(page.locator(".production-plan-record")).toBeVisible();
+      await expect(page.locator(".production-amendment-task")).toBeVisible();
+      await expect(page.locator(".production-plan-record")).toHaveCount(0);
     }
     await open();
-    const record = page.locator(".production-plan-record");
-    await expect(record).toContainText("No Job Issue yet");
-    await expect(record).toContainText("1 piece · REF-LH12");
+    const record = page.locator(".production-amendment-task");
+    await expect(record.locator('[data-figma-node="2774:6085"]')).toBeVisible();
+    await expect(record).toContainText("1 Custom lehenga");
     await expect(
-      record.getByRole("button", { name: "Create Job Issue", exact: true }),
+      record.getByRole("button", { name: "Edit order", exact: true }),
     ).toBeEnabled();
-    await shot("O38");
-    await record.getByText("Photos & instructions ›", { exact: true }).click();
-    await expect(record).toContainText("No original attachments");
-    await shot("O38-actual-saved-instructions");
-    await record.getByText("Photos & instructions ›", { exact: true }).click();
-    assert.equal(commands.length, 0);
+    await expect(
+      record.getByRole("button", { name: "Request change", exact: true }),
+    ).toBeDisabled();
+    await shot("C01-supersedes-O38");
     await record
-      .getByRole("button", { name: "Create Job Issue", exact: true })
+      .getByRole("button", { name: "Edit order", exact: true })
       .click();
-    const issue = page.locator(".production-issue-entry");
-    await expect(issue).toBeVisible();
-    await expect(issue.getByLabel("Karigar", { exact: true })).toHaveValue(
-      f.workers[0].id,
-    );
-    await expect(issue).toContainText("Custom lehenga");
+    await expect(record.locator('[data-figma-node="2774:6116"]')).toBeVisible();
     await expect(
-      issue.getByRole("button", { name: "Confirm Job Issue", exact: true }),
-    ).toBeEnabled();
+      record.getByLabel("Customer contact", { exact: true }),
+    ).toBeVisible();
+    await shot("C02-from-Sales-linked-order");
+    await record.getByRole("button", { name: "Back", exact: true }).click();
     assert.equal(
       commands.length,
       0,
-      "Opening draft from plan does not confirm handover",
+      "Edit/back is draft-only; no Job Issue, stock or amendment write",
     );
-    await shot("O41-from-actual-plan");
-    await issue.getByRole("button", { name: "Back", exact: true }).click();
     for (const mode of ["loading", "error", "malformed", "actual"]) {
       historyMode = mode;
       await open();
       if (mode === "loading") {
         await expect(record.getByRole("status")).toContainText(
-          "Loading linked work",
+          "Loading original issued work",
         );
         await expect(
-          record.getByRole("button", { name: "Create Job Issue", exact: true }),
-        ).toBeDisabled();
-        await shot("O38-loading");
-        await expect(record).toContainText("No Job Issue yet");
+          record.getByRole("button", { name: "Edit order", exact: true }),
+        ).toHaveCount(0);
+        await shot("C01-loading");
+        await expect(
+          record.getByRole("button", { name: "Edit order", exact: true }),
+        ).toBeEnabled();
       } else if (["error", "malformed"].includes(mode)) {
         await expect(record.getByRole("alert")).toBeVisible();
-        await expect(record).not.toContainText("No Job Issue yet");
         await expect(
-          record.getByRole("button", { name: "Create Job Issue", exact: true }),
-        ).toBeDisabled();
-        await shot("O38-" + mode);
+          record.getByRole("button", { name: "Edit order", exact: true }),
+        ).toHaveCount(0);
+        await shot("C01-" + mode);
+        historyMode = "empty";
+        await record
+          .getByRole("button", { name: "Retry original context", exact: true })
+          .click();
+        await expect(
+          record.getByRole("button", { name: "Edit order", exact: true }),
+        ).toBeEnabled();
       } else {
         await expect(
-          record.getByRole("link", {
-            name: "View Job Issue / Receipt",
+          record.getByRole("button", {
+            name: "Request change",
             exact: true,
           }),
-        ).toHaveAttribute("href", new RegExp(f.jobs[0].id));
-        await expect(record).not.toContainText("No Job Issue yet");
-        await shot("F33-actual-linked-job");
+        ).toBeEnabled();
+        await expect(record).toContainText("Issued instructions are locked");
+        await shot("C01-supersedes-F33-issued");
+        await record
+          .getByRole("button", { name: "Request change", exact: true })
+          .click();
+        await expect(
+          record.locator('[data-figma-node="2774:6150"]'),
+        ).toBeVisible();
+        await expect(
+          record.getByRole("button", {
+            name: "Save change request",
+            exact: true,
+          }),
+        ).toBeDisabled();
+        await record.getByRole("button", { name: "Back", exact: true }).click();
       }
     }
     historyMode = "empty";
     await open();
     await page.setViewportSize({ width: 320, height: 600 });
-    await shot("O38-320-short");
+    await shot("C01-320-short");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(base + "/production");
+    const issue = page.locator(".production-issue-task");
     await page.evaluate(
       ({ entity, location, worker }) =>
         localStorage.setItem(
@@ -309,7 +377,7 @@ const plan = {
     ).toBeDisabled();
     await expect(
       issue.getByRole("button", { name: "Save draft", exact: true }),
-    ).toBeEnabled();
+    ).toBeDisabled();
     const retained = await page.evaluate(
       ({ entity }) =>
         JSON.parse(
@@ -317,9 +385,7 @@ const plan = {
         ),
       { entity: f.entity },
     );
-    await issue
-      .getByRole("button", { name: "Save draft", exact: true })
-      .click();
+    await issue.getByRole("button", { name: "Back", exact: true }).click();
     await expect(issue).toHaveCount(0);
     assert.equal(
       commands.length,
@@ -346,40 +412,56 @@ const plan = {
       "Explicit local save/reopen preserves original identity",
     );
     await shot("O41-incomplete-draft-restored");
-    await issue.getByRole("button", { name: "Due date", exact: true }).click();
-    await page.getByLabel("Due date value", { exact: true }).fill("2026-11-30");
-    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await issue
+      .getByLabel("Issue due date", { exact: true })
+      .fill("2026-11-30");
     await expect(
-      issue.getByRole("button", { name: "Due date", exact: true }),
-    ).toContainText("30 Nov");
+      issue.getByLabel("Issue due date", { exact: true }),
+    ).toHaveValue("2026-11-30");
     await shot("O41-due-date");
     await issue.getByLabel("Find Production Order", { exact: true }).click();
     await expect(
-      page.getByRole("dialog", { name: "Find Production Order", exact: true }),
+      page.getByRole("dialog", {
+        name: "Select Production Order",
+        exact: true,
+      }),
     ).toBeVisible();
     await page
-      .getByRole("dialog", { name: "Find Production Order", exact: true })
+      .getByRole("dialog", { name: "Select Production Order", exact: true })
       .getByRole("button", { name: /Aditi.*PRD-310/ })
       .click();
-    await expect(issue).toContainText("Custom lehenga");
+    await expect(issue).toContainText("Aditi · custom lehenga");
     await expect(
-      page.getByRole("dialog", { name: "Find Production Order", exact: true }),
+      page.getByRole("dialog", {
+        name: "Select Production Order",
+        exact: true,
+      }),
     ).toHaveCount(0);
     assert.equal(commands.length, 0, "PRD selection does not move stock");
     await shot("O41-selected-plan");
-    await issue
-      .getByRole("button", { name: "Confirm Job Issue", exact: true })
-      .click();
-    await expect(issue.getByRole("alert")).toContainText(
-      "physically handed over",
-    );
+    await expect(
+      issue.getByRole("button", { name: "Confirm Job Issue", exact: true }),
+    ).toBeDisabled();
     assert.equal(commands.length, 0);
     await shot("O41-no-material-confirm-blocked");
     await page.setViewportSize({ width: 320, height: 600 });
     await shot("O41-320-short");
     await page.setViewportSize({ width: 390, height: 844 });
-    await issue
-      .getByRole("button", { name: "Remove order section", exact: true })
+    // Seed only this fictional test's device draft for independent lookup cases.
+    // No persisted plan, Job Issue or merchant draft is changed.
+    await issue.getByRole("button", { name: "Back", exact: true }).click();
+    await page.evaluate(
+      ({ entity }) => {
+        const key = `threadflo:issue-composer:v1:u-owner:${entity}`,
+          draft = JSON.parse(localStorage.getItem(key));
+        draft.orderGroups = [];
+        draft.inputs = [];
+        localStorage.setItem(key, JSON.stringify(draft));
+      },
+      { entity: f.entity },
+    );
+    await page
+      .getByRole("button", { name: "New Job Issue", exact: true })
       .click();
     for (const mode of ["loading", "error", "empty"]) {
       await issue.getByRole("button", { name: "Back", exact: true }).click();
@@ -389,37 +471,43 @@ const plan = {
         .click();
       await issue.getByLabel("Find Production Order", { exact: true }).click();
       const dialog = page.getByRole("dialog", {
-        name: "Find Production Order",
+        name: "Select Production Order",
         exact: true,
       });
       if (mode === "loading") {
         await expect(dialog.getByRole("status")).toContainText(
-          "Reading available",
+          "Finding Production Orders",
         );
         await expect(dialog).not.toContainText(
-          "No available Production Orders.",
+          "No matching active Production Orders.",
         );
         await shot("O41-plans-loading");
         await expect(
           dialog.getByRole("button", { name: /Aditi.*PRD-310/ }),
         ).toBeVisible();
       } else if (mode === "error") {
-        await expect(dialog.getByRole("alert")).toContainText(
+        await expect(issue.locator('[role="alert"]')).toContainText(
           "Fictional PRD read interrupted",
         );
-        await expect(dialog).not.toContainText(
-          "No available Production Orders.",
-        );
+        await dialog
+          .getByRole("button", { name: "Close", exact: true })
+          .click();
+        await expect(issue.getByRole("alert")).toBeVisible();
         await shot("O41-plans-error");
         planMode = "ready";
-        await dialog
-          .getByRole("button", { name: "Retry Production Orders", exact: true })
+        await issue
+          .getByLabel("Find Production Order", { exact: true })
           .click();
+        await dialog
+          .getByLabel("Find Production Order", { exact: true })
+          .fill("Aditi");
         await expect(
           dialog.getByRole("button", { name: /Aditi.*PRD-310/ }),
         ).toBeVisible();
       } else {
-        await expect(dialog).toContainText("No available Production Orders.");
+        await expect(dialog).toContainText(
+          "No matching active Production Orders.",
+        );
         await shot("O41-plans-empty");
       }
       await dialog.getByRole("button", { name: "Close", exact: true }).click();
@@ -440,10 +528,13 @@ const plan = {
           commands: commands.length,
           pageErrors: errors,
           unexpectedConsole: unexpected,
-          unresolved: [
-            "Native linked Edit has no approved target/fields or safe linked revision command; original remains readonly",
-            "F33 no-job View Job Issue CTA cannot point to a nonexistent record; Create used only after verified empty history",
-          ],
+          supersededDetails: {
+            frames: ["2464:15759", "2471:9974"],
+            canonical: "2774:6085",
+            authority:
+              "Owner: use C01 for all linked Production Order details, 25 November 2026",
+          },
+          unresolved: [],
         },
         null,
         2,

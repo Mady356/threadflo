@@ -1,7 +1,7 @@
 {
   "scope": "Operational source/assets/config/tests and migration bytes. Excludes documentation/evidence, secrets, generated caches and runtime data. Not hosted/merchant acceptance.",
-  "fingerprint": "0a51824147525c41f0612f2461825feb342930d42e02561149ab73a17f59bcf8",
-  "files": 2337,
+  "fingerprint": "619112ce27922af72052581c8ad2806e1d96dd60f917180c001f65eb83dd4649",
+  "files": 2339,
   "entries": [
     {
       "file": ".eslintrc.json",
@@ -3470,8 +3470,8 @@
     },
     {
       "file": "components/threadflo/design-system/component-map.ts",
-      "bytes": 37077,
-      "sha256": "abee494e2a15ccb5203432a8c938b6efd38fdea8c314dbfb02b442c798e1e977"
+      "bytes": 37316,
+      "sha256": "ce2fee2177e71b02f434411ff187c1792d05cc1fb28a00d7e2fad791e074d7c3"
     },
     {
       "file": "components/threadflo/final-redesign.css",
@@ -3655,8 +3655,8 @@
     },
     {
       "file": "components/threadflo/production/ProductionOrders.tsx",
-      "bytes": 60999,
-      "sha256": "5bbbc9df152039d95792abbb455fc0365343bb423e6f3cbd5a2193a99b16b723"
+      "bytes": 60553,
+      "sha256": "51093dbcf321b84ec5b7b7fa24145db48a8b24e6ef91262a42683aba8bad670c"
     },
     {
       "file": "components/threadflo/production/ProductionPlanMedia.tsx",
@@ -3665,8 +3665,8 @@
     },
     {
       "file": "components/threadflo/production/ProductionPlanRecord.tsx",
-      "bytes": 6993,
-      "sha256": "e8c49e716a6ff979447106362b4f1fa2bafc1604100507d0e25f095a6bc3e183"
+      "bytes": 6901,
+      "sha256": "425aadae988d5046e00b9e008711ceae5aa5cc41021fb950917a02ed18103592"
     },
     {
       "file": "components/threadflo/production/ProductionRecords.tsx",
@@ -4295,8 +4295,8 @@
     },
     {
       "file": "components/threadflo/sales/SalesOrderDetails.tsx",
-      "bytes": 17961,
-      "sha256": "99490857138488415464741c455b90c0c50cb5f37e067af5f3e41063b985b96b"
+      "bytes": 18087,
+      "sha256": "b7c63709cdaa2bad51b1985da67f356fc699e4cb61fdc3b7912954564d188ec2"
     },
     {
       "file": "components/threadflo/sales/SalesOrderFulfilment.tsx",
@@ -4305,8 +4305,8 @@
     },
     {
       "file": "components/threadflo/sales/SalesOrderRevisionFlow.tsx",
-      "bytes": 12604,
-      "sha256": "7b0510b9f07531173a64d4ea83e328ed986c5c75670dc6089e11393bd9588775"
+      "bytes": 12667,
+      "sha256": "abd8142a11fe5058b6863189cfdf11c2058674308ba5d47c98cdee4e2f8bde6e"
     },
     {
       "file": "components/threadflo/sales/SalesOrderWorklist.tsx",
@@ -5949,6 +5949,11 @@
       "sha256": "c114ec17c2a28b541535a170bb9329e8a0e8060378e819873faef863ff870c98"
     },
     {
+      "file": "lib/production/detail-navigation.ts",
+      "bytes": 1339,
+      "sha256": "14e3c7cb2a5685f21f8bacfe017dc22520d1dc151e7cce0637f18d1f0b63543a"
+    },
+    {
       "file": "lib/production/fulfilment-plan.ts",
       "bytes": 1660,
       "sha256": "d2c259f1cc2e16a5375382b8da4f5773cbbda2fae86a93fba171c2b16594b880"
@@ -7245,8 +7250,8 @@
     },
     {
       "file": "lib/threadflo/sales-fulfilment-overview.ts",
-      "bytes": 13502,
-      "sha256": "7e5d2648bae29da2f6b2f148e5004f119e58735ff3799c0fafdd78d978bba2fe"
+      "bytes": 13696,
+      "sha256": "f7065c618b51c342b2bacfda8735628634977bfdedffeaf9a5118132ff187eaf"
     },
     {
       "file": "lib/threadflo/sales-fulfilment-recovery.ts",
@@ -7710,8 +7715,8 @@
     },
     {
       "file": "package.json",
-      "bytes": 25712,
-      "sha256": "41c384760098d9afc33d23f31829560a780fd56d824343d6c351212c77e501f9"
+      "bytes": 25822,
+      "sha256": "d1a9b7e3c10eb2a4b5658a83c4d8b98c980cf2c3374751b430edab8298d1d4ab"
     },
     {
       "file": "public/approved/icons/advance-chevron.svg",
@@ -9054,6 +9059,11 @@
       "sha256": "c6cf82b4ec7d49d64d49c6406b7bda597dccff07daeaa78e348bc7b2007f904c"
     },
     {
+      "file": "scripts/production-detail-navigation-tests.ts",
+      "bytes": 1797,
+      "sha256": "da5787212e68150790a45fd9fc0d5b28a662ba189b95ff1366a05502e3d0b8ad"
+    },
+    {
       "file": "scripts/production-execution-attachment-api-tests.ts",
       "bytes": 9775,
       "sha256": "e54a4dd5d63b2cc27b8f59f242b0b2c8d61a7925ca87a1e9068bff8d6823d28a"
@@ -9360,8 +9370,8 @@
     },
     {
       "file": "scripts/sales-production-connected-ui.cjs",
-      "bytes": 25273,
-      "sha256": "e97028cd8c35df57b96a01695a61013a5f3d4c16a8a1e0cf3ec5e9a781cd2026"
+      "bytes": 25463,
+      "sha256": "c7a0bacb883c2837316c38bd11b9288fe08be5ad9e5517ed91d15692accbd971"
     },
     {
       "file": "scripts/sales-reference-share-tests.ts",
@@ -9950,8 +9960,8 @@
     },
     {
       "file": "scripts/sales-v2-plan-record-browser-tests.cjs",
-      "bytes": 16147,
-      "sha256": "f5f20bf90e9bd16f48d79baf65e7dca5319602177d926058daba307c9b99c9e5"
+      "bytes": 18948,
+      "sha256": "8377f748bc351dea6edd397a66071d81d88afb329f10bfc18e0fa1589add64f9"
     },
     {
       "file": "scripts/sales-v2-plan-work-state-tests.ts",
@@ -9980,13 +9990,13 @@
     },
     {
       "file": "scripts/sales-v2-production-bridge-browser-tests.cjs",
-      "bytes": 30035,
-      "sha256": "1ef6a68dee8475ee8a301d25c791f94c855102f4d153b8b627d24a6d9528a5f3"
+      "bytes": 30973,
+      "sha256": "2dac02f8ee7c741f82e4bb6cb3b3bb8e98bab2a18d862c3a4b0571af4221cc5c"
     },
     {
       "file": "scripts/sales-v2-production-bridge-connected-browser-tests.cjs",
-      "bytes": 16613,
-      "sha256": "28b8d401e74fbfe2d315d20bf6dad9d149c6d9a5f01af20bf42cdcbfc5599097"
+      "bytes": 19819,
+      "sha256": "f2fb780217d9c939eb1904363724fdbbca2dd23a18187a4953c7ddb62badd130"
     },
     {
       "file": "scripts/sales-v2-production-bridge-engine-tests.ts",
@@ -10150,13 +10160,13 @@
     },
     {
       "file": "scripts/sales-v2-state-matrix-tests.mjs",
-      "bytes": 4637,
-      "sha256": "f2cf655b0ec71abfd606c1cf030be4b245a8eab6a4a993a030f6cc82395d24a8"
+      "bytes": 5336,
+      "sha256": "d6b13c63c80a24f9393675d7735e74c770c4ca4296128792414d5820f5d7bd6d"
     },
     {
       "file": "scripts/sales-v2-state-matrix.mjs",
-      "bytes": 39838,
-      "sha256": "b7a5b2a30f08a0e89128428bd1aac3a5ee0ba3564442a4ada81f1108961a1b31"
+      "bytes": 41442,
+      "sha256": "e4e0549d2c7a248070f46363abde92add46d1cb1011c969686ee656b125bed97"
     },
     {
       "file": "scripts/sales-v2-store-credit-browser-tests.cjs",

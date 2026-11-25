@@ -6,6 +6,11 @@ All six high-fidelity contexts and screenshots were inspected before editing.
 This report does **not** accept the older 63-frame Production matrix or the
 415-state Sales matrix as complete.
 
+**25 November owner clarification:** use C01 for **all** linked Production Order
+details, including Sales entry. C01 `2774:6085` supersedes the old F33/O38 linked
+details (F33 `2471:9974`, O38 `2464:15759`); it is no longer an unresolved authority conflict. Existing
+source planning editors/confirmations remain separate from saved-order details.
+
 ## Operational implementation
 
 - `/production?section=orders&order=<original-id>`: protected existing-order
@@ -116,10 +121,9 @@ security gate.
 
 ## Explicit remaining exceptions / authority conflict
 
-1. New C01 differs from the previously approved Sales-linked F33/O38 detail
-   (`ProductionPlanRecord`, existing native node `2464:15759`). The owner was
-   asked whether C01 replaces those Sales entry views too. This is not silently
-   resolved by adding an unapproved entry action or overriding those frames.
+1. **Resolved 25 November:** owner explicitly approved C01 for all linked
+   details, superseding Sales F33 `2471:9974` / O38 `2464:15759`. The approved Edit order and
+   Request change controls are reused without adding an extra button variant.
 2. Fabric/manufacturing and legacy unmapped issues cannot prove which planned
    garments were issued. Their original item quantities remain protected rather
    than inventing a conversion or premature piece IDs. Such work cannot use a

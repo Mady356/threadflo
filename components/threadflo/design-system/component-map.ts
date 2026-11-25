@@ -31,7 +31,8 @@ export const canonicalComponents = {
       "2774:6239",
     ],
     components: ["554:166", "370:121", "370:215", "1736:234"],
-    rule: "Latest owner-approved Edit / Request Change contract. Unissued remainder may split into an audited new plan item; original issued identity, quantity, worker and instructions never change. Only explicit existing piece identities may be amended after recorded worker acceptance. Refusal requires actual boutique receipt before linked reissue. Stock, custody, charges and money never change on a request or response. Sales F33/O38 entry conflict is recorded separately, not silently superseded.",
+    supersededLinkedDetailFrames: ["2464:15759", "2471:9974", "2471:10470"],
+    rule: "Owner confirmed 25 November 2026: C01 is the detail for every linked Production Order, including Sales entry; former F33/O38 details are superseded, not an alternative runtime. Planning editors and creation confirmations remain separately scoped. Unissued remainder may split into an audited new plan item; original issued identity, quantity, worker and instructions never change. Only explicit existing piece identities may be amended after recorded worker acceptance. Refusal requires actual boutique receipt before linked reissue. Stock, custody, charges and money never change on a request or response.",
   },
   ProductionIssue: {
     file: "components/threadflo/production/JobIssueSurface.tsx",
@@ -64,7 +65,7 @@ export const canonicalComponents = {
       "2435:7324",
       "2435:7348",
     ],
-    rule: "Normal workspace shows unfinished derived plans only. Contextual zero/one/multi-source partial selection preserves every original SO/line snapshot. Planning never makes stock. Linked/issued editing uses the later explicit 2774:6079 contract; historical Sales entry-frame conflicts remain separately recorded.",
+    rule: "Normal workspace shows unfinished derived plans only. Contextual zero/one/multi-source partial selection preserves every original SO/line snapshot. Planning never makes stock. Linked/issued editing uses 2774:6079; owner confirmed C01 replaces all linked Production Order details, including Sales entry. Existing source planning editors are not superseded.",
   },
   ProductionTransfers: {
     file: "components/threadflo/production/TransferWorkspace.tsx",

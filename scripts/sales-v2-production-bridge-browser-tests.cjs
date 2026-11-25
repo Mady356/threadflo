@@ -183,6 +183,28 @@ fs.mkdirSync(out, { recursive: true });
           return route.fulfill({ json: { ...production, job } });
         if (url.pathname === "/api/production/orders/history")
           return route.fulfill({ json: { jobs: [], next: null } });
+        if (url.pathname === "/api/production/orders/amendments") {
+          assert.equal(req.method(), "GET");
+          assert.equal(
+            production.jobs.length,
+            0,
+            "These two source-entry cases explicitly have no Job Issue",
+          );
+          return route.fulfill({
+            json: {
+              version: 1,
+              order: plan,
+              issues: [],
+              requests: [],
+              items: plan.items.map((item) => ({
+                id: item.id,
+                issued: 0,
+                unissued: item.quantity,
+                ambiguous: false,
+              })),
+            },
+          });
+        }
         if (url.pathname === "/api/production/orders") {
           if (req.method() === "GET")
             return route.fulfill({
@@ -717,30 +739,27 @@ fs.mkdirSync(out, { recursive: true });
       });
       await expect(linkedPlan).toBeVisible();
       await linkedPlan.click();
-      const record = page.locator(".production-plan-record");
+      const record = page.locator(".production-amendment-task");
       await expect(
-        record.getByText("No Job Issue yet", { exact: true }),
+        record.locator('[data-figma-node="2774:6085"]'),
       ).toBeVisible();
       await expect(
-        record.getByRole("button", { name: "Create Job Issue", exact: true }),
+        record.getByRole("button", { name: "Edit order", exact: true }),
       ).toBeEnabled();
       await expect(
-        record.getByRole("link", {
-          name: "View Job Issue / Receipt",
-          exact: true,
-        }),
-      ).toHaveCount(0);
+        record.getByRole("button", { name: "Request change", exact: true }),
+      ).toBeDisabled();
+      await expect(page.locator(".production-plan-record")).toHaveCount(0);
+      await expect(record).toContainText("PRD-312");
       await expect(
-        record.getByRole("link", {
-          name: `Back to ${state.state.order.reference}`,
-          exact: true,
-        }),
-      ).toHaveAttribute("href", `/sales/orders?id=${state.state.order.id}`);
-      await expect(record.getByText("PRD-312", { exact: true })).toBeVisible();
-      await expect(
-        record.getByRole("button", { name: "Edit", exact: true }),
+        record.getByRole("button", { name: "Create Job Issue", exact: true }),
       ).toHaveCount(0);
-      await shot(page, `${name}-actual-no-job-source-traversal`);
+      await shot(page, `C01-from-${name}-source-entry`);
+      await record.getByRole("button", { name: "Back", exact: true }).click();
+      await expect(page).toHaveURL(
+        `${base}/sales/orders/fulfilment?id=${state.state.order.id}&entity=${fixture.entity}`,
+      );
+      await expect(page.locator(".sales-v2-order-context")).toBeVisible();
       assert.equal(
         writes.length,
         before,
@@ -837,7 +856,7 @@ fs.mkdirSync(out, { recursive: true });
           differences: [
             "F37/F38 missing actual work type uses the approved O09 chooser before commit; no inferred Stitching",
             "F34/F36 show exact server-allocated future UF UUID barcodes; full real identity length wraps the native field beyond the short TF sample card height; no stock/printing before confirmation",
-            "F33/F35 actual no-Job-Issue source contexts independently traverse the saved PRD: approved Create Job Issue replaces the contradictory native View Job Issue / Receipt without an actual JI; undefined Edit is not a dead command",
+            "Owner's 25 November approval supersedes the former F33/O38/F35 linked detail layouts with C01. Both fulfilment source contexts open actual C01 and Back returns to the exact source. With no actual Job Issue, Edit is enabled and Request change is disabled. No unapproved Create Job Issue button is added to C01; existing Jobs issue navigation remains available. C02 and saved-order entry have separate scoped evidence.",
           ],
         },
         null,

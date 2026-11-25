@@ -58,6 +58,14 @@ settlement design or automatic payout.
 
 ## Precedence and consequences
 
+On 25 November the owner explicitly instructed **C01 for all linked Production
+Order details**. C01 `2774:6085` supersedes Sales F33 `2471:9974` and O38
+`2464:15759` only as saved-order details. The approved six-screen Edit / Request
+Change contract applies; original issued identities, quantities, worker and
+instructions remain locked. Separate planning/creation screens, O29's rejected
+overflow and the unresolved additional-advance entry are not newly authorized.
+See [the actual C01 entry proof](production-c01-entry-2026-11-25.md).
+
 Latest explicit owner instructions remain first, as the Brain index itself
 requires. The supplied strict Sales V2 contract and consolidated Figma
 `2556:13781` supersede older Sales V1 illustrations only within their stated

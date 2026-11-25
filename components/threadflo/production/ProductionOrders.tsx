@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button, Sheet } from "../ui";
 import { PrimaryActionBar, HomeHeader } from "../foundation";
 import { ProductionTask } from "./ProductionTask";
@@ -20,7 +20,6 @@ import {
 } from "@/lib/production/orders";
 import { operationHash } from "@/lib/production/operation-hash";
 import { DemandPlanning } from "./DemandPlanning";
-import { ProductionPlanRecord } from "./ProductionPlanRecord";
 import { ProductionSourceEvidence } from "../sales/ProductionSourceEvidence";
 import type { UnplannedOrder } from "@/lib/production/demand-planning";
 import {
@@ -28,6 +27,7 @@ import {
   planWorkLabel,
 } from "@/lib/production/plan-work-state";
 import { validPlanHistory } from "@/lib/production/plan-history";
+import { productionDetailReturnPath } from "@/lib/production/detail-navigation";
 import "./production-issue.css";
 import "./production-orders.css";
 const Scanner = dynamic(
@@ -144,6 +144,7 @@ export function ProductionOrders({
     wanted = params.get("order") || "",
     sourceWanted = params.get("sourceOrder") || "",
     linkedSource = params.get("sourceOrderFilter") || "";
+  const router = useRouter();
   const [salesDemandActive, setSalesDemandActive] = useState(
       Boolean(sourceWanted),
     ),
@@ -733,9 +734,6 @@ export function ProductionOrders({
     ),
     readOnlyEdit = linked || Boolean(context?.issues || history.length),
     selectedOrders = new Set(choices.map((row) => row.source.id)).size,
-    salesRecord = Boolean(
-      draft && linked && ["detail", "created"].includes(view) && !request,
-    ),
     visibleOrders = linkedSource
       ? orders.filter((order) =>
           [
@@ -779,27 +777,6 @@ export function ProductionOrders({
             Retry original Sales demand
           </Button>
         </p>
-      ) : null}
-      {salesRecord && draft ? (
-        <ProductionPlanRecord
-          order={draft}
-          entity={entity}
-          history={history}
-          verified={historyFor === draft.id}
-          loading={historyLoading}
-          error={historyError}
-          next={historyNext}
-          busy={blocked}
-          canIssue={canWrite}
-          onClose={home}
-          onIssue={() => {
-            onIssue(draft);
-            setDraft(null);
-            setView("home");
-          }}
-          onMore={() => void moreHistory()}
-          onRetry={() => setRefresh((value) => value + 1)}
-        />
       ) : null}
       <section
         className="production-orders-home"
@@ -901,8 +878,7 @@ export function ProductionOrders({
           </Button>
         </PrimaryActionBar>
       ) : null}
-      {!salesRecord &&
-      !salesDemandOpen &&
+      {!salesDemandOpen &&
       view === "detail" &&
       draft &&
       readOnlyEdit &&
@@ -913,10 +889,18 @@ export function ProductionOrders({
           orderId={draft.id}
           user={user}
           canWrite={canWrite}
-          onBack={home}
+          onBack={() => {
+            const destination = productionDetailReturnPath(
+              params.get("returnTo") || "",
+              draft,
+              entity,
+            );
+            if (destination) router.push(destination);
+            else home();
+          }}
           onSaved={() => setRefresh((value) => value + 1)}
         />
-      ) : !salesRecord && !salesDemandOpen && (view !== "home" || request) ? (
+      ) : !salesDemandOpen && (view !== "home" || request) ? (
         <ProductionTask
           title={
             view === "choose"

@@ -158,8 +158,8 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
     planHref = `/production?section=orders&entity=${order.entity}&sourceOrder=${order.id}&sourceContext=fulfilment`,
     linkedPlanHref =
       planIds.length === 1
-        ? `/production?section=orders&entity=${order.entity}&order=${planIds[0]}`
-        : `/production?section=orders&entity=${order.entity}&sourceOrderFilter=${order.id}`;
+        ? `/production?section=orders&entity=${order.entity}&order=${planIds[0]}&returnTo=${encodeURIComponent(`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}`)}`
+        : `/production?section=orders&entity=${order.entity}&sourceOrderFilter=${order.id}&returnTo=${encodeURIComponent(`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}`)}`;
   const pendingVisits = [
     ...new Set(
       state.invoices

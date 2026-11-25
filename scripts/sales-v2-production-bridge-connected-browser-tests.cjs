@@ -49,6 +49,12 @@ const expect = nativeExpect.configure({ timeout: 30000 });
     errors = [],
     consoleHealth = [],
     failedResponses = [];
+  const protectedState = async () =>
+    (
+      await db.query(
+        "select jsonb_build_object('orders',(select jsonb_agg(document order by id) from sales_orders),'plans',(select jsonb_agg(document order by id) from production_orders),'stocks',(select jsonb_agg(to_jsonb(s) order by id) from inventory_units s),'moves',(select count(*) from inventory_movements),'issues',(select count(*) from job_issue_slips),'receipts',(select count(*) from job_receive_records),'money',(select count(*) from accounting_transactions),'invoices',(select count(*) from sale_entries)) state",
+      )
+    ).rows[0].state;
   const entities = [
       {
         id: entity,
@@ -380,6 +386,70 @@ const expect = nativeExpect.configure({ timeout: 30000 });
       );
       await expect(page.locator(".sales-v2-order-context")).toBeVisible();
       await shot(`connected-order-${index}-persisted-complete-fulfilment`);
+      const beforeDetail = await protectedState();
+      await page.goto(`${base}/sales/orders?id=${order.id}`);
+      await page
+        .getByRole("link", { name: "Open Production Order", exact: true })
+        .click();
+      const detail = page.locator(".production-amendment-task");
+      await expect(
+        detail.locator('[data-figma-node="2774:6085"]'),
+      ).toBeVisible();
+      await expect(
+        detail.getByRole("button", { name: "Edit order", exact: true }),
+      ).toBeEnabled();
+      await expect(page.locator(".production-plan-record")).toHaveCount(0);
+      await shot(`C01-from-actual-Sales-order-${index}`);
+      await detail
+        .getByRole("button", { name: "Edit order", exact: true })
+        .click();
+      await expect(
+        detail.getByLabel("Customer contact", { exact: true }),
+      ).toBeVisible();
+      await detail
+        .getByLabel("Customer contact", { exact: true })
+        .fill("Unsubmitted local draft");
+      await detail.getByRole("button", { name: "Back", exact: true }).click();
+      await expect(
+        detail.locator('[data-figma-node="2774:6085"]'),
+      ).toBeVisible();
+      await detail.getByRole("button", { name: "Back", exact: true }).click();
+      await expect(detail).toHaveCount(0);
+      await expect(page).toHaveURL(`${base}/sales/orders?id=${order.id}`);
+      assert.deepEqual(
+        await protectedState(),
+        beforeDetail,
+        "C01 source navigation, Edit and Back change no persisted order/history/stock/custody/accounting/invoice",
+      );
+      const actualPlan =
+        flow.results.completedProduction.plan ||
+        flow.results.completedProduction.order;
+      const planId =
+        actualPlan?.id ||
+        (await db.query("select id from production_orders order by id")).rows[0]
+          .id;
+      await page.goto(
+        `${base}/production?section=orders&entity=${entity}&order=${planId}`,
+      );
+      await expect(
+        detail.locator('[data-figma-node="2774:6085"]'),
+      ).toBeVisible();
+      await expect(
+        detail.getByRole("button", { name: "Edit order", exact: true }),
+      ).toBeEnabled();
+      await page.reload();
+      await expect(
+        detail.locator('[data-figma-node="2774:6085"]'),
+      ).toBeVisible();
+      await expect(
+        detail.getByRole("button", { name: "Edit order", exact: true }),
+      ).toBeEnabled();
+      await shot(`C01-direct-reload-order-${index}`);
+      assert.deepEqual(
+        await protectedState(),
+        beforeDetail,
+        "Direct/reloaded C01 remains a read-only detail until explicit save",
+      );
     }
     const rows = (
       await db.query(

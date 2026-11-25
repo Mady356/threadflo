@@ -64,6 +64,16 @@ assert.equal(
   "History comparison must not mutate its input",
 );
 const { registry, matrix } = build();
+assert.deepEqual(matrix.linkedDetailSupersessions.map((row) => row.state).sort(), ["F33", "F35", "O38"]);
+for (const row of matrix.rows.filter((row) => row.authorityUpdate)) {
+  assert.equal(row.authorityUpdate.status, "SUPERSEDED");
+  assert.equal(row.authorityUpdate.canonicalNode, "2774:6085");
+  assert.equal(row.visualStatus, "NOT VERIFIED");
+  assert.equal(row.functionalStatus, "NOT VERIFIED");
+  assert.equal(row.evidence.representation, "historical-superseded-presentation");
+  assert.equal(row.supersededPresentation, true);
+}
+assert(matrix.rows.filter((row) => ["O28", "O43"].includes(row.state)).every((row) => !row.authorityUpdate), "Do not supersede separate creation confirmations");
 assert.equal(registry.sections.flatMap((s) => s.frames).length, 425);
 assert.equal(matrix.rows.length, 415);
 assert.equal(new Set(matrix.rows.map((r) => r.figmaId)).size, 415);

@@ -5,8 +5,10 @@ Edit / Request Change contract. Its Production implementation, controlled
 merge, actual Sales-allocation reconciliation and connected proof are documented
 in [the amendment checkpoint](production-amendments-checkpoint-2026-11-24.md).
 The older table below is historical missing-contract context, not a claim that
-all Edit semantics remain undefined. The exact C01-vs-F33/O38 entry conflict and
-Sales impact-record resolution association remain explicit open decisions.
+all Edit semantics remain undefined. On 25 November the owner explicitly chose
+**C01 for all linked Production Order details**, superseding F33/O38. The actual
+entry and Back verification is in [the C01 checkpoint](production-c01-entry-2026-11-25.md).
+Only the separate Sales impact-record resolution association remains open.
 
 This is the boundary on the Sales PR, not permission to change PR23, apply
 hosted migrations, rewrite issued jobs or infer finished inventory.
@@ -38,7 +40,7 @@ hosted migrations, rewrite issued jobs or infer finished inventory.
 | ---------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | O29 `2464:15066`                                     | `/sales/orders?id=:id&actions=1`              | Owner-approved entry from Order details. The owner explicitly rejected a new header overflow/Other actions.                                                                                 | Destination is implemented and tested directly. No invented entry; navigation parity remains unresolved.                   |
 | O18 `2464:14523`, O19 `2464:14557`                   | `/sales/orders`, revision review              | Production's explicit resolution operation after an issued job is affected: authorized dispositions, retained worker custody, version/CAS rules, quantity reconciliation and audit outcome. | Sales records and shows `needs_production_review`; it cannot mark the obligation resolved or silently rewrite issued work. |
-| O28 `2464:15042`, O38 `2464:15759`, O43 `2464:15988` | `/production?section=orders&order=:actual-id` | The native PRD Edit interaction has no agreed safe command for already allocated/issued work.                                                                                               | Original plan and source detail remain readable. No fake Edit operation, replacement JI or automatic inventory effect.     |
+| O28 `2464:15042`, O38 `2464:15759`, O43 `2464:15988` | `/production?section=orders&order=:actual-id` | **Resolved for linked-detail entry:** C01 `2774:6085` and the approved six-screen protected Edit / Request Change contract supersede F33/O38. | Actual C01 is mounted from Sales and Production. Issued work remains locked; source-aware Back creates no new action entry. |
 
 The current impact table deliberately permits only
 `status='needs_production_review'`. Closing it requires an additive, reviewed

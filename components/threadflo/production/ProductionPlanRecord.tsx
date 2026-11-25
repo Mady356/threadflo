@@ -14,10 +14,9 @@ const amount = (quantity: number, unit: string) => {
   return `${quantity} ${normalized === "pcs" ? (quantity === 1 ? "piece" : "pieces") : unit}`;
 };
 
-/** O38/F33 use the saved PRD and its immutable source, not today's SO/catalogue.
- * The protected amendment contract now exists. Its newer C01 entry differs
- * from this approved Sales detail; retain this frame until that entry conflict
- * is resolved rather than silently introducing a new Edit control here. */
+/** Historical O38/F33 implementation retained for source traceability only.
+ * Owner superseded these linked details with C01 on 25 November 2026.
+ * ProductionOrders must not mount this alternative detail at runtime. */
 export function ProductionPlanRecord({
   order,
   entity,

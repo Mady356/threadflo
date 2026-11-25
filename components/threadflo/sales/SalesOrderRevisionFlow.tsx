@@ -323,7 +323,7 @@ export function SalesOrderRevisionFlow({
         {stage === "saved" ? (
           <ActionLink
             variant="primary"
-            href={`/production?section=orders&sourceOrderFilter=${order.id}&entity=${order.entity}`}
+            href={`/production?section=orders&sourceOrderFilter=${order.id}&entity=${order.entity}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`}
           >
             View linked work
           </ActionLink>
