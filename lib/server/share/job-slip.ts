@@ -28,6 +28,7 @@ export type SlipModel = {
   rate: string;
   references: { mime: string; bytes: Uint8Array }[];
   referenceCount: number;
+  amendments?: { revision: number; accepted: boolean; declined: boolean; pieces: string[]; instructions: string; originalInstructions: string; recordedAt: string }[];
   orderGroups?: {reference:string;materials:SlipModel['sent'];expected:SlipModel['sent'];instructions:string}[];
 };
 
@@ -109,7 +110,7 @@ export async function slipPdf(m: SlipModel, origin: string): Promise<Uint8Array>
   pdf.setTitle(`Job issue slip ${m.reference}`);
   pdf.setCreator("Threadflo");
   const [sans, serif] = await Promise.all([
-    documentFont(origin, "/fonts/threadflo/Inter-VariableFont.ttf").then((b) => pdf.embedFont(b)),
+    documentFont(origin, m.amendments?.length ? "/fonts/threadflo/Manrope-Receipt-Regular.ttf" : "/fonts/threadflo/Inter-VariableFont.ttf").then((b) => pdf.embedFont(b)),
     documentFont(origin, "/fonts/threadflo/TiroDevanagariHindi-Regular.ttf").then((b) => pdf.embedFont(b, { subset: true })),
   ]);
   const W = 420, H = 595, M = 28; // A5 portrait
@@ -216,6 +217,15 @@ export async function slipPdf(m: SlipModel, origin: string): Promise<Uint8Array>
     text("Instructions", 8.5, { color: muted });
     text(m.instructions, 10);
     y -= 4;
+  }
+  for (const amendment of m.amendments || []) {
+    hr(10);
+    text(`Revision ${amendment.revision} · ${amendment.accepted ? "ACCEPTED AMENDMENT" : amendment.declined ? "DECLINED · RETURN TO BOUTIQUE" : "PENDING REQUEST · NOT EFFECTIVE"}`, 10);
+    text(`Selected original pieces: ${amendment.pieces.join(", ")}`, 9);
+    text(`Original instructions preserved: ${amendment.originalInstructions || "No additional text"}`, 9);
+    text(`Requested instructions: ${amendment.instructions}`, 10);
+    text(`${amendment.accepted ? "Acceptance recorded" : amendment.declined ? "Refusal recorded" : "Requested"} ${date(amendment.recordedAt)}`, 8.5, { color: muted });
+    if (!amendment.accepted) text("Original Job Issue and previously accepted amendments remain effective. This request does not authorise revised work, move custody, or change charges.", 9);
   }
   if (m.references.length) {
     text("Reference", 8.5, { color: muted });

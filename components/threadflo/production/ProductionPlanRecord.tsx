@@ -15,7 +15,9 @@ const amount = (quantity: number, unit: string) => {
 };
 
 /** O38/F33 use the saved PRD and its immutable source, not today's SO/catalogue.
- * An approved linked-item edit command is not defined: no dead Edit is shown. */
+ * The protected amendment contract now exists. Its newer C01 entry differs
+ * from this approved Sales detail; retain this frame until that entry conflict
+ * is resolved rather than silently introducing a new Edit control here. */
 export function ProductionPlanRecord({
   order,
   entity,

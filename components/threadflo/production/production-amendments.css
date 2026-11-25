@@ -1,0 +1,181 @@
+/* Canonical C01–C06, 2774:6079. Scoped compositions of Header/Field/Action V2. */
+.production-amendment-task.production-task {
+  background: var(--tf-background);
+}
+.production-amendment-task > .tf-task-header {
+  flex: none;
+  min-height: 81px;
+  padding: 16px 16px 14px;
+  border: 1px solid var(--tf-border);
+}
+.production-amendment-task .tf-task-context-title p {
+  margin: 4px 0 0;
+}
+.production-amendment-task > .production-task-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 20px 16px;
+  background: var(--tf-background);
+  border-radius: 0;
+  font: 400 12px/16px var(--tf-font);
+}
+.production-amendment-task .production-task-content h2 {
+  margin: 0;
+  font: 600 14px/19px var(--tf-font);
+}
+.production-amendment-task .production-task-content p {
+  margin: 0;
+  font: 400 12px/16px var(--tf-font);
+}
+.production-amendment-task small {
+  font: 400 11px/15px var(--tf-font);
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}
+.production-amendment-card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  border: 1px solid var(--tf-border);
+  border-radius: 16px;
+  background: var(--tf-card);
+  padding: 14px;
+  color: var(--tf-ink);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.production-amendment-task strong {
+  font: 600 13px/18px var(--tf-font);
+}
+.production-amendment-task .production-amendment-order-name {
+  font-size: 15px;
+  line-height: 20px;
+}
+.production-amendment-status {
+  display: block;
+  flex: none;
+  width: 142px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--tf-primary-soft);
+  color: var(--tf-ink);
+  font: 500 13px/18px var(--tf-font);
+  text-align: center;
+}
+.production-amendment-status.production-amendment-attention {
+  background: var(--tf-attention-bg, #fff1dc);
+  color: var(--tf-attention-ink, #80500f);
+}
+.production-amendment-field {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  height: 64px;
+  padding: 8px 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  background: var(--tf-card);
+  color: var(--tf-muted);
+  font: 400 12px/17px var(--tf-font);
+}
+.production-amendment-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 20px;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  font: 400 14px/20px var(--tf-font);
+  box-shadow: none;
+}
+.production-amendment-date {
+  position: relative;
+}
+.production-amendment-date-value {
+  color: var(--tf-ink);
+  font: 400 14px/20px var(--tf-font);
+}
+.production-amendment-date input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.production-amendment-date:focus-within {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 2px;
+}
+.production-amendment-task .production-amendment-selected {
+  font-weight: 600;
+}
+.production-amendment-task .production-amendment-ink {
+  color: var(--tf-ink);
+}
+.production-amendment-task .production-amendment-revision {
+  font-size: 12px;
+  line-height: 16px;
+}
+.production-amendment-task .production-amendment-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  min-height: 0;
+  text-align: left;
+  color: var(--tf-primary);
+  font: 600 12px/16px var(--tf-font);
+}
+.production-amendment-link:focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 4px;
+}
+.production-amendment-task .production-task-dock.tf-primary-action-bar {
+  padding: 12px 20px 20px;
+  border: 0;
+  gap: 8px;
+}
+.production-amendment-task .production-task-dock > .tf-button {
+  height: 46px;
+  min-height: 46px;
+  border-radius: 14px;
+  font: 500 13px/18px var(--tf-font);
+}
+.production-amendment-task fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+.production-amendment-piece {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  width: 100%;
+}
+.production-amendment-piece input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--tf-primary);
+}
+.production-amendment-card select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  background: var(--tf-card);
+  font: 400 13px/18px var(--tf-font);
+  color: var(--tf-ink);
+}

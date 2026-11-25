@@ -21,6 +21,7 @@ export async function salesProductionBridgeFixture() {
   });
   try {
     await db.exec(`alter table production_jobs add column product_id uuid,add column stage text,add column assigned_party_id uuid,add column created_by uuid,add column instructions_text text,add column due_date date,add column completed_at timestamptz,add column workspace_revision integer not null default 0,add column created_at timestamptz default now(),add column workspace_search text not null default '';
+   alter table user_profiles add column full_name text not null default 'Fictional fixture actor';
    alter table job_receive_records add column received_by uuid,add column received_date date,add column quantity_received numeric,add column quantity_rejected numeric,add column quality_status text,add column notes text,add column karigar_quoted_rate numeric,add column owner_agreed_rate numeric,add column created_at timestamptz default now();
    alter table inventory_movements add column id uuid primary key default gen_random_uuid(),add column from_entity_id uuid,add column created_at timestamptz default now();
    alter table inventory_locations add column name text;
@@ -56,6 +57,8 @@ export async function salesProductionBridgeFixture() {
       "20261124100639_production_execution_attachments",
       "20261125032830_production_order_progress_reads",
       "20261125041621_production_bounded_demand_reads",
+      "20261125050958_production_order_amendments",
+      "20261125061724_sales_v2_approved_production_edits",
     ])
       await db.exec(await readFile(`supabase/migrations/${name}.sql`, "utf8"));
     const workspace = await readFile(

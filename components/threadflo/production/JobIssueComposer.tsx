@@ -71,8 +71,11 @@ export function JobIssueComposer({
       // Suggest only an actual scoped, active karigar. A plan preference is
       // never an issue or a physical handover.
       if (!initialJob && !j.worker && initialOrder.preferredWorkerId) {
-        const preferred = data.workers.find((worker) =>
-          worker.id === initialOrder.preferredWorkerId && !workerUnavailable(worker));
+        const preferred = data.workers.find(
+          (worker) =>
+            worker.id === initialOrder.preferredWorkerId &&
+            !workerUnavailable(worker),
+        );
         if (preferred) j.worker = preferred.id;
       }
     }
@@ -135,9 +138,15 @@ export function JobIssueComposer({
             const body = await response.json();
             if (!response.ok)
               throw Error(body.error || "Production plans unavailable");
-            if (!Array.isArray(body.orders) ||
-                !body.orders.every((value: unknown) => validProductionPlan(value, entity)))
-              throw Error("Production Orders could not be verified. Retry before choosing a plan.");
+            if (
+              !Array.isArray(body.orders) ||
+              !body.orders.every((value: unknown) =>
+                validProductionPlan(value, entity),
+              )
+            )
+              throw Error(
+                "Production Orders could not be verified. Retry before choosing a plan.",
+              );
             if (!controller.signal.aborted) {
               setOrders((old) =>
                 orderOffset
@@ -251,35 +260,57 @@ export function JobIssueComposer({
     editingId?: string,
   ) {
     const group = job.orderGroups?.find((value) => value.id === groupId);
-    if (!group || !group.snapshot.items.some((item) => item.id === orderItemId)) {
+    if (
+      !group ||
+      !group.snapshot.items.some((item) => item.id === orderItemId)
+    ) {
       setError("Choose the exact original planned item for this material.");
       return;
     }
     // One lot can supply several planned items. Never overwrite another
     // source allocation merely because it shares the stock barcode.
     const existing = editingId
-      ? job.inputs.find((input) => input.id === editingId && input.orderGroupId === groupId)
-      : job.inputs.find((input) => input.stockId === stock.id &&
-          input.orderGroupId === groupId && input.orderItemId === orderItemId);
+      ? job.inputs.find(
+          (input) => input.id === editingId && input.orderGroupId === groupId,
+        )
+      : job.inputs.find(
+          (input) =>
+            input.stockId === stock.id &&
+            input.orderGroupId === groupId &&
+            input.orderItemId === orderItemId,
+        );
     if (editingId && !existing) {
       setError("Original material row unavailable. Reopen the Job Issue.");
       return;
     }
-    const product = products.find((product) => product.id === stock.product_id) ||
+    const product =
+      products.find((product) => product.id === stock.product_id) ||
       data.products.find((product) => product.id === stock.product_id);
     edit((value) => {
       const source = {
-        stockId: stock.id, productId: stock.product_id,
+        stockId: stock.id,
+        productId: stock.product_id,
         name: product?.title || stock.sku,
         code: getProductDisplayCode(product || {}) || stock.sku,
-        unit: stock.metadata.unit || "pcs", quantity,
-        orderGroupId: groupId, orderItemId,
+        unit: stock.metadata.unit || "pcs",
+        quantity,
+        orderGroupId: groupId,
+        orderItemId,
       };
-      if (existing) Object.assign(value.inputs.find((input) => input.id === existing.id)!, source);
-      else value.inputs.push({
-        id: crypto.randomUUID(), ...source,
-        used: 0, unused: 0, scrap: 0, loss: 0,
-      });
+      if (existing)
+        Object.assign(
+          value.inputs.find((input) => input.id === existing.id)!,
+          source,
+        );
+      else
+        value.inputs.push({
+          id: crypto.randomUUID(),
+          ...source,
+          used: 0,
+          unused: 0,
+          scrap: 0,
+          loss: 0,
+        });
     });
     setPicker(null);
   }
@@ -327,14 +358,28 @@ export function JobIssueComposer({
   async function save(confirm = false) {
     if (saving.current || disabled) return;
     setError("");
-    if (!confirm && !initialJob && job.revision === 0 &&
-        (!job.worker || !job.orderGroups?.length)) {
-      try { localStorage.setItem(cache, JSON.stringify(job)); onClose(); }
-      catch { setError("Device draft storage unavailable. Keep this screen open."); }
+    if (
+      !confirm &&
+      !initialJob &&
+      job.revision === 0 &&
+      (!job.worker || !job.orderGroups?.length)
+    ) {
+      try {
+        localStorage.setItem(cache, JSON.stringify(job));
+        onClose();
+      } catch {
+        setError("Device draft storage unavailable. Keep this screen open.");
+      }
       return;
     }
-    if (job.worker && !data.workers.concat(workers).some((worker) =>
-      worker.id === job.worker && !workerUnavailable(worker))) {
+    if (
+      job.worker &&
+      !data.workers
+        .concat(workers)
+        .some(
+          (worker) => worker.id === job.worker && !workerUnavailable(worker),
+        )
+    ) {
       setError("Choose an active karigar in this store before saving.");
       return;
     }

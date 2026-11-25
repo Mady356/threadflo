@@ -1,5 +1,13 @@
 # Sales V2 completion delivery — 24 November 2026
 
+**Later connected checkpoint:** see
+[Production amendment integration](production-amendments-checkpoint-2026-11-24.md)
+for the tested controlled merge of Production `290ef97`, the newly approved
+six-screen contract, actual linked-allocation guard reconciliation, 159-migration
+rehearsal and complete two-order → Production → invoice/payment/handover run.
+The tested commits/counts below remain historical evidence, not a certification
+of full current-head Sales/Production parity.
+
 This is the current continuation of [PR29](https://github.com/Mady356/threadflo/pull/29),
 on `codex/sales-v2-consolidated`, based on the unchanged Production PR23 branch.
 It supersedes older checkpoint limitations **only for the exact work and evidence

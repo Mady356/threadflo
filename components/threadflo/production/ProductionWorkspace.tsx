@@ -1727,7 +1727,13 @@ export function ProductionWorkspace({
               </>
             ) : null}
             {sheet === "instructions" && job ? (
-              <>
+              !draft ? <>
+                <p>{job.instructions || "No additional issued instructions."}</p>
+                <p className="pr-muted">Original issued instructions are locked. Request a piece-specific change from the linked Production Order.</p>
+                {job.orderGroups?.map(group => <Link key={group.id} href={`/production?${new URLSearchParams({ entity, section: "orders", order: group.orderId })}`}>{group.snapshot.reference} · Open Production Order</Link>)}
+                {job.references.map(url => <a key={url} href={url} target="_blank" rel="noreferrer">Open saved reference</a>)}
+                <Button onClick={closeSheet}>Done</Button>
+              </> : <>
                 <label className="pr-field">
                   Work instructions
                   <textarea
@@ -1792,12 +1798,7 @@ export function ProductionWorkspace({
                 </label>
                 <Button
                   onClick={() => {
-                    if (draft) closeSheet();
-                    else
-                      void run("revise", {
-                        instructions: job.instructions,
-                        references: job.references,
-                      });
+                    closeSheet();
                   }}
                 >
                   Save instructions

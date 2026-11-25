@@ -1,5 +1,13 @@
 # Sales → Production dependency handoff
 
+**Current continuation:** the owner has now approved the six-screen protected
+Edit / Request Change contract. Its Production implementation, controlled
+merge, actual Sales-allocation reconciliation and connected proof are documented
+in [the amendment checkpoint](production-amendments-checkpoint-2026-11-24.md).
+The older table below is historical missing-contract context, not a claim that
+all Edit semantics remain undefined. The exact C01-vs-F33/O38 entry conflict and
+Sales impact-record resolution association remain explicit open decisions.
+
 This is the boundary on the Sales PR, not permission to change PR23, apply
 hosted migrations, rewrite issued jobs or infer finished inventory.
 

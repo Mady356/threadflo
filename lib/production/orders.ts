@@ -43,6 +43,9 @@ export type ProductionOrder = {
   name: string;
   workType: string;
   due: string;
+  /** Production-only contact/notes overrides; never edits the original Sales record. */
+  contact?: string;
+  internalNotes?: string;
   revision: number;
   status: "planned" | "closed";
   sourceVisitId?: string;

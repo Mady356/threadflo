@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { Button, Sheet } from "../ui";
 import { PrimaryActionBar, HomeHeader } from "../foundation";
 import { ProductionTask } from "./ProductionTask";
+import { ProductionOrderAmendments } from "./ProductionOrderAmendments";
 import {
   ProductionPlanMedia,
   hasPendingPlanMedia,
@@ -22,7 +23,10 @@ import { DemandPlanning } from "./DemandPlanning";
 import { ProductionPlanRecord } from "./ProductionPlanRecord";
 import { ProductionSourceEvidence } from "../sales/ProductionSourceEvidence";
 import type { UnplannedOrder } from "@/lib/production/demand-planning";
-import { validProductionPlan, planWorkLabel } from "@/lib/production/plan-work-state";
+import {
+  validProductionPlan,
+  planWorkLabel,
+} from "@/lib/production/plan-work-state";
 import { validPlanHistory } from "@/lib/production/plan-history";
 import "./production-issue.css";
 import "./production-orders.css";
@@ -140,7 +144,9 @@ export function ProductionOrders({
     wanted = params.get("order") || "",
     sourceWanted = params.get("sourceOrder") || "",
     linkedSource = params.get("sourceOrderFilter") || "";
-  const [salesDemandActive, setSalesDemandActive] = useState(Boolean(sourceWanted)),
+  const [salesDemandActive, setSalesDemandActive] = useState(
+      Boolean(sourceWanted),
+    ),
     [salesDemandOpen, setSalesDemandOpen] = useState(Boolean(sourceWanted)),
     [salesDemand, setSalesDemand] = useState<UnplannedOrder[]>([]),
     [salesDemandLoading, setSalesDemandLoading] = useState(false),
@@ -220,7 +226,10 @@ export function ProductionOrders({
         setDraft(original.order || original.planDraft || null);
         setView("form");
       } else if (saved?.draft?.entity === entity) {
-        if (saved.source) throw Error("Earlier source-linked planning draft requires its original source recovery.");
+        if (saved.source)
+          throw Error(
+            "Earlier source-linked planning draft requires its original source recovery.",
+          );
         setDraft(saved.draft);
         setSelected(saved.selected || {});
         setView("form");
@@ -260,14 +269,30 @@ export function ProductionOrders({
   }, [request]);
   async function loadPage(offset: number, signal?: AbortSignal) {
     if (linkedSource) {
-      const response = await fetch(`/api/production/orders?${new URLSearchParams({
-        entity, sourceOrder: linkedSource, offset: String(offset),
-      })}`, {cache:"no-store", signal}), body = await response.json();
-      if (!response.ok || !Array.isArray(body.orders) ||
-          !body.orders.every((value: unknown) => validProductionPlan(value, entity)))
-        throw Error(body.error || "Linked Production Orders could not be verified.");
-      return { orders: body.orders as ProductionOrder[], progress: {} as Record<string, Progress>,
-        next: body.next as number | null };
+      const response = await fetch(
+          `/api/production/orders?${new URLSearchParams({
+            entity,
+            sourceOrder: linkedSource,
+            offset: String(offset),
+          })}`,
+          { cache: "no-store", signal },
+        ),
+        body = await response.json();
+      if (
+        !response.ok ||
+        !Array.isArray(body.orders) ||
+        !body.orders.every((value: unknown) =>
+          validProductionPlan(value, entity),
+        )
+      )
+        throw Error(
+          body.error || "Linked Production Orders could not be verified.",
+        );
+      return {
+        orders: body.orders as ProductionOrder[],
+        progress: {} as Record<string, Progress>,
+        next: body.next as number | null,
+      };
     }
     const response = await fetch(
         `/api/production/orders?${new URLSearchParams({ entity, view: "progress", q: query, state: records ? "completed" : "active", offset: String(offset) })}`,
@@ -275,10 +300,17 @@ export function ProductionOrders({
       ),
       body = await response.json();
     if (!response.ok) throw Error(body.error || "Production plans unavailable");
-    if (!Array.isArray(body.orders) ||
-        !body.orders.every((value: unknown) => validProductionPlan(value, entity)) ||
-        !body.progress || typeof body.progress !== "object")
-      throw Error("Production plans could not be verified. No work status is inferred.");
+    if (
+      !Array.isArray(body.orders) ||
+      !body.orders.every((value: unknown) =>
+        validProductionPlan(value, entity),
+      ) ||
+      !body.progress ||
+      typeof body.progress !== "object"
+    )
+      throw Error(
+        "Production plans could not be verified. No work status is inferred.",
+      );
     return body as {
       orders: ProductionOrder[];
       progress: Record<string, Progress>;
@@ -344,8 +376,12 @@ export function ProductionOrders({
       const body = await orderJSON(
         `/api/production/orders?${new URLSearchParams({ entity, id, view: "progress" })}`,
       );
-      if (!Array.isArray(body.orders) || body.orders.length !== 1 ||
-          !validProductionPlan(body.orders[0], entity) || body.orders[0].id !== id)
+      if (
+        !Array.isArray(body.orders) ||
+        body.orders.length !== 1 ||
+        !validProductionPlan(body.orders[0], entity) ||
+        body.orders[0].id !== id
+      )
         throw Error("The original Production Order could not be verified.");
       setDraft(body.orders[0]);
       setProgress((old) => ({ ...old, ...body.progress }));
@@ -381,7 +417,9 @@ export function ProductionOrders({
         const body = await response.json();
         if (!response.ok) throw Error(body.error || "Linked work unavailable");
         if (!validPlanHistory(body, 0))
-          throw Error("Linked work could not be verified. No work status is inferred.");
+          throw Error(
+            "Linked work could not be verified. No work status is inferred.",
+          );
         if (!controller.signal.aborted) {
           setHistoryFor(draft.id);
           setHistory(body.jobs || []);
@@ -434,15 +472,23 @@ export function ProductionOrders({
     if (!salesDemandActive) return;
     const controller = new AbortController();
     setSalesDemandLoading(true);
-    void orderJSON(`/api/production/orders?entity=${encodeURIComponent(entity)}`)
+    void orderJSON(
+      `/api/production/orders?entity=${encodeURIComponent(entity)}`,
+    )
       .then((body) => {
-        if (!Array.isArray(body.pending) ||
-            body.pending.some((row: UnplannedOrder) => !Array.isArray(row?.lines)))
+        if (
+          !Array.isArray(body.pending) ||
+          body.pending.some((row: UnplannedOrder) => !Array.isArray(row?.lines))
+        )
           throw Error("Original Sales demand could not be verified.");
         if (!controller.signal.aborted) setSalesDemand(body.pending);
       })
-      .catch((reason) => { if (!controller.signal.aborted) setError(reason.message); })
-      .finally(() => { if (!controller.signal.aborted) setSalesDemandLoading(false); });
+      .catch((reason) => {
+        if (!controller.signal.aborted) setError(reason.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setSalesDemandLoading(false);
+      });
     return () => controller.abort();
   }, [entity, salesDemandActive, salesDemandAttempt, refresh]);
   useEffect(() => {
@@ -687,37 +733,74 @@ export function ProductionOrders({
     ),
     readOnlyEdit = linked || Boolean(context?.issues || history.length),
     selectedOrders = new Set(choices.map((row) => row.source.id)).size,
-    salesRecord = Boolean(draft && linked &&
-      ["detail", "created"].includes(view) && !request),
-    visibleOrders = linkedSource ? orders.filter((order) =>
-      [order.reference, order.name, order.sourceReference || "",
-        ...order.items.map((item) => item.description)].join(" ").toLowerCase()
-          .includes(query.toLowerCase())) : orders;
+    salesRecord = Boolean(
+      draft && linked && ["detail", "created"].includes(view) && !request,
+    ),
+    visibleOrders = linkedSource
+      ? orders.filter((order) =>
+          [
+            order.reference,
+            order.name,
+            order.sourceReference || "",
+            ...order.items.map((item) => item.description),
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(query.toLowerCase()),
+        )
+      : orders;
   return (
     <>
-      {salesDemandActive ? <DemandPlanning
-        entity={entity} user={user} orders={salesDemand}
-        open={salesDemandOpen} initialOrder={sourceWanted}
-        fulfilmentEntry={params.get("sourceContext") === "fulfilment"}
-        canWrite={canWrite && !request && !quarantined}
-        onOpen={resumeSalesDemand}
-        onClose={() => setSalesDemandOpen(false)}
-        onCreated={() => setRefresh((value) => value + 1)}
-        onIssue={onIssue}
-      /> : null}
-      {salesDemandOpen && salesDemandLoading ? <p role="status">Loading original Sales demand…</p> : null}
-      {salesDemandOpen && error ? <p role="alert">{error}<Button
-        variant="navigation" onClick={() => setSalesDemandAttempt((value) => value + 1)}>
-        Retry original Sales demand</Button></p> : null}
-      {salesRecord && draft ? <ProductionPlanRecord
-        order={draft} entity={entity} history={history}
-        verified={historyFor === draft.id} loading={historyLoading}
-        error={historyError} next={historyNext} busy={blocked} canIssue={canWrite}
-        onClose={home}
-        onIssue={() => { onIssue(draft); setDraft(null); setView("home"); }}
-        onMore={() => void moreHistory()}
-        onRetry={() => setRefresh((value) => value + 1)}
-      /> : null}
+      {salesDemandActive ? (
+        <DemandPlanning
+          entity={entity}
+          user={user}
+          orders={salesDemand}
+          open={salesDemandOpen}
+          initialOrder={sourceWanted}
+          fulfilmentEntry={params.get("sourceContext") === "fulfilment"}
+          canWrite={canWrite && !request && !quarantined}
+          onOpen={resumeSalesDemand}
+          onClose={() => setSalesDemandOpen(false)}
+          onCreated={() => setRefresh((value) => value + 1)}
+          onIssue={onIssue}
+        />
+      ) : null}
+      {salesDemandOpen && salesDemandLoading ? (
+        <p role="status">Loading original Sales demand…</p>
+      ) : null}
+      {salesDemandOpen && error ? (
+        <p role="alert">
+          {error}
+          <Button
+            variant="navigation"
+            onClick={() => setSalesDemandAttempt((value) => value + 1)}
+          >
+            Retry original Sales demand
+          </Button>
+        </p>
+      ) : null}
+      {salesRecord && draft ? (
+        <ProductionPlanRecord
+          order={draft}
+          entity={entity}
+          history={history}
+          verified={historyFor === draft.id}
+          loading={historyLoading}
+          error={historyError}
+          next={historyNext}
+          busy={blocked}
+          canIssue={canWrite}
+          onClose={home}
+          onIssue={() => {
+            onIssue(draft);
+            setDraft(null);
+            setView("home");
+          }}
+          onMore={() => void moreHistory()}
+          onRetry={() => setRefresh((value) => value + 1)}
+        />
+      ) : null}
       <section
         className="production-orders-home"
         aria-label={
@@ -781,7 +864,9 @@ export function ProductionOrders({
                   ? "In progress"
                   : progress[order.id]?.state === "completed"
                     ? "Completed"
-                    : progress[order.id]?.state === "planned" ? "Planned" : planWorkLabel(order)}
+                    : progress[order.id]?.state === "planned"
+                      ? "Planned"
+                      : planWorkLabel(order)}
             </small>
           </button>
         ))}
@@ -816,7 +901,22 @@ export function ProductionOrders({
           </Button>
         </PrimaryActionBar>
       ) : null}
-      {!salesRecord && !salesDemandOpen && (view !== "home" || request) ? (
+      {!salesRecord &&
+      !salesDemandOpen &&
+      view === "detail" &&
+      draft &&
+      readOnlyEdit &&
+      !request ? (
+        <ProductionOrderAmendments
+          key={`${user}:${entity}:${draft.id}`}
+          entity={entity}
+          orderId={draft.id}
+          user={user}
+          canWrite={canWrite}
+          onBack={home}
+          onSaved={() => setRefresh((value) => value + 1)}
+        />
+      ) : !salesRecord && !salesDemandOpen && (view !== "home" || request) ? (
         <ProductionTask
           title={
             view === "choose"
@@ -924,14 +1024,25 @@ export function ProductionOrders({
                 <Button
                   variant="primary"
                   disabled={
-                    blocked || !context || context.ambiguous ||
-                    context.state === "completed" || historyLoading || Boolean(historyError) ||
-                    (draft && historyFor !== draft.id) || draft?.status !== "planned"
+                    blocked ||
+                    !context ||
+                    context.ambiguous ||
+                    context.state === "completed" ||
+                    historyLoading ||
+                    Boolean(historyError) ||
+                    (draft && historyFor !== draft.id) ||
+                    draft?.status !== "planned"
                   }
                   onClick={() => {
-                    if (draft && context && !context.ambiguous &&
-                        context.state !== "completed" && !historyLoading && !historyError &&
-                        historyFor === draft.id) {
+                    if (
+                      draft &&
+                      context &&
+                      !context.ambiguous &&
+                      context.state !== "completed" &&
+                      !historyLoading &&
+                      !historyError &&
+                      historyFor === draft.id
+                    ) {
                       onIssue(draft);
                       setDraft(null);
                       setView("home");
@@ -1396,7 +1507,10 @@ export function ProductionOrders({
                 <p role="status">Loading linked work…</p>
               ) : null}
               {historyError ? <p role="alert">{historyError}</p> : null}
-              {!historyLoading && !historyError && historyFor === draft.id && !history.length ? (
+              {!historyLoading &&
+              !historyError &&
+              historyFor === draft.id &&
+              !history.length ? (
                 <section className="production-plan-context">
                   <strong>No Job Issue yet</strong>
                   <small>{total(draft.items)} planned · work not started</small>
@@ -1484,8 +1598,15 @@ export function ProductionOrders({
                     </Button>
                   </>
                 )}
-                {linked ? <ProductionSourceEvidence entity={entity} plan={draft.id}
-                  item={draft.items.find((row) => row.id === instructions.id)!} /> : null}
+                {linked ? (
+                  <ProductionSourceEvidence
+                    entity={entity}
+                    plan={draft.id}
+                    item={draft.items.find(
+                      (row) => row.id === instructions.id,
+                    )!}
+                  />
+                ) : null}
                 <ProductionPlanMedia
                   entity={entity}
                   order={draft.id}

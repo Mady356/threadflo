@@ -1,0 +1,10 @@
+              proname               | prosecdef |      proconfig       | anon | authenticated
+------------------------------------+-----------+----------------------+------+---------------
+ production_allocation_edit_guard   | f         | {"search_path=\"\""} | f    | f
+ production_reconcile_approved_edit | f         | {"search_path=\"\""} | f    | f
+(2 rows)
+
+ quantity_update | original_snapshot_update | delete_history
+-----------------+--------------------------+----------------
+ t               | f                        | f
+(1 row)

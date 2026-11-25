@@ -16,9 +16,9 @@ const out =
 assert.equal(base, "http://127.0.0.1:3210");
 assert.equal(url.hostname, "127.0.0.1");
 assert.equal(url.port, "55498");
-assert.equal(
+assert.match(
   url.pathname,
-  "/threadflo_production_fixture_sales_bridge_combined_ui_c01",
+  /^\/threadflo_production_fixture_sales_bridge_combined_ui_c0[123]$/,
 );
 assert(out.startsWith("/private/tmp/threadflo-sales-v2-qa/production-bridge/"));
 fs.mkdirSync(out, { recursive: true });
@@ -302,14 +302,36 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         .click();
       await expect(
         page.getByRole("heading", {
-          name: "Production Order created",
+          name: "Production Order",
           exact: true,
         }),
+      ).toBeVisible();
+      // The source-linked F33 record is retained while the C01 entry conflict
+      // is awaiting the owner; assert its verified no-issue state, not P29's title.
+      await expect(
+        page.getByText("No Job Issue yet", { exact: true }),
       ).toBeVisible();
       plans = (await db.query("select document from production_orders")).rows;
       await shot("PRD-actual-source-linked-created");
     }
-    const plan = plans[0].document;
+    let plan = plans[0].document;
+    await page.goto(
+      `${base}/production?section=orders&entity=${entity}&order=${plan.id}`,
+    );
+    await expect(
+      page.getByRole("heading", { name: "Production Order", exact: true }),
+    ).toBeVisible();
+    if (
+      !(
+        await db.query(
+          "select id from production_jobs where workspace->'orderGroups' @> $1::jsonb",
+          [JSON.stringify([{ orderId: plan.id }])],
+        )
+      ).rows.length
+    )
+      await expect(
+        page.getByText("No Job Issue yet", { exact: true }),
+      ).toBeVisible();
     assert(
       trace.requests.some(
         (row) =>
@@ -324,6 +346,74 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
       orders.map((row) => row.id).sort(),
     );
     assert.equal((await counts()).movements, 0);
+    if (/combined_ui_c0[23]$/.test(url.pathname)) {
+      trace.planEdits ||= [];
+      for (let index = 0; index < 2; index++) {
+        let command = trace.planEdits[index]?.request;
+        if (!command) {
+          const current = await actual(
+            `/api/production/orders/amendments?entity=${entity}&order=${plan.id}`,
+          );
+          assert.equal(current.issues.length, 0);
+          command = {
+            version: 1,
+            entity,
+            orderId: plan.id,
+            operationId: crypto.randomUUID(),
+            revision: current.order.revision,
+            action: "edit",
+            due: current.order.due,
+            contact: "Fictional Production contact",
+            internalNotes: "Source-linked unissued quantity review",
+            items: current.order.items.map((item, n) => ({
+              id: item.id,
+              description: item.description,
+              instructions: item.instructions.text,
+              quantity: n === 0 ? (index === 0 ? 1 : 2) : item.quantity,
+            })),
+          };
+          trace.planEdits[index] = { request: command };
+          save();
+        }
+        const response = await context.request.post(
+          base + "/api/production/orders/amendments",
+          { data: command },
+        );
+        assert.equal(response.status(), 200, await response.text());
+        const result = await response.json();
+        assert.equal(result.operationId, command.operationId);
+        assert.equal(result.order.revision, command.revision + 1);
+        trace.planEdits[index].result = result;
+        save();
+        plan = (
+          await db.query("select document from production_orders where id=$1", [
+            plan.id,
+          ])
+        ).rows[0].document;
+      }
+      assert.deepEqual(
+        (
+          await db.query(
+            "select document from sales_orders order by customer_id",
+          )
+        ).rows.map((row) => row.document),
+        orders,
+        "Production edits preserve both actual original Sales Orders byte-for-byte",
+      );
+      assert.equal(
+        (await counts()).movements,
+        0,
+        "Editing unissued source allocations never moves stock",
+      );
+      assert.deepEqual(
+        plan.items.map((item) => item.quantity),
+        [2, 3],
+      );
+      trace.assertions.push(
+        "Actual source-linked unissued quantity decreased/restored under source locks; original Sales Orders and stock unchanged",
+      );
+      save();
+    }
     let jobs = (await db.query("select workspace from production_jobs")).rows;
     assert(jobs.length <= 1);
     if (!jobs.length) {

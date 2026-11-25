@@ -1,0 +1,1442 @@
+{
+  "captures": [
+    "connected-order-0-real-received-stock",
+    "connected-order-0-exact-produced-pieces",
+    "connected-order-0-checkout-real-price-tax",
+    "connected-order-0-invoice-review",
+    "connected-order-0-issued-actual-SI",
+    "connected-order-0-persisted-source-invoice",
+    "connected-order-0-handover-actual-SI",
+    "connected-order-0-handover-acknowledged",
+    "connected-order-0-persisted-complete-fulfilment",
+    "connected-order-1-real-received-stock",
+    "connected-order-1-exact-produced-pieces",
+    "connected-order-1-checkout-real-price-tax",
+    "connected-order-1-invoice-review",
+    "connected-order-1-issued-actual-SI",
+    "connected-order-1-persisted-source-invoice",
+    "connected-order-1-handover-actual-SI",
+    "connected-order-1-handover-acknowledged",
+    "connected-order-1-persisted-complete-fulfilment"
+  ],
+  "requests": [
+    {
+      "path": "/api/sales/visits",
+      "body": {
+        "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+        "eventId": "d30da778-c0b0-4c9f-a02a-2c8ce84be3c2",
+        "revision": 0,
+        "action": "save",
+        "document": {
+          "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+          "revision": 0,
+          "status": "active",
+          "createdAt": "2026-11-25T06:20:32.052Z",
+          "updatedAt": "2026-11-25T06:20:37.825Z",
+          "operator": "20000000-0000-4000-8000-000000000001",
+          "document": {
+            "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+            "form": "si",
+            "h": {
+              "date": "2026-11-24",
+              "acc_date": "2026-11-24",
+              "series": "MAIN",
+              "company_entity_id": "20000000-0000-4000-8000-000000000004",
+              "godown": "20000000-0000-4000-8000-000000000005",
+              "party": "20000000-0000-4000-8000-000000000010",
+              "customer_name": "Fictional customer A",
+              "mobile": "",
+              "sale_type": "Retail",
+              "tax_inclusive": true,
+              "retail_workflow_version": 1,
+              "supply_mode": "pickup",
+              "seller_gstin": "27AAACF1234A1Z3",
+              "draft_state": "active"
+            },
+            "lines": [
+              {
+                "id": "4fca0c08-091b-4140-98b6-d8653104a187",
+                "name": "Fictional custom lehenga",
+                "code": "REF-LH12",
+                "category": "lehenga",
+                "qty": 1,
+                "rate": 1050,
+                "disc": 0,
+                "hsn": "620442",
+                "tax_profile": "{\"id\":\"20000000-0000-4000-8000-000000000022\",\"hsn\":\"620442\",\"form\":\"finished garment\",\"rule\":\"apparel\",\"fibre\":\"cotton\",\"source\":\"manual\",\"status\":\"approved\",\"category\":\"dress\",\"evidence\":\"Reviewed\",\"reference\":\"Fictional fixture classification reviewed before any manufacture\",\"treatment\":\"standard\",\"description\":\"Fictional reviewed woven cotton garment\",\"construction\":\"woven\",\"effectiveFrom\":\"2025-09-22\"}",
+                "note": "",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "unit": "pcs",
+                "variant": "Maroon · M",
+                "requestedColour": "Maroon",
+                "requestedSize": "M",
+                "priceBinding": "catalogue",
+                "pricingChannel": "Retail",
+                "priceKnown": true,
+                "priceOrigin": "Price pending",
+                "stockId": "b9535491-95d6-876c-b18d-40b0694e832d",
+                "stockBarcode": "UF-B953549195D6876CB18D40B0694E832D",
+                "stockRevision": 0,
+                "pieceColour": "Maroon",
+                "pieceSize": "M",
+                "handover": "Collect later",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                "sourceSalesOrderLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                "sourceSalesOrderRevision": 1,
+                "sourceMatchAcknowledged": true,
+                "priceOverridden": true
+              },
+              {
+                "id": "de213879-eb9d-4327-adea-8d094b048702",
+                "name": "Fictional custom lehenga",
+                "code": "REF-LH12",
+                "category": "lehenga",
+                "qty": 1,
+                "rate": 1050,
+                "disc": 0,
+                "hsn": "620442",
+                "tax_profile": "{\"id\":\"20000000-0000-4000-8000-000000000022\",\"hsn\":\"620442\",\"form\":\"finished garment\",\"rule\":\"apparel\",\"fibre\":\"cotton\",\"source\":\"manual\",\"status\":\"approved\",\"category\":\"dress\",\"evidence\":\"Reviewed\",\"reference\":\"Fictional fixture classification reviewed before any manufacture\",\"treatment\":\"standard\",\"description\":\"Fictional reviewed woven cotton garment\",\"construction\":\"woven\",\"effectiveFrom\":\"2025-09-22\"}",
+                "note": "",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "unit": "pcs",
+                "variant": "Maroon · M",
+                "requestedColour": "Maroon",
+                "requestedSize": "M",
+                "priceBinding": "catalogue",
+                "pricingChannel": "Retail",
+                "priceKnown": true,
+                "priceOrigin": "Price pending",
+                "stockId": "de1fe5e5-9c3e-8ebc-9f13-ae22970fcc31",
+                "stockBarcode": "UF-DE1FE5E59C3E8EBC9F13AE22970FCC31",
+                "stockRevision": 0,
+                "pieceColour": "Maroon",
+                "pieceSize": "M",
+                "handover": "Collect later",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                "sourceSalesOrderLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                "sourceSalesOrderRevision": 1,
+                "sourceMatchAcknowledged": true,
+                "priceOverridden": true
+              }
+            ],
+            "conf": {},
+            "history": []
+          },
+          "context": {
+            "buyingFor": "",
+            "age": "",
+            "occasion": "",
+            "budget": ""
+          },
+          "reactions": {},
+          "requests": [],
+          "filters": {
+            "query": "",
+            "category": "",
+            "occasion": "",
+            "liked": false,
+            "maxPrice": ""
+          },
+          "view": "items",
+          "scroll": 0,
+          "payments": [],
+          "noPurchaseReason": ""
+        }
+      }
+    },
+    {
+      "path": "/api/sales/visits",
+      "body": {
+        "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+        "eventId": "4d52e4bd-1acd-4444-aebd-88c9a8ecb644",
+        "revision": 1,
+        "action": "save",
+        "document": {
+          "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+          "revision": 1,
+          "status": "active",
+          "createdAt": "2026-11-25T06:20:32.052Z",
+          "updatedAt": "2026-11-25T06:20:40.307Z",
+          "operator": "20000000-0000-4000-8000-000000000001",
+          "document": {
+            "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+            "form": "si",
+            "h": {
+              "date": "2026-11-24",
+              "acc_date": "2026-11-24",
+              "series": "MAIN",
+              "company_entity_id": "20000000-0000-4000-8000-000000000004",
+              "godown": "20000000-0000-4000-8000-000000000005",
+              "party": "20000000-0000-4000-8000-000000000010",
+              "customer_name": "Fictional customer A",
+              "mobile": "",
+              "sale_type": "Retail",
+              "tax_inclusive": true,
+              "retail_workflow_version": 1,
+              "supply_mode": "pickup",
+              "seller_gstin": "27AAACF1234A1Z3",
+              "draft_state": "active",
+              "due_date": ""
+            },
+            "lines": [
+              {
+                "id": "4fca0c08-091b-4140-98b6-d8653104a187",
+                "name": "Fictional custom lehenga",
+                "code": "REF-LH12",
+                "category": "lehenga",
+                "qty": 1,
+                "rate": 1050,
+                "disc": 0,
+                "hsn": "620442",
+                "tax_profile": "{\"id\":\"20000000-0000-4000-8000-000000000022\",\"hsn\":\"620442\",\"form\":\"finished garment\",\"rule\":\"apparel\",\"fibre\":\"cotton\",\"source\":\"manual\",\"status\":\"approved\",\"category\":\"dress\",\"evidence\":\"Reviewed\",\"reference\":\"Fictional fixture classification reviewed before any manufacture\",\"treatment\":\"standard\",\"description\":\"Fictional reviewed woven cotton garment\",\"construction\":\"woven\",\"effectiveFrom\":\"2025-09-22\"}",
+                "note": "",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "unit": "pcs",
+                "variant": "Maroon · M",
+                "requestedColour": "Maroon",
+                "requestedSize": "M",
+                "priceBinding": "catalogue",
+                "pricingChannel": "Retail",
+                "priceKnown": true,
+                "priceOrigin": "Price pending",
+                "stockId": "b9535491-95d6-876c-b18d-40b0694e832d",
+                "stockBarcode": "UF-B953549195D6876CB18D40B0694E832D",
+                "stockRevision": 0,
+                "pieceColour": "Maroon",
+                "pieceSize": "M",
+                "handover": "Collect later",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                "sourceSalesOrderLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                "sourceSalesOrderRevision": 1,
+                "sourceMatchAcknowledged": true,
+                "priceOverridden": true
+              },
+              {
+                "id": "de213879-eb9d-4327-adea-8d094b048702",
+                "name": "Fictional custom lehenga",
+                "code": "REF-LH12",
+                "category": "lehenga",
+                "qty": 1,
+                "rate": 1050,
+                "disc": 0,
+                "hsn": "620442",
+                "tax_profile": "{\"id\":\"20000000-0000-4000-8000-000000000022\",\"hsn\":\"620442\",\"form\":\"finished garment\",\"rule\":\"apparel\",\"fibre\":\"cotton\",\"source\":\"manual\",\"status\":\"approved\",\"category\":\"dress\",\"evidence\":\"Reviewed\",\"reference\":\"Fictional fixture classification reviewed before any manufacture\",\"treatment\":\"standard\",\"description\":\"Fictional reviewed woven cotton garment\",\"construction\":\"woven\",\"effectiveFrom\":\"2025-09-22\"}",
+                "note": "",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "unit": "pcs",
+                "variant": "Maroon · M",
+                "requestedColour": "Maroon",
+                "requestedSize": "M",
+                "priceBinding": "catalogue",
+                "pricingChannel": "Retail",
+                "priceKnown": true,
+                "priceOrigin": "Price pending",
+                "stockId": "de1fe5e5-9c3e-8ebc-9f13-ae22970fcc31",
+                "stockBarcode": "UF-DE1FE5E59C3E8EBC9F13AE22970FCC31",
+                "stockRevision": 0,
+                "pieceColour": "Maroon",
+                "pieceSize": "M",
+                "handover": "Collect later",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                "sourceSalesOrderLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                "sourceSalesOrderRevision": 1,
+                "sourceMatchAcknowledged": true,
+                "priceOverridden": true
+              }
+            ],
+            "conf": {},
+            "history": []
+          },
+          "context": {
+            "buyingFor": "",
+            "age": "",
+            "occasion": "",
+            "budget": ""
+          },
+          "reactions": {},
+          "requests": [],
+          "filters": {
+            "query": "",
+            "category": "",
+            "occasion": "",
+            "liked": false,
+            "maxPrice": ""
+          },
+          "view": "items",
+          "scroll": 0,
+          "payments": [
+            {
+              "id": "4b62811c-bafe-48ca-9a22-560d55fd6a11",
+              "mode": "UPI",
+              "amount": 2100
+            }
+          ],
+          "noPurchaseReason": ""
+        }
+      }
+    },
+    {
+      "path": "/api/sales/visits",
+      "body": {
+        "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+        "eventId": "cab18790-59a9-478b-81f2-290edf5c03e4",
+        "revision": 2,
+        "action": "confirm",
+        "document": {
+          "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+          "revision": 2,
+          "status": "active",
+          "createdAt": "2026-11-25T06:20:32.052Z",
+          "updatedAt": "2026-11-25T06:20:40.307Z",
+          "operator": "20000000-0000-4000-8000-000000000001",
+          "document": {
+            "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+            "form": "si",
+            "h": {
+              "date": "2026-11-24",
+              "acc_date": "2026-11-24",
+              "series": "MAIN",
+              "company_entity_id": "20000000-0000-4000-8000-000000000004",
+              "godown": "20000000-0000-4000-8000-000000000005",
+              "party": "20000000-0000-4000-8000-000000000010",
+              "customer_name": "Fictional customer A",
+              "mobile": "",
+              "sale_type": "Retail",
+              "tax_inclusive": true,
+              "retail_workflow_version": 1,
+              "supply_mode": "pickup",
+              "seller_gstin": "27AAACF1234A1Z3",
+              "draft_state": "active",
+              "due_date": ""
+            },
+            "lines": [
+              {
+                "id": "4fca0c08-091b-4140-98b6-d8653104a187",
+                "name": "Fictional custom lehenga",
+                "code": "REF-LH12",
+                "category": "lehenga",
+                "qty": 1,
+                "rate": 1050,
+                "disc": 0,
+                "hsn": "620442",
+                "tax_profile": "{\"id\":\"20000000-0000-4000-8000-000000000022\",\"hsn\":\"620442\",\"form\":\"finished garment\",\"rule\":\"apparel\",\"fibre\":\"cotton\",\"source\":\"manual\",\"status\":\"approved\",\"category\":\"dress\",\"evidence\":\"Reviewed\",\"reference\":\"Fictional fixture classification reviewed before any manufacture\",\"treatment\":\"standard\",\"description\":\"Fictional reviewed woven cotton garment\",\"construction\":\"woven\",\"effectiveFrom\":\"2025-09-22\"}",
+                "note": "",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "unit": "pcs",
+                "variant": "Maroon · M",
+                "requestedColour": "Maroon",
+                "requestedSize": "M",
+                "priceBinding": "catalogue",
+                "pricingChannel": "Retail",
+                "priceKnown": true,
+                "priceOrigin": "Price pending",
+                "stockId": "b9535491-95d6-876c-b18d-40b0694e832d",
+                "stockBarcode": "UF-B953549195D6876CB18D40B0694E832D",
+                "stockRevision": 0,
+                "pieceColour": "Maroon",
+                "pieceSize": "M",
+                "handover": "Collect later",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                "sourceSalesOrderLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                "sourceSalesOrderRevision": 1,
+                "sourceMatchAcknowledged": true,
+                "priceOverridden": true
+              },
+              {
+                "id": "de213879-eb9d-4327-adea-8d094b048702",
+                "name": "Fictional custom lehenga",
+                "code": "REF-LH12",
+                "category": "lehenga",
+                "qty": 1,
+                "rate": 1050,
+                "disc": 0,
+                "hsn": "620442",
+                "tax_profile": "{\"id\":\"20000000-0000-4000-8000-000000000022\",\"hsn\":\"620442\",\"form\":\"finished garment\",\"rule\":\"apparel\",\"fibre\":\"cotton\",\"source\":\"manual\",\"status\":\"approved\",\"category\":\"dress\",\"evidence\":\"Reviewed\",\"reference\":\"Fictional fixture classification reviewed before any manufacture\",\"treatment\":\"standard\",\"description\":\"Fictional reviewed woven cotton garment\",\"construction\":\"woven\",\"effectiveFrom\":\"2025-09-22\"}",
+                "note": "",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "unit": "pcs",
+                "variant": "Maroon · M",
+                "requestedColour": "Maroon",
+                "requestedSize": "M",
+                "priceBinding": "catalogue",
+                "pricingChannel": "Retail",
+                "priceKnown": true,
+                "priceOrigin": "Price pending",
+                "stockId": "de1fe5e5-9c3e-8ebc-9f13-ae22970fcc31",
+                "stockBarcode": "UF-DE1FE5E59C3E8EBC9F13AE22970FCC31",
+                "stockRevision": 0,
+                "pieceColour": "Maroon",
+                "pieceSize": "M",
+                "handover": "Collect later",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                "sourceSalesOrderLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                "sourceSalesOrderRevision": 1,
+                "sourceMatchAcknowledged": true,
+                "priceOverridden": true
+              }
+            ],
+            "conf": {},
+            "history": []
+          },
+          "context": {
+            "buyingFor": "",
+            "age": "",
+            "occasion": "",
+            "budget": ""
+          },
+          "reactions": {},
+          "requests": [],
+          "filters": {
+            "query": "",
+            "category": "",
+            "occasion": "",
+            "liked": false,
+            "maxPrice": ""
+          },
+          "view": "items",
+          "scroll": 0,
+          "payments": [
+            {
+              "id": "4b62811c-bafe-48ca-9a22-560d55fd6a11",
+              "mode": "UPI",
+              "amount": 2100
+            }
+          ],
+          "noPurchaseReason": ""
+        },
+        "payload": {}
+      }
+    },
+    {
+      "path": "/api/sales/visits",
+      "body": {
+        "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+        "eventId": "73757ceb-f470-44bd-8eca-c4f003d937d7",
+        "revision": 3,
+        "action": "handover",
+        "document": {
+          "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+          "view": "items",
+          "scroll": 0,
+          "status": "confirmed",
+          "context": {
+            "buyingFor": "",
+            "age": "",
+            "occasion": "",
+            "budget": ""
+          },
+          "filters": {
+            "query": "",
+            "category": "",
+            "occasion": "",
+            "liked": false,
+            "maxPrice": ""
+          },
+          "document": {
+            "h": {
+              "date": "2026-11-24",
+              "lr_no": "",
+              "party": "20000000-0000-4000-8000-000000000010",
+              "godown": "20000000-0000-4000-8000-000000000005",
+              "mobile": "",
+              "series": "MAIN",
+              "vehicle": "",
+              "acc_date": "2026-11-24",
+              "due_date": "",
+              "sale_type": "Retail",
+              "irp_reason": "Domestic consumer invoice.",
+              "irp_status": "not_required",
+              "draft_state": "active",
+              "eway_status": "not_required",
+              "seller_name": "Fictional bridge studio",
+              "supply_mode": "pickup",
+              "transporter": "",
+              "gst_reviewed": true,
+              "seller_gstin": "27AAACF1234A1Z3",
+              "customer_name": "Fictional customer A",
+              "tax_inclusive": true,
+              "tax_treatment": "cgst_sgst",
+              "seller_address": "Fictional reviewed Maharashtra address",
+              "supply_address": "",
+              "recipient_gstin": "",
+              "company_entity_id": "20000000-0000-4000-8000-000000000004",
+              "recipient_address": "",
+              "issued_invoice_number": "TF/2627/0000001",
+              "retail_workflow_version": 1
+            },
+            "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+            "conf": {},
+            "form": "si",
+            "lines": [
+              {
+                "id": "4fca0c08-091b-4140-98b6-d8653104a187",
+                "gst": 5,
+                "hsn": "620442",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "qty": 1,
+                "code": "REF-LH12",
+                "disc": 0,
+                "name": "Fictional custom lehenga",
+                "note": "",
+                "rate": 1050,
+                "unit": "pcs",
+                "stockId": "b9535491-95d6-876c-b18d-40b0694e832d",
+                "variant": "Maroon · M",
+                "category": "lehenga",
+                "handover": "Collect later",
+                "pieceSize": "M",
+                "priceKnown": true,
+                "pieceColour": "Maroon",
+                "priceOrigin": "Price pending",
+                "priceBinding": "catalogue",
+                "stockBarcode": "UF-B953549195D6876CB18D40B0694E832D",
+                "requestedSize": "M",
+                "stockRevision": 0,
+                "pricingChannel": "Retail",
+                "priceOverridden": true,
+                "requestedColour": "Maroon",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                "sourceSalesOrderLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                "sourceMatchAcknowledged": true,
+                "sourceSalesOrderRevision": 1
+              },
+              {
+                "id": "de213879-eb9d-4327-adea-8d094b048702",
+                "gst": 5,
+                "hsn": "620442",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "qty": 1,
+                "code": "REF-LH12",
+                "disc": 0,
+                "name": "Fictional custom lehenga",
+                "note": "",
+                "rate": 1050,
+                "unit": "pcs",
+                "stockId": "de1fe5e5-9c3e-8ebc-9f13-ae22970fcc31",
+                "variant": "Maroon · M",
+                "category": "lehenga",
+                "handover": "Collect later",
+                "pieceSize": "M",
+                "priceKnown": true,
+                "pieceColour": "Maroon",
+                "priceOrigin": "Price pending",
+                "priceBinding": "catalogue",
+                "stockBarcode": "UF-DE1FE5E59C3E8EBC9F13AE22970FCC31",
+                "requestedSize": "M",
+                "stockRevision": 0,
+                "pricingChannel": "Retail",
+                "priceOverridden": true,
+                "requestedColour": "Maroon",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                "sourceSalesOrderLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                "sourceMatchAcknowledged": true,
+                "sourceSalesOrderRevision": 1
+              }
+            ],
+            "history": [],
+            "taxSnapshot": {
+              "date": "2026-11-24",
+              "lines": [
+                {
+                  "id": "4fca0c08-091b-4140-98b6-d8653104a187",
+                  "hsn": "620442",
+                  "cgst": 2500,
+                  "igst": 0,
+                  "rate": 5,
+                  "sgst": 2500,
+                  "gross": 105000,
+                  "utgst": 0,
+                  "amount": 105000,
+                  "charges": 0,
+                  "taxable": 100000,
+                  "discount": 0,
+                  "profileId": "20000000-0000-4000-8000-000000000022",
+                  "reference": "09/2025-Central Tax (Rate), Sch I 388–389 / Sch II 197–198; 09/2025-Integrated Tax (Rate)",
+                  "treatment": "standard",
+                  "reverseCharge": 0
+                },
+                {
+                  "id": "de213879-eb9d-4327-adea-8d094b048702",
+                  "hsn": "620442",
+                  "cgst": 2500,
+                  "igst": 0,
+                  "rate": 5,
+                  "sgst": 2500,
+                  "gross": 105000,
+                  "utgst": 0,
+                  "amount": 105000,
+                  "charges": 0,
+                  "taxable": 100000,
+                  "discount": 0,
+                  "profileId": "20000000-0000-4000-8000-000000000022",
+                  "reference": "09/2025-Central Tax (Rate), Sch I 388–389 / Sch II 197–198; 09/2025-Integrated Tax (Rate)",
+                  "treatment": "standard",
+                  "reverseCharge": 0
+                }
+              ],
+              "totals": {
+                "cgst": 5000,
+                "igst": 0,
+                "sgst": 5000,
+                "gross": 210000,
+                "utgst": 0,
+                "amount": 210000,
+                "charges": 0,
+                "payable": 210000,
+                "taxable": 200000,
+                "discount": 0,
+                "roundOff": 0,
+                "reverseCharge": 0
+              },
+              "summary": [
+                {
+                  "hsn": "620442",
+                  "cgst": 5000,
+                  "igst": 0,
+                  "rate": 5,
+                  "sgst": 5000,
+                  "gross": 210000,
+                  "utgst": 0,
+                  "amount": 210000,
+                  "charges": 0,
+                  "taxable": 200000,
+                  "discount": 0,
+                  "treatment": "standard",
+                  "reverseCharge": 0
+                }
+              ],
+              "taxDate": "2026-11-24",
+              "version": "gst-in-v1",
+              "inclusive": true,
+              "interstate": false,
+              "sellerGstin": "27AAACF1234A1Z3",
+              "transaction": "sale",
+              "placeOfSupply": "27",
+              "recipientGstin": "",
+              "unionTerritory": false
+            }
+          },
+          "operator": "20000000-0000-4000-8000-000000000001",
+          "payments": [
+            {
+              "id": "4b62811c-bafe-48ca-9a22-560d55fd6a11",
+              "mode": "UPI",
+              "amount": 2100
+            }
+          ],
+          "requests": [],
+          "revision": 3,
+          "createdAt": "2026-11-25T06:20:32.052Z",
+          "reactions": {},
+          "updatedAt": "2026-11-25T06:20:40.307Z",
+          "noPurchaseReason": ""
+        },
+        "payload": {
+          "lines": [
+            {
+              "id": "de213879-eb9d-4327-adea-8d094b048702",
+              "quantity": 1
+            },
+            {
+              "id": "4fca0c08-091b-4140-98b6-d8653104a187",
+              "quantity": 1
+            }
+          ],
+          "handover": {
+            "version": 1,
+            "method": "Collected at counter",
+            "recipient": "Fictional customer A",
+            "orderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb"
+          }
+        }
+      }
+    },
+    {
+      "path": "/api/sales/visits",
+      "body": {
+        "id": "89174a70-1625-41b6-9c0b-5d220b37e1d4",
+        "eventId": "6ef23e4d-0514-41d0-8c4e-694c31365ebc",
+        "revision": 0,
+        "action": "save",
+        "document": {
+          "id": "89174a70-1625-41b6-9c0b-5d220b37e1d4",
+          "revision": 0,
+          "status": "active",
+          "createdAt": "2026-11-25T06:20:48.450Z",
+          "updatedAt": "2026-11-25T06:20:49.991Z",
+          "operator": "20000000-0000-4000-8000-000000000001",
+          "document": {
+            "id": "89174a70-1625-41b6-9c0b-5d220b37e1d4",
+            "form": "si",
+            "h": {
+              "date": "2026-11-24",
+              "acc_date": "2026-11-24",
+              "series": "MAIN",
+              "company_entity_id": "20000000-0000-4000-8000-000000000004",
+              "godown": "20000000-0000-4000-8000-000000000005",
+              "party": "20000000-0000-4000-8000-000000000011",
+              "customer_name": "Fictional customer B",
+              "mobile": "",
+              "sale_type": "Retail",
+              "tax_inclusive": true,
+              "retail_workflow_version": 1,
+              "supply_mode": "pickup",
+              "seller_gstin": "27AAACF1234A1Z3",
+              "draft_state": "active",
+              "due_date": ""
+            },
+            "lines": [
+              {
+                "id": "561dbecb-0814-4db2-af8c-7269a964f042",
+                "name": "Fictional custom lehenga",
+                "code": "REF-LH12",
+                "category": "lehenga",
+                "qty": 1,
+                "rate": 1050,
+                "disc": 0,
+                "hsn": "620442",
+                "tax_profile": "{\"id\":\"20000000-0000-4000-8000-000000000022\",\"hsn\":\"620442\",\"form\":\"finished garment\",\"rule\":\"apparel\",\"fibre\":\"cotton\",\"source\":\"manual\",\"status\":\"approved\",\"category\":\"dress\",\"evidence\":\"Reviewed\",\"reference\":\"Fictional fixture classification reviewed before any manufacture\",\"treatment\":\"standard\",\"description\":\"Fictional reviewed woven cotton garment\",\"construction\":\"woven\",\"effectiveFrom\":\"2025-09-22\"}",
+                "note": "",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "unit": "pcs",
+                "variant": "Maroon · M",
+                "requestedColour": "Maroon",
+                "requestedSize": "M",
+                "priceBinding": "catalogue",
+                "pricingChannel": "Retail",
+                "priceKnown": true,
+                "priceOrigin": "Price pending",
+                "stockId": "02d8c7b5-21a3-898d-9325-3a4ef04057a2",
+                "stockBarcode": "UF-02D8C7B521A3898D93253A4EF04057A2",
+                "stockRevision": 0,
+                "pieceColour": "Maroon",
+                "pieceSize": "M",
+                "handover": "Collect later",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                "sourceSalesOrderLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                "sourceSalesOrderRevision": 1,
+                "sourceMatchAcknowledged": true,
+                "priceOverridden": true
+              },
+              {
+                "id": "7950b092-f6d2-4a20-8714-523e4f8e8321",
+                "name": "Fictional custom lehenga",
+                "code": "REF-LH12",
+                "category": "lehenga",
+                "qty": 1,
+                "rate": 1050,
+                "disc": 0,
+                "hsn": "620442",
+                "tax_profile": "{\"id\":\"20000000-0000-4000-8000-000000000022\",\"hsn\":\"620442\",\"form\":\"finished garment\",\"rule\":\"apparel\",\"fibre\":\"cotton\",\"source\":\"manual\",\"status\":\"approved\",\"category\":\"dress\",\"evidence\":\"Reviewed\",\"reference\":\"Fictional fixture classification reviewed before any manufacture\",\"treatment\":\"standard\",\"description\":\"Fictional reviewed woven cotton garment\",\"construction\":\"woven\",\"effectiveFrom\":\"2025-09-22\"}",
+                "note": "",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "unit": "pcs",
+                "variant": "Maroon · M",
+                "requestedColour": "Maroon",
+                "requestedSize": "M",
+                "priceBinding": "catalogue",
+                "pricingChannel": "Retail",
+                "priceKnown": true,
+                "priceOrigin": "Price pending",
+                "stockId": "1c9c5713-5303-832e-92a6-27329f94f4a0",
+                "stockBarcode": "UF-1C9C57135303832E92A627329F94F4A0",
+                "stockRevision": 0,
+                "pieceColour": "Maroon",
+                "pieceSize": "M",
+                "handover": "Collect later",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                "sourceSalesOrderLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                "sourceSalesOrderRevision": 1,
+                "sourceMatchAcknowledged": true,
+                "priceOverridden": true
+              },
+              {
+                "id": "0e84009a-dae0-40b2-ba48-238fc9e2436c",
+                "name": "Fictional custom lehenga",
+                "code": "REF-LH12",
+                "category": "lehenga",
+                "qty": 1,
+                "rate": 1050,
+                "disc": 0,
+                "hsn": "620442",
+                "tax_profile": "{\"id\":\"20000000-0000-4000-8000-000000000022\",\"hsn\":\"620442\",\"form\":\"finished garment\",\"rule\":\"apparel\",\"fibre\":\"cotton\",\"source\":\"manual\",\"status\":\"approved\",\"category\":\"dress\",\"evidence\":\"Reviewed\",\"reference\":\"Fictional fixture classification reviewed before any manufacture\",\"treatment\":\"standard\",\"description\":\"Fictional reviewed woven cotton garment\",\"construction\":\"woven\",\"effectiveFrom\":\"2025-09-22\"}",
+                "note": "",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "unit": "pcs",
+                "variant": "Maroon · M",
+                "requestedColour": "Maroon",
+                "requestedSize": "M",
+                "priceBinding": "catalogue",
+                "pricingChannel": "Retail",
+                "priceKnown": true,
+                "priceOrigin": "Price pending",
+                "stockId": "951f9ca9-01ac-8e28-b765-16f6e9911ec1",
+                "stockBarcode": "UF-951F9CA901AC8E28B76516F6E9911EC1",
+                "stockRevision": 0,
+                "pieceColour": "Maroon",
+                "pieceSize": "M",
+                "handover": "Collect later",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                "sourceSalesOrderLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                "sourceSalesOrderRevision": 1,
+                "sourceMatchAcknowledged": true,
+                "priceOverridden": true
+              }
+            ],
+            "conf": {},
+            "history": []
+          },
+          "context": {
+            "buyingFor": "",
+            "age": "",
+            "occasion": "",
+            "budget": ""
+          },
+          "reactions": {},
+          "requests": [],
+          "filters": {
+            "query": "",
+            "category": "",
+            "occasion": "",
+            "liked": false,
+            "maxPrice": ""
+          },
+          "view": "items",
+          "scroll": 0,
+          "payments": [
+            {
+              "id": "17516ad2-abcf-4138-aaee-50d889983ec8",
+              "mode": "UPI",
+              "amount": 3150
+            }
+          ],
+          "noPurchaseReason": ""
+        }
+      }
+    },
+    {
+      "path": "/api/sales/visits",
+      "body": {
+        "id": "89174a70-1625-41b6-9c0b-5d220b37e1d4",
+        "eventId": "c2c26be5-23a2-4cd9-bf03-167bb5b00884",
+        "revision": 1,
+        "action": "confirm",
+        "document": {
+          "id": "89174a70-1625-41b6-9c0b-5d220b37e1d4",
+          "revision": 1,
+          "status": "active",
+          "createdAt": "2026-11-25T06:20:48.450Z",
+          "updatedAt": "2026-11-25T06:20:49.991Z",
+          "operator": "20000000-0000-4000-8000-000000000001",
+          "document": {
+            "id": "89174a70-1625-41b6-9c0b-5d220b37e1d4",
+            "form": "si",
+            "h": {
+              "date": "2026-11-24",
+              "acc_date": "2026-11-24",
+              "series": "MAIN",
+              "company_entity_id": "20000000-0000-4000-8000-000000000004",
+              "godown": "20000000-0000-4000-8000-000000000005",
+              "party": "20000000-0000-4000-8000-000000000011",
+              "customer_name": "Fictional customer B",
+              "mobile": "",
+              "sale_type": "Retail",
+              "tax_inclusive": true,
+              "retail_workflow_version": 1,
+              "supply_mode": "pickup",
+              "seller_gstin": "27AAACF1234A1Z3",
+              "draft_state": "active",
+              "due_date": ""
+            },
+            "lines": [
+              {
+                "id": "561dbecb-0814-4db2-af8c-7269a964f042",
+                "name": "Fictional custom lehenga",
+                "code": "REF-LH12",
+                "category": "lehenga",
+                "qty": 1,
+                "rate": 1050,
+                "disc": 0,
+                "hsn": "620442",
+                "tax_profile": "{\"id\":\"20000000-0000-4000-8000-000000000022\",\"hsn\":\"620442\",\"form\":\"finished garment\",\"rule\":\"apparel\",\"fibre\":\"cotton\",\"source\":\"manual\",\"status\":\"approved\",\"category\":\"dress\",\"evidence\":\"Reviewed\",\"reference\":\"Fictional fixture classification reviewed before any manufacture\",\"treatment\":\"standard\",\"description\":\"Fictional reviewed woven cotton garment\",\"construction\":\"woven\",\"effectiveFrom\":\"2025-09-22\"}",
+                "note": "",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "unit": "pcs",
+                "variant": "Maroon · M",
+                "requestedColour": "Maroon",
+                "requestedSize": "M",
+                "priceBinding": "catalogue",
+                "pricingChannel": "Retail",
+                "priceKnown": true,
+                "priceOrigin": "Price pending",
+                "stockId": "02d8c7b5-21a3-898d-9325-3a4ef04057a2",
+                "stockBarcode": "UF-02D8C7B521A3898D93253A4EF04057A2",
+                "stockRevision": 0,
+                "pieceColour": "Maroon",
+                "pieceSize": "M",
+                "handover": "Collect later",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                "sourceSalesOrderLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                "sourceSalesOrderRevision": 1,
+                "sourceMatchAcknowledged": true,
+                "priceOverridden": true
+              },
+              {
+                "id": "7950b092-f6d2-4a20-8714-523e4f8e8321",
+                "name": "Fictional custom lehenga",
+                "code": "REF-LH12",
+                "category": "lehenga",
+                "qty": 1,
+                "rate": 1050,
+                "disc": 0,
+                "hsn": "620442",
+                "tax_profile": "{\"id\":\"20000000-0000-4000-8000-000000000022\",\"hsn\":\"620442\",\"form\":\"finished garment\",\"rule\":\"apparel\",\"fibre\":\"cotton\",\"source\":\"manual\",\"status\":\"approved\",\"category\":\"dress\",\"evidence\":\"Reviewed\",\"reference\":\"Fictional fixture classification reviewed before any manufacture\",\"treatment\":\"standard\",\"description\":\"Fictional reviewed woven cotton garment\",\"construction\":\"woven\",\"effectiveFrom\":\"2025-09-22\"}",
+                "note": "",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "unit": "pcs",
+                "variant": "Maroon · M",
+                "requestedColour": "Maroon",
+                "requestedSize": "M",
+                "priceBinding": "catalogue",
+                "pricingChannel": "Retail",
+                "priceKnown": true,
+                "priceOrigin": "Price pending",
+                "stockId": "1c9c5713-5303-832e-92a6-27329f94f4a0",
+                "stockBarcode": "UF-1C9C57135303832E92A627329F94F4A0",
+                "stockRevision": 0,
+                "pieceColour": "Maroon",
+                "pieceSize": "M",
+                "handover": "Collect later",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                "sourceSalesOrderLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                "sourceSalesOrderRevision": 1,
+                "sourceMatchAcknowledged": true,
+                "priceOverridden": true
+              },
+              {
+                "id": "0e84009a-dae0-40b2-ba48-238fc9e2436c",
+                "name": "Fictional custom lehenga",
+                "code": "REF-LH12",
+                "category": "lehenga",
+                "qty": 1,
+                "rate": 1050,
+                "disc": 0,
+                "hsn": "620442",
+                "tax_profile": "{\"id\":\"20000000-0000-4000-8000-000000000022\",\"hsn\":\"620442\",\"form\":\"finished garment\",\"rule\":\"apparel\",\"fibre\":\"cotton\",\"source\":\"manual\",\"status\":\"approved\",\"category\":\"dress\",\"evidence\":\"Reviewed\",\"reference\":\"Fictional fixture classification reviewed before any manufacture\",\"treatment\":\"standard\",\"description\":\"Fictional reviewed woven cotton garment\",\"construction\":\"woven\",\"effectiveFrom\":\"2025-09-22\"}",
+                "note": "",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "unit": "pcs",
+                "variant": "Maroon · M",
+                "requestedColour": "Maroon",
+                "requestedSize": "M",
+                "priceBinding": "catalogue",
+                "pricingChannel": "Retail",
+                "priceKnown": true,
+                "priceOrigin": "Price pending",
+                "stockId": "951f9ca9-01ac-8e28-b765-16f6e9911ec1",
+                "stockBarcode": "UF-951F9CA901AC8E28B76516F6E9911EC1",
+                "stockRevision": 0,
+                "pieceColour": "Maroon",
+                "pieceSize": "M",
+                "handover": "Collect later",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                "sourceSalesOrderLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                "sourceSalesOrderRevision": 1,
+                "sourceMatchAcknowledged": true,
+                "priceOverridden": true
+              }
+            ],
+            "conf": {},
+            "history": []
+          },
+          "context": {
+            "buyingFor": "",
+            "age": "",
+            "occasion": "",
+            "budget": ""
+          },
+          "reactions": {},
+          "requests": [],
+          "filters": {
+            "query": "",
+            "category": "",
+            "occasion": "",
+            "liked": false,
+            "maxPrice": ""
+          },
+          "view": "items",
+          "scroll": 0,
+          "payments": [
+            {
+              "id": "17516ad2-abcf-4138-aaee-50d889983ec8",
+              "mode": "UPI",
+              "amount": 3150
+            }
+          ],
+          "noPurchaseReason": ""
+        },
+        "payload": {}
+      }
+    },
+    {
+      "path": "/api/sales/visits",
+      "body": {
+        "id": "89174a70-1625-41b6-9c0b-5d220b37e1d4",
+        "eventId": "b97866da-8929-4bda-a48a-186bb5180937",
+        "revision": 2,
+        "action": "handover",
+        "document": {
+          "id": "89174a70-1625-41b6-9c0b-5d220b37e1d4",
+          "view": "items",
+          "scroll": 0,
+          "status": "confirmed",
+          "context": {
+            "buyingFor": "",
+            "age": "",
+            "occasion": "",
+            "budget": ""
+          },
+          "filters": {
+            "query": "",
+            "category": "",
+            "occasion": "",
+            "liked": false,
+            "maxPrice": ""
+          },
+          "document": {
+            "h": {
+              "date": "2026-11-24",
+              "lr_no": "",
+              "party": "20000000-0000-4000-8000-000000000011",
+              "godown": "20000000-0000-4000-8000-000000000005",
+              "mobile": "",
+              "series": "MAIN",
+              "vehicle": "",
+              "acc_date": "2026-11-24",
+              "due_date": "",
+              "sale_type": "Retail",
+              "irp_reason": "Domestic consumer invoice.",
+              "irp_status": "not_required",
+              "draft_state": "active",
+              "eway_status": "not_required",
+              "seller_name": "Fictional bridge studio",
+              "supply_mode": "pickup",
+              "transporter": "",
+              "gst_reviewed": true,
+              "seller_gstin": "27AAACF1234A1Z3",
+              "customer_name": "Fictional customer B",
+              "tax_inclusive": true,
+              "tax_treatment": "cgst_sgst",
+              "seller_address": "Fictional reviewed Maharashtra address",
+              "supply_address": "",
+              "recipient_gstin": "",
+              "company_entity_id": "20000000-0000-4000-8000-000000000004",
+              "recipient_address": "",
+              "issued_invoice_number": "TF/2627/0000002",
+              "retail_workflow_version": 1
+            },
+            "id": "89174a70-1625-41b6-9c0b-5d220b37e1d4",
+            "conf": {},
+            "form": "si",
+            "lines": [
+              {
+                "id": "561dbecb-0814-4db2-af8c-7269a964f042",
+                "gst": 5,
+                "hsn": "620442",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "qty": 1,
+                "code": "REF-LH12",
+                "disc": 0,
+                "name": "Fictional custom lehenga",
+                "note": "",
+                "rate": 1050,
+                "unit": "pcs",
+                "stockId": "02d8c7b5-21a3-898d-9325-3a4ef04057a2",
+                "variant": "Maroon · M",
+                "category": "lehenga",
+                "handover": "Collect later",
+                "pieceSize": "M",
+                "priceKnown": true,
+                "pieceColour": "Maroon",
+                "priceOrigin": "Price pending",
+                "priceBinding": "catalogue",
+                "stockBarcode": "UF-02D8C7B521A3898D93253A4EF04057A2",
+                "requestedSize": "M",
+                "stockRevision": 0,
+                "pricingChannel": "Retail",
+                "priceOverridden": true,
+                "requestedColour": "Maroon",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                "sourceSalesOrderLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                "sourceMatchAcknowledged": true,
+                "sourceSalesOrderRevision": 1
+              },
+              {
+                "id": "7950b092-f6d2-4a20-8714-523e4f8e8321",
+                "gst": 5,
+                "hsn": "620442",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "qty": 1,
+                "code": "REF-LH12",
+                "disc": 0,
+                "name": "Fictional custom lehenga",
+                "note": "",
+                "rate": 1050,
+                "unit": "pcs",
+                "stockId": "1c9c5713-5303-832e-92a6-27329f94f4a0",
+                "variant": "Maroon · M",
+                "category": "lehenga",
+                "handover": "Collect later",
+                "pieceSize": "M",
+                "priceKnown": true,
+                "pieceColour": "Maroon",
+                "priceOrigin": "Price pending",
+                "priceBinding": "catalogue",
+                "stockBarcode": "UF-1C9C57135303832E92A627329F94F4A0",
+                "requestedSize": "M",
+                "stockRevision": 0,
+                "pricingChannel": "Retail",
+                "priceOverridden": true,
+                "requestedColour": "Maroon",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                "sourceSalesOrderLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                "sourceMatchAcknowledged": true,
+                "sourceSalesOrderRevision": 1
+              },
+              {
+                "id": "0e84009a-dae0-40b2-ba48-238fc9e2436c",
+                "gst": 5,
+                "hsn": "620442",
+                "pid": "20000000-0000-4000-8000-000000000021",
+                "qty": 1,
+                "code": "REF-LH12",
+                "disc": 0,
+                "name": "Fictional custom lehenga",
+                "note": "",
+                "rate": 1050,
+                "unit": "pcs",
+                "stockId": "951f9ca9-01ac-8e28-b765-16f6e9911ec1",
+                "variant": "Maroon · M",
+                "category": "lehenga",
+                "handover": "Collect later",
+                "pieceSize": "M",
+                "priceKnown": true,
+                "pieceColour": "Maroon",
+                "priceOrigin": "Price pending",
+                "priceBinding": "catalogue",
+                "stockBarcode": "UF-951F9CA901AC8E28B76516F6E9911EC1",
+                "requestedSize": "M",
+                "stockRevision": 0,
+                "pricingChannel": "Retail",
+                "priceOverridden": true,
+                "requestedColour": "Maroon",
+                "handoverExplicit": true,
+                "sourceSalesOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                "sourceSalesOrderLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                "sourceMatchAcknowledged": true,
+                "sourceSalesOrderRevision": 1
+              }
+            ],
+            "history": [],
+            "taxSnapshot": {
+              "date": "2026-11-24",
+              "lines": [
+                {
+                  "id": "561dbecb-0814-4db2-af8c-7269a964f042",
+                  "hsn": "620442",
+                  "cgst": 2500,
+                  "igst": 0,
+                  "rate": 5,
+                  "sgst": 2500,
+                  "gross": 105000,
+                  "utgst": 0,
+                  "amount": 105000,
+                  "charges": 0,
+                  "taxable": 100000,
+                  "discount": 0,
+                  "profileId": "20000000-0000-4000-8000-000000000022",
+                  "reference": "09/2025-Central Tax (Rate), Sch I 388–389 / Sch II 197–198; 09/2025-Integrated Tax (Rate)",
+                  "treatment": "standard",
+                  "reverseCharge": 0
+                },
+                {
+                  "id": "7950b092-f6d2-4a20-8714-523e4f8e8321",
+                  "hsn": "620442",
+                  "cgst": 2500,
+                  "igst": 0,
+                  "rate": 5,
+                  "sgst": 2500,
+                  "gross": 105000,
+                  "utgst": 0,
+                  "amount": 105000,
+                  "charges": 0,
+                  "taxable": 100000,
+                  "discount": 0,
+                  "profileId": "20000000-0000-4000-8000-000000000022",
+                  "reference": "09/2025-Central Tax (Rate), Sch I 388–389 / Sch II 197–198; 09/2025-Integrated Tax (Rate)",
+                  "treatment": "standard",
+                  "reverseCharge": 0
+                },
+                {
+                  "id": "0e84009a-dae0-40b2-ba48-238fc9e2436c",
+                  "hsn": "620442",
+                  "cgst": 2500,
+                  "igst": 0,
+                  "rate": 5,
+                  "sgst": 2500,
+                  "gross": 105000,
+                  "utgst": 0,
+                  "amount": 105000,
+                  "charges": 0,
+                  "taxable": 100000,
+                  "discount": 0,
+                  "profileId": "20000000-0000-4000-8000-000000000022",
+                  "reference": "09/2025-Central Tax (Rate), Sch I 388–389 / Sch II 197–198; 09/2025-Integrated Tax (Rate)",
+                  "treatment": "standard",
+                  "reverseCharge": 0
+                }
+              ],
+              "totals": {
+                "cgst": 7500,
+                "igst": 0,
+                "sgst": 7500,
+                "gross": 315000,
+                "utgst": 0,
+                "amount": 315000,
+                "charges": 0,
+                "payable": 315000,
+                "taxable": 300000,
+                "discount": 0,
+                "roundOff": 0,
+                "reverseCharge": 0
+              },
+              "summary": [
+                {
+                  "hsn": "620442",
+                  "cgst": 7500,
+                  "igst": 0,
+                  "rate": 5,
+                  "sgst": 7500,
+                  "gross": 315000,
+                  "utgst": 0,
+                  "amount": 315000,
+                  "charges": 0,
+                  "taxable": 300000,
+                  "discount": 0,
+                  "treatment": "standard",
+                  "reverseCharge": 0
+                }
+              ],
+              "taxDate": "2026-11-24",
+              "version": "gst-in-v1",
+              "inclusive": true,
+              "interstate": false,
+              "sellerGstin": "27AAACF1234A1Z3",
+              "transaction": "sale",
+              "placeOfSupply": "27",
+              "recipientGstin": "",
+              "unionTerritory": false
+            }
+          },
+          "operator": "20000000-0000-4000-8000-000000000001",
+          "payments": [
+            {
+              "id": "17516ad2-abcf-4138-aaee-50d889983ec8",
+              "mode": "UPI",
+              "amount": 3150
+            }
+          ],
+          "requests": [],
+          "revision": 2,
+          "createdAt": "2026-11-25T06:20:48.450Z",
+          "reactions": {},
+          "updatedAt": "2026-11-25T06:20:49.991Z",
+          "noPurchaseReason": ""
+        },
+        "payload": {
+          "lines": [
+            {
+              "id": "0e84009a-dae0-40b2-ba48-238fc9e2436c",
+              "quantity": 1
+            },
+            {
+              "id": "7950b092-f6d2-4a20-8714-523e4f8e8321",
+              "quantity": 1
+            },
+            {
+              "id": "561dbecb-0814-4db2-af8c-7269a964f042",
+              "quantity": 1
+            }
+          ],
+          "handover": {
+            "version": 1,
+            "method": "Collected at counter",
+            "recipient": "Fictional customer B",
+            "orderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c"
+          }
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "consoleHealth": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "failedResponses": [
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/sales/visits?id=b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+      "status": 404
+    },
+    {
+      "path": "/api/sales/visits?id=b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+      "status": 404
+    },
+    {
+      "path": "/api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000020%2C20000000-0000-4000-8000-000000000021",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/sales/visits?id=89174a70-1625-41b6-9c0b-5d220b37e1d4",
+      "status": 404
+    },
+    {
+      "path": "/api/sales/visits?id=89174a70-1625-41b6-9c0b-5d220b37e1d4",
+      "status": 404
+    },
+    {
+      "path": "/api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000020%2C20000000-0000-4000-8000-000000000021",
+      "status": 503
+    },
+    {
+      "path": "/api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000020%2C20000000-0000-4000-8000-000000000021",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    }
+  ],
+  "stats": {
+    "issues": 1,
+    "receipts": 2,
+    "invoices": 2,
+    "remaining_output": "0",
+    "sold_pieces": 5,
+    "raw_remaining": "15"
+  },
+  "invoices": [
+    {
+      "id": "b8f0b9ce-37d6-48ca-9ec7-2bb84b1a0136",
+      "customer": "20000000-0000-4000-8000-000000000010",
+      "total": 2100,
+      "paid": 2100,
+      "reference": "TF/2627/0000001"
+    },
+    {
+      "id": "89174a70-1625-41b6-9c0b-5d220b37e1d4",
+      "customer": "20000000-0000-4000-8000-000000000011",
+      "total": 3150,
+      "paid": 3150,
+      "reference": "TF/2627/0000002"
+    }
+  ],
+  "proof": "Connected browser→actual local API→native PostgreSQL; only shell/auth/bootstrap reads intercepted"
+}
