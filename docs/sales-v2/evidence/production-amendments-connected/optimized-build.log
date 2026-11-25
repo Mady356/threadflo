@@ -5,28 +5,19 @@
    ▲ Next.js 15.5.19
 
    Creating an optimized production build ...
-Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
-  npx update-browserslist-db@latest
-  Why you should do it regularly: https://github.com/browserslist/update-db#readme
 <w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (102kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
 <w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (250kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
- ⚠ Compiled with warnings in 1165ms
-
-../../../Users/maadhavangupta/Downloads/CS/threadflo/node_modules/@supabase/supabase-js/dist/index.mjs
-A Node.js API is used (process.version at line: 27) which is not supported in the Edge Runtime.
-Learn more: https://nextjs.org/docs/api-reference/edge-runtime
-
-Import trace for requested module:
-../../../Users/maadhavangupta/Downloads/CS/threadflo/node_modules/@supabase/supabase-js/dist/index.mjs
-../../../Users/maadhavangupta/Downloads/CS/threadflo/node_modules/@supabase/ssr/dist/module/createServerClient.js
-../../../Users/maadhavangupta/Downloads/CS/threadflo/node_modules/@supabase/ssr/dist/module/index.js
-./lib/supabase/middleware.ts
-
 Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
   npx update-browserslist-db@latest
   Why you should do it regularly: https://github.com/browserslist/update-db#readme
- ✓ Compiled successfully in 39.9s
+ ✓ Compiled successfully in 25.5s
    Linting and checking validity of types ...
+
+   We detected TypeScript in your project and reconfigured your tsconfig.json file for you.
+   The following suggested values were added to your tsconfig.json. These values can be changed to fit your project's needs:
+
+       - include was updated to add '.next-combined-test/types/**/*.ts'
+
 
 ./app/accounting/page.tsx
 25:6  Warning: React Hook useEffect has missing dependencies: 'tab' and 'visibleTabs'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
@@ -606,7 +597,7 @@ Route (app)                                                     Size  First Load
 ├ ƒ /intelligence/insights/[id]                                217 B         299 kB
 ├ ƒ /intelligence/reports/[id]                                 217 B         299 kB
 ├ ƒ /internal/ops                                            2.23 kB         191 kB
-├ ƒ /inventory                                                 228 B         221 kB
+├ ƒ /inventory                                                 228 B         222 kB
 ├ ƒ /inventory/items/[id]                                    7.69 kB         273 kB
 ├ ƒ /inventory/movements                                       323 B         307 kB
 ├ ƒ /inventory/overview                                        321 B         307 kB
@@ -734,7 +725,7 @@ Route (app)                                                     Size  First Load
 ├ ƒ /purchase/analysis                                         920 B         106 kB
 ├ ƒ /purchase/credit-notes                                     920 B         106 kB
 ├ ƒ /purchase/debit-notes                                      920 B         106 kB
-├ ƒ /purchase/inventory-master                                 228 B         221 kB
+├ ƒ /purchase/inventory-master                                 228 B         222 kB
 ├ ƒ /purchase/inventory-master/[id]                            224 B         221 kB
 ├ ƒ /purchase/inventory-master/add                             223 B         221 kB
 ├ ƒ /purchase/purchase-entry                                   471 B         411 kB

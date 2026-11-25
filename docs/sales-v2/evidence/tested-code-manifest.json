@@ -1,7 +1,7 @@
 {
   "scope": "Operational source/assets/config/tests and migration bytes. Excludes documentation/evidence, secrets, generated caches and runtime data. Not hosted/merchant acceptance.",
-  "fingerprint": "cf1fa18cb3706300bf0cd5cb8214ab4849ed482c9a1885c3e68cf65a68386a06",
-  "files": 2336,
+  "fingerprint": "0a51824147525c41f0612f2461825feb342930d42e02561149ab73a17f59bcf8",
+  "files": 2337,
   "entries": [
     {
       "file": ".eslintrc.json",
@@ -7710,8 +7710,8 @@
     },
     {
       "file": "package.json",
-      "bytes": 25589,
-      "sha256": "8796ffd45c65751674656f08477e74ce97a605aed64e9f74498eabee0a1527f1"
+      "bytes": 25712,
+      "sha256": "41c384760098d9afc33d23f31829560a780fd56d824343d6c351212c77e501f9"
     },
     {
       "file": "public/approved/icons/advance-chevron.svg",
@@ -9022,6 +9022,11 @@
       "file": "scripts/production-amendment-reissue-tests.ts",
       "bytes": 7096,
       "sha256": "ee1890e32af93a9c4de39a935f8e4aba36a78bfbe6958073c515cfbb8dfbf07d"
+    },
+    {
+      "file": "scripts/production-amendment-sequential-reissue-tests.ts",
+      "bytes": 6315,
+      "sha256": "4a691a679fa0dd85a1c0cc0e47f4da041d2baa060f46bbcb70b063d1fe91262f"
     },
     {
       "file": "scripts/production-canonical-schema-fixture.ts",

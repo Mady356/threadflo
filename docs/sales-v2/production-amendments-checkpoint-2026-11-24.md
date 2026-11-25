@@ -6,6 +6,11 @@ Production `290ef97be70e053fd215826638da745899c7a980`. PR29 remains based on
 migration, manual deployment, Purchase/More change or dirty Vision-worktree
 change was made.
 
+The tested functional integration is `12801d6970dd7afc2dffbf3648baa963478f9e74`.
+Subsequently merged Production `5aefad75e7440f4980de7443eec7bfacf4bffefe` adds
+only the native sequential-stage regression, its log, npm command and report;
+it does not change operational UI/API/SQL. Final evidence head is on PR29.
+
 ## Approved implementation and exact entry conflict
 
 The [six-screen Production implementation](../production-order-amendments-2026-11-24.md)
@@ -100,6 +105,11 @@ are actual local APIs and SQL, never fulfilled by frontend workflow mocks.
 - Production contract and completion-read/PDF suites: PASS.
 - New allocation boundary suite: PASS on both PGlite and native PostgreSQL,
   including issued/unissued splitting and original-source/JI preservation.
+- Additional actual API/native PostgreSQL sequential-stage regression: PASS.
+  Original refused piece → actual boutique return → linked reissue → another
+  actual boutique return → third linked issue, same barcode/cost and no money.
+  The suspected old-refusal blocker did not reproduce; retained return history
+  already satisfies it. No speculative extra guard migration was retained.
 - Fresh complete **159-migration** native PostgreSQL rehearsal: PASS. Platform
   auth/storage scaffolding and vector substitute are not hosted/Vision proof.
 - Restored-config TypeScript: PASS. Global lint: **0 errors / 134 warnings**.
@@ -112,6 +122,11 @@ are actual local APIs and SQL, never fulfilled by frontend workflow mocks.
 The exact operational-byte manifest records the final tested source/config/
 assets/tests/migrations independently from this report and screenshot files.
 The PR identifies the tested functional merge commit and documentation head.
+Final inventory: **2,337 files**, SHA256
+`0a51824147525c41f0612f2461825feb342930d42e02561149ab73a17f59bcf8`.
+Build and global-lint logs were rerun on functional commit `12801d6`; the only
+later source change is the already-executed sequential regression helper/npm
+command. Restored-config TypeScript and affected tests are rechecked afterward.
 
 Earlier failures are retained outside Git: missing seed mode, interrupted
 browser-created drafts, obsolete test title, absent default Playwright binary,

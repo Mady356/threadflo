@@ -5,6 +5,7 @@
   "scripts": {
     "test:production:amendments:connected": "node --import tsx scripts/production-amendment-connected-tests.ts && node scripts/production-amendment-browser-tests.cjs && node --import tsx scripts/production-amendment-boundary-tests.ts && node --import tsx scripts/production-amendment-reissue-tests.ts",
     "test:sales:v2:production-edits": "node --import tsx scripts/sales-v2-production-edit-allocation-tests.ts",
+    "test:production:amendments:sequential": "node --import tsx scripts/production-amendment-sequential-reissue-tests.ts",
     "test:production:completion-reads": "node --import tsx scripts/production-transfer-intent-tests.ts && node --import tsx scripts/production-transfer-search-tests.ts && node --import tsx scripts/production-order-progress-tests.ts && node --import tsx scripts/production-demand-page-tests.ts && node --import tsx scripts/production-receipt-tests.ts",
     "test:production:completion-browser": "node scripts/production-consolidated-browser-tests.cjs && NODE_OPTIONS=--import=tsx node scripts/production-issue-browser-tests.cjs && node scripts/production-orders-browser-tests.cjs && NODE_OPTIONS=--import=tsx node scripts/production-transfer-browser-tests.cjs",
     "test:design-fidelity": "node scripts/design-fidelity-audit.cjs && npm run test:final-redesign",

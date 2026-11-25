@@ -79,6 +79,13 @@ fictional. The read-error and lost-reply cases deliberately interrupt transport.
   acceptance/refusal. One authoritative response wins, without physical effects.
 - **PASS** rejection → blocked direct issue → actual boutique Job Receive →
   linked new Job Issue. Same original barcode and cost; replay has one link/slip.
+- **PASS** follow-up actual sequential stage: that reissued piece returns to the
+  boutique again, then a third linked issue preserves its permanent barcode,
+  cost and original history. Exact replay creates one new link/slip and no money.
+  Inspection raised a possible old-refusal blocker, but the real API test proved
+  the existing retained return rows already satisfy it. No extra guard migration
+  was required or retained. The dedicated sequential script resumes the original
+  fixture's saved commands and never resets its workflow history.
 - **PASS** raw-material boundary: metres do not mint garment identities or
   establish an invented issued garment count. Metadata remains editable.
 - **PASS** local catalog security checks: four RLS-protected private history
