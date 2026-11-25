@@ -236,18 +236,43 @@ export function JobIssueComposer({
     groupId: string,
     quantity = 0,
     orderItemId?: string,
+    editingId?: string,
   ) {
-    const existing = job.inputs.find(
-      (input) => input.stockId === stock.id && input.orderGroupId === groupId,
-    );
+    const group = job.orderGroups?.find((value) => value.id === groupId);
+    if (!group?.snapshot.items.some((item) => item.id === orderItemId)) {
+      setError("Choose the exact original planned item for this material.");
+      return;
+    }
+    const existing = editingId
+      ? job.inputs.find(
+          (input) => input.id === editingId && input.orderGroupId === groupId,
+        )
+      : job.inputs.find(
+          (input) =>
+            input.stockId === stock.id &&
+            input.orderGroupId === groupId &&
+            input.orderItemId === orderItemId,
+        );
+    if (editingId && !existing) {
+      setError("Original material row unavailable. Reopen the Job Issue.");
+      return;
+    }
     const product =
       products.find((product) => product.id === stock.product_id) ||
       data.products.find((product) => product.id === stock.product_id);
     edit((job) => {
       if (existing) {
         const input = job.inputs.find((input) => input.id === existing.id)!;
-        input.quantity = quantity;
-        input.orderItemId = orderItemId || input.orderItemId;
+        Object.assign(input, {
+          stockId: stock.id,
+          productId: stock.product_id,
+          name: product?.title || stock.sku,
+          code: getProductDisplayCode(product || {}) || stock.sku,
+          unit: stock.metadata.unit || "pcs",
+          quantity,
+          orderGroupId: groupId,
+          orderItemId,
+        });
       } else
         job.inputs.push({
           id: crypto.randomUUID(),
@@ -303,7 +328,8 @@ export function JobIssueComposer({
       ...current.filter((s) => s.id !== matches[0].id),
       matches[0],
     ]);
-    addStock(matches[0], picker);
+    // Scanning locates stock; staff still chooses its planned item and quantity.
+    setQuery(code);
     setScan(false);
     return true;
   }

@@ -2,6 +2,61 @@
 
 import type { ShareAdapter } from "@/components/share/ShareSheet";
 import type { Job } from "@/lib/production/workspace";
+import type { ProductionAmendment } from "@/lib/production/amendments";
+
+/** Uses the existing prepare-then-tap share workflow, preserving native user
+ * activation and the established Download fallback. Never records acceptance. */
+export function productionAmendmentShareAdapter(
+  entity: string,
+  reference: string,
+  amendment: ProductionAmendment,
+): ShareAdapter {
+  const accepted = amendment.response?.accepted === true;
+  return {
+    request: { sourceType: "production_job", sourceId: amendment.jobId },
+    title: accepted ? "Share amended instructions" : "Share change request",
+    subtitle: [
+      reference,
+      accepted
+        ? `Accepted amendment ${amendment.revision}`
+        : "Pending request · not effective",
+    ],
+    options: [
+      {
+        id: amendment.id,
+        intent: "document",
+        kind: "file",
+        label: accepted
+          ? "Amended job slip (PDF)"
+          : "Pending change request (PDF)",
+        detail: "Original Job Issue and selected piece identities retained",
+        defaultSelected: true,
+      },
+    ],
+    async prepare(_selection, signal) {
+      const response = await fetch(
+        `/api/share/production/jobs/${amendment.jobId}/slip?${new URLSearchParams({ entity, amendment: amendment.id })}`,
+        { cache: "no-store", signal },
+      );
+      if (!response.ok)
+        throw Error(
+          "The original linked job slip could not be prepared. Nothing changed.",
+        );
+      return {
+        title: reference,
+        files: [
+          new File(
+            [await response.blob()],
+            response.headers.get("x-threadflo-filename") ||
+              `Job-amendment-${amendment.id}.pdf`,
+            { type: "application/pdf" },
+          ),
+        ],
+        format: "pdf",
+      };
+    },
+  };
+}
 
 /**
  * Production: the job issue slip (server-generated PDF from the recorded job)

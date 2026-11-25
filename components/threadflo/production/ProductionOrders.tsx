@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { Button, Sheet } from "../ui";
 import { PrimaryActionBar, HomeHeader } from "../foundation";
 import { ProductionTask } from "./ProductionTask";
+import { ProductionOrderAmendments } from "./ProductionOrderAmendments";
 import {
   ProductionPlanMedia,
   hasPendingPlanMedia,
@@ -741,7 +742,17 @@ export function ProductionOrders({
           </Button>
         </PrimaryActionBar>
       ) : null}
-      {view !== "home" || request ? (
+      {view === "detail" && draft && readOnlyEdit && !request ? (
+        <ProductionOrderAmendments
+          key={`${user}:${entity}:${draft.id}`}
+          entity={entity}
+          orderId={draft.id}
+          user={user}
+          canWrite={canWrite}
+          onBack={home}
+          onSaved={() => setRefresh((value) => value + 1)}
+        />
+      ) : view !== "home" || request ? (
         <ProductionTask
           title={
             view === "choose"

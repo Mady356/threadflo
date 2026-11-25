@@ -45,6 +45,7 @@ type Props = {
     group: string,
     quantity?: number,
     item?: string,
+    editingId?: string,
   ) => void;
   save: (confirm?: boolean) => void;
   onClose: () => void;
@@ -625,6 +626,7 @@ export function JobIssueSurface(props: Props) {
                     picker,
                     Number(quantity),
                     planned,
+                    editing?.id,
                   );
                 setSelectedStock(null);
                 setEditing(null);

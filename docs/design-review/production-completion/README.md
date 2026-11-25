@@ -22,7 +22,8 @@ checks are separate transaction evidence in the
 No hosted, physical-device, full-Sales or merchant acceptance is inferred.
 
 Known remaining differences include visually combined compatible plan rows
-versus necessary explicit source-quantity allocation, linked PRD Edit semantics,
+versus necessary explicit source-quantity allocation, the Sales-linked entry
+conflict for the [newly approved and tested PRD Edit contract](../../production-order-amendments-2026-11-24.md),
 unfinished supporting media/edit states and historical transfer before/after
 location totals. Actual deltas/history remain truthful until the transaction
 can record those totals reliably.

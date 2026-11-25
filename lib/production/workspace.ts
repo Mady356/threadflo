@@ -537,7 +537,7 @@ export function applyProduction(
           new Set(job.inputs.map((m) => m.id)).size === job.inputs.length,
           "Duplicate issue line identity",
         );
-        demand(new Set(job.inputs.map(m=>`${m.orderGroupId||''}:${m.stockId}`)).size===job.inputs.length,'Duplicate stock in the same order section');
+        demand(new Set(job.inputs.map(m=>`${m.orderGroupId||''}:${job!.receiptWorkflowVersion===2 ? `${m.orderItemId||''}:` : ''}${m.stockId}`)).size===job.inputs.length,'Duplicate stock in the same order section');
         // All order sections compete for the same physical source. Validate the
         // total first; the existing deterministic stock-CAS commit protects races.
         const allocated=new Map<string,number>();

@@ -4,6 +4,12 @@
  * Keep this registry, ui.tsx and the fidelity audit in sync when adding variants.
  */
 export const canonicalComponents = {
+  ProductionOrderAmendments: {
+    file:'components/threadflo/production/ProductionOrderAmendments.tsx',
+    section:'2774:6079', frames:['2774:6085','2774:6116','2774:6150','2774:6181','2774:6209','2774:6239'],
+    components:['554:166','370:121','370:215','1736:234'],
+    rule:'Latest owner-approved Edit / Request Change contract. Unissued remainder may split into an audited new plan item; original issued identity, quantity, worker and instructions never change. Only explicit existing piece identities may be amended after recorded worker acceptance. Refusal requires actual boutique receipt before linked reissue. Stock, custody, charges and money never change on a request or response. Sales F33/O38 entry conflict is recorded separately, not silently superseded.',
+  },
   ProductionIssue: {
     file:'components/threadflo/production/JobIssueSurface.tsx',nodes:['2435:4418','2435:4439','2435:4474','2435:4504','2435:4542','2435:4611','2435:4642'],
     rule:'Real source quantities, original plan item/instruction snapshots, bounded plan/stock/worker selectors. Optional work rates stay out of physical Issue. Confirmation hands over once; slip/printing/sharing are readonly.',
@@ -14,7 +20,7 @@ export const canonicalComponents = {
   },
   ProductionPlans: {
     file:'components/threadflo/production/ProductionOrders.tsx',frames:['2435:5061','2435:5079','2435:5150','2435:5173','2435:5196','2435:5289','2435:7324','2435:7348'],
-    rule:'Normal workspace shows unfinished derived plans only. Contextual zero/one/multi-source partial selection preserves every original SO/line snapshot. Planning never makes stock. Linked/issued edit semantics remain an explicit authority gate, not an invented revision operation.',
+    rule:'Normal workspace shows unfinished derived plans only. Contextual zero/one/multi-source partial selection preserves every original SO/line snapshot. Planning never makes stock. Linked/issued editing uses the later explicit 2774:6079 contract; historical Sales entry-frame conflicts remain separately recorded.',
   },
   ProductionTransfers: {
     file:'components/threadflo/production/TransferWorkspace.tsx',frames:['2435:5323','2435:5351','2435:5380','2435:5404','2435:5425','2435:5454','2435:5478','2435:5499','2435:5528','2435:5549','2435:5578','2435:5599','2435:5628','2435:5661','2435:5727','2435:5756','2435:5780','2435:5807','2435:7206','2435:7227'],

@@ -1,0 +1,95 @@
+{
+  "tables": [
+    {
+      "relname": "production_change_reissues",
+      "relrowsecurity": true,
+      "anon_read": false,
+      "authenticated_write": false
+    },
+    {
+      "relname": "production_change_requests",
+      "relrowsecurity": true,
+      "anon_read": false,
+      "authenticated_write": false
+    },
+    {
+      "relname": "production_change_responses",
+      "relrowsecurity": true,
+      "anon_read": false,
+      "authenticated_write": false
+    },
+    {
+      "relname": "production_order_revisions",
+      "relrowsecurity": true,
+      "anon_read": false,
+      "authenticated_write": false
+    }
+  ],
+  "functions": [
+    {
+      "proname": "audit_production_order_edit",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false
+    },
+    {
+      "proname": "commit_production_order_amendment",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false
+    },
+    {
+      "proname": "guard_production_amendment_history",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false
+    },
+    {
+      "proname": "guard_production_issued_instructions",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false
+    },
+    {
+      "proname": "link_production_rejected_reissue",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false
+    },
+    {
+      "proname": "production_amendment_scope",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false
+    },
+    {
+      "proname": "production_order_amendment_context",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false
+    },
+    {
+      "proname": "production_order_edit_items",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=\"\""
+      ],
+      "anon_execute": false
+    }
+  ]
+}
+PASS local catalog security audit: four RLS private history tables; eight private invoker functions with empty search_path; no anonymous execution or authenticated writes.
