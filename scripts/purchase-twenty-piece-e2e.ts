@@ -131,6 +131,7 @@ async function main() {
     assert.equal(await accountingCount(), 1); assert.equal(Number((await invoice()).total), 9240);
     assert.deepEqual(await post("/api/purchase-invoices/receiving", receiveIntent), receiveResult);
     assert.deepEqual(await pieces(), twenty, "Exact receipt replay creates neither pieces nor replacement barcodes");
+    await expect(page.getByRole("button", { name: /^Received items/ })).toContainText("20 of 20 pcs received");
     await page.screenshot({ path: `${out}/node-2387-4739-390.png` });
     await page.reload(); await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
     await expect(page.getByRole("button", { name: /^Received items/ })).toContainText("20");
@@ -150,6 +151,17 @@ async function main() {
     await original.getByRole("button", { name: "Fit", exact: true }).click();
     await original.locator("footer").getByRole("button", { name: "Back to purchase", exact: true }).click();
     await expect(original).toHaveCount(0);
+    await page.locator(".purchase-recorded-actions").getByRole("button", { name: "View ›", exact: true }).click();
+    const originalEntry = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
+    await expect(originalEntry.getByRole("button", { name: "Confirm purchase", exact: true })).toHaveCount(0);
+    await page.screenshot({ path: `${out}/node-2387-7338-390.png` });
+    await originalEntry.getByRole("button", { name: "Back to recorded purchase", exact: true }).click();
+    await page.getByRole("button", { name: /^History & linked records/ }).click();
+    const initialHistory = page.getByRole("dialog", { name: "Purchase history", exact: true });
+    await expect(initialHistory.locator(".purchase-history-summary")).toContainText("12 pcs Cotton kurta");
+    await expect(initialHistory.locator(".purchase-history-summary")).toContainText("8 pcs Kids shirt");
+    await page.screenshot({ path: `${out}/node-2387-8218-390.png` });
+    await initialHistory.locator(".tf-primary-action-bar").getByRole("button", { name: "Back to purchase", exact: true }).click();
     await page.getByRole("button", { name: /^Share purchase files$/ }).click();
     const originalFiles = page.getByRole("dialog", { name: "Share purchase", exact: true });
     await expect(originalFiles.getByRole("checkbox")).toHaveCount(3);
@@ -282,12 +294,12 @@ async function main() {
     await page.goto(`${base}/r/${purchase}`); await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
     await page.getByRole("button", { name: /^History & linked records/ }).click();
     const historyDialog = page.getByRole("dialog", { name: "Purchase history", exact: true });
-    await expect(historyDialog.locator(`a[href*="event=${returnResult.id}"]`)).toBeVisible();
-    await expect(historyDialog.locator(`a[href*="event=${correctionIntent.id}"]`)).toBeVisible();
+    await expect(historyDialog.getByRole("link", { name: "Purchase return recorded View", exact: true })).toHaveAttribute("href", `/purchase/purchase-returns?purchase=${purchase}&event=${returnResult.id}`);
+    await expect(historyDialog.getByRole("link", { name: "Amount correction recorded View", exact: true })).toHaveAttribute("href", `/purchase/purchase-returns?purchase=${purchase}&mode=correction&event=${correctionIntent.id}`);
     await page.screenshot({ path: `${out}/node-2387-10074-390.png` });
     await historyDialog.locator(".tf-primary-action-bar").getByRole("button", { name: "Back to purchase", exact: true }).click();
     const manualPurchases: { id: string; kind: string; total: number }[] = [];
-    for (const kind of ["new", "existing"] as const) {
+    for (const kind of ["new", "existing", "existing-single"] as const) {
       const line = structuredClone(kind === "new" ? draft.lines[1] : recorded.document.lines[0]);
       line.id = randomUUID();
       if (kind === "new") { line.pid = ""; line.code = ""; line.supplierCode = `MANUAL-${token}`; delete line.selectedProductId; }
@@ -297,10 +309,14 @@ async function main() {
         line.receivedQty = 12;
         line.receiptPartitions = JSON.stringify([{ id: randomUUID(), colour: "Navy", size: "M", quantity: 7, location }, { id: randomUUID(), colour: "Navy", size: "M", quantity: 1, location: secondLocation }, { id: randomUUID(), colour: "Navy", size: "L", quantity: 4, location: secondLocation }]);
       }
+      if (kind === "existing-single") {
+        line.receivedQty = 12;
+        line.receiptPartitions = JSON.stringify([{ id: randomUUID(), colour: "Navy", size: "M", quantity: 8, location }, { id: randomUUID(), colour: "Navy", size: "L", quantity: 4, location }]);
+      }
       const manual: VoucherDocument = { id: randomUUID(), form: "pe", conf: {}, history: [], h: { ...draft.h, purchase_manual_entry: true, physical_receipt_confirmed: false, bill_no: `MANUAL-${kind}-${token}` }, lines: [line] };
       delete manual.h.capture_pages;
       const prepared = (await post("/api/purchase-invoices/identity", { document: manual })).document;
-      if (kind === "existing") assert.equal(prepared.lines[0].pid, line.pid, "Saved manual item keeps its original canonical product");
+      if (kind !== "new") assert.equal(prepared.lines[0].pid, line.pid, "Saved manual item keeps its original canonical product");
       const manualKey = `threadflo:draft:v1:${me.businessId}:${me.id}:${entity}:pe:${manual.id}`;
       await json(await context.request.put(base + "/api/visual-decomposition/draft", { data: { key: manualKey, businessId: me.businessId, savedAt: Date.now(), doc: prepared } }));
       await page.goto(`${base}/purchase/purchase-entry?draft=${manual.id}`);
@@ -325,7 +341,7 @@ async function main() {
       await page.goto(`${base}/r/${manualRecord.purchaseId}`);
       await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
       await page.getByRole("button", { name: /^Accounting / }).waitFor();
-      await page.screenshot({ path: `${out}/node-2387-${kind === "new" ? "6332" : "6604"}-390.png` });
+      if (kind !== "existing") await page.screenshot({ path: `${out}/node-2387-${kind === "new" ? "6332" : "6604"}-390.png` });
       if (kind === "existing") {
         await expect(page.locator(".purchase-recorded-summary").first()).toContainText("2 locations");
         await page.screenshot({ path: `${out}/node-2387-4789-390.png` });
@@ -341,7 +357,7 @@ async function main() {
       await sharing.getByRole("button", { name: "Preview", exact: true }).click();
       const sharedPreview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
       await expect(sharedPreview.getByRole("button", { name: "Confirm purchase", exact: true })).toHaveCount(0);
-      if (kind === "new") await page.screenshot({ path: `${out}/node-2387-7338-390.png` });
+
       await sharedPreview.getByRole("button", { name: "Back to recorded purchase", exact: true }).click();
       await expect(sharing).toBeVisible();
       for (const width of [320, 360, 430]) {
@@ -366,6 +382,8 @@ async function main() {
         const refusal = await refusing; assert.equal(refusal.status(), 409);
         const conflict = await refusal.json(); assert.equal(conflict.duplicates[0].id, manualRecord.purchaseId);
         const duplicates = page.getByRole("dialog", { name: "Possible duplicate purchase", exact: true });
+        await expect(duplicates).toBeVisible();
+        await duplicates.getByRole("link", { name: "Review recorded purchase", exact: true }).click({ trial: true });
         await expect(duplicates.getByRole("link", { name: "Review recorded purchase", exact: true })).toHaveAttribute("href", `/r/${manualRecord.purchaseId}`);
         await page.screenshot({ path: `${out}/node-2387-3579-390.png` });
         expectedRefusalDrafts.push(duplicate.id);
@@ -375,6 +393,7 @@ async function main() {
         assert.equal(Number((await db.query("select count(*) from purchase_entries where business_group_id=$1 and supplier_id=$2 and invoice_number=$3", [me.businessId, supplier.id, manual.h.bill_no])).rows[0].count), 1);
         await page.goto(`${base}/r/${manualRecord.purchaseId}`); await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
       }
+      if (kind === "existing-single") { manualPurchases.push({ id: manualRecord.purchaseId, kind, total: expectedTotal }); continue; }
       await page.getByRole("link", { name: /^Return or adjust/ }).click();
       await page.getByRole("button", { name: "Choose items & quantities", exact: true }).click();
       await page.getByPlaceholder("Search or scan to add return item").fill(kind === "new" ? "White 6Y" : "Navy M");
@@ -399,6 +418,17 @@ async function main() {
       assert.equal(Number(remaining), Number(line.qty) - returnCount);
       manualPurchases.push({ id: manualRecord.purchaseId, kind, total: expectedTotal });
     }
+    await page.goto(base + "/more");
+    await page.getByRole("heading", { name: "More", exact: true }).waitFor();
+    await page.screenshot({ path: `${out}/node-2387-8269-390.png` });
+    await page.goto(`${base}/products/${recorded.document.lines[0].pid}`);
+    await page.getByRole("heading").first().waitFor();
+    await expect(page.locator("body")).toContainText("Cotton kurta");
+    await page.screenshot({ path: `${out}/node-2389-7048-390.png` });
+    await page.goto(`${base}/more/parties/${supplier.id}`);
+    await page.getByRole("heading").first().waitFor();
+    await expect(page.locator("body")).toContainText(supplier.name);
+    await page.screenshot({ path: `${out}/node-2389-7090-390.png` });
     const anonymous = await browser.newContext();
     for (const source of originalSources) {
       const response = await anonymous.request.get(base + source.url);

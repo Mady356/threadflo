@@ -21,6 +21,7 @@ async function main() {
   assert.equal((await db.query("select 1 from pg_tables where schemaname='public'")).rowCount,0,'Refusing a nonempty database.');
   await purchaseFinancialFixture({exec:(sql:string)=>db.query(sql),query:(sql:string,values?:unknown[])=>db.query(sql,values)} as unknown as PGlite);
   await db.query(await readFile('supabase/migrations/20261120222635_purchase_retained_unit_financial_basis.sql','utf8'));
+  await db.query(await readFile('supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql','utf8'));
   await db.query("set statement_timeout='15s'");
   async function post(){
    const doc:VoucherDocument={id:randomUUID(),form:'pe',h:{item_identity_version:3,purchase_receiving_version:1,physical_receipt_confirmed:true,party:id(4),supplier_name:'Kalpana',company_entity_id:id(3),godown:id(5),bill_no:randomUUID(),date:'2026-10-01',reverse:false,tax_treatment:'cgst_sgst',round_off:0},conf:{},history:[],lines:[{id:randomUUID(),pid:'',name:'Finance race fixture',code:'',supplierCode:randomUUID(),category:'kurta',qty:10,receivedQty:10,unit:'pcs',rate:100,gst:5,hsn:'6204',receiptPartitions:JSON.stringify([{id:'navy-m',colour:'Navy',size:'M',quantity:10,location:id(5)}])}]};

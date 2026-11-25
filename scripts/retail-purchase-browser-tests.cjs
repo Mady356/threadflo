@@ -274,14 +274,18 @@ let browser;
       },
     }),
   );
+  let queuedPrintJob, resolvedUnknownPrint = false;
   await page.route("**/api/retail/purchase-labels**", (r) => {
     if (r.request().method() === "GET") {
-      assert.equal(new URL(r.request().url()).searchParams.get("scope"), "all");
+      const params = new URL(r.request().url()).searchParams;
+      assert.equal(params.get("scope"), "all");
+      if (params.has("scopeVersion")) { assert.equal(params.get("scopeVersion"), "a".repeat(64)); resolvedUnknownPrint = true; }
       return r.fulfill({
         json: {
           units,
           scope: "all",
           scopeVersion: "a".repeat(64),
+          job: params.has("scopeVersion") ? queuedPrintJob : null,
           reference: "PUR-1042",
           layout: {
             widthMm: 50,
@@ -308,7 +312,8 @@ let browser;
     printBody = r.request().postDataJSON();
     assert.equal(printBody.scope, "all");
     assert.equal(printBody.scopeVersion, "a".repeat(64));
-    return r.fulfill({ json: { job: { id: randomUUID(), status: "queued" } } });
+    queuedPrintJob = { id: randomUUID(), status: "queued" };
+    return r.fulfill({ json: { job: queuedPrintJob } });
   });
   await page.goto(base + "/purchase", { waitUntil: "domcontentloaded" });
   await page
@@ -487,6 +492,17 @@ let browser;
     "reopening retains original job, no silent reprint",
   );
   await page.screenshot({ path: out + "/purchase-labels-390.png" });
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find(key => key.startsWith("threadflo:retail-labels:") && key.endsWith(":all"));
+    const pending = JSON.parse(localStorage.getItem(key));
+    pending.job = null; // Lost acknowledgment: keep the original UUID and exact selection.
+    localStorage.setItem(key, JSON.stringify(pending));
+  });
+  await page.getByRole("button", { name: "Print labels Choose ›", exact: true }).click();
+  await page.getByText("Labels queued", { exact: true }).waitFor();
+  assert.equal(resolvedUnknownPrint, true, "An unresolved request queries its retained stock scope");
+  assert.equal(printRequests, 1, "Recovering a lost print acknowledgment creates no new request");
   await page.getByRole("button", { name: "Done", exact: true }).click();
   for (const width of [360, 412, 1440]) {
     await page.setViewportSize({ width, height: 844 });

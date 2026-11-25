@@ -309,12 +309,13 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
   await page.getByLabel("Cotton kurta GST rate %", { exact: true }).fill("5");
   await page.getByRole("button", { name: "Apply item details", exact: true }).click();
   await expect(page.locator(".purchase-review-attention")).toHaveCount(0);
+  writeFileSync(out + "/tax-correction-diagnostic.txt", await page.locator("body").innerText());
   await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeEnabled();
   const allocationDraft = structuredClone(document); allocationDraft.h.purchase_manual_entry = false;
-  allocationDraft.h.physical_receipt_confirmed = true; delete allocationDraft.sourceTotal;
+  allocationDraft.h.physical_receipt_confirmed = true; // Preserve the actual9240 supplier total while testing the independent allocation error.
   allocationDraft.lines[0].receiptVariantPlan = JSON.stringify([{ colour: "Navy", size: "M", quantity: 8 }, { colour: "Navy", size: "L", quantity: 4 }]);
   allocationDraft.lines[0].receiptPartitions = JSON.stringify([{ id: "m", colour: "Navy", size: "M", quantity: 6, location: main }, { id: "l", colour: "Navy", size: "L", quantity: 4, location: main }]);
-  await openDraft(allocationDraft);
+  const allocationCurrent = await openDraft(allocationDraft);
   await expect(page.locator(".purchase-item-validation")).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toHaveCount(0);
   await capture(page, out, "2389:6913", ["Under-assigned known variants are flagged at the original invoice line.", "The UI offers the existing quantity editor; it does not invent an M/L split or post stock."]);
@@ -324,6 +325,7 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.locator(".purchase-receiving-action").click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
+  writeFileSync(out + "/allocation-correction-diagnostic.json", JSON.stringify({ body: await page.locator("body").innerText(), doc: await stored(allocationCurrent.key) }, null, 2));
   await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeEnabled();
 };
 

@@ -1,0 +1,18 @@
+/* The decision must occupy the native top layer above the document preview. */
+.tf-app.tf-approved dialog.purchase-duplicate-dialog[open] {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  font: inherit;
+}
+.purchase-duplicate-dialog::backdrop {
+  background: transparent;
+}
