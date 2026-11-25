@@ -1,0 +1,42 @@
+{
+  "suite": "gap-twenty-actual-1",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/gap-twenty-1",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T02:29:00.411810+00:00",
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "832d15c0a18a9268985d6c3e09366f43200e46a020ca8693a0d3bc9cbfebff2c",
+  "workingTreeCodeDiffSha256": "8cc42317c2188da6d06e604d935ed2c62dcff6c85b6b67a8eb1561e9cd0ed7ec",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M next-env.d.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+PASS actual local browser/API/Postgres: 20 invoiced / 16 received / later4; full9240 liability; same Purchase, immutable original pieces and barcodes, one accounting event, exact replay and reload.
+
+{
+  "suite": "gap-twenty-actual-1",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/gap-twenty-1",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T02:29:00.411810+00:00",
+  "finishUtc": "2026-11-25T02:29:28.073066+00:00",
+  "seconds": 27.66,
+  "exitCode": 0,
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "832d15c0a18a9268985d6c3e09366f43200e46a020ca8693a0d3bc9cbfebff2c",
+  "workingTreeCodeDiffSha256": "8cc42317c2188da6d06e604d935ed2c62dcff6c85b6b67a8eb1561e9cd0ed7ec",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M next-env.d.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/gap-twenty-actual-1.log"
+}

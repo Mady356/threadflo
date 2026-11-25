@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-25T02:59:08.331704+00:00",
+  "mappedStates": 142,
+  "mappedMissingFromLive": [],
+  "otherPageFrames": [
+    "2389:7218",
+    "2393:3612",
+    "2393:3642"
+  ],
+  "sectionCounts": {
+    "01 \u00b7 Purchase home & navigation": 8,
+    "02 \u00b7 Invoice capture & recovery": 11,
+    "03 \u00b7 Review, item masters & documents": 26,
+    "04 \u00b7 Receiving, locations & partial stock": 18,
+    "05 \u00b7 Manual purchase & supplier/item selection": 21,
+    "06 \u00b7 Recorded purchases, documents & More": 24,
+    "07 \u00b7 Purchase returns & corrections": 34
+  },
+  "sourceImagesReusedWithVerifiedHashes": true
+}

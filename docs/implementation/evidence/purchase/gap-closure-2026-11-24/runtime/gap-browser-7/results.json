@@ -1,0 +1,15 @@
+{
+  "result": "PASS",
+  "fictionalApiFixtures": true,
+  "returnCalls": 2,
+  "correctionCalls": 2,
+  "returnAllocations": 3,
+  "widths": [
+    320,
+    360,
+    390,
+    430,
+    1440
+  ],
+  "errors": []
+}

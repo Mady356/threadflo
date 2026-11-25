@@ -1,0 +1,43 @@
+{
+  "suite": "gap-workflow",
+  "command": [
+    "npm",
+    "run",
+    "test:workflow-corrections"
+  ],
+  "startUtc": "2026-11-25T02:35:24.401661+00:00",
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "d328e15f4200bc5573becab3a2c365a01b4be01a74b39c8c93ec3232b8d4d61a",
+  "workingTreeCodeDiffSha256": "c6807e8e9a33669e341a9b840e1a6e727c1fde1f8fbed573c3d32fab15fb093a",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+> satvaseekr-os@0.1.0 test:workflow-corrections
+> node --import tsx scripts/workflow-correction-tests.ts && node --import tsx scripts/transfer-lifecycle-tests.ts && node --import tsx scripts/master-code-corrections-tests.ts
+
+PASS shared customer creation/search/profile identity, optional phones, full address/type persistence, same-request replay, phone collision, literal search, old-client field preservation, stale revision, role/entity fences and zero stock/payment effects.
+PASS read-only source-linked customer/supplier accounts: net invoice due, receipts/refunds, spendable versus document credit, original due dates, unapplied supplier credit without cross-invoice netting, drafts/entity exclusion, permissions, pagination and no stock effects.
+PASS draft rename/discard/restore CAS, replay, creator isolation, issued guard; optional-phone customer edits, immutable note replay, stale-profile rejection and no stock/payment effects.
+PASS workflow corrections: six missing-code fallback positions; saved-demand scope/role/revision checks; remaining Make quantities only; authoritative source snapshots; idempotent single plan; no stock; independent employees with no login or grants; godown identity and zero stock effects.
+PASS real SQL transfer lifecycle: draft no effects; dispatch unavailable at both locations; partial/final arrival; exact retry; no duplicate moves; original reservation/hold/barcode/cost retained; role fence; conserved quantities.
+PASS real SQL: editable code at zero-stock master creation; duplicate/current/alias namespace; creation replay; future grouped rules including size; immutable versions/CAS/retry/roles; existing codes/barcodes unchanged; exact ambiguous alias lookup and branch fences.
+
+{
+  "suite": "gap-workflow",
+  "command": [
+    "npm",
+    "run",
+    "test:workflow-corrections"
+  ],
+  "startUtc": "2026-11-25T02:35:24.401661+00:00",
+  "finishUtc": "2026-11-25T02:35:27.390573+00:00",
+  "seconds": 2.99,
+  "exitCode": 0,
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "d328e15f4200bc5573becab3a2c365a01b4be01a74b39c8c93ec3232b8d4d61a",
+  "workingTreeCodeDiffSha256": "c6807e8e9a33669e341a9b840e1a6e727c1fde1f8fbed573c3d32fab15fb093a",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/gap-workflow.log"
+}

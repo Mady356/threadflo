@@ -1,0 +1,78 @@
+{
+  "suite": "gap-accounting",
+  "command": [
+    "npm",
+    "run",
+    "test:accounting"
+  ],
+  "startUtc": "2026-11-25T02:33:30.232392+00:00",
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "47963f38a4fa7a43671ffa08683120564c272ed0733c0099e71db3c07037cac2",
+  "workingTreeCodeDiffSha256": "ca2206c29a6481e33fcf23100ed4f0b983ad1969328ddbfb93550d89e2bbc8ff",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+> satvaseekr-os@0.1.0 test:accounting
+> ACCOUNTING_USE_MEMORY=1 esbuild scripts/accounting-integration-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.accounting-test.bundle.cjs && ACCOUNTING_USE_MEMORY=1 node scripts/.accounting-test.bundle.cjs
+
+
+  scripts/.accounting-test.bundle.cjs  1.2mb ⚠️
+
+⚡ Done in 31ms
+
+✓ token encryption round-trip
+
+✓ oauth state generation + validation
+
+✓ customer / supplier / item mappers
+
+✓ invoice / bill / return mappers
+
+✓ match scoring
+
+✓ webhook signature rejection
+
+✓ event mapping + backoff
+
+✓ idempotent entity links + outbox does not block
+
+✓ AccountingService sanitize never exposes tokens
+
+✓ multi-data-center api domain is stored as-is
+
+✓ repeated enqueue keeps one open event
+
+✓ uncertain remote lookup does not authorize a second create
+
+✓ reports do not invent figures
+
+✓ tally connector does not post
+
+✓ enqueue without a connection is kept for later
+
+✓ stale processing is claimed again
+
+✓ scoped worker cannot reclaim another business's stale event
+
+All accounting integration tests passed.
+
+
+{
+  "suite": "gap-accounting",
+  "command": [
+    "npm",
+    "run",
+    "test:accounting"
+  ],
+  "startUtc": "2026-11-25T02:33:30.232392+00:00",
+  "finishUtc": "2026-11-25T02:33:30.745429+00:00",
+  "seconds": 0.51,
+  "exitCode": 0,
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "47963f38a4fa7a43671ffa08683120564c272ed0733c0099e71db3c07037cac2",
+  "workingTreeCodeDiffSha256": "ca2206c29a6481e33fcf23100ed4f0b983ad1969328ddbfb93550d89e2bbc8ff",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/gap-accounting.log"
+}

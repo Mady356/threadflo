@@ -1,0 +1,72 @@
+{
+  "rows": [
+    {
+      "class": "purchase-review-search",
+      "bounds": {
+        "x": 0,
+        "y": 80,
+        "width": 390,
+        "height": 88,
+        "top": 80,
+        "right": 390,
+        "bottom": 168,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "height": 88,
+      "contentHeight": 88,
+      "css": {
+        "display": "block",
+        "flex": "0 0 auto",
+        "position": "static"
+      }
+    },
+    {
+      "class": "retail-purchase purchase-review-content",
+      "bounds": {
+        "x": 0,
+        "y": 168,
+        "width": 390,
+        "height": 525,
+        "top": 168,
+        "right": 390,
+        "bottom": 693,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "height": 525,
+      "contentHeight": 1109,
+      "css": {
+        "display": "flex",
+        "flex": "1 1 0%",
+        "position": "static"
+      }
+    },
+    {
+      "class": "purchase-source-card",
+      "bounds": {
+        "x": 20,
+        "y": 177,
+        "width": 350,
+        "height": 91.5,
+        "top": 177,
+        "right": 370,
+        "bottom": 268.5,
+        "left": 20
+      },
+      "scrollTop": 0,
+      "height": 90,
+      "contentHeight": 90,
+      "css": {
+        "display": "grid",
+        "flex": "0 0 auto",
+        "position": "static"
+      }
+    }
+  ],
+  "scroll": {
+    "x": 0,
+    "y": 0
+  },
+  "focus": "<body><div hidden=\"\"><!--$--><!--/$--></div><script src=\"/_next/static/chunks/webpack.js?v=1795575144201\" id=\"_R_\" async=\"\"></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,\"6:I[\\\"(app-pages-browser)/../../../Users/maadhavangupta/Downloads/CS/threadf"
+}

@@ -1,0 +1,24 @@
+{
+  "file": "local-received-partial-390.png",
+  "state": "local-received-partial",
+  "figmaNode": null,
+  "route": "/purchase/purchase-entry?draft=d6d10afa-edeb-4c7b-97c7-6eb2bd56b2df",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "Actual isolated local Auth/Postgres/private Storage with fictional data; no substituted API responses",
+  "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceFingerprint": "1300cb65af82cf00a05392a5975833f90c05c7eab92f08b16a8fc09e9cfc8758",
+  "capturedAt": "2026-11-25T02:47:47.902Z",
+  "title": "threadflo",
+  "headings": [
+    "Review purchase",
+    "Received items"
+  ],
+  "nodeAnnotations": [
+    "2387:2047",
+    "2387:4277"
+  ],
+  "frameworkOverlay": false
+}

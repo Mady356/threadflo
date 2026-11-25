@@ -1,0 +1,75 @@
+{
+  "suite": "gap-changed-eslint-1",
+  "command": [
+    "npx",
+    "eslint",
+    "components/threadflo/purchase-entry/DuplicatePurchase.tsx",
+    "components/threadflo/purchase-entry/InvoiceSource.tsx",
+    "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+    "components/threadflo/retail/ReceiptAllocations.tsx",
+    "components/threadflo/retail/RecordedPurchase.tsx",
+    "components/threadflo/retail/PurchaseEntryPreview.tsx",
+    "components/threadflo/retail/PurchaseLabels.tsx",
+    "components/threadflo/retail/PurchaseLinkedHistory.tsx",
+    "app/api/purchase-invoices/linked-records/route.ts",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T02:27:43.134105+00:00",
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "832d15c0a18a9268985d6c3e09366f43200e46a020ca8693a0d3bc9cbfebff2c",
+  "workingTreeCodeDiffSha256": "8cc42317c2188da6d06e604d935ed2c62dcff6c85b6b67a8eb1561e9cd0ed7ec",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M scripts/purchase-twenty-piece-e2e.ts\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/purchase-entry/DuplicatePurchase.tsx
+  56:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/purchase-entry/InvoiceSource.tsx
+  74:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/purchase-entry/PurchaseEntry.tsx
+   320:5    warning  React Hook useEffect has missing dependencies: 'colourFlow', 'continueColourPhotos', and 'doc'. Either include them or remove the dependency array                                                                                                                                       react-hooks/exhaustive-deps
+   436:5    warning  React Hook useEffect has a missing dependency: 'retailFlow'. Either include it or remove the dependency array                                                                                                                                                                            react-hooks/exhaustive-deps
+   460:6    warning  React Hook useEffect has a missing dependency: 'retailFlow'. Either include it or remove the dependency array                                                                                                                                                                            react-hooks/exhaustive-deps
+   967:844  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  1160:214  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  1290:36   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/retail/ReceiptAllocations.tsx
+   65:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  182:9   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/retail/RecordedPurchase.tsx
+  133:19  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+✖ 11 problems (0 errors, 11 warnings)
+
+
+{
+  "suite": "gap-changed-eslint-1",
+  "command": [
+    "npx",
+    "eslint",
+    "components/threadflo/purchase-entry/DuplicatePurchase.tsx",
+    "components/threadflo/purchase-entry/InvoiceSource.tsx",
+    "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+    "components/threadflo/retail/ReceiptAllocations.tsx",
+    "components/threadflo/retail/RecordedPurchase.tsx",
+    "components/threadflo/retail/PurchaseEntryPreview.tsx",
+    "components/threadflo/retail/PurchaseLabels.tsx",
+    "components/threadflo/retail/PurchaseLinkedHistory.tsx",
+    "app/api/purchase-invoices/linked-records/route.ts",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T02:27:43.134105+00:00",
+  "finishUtc": "2026-11-25T02:27:44.973619+00:00",
+  "seconds": 1.84,
+  "exitCode": 0,
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "832d15c0a18a9268985d6c3e09366f43200e46a020ca8693a0d3bc9cbfebff2c",
+  "workingTreeCodeDiffSha256": "8cc42317c2188da6d06e604d935ed2c62dcff6c85b6b67a8eb1561e9cd0ed7ec",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M scripts/purchase-twenty-piece-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/gap-changed-eslint-1.log"
+}
