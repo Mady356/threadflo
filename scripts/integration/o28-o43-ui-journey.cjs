@@ -2,7 +2,7 @@
  * Production Order and edit is created through the rendered UI → Next routes → PG.
  * Only shell bootstrap / dev identity reads are stubbed (as in sales-production-connected-ui.cjs).
  * Usage: node scripts/integration/o28-o43-ui-journey.cjs <stage>
- *   stages, in order on a fresh DB: orders | o43 | o28 | production   (explore <path> [clicks…] prints an ARIA snapshot)
+ *   stages, in order on a fresh DB: orders | o43 | o28 | production | fixes   (explore <path> [clicks…] prints an ARIA snapshot)
  * Env: EDIT_DB (loopback threadflo_production_fixture_sales_bridge_*), EDIT_BASE, EDIT_TOKEN, EDIT_OUT. */
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -389,6 +389,79 @@ async function snapshot(db) {
       await shot("PROD-nonsource-returnTo-back");
       log.production.nonSourceReturnBackUrl = new URL(page.url()).pathname + new URL(page.url()).search;
       assert.equal(new URL(page.url()).pathname, "/production");
+      save();
+    }
+    if (stage === "fixes") {
+      // Targeted checks after the journey: C01 Back URL cleanup and the over-demand refusal message.
+      const o43 = (await planFor(log.orders.o43.id))[0], batch = (await planFor(log.orders.batchOrigin.id))[0];
+      const other = log.orders.batchSource, list = `${base}/production?section=orders&entity=${entity}`;
+      const back = () => page.getByRole("banner").getByRole("link", { name: "Back" }).or(page.getByRole("banner").getByRole("button", { name: "Back" })).first();
+      const detail = page.getByRole("dialog", { name: "Production Order" });
+      log.fixes = { back: {} };
+      const backCase = async (name, returnTo, extra = "") => {
+        await page.goto(`${list}${extra}&order=${o43.id}${returnTo ? `&returnTo=${encodeURIComponent(returnTo)}` : ""}`);
+        await expect(detail).toBeVisible();
+        await back().click();
+        await expect(detail).toBeHidden();
+        await expect(page.getByRole("region", { name: "Active Production Orders" })).toBeVisible();
+        const after = new URL(page.url());
+        await page.reload();
+        await expect(page.getByRole("region", { name: "Active Production Orders" })).toBeVisible();
+        await page.waitForTimeout(2500);
+        const reopened = await detail.count();
+        await shot(`FIX-back-${name}-after-reload`);
+        log.fixes.back[name] = { afterBack: after.pathname + after.search, reopenedAfterReload: reopened > 0 };
+        assert(!after.searchParams.has("order") && !after.searchParams.has("returnTo"), name);
+        assert.equal(after.searchParams.get("section"), "orders");
+        assert.equal(after.searchParams.get("entity"), entity);
+        assert.equal(reopened, 0, `${name}: reload reopened C01`);
+        return after;
+      };
+      await backCase("direct-no-returnTo", "");
+      await backCase("non-source-returnTo", `/sales/orders?id=${other.id}`);
+      const kept = await backCase("with-list-filter", "", `&sourceOrderFilter=${log.orders.o43.id}`);
+      assert.equal(kept.searchParams.get("sourceOrderFilter"), log.orders.o43.id);
+      // Valid Sales origin still wins.
+      await page.goto(`${list}&order=${o43.id}&returnTo=${encodeURIComponent(`/sales/orders?id=${log.orders.o43.id}`)}`);
+      await expect(detail).toBeVisible();
+      await back().click();
+      await page.waitForURL(/\/sales\/orders\?id=/);
+      log.fixes.back.validSalesOrigin = new URL(page.url()).pathname + new URL(page.url()).search;
+      assert.equal(log.fixes.back.validSalesOrigin, `/sales/orders?id=${log.orders.o43.id}`);
+      await shot("FIX-back-valid-sales-origin");
+      // Over-demand: the other SO line has 2 pcs, 1 planned here after the journey (1 unplanned) → 3 exceeds, 2 is valid.
+      const otherIndex = batch.document.items.findIndex((i) => i.instructions.sourceSnapshot?.sourceOrderId === other.id);
+      const before = await snapshot(db);
+      log.fixes.overDemand = { startQuantity: batch.document.items[otherIndex].quantity, revision: before.productionOrders.find((p) => p.id === batch.id).revision };
+      await page.goto(`${list}&order=${batch.id}`);
+      const setQuantity = async (value) => {
+        await page.getByRole("button", { name: "Edit order", exact: true }).click();
+        const box = page.locator("fieldset").nth(otherIndex).getByRole("spinbutton", { name: "Unissued quantity (pcs)", exact: true });
+        if (!(await box.isVisible())) await page.getByRole("button", { name: "Edit unissued items ›", exact: true }).click();
+        await box.fill(String(value));
+        const response = amendment();
+        await page.getByRole("button", { name: "Save changes", exact: true }).click();
+        const r = await response;
+        return { status: r.status(), body: await r.json().catch(() => null) };
+      };
+      log.fixes.overDemand.refused = await setQuantity(3);
+      assert.equal(log.fixes.overDemand.refused.status, 409);
+      assert.equal(log.fixes.overDemand.refused.body.code, "amendment_not_committed");
+      assert.match(log.fixes.overDemand.refused.body.error, /more than the Sales Order still needs/);
+      await expect(page.getByText(/more than the Sales Order still needs/)).toBeVisible();
+      await shot("FIX-over-demand-refused");
+      assert.deepEqual(await snapshot(db), before, "refused edit changed the database");
+      // Recover in place: the same screen saves a valid correction.
+      log.fixes.overDemand.corrected = await setQuantity(2);
+      assert.equal(log.fixes.overDemand.corrected.status, 200, JSON.stringify(log.fixes.overDemand.corrected.body));
+      await page.waitForTimeout(800);
+      await shot("FIX-over-demand-corrected");
+      const after = await snapshot(db);
+      const plan = after.productionOrders.find((p) => p.id === batch.id);
+      log.fixes.overDemand.after = { revision: plan.revision, items: plan.items.map((i) => i.quantity), allocations: after.planAllocations.filter((a) => a.production_order_id === batch.id) };
+      assert.deepEqual(after.salesOrders, before.salesOrders);
+      assert.equal(after.stockMovements, 0);
+      assert.equal(after.jobIssues, 0);
       save();
     }
     if (stage === "explore") {

@@ -4981,7 +4981,7 @@
      "productionOriginBack": "PASS"
     },
     "evidence": "docs/integration/four-module/evidence/o28-o43-ui/",
-    "integrationNote": "C01 Back: origin Sales Order only when it is one of the order's sources; Production entry (and a non-source returnTo) returns to Production"
+    "integrationNote": "C01 Back: origin Sales Order only when it is one of the order's sources; Production entry (and a non-source returnTo) returns to Production, clearing order/returnTo from the URL so reload stays on the list"
    },
    "exception": null,
    "owner": "Production"

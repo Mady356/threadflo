@@ -27,7 +27,7 @@ INTEGRATION_NOTES = {
     "2574:5427": ("More production record 'Open production workflow' now opens canonical C01 (?order=) with Back to the More record", "More + Production"),
     "2464:15042": ("O28 'Edit ›' opens canonical C01 (?order=<id>&returnTo=<origin SO>). Sales Orders/Make lines created in the Sales UI; batch quantity edit saved (2→1) and over-demand increase refused (409, nothing changed)", "Production + Sales owner"),
     "2464:15988": ("O43 'Edit ›' opens canonical C01; Sales-UI-created SO; C02 note saved, persisted after reload; Back to origin SO", "Production + Sales owner"),
-    "2774:6085": ("C01 Back: origin Sales Order only when it is one of the order's sources; Production entry (and a non-source returnTo) returns to Production", "Production"),
+    "2774:6085": ("C01 Back: origin Sales Order only when it is one of the order's sources; Production entry (and a non-source returnTo) returns to Production, clearing order/returnTo from the URL so reload stays on the list", "Production"),
     "2774:6116": ("C02 Customer contact / Internal notes are named by their wrapping <label> (Chrome AX: labelwrapped); keyboard focus visible", "Production"),
 }
 # Current-head statuses backed by the O28/O43 Sales-UI journey (scripts/integration/o28-o43-ui-journey.cjs).

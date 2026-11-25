@@ -29,6 +29,13 @@ async function rpc(name: string, args: Record<string, unknown>) {
     const { code, message = "" } = error as { code?: string; message?: string };
     if (code === "42501")
       throw new AuthError("This work is not authorised in this store.", 403);
+    if (code === "40001" && message === "demand_already_planned")
+      // Same rolled-back code as other conflicts (client reloads); only the explanation differs.
+      throw new AuthError(
+        "This quantity is more than the Sales Order still needs. Keep it at or below the quantity left to plan for that Sales Order line, or change the Sales Order first. Nothing changed.",
+        409,
+        "amendment_not_committed",
+      );
     if (code === "40001")
       throw new AuthError(
         "The plan, piece custody or response changed. Keep the original request and reload before making a different change.",

@@ -528,6 +528,14 @@ export function ProductionOrders({
     setNotice("");
     setError("");
     setRefresh((value) => value + 1);
+    // Leaving a linked detail: drop its params (keep section/entity/filters) so reload stays on the list.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("order") || url.searchParams.has("returnTo")) {
+      url.searchParams.delete("order");
+      url.searchParams.delete("returnTo");
+      opening.current = "";
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
+    }
   }
   function change(fn: (draft: ProductionOrder) => void) {
     if (blocked || !draft) return;
