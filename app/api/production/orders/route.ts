@@ -8,10 +8,13 @@ import {
   convertCustomerWork,
   convertSalesOrder,
   planProductionLines,
+  linkedProductionOrders,
+  productionOrderPage,
+  productionDemandPage,
 } from "@/lib/server/production-orders";
 import { captureBody } from "@/lib/server/capture-http";
 import { authErrorResponse } from "@/lib/server/auth";
-import { linkedProductionOrders } from "@/lib/server/production-orders";
+import { hashPayload } from "@/lib/server/operational/authz";
 export const runtime = "nodejs";
 export async function GET(request: Request) {
   try {
@@ -19,6 +22,30 @@ export async function GET(request: Request) {
       params = new URL(request.url).searchParams,
       entity = params.get("entity") || "",
       id = params.get("id") || "";
+    if (params.get("view") === "demand")
+      return NextResponse.json(
+        await productionDemandPage(
+          a,
+          entity,
+          params.get("q") || "",
+          Number(params.get("offset") || 0),
+          params.get("source") || "",
+        ),
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    if (params.get("view") === "progress")
+      return NextResponse.json(
+        {
+          ...(await productionOrderPage(a, entity, {
+            id,
+            query: params.get("q") || "",
+            state: params.get("state") || "active",
+            offset: Number(params.get("offset") || 0),
+          })),
+          pending: [],
+        },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
     if (id)
       return NextResponse.json(
         { orders: [await getProductionOrder(a, entity, id)], pending: [] },
@@ -49,7 +76,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const a = await productionActor(request),
-      body = await captureBody(request);
+      body = await captureBody(request),
+      requestHash = hashPayload(body);
     const result = body.planLines
       ? await planProductionLines(a, body)
       : body.sourceOrderId
@@ -74,9 +102,18 @@ export async function POST(request: Request) {
               body.operationId,
               body.order,
             );
-    return NextResponse.json(result, {
-      headers: { "Cache-Control": "no-store" },
-    });
+    return NextResponse.json(
+      {
+        ...result,
+        version: 1,
+        entity: body.entity,
+        operationId: body.operationId,
+        requestHash,
+      },
+      {
+        headers: { "Cache-Control": "no-store" },
+      },
+    );
   } catch (e) {
     return authErrorResponse(e);
   }

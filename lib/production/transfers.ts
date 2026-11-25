@@ -23,10 +23,10 @@ export type Transfer = {
   createdBy: string;
   createdAt: string;
   updatedAt: string;
-  discrepancies?: {id: string; actor: string; at: string; reason: string; lines: {id: string; quantity: number}[]}[];
+  discrepancies?: {id: string; actor: string; at: string; reason: string; lines: {id: string; quantity: number}[];attachmentIds?:string[]}[];
 };
 export type TransferAction = 'save' | 'dispatch' | 'arrive' | 'receive_now' | 'discrepancy';
-export type TransferDiscrepancy = {reason: string; lines: {id: string; quantity: number}[]};
+export type TransferDiscrepancy = {reason: string; lines: {id: string; quantity: number}[];attachmentIds?:string[]};
 export function transferEffects(
   current: Transfer | null,
   input: Transfer,
@@ -119,7 +119,8 @@ export function transferEffects(
       return {id: line.id, quantity: n};
     }).filter(line => line.quantity > 0);
     demand(total > 0, 'Enter at least one discrepancy quantity');
-    document.discrepancies = [...(document.discrepancies || []), {id: operation, actor, at: now, reason: discrepancy.reason.trim(), lines}];
+    demand(!discrepancy.attachmentIds||(Array.isArray(discrepancy.attachmentIds)&&discrepancy.attachmentIds.length<=10&&new Set(discrepancy.attachmentIds).size===discrepancy.attachmentIds.length),'Review discrepancy photos');
+    document.discrepancies = [...(document.discrepancies || []), {id: operation, actor, at: now, reason: discrepancy.reason.trim(), lines,...(discrepancy.attachmentIds?.length?{attachmentIds:[...discrepancy.attachmentIds]}:{})}];
     // Evidence only: unverified goods remain in transit. Nothing is written off
     // or made available at either location by reporting a discrepancy.
     effect.event.payload.discrepancy = document.discrepancies.at(-1);

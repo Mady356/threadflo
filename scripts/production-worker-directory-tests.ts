@@ -19,9 +19,9 @@ async function main(){
  const input={worker:'',workType:'All',filter:'Active',query:'',offset:0,limit:20};
  const first=await productionWorkerPage(actor,entity,input,access);assert(first.directoryAvailable);assert(first.directoryWorkers.some((w:any)=>w.id===idle),'Idle workers remain visible');
  // Rolling deployment retains Completed history while the new function is absent.
- await db.query('alter function production_worker_page(uuid,uuid,uuid,uuid,text,text,text,integer,integer,date) rename to production_worker_page_pending_fixture');
+ await db.query('alter function production_worker_page_for_actor(uuid,uuid,uuid,uuid,uuid,text,text,text,integer,integer,date) rename to production_worker_page_pending_fixture');
  try { const fallback=await productionWorkerPage(actor,entity,{...input,filter:'Completed'},access);assert.equal(fallback.directoryAvailable,false);assert(fallback.jobs.some((j:any)=>j.status==='completed')); }
- finally { await db.query('alter function production_worker_page_pending_fixture(uuid,uuid,uuid,uuid,text,text,text,integer,integer,date) rename to production_worker_page'); }
+ finally { await db.query('alter function production_worker_page_pending_fixture(uuid,uuid,uuid,uuid,uuid,text,text,text,integer,integer,date) rename to production_worker_page_for_actor'); }
  const inventoryUser=randomUUID();await db.query("insert into users(id,name,role) values($1,'Inventory fixture operator','owner')",[inventoryUser]);await db.query("insert into entity_access(user_id,company_entity_id,permissions) values($1,$2,$3)",[inventoryUser,entity,{view:true,godown_transfer:true}]);
  const inventory=await productionHomePage({...actor,userId:inventoryUser,role:'inventory'},entity,{filter:'Active',query:'',offset:0,limit:20});assert.equal(inventory.jobs.length,0);assert(inventory.locations.length>0);assert.equal(inventory.permissions.issue,false);
  const draftIds:string[]=[];

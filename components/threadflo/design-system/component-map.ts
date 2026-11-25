@@ -19,6 +19,22 @@ export const canonicalComponents = {
     frames: ["2472:9040"],
     rule: "Same exact-piece selection controls, native held-first-partial context only when every selected quantity belongs to this SO's actual reservations. Never release and re-reserve while creating the invoice draft.",
   },
+  ProductionIssue: {
+    file:'components/threadflo/production/JobIssueSurface.tsx',nodes:['2435:4418','2435:4439','2435:4474','2435:4504','2435:4542','2435:4611','2435:4642'],
+    rule:'Real source quantities, original plan item/instruction snapshots, bounded plan/stock/worker selectors. Optional work rates stay out of physical Issue. Confirmation hands over once; slip/printing/sharing are readonly.',
+  },
+  ProductionAddAction: {
+    file:'components/threadflo/production/ProductionActions.tsx',node:'1764:209',instances:['2435:5196','2435:5351'],
+    rule:'Existing neutral tertiary action:36px visible inside44px target, exact15px native icon. Not a new Button variant. Search/scan composition remains1026:209.',
+  },
+  ProductionPlans: {
+    file:'components/threadflo/production/ProductionOrders.tsx',frames:['2435:5061','2435:5079','2435:5150','2435:5173','2435:5196','2435:5289','2435:7324','2435:7348'],
+    rule:'Normal workspace shows unfinished derived plans only. Contextual zero/one/multi-source partial selection preserves every original SO/line snapshot. Planning never makes stock. Linked/issued edit semantics remain an explicit authority gate, not an invented revision operation.',
+  },
+  ProductionTransfers: {
+    file:'components/threadflo/production/TransferWorkspace.tsx',frames:['2435:5323','2435:5351','2435:5380','2435:5404','2435:5425','2435:5454','2435:5478','2435:5499','2435:5528','2435:5549','2435:5578','2435:5599','2435:5628','2435:5661','2435:5727','2435:5756','2435:5780','2435:5807','2435:7206','2435:7227'],
+    rule:'Native immediate/dispatch/partial/final/discrepancy grammar with exact lot/piece identities, actual private evidence, source history and original-operation recovery. Delta summaries are truthful; historical before/after location totals are not fabricated.',
+  },
   SearchInput: {
     file: "components/threadflo/ui.tsx",
     frames: ["2188:12371", "2188:12314", "2251:296"],
@@ -248,8 +264,8 @@ export const canonicalComponents = {
   },
   ProductionTask: {
     file: "components/threadflo/production/ProductionTask.tsx",
-    frames: ["2435:4745", "2435:4767", "2435:4791", "2435:4901", "2435:5831"],
-    rule: "Reuses TaskHeader, Button and PrimaryActionBar; native modal is portalled outside the legacy workspace CSS scope. No preview-only device chrome.",
+    frames: ["2435:4745", "2435:4767", "2435:4791", "2435:4901", "2435:5831","2435:5351","2435:5196"],
+    rule: "Reuses TaskHeader, Button and PrimaryActionBar; native modal is portalled outside the legacy workspace CSS scope. No preview-only device chrome or new Button role. Actual long IDs/verified quantities are never replaced with sample references.",
   },
   ProductionInlineAction: {
     file: "components/threadflo/production/IncrementalReceive.tsx",
@@ -297,8 +313,8 @@ export const canonicalComponents = {
   },
   JobIssueSelection: {
     file: "components/threadflo/production/JobListCard.tsx",
-    node: "2251:197",
-    selectedNode: "2251:263",
+    node: "2435:4685",
+    selectedNode: "2435:4715",
     rule: "Selection is not an action-button variant; retained existing issue IDs, destination and review workflow.",
   },
   SalesOrderRevision: {
@@ -366,6 +382,7 @@ export const canonicalComponents = {
 } as const;
 
 export const designPrecedence = [
+  {canonical:'2435:4387',supersedes:['2251:197','2251:263','older Production selection-sheet and prototype-only workspaces'],decision:'The63 consolidated Production frames own these operational homes/tasks. The new in-list receive selection and opt-in incremental receipts do not change historical receipt contracts.32px device chrome is still preview-only.'},
   {
     canonical:'2548:13347 / 2548:13486',
     supersedes:['generic48px primary geometry for these two home-dock instances'],

@@ -52,6 +52,10 @@ export async function salesProductionBridgeFixture() {
       "104_production_receive_batch",
       "20261122052428_production_incremental_receipts",
       "20261124095034_production_reviewed_output_identities",
+      "20261124073300_production_preferred_worker_plan",
+      "20261124100639_production_execution_attachments",
+      "20261125032830_production_order_progress_reads",
+      "20261125041621_production_bounded_demand_reads",
     ])
       await db.exec(await readFile(`supabase/migrations/${name}.sql`, "utf8"));
     const workspace = await readFile(

@@ -16,7 +16,36 @@ import {
   assertDraftVisible,
   visibleProductionJob,
 } from "@/lib/server/store-record-visibility";
+import { boundedBody } from "@/lib/server/vision-storage";
+import {
+  stagePlanMedia,
+  PLAN_MEDIA_LIMIT,
+} from "@/lib/server/production-plan-media";
 export const runtime = "nodejs";
+export async function POST(request: Request) {
+  try {
+    const actor = await productionActor(request),
+      q = new URL(request.url).searchParams;
+    const form = await (
+        await boundedBody(request, PLAN_MEDIA_LIMIT + 65536)
+      ).formData(),
+      file = form.get("file");
+    if (!(file instanceof File))
+      throw new AuthError("Choose a reference file.", 400);
+    return NextResponse.json(
+      await stagePlanMedia(
+        actor,
+        q.get("entity") || "",
+        q.get("order") || "",
+        String(form.get("id") || ""),
+        file,
+      ),
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
+  } catch (e) {
+    return authErrorResponse(e);
+  }
+}
 /** Authorise by the actual plan or immutable issued snapshot, never an asset ID alone. */
 export async function GET(request: Request) {
   try {
@@ -134,12 +163,6 @@ export async function GET(request: Request) {
         },
       });
     }
-    if (
-      !plans.some((p) =>
-        p.items.some((i) => i.instructions.attachmentIds.includes(id)),
-      )
-    )
-      throw new AuthError("Private instruction unavailable", 404);
     const [asset] = await productionLimitedRows(
       "media_assets",
       { id, business_group_id: actor.businessGroupId },
@@ -150,6 +173,16 @@ export async function GET(request: Request) {
       asset.metadata?.entity !== entity ||
       asset.metadata?.bucket !== "threadflo-production-private"
     )
+      throw new AuthError("Private instruction unavailable", 404);
+    const attached = plans.some((p) =>
+      p.items.some((i) => i.instructions.attachmentIds.includes(id)),
+    );
+    const ownStaged =
+      !job &&
+      !plans.length &&
+      asset.uploaded_by === actor.userId &&
+      asset.metadata?.productionPlan === order;
+    if (!attached && !ownStaged)
       throw new AuthError("Private instruction unavailable", 404);
     let bytes: Uint8Array;
     if (productionLocalDB())

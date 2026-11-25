@@ -29,7 +29,7 @@ body:has(.tf-prototype){background:#E8EBE7}
 .tf-app.tf-prototype-production .tf-tab{font-weight:690;gap:4px}
 .tf-app.tf-prototype-production .tf-tab svg{width:21px;height:21px}
 .tf-app.tf-prototype .tf-button{gap:7px}
-.tf-app.tf-prototype .tf-primary-action-bar{border-top:1px solid var(--tf-border);padding:10px 15px;background:var(--tf-card);gap:8px;box-shadow:none}
+.tf-app.tf-prototype .tf-primary-action-bar:not(.production-home-dock):not(.production-task-dock){border-top:1px solid var(--tf-border);padding:10px 15px;background:var(--tf-card);gap:8px;box-shadow:none}
 .tf-app.tf-prototype .tf-search{height:45px;min-height:45px;padding:0 12px;gap:9px;border-radius:10px;box-shadow:none;background:var(--tf-card);border:1px solid var(--tf-border)}
 .tf-app.tf-prototype .tf-search input{font:500 13px/1.45 var(--tf-font);height:100%;padding:0;color:var(--tf-ink)}
 .tf-app.tf-prototype input::placeholder,.tf-app.tf-prototype textarea::placeholder{color:var(--tf-muted);font-weight:450;opacity:1}

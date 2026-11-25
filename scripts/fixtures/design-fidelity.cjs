@@ -158,6 +158,7 @@ const jobs = workers.map((w, i) => ({
         reference: `PRD-${101 + i}`,
         name: i ? "Cotton lining" : "Cotton kurta",
         workType: i ? "Stitching" : "Embroidery",
+        due: "",
         revision: 1,
         status: "planned",
         items: [],

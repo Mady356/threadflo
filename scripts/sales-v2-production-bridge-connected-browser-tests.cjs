@@ -277,7 +277,49 @@ const expect = nativeExpect.configure({ timeout: 30000 });
             .getByRole("button", { name: "Apply invoice rate", exact: true })
             .click();
         }
-        await page.getByRole("button", { name: "UPI", exact: true }).click();
+        // The current approved SO checkout uses its existing payment editor,
+        // not the older standalone checkout's inline method buttons.
+        const orderPayment = page.getByRole("button", { name: /^New payment/ });
+        await expect(
+          orderPayment.or(
+            page.getByRole("button", { name: "UPI", exact: true }),
+          ),
+        ).toBeVisible();
+        if (await orderPayment.count()) {
+          await orderPayment.click();
+          const editor = page.getByRole("dialog", {
+            name: "Payment breakdown",
+            exact: true,
+          });
+          if (
+            !(await editor
+              .getByLabel("Payment method 1", { exact: true })
+              .count())
+          )
+            await editor
+              .getByRole("button", {
+                name: "＋ Add another method",
+                exact: true,
+              })
+              .click();
+          await editor
+            .getByLabel("Payment method 1", { exact: true })
+            .selectOption("UPI");
+          await editor
+            .getByLabel("Amount received 1", { exact: true })
+            .fill(
+              String(
+                order.lines.reduce(
+                  (sum, line) => sum + line.quantity * line.estimatedRate,
+                  0,
+                ),
+              ),
+            );
+          await editor
+            .getByRole("button", { name: "Save allocations", exact: true })
+            .click();
+        } else
+          await page.getByRole("button", { name: "UPI", exact: true }).click();
         await shot(`connected-order-${index}-checkout-real-price-tax`);
         await page
           .getByRole("button", { name: "Review invoice", exact: true })

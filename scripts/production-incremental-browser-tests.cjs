@@ -2,6 +2,7 @@
  * these checks are not a connected browser -> hosted/local database acceptance. */
 const { chromium, expect } = require("@playwright/test");
 const assert = require("node:assert/strict");
+const {createHash}=require('node:crypto');
 const { mkdirSync, writeFileSync } = require("node:fs");
 const fixture = require("./fixtures/design-fidelity.cjs");
 const { reviewedOutputIdentities } = require("tsx/cjs/api").require(
@@ -128,6 +129,7 @@ jobs.forEach((job, index) => {
         else {
           original = body;
           ack = {
+            requestHash:createHash('sha256').update(JSON.stringify(body)).digest('hex'),
             version: 1,
             entity: body.entity,
             operation: body.operation,

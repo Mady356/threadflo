@@ -1,321 +1,654 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Image from "next/image";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Plus, ChevronRight } from "lucide-react";
-import { Button, SearchInput } from "../ui";
-import { PrimaryActionBar, QuantityInput } from "../foundation";
-import { emptyOrder, type ProductionOrder } from "@/lib/production/orders";
-import { ProductionFlow } from "./ProductionFlow";
-import { ProductionSourceEvidence } from "../sales/ProductionSourceEvidence";
-import { DemandPlanning } from "./DemandPlanning";
-import type { UnplannedOrder } from "@/lib/production/demand-planning";
+import { Button, Sheet } from "../ui";
+import { PrimaryActionBar, HomeHeader } from "../foundation";
+import { ProductionTask } from "./ProductionTask";
 import {
-  filterPlanOrders,
-  planWorkLabel,
-  validProductionPlan,
-} from "@/lib/production/plan-work-state";
-import { ApprovedIcon } from "../ApprovedIcon";
+  ProductionPlanMedia,
+  hasPendingPlanMedia,
+} from "./ProductionPlanMedia";
+import { ProductionAddAction, ProductionSearchScan } from "./ProductionActions";
+import {
+  emptyOrder,
+  type ProductionOrder,
+  type ProductionOrderItem,
+} from "@/lib/production/orders";
+import { operationHash } from "@/lib/production/operation-hash";
+import { DemandPlanning } from "./DemandPlanning";
 import { ProductionPlanRecord } from "./ProductionPlanRecord";
+import { ProductionSourceEvidence } from "../sales/ProductionSourceEvidence";
+import type { UnplannedOrder } from "@/lib/production/demand-planning";
+import { validProductionPlan, planWorkLabel } from "@/lib/production/plan-work-state";
 import { validPlanHistory } from "@/lib/production/plan-history";
-import "./production-plan-list.css";
-const PlanScanner = dynamic(() =>
-  import("@/components/os/ProductCodeScannerDialog").then(
-    (module) => module.ProductCodeScannerDialog,
-  ),
+import "./production-issue.css";
+import "./production-orders.css";
+const Scanner = dynamic(
+  () =>
+    import("@/components/os/ProductCodeScannerDialog").then(
+      (module) => module.ProductCodeScannerDialog,
+    ),
+  { ssr: false },
 );
 
 export async function orderJSON(url: string, body?: unknown) {
   const response = await fetch(
-    url,
-    body
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }
-      : { cache: "no-store" },
-  );
-  const data = await response.json();
+      url,
+      body
+        ? {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          }
+        : { cache: "no-store" },
+    ),
+    value = await response.json();
   if (!response.ok)
-    throw Error(data.error || "Production planning unavailable");
-  return data;
+    throw Error(value.error || "Production planning unavailable");
+  return value;
 }
-type Pending = UnplannedOrder;
+type Demand = {
+  id: string;
+  reference: string;
+  revision: number;
+  customer: string;
+  neededBy?: string;
+  sourceKind: "order" | "visit";
+  lines: DemandLine[];
+};
+type DemandLine = {
+  id: string;
+  name: string;
+  code?: string;
+  productId?: string;
+  colour?: string;
+  size?: string;
+  quantity: number;
+  unplanned?: number;
+  unit: string;
+  instructions?: string;
+  instructionVersion?: number;
+  attachmentIds?: string[];
+};
+type Selection = { source: Demand; line: DemandLine; quantity: string };
+type Progress = {
+  state: "planned" | "in_progress" | "completed" | "needs_review";
+  issues: number;
+  activeIssues: number;
+  ambiguous: boolean;
+  items: {
+    itemId: string;
+    unit: string;
+    planned: number;
+    received: number;
+    remaining: number;
+  }[];
+};
+type View = "home" | "choose" | "select" | "form" | "detail" | "created";
+type PlanningRequest = {
+  entity: string;
+  operationId: string;
+  order?: ProductionOrder;
+  planLines?: {
+    orderId: string;
+    lineId: string;
+    revision: number;
+    quantity: number;
+  }[];
+  planDraft?: ProductionOrder;
+  [key: string]: unknown;
+};
+const key = (source: Demand, line: DemandLine) => `${source.id}:${line.id}`;
+const compatibility = (line: DemandLine) =>
+  `${line.productId || line.code?.trim().toLowerCase() || line.name.trim().toLowerCase()}:${line.unit}`;
+const total = (rows: { quantity: number; unit: string }[]) => {
+  const groups = new Map<string, number>();
+  for (const row of rows)
+    groups.set(row.unit, (groups.get(row.unit) || 0) + row.quantity);
+  return [...groups]
+    .map(([unit, quantity]) => `${quantity} ${unit}`)
+    .join(" · ");
+};
+const item = (): ProductionOrderItem => ({
+  id: crypto.randomUUID(),
+  description: "",
+  quantity: 1,
+  unit: "pcs",
+  instructions: { text: "", version: 1, attachmentIds: [] },
+});
+
+/** P23–32/P58/P61–63: plans, not stock. The normal workspace contains only
+ * real unfinished plans. Unplanned Sales demand is a contextual source picker,
+ * not another list of purported Production work. */
 export function ProductionOrders({
   entity,
   user,
   canWrite,
   onIssue,
+  records = false,
 }: {
   entity: string;
   user: string;
   canWrite: boolean;
   onIssue: (order: ProductionOrder) => void;
+  records?: boolean;
 }) {
   const params = useSearchParams(),
-    wanted = params.get("sourceOrder") || "";
-  const wantedPlan = params.get("order") || "";
-  const linkedSource = params.get("sourceOrderFilter") || "";
-  const recorded = params.get("records") === "1";
-  const linkedSourceRef = useRef(linkedSource);
-  linkedSourceRef.current = linkedSource;
-  const [linkedNext, setLinkedNext] = useState<number | null>(null),
-    [linkedLoading, setLinkedLoading] = useState(false);
-  const [scanningPlan, setScanningPlan] = useState(false);
-  const openedPlan = useRef("");
-  const [demandOpen, setDemandOpen] = useState(false),
-    [demandSource, setDemandSource] = useState("");
-  const resumeDemand = useCallback(() => setDemandOpen(true), []);
+    wanted = params.get("order") || "",
+    sourceWanted = params.get("sourceOrder") || "",
+    linkedSource = params.get("sourceOrderFilter") || "";
+  const [salesDemandActive, setSalesDemandActive] = useState(Boolean(sourceWanted)),
+    [salesDemandOpen, setSalesDemandOpen] = useState(Boolean(sourceWanted)),
+    [salesDemand, setSalesDemand] = useState<UnplannedOrder[]>([]),
+    [salesDemandLoading, setSalesDemandLoading] = useState(false),
+    [salesDemandAttempt, setSalesDemandAttempt] = useState(0),
+    [historyFor, setHistoryFor] = useState("");
+  const resumeSalesDemand = useCallback(() => {
+    setSalesDemandActive(true);
+    setSalesDemandOpen(true);
+  }, []);
+  const [view, setView] = useState<View>("home"),
+    [orders, setOrders] = useState<ProductionOrder[]>([]),
+    [progress, setProgress] = useState<Record<string, Progress>>({}),
+    [next, setNext] = useState<number | null>(null),
+    [query, setQuery] = useState(""),
+    [sourceQuery, setSourceQuery] = useState(""),
+    [demand, setDemand] = useState<Demand[]>([]),
+    [selected, setSelected] = useState<Record<string, Selection>>({}),
+    [draft, setDraft] = useState<ProductionOrder | null>(null),
+    [request, setRequest] = useState<PlanningRequest | null>(null),
+    [busy, setBusy] = useState(false),
+    [loading, setLoading] = useState(true),
+    [error, setError] = useState(""),
+    [notice, setNotice] = useState(""),
+    [refresh, setRefresh] = useState(0),
+    [sourceLoading, setSourceLoading] = useState(false),
+    [sourceNext, setSourceNext] = useState<number | null>(null),
+    [history, setHistory] = useState<
+      { id: string; reference: string; status: string }[]
+    >([]),
+    [historyNext, setHistoryNext] = useState<number | null>(null),
+    [historyError, setHistoryError] = useState(""),
+    [historyLoading, setHistoryLoading] = useState(false),
+    [instructions, setInstructions] = useState<{
+      id: string;
+      text: string;
+    } | null>(null),
+    [sourceSheet, setSourceSheet] = useState(false),
+    [scan, setScan] = useState<"plans" | "sources" | null>(null),
+    [quarantined, setQuarantined] = useState(false);
+  const cache = `threadflo:production-order:v1:${user}:${entity}`,
+    lock = useRef(false),
+    generation = useRef(0),
+    opening = useRef(""),
+    moreLock = useRef(false),
+    ready = useRef(false);
+  const selectionReturn = useRef<"choose" | "form">("choose"),
+    selectionBefore = useRef<Record<string, Selection>>({});
+  const demandSequence = useRef(0),
+    demandLast = useRef(""),
+    selectingSources = view === "select";
+  function cancelSelection() {
+    setSelected(selectionBefore.current);
+    setView(selectionReturn.current);
+  }
+  const blocked = busy || Boolean(request) || !canWrite || quarantined;
   useEffect(() => {
-    if (!wantedPlan || openedPlan.current === wantedPlan) return;
+    ready.current = false;
+    ++demandSequence.current;
+    demandLast.current = "";
+    ++generation.current;
+    setRequest(null);
+    setDraft(null);
+    setView("home");
+    setSelected({});
+    setError("");
+    setQuarantined(false);
     try {
-      if (
-        localStorage.getItem(`threadflo:production-order:v1:${user}:${entity}`)
-      ) {
-        setError(
-          "Resolve the retained planning confirmation before opening another record.",
-        );
-        return;
+      const original = JSON.parse(localStorage.getItem(cache) || "null"),
+        saved = JSON.parse(localStorage.getItem(cache + ":draft") || "null");
+      if (original) {
+        if (
+          original.entity !== entity ||
+          typeof original.operationId !== "string"
+        )
+          throw Error("Retained planning scope could not be verified");
+        setRequest(original);
+        setDraft(original.order || original.planDraft || null);
+        setView("form");
+      } else if (saved?.draft?.entity === entity) {
+        if (saved.source) throw Error("Earlier source-linked planning draft requires its original source recovery.");
+        setDraft(saved.draft);
+        setSelected(saved.selected || {});
+        setView("form");
       }
     } catch {
-      setError("Planning recovery storage unavailable.");
+      setQuarantined(true);
+      setError(
+        "Retained planning data could not be read. Your device copy is preserved; do not create a replacement plan.",
+      );
+    }
+    try {
+      if (localStorage.getItem(`threadflo:demand-plan:v1:${user}:${entity}`))
+        resumeSalesDemand();
+    } catch {
+      setQuarantined(true);
+      setError("Planning recovery storage unavailable. Keep this device.");
+    }
+    ready.current = true;
+  }, [cache, entity, user, resumeSalesDemand]);
+  useEffect(() => {
+    if (!request) return;
+    const unload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    const pop = (event: PopStateEvent) => {
+      event.stopImmediatePropagation();
+      window.history.forward();
+      setError("Recover the original planning confirmation before leaving.");
+    };
+    window.addEventListener("beforeunload", unload);
+    window.addEventListener("popstate", pop, true);
+    return () => {
+      window.removeEventListener("beforeunload", unload);
+      window.removeEventListener("popstate", pop, true);
+    };
+  }, [request]);
+  async function loadPage(offset: number, signal?: AbortSignal) {
+    if (linkedSource) {
+      const response = await fetch(`/api/production/orders?${new URLSearchParams({
+        entity, sourceOrder: linkedSource, offset: String(offset),
+      })}`, {cache:"no-store", signal}), body = await response.json();
+      if (!response.ok || !Array.isArray(body.orders) ||
+          !body.orders.every((value: unknown) => validProductionPlan(value, entity)))
+        throw Error(body.error || "Linked Production Orders could not be verified.");
+      return { orders: body.orders as ProductionOrder[], progress: {} as Record<string, Progress>,
+        next: body.next as number | null };
+    }
+    const response = await fetch(
+        `/api/production/orders?${new URLSearchParams({ entity, view: "progress", q: query, state: records ? "completed" : "active", offset: String(offset) })}`,
+        { cache: "no-store", signal },
+      ),
+      body = await response.json();
+    if (!response.ok) throw Error(body.error || "Production plans unavailable");
+    if (!Array.isArray(body.orders) ||
+        !body.orders.every((value: unknown) => validProductionPlan(value, entity)) ||
+        !body.progress || typeof body.progress !== "object")
+      throw Error("Production plans could not be verified. No work status is inferred.");
+    return body as {
+      orders: ProductionOrder[];
+      progress: Record<string, Progress>;
+      next: number | null;
+    };
+  }
+  useEffect(() => {
+    const controller = new AbortController();
+    ++generation.current;
+    setLoading(true);
+    setOrders([]);
+    const timer = setTimeout(() => {
+      void loadPage(0, controller.signal)
+        .then((body) => {
+          if (!controller.signal.aborted) {
+            setOrders(body.orders);
+            setProgress(body.progress);
+            setNext(body.next);
+          }
+        })
+        .catch((reason) => {
+          if (!controller.signal.aborted) setError(reason.message);
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setLoading(false);
+        });
+    }, 200);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+    // The immutable query/scope owns this result generation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entity, query, records, refresh, linkedSource]);
+  async function more() {
+    if (moreLock.current || next === null) return;
+    moreLock.current = true;
+    setLoading(true);
+    const version = generation.current;
+    try {
+      const body = await loadPage(next);
+      if (generation.current === version) {
+        setOrders((old) => [
+          ...old,
+          ...body.orders.filter(
+            (row) => !old.some((prior) => prior.id === row.id),
+          ),
+        ]);
+        setProgress((old) => ({ ...old, ...body.progress }));
+        setNext(body.next);
+      }
+    } catch (reason) {
+      setError((reason as Error).message);
+    } finally {
+      moreLock.current = false;
+      setLoading(false);
+    }
+  }
+  async function open(id: string) {
+    if (request || busy) return;
+    setError("");
+    try {
+      const body = await orderJSON(
+        `/api/production/orders?${new URLSearchParams({ entity, id, view: "progress" })}`,
+      );
+      if (!Array.isArray(body.orders) || body.orders.length !== 1 ||
+          !validProductionPlan(body.orders[0], entity) || body.orders[0].id !== id)
+        throw Error("The original Production Order could not be verified.");
+      setDraft(body.orders[0]);
+      setProgress((old) => ({ ...old, ...body.progress }));
+      setSelected({});
+      setView("detail");
+    } catch (reason) {
+      setError((reason as Error).message);
+    }
+  }
+  useEffect(() => {
+    if (!wanted || opening.current === wanted || !ready.current) return;
+    if (request || quarantined) return;
+    opening.current = wanted;
+    void open(wanted);
+    // Opening a supplied source never replaces an unresolved retained command.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted, entity, request, quarantined]);
+  useEffect(() => {
+    if (!draft || !["detail", "created"].includes(view)) {
+      setHistory([]);
       return;
     }
     const controller = new AbortController();
+    setHistoryLoading(true);
+    setHistoryFor("");
+    setHistory([]);
+    setHistoryError("");
     void fetch(
-      `/api/production/orders?${new URLSearchParams({ entity, id: wantedPlan })}`,
+      `/api/production/orders/history?${new URLSearchParams({ entity, id: draft.id, offset: "0" })}`,
       { signal: controller.signal, cache: "no-store" },
     )
       .then(async (response) => {
         const body = await response.json();
-        if (!response.ok)
-          throw Error(body.error || "Production Order unavailable");
-        if (
-          !Array.isArray(body.orders) ||
-          body.orders.length !== 1 ||
-          !validProductionPlan(body.orders[0], entity) ||
-          body.orders[0].id !== wantedPlan
-        )
-          throw Error("The original Production Order could not be verified.");
+        if (!response.ok) throw Error(body.error || "Linked work unavailable");
+        if (!validPlanHistory(body, 0))
+          throw Error("Linked work could not be verified. No work status is inferred.");
         if (!controller.signal.aborted) {
-          setDraft(body.orders[0]);
-          setView("detail");
-          openedPlan.current = wantedPlan;
-        }
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) setError(error.message);
-      });
-    return () => controller.abort();
-  }, [wantedPlan, entity, user]);
-  const [orders, setOrders] = useState<ProductionOrder[]>([]),
-    [pending, setPending] = useState<Pending[]>([]),
-    [query, setQuery] = useState(""),
-    [draft, setDraft] = useState<ProductionOrder | null>(null),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [loading, setLoading] = useState(true),
-    [request, setRequest] = useState<any>(null),
-    [refresh, setRefresh] = useState(0);
-  const [view, setView] = useState<"detail" | "editor" | "choose" | "plan">(
-      "choose",
-    ),
-    [source, setSource] = useState<Pending | null>(null),
-    [historyOffset, setHistoryOffset] = useState(0),
-    [historyNext, setHistoryNext] = useState<number | null>(null),
-    [historyError, setHistoryError] = useState(""),
-    [historyLoading, setHistoryLoading] = useState(false),
-    [historyFor, setHistoryFor] = useState(""),
-    [history, setHistory] = useState<
-      { id: string; reference: string; status: string }[]
-    >([]);
-  const lock = useRef(false),
-    opened = useRef(""),
-    cache = `threadflo:production-order:v1:${user}:${entity}`;
-  const newItem = () => ({
-    id: crypto.randomUUID(),
-    description: "",
-    quantity: 1,
-    unit: "pcs",
-    instructions: { text: "", version: 1, attachmentIds: [] as string[] },
-  });
-  useEffect(() => {
-    setHistoryOffset(0);
-    setHistory([]);
-    setHistoryError("");
-    setHistoryNext(null);
-    setHistoryFor("");
-  }, [draft?.id, view]);
-  useEffect(() => {
-    try {
-      const body = JSON.parse(localStorage.getItem(cache) || "null"),
-        saved = JSON.parse(localStorage.getItem(cache + ":draft") || "null");
-      if (body?.entity === entity) {
-        setRequest(body);
-        setDraft(body.order || body.planDraft || null);
-        setView("editor");
-      } else if (saved?.draft?.entity === entity) {
-        setDraft(saved.draft);
-        setSource(saved.source || null);
-        setView(saved.source ? "plan" : "editor");
-      }
-    } catch {
-      setError("Device recovery storage unavailable");
-    }
-  }, [cache, entity]);
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError("");
-    setOrders([]);
-    setPending([]);
-    setLinkedNext(null);
-    setLinkedLoading(false);
-    void orderJSON(
-      `/api/production/orders?${new URLSearchParams({ entity, ...(linkedSource ? { sourceOrder: linkedSource } : {}) })}`,
-    )
-      .then((body) => {
-        if (
-          !Array.isArray(body.orders) ||
-          !body.orders.every((order: unknown) =>
-            validProductionPlan(order, entity),
-          ) ||
-          !Array.isArray(body.pending) ||
-          body.pending.some(
-            (row: unknown) =>
-              !row ||
-              typeof row !== "object" ||
-              !("lines" in row) ||
-              !Array.isArray(row.lines),
-          )
-        )
-          throw Error(
-            "Production plans could not be verified. No records or balances changed.",
-          );
-        if (active) {
-          setOrders(body.orders);
-          setPending(body.pending);
-          setLinkedNext(body.next ?? null);
-        }
-      })
-      .catch((reason) => {
-        if (active) setError(reason.message);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [entity, refresh, linkedSource]);
-  const plan = useCallback(
-    (row: Pending) => {
-      if (row.sourceKind === "order") {
-        setDraft(null);
-        setDemandSource(row.id);
-        setDemandOpen(true);
-        setError("");
-        return;
-      }
-      const order = emptyOrder(entity);
-      order.name = row.customer;
-      order.workType = "Manufacturing";
-      order.due = row.neededBy || "";
-      order.items = row.lines.map((line) => ({
-        id: crypto.randomUUID(),
-        description: line.name,
-        quantity: line.quantity,
-        unit: line.unit,
-        instructions: {
-          text: line.instructions || "",
-          version: line.instructionVersion || 1,
-          attachmentIds: [],
-          sourceLineId: line.id,
-          sourceRevision: row.revision,
-        },
-      }));
-      setSource(row);
-      setDraft(order);
-      setView("plan");
-      setError("");
-    },
-    [entity],
-  );
-  useEffect(() => {
-    if (!wanted || opened.current === wanted || loading) return;
-    const row = pending.find(
-      (row) => row.sourceKind === "order" && row.id === wanted,
-    );
-    if (row) {
-      opened.current = wanted;
-      plan(row);
-    } else {
-      const existing = orders.find((order) => order.sourceOrderId === wanted);
-      if (existing) {
-        opened.current = wanted;
-        setDraft(existing);
-        setView("detail");
-      }
-    }
-  }, [wanted, loading, pending, orders, plan]);
-  useEffect(() => {
-    if (!draft?.revision || view !== "detail") {
-      setHistory([]);
-      return;
-    }
-    let live = true;
-    setHistoryLoading(true);
-    setHistoryError("");
-    void orderJSON(
-      `/api/production/orders/history?entity=${entity}&id=${draft.id}&offset=${historyOffset}`,
-    )
-      .then((body) => {
-        if (!validPlanHistory(body, historyOffset))
-          throw Error(
-            "Linked work could not be verified. No work status is inferred.",
-          );
-        if (live) {
-          setHistoryFor(draft!.id);
-          setHistory((old) =>
-            historyOffset
-              ? [
-                  ...old,
-                  ...(body.jobs || []).filter(
-                    (job: any) => !old.some((prior) => prior.id === job.id),
-                  ),
-                ]
-              : body.jobs || [],
-          );
+          setHistoryFor(draft.id);
+          setHistory(body.jobs || []);
           setHistoryNext(body.next ?? null);
         }
       })
       .catch((reason) => {
-        if (live) setHistoryError(reason.message);
+        if (!controller.signal.aborted) setHistoryError(reason.message);
       })
       .finally(() => {
-        if (live) setHistoryLoading(false);
+        if (!controller.signal.aborted) setHistoryLoading(false);
       });
-    return () => {
-      live = false;
-    };
-  }, [draft?.id, draft?.revision, view, entity, historyOffset, refresh]);
-  async function save(body: any) {
-    if (lock.current) return;
-    lock.current = true;
-    setBusy(true);
+    return () => controller.abort();
+  }, [draft, view, entity, refresh]);
+  async function loadDemand(source = "", offset = 0) {
+    const sequence = ++demandSequence.current;
+    demandLast.current = `${entity}:${sourceQuery}`;
+    setSourceLoading(true);
     setError("");
     try {
+      const body = await orderJSON(
+        `/api/production/orders?${new URLSearchParams({ entity, view: "demand", q: sourceQuery, offset: String(offset), ...(source ? { source } : {}) })}`,
+      );
+      if (sequence !== demandSequence.current) return [];
+      setDemand((old) =>
+        offset
+          ? [
+              ...old,
+              ...(body.pending || []).filter(
+                (row: Demand) => !old.some((prior) => prior.id === row.id),
+              ),
+            ]
+          : body.pending || [],
+      );
+      setSourceNext(body.next ?? null);
+      setView("select");
+      return body.pending as Demand[];
+    } catch (reason) {
+      if (sequence === demandSequence.current)
+        setError((reason as Error).message);
+      return [];
+    } finally {
+      if (sequence === demandSequence.current) setSourceLoading(false);
+    }
+  }
+  // Sales' approved direct and fulfilment planning keep their reviewed
+  // execution additions, source evidence and recovery store. They call the
+  // same atomic plan command as the Production workspace; no parallel ledger.
+  useEffect(() => {
+    if (!salesDemandActive) return;
+    const controller = new AbortController();
+    setSalesDemandLoading(true);
+    void orderJSON(`/api/production/orders?entity=${encodeURIComponent(entity)}`)
+      .then((body) => {
+        if (!Array.isArray(body.pending) ||
+            body.pending.some((row: UnplannedOrder) => !Array.isArray(row?.lines)))
+          throw Error("Original Sales demand could not be verified.");
+        if (!controller.signal.aborted) setSalesDemand(body.pending);
+      })
+      .catch((reason) => { if (!controller.signal.aborted) setError(reason.message); })
+      .finally(() => { if (!controller.signal.aborted) setSalesDemandLoading(false); });
+    return () => controller.abort();
+  }, [entity, salesDemandActive, salesDemandAttempt, refresh]);
+  useEffect(() => {
+    if (!selectingSources || demandLast.current === `${entity}:${sourceQuery}`)
+      return;
+    const timer = setTimeout(() => {
+      void loadDemand();
+    }, 200);
+    return () => clearTimeout(timer);
+    // Selection is independent of loaded pages; searching cannot erase allocations.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sourceQuery, selectingSources, entity]);
+  useEffect(() => {
+    if (
+      !ready.current ||
+      !draft ||
+      draft.revision ||
+      view !== "form" ||
+      request
+    )
+      return;
+    try {
+      localStorage.setItem(
+        cache + ":draft",
+        JSON.stringify({ draft, selected }),
+      );
+    } catch {
+      setError("Could not retain this planning draft. Keep it open.");
+    }
+  }, [cache, draft, selected, view, request]);
+  function home() {
+    if (busy || request) return;
+    setView("home");
+    setDraft(null);
+    setInstructions(null);
+    setNotice("");
+    setError("");
+    setRefresh((value) => value + 1);
+  }
+  function change(fn: (draft: ProductionOrder) => void) {
+    if (blocked || !draft) return;
+    setDraft((old) => {
+      const next = structuredClone(old!);
+      fn(next);
+      return next;
+    });
+  }
+  function toggle(source: Demand, line: DemandLine) {
+    const id = key(source, line);
+    setSelected((old) => {
+      const next = { ...old };
+      if (next[id]) delete next[id];
+      else next[id] = { source, line, quantity: String(line.quantity) };
+      return next;
+    });
+  }
+  function formFromSources(choices = selected) {
+    const rows = Object.values(choices);
+    if (!rows.length) return;
+    const order =
+      draft && !draft.revision && selectionReturn.current === "form"
+        ? structuredClone(draft)
+        : emptyOrder(entity);
+    order.name ||=
+      rows.length === 1 ? rows[0].source.customer : "Batch production";
+    order.workType ||= "";
+    order.due ||=
+      rows
+        .map((row) => row.source.neededBy || "")
+        .filter(Boolean)
+        .sort()[0] || "";
+    order.items = rows.map((row) => ({
+      id: crypto.randomUUID(),
+      description: row.line.name,
+      productId: row.line.productId,
+      quantity: Number(row.quantity),
+      unit: row.line.unit,
+      instructions: {
+        text: row.line.instructions || "",
+        version: row.line.instructionVersion || 1,
+        attachmentIds: row.line.attachmentIds || [],
+        sourceLineId: row.line.id,
+        sourceRevision: row.source.revision,
+      },
+    }));
+    setDraft(order);
+    setView("form");
+    setError("");
+  }
+  const choices = Object.values(selected),
+    compatible =
+      new Set(choices.map((row) => compatibility(row.line))).size <= 1;
+  const valid = Boolean(
+    draft &&
+    draft.workType.trim() &&
+    (!choices.length || (draft.name.trim() && compatible)) &&
+    draft.items.length &&
+    draft.items.every(
+      (row) =>
+        row.description.trim() &&
+        Number.isFinite(row.quantity) &&
+        row.quantity > 0,
+    ) &&
+    choices.every(
+      (row) =>
+        Number(row.quantity) > 0 && Number(row.quantity) <= row.line.quantity,
+    ),
+  );
+  async function save(original?: PlanningRequest) {
+    if (lock.current || !canWrite || (!draft && !request && !original)) return;
+    if (!request && !original && draft) {
+      try {
+        if (await hasPendingPlanMedia(user, entity, draft.id)) {
+          setError(
+            "An instruction reference is still retained on this device. Open Photos / video / voice and retry it before confirming this plan.",
+          );
+          return;
+        }
+      } catch {
+        setError(
+          "Could not verify private reference recovery. Nothing submitted; keep this plan open.",
+        );
+        return;
+      }
+    }
+    if (lock.current) return;
+    const retry = Boolean(request),
+      body: PlanningRequest = request ||
+        original || {
+          entity,
+          operationId: crypto.randomUUID(),
+          ...(choices.length
+            ? {
+                name: draft!.name,
+                workType: draft!.workType,
+                due: draft!.due,
+                planLines: choices.map((row) => ({
+                  orderId: row.source.id,
+                  lineId: row.line.id,
+                  revision: row.source.revision,
+                  quantity: Number(row.quantity),
+                })),
+                planDraft: draft!,
+              }
+            : { order: draft! }),
+        };
+    try {
       localStorage.setItem(cache, JSON.stringify(body));
-      setRequest(body);
-      const result = await orderJSON("/api/production/orders", body);
+    } catch {
+      setError("Could not retain the original operation. Nothing submitted.");
+      return;
+    }
+    lock.current = true;
+    setBusy(true);
+    setRequest(body);
+    setError("");
+    try {
+      const hash = await operationHash(body),
+        response = await fetch("/api/production/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }),
+        ack = await response.json();
+      if (!response.ok) {
+        if (!retry && ack.code === "production_plan_not_committed") {
+          localStorage.removeItem(cache);
+          setRequest(null);
+        }
+        throw Error(
+          ack.error ||
+            "Planning outcome not confirmed. Keep the original request.",
+        );
+      }
+      const saved = ack.order as ProductionOrder;
+      if (
+        ack.version !== 1 ||
+        ack.entity !== entity ||
+        ack.operationId !== body.operationId ||
+        ack.requestHash !== hash ||
+        saved?.entity !== entity ||
+        (body.order &&
+          (saved.id !== body.order.id ||
+            saved.revision !== body.order.revision + 1)) ||
+        (body.planLines &&
+          (saved.sourceAllocations?.length !== body.planLines.length ||
+            body.planLines.some(
+              (line) =>
+                !saved.sourceAllocations?.some(
+                  (source) =>
+                    source.orderId === line.orderId &&
+                    source.lineId === line.lineId &&
+                    source.revision === line.revision &&
+                    source.quantity === line.quantity,
+                ),
+            )))
+      )
+        throw Error(
+          "The planning acknowledgement does not match its original sources. Retry only the retained operation.",
+        );
       localStorage.removeItem(cache);
       localStorage.removeItem(cache + ":draft");
       setRequest(null);
-      setDraft(result.order);
-      setView("detail");
-      setSource(null);
+      setDraft(saved);
+      setSelected({});
+      setView("created");
       setRefresh((value) => value + 1);
     } catch (reason) {
       setError((reason as Error).message);
@@ -324,545 +657,928 @@ export function ProductionOrders({
       setBusy(false);
     }
   }
-  function change(fn: (value: ProductionOrder) => void) {
-    if (request || !draft || busy) return;
-    const next = structuredClone(draft);
-    fn(next);
-    setDraft(next);
-  }
-  function retain() {
-    if (!draft) return;
+  async function moreHistory() {
+    if (!draft || historyNext === null || historyLoading) return;
+    setHistoryLoading(true);
     try {
-      localStorage.setItem(cache + ":draft", JSON.stringify({ draft, source }));
-      setDraft(null);
-      setError("");
-    } catch {
-      setError("Could not retain this draft. Keep it open.");
+      const body = await orderJSON(
+        `/api/production/orders/history?${new URLSearchParams({ entity, id: draft.id, offset: String(historyNext) })}`,
+      );
+      if (!validPlanHistory(body, historyNext))
+        throw Error("Earlier linked work could not be verified.");
+      setHistory((old) => [
+        ...old,
+        ...body.jobs.filter(
+          (row: { id: string }) => !old.some((prior) => prior.id === row.id),
+        ),
+      ]);
+      setHistoryNext(body.next ?? null);
+    } catch (reason) {
+      setHistoryError((reason as Error).message);
+    } finally {
+      setHistoryLoading(false);
     }
   }
-  const q = query.trim().toLowerCase(),
-    visibleOrders = filterPlanOrders(orders, query, recorded);
-  const submit = () =>
-    source
-      ? save({
-          entity,
-          ...(source.sourceKind === "order"
-            ? {
-                sourceOrderId: source.id,
-                sourceRevision: source.revision,
-                workType: draft!.workType,
-              }
-            : { sourceVisitId: source.id }),
-          operationId: crypto.randomUUID(),
-          planDraft: draft,
-        })
-      : save({ entity, operationId: crypto.randomUUID(), order: draft });
+  const context = draft && progress[draft.id],
+    linked = Boolean(
+      draft?.sourceOrderId ||
+      draft?.sourceVisitId ||
+      draft?.sourceAllocations?.length,
+    ),
+    readOnlyEdit = linked || Boolean(context?.issues || history.length),
+    selectedOrders = new Set(choices.map((row) => row.source.id)).size,
+    salesRecord = Boolean(draft && linked &&
+      ["detail", "created"].includes(view) && !request),
+    visibleOrders = linkedSource ? orders.filter((order) =>
+      [order.reference, order.name, order.sourceReference || "",
+        ...order.items.map((item) => item.description)].join(" ").toLowerCase()
+          .includes(query.toLowerCase())) : orders;
   return (
-    <section
-      className="pr-orders production-plan-list"
-      data-figma-node="2464:15970"
-    >
-      <DemandPlanning
-        entity={entity}
-        user={user}
-        orders={pending}
-        open={demandOpen}
-        initialOrder={demandSource || (params.get("sourceContext") === "fulfilment" ? wanted : "")}
-        canWrite={canWrite}
+    <>
+      {salesDemandActive ? <DemandPlanning
+        entity={entity} user={user} orders={salesDemand}
+        open={salesDemandOpen} initialOrder={sourceWanted}
         fulfilmentEntry={params.get("sourceContext") === "fulfilment"}
-        onOpen={resumeDemand}
-        onClose={() => {
-          setDemandOpen(false);
-          setDemandSource("");
-        }}
+        canWrite={canWrite && !request && !quarantined}
+        onOpen={resumeSalesDemand}
+        onClose={() => setSalesDemandOpen(false)}
         onCreated={() => setRefresh((value) => value + 1)}
         onIssue={onIssue}
-      />
-      <div className="tf-approved-context-search">
-        <ApprovedIcon name="search" />
-        <input
-          aria-label="Search active production orders"
+      /> : null}
+      {salesDemandOpen && salesDemandLoading ? <p role="status">Loading original Sales demand…</p> : null}
+      {salesDemandOpen && error ? <p role="alert">{error}<Button
+        variant="navigation" onClick={() => setSalesDemandAttempt((value) => value + 1)}>
+        Retry original Sales demand</Button></p> : null}
+      {salesRecord && draft ? <ProductionPlanRecord
+        order={draft} entity={entity} history={history}
+        verified={historyFor === draft.id} loading={historyLoading}
+        error={historyError} next={historyNext} busy={blocked} canIssue={canWrite}
+        onClose={home}
+        onIssue={() => { onIssue(draft); setDraft(null); setView("home"); }}
+        onMore={() => void moreHistory()}
+        onRetry={() => setRefresh((value) => value + 1)}
+      /> : null}
+      <section
+        className="production-orders-home"
+        aria-label={
+          records ? "Completed Production Orders" : "Active Production Orders"
+        }
+      >
+        <ProductionSearchScan
+          label="Production orders"
           placeholder={
-            recorded
-              ? "Search recorded production orders"
+            records
+              ? "Search completed production orders"
               : "Search active production orders"
           }
           value={query}
-          maxLength={100}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={setQuery}
+          onScan={() => setScan("plans")}
+          disabled={busy}
         />
-        <button
-          type="button"
-          aria-label="Scan Production Order reference"
-          onClick={() => setScanningPlan(true)}
-        >
-          <ApprovedIcon name="scan" />
-        </button>
-      </div>
-      {scanningPlan ? (
-        <PlanScanner
-          open
-          title="Scan Production Order reference"
-          manualPlaceholder="Type the Production Order reference"
-          onClose={() => setScanningPlan(false)}
-          onScanValue={async (value) => {
-            setQuery(value.trim().slice(0, 100));
-            setScanningPlan(false);
-            return true;
-          }}
-        />
-      ) : null}
-      {error ? (
-        <p role="alert" className="pr-warning">
-          {error}
-          <Button
-            variant="navigation"
-            disabled={loading}
-            onClick={() => setRefresh((value) => value + 1)}
-          >
-            Retry Production Orders
-          </Button>
+        <p className="production-orders-section-title">
+          {records ? "Completed Production Orders" : "Active Production Orders"}
         </p>
-      ) : null}
-      {request ? (
-        <div className="pr-card">
-          <p>
-            Save status not confirmed. Retry the original request before
-            editing.
+        {notice ? (
+          <p role="status" className="production-caption">
+            {notice}
           </p>
-          <Button disabled={busy} onClick={() => void save(request)}>
-            Check / retry original save
-          </Button>
-        </div>
-      ) : null}
-      {loading ? <p role="status">Loading production plans…</p> : null}
-      <div className="production-plan-records">
-        <h2>
-          {recorded ? "Recorded Production Orders" : "Active Production Orders"}
-        </h2>
+        ) : null}
+        {error && view === "home" ? (
+          <p role="alert">
+            {error}
+            <Button onClick={() => setRefresh((value) => value + 1)}>
+              Retry plans
+            </Button>
+          </p>
+        ) : null}
+        {loading ? <p role="status">Loading production plans…</p> : null}
         {visibleOrders.map((order) => (
           <button
-            className="pr-plan-record-card"
+            type="button"
             key={order.id}
-            onClick={() => {
-              setSource(null);
-              setDraft(structuredClone(order));
-              setView("detail");
-            }}
+            className="production-order-list-card"
+            disabled={busy || Boolean(request)}
+            onClick={() => void open(order.id)}
           >
-            <span className="pr-plan-record-top">
-              <span>
+            <span>
+              <strong>
                 {order.name || order.items[0]?.description || order.reference}
-              </span>
+              </strong>
               <small>{order.reference} ›</small>
             </span>
             <small>
               {order.sourceReference ||
-                [
-                  ...new Set(
-                    order.sourceAllocations?.map((row) => row.reference) || [],
-                  ),
-                ].join(" / ") ||
+                order.sourceAllocations
+                  ?.map((source) => source.reference)
+                  .filter((value, index, all) => all.indexOf(value) === index)
+                  .join(" · ") ||
                 "For stock"}{" "}
-              ·{" "}
-              {order.items
-                .map((item) => `${item.quantity} ${item.unit}`)
-                .join(" / ")}{" "}
-              · {planWorkLabel(order)}
+              · {order.workType} ·{" "}
+              {progress[order.id]?.state === "needs_review"
+                ? "Attribution needs review"
+                : progress[order.id]?.state === "in_progress"
+                  ? "In progress"
+                  : progress[order.id]?.state === "completed"
+                    ? "Completed"
+                    : progress[order.id]?.state === "planned" ? "Planned" : planWorkLabel(order)}
             </small>
           </button>
         ))}
         {!loading && !error && !visibleOrders.length ? (
-          <p className="pr-list-empty">
-            {q
+          <p className="production-caption">
+            {query
               ? "No matching Production Orders."
-              : recorded
-                ? "No recorded Production Orders."
+              : records
+                ? "No completed Production Orders."
                 : "No active Production Orders."}
           </p>
         ) : null}
-        {linkedNext !== null ? (
-          <Button
-            variant="navigation"
-            disabled={linkedLoading}
-            onClick={async () => {
-              const source = linkedSource;
-              setLinkedLoading(true);
-              try {
-                const body = await orderJSON(
-                  `/api/production/orders?${new URLSearchParams({ entity, sourceOrder: source, offset: String(linkedNext) })}`,
-                );
-                if (linkedSourceRef.current === source) {
-                  setOrders((rows) => [
-                    ...new Map(
-                      [...rows, ...body.orders].map((row) => [row.id, row]),
-                    ).values(),
-                  ]);
-                  setLinkedNext(body.next ?? null);
-                }
-              } catch (e) {
-                if (linkedSourceRef.current === source)
-                  setError((e as Error).message);
-              } finally {
-                if (linkedSourceRef.current === source) setLinkedLoading(false);
-              }
-            }}
-          >
-            Earlier linked plans
+        {next !== null ? (
+          <Button disabled={loading} onClick={() => void more()}>
+            Load more plans
           </Button>
         ) : null}
-      </div>
-      <PrimaryActionBar className="production-plan-list-dock">
-        <Button
-          variant="primary"
-          disabled={!canWrite || busy || Boolean(request)}
-          onClick={() => {
-            const order = emptyOrder(entity);
-            order.items = [newItem()];
-            setSource(null);
-            setDraft(order);
-            setView("choose");
+      </section>
+      {!records ? (
+        <PrimaryActionBar className="production-home-dock">
+          <Button
+            variant="primary"
+            disabled={blocked}
+            onClick={() => {
+              setView("choose");
+              setDraft(null);
+              setSelected({});
+              setError("");
+            }}
+          >
+            New Production Order
+          </Button>
+        </PrimaryActionBar>
+      ) : null}
+      {!salesRecord && !salesDemandOpen && (view !== "home" || request) ? (
+        <ProductionTask
+          title={
+            view === "choose"
+              ? "New Production Order"
+              : view === "select"
+                ? "Select Sales Orders"
+                : view === "created"
+                  ? "Production Order created"
+                  : view === "form" && selectedOrders > 1
+                    ? "Batch Production Order"
+                    : "Production Order"
+          }
+          node={
+            view === "choose"
+              ? "2435:5079"
+              : view === "select"
+                ? choices.length
+                  ? "2435:5173"
+                  : "2435:5150"
+                : view === "form"
+                  ? choices.length
+                    ? "2435:5196"
+                    : "2435:5289"
+                  : view === "created"
+                    ? "2435:5233"
+                    : "2435:5257"
+          }
+          className="production-plan-task"
+          header={
+            view === "select" ? (
+              <HomeHeader
+                title="Select Sales Orders"
+                action={
+                  <Button
+                    className="production-selection-cancel"
+                    disabled={busy || Boolean(request)}
+                    onClick={() => {
+                      cancelSelection();
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                }
+              />
+            ) : undefined
+          }
+          locked={busy || Boolean(request)}
+          onBack={() => {
+            if (view === "select") cancelSelection();
+            else if (view === "form" && !draft?.revision)
+              setView(choices.length ? "select" : "choose");
+            else home();
           }}
-        >
-          New Production Order
-        </Button>
-      </PrimaryActionBar>
-      {draft &&
-      view === "detail" &&
-      (draft.sourceOrderId || draft.sourceAllocations?.length) ? (
-        <ProductionPlanRecord
-          order={draft}
-          entity={entity}
-          history={historyFor === draft.id ? history : []}
-          verified={historyFor === draft.id}
-          loading={historyLoading}
-          error={historyError}
-          next={historyNext}
-          busy={busy}
-          canIssue={canWrite && !request}
-          onClose={() => setDraft(null)}
-          onIssue={() => {
-            setDraft(null);
-            onIssue(draft);
-          }}
-          onMore={() => setHistoryOffset(historyNext!)}
-          onRetry={() => {
-            setHistoryOffset(0);
-            setRefresh((value) => value + 1);
-          }}
-        />
-      ) : draft ? (
-        <ProductionFlow
-          label="Production Order"
-          locked={busy}
-          onClose={() => setDraft(null)}
-        >
-          <header className="wf-task-header">
-            <button
-              aria-label="Back to Production Orders"
-              disabled={busy}
-              onClick={() => setDraft(null)}
-            >
-              <svg
-                width="21"
-                height="21"
-                viewBox="0 0 21 21"
-                fill="none"
-                aria-hidden="true"
-                focusable="false"
+          footer={
+            view === "choose" ? undefined : view === "select" ? (
+              <Button
+                variant="primary"
+                disabled={!choices.length || !compatible || blocked}
+                onClick={() => formFromSources()}
               >
-                <path
-                  d="M13.125 5.25L7.875 10.5L13.125 15.75M7.875 10.5H18.375"
-                  stroke="#6A5F6D"
-                  strokeWidth="1.575"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-            <h1>
-              {view === "plan" ? "Plan from Sales Order" : "Production Order"}
-            </h1>
-          </header>
-          <div className="pr-flow-body wf-plan-body">
-            {error ? (
-              <p role="alert" className="pr-warning">
-                {error}
-              </p>
-            ) : null}
-            {view === "choose" ? (
+                Continue with {choices.length} lines
+              </Button>
+            ) : request ? (
+              <Button
+                variant="primary"
+                loading={busy}
+                onClick={() => void save(request)}
+              >
+                Retry original planning save
+              </Button>
+            ) : view === "form" ? (
               <>
-                <h2>Plan from</h2>
                 <Button
+                  variant="primary"
+                  disabled={!valid || blocked}
+                  loading={busy}
+                  onClick={() => void save()}
+                >
+                  {draft?.revision
+                    ? "Save Production Order"
+                    : "Create Production Order"}
+                </Button>
+                <button
+                  type="button"
+                  className="production-plan-quiet"
                   onClick={() => {
-                    setDraft(null);
-                    setDemandSource("");
-                    setDemandOpen(true);
+                    if (!draft) return;
+                    try {
+                      localStorage.setItem(
+                        cache + ":draft",
+                        JSON.stringify({ draft, selected }),
+                      );
+                      setNotice("Planning draft saved on this device.");
+                      home();
+                    } catch {
+                      setError("Could not retain this draft. Keep it open.");
+                    }
                   }}
                 >
-                  From Sales Orders
-                </Button>
-                {pending.map((row) => (
-                  <Button key={row.id} onClick={() => plan(row)}>
-                    {row.customer} · {row.reference || "Earlier customer work"}
-                  </Button>
-                ))}
-                <Button onClick={() => setView("editor")}>For stock</Button>
-              </>
-            ) : view === "detail" ? (
-              <>
-                <section className="wf-review-card">
-                  <div className="wf-review-row">
-                    <span>{draft.name || draft.items[0]?.description}</span>
-                    <small>{draft.reference}</small>
-                  </div>
-                  <small>
-                    {draft.sourceReference || "For stock"} · {draft.workType}
-                  </small>
-                  {draft.sourceOrderId ? (
-                    <Link href={`/sales/orders?id=${draft.sourceOrderId}`}>
-                      View Sales Order
-                    </Link>
-                  ) : null}
-                </section>
-                <section className="wf-review-card">
-                  {draft.items.map((item) => (
-                    <div className="wf-plan-item" key={item.id}>
-                      <strong>{item.description}</strong>
-                      <div className="wf-review-row">
-                        <span>
-                          {item.quantity} {item.unit}
-                        </span>
-                        {!draft.sourceVisitId && !draft.sourceOrderId ? (
-                          <Button
-                            disabled={!canWrite || Boolean(request)}
-                            onClick={() => setView("editor")}
-                          >
-                            Edit
-                          </Button>
-                        ) : null}
-                      </div>
-                      <small>
-                        {item.instructions.text || "No additional instructions"}
-                      </small>
-                      <details>
-                        <summary>Photos &amp; instructions</summary>
-                        <p>
-                          {item.instructions.text || "No instructions recorded"}
-                        </p>
-                        <ProductionSourceEvidence
-                          entity={entity}
-                          plan={draft.id}
-                          item={item}
-                        />
-                        {item.instructions.attachmentIds.map((id) => (
-                          <a
-                            key={id}
-                            href={`/api/production/orders/media?entity=${entity}&order=${draft.id}&id=${id}`}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Open private instruction
-                          </a>
-                        ))}
-                      </details>
-                    </div>
-                  ))}
-                </section>
-                <section className="wf-review-card">
-                  <strong>Work linked to this plan</strong>
-                  {history.map((job) => (
-                    <Link
-                      key={job.id}
-                      href={`/production?job=${job.id}&entity=${entity}`}
-                    >
-                      {job.reference} · {job.status} · View issue / receipt
-                      history
-                    </Link>
-                  ))}
-                  {historyLoading ? (
-                    <small role="status">Loading linked work…</small>
-                  ) : null}
-                  {historyError ? <p role="alert">{historyError}</p> : null}
-                  {historyNext !== null ? (
-                    <Button
-                      disabled={historyLoading}
-                      onClick={() => setHistoryOffset(historyNext)}
-                    >
-                      Earlier linked work
-                    </Button>
-                  ) : null}
-                  {!history.length && !historyLoading && !historyError ? (
-                    <small>No recorded handovers found.</small>
-                  ) : null}
-                </section>
+                  Save draft
+                </button>
               </>
             ) : (
               <>
-                {source ? (
-                  <section className="wf-review-card">
-                    <strong>
-                      From {source.reference || "customer work"} ·{" "}
-                      {source.customer}
-                    </strong>
-                    <small>Source revision {source.revision}</small>
-                    {source.sourceKind === "order" ? (
-                      <Link href={`/sales/orders?id=${source.id}`}>
-                        View Sales Order
-                      </Link>
-                    ) : null}
-                  </section>
-                ) : null}
-                <label className="pr-field">
-                  Order name (optional)
-                  <input
-                    value={draft.name}
-                    disabled={Boolean(request) || Boolean(source)}
-                    maxLength={200}
-                    onChange={(event) =>
-                      change((order) => {
-                        order.name = event.target.value;
-                      })
+                <Button
+                  variant="primary"
+                  disabled={
+                    blocked || !context || context.ambiguous ||
+                    context.state === "completed" || historyLoading || Boolean(historyError) ||
+                    (draft && historyFor !== draft.id) || draft?.status !== "planned"
+                  }
+                  onClick={() => {
+                    if (draft && context && !context.ambiguous &&
+                        context.state !== "completed" && !historyLoading && !historyError &&
+                        historyFor === draft.id) {
+                      onIssue(draft);
+                      setDraft(null);
+                      setView("home");
                     }
-                  />
-                </label>
-                <label className="pr-field">
-                  Work type
-                  <input
-                    value={draft.workType}
-                    disabled={Boolean(request)}
-                    maxLength={120}
-                    onChange={(event) =>
-                      change((order) => {
-                        order.workType = event.target.value;
-                      })
-                    }
-                  />
-                </label>
-                {draft.items.map((item, index) => (
-                  <fieldset
-                    disabled={Boolean(request) || Boolean(source)}
-                    className="wf-review-card"
-                    key={item.id}
-                  >
-                    <label className="pr-field">
-                      Unit
-                      <select
-                        value={item.unit}
-                        onChange={(event) =>
-                          change((order) => {
-                            order.items[index].unit = event.target.value;
-                          })
-                        }
+                  }}
+                >
+                  Create Job Issue
+                </Button>
+                <button
+                  type="button"
+                  className="production-plan-quiet"
+                  onClick={home}
+                >
+                  Back to Production Orders
+                </button>
+              </>
+            )
+          }
+        >
+          {error ? <p role="alert">{error}</p> : null}
+          {request ? (
+            <p className="production-caption">
+              Planning outcome unconfirmed. Your original request is retained;
+              do not create another plan for these goods.
+            </p>
+          ) : null}
+          {request ? (
+            <section className="production-plan-context">
+              <strong>Original planning confirmation</strong>
+              <small>
+                {request.planLines
+                  ? "Sales Order line allocations retained"
+                  : "For-stock plan retained"}
+              </small>
+              {(request.planDraft || request.order)?.items.map((row) => (
+                <div key={row.id}>
+                  <span>{row.description}</span>
+                  <small>
+                    {row.quantity} {row.unit}
+                  </small>
+                </div>
+              ))}
+              <p className="production-caption">
+                The editor is locked until this exact operation is acknowledged.
+                Retrying cannot create a second plan.
+              </p>
+            </section>
+          ) : view === "choose" ? (
+            <>
+              <p>What is this production for?</p>
+              <p className="production-caption">
+                Choose a source to continue creating your plan.
+              </p>
+              <button
+                type="button"
+                className="production-plan-choice"
+                disabled={blocked || sourceLoading}
+                onClick={() => {
+                  selectionReturn.current = "choose";
+                  selectionBefore.current = {};
+                  setSelected({});
+                  setDraft(null);
+                  void loadDemand();
+                }}
+              >
+                <span>
+                  From Sales Orders<small>Choose ›</small>
+                </span>
+                <small>Select one or more compatible order lines</small>
+              </button>
+              <button
+                type="button"
+                className="production-plan-choice"
+                disabled={blocked}
+                onClick={() => {
+                  const value = emptyOrder(entity);
+                  value.items = [item()];
+                  setDraft(value);
+                  setSelected({});
+                  setView("form");
+                }}
+              >
+                <span>
+                  For stock<small>Choose ›</small>
+                </span>
+                <small>Make or finish items without a Sales Order</small>
+              </button>
+              <p className="production-caption">
+                Creating a Production Order only records a plan. Stock moves
+                later through Job Issue and Job Receive.
+              </p>
+              {sourceLoading ? (
+                <p role="status">Loading actual Sales demand…</p>
+              ) : null}
+            </>
+          ) : view === "select" ? (
+            <>
+              <ProductionSearchScan
+                label="Sales Order lines"
+                placeholder="Search Sales Orders or customer"
+                value={sourceQuery}
+                onChange={setSourceQuery}
+                onScan={() => setScan("sources")}
+                disabled={busy}
+              />
+              {demand
+                .filter((source) =>
+                  `${source.customer} ${source.reference} ${source.lines.map((line) => line.name).join(" ")}`
+                    .toLowerCase()
+                    .includes(sourceQuery.toLowerCase()),
+                )
+                .flatMap((source) =>
+                  source.lines.map((line) => {
+                    const checked = Boolean(selected[key(source, line)]);
+                    return (
+                      <article
+                        className="production-source-card"
+                        key={key(source, line)}
                       >
-                        {["pcs", "m", "kg", "sets"].map((unit) => (
-                          <option key={unit}>{unit}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="pr-field">
-                      Item
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={checked}
+                          aria-label={`${source.reference} ${line.name}`}
+                          disabled={blocked}
+                          onClick={() => toggle(source, line)}
+                        >
+                          <Image
+                            src="/approved/icons/selection-circle.svg"
+                            width={24}
+                            height={24}
+                            alt=""
+                          />
+                          {checked ? <span>✓</span> : null}
+                        </button>
+                        <div>
+                          <p>
+                            {source.reference} · {source.customer}
+                          </p>
+                          <small>
+                            {line.name}
+                            {line.colour ? ` · ${line.colour}` : ""} ·{" "}
+                            {line.quantity} {line.unit} to plan
+                          </small>
+                          <small>
+                            {line.instructions ||
+                              "Original source instructions retained"}
+                          </small>
+                          {source.neededBy ? (
+                            <small>Due {source.neededBy}</small>
+                          ) : null}
+                        </div>
+                        <Link
+                          href={`/sales/orders?id=${source.id}&entity=${entity}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          View order ›
+                        </Link>
+                      </article>
+                    );
+                  }),
+                )}
+              <p className="production-caption">
+                {choices.length
+                  ? `${selectedOrders} Sales Orders selected · ${total(choices.map((row) => ({ quantity: Number(row.quantity), unit: row.line.unit })))} to plan. Keep source allocations separate.`
+                  : "Select compatible Sales Order lines to plan work."}
+              </p>
+              {sourceNext !== null ? (
+                <Button
+                  disabled={sourceLoading}
+                  onClick={() => void loadDemand("", sourceNext)}
+                >
+                  More Sales Orders
+                </Button>
+              ) : null}
+              {!compatible ? (
+                <p role="alert">
+                  Choose the same explicit reference / variant and unit for one
+                  batch. Each customer’s instructions remain separate.
+                </p>
+              ) : null}
+            </>
+          ) : view === "form" && draft ? (
+            <>
+              {choices.length ? (
+                <section className="production-plan-context">
+                  <div>
+                    <strong>
+                      From {selectedOrders} Sales Order
+                      {selectedOrders === 1 ? "" : "s"}
+                    </strong>
+                    <button
+                      type="button"
+                      className="production-plan-quiet"
+                      onClick={() => setSourceSheet(true)}
+                    >
+                      View sources ›
+                    </button>
+                  </div>
+                  <small>
+                    {choices
+                      .map(
+                        (row) =>
+                          `${row.source.reference} · ${row.quantity} ${row.line.unit}`,
+                      )
+                      .join(" · ")}
+                  </small>
+                </section>
+              ) : null}
+              <label className="production-issue-field">
+                <span>Order name</span>
+                <input
+                  aria-label="Production Order name"
+                  maxLength={200}
+                  value={draft.name}
+                  disabled={blocked}
+                  onChange={(event) =>
+                    change((draft) => {
+                      draft.name = event.target.value;
+                    })
+                  }
+                />
+              </label>
+              <label className="production-issue-field">
+                <span>Work type</span>
+                <input
+                  aria-label="Production work type"
+                  maxLength={120}
+                  value={draft.workType}
+                  disabled={blocked}
+                  onChange={(event) =>
+                    change((draft) => {
+                      draft.workType = event.target.value;
+                    })
+                  }
+                />
+              </label>
+              {draft.items.map((row, index) => (
+                <section className="production-plan-item" key={row.id}>
+                  <strong>
+                    {choices[index] ? row.description : "For stock"}
+                  </strong>
+                  <small>
+                    {choices[index]
+                      ? `${choices[index].source.reference} · source revision ${choices[index].source.revision}`
+                      : "No Sales Order linked"}
+                  </small>
+                  {!choices.length ? (
+                    <label className="production-issue-field">
+                      <span>Item / intended output</span>
                       <input
-                        value={item.description}
+                        aria-label={`Planned item ${index + 1}`}
+                        maxLength={500}
+                        value={row.description}
+                        disabled={blocked}
                         onChange={(event) =>
-                          change((order) => {
-                            order.items[index].description = event.target.value;
+                          change((draft) => {
+                            draft.items[index].description = event.target.value;
                           })
                         }
                       />
                     </label>
-                    <QuantityInput
-                      label={`Quantity · ${item.unit}`}
-                      value={item.quantity}
-                      onChange={(event) =>
-                        change((order) => {
-                          order.items[index].quantity = Number(
-                            event.target.value,
-                          );
+                  ) : null}
+                  <div className="production-plan-two">
+                    <label className="production-issue-field">
+                      <span>
+                        {choices.length ? "Make" : "Quantity"} · {row.unit}
+                      </span>
+                      <input
+                        aria-label={`Planned quantity ${index + 1}`}
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={choices[index]?.quantity ?? row.quantity}
+                        disabled={blocked}
+                        onChange={(event) => {
+                          const value = event.target.value;
+                          if (choices[index])
+                            setSelected((old) => ({
+                              ...old,
+                              [key(choices[index].source, choices[index].line)]:
+                                { ...choices[index], quantity: value },
+                            }));
+                          change((draft) => {
+                            draft.items[index].quantity = Number(value);
+                          });
+                        }}
+                      />
+                    </label>
+                    {choices.length ? (
+                      <div className="production-issue-field">
+                        <span>Intended output</span>
+                        <strong>{row.description}</strong>
+                      </div>
+                    ) : (
+                      <label className="production-issue-field">
+                        <span>Unit</span>
+                        <select
+                          aria-label={`Planned unit ${index + 1}`}
+                          value={row.unit}
+                          disabled={blocked}
+                          onChange={(event) =>
+                            change((draft) => {
+                              draft.items[index].unit = event.target.value;
+                            })
+                          }
+                        >
+                          {["pcs", "m", "kg", "sets"].map((unit) => (
+                            <option key={unit}>{unit}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className="production-plan-row"
+                    onClick={() =>
+                      setInstructions({
+                        id: row.id,
+                        text: row.instructions.text,
+                      })
+                    }
+                  >
+                    <span>Instructions</span>
+                    <small>{row.instructions.text ? "Edit" : "Add"} ›</small>
+                  </button>
+                  {row.instructions.text ? (
+                    <p className="production-caption">
+                      {row.instructions.text}
+                    </p>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="production-plan-row"
+                    onClick={() =>
+                      setInstructions({
+                        id: row.id,
+                        text: row.instructions.text,
+                      })
+                    }
+                  >
+                    <span>Photos / video / voice</span>
+                    <small>
+                      {row.instructions.attachmentIds.length ? "Open" : "Add"} ›
+                    </small>
+                  </button>
+                </section>
+              ))}
+              {
+                <ProductionAddAction
+                  disabled={blocked}
+                  onClick={() => {
+                    if (choices.length) {
+                      selectionReturn.current = "form";
+                      selectionBefore.current = structuredClone(selected);
+                      void loadDemand();
+                      return;
+                    }
+                    change((draft) => {
+                      draft.items.push(item());
+                    });
+                  }}
+                >
+                  Add item
+                </ProductionAddAction>
+              }
+              <p className="production-caption">
+                {choices.length
+                  ? choices
+                      .map(
+                        (row) =>
+                          `${row.source.reference}: ${row.quantity} ${row.line.unit}`,
+                      )
+                      .join("; ") + ". Verify matching specifications. "
+                  : ""}
+                Production Order is a plan; no stock is moved until work is
+                actually issued or received.
+              </p>
+            </>
+          ) : draft ? (
+            <>
+              <section className="production-plan-context">
+                <div>
+                  <strong>{draft.name || draft.items[0]?.description}</strong>
+                  <small>{draft.reference}</small>
+                </div>
+                <small>
+                  {draft.sourceReference ||
+                    draft.sourceAllocations
+                      ?.map((source) => source.reference)
+                      .filter(
+                        (value, index, all) => all.indexOf(value) === index,
+                      )
+                      .join(" · ") ||
+                    "For stock"}{" "}
+                  · {draft.workType}
+                </small>
+              </section>
+              <section className="production-plan-item">
+                {draft.items.map((row) => (
+                  <div className="production-plan-record-item" key={row.id}>
+                    <strong>{row.description}</strong>
+                    <button
+                      className="production-plan-row"
+                      type="button"
+                      disabled={blocked}
+                      onClick={() => {
+                        if (readOnlyEdit) {
+                          setInstructions({
+                            id: row.id,
+                            text: row.instructions.text,
+                          });
+                          return;
+                        }
+                        setSelected({});
+                        setView("form");
+                      }}
+                    >
+                      <span>
+                        {row.quantity} {row.unit}
+                        {row.productId
+                          ? ` · ${String(row.instructions.sourceSnapshot?.code || "")}`
+                          : ""}
+                      </span>
+                      <small>{readOnlyEdit ? "View ›" : "Edit ›"}</small>
+                    </button>
+                    <p className="production-caption">
+                      {row.instructions.text || "No additional instructions"}
+                    </p>
+                    <button
+                      type="button"
+                      className="production-plan-quiet"
+                      onClick={() =>
+                        setInstructions({
+                          id: row.id,
+                          text: row.instructions.text,
                         })
                       }
-                    />
-                    <label className="pr-field">
-                      Instructions
+                    >
+                      Photos &amp; instructions ›
+                    </button>
+                    {context?.items.find((item) => item.itemId === row.id) ? (
+                      <small className="production-caption">
+                        {
+                          context.items.find((item) => item.itemId === row.id)
+                            ?.received
+                        }{" "}
+                        received ·{" "}
+                        {
+                          context.items.find((item) => item.itemId === row.id)
+                            ?.remaining
+                        }{" "}
+                        {row.unit} remaining
+                      </small>
+                    ) : null}
+                  </div>
+                ))}
+              </section>
+              {historyLoading ? (
+                <p role="status">Loading linked work…</p>
+              ) : null}
+              {historyError ? <p role="alert">{historyError}</p> : null}
+              {!historyLoading && !historyError && historyFor === draft.id && !history.length ? (
+                <section className="production-plan-context">
+                  <strong>No Job Issue yet</strong>
+                  <small>{total(draft.items)} planned · work not started</small>
+                </section>
+              ) : null}
+              {history.map((job) => (
+                <Link
+                  className="production-plan-context"
+                  key={job.id}
+                  href={`/production?job=${job.id}&entity=${entity}`}
+                >
+                  <div>
+                    <span>{job.reference}</span>
+                    <small>View ›</small>
+                  </div>
+                  <small>{job.status} · actual issued work</small>
+                </Link>
+              ))}
+              {historyNext !== null ? (
+                <Button
+                  disabled={historyLoading}
+                  onClick={() => void moreHistory()}
+                >
+                  Earlier linked work
+                </Button>
+              ) : null}
+              <p className="production-caption">
+                Plans do not move stock. View linked Job Issues and Job Receipts
+                for actual quantities.
+              </p>
+            </>
+          ) : null}
+          {instructions && draft ? (
+            <Sheet
+              compact
+              closeLabel="Close"
+              className="production-selector-sheet"
+              title="Photos & instructions"
+              onClose={() => setInstructions(null)}
+            >
+              <div className="production-issue-sheet">
+                {linked || readOnlyEdit || choices.length ? (
+                  <>
+                    <p>
+                      {instructions.text || "No instruction text recorded."}
+                    </p>
+                    <p className="production-caption">
+                      Original source and issued instructions are immutable.
+                      Editing linked or already issued work requires its
+                      approved revision workflow.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <label className="production-issue-field">
+                      <span>Instructions</span>
                       <textarea
-                        value={item.instructions.text}
+                        aria-label="Production instructions"
+                        maxLength={10000}
+                        value={instructions.text}
                         onChange={(event) =>
-                          change((order) => {
-                            order.items[index].instructions.text =
-                              event.target.value;
-                            order.items[index].instructions.version++;
+                          setInstructions({
+                            ...instructions,
+                            text: event.target.value,
                           })
                         }
                       />
                     </label>
-                  </fieldset>
-                ))}
-                {!source ? (
-                  <Button
-                    disabled={Boolean(request)}
-                    onClick={() =>
-                      change((order) => {
-                        order.items.push(newItem());
-                      })
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        change((draft) => {
+                          const row = draft.items.find(
+                            (row) => row.id === instructions.id,
+                          )!;
+                          if (row.instructions.text !== instructions.text) {
+                            row.instructions.text = instructions.text;
+                            if (draft.revision) row.instructions.version++;
+                          }
+                        });
+                        setInstructions(null);
+                      }}
+                    >
+                      Save instructions
+                    </Button>
+                  </>
+                )}
+                {linked ? <ProductionSourceEvidence entity={entity} plan={draft.id}
+                  item={draft.items.find((row) => row.id === instructions.id)!} /> : null}
+                <ProductionPlanMedia
+                  entity={entity}
+                  order={draft.id}
+                  item={instructions.id}
+                  user={user}
+                  ids={
+                    draft.items.find((row) => row.id === instructions.id)
+                      ?.instructions.attachmentIds || []
+                  }
+                  readOnly={blocked || readOnlyEdit || Boolean(choices.length)}
+                  onAttach={(id) => {
+                    const plan = structuredClone(draft),
+                      row = plan.items.find(
+                        (row) => row.id === instructions.id,
+                      )!;
+                    if (!row.instructions.attachmentIds.includes(id)) {
+                      row.instructions.attachmentIds.push(id);
+                      if (plan.revision) row.instructions.version++;
                     }
-                  >
-                    <Plus size={16} />
-                    Add item
-                  </Button>
-                ) : null}
-              </>
-            )}
-          </div>
-          {view !== "choose" ? (
-            <footer className="wf-action-bar">
-              {view === "detail" ? (
-                <>
-                  <Button
-                    variant="primary"
-                    disabled={
-                      busy ||
-                      Boolean(request) ||
-                      !canWrite ||
-                      draft.status !== "planned"
-                    }
-                    onClick={() => {
-                      setDraft(null);
-                      onIssue(draft);
-                    }}
-                  >
-                    Create Job Issue
-                  </Button>
-                  <Button onClick={() => setDraft(null)}>
-                    Back to Production Orders
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button
-                    variant="primary"
-                    disabled={
-                      !canWrite ||
-                      busy ||
-                      Boolean(request) ||
-                      !draft.workType.trim()
-                    }
-                    onClick={() => void submit()}
-                  >
-                    {busy
-                      ? "Saving…"
-                      : draft.revision
-                        ? "Save Production Order"
-                        : "Create Production Order"}
-                  </Button>
-                  <Button disabled={busy || Boolean(request)} onClick={retain}>
-                    Save draft
-                  </Button>
-                </>
-              )}
-            </footer>
+                    localStorage.setItem(
+                      cache + ":draft",
+                      JSON.stringify({ draft: plan, selected }),
+                    );
+                    setDraft(plan);
+                  }}
+                />
+              </div>
+            </Sheet>
           ) : null}
-        </ProductionFlow>
+          {sourceSheet ? (
+            <Sheet
+              compact
+              closeLabel="Close"
+              className="production-selector-sheet"
+              title="Original Sales Order sources"
+              onClose={() => setSourceSheet(false)}
+            >
+              <div className="production-issue-sheet">
+                {choices.map((row) => (
+                  <section key={key(row.source, row.line)}>
+                    <strong>
+                      {row.source.reference} · {row.source.customer}
+                    </strong>
+                    <p>
+                      {row.line.name} · {row.quantity} {row.line.unit}
+                    </p>
+                    <small>
+                      Original revision {row.source.revision}; instruction
+                      version {row.line.instructionVersion || 1}
+                    </small>
+                    <Link
+                      href={`/sales/orders?id=${row.source.id}&entity=${entity}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      View original Sales Order
+                    </Link>
+                  </section>
+                ))}
+              </div>
+            </Sheet>
+          ) : null}
+          {scan ? (
+            <Scanner
+              open
+              onClose={() => setScan(null)}
+              title={
+                scan === "sources"
+                  ? "Find Sales Order"
+                  : "Find Production Order"
+              }
+              onScanValue={async (value) => {
+                if (scan === "sources") setSourceQuery(value);
+                else setQuery(value);
+                setScan(null);
+                return true;
+              }}
+            />
+          ) : null}
+        </ProductionTask>
       ) : null}
-    </section>
+      {scan && view === "home" ? (
+        <Scanner
+          open
+          onClose={() => setScan(null)}
+          title="Find Production Order"
+          onScanValue={async (value) => {
+            setQuery(value);
+            setScan(null);
+            return true;
+          }}
+        />
+      ) : null}
+    </>
   );
 }

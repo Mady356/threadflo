@@ -40,6 +40,7 @@ const tables = [
   "production_jobs",
   "production_job_events",
   "inventory_units",
+  "inventory_movements",
   "inventory_locations",
   "products",
   "external_parties",

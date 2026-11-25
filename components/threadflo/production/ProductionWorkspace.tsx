@@ -7,6 +7,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { SlipReview } from "./SlipReview";
 import { JobListCard } from "./JobListCard";
 import { TransferWorkspace } from "./TransferWorkspace";
+import {ProductionRecords} from './ProductionRecords';
 import { ShareButton } from "@/components/share/ShareSheet";
 import { jobSlipUrl, productionShareAdapter } from "@/lib/share/adapters/production";
 import { ChevronLeft, ChevronRight, MoreVertical, Plus, Search, ScanLine,Printer } from "lucide-react";
@@ -56,6 +57,7 @@ import {canAccessFunction} from '@/lib/function-access';
 import {JobIssueDetail} from './JobIssueDetail';
 import {JobReceive} from './JobReceive';
 import {MultiIssueReceive} from './MultiIssueReceive';
+import './production-home.css';
 import type {ProductionData} from './useProduction';
 const ProductionOrders=dynamic(()=>import('./ProductionOrders').then(m=>m.ProductionOrders));
 const JobIssueComposer=dynamic(()=>import('./JobIssueComposer').then(m=>m.JobIssueComposer));
@@ -703,10 +705,11 @@ export function ProductionWorkspace({
     window.history.replaceState({...window.history.state,productionSheet:false,productionView:false},'',`/production?entity=${encodeURIComponent(entity)}`);
     void api.load();
   }
+  if(params.get('records')==='1'&&!job&&!composing&&!params.get('job'))return <ProductionRecords entity={entity} user={auth.user?.id||''} data={data} openMovement={move=>{setTransfer(move);openSheet('transfer');}}/>;
   return (
-    <section className="pr-workspace" ref={root}>
-      {!job&&!selectedWorker?<HomeHeader title="Production" action={selectingReceipts?<button className="final-receive-cancel" disabled={openingReceipts} onClick={()=>{setSelectingReceipts(false);setReceiptSelections({});}}>Cancel</button>:undefined}/>:null}
-      <header className={`pr-header${job?.orderGroups?.length&&!draft?' pr-group-header':''}`}>
+    <section className={!job&&!selectedWorker?'production-home':'pr-workspace'} ref={root} data-figma-node={!job&&!selectedWorker&&section==='issues'?(selectingReceipts?Object.keys(receiptSelections).length?'2435:4715':'2435:4685':'2435:4388'):undefined}>
+      {!job&&!selectedWorker?<HomeHeader title="Production" action={selectingReceipts?<Button variant="contextual" className="production-home-cancel" disabled={openingReceipts} onClick={()=>{setSelectingReceipts(false);setReceiptSelections({});}}>Cancel</Button>:undefined}/>:null}
+      {job||selectedWorker?<header className={`pr-header${job?.orderGroups?.length&&!draft?' pr-group-header':''}`}>
         {job || selectedWorker ? (
           <button disabled={api.busy} aria-label="Back to Production" onClick={() => job ? void back() : closeWorker()}>
             <ChevronLeft />
@@ -731,8 +734,8 @@ export function ProductionWorkspace({
             ···
           </button>
         ) : null}
-      </header>
-      {!job&&!selectedWorker?<nav className="pr-sections" role="tablist" aria-label="Production sections">{([['issues','Jobs'],['orders','Production Orders'],['transfer','Transfers']] as const).map(([id,label])=><button key={id} role="tab" aria-selected={section===id} onClick={()=>{setSelectingReceipts(false);setReceiptSelections({});chooseSection(id);}}>{label}</button>)}</nav>:null}
+      </header>:null}
+      {!job&&!selectedWorker?<nav className="production-home-tabs" role="tablist" aria-label="Production sections">{([['issues','Jobs'],['orders','Production Orders'],['transfer','Transfers']] as const).map(([id,label])=><button key={id} role="tab" aria-selected={section===id} onClick={()=>{setSelectingReceipts(false);setReceiptSelections({});chooseSection(id);}}>{label}</button>)}</nav>:null}
       {job?.orderGroups?.length&&draft?<section className="pr-card"><h2>{job.name||'Included Production Orders'}</h2>{job.orderGroups.map(g=><p key={g.id}>{g.snapshot.name||g.snapshot.reference} · {g.snapshot.workType}</p>)}<Button disabled={locked} onClick={()=>setComposing(true)}>Edit order handover</Button></section>:null}
       {job && api.detailLoading ? <p className="pr-muted" role="status">Loading job details…</p> : null}
       {notice ? (
@@ -766,16 +769,17 @@ export function ProductionWorkspace({
         </div>
       ) : null}
       {!job&&!selectedWorker&&section==='issues'?<>
-        <div className="pr-issues-home">
-          <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input aria-label="Search jobs" value={query} onChange={event=>{setQuery(event.target.value);setPage(1);}} placeholder={selectingReceipts?'Search issue or karigar':'Search'}/><button aria-label="Scan job slip" onClick={()=>setScan(true)}><ApprovedIcon name="scan"/></button></div>
+        <div className="production-home-content">
+          <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input aria-label="Search jobs" value={query} onChange={event=>{setQuery(event.target.value);setPage(1);}} placeholder={selectingReceipts?'Search issue or karigar':'Search job, karigar or item'}/><span className="production-search-divider" aria-hidden="true"/><button aria-label="Scan job slip" onClick={()=>setScan(true)}><ApprovedIcon name="scan"/></button></div>
+          {!selectingReceipts&&filter!=='Completed'?<div className="production-receive-entry"><Button disabled={locked||data.permissions?.receive===false} onClick={()=>openSheet('receivePicker')}>Job Receive</Button></div>:null}
           {drafts.length?<button className="pr-summary" onClick={()=>openSheet('drafts')}><span>Saved drafts</span><span>{drafts.length}<ChevronRight size={14}/></span></button>:null}
           {filter==='Completed'?<h2 className="pr-prototype-heading">Completed Jobs</h2>:null}
           {api.status==='Loading…'?<p role="status">Loading issues…</p>:null}
-          <div className="pr-issue-list">{filtered.map(j=><JobListCard key={j.id} job={j} worker={worker(j.worker)} disabled={locked||openingReceipts} canReceive={data.permissions?.receive!==false} open={()=>selectJob(j,null,false)} receive={()=>selectJob(j,'receive')} selecting={selectingReceipts} selected={Boolean(receiptSelections[j.id])} toggle={()=>setReceiptSelections(current=>{const next={...current};if(next[j.id])delete next[j.id];else next[j.id]=j;return next;})}/>)}</div>
+          <div className="production-job-list">{filtered.map(j=><JobListCard key={j.id} job={j} worker={worker(j.worker)} disabled={locked||openingReceipts} canReceive={data.permissions?.receive!==false} open={()=>selectJob(j,null,false)} receive={()=>selectJob(j,'receive')} selecting={selectingReceipts} selected={Boolean(receiptSelections[j.id])} toggle={()=>setReceiptSelections(current=>{const next={...current};if(next[j.id])delete next[j.id];else next[j.id]=j;return next;})}/>)}</div>
           {!filtered.length&&api.status!=='Loading…'?<p className="pr-muted">{query?'No matching issues.':filter==='Completed'?'No completed issues yet.':'No work with karigars yet.'}</p>:null}
           {data.nextCursor?<Button disabled={api.status==='Loading…'} onClick={()=>setPage(value=>value+1)}>Load more</Button>:null}
         </div>
-        <footer className="pr-home-dock">{selectingReceipts?<Button variant="primary" disabled={locked||openingReceipts||!Object.keys(receiptSelections).length||data.permissions?.receive===false} onClick={()=>void continueReceipts()}>{openingReceipts?'Opening receipts…':`Continue Job Receive${Object.keys(receiptSelections).length?` (${Object.keys(receiptSelections).length})`:''}`}</Button>:<><Button variant="primary" disabled={!canSend||locked} onClick={()=>{setFromOrder(undefined);setComposing(true);}}>New Job Issue</Button><Button disabled={locked||data.permissions?.receive===false} onClick={()=>openSheet('receivePicker')}>Job Receive</Button></>}</footer>
+        <PrimaryActionBar className="production-home-dock">{selectingReceipts?<Button variant="primary" disabled={locked||openingReceipts||!Object.keys(receiptSelections).length||data.permissions?.receive===false} onClick={()=>void continueReceipts()}>{openingReceipts?'Opening receipts…':`Continue Job Receive (${Object.keys(receiptSelections).length})`}</Button>:<Button variant="primary" disabled={!canSend||locked} onClick={()=>{setFromOrder(undefined);setComposing(true);}}>New Job Issue</Button>}</PrimaryActionBar>
       </>:!job&&section==='orders'?<ProductionOrders key={`${entity}:${auth.user?.id}`} entity={entity} user={auth.user?.id||''} canWrite={canSend} onIssue={order=>{setFromOrder(order);setComposing(true);}}/>:!job&&section==='transfer'?<>
         <TransferWorkspace key={`${entity}:${auth.user?.id}`} entity={entity} data={data} disabled={locked} canMove={data.permissions?.move??canAccessFunction(auth.user?.role,'godown_transfer')} openHistory={move=>{setTransfer(move);openSheet('transfer');}}/>
       </>:!job && directory ? (

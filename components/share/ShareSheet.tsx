@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, Share2 } from "lucide-react";
-import { Sheet } from "@/components/threadflo/ui";
+import { Sheet, Button, type ActionVariant } from "@/components/threadflo/ui";
 import { copyText, downloadFiles, handOff, isLikelyMobile, shareSupport, whatsappTextUrl, SHARE_LIMIT_BYTES } from "@/lib/share/native";
 import { startingAssets, startingIds } from "@/lib/share/selection";
 import type { ShareIntent, ShareOption, SharePayload, ShareRequest } from "@/lib/share/types";
@@ -229,14 +229,13 @@ export function ShareSheet({ adapter, controls, onClose, onDone }: { adapter: Sh
 }
 
 /** One consistent Share control for record headers. */
-export function ShareButton({ adapter, label = "Share", className = "", onDone }: { adapter: () => ShareAdapter | null; label?: string; className?: string; onDone?: (message: string) => void }) {
+export function ShareButton({ adapter, label = "Share", className = "", onDone, variant, children }: { adapter: () => ShareAdapter | null; label?: string; className?: string; onDone?: (message: string) => void; variant?: ActionVariant; children?: ReactNode }) {
   const [open, setOpen] = useState<ShareAdapter | null>(null);
   return (
     <>
-      <button type="button" className={`sh-button ${className}`} aria-label={label} onClick={() => setOpen(adapter())}>
-        <Share2 size={18} />
-        <span>{label}</span>
-      </button>
+      {variant ? <Button variant={variant} className={className} aria-label={label} onClick={() => setOpen(adapter())}>{children || label}</Button> : <button type="button" className={`sh-button ${className}`} aria-label={label} onClick={() => setOpen(adapter())}>
+        {children || <><Share2 size={18} /><span>{label}</span></>}
+      </button>}
       {open ? <ShareSheet adapter={open} onClose={() => setOpen(null)} onDone={onDone} /> : null}
     </>
   );

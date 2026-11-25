@@ -18,6 +18,7 @@ const DATA = join(LOCAL_DIR, "pg");
 // that; keep only the socket in a short, private, checkout-specific temp path.
 const SOCKET_DIR = join(tmpdir(), `tfpg-${createHash('sha256').update(ROOT).digest('hex').slice(0,12)}`);
 export const PORT = Number(process.env.THREADFLO_LOCAL_PG_PORT || 55432);
+const PG_USER=process.env.THREADFLO_LOCAL_PG_USER||"postgres";
 
 function bin(name) {
   for (const dir of ["/opt/homebrew/opt/postgresql@17/bin", "/opt/homebrew/bin", "/usr/local/bin", "/usr/lib/postgresql/17/bin"]) {
@@ -27,7 +28,7 @@ function bin(name) {
 }
 
 export function databaseUrl(name) {
-  return `postgresql://postgres@127.0.0.1:${PORT}/${name}`;
+  return `postgresql://${encodeURIComponent(PG_USER)}@127.0.0.1:${PORT}/${name}`;
 }
 
 /** Starts the private cluster if needed. Idempotent. */
@@ -35,7 +36,7 @@ export async function ensureCluster() {
   mkdirSync(LOCAL_DIR, { recursive: true });
   mkdirSync(SOCKET_DIR, { recursive: true, mode: 0o700 });
   if (!existsSync(join(DATA, "PG_VERSION"))) {
-    execFileSync(bin("initdb"), ["-D", DATA, "-U", "postgres", "--auth=trust", "-E", "UTF8", "--no-instructions"], { stdio: "ignore" });
+    execFileSync(bin("initdb"), ["-D", DATA, "-U", PG_USER, "--auth=trust", "-E", "UTF8", "--no-instructions"], { stdio: "ignore" });
   }
   const status = spawnSync(bin("pg_ctl"), ["-D", DATA, "status"], { stdio: "ignore" });
   if (status.status !== 0) {

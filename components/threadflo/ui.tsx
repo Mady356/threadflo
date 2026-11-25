@@ -135,7 +135,14 @@ export function TaskHeader({
           />
         </Link>
       ) : null}
-      {context ? <div className="tf-task-context-title"><h1>{title}</h1><p>{context}</p></div> : <h1>{title}</h1>}
+      {context ? (
+        <div className="tf-task-context-title">
+          <h1>{title}</h1>
+          <p>{context}</p>
+        </div>
+      ) : (
+        <h1>{title}</h1>
+      )}
       {action}
     </header>
   );
@@ -424,6 +431,8 @@ export function Sheet({
   closeIconSrc,
   closeIcon = "return-close",
   initialFocus = "first",
+  className = "",
+  closeLabel,
 }: {
   title: string;
   children: ReactNode;
@@ -435,6 +444,8 @@ export function Sheet({
   closeIconSrc?: string;
   closeIcon?: "return-close" | "customer-close";
   initialFocus?: "first" | "container";
+  className?: string;
+  closeLabel?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -507,7 +518,7 @@ export function Sheet({
       }}
     >
       <div
-        className={`tf-sheet ${compact ? "tf-sheet-compact" : ""}`}
+        className={`tf-sheet ${compact ? "tf-sheet-compact" : ""} ${className}`}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
@@ -536,7 +547,7 @@ export function Sheet({
             <IconButton
               icon={closeIcon}
               iconSrc={closeIconSrc}
-              label={compact ? "Close filters" : "Close"}
+              label={closeLabel || (compact ? "Close filters" : "Close")}
               disabled={paused}
               onClick={onClose}
             />
