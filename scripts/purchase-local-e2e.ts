@@ -1185,7 +1185,7 @@ async function main() {
     await page.goto(`${base}/more/purchases`);
     await expect(page.getByRole('heading',{name:'Purchase records',exact:true})).toBeVisible();
     const purchaseRecords = page.getByRole("list", { name: "Purchase records", exact: true });
-    const recordedLink = purchaseRecords.locator(`a[href="/r/${purchase}"]`);
+    const recordedLink = purchaseRecords.locator(`a[href="/more/purchases/${purchase}"]`);
     await expect(recordedLink).toContainText(String(first.h.bill_no));
     await expect(recordedLink).toContainText("Example Textiles · Fictional");
     await expect(recordedLink).toContainText(/5\s*pcs/);
@@ -1194,7 +1194,27 @@ async function main() {
     await expect(purchaseRecords.locator(`a[href*="${manualDraft.id}"]`)).toHaveCount(0);
     await expect(page.getByText("Draft", { exact: true })).toHaveCount(0);
     await page.screenshot({path:`${output}/local-purchase-records-390.png`});
-    await recordedLink.click();await page.waitForURL(url=>url.pathname===`/r/${purchase}`);await expect(page.getByRole('heading',{name:'Purchase recorded',exact:true})).toBeVisible();await page.screenshot({path:`${output}/local-reopened-record-390.png`});
+    await recordedLink.click();
+    await page.waitForURL(url=>url.pathname===`/more/purchases/${purchase}`);
+    await page.getByRole("heading", { name: "Purchase details", exact: true }).waitFor();
+    await expect(page.locator(".purchase-details-total")).toContainText("525");
+    await expect(page.locator(".purchase-details-content")).toContainText(first.lines[0].name);
+    await expect(page.getByRole("link", { name: /^Open purchase record/ })).toHaveAttribute("href", `/r/${purchase}`);
+    await page.screenshot({ path: `${output}/node-2387-8341-390.png` });
+    for (const [kind,event,node,expected] of [["return",returned.body.id,"8357",returned.value.total],["adjustment",correction.id,"8383",change.total]] as const) {
+      await page.goto(`${base}/more/purchases/${purchase}?event=${event}&kind=${kind}`);
+      await page.getByRole("heading", { name: kind === "return" ? "Purchase return record" : "Purchase amount adjustment", exact: true }).waitFor();
+      await expect(page.locator(".purchase-linked-card")).toContainText(String(first.h.bill_no));
+      const values = await page.locator(".purchase-linked-card dd").allTextContents();
+      assert.equal(Number(values.at(-1)?.replace(/[^0-9.-]/g,"")), Number(expected), "Read-only linked detail uses the stored event amount");
+      assert(!values.some(value=>value.includes("NaN")));
+      await expect(page.getByRole("textbox")).toHaveCount(0);
+      await page.screenshot({ path: `${output}/node-2387-${node}-390.png` });
+      await page.getByRole("link", { name: "Back to purchase", exact: true }).click();
+      await page.getByRole("heading", { name: "Purchase details", exact: true }).waitFor();
+    }
+    await page.getByRole("link", { name: /^Open purchase record/ }).click();
+    await page.waitForURL(url=>url.pathname===`/r/${purchase}`);await expect(page.getByRole('heading',{name:'Purchase recorded',exact:true})).toBeVisible();await page.screenshot({path:`${output}/local-reopened-record-390.png`});
     await page.goto(
       base + correctionEvidenceHref,
     );
@@ -1219,6 +1239,23 @@ async function main() {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
+    }
+    // Distinct, actually persisted suppliers using the same article remain separate
+    // in the contextual return picker. This is read-only; no sample history is invented.
+    for (const [original, chooseNode, scanNode] of [[other, "9954", "9970"], [separateSupplierPurchase, "9962", "9981"]] as const) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`${base}/purchase/purchase-returns?purchase=${original.purchaseId}&mode=return`);
+      await page.getByRole("heading", { name: "Return goods", exact: true }).waitFor();
+      await expect(page.getByRole("button", { name: "+ Add", exact: true })).toHaveCount(1);
+      await expect(page.locator(".purchase-return-workspace")).toContainText(String(original.document.h.bill_no));
+      await page.screenshot({ path: `${output}/node-2387-${chooseNode}-390.png` });
+      await page.getByRole("button", { name: "Scan invoice item", exact: true }).click();
+      const scan = page.getByRole("dialog", { name: "Scan return item", exact: true });
+      await expect(scan.getByRole("button", { name: "Use matched item", exact: true })).toBeDisabled();
+      await expect(scan).toContainText(String(original.document.h.bill_no));
+      await page.screenshot({ path: `${output}/node-2387-${scanNode}-390.png` });
+      await scan.getByRole("button", { name: "Back to return", exact: true }).click();
+      await expect(page.getByRole("button", { name: "Review return", exact: true })).toBeDisabled();
     }
     await writeFile(`${provenanceOutput}/browser-diagnostics.json`, JSON.stringify({ errors, consoleErrors, failedResponses }, null, 2));
     assert.deepEqual(errors, []);
