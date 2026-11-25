@@ -182,9 +182,14 @@ export function ItemCatalog() {
                 : "Search by name, code or category"
             }
           />
-          {!minimal?<button aria-label="Scan item barcode" onClick={() => setScan(true)}>
-            <ScanLine size={19} />
-          </button>:null}
+          {!minimal ? (
+            <button
+              aria-label="Scan item barcode"
+              onClick={() => setScan(true)}
+            >
+              <ScanLine size={19} />
+            </button>
+          ) : null}
         </div>
         {!minimal ? (
           <div className="tf-chips">
@@ -307,14 +312,7 @@ export function ItemCatalog() {
                 Products created or matched in Purchase appear here
                 automatically. Codes and labels live inside each product.
               </p>
-            ) : (
-              <Link
-                className="wf-master-context-link"
-                href="/more/products?view=inventory"
-              >
-                Stock, pricing &amp; photo sharing
-              </Link>
-            )}
+            ) : null}
           </>
         ) : null}
         {!minimal && canSharePhotos && (
@@ -330,6 +328,7 @@ export function ItemCatalog() {
             }}
           >
             <SharedPassport
+              presentation="more"
               key={`${s.activeEntityId}:${selected}`}
               productId={selected}
               onClose={() => setParam("product", "")}
@@ -369,6 +368,7 @@ export function ItemDetail({ id }: { id: string }) {
   if (/^[0-9a-f-]{36}$/i.test(id))
     return (
       <SharedPassport
+        presentation="more"
         key={id}
         productId={id}
         onClose={() =>

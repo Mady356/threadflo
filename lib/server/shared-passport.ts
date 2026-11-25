@@ -26,7 +26,7 @@ export async function passportAccess(actor: OperationalActor, id: string) {
     await db
       .from("products")
       .select(
-        "id,title,internal_code,barcode,category,current_entity_id,current_location_id,metadata",
+        "id,title,internal_code,barcode,category,current_entity_id,current_location_id,parent_product_id,metadata",
       )
       .eq("id", id)
       .eq("business_group_id", actor.businessGroupId)

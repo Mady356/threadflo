@@ -1,0 +1,5 @@
+
+> satvaseekr-os@0.1.0 test:customer-accounts:browser
+> node scripts/customer-account-browser-tests.cjs
+
+PASS mocked operational More → Customers → optional-phone create → interrupted save/refresh/original retry → shared edit → persisted detail → read-only account/source links → search/back; supplier account; failed read never shows zero; 360/390/412/1440 overflow; no runtime errors.

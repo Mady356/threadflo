@@ -1,0 +1,6 @@
+
+> satvaseekr-os@0.1.0 test:production:workers
+> node --import tsx scripts/production-worker-directory-tests.ts
+
+PASS: worker types, idle visibility, authoritative counts, search, pagination, exact-job override, access denial, immutable identities, Sales assignment concurrent replay, issue and accepted customer reservation
+{"worker":"1bd459f4-1fe0-4a1a-be21-a6e4a3b4ba5b","visit":"186859a8-1844-4f94-a031-8cd793d36f30","line":"60a3705e-bf86-4cdb-a13e-fee72a19487b","job":"a26e5b91-5440-4f89-b9b1-18f58ea90937"}

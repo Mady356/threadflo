@@ -95,8 +95,16 @@ async function rpc(name: string, args: Record<string, unknown>) {
         "This record changed. Reload before editing. A retry must use the original request.",
         409,
       );
-    if (message.includes("catalogue_code_in_use")) throw new AuthError("That business code or retained alias is already used. Choose a different code.",409);
-    if (message.includes("catalogue_permission_denied")) throw new AuthError("Item creation is not permitted in this branch.",403);
+    if (message.includes("catalogue_code_in_use"))
+      throw new AuthError(
+        "That business code or retained alias is already used. Choose a different code.",
+        409,
+      );
+    if (message.includes("catalogue_permission_denied"))
+      throw new AuthError(
+        "Item creation is not permitted in this branch.",
+        403,
+      );
     if (message.includes("catalogue_not_found"))
       throw new AuthError("Product not found in this branch.", 404);
     if (message.includes("catalogue_price_scope"))
@@ -148,14 +156,124 @@ export async function catalogueContext(
     p_entity: product.current_entity_id,
     p_product: id,
   });
+  if (!passportLocalDB()) {
+    // Optional during migration rollout: an unavailable projection is never zero.
+    const facts = await passportDatabase().rpc("more_variant_facts", {
+      p_group: actor.businessGroupId,
+      p_entity: product.current_entity_id,
+      p_product: id,
+    });
+    if (!facts.error && Array.isArray(facts.data))
+      data.variants = data.variants.map((variant: { id: string }) => ({
+        ...variant,
+        ...facts.data.find((fact: { id: string }) => fact.id === variant.id),
+      }));
+  }
+  const parent =
+    product.parent_product_id || product.metadata?.catalogue_family_id;
+  data.parentId =
+    parent &&
+    parent !== id &&
+    data.variants.some((variant: { id: string }) => variant.id === parent)
+      ? parent
+      : null;
+  await catalogueDefaults(actor, product.current_entity_id, data);
   data.price.editable =
     data.price.editable &&
     canEdit &&
     ["owner", "admin", "manager"].includes(actor.role);
   if (data.wholesale)
-    data.wholesale.editable = data.wholesale.editable && canEdit &&
+    data.wholesale.editable =
+      data.wholesale.editable &&
+      canEdit &&
       ["owner", "admin", "manager"].includes(actor.role);
   return data;
+}
+
+/** Read persisted defaults separately from stock overrides. Never infer a default
+ * from the price of an existing piece or from a similarly named product. */
+async function catalogueDefaults(
+  actor: OperationalActor,
+  entity: string,
+  data: CatalogueContext,
+) {
+  const ids = Array.from(
+    new Set([data.id, ...data.variants.map((row) => row.id)]),
+  );
+  const local = passportLocalDB();
+  const db = passportDatabase();
+  try {
+    const products = local
+      ? {
+          data: (
+            await local.query(
+              "select id, metadata, to_jsonb(p)->'price' as price, to_jsonb(p)->>'item_master_id' as item_master_id from products p where business_group_id=$1 and current_entity_id=$2 and id=any($3::uuid[])",
+              [actor.businessGroupId, entity, ids],
+            )
+          ).rows,
+          error: null,
+        }
+      : await db
+          .from("products")
+          .select("id,metadata,price,item_master_id")
+          .eq("business_group_id", actor.businessGroupId)
+          .eq("current_entity_id", entity)
+          .in("id", ids);
+    if (products.error || !products.data) return;
+    const masterIds = Array.from(
+      new Set(products.data.map((row) => row.item_master_id).filter(Boolean)),
+    );
+    const masters = masterIds.length
+      ? local
+        ? {
+            data: (
+              await local.query(
+                "select id,gst_inclusive_retail_rate from item_masters where business_group_id=$1 and id=any($2::uuid[])",
+                [actor.businessGroupId, masterIds],
+              )
+            ).rows,
+            error: null,
+          }
+        : await db
+            .from("item_masters")
+            .select("id,gst_inclusive_retail_rate")
+            .eq("business_group_id", actor.businessGroupId)
+            .in("id", masterIds)
+      : { data: [], error: null };
+    const amount = (value: unknown): number | null => {
+      const n =
+        typeof value === "number"
+          ? value
+          : typeof value === "string" && /^[0-9]+(?:\.[0-9]+)?$/.test(value)
+            ? Number(value)
+            : NaN;
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    };
+    for (const row of products.data) {
+      // Missing master access is unknown, never a fabricated zero or fallback.
+      if (row.item_master_id && masters.error) continue;
+      const master = masters.data?.find(
+        (candidate) => candidate.id === row.item_master_id,
+      );
+      if (row.item_master_id && !master) continue;
+      const value = row.item_master_id
+        ? amount(master?.gst_inclusive_retail_rate)
+        : (amount(row.metadata?.gst_inclusive_retail_rate) ??
+          amount(row.price));
+      if (row.id === data.id) data.defaultPrice = value;
+      const variant = data.variants.find(
+        (candidate) => candidate.id === row.id,
+      );
+      if (variant) variant.defaultPrice = value;
+    }
+    const history=local
+      ? {data:(await local.query("select operation_id,created_at,actor_id,product_id,request,result from catalogue_operations where business_id=$1 and product_id=any($2::uuid[]) and request->>'action' in ('price','wholesale_price') order by created_at desc limit 50",[actor.businessId,ids])).rows,error:null}
+      : await db.from("catalogue_operations").select("operation_id,created_at,actor_id,product_id,request,result").eq("business_id",actor.businessId).in("product_id",ids).in("request->>action",["price","wholesale_price"]).order("created_at",{ascending:false}).limit(50);
+    if(!history.error&&history.data) data.defaultHistory=history.data.map(row=>({id:row.operation_id,at:row.created_at instanceof Date?row.created_at.toISOString():row.created_at,actor:row.actor_id,action:row.request.action,before:row.result.before,after:row.result.after,productId:row.product_id,code:data.variants.find(variant=>variant.id===row.product_id)?.code||data.code}));
+  } catch {
+    // An optional projection failure must not conceal the working catalogue.
+    // An absent field is rendered as unavailable, not as an unset rate.
+  }
 }
 export async function catalogueCommand(
   actor: OperationalActor,
@@ -176,8 +294,18 @@ export async function catalogueCommand(
       typeof body.unit !== "string" ||
       !body.unit.trim() ||
       body.unit.length > 20 ||
-      (body.code != null && (typeof body.code !== "string" || body.code.length > 160 || /[\u0000-\u001f\u007f]/.test(body.code) || uuid.test(body.code))) ||
-      [body.colour,body.size].some(value=>value!=null&&(typeof value!=="string"||value.length>80||/[\u0000-\u001f\u007f]/.test(value)))
+      (body.code != null &&
+        (typeof body.code !== "string" ||
+          body.code.length > 160 ||
+          /[\u0000-\u001f\u007f]/.test(body.code) ||
+          uuid.test(body.code))) ||
+      [body.colour, body.size].some(
+        (value) =>
+          value != null &&
+          (typeof value !== "string" ||
+            value.length > 80 ||
+            /[\u0000-\u001f\u007f]/.test(value)),
+      )
     )
       throw new AuthError("Enter a name, category and stock unit.", 400);
     if (body.parent) {

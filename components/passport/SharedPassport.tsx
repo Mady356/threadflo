@@ -73,10 +73,12 @@ const swatches: Record<string, string> = {
 export default function SharedPassport({
   productId,
   onClose,
+  presentation = "standard",
 }: {
   productId: string;
   onClose?: () => void;
   returnLabel?: string;
+  presentation?: "standard" | "more";
 }) {
   const [removing, setRemoving] = useState(false);
   const [manualAttribute, setManualAttribute] = useState("colour.primary");
@@ -586,6 +588,7 @@ export default function SharedPassport({
             ) : null}
             {view === "detail" ? (
               <PassportOverview
+                more={presentation === 'more'}
                 data={data}
                 stock={stock}
                 stockError={stockError}

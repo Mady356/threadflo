@@ -1,0 +1,5 @@
+
+> satvaseekr-os@0.1.0 test:more:schema
+> node --import tsx scripts/more-schema-integration-tests.ts
+
+PASS real PostgreSQL/full canonical schema: non-demo fictional business and branch, nullable GST unknown, atomic legal/display/default edits, revisions/replay, audited contact creation, normalised duplicate lookup, scoped stock/variants/journey, and no fabricated inventory events.

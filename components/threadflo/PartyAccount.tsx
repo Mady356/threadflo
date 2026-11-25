@@ -180,6 +180,8 @@ function ScopedPartyAccount({
     return () => controller.abort();
   }, [entity, id, kind, offset, attempt]);
   const summary = account?.summary,
+    knownMoney = (value:number|undefined) => typeof value==="number"&&Number.isFinite(value)?money(value):"Not confirmed",
+    dueDates=account?.entries.filter(entry=>entry.kind==="purchase"&&entry.balance!==null&&entry.balance>0&&entry.due_date).map(entry=>entry.due_date!).sort()||[],
     showDue = kind === "supplier" || Boolean(summary?.balanceDue),
     source = (entry: Entry) =>
       entry.kind === "legacy_invoice"
@@ -189,8 +191,8 @@ function ScopedPartyAccount({
           : `/purchase/purchase-entry?purchase=${entry.invoice_id}`;
   return (
     <section
-      className="wf-master-screen wf-people"
-      data-figma-node={kind === "customer" ? "2188:24143" : "2188:23982"}
+      className={`wf-master-screen wf-people ${kind==="supplier"?"more-supplier-account":"more-customer-account"}`}
+      data-figma-node={kind === "customer" ? "2619:5919" : "2658:6867"}
     >
       <header className="wf-task-header">
         <Link
@@ -223,7 +225,10 @@ function ScopedPartyAccount({
         {account && summary && !error ? (
           <>
             <CustomerIdentity customer={account.contact} />
-            <div className="wf-people-balance">
+            {kind==="supplier"?<>
+              <PeopleDatum label="Amount due" value={knownMoney(summary.balanceDue)}/>
+              <PeopleDatum label={account.next!==null?"Due date · loaded invoices":"Due date"} value={dateLabel(dueDates[0]||null)}/>
+            </>:<div className="wf-people-balance">
               <span>
                 {summary.legacyInvoices
                   ? "Sales workspace balance"
@@ -243,7 +248,7 @@ function ScopedPartyAccount({
                 {summary.invoices === 1 ? "invoice" : "invoices"} · current
                 branch
               </small>
-            </div>
+            </div>}
             {summary.legacyInvoices > 0 ? (
               <p role="status">
                 {summary.legacyInvoices} earlier sales{" "}
@@ -297,16 +302,12 @@ function ScopedPartyAccount({
             ) : (
               <>
                 <PeopleDatum
-                  label="Invoice total"
-                  value={money(summary.purchases)}
-                />
-                <PeopleDatum
                   label="Payments recorded"
-                  value={money(summary.payments)}
+                  value={knownMoney(summary.payments)}
                 />
                 <PeopleDatum
                   label="Credits applied"
-                  value={money(summary.creditsApplied)}
+                  value={knownMoney(summary.creditsApplied)}
                 />
                 {summary.supplierCredit > 0 ? (
                   <PeopleDatum

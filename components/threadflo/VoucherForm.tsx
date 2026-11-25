@@ -134,8 +134,8 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  },[recordId,s,documents,draftKey]);
  useEffect(()=>{
   if(recordId||!src.ready)return;
-  const location=src.locations.find(l=>l.company_entity_id===src.activeEntityId);
   const entity=src.entities.find(e=>e.id===src.activeEntityId);
+  const location=src.locations.find(l=>l.company_entity_id===src.activeEntityId&&l.id===entity?.default_godown_id)||src.locations.find(l=>l.company_entity_id===src.activeEntityId);
   if(!location&&!entity)return;
   setDoc(current=>{
    if(!current||current.confirmed||current.h.godown)return current;
@@ -202,7 +202,9 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const f=F[doc.form],ro=Boolean(doc.confirmed),tabName=f.tabs[tab],inter=isInterstate(s,doc),totals=calculate(doc,inter),party=s.parties.find(p=>p.id===doc.h.party);
  const allowed=getOperationalForm(FORM_KEYS[doc.form]).allowed_functions.some(k=>access.functionAccess.includes(k));
  if(!allowed)return <Screen title={f.name} back="/" detail><Alert title="This form is not available for your role" tone="watch">Your permissions control the forms and records you can open.</Alert></Screen>;
- const back=doc.form==="pe"||doc.form==="pr"?"/purchase":doc.form==="si"||doc.form==="sr"?"/sales":"/production";
+ const defaultBack=doc.form==="pe"||doc.form==="pr"?"/purchase":doc.form==="si"||doc.form==="sr"?"/sales":"/production";
+ const returnContext=query.get('return')||'';
+ const back=/^(?:\/more(?:\/[a-zA-Z0-9_/-]*)?|\/sales\/history)(?:\?[^#]*)?$/.test(returnContext)?returnContext:defaultBack;
  const update=(fn:(d:VoucherDocument)=>void)=>setDoc(current=>{if(!current||current.confirmed||saving.current)return current;edited.current=true;const copy=structuredClone(current);fn(copy);return copy});
  // Only an acknowledged, same-purchase receiving response may refresh a locked record.
  const receiveSaved=(received:VoucherDocument)=>setDoc(current=>{if(!current||!current.recordId||received.recordId!==current.recordId||(received.id!==current.id&&current.id!==current.recordId)||received.form!=='pe'||Number(received.h.receipt_revision||0)<Number(current.h.receipt_revision||0))return current;return received;});
@@ -236,7 +238,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const saveDraftAndExit=(step:number)=>{const draft={...doc,h:{...doc.h,workflow_step:step}};const payload={savedAt:Date.now(),doc:stripTransientPhotos(draft,src.businessId)};try{localStorage.setItem(draftKey,JSON.stringify(payload));sessionStorage.removeItem(draftKey);}catch{setError("Could not save this draft on this device. Stay on this screen and try again.");return;}localSavedAt.current=payload.savedAt;void fetch("/api/visual-decomposition/draft",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:draftKey,businessId:src.businessId,...payload})}).catch(()=>undefined);router.push("/");};
  async function closeInvoice(){
   if(!doc||saving.current)return;
-  if(doc.confirmed){router.push("/purchase");return;}
+  if(doc.confirmed){router.push(back);return;}
   if(!localSavedAt.current&&(doc.form==='pe'?!hasPurchaseContent(doc):!edited.current&&!remoteDraftChecked.current)){keepDraft.current=false;router.push("/purchase");return;}
   const payload={savedAt:!edited.current&&localSavedAt.current>0?localSavedAt.current:Math.max(Date.now(),localSavedAt.current+1),doc:stripTransientPhotos(doc,src.businessId)};
   localSavedAt.current=payload.savedAt;latestDraftAt.current=payload.savedAt;

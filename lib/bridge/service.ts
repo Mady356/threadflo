@@ -459,6 +459,7 @@ export async function getOverview(ctx: BridgeContext): Promise<OverviewView> {
   const primary = erpViews.find((c) => c.isPrimary) ?? erpViews[0] ?? null;
   return {
     bridgeOnline: devicesOnline > 0,
+    erpConnections: erpViews,
     headline,
     attention,
     printers: { total: printers.length, online: printers.filter((p) => p.online).length },

@@ -40,7 +40,7 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
  const navigating=useRef(false),scroll=useRef(0),restoreScroll=useRef(false),container=useRef<HTMLElement>(null);
  const canWrite=getFunctionsForUser(auth.user?.role).includes('purchase_entry');
  const [opening,setOpening]=useState('');
- useEffect(()=>{try{const state=JSON.parse(sessionStorage.getItem(uiKey)||'null');if(state){if(!recordsOnly)setSearch(String(state.search||''));scroll.current=Number(state.scroll)||0;restoreScroll.current=true;}}catch{/* An invalid view preference must not block purchases. */}setReady(true);},[uiKey,recordsOnly]);
+ useEffect(()=>{if(recordsOnly)setSearch(new URLSearchParams(window.location.search).get('q')||'');try{const state=JSON.parse(sessionStorage.getItem(uiKey)||'null');if(state){if(!recordsOnly)setSearch(String(state.search||''));scroll.current=Number(state.scroll)||0;restoreScroll.current=true;}}catch{/* An invalid view preference must not block purchases. */}setReady(true);},[uiKey,recordsOnly]);
  useEffect(()=>{if(!ready)return;try{sessionStorage.setItem(uiKey,JSON.stringify({search,scroll:scroll.current}));}catch{/* Preferences are optional. */}},[uiKey,search,ready]);
  function navigate(href:string){if(navigating.current)return;navigating.current=true;setOpening(href.includes('source=photo')?'Opening camera…':href.includes('source=document')?'Opening upload…':'Opening purchase…');const pane=container.current?.querySelector('.purchase-home-content');try{sessionStorage.setItem(uiKey,JSON.stringify({search,scroll:pane?.scrollTop||0}));}catch{}router.push(href);}
  useEffect(()=>{if(!opening)return;const timer=setTimeout(()=>{navigating.current=false;setOpening('');setNotice('Still on Purchase. Tap again to retry opening.');},12000);return()=>clearTimeout(timer);},[opening]);
@@ -77,7 +77,7 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
  return <section ref={container} className={`purchase-workspace${recordsOnly?' purchase-records-workspace':''}`} data-figma-node={returnPicker?'2387:596':recordsOnly?'2387:8335':'2387:557'}>
   {recordsOnly?<TaskHeader title="Purchase records" back="/more"/>:<HomeHeader title="Purchase"/>}
   <div className="purchase-home-content">
-  {!recordsOnly?<SearchInput value={search} onChange={setSearch} placeholder="Search supplier or invoice"/>:null}
+  <SearchInput value={search} onChange={value=>{setSearch(value);if(recordsOnly){const url=new URL(window.location.href);if(value)url.searchParams.set("q",value);else url.searchParams.delete("q");window.history.replaceState(window.history.state,"",url.pathname+url.search);}}} placeholder={recordsOnly?"Search purchases":"Search supplier or invoice"}/>
   {!recordsOnly&&canWrite?<div className="purchase-return-mode" data-selecting={returnPicker}>{returnPicker?<><span>Purchase return</span><IconButton icon="return-close" label="Exit purchase return" onClick={()=>returnMode(false)}/></>:<Button variant="secondary" onClick={()=>returnMode(true)}>Purchase return</Button>}</div>:null}
   {opening?<div className="ph-opening" role="status"><LoaderCircle className="pe-spin"/>{opening}</div>:null}
   {error?<div className="ph-empty" role="alert">Couldn’t load purchases.<button className="pe-link" onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>:null}

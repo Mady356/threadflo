@@ -1,0 +1,19 @@
+
+> satvaseekr-os@0.1.0 test:sales:catalogue
+> node --import tsx scripts/sales-catalogue-tests.ts
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'Blue Chanderi Saree-e4d42d54'
+- 'CAT-CH-01'
+
+    at main (/private/tmp/threadflo-more-approved/scripts/sales-catalogue-tests.ts:114:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Blue Chanderi Saree-e4d42d54',
+  expected: 'CAT-CH-01',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

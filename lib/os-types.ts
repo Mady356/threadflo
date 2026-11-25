@@ -10,7 +10,7 @@ export type CustomerStatus = "active" | "walk_in" | "otp_verified" | "inactive";
 export type CustomerPreferenceSource = "salesperson" | "customer" | "customer_app" | "inferred";
 export type DiscountRequestStatus = "pending" | "approved" | "rejected";
 
-export type CompanyEntity = { id: string; name: string; legal_name: string; entity_type: EntityType; gstin?: string | null; owner_user_id: string; parent_group_id?: string | null; created_at: string };
+export type CompanyEntity = { default_godown_id?: string | null; id: string; name: string; legal_name: string; entity_type: EntityType; gstin?: string | null; owner_user_id: string; parent_group_id?: string | null; created_at: string };
 export type BusinessGroup = { id: string; name: string; business_type: string; created_at: string; is_demo?: boolean; description?: string | null };
 export type User = { id: string; name: string; phone: string; email: string; role: string; default_company_entity_id: string; created_at: string; external_party_id?: string | null };
 export type EntityAccess = { id: string; user_id: string; company_entity_id: string; permissions: Record<string, boolean> };

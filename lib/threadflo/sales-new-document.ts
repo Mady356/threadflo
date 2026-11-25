@@ -10,9 +10,13 @@ export function newSaleDocument(
 ): VoucherDocument {
   const localDate = accountingToday(),
     entity = workspace.entities.find((e) => e.id === workspace.activeEntityId),
-    location = workspace.locations.find(
-      (l) => l.company_entity_id === workspace.activeEntityId,
-    );
+    location =
+      workspace.locations.find(
+        (l) => l.company_entity_id === workspace.activeEntityId && l.id === entity?.default_godown_id,
+      ) ||
+      workspace.locations.find(
+        (l) => l.company_entity_id === workspace.activeEntityId,
+      );
   return {
     id: crypto.randomUUID(),
     form: "si",

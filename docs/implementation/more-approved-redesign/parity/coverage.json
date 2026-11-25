@@ -1,0 +1,337 @@
+{
+  "frames": 124,
+  "captures": 162,
+  "canonicalStates": 124,
+  "visual": {
+    "PASS": 123,
+    "FAIL": 1,
+    "NOT VERIFIED": 0
+  },
+  "functional": {
+    "PASS": 120,
+    "FAIL": 4,
+    "NOT VERIFIED": 0
+  },
+  "missingOrInvalid": [],
+  "rejectedMappings": [],
+  "extras": [
+    {
+      "name": "production-source",
+      "node": null,
+      "route": "/more/production/source/order/77000000-0000-4000-8000-000000000050?return=%2Fmore%2Fproduction%3Ftab%3Dorders",
+      "heading": "PO-501",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "d7f087d6868b86d927551d6f6c30856b589dbdd0e9b2838a22ed832b00cccab9",
+      "state": "production-source",
+      "assertions": [
+        "PO-501"
+      ],
+      "verified": true
+    },
+    {
+      "name": "purchase-source",
+      "node": null,
+      "route": "/r/77000000-0000-4000-8000-000000000032?return=%2Fmore%2Fpurchases%3Fq%3DPUR-1042",
+      "heading": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "ec63a9c193dd235420a3ddf2e5b6372e7941d91c4f93330397483e068265ca8e",
+      "state": "purchase-source",
+      "assertions": [
+        null
+      ],
+      "verified": true
+    },
+    {
+      "name": "sales-invoices",
+      "node": null,
+      "route": "/sales/history?issued=1",
+      "heading": "Sales invoices",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "ba52d430f3b6769c99216c18124b919bcf5706471aebf2c20ef11b827dd7db16",
+      "state": "sales-invoices",
+      "assertions": [
+        "Sales invoices"
+      ],
+      "verified": true
+    },
+    {
+      "name": "sales-invoice-source",
+      "node": null,
+      "route": "/r/77000000-0000-4000-8000-000000000033?return=%2Fsales%2Fhistory%3Fissued%3D1",
+      "heading": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "af4fec981a9f1ce4330d9c305e25d55954bccb843cced283c145c57e72b2a79b",
+      "state": "sales-invoice-source",
+      "assertions": [
+        null
+      ],
+      "verified": true
+    }
+  ],
+  "sharedImageHashes": [
+    [
+      {
+        "node": "2649:6482",
+        "capture": "figma-2649-6482"
+      },
+      {
+        "node": "2649:6581",
+        "capture": "figma-2649-6581"
+      }
+    ],
+    [
+      {
+        "node": "2663:7062",
+        "capture": "figma-2663-7062"
+      },
+      {
+        "node": "2664:7306",
+        "capture": "figma-2664-7306"
+      }
+    ]
+  ],
+  "note": "Counts report evidence coverage only. No screenshot similarity percentage or automatic visual approval is calculated.",
+  "contactSheets": [
+    {
+      "file": "contact-sheets/01.png",
+      "nodes": [
+        "2567:5372",
+        "2572:8959",
+        "2574:5427",
+        "2578:5450",
+        "2578:5458",
+        "2580:5505"
+      ]
+    },
+    {
+      "file": "contact-sheets/02.png",
+      "nodes": [
+        "2582:5514",
+        "2585:5522",
+        "2588:5538",
+        "2592:5546",
+        "2594:5571",
+        "2598:5617"
+      ]
+    },
+    {
+      "file": "contact-sheets/03.png",
+      "nodes": [
+        "2598:5711",
+        "2598:5782",
+        "2598:5841",
+        "2598:5889",
+        "2603:5729",
+        "2605:5759"
+      ]
+    },
+    {
+      "file": "contact-sheets/04.png",
+      "nodes": [
+        "2611:5789",
+        "2613:5819",
+        "2616:5869",
+        "2619:5876",
+        "2619:5919",
+        "2623:5910"
+      ]
+    },
+    {
+      "file": "contact-sheets/05.png",
+      "nodes": [
+        "2623:5922",
+        "2623:5934",
+        "2624:5988",
+        "2625:6022",
+        "2625:6089",
+        "2629:6107"
+      ]
+    },
+    {
+      "file": "contact-sheets/06.png",
+      "nodes": [
+        "2632:6107",
+        "2635:6135",
+        "2639:6162",
+        "2639:6175",
+        "2639:6189",
+        "2639:6201"
+      ]
+    },
+    {
+      "file": "contact-sheets/07.png",
+      "nodes": [
+        "2639:6341",
+        "2639:6399",
+        "2642:6365",
+        "2645:6400",
+        "2645:6413",
+        "2645:6423"
+      ]
+    },
+    {
+      "file": "contact-sheets/08.png",
+      "nodes": [
+        "2649:6482",
+        "2649:6494",
+        "2649:6506",
+        "2649:6518",
+        "2649:6529",
+        "2649:6542"
+      ]
+    },
+    {
+      "file": "contact-sheets/09.png",
+      "nodes": [
+        "2649:6555",
+        "2649:6568",
+        "2649:6581",
+        "2650:6760",
+        "2655:6811",
+        "2658:6846"
+      ]
+    },
+    {
+      "file": "contact-sheets/10.png",
+      "nodes": [
+        "2658:6859",
+        "2658:6867",
+        "2658:6879",
+        "2658:6889",
+        "2658:6899",
+        "2663:6976"
+      ]
+    },
+    {
+      "file": "contact-sheets/11.png",
+      "nodes": [
+        "2663:6988",
+        "2663:7000",
+        "2663:7012",
+        "2663:7023",
+        "2663:7036",
+        "2663:7048"
+      ]
+    },
+    {
+      "file": "contact-sheets/12.png",
+      "nodes": [
+        "2663:7062",
+        "2663:7074",
+        "2663:7086",
+        "2663:7098",
+        "2663:7109",
+        "2664:7306"
+      ]
+    },
+    {
+      "file": "contact-sheets/13.png",
+      "nodes": [
+        "2664:7318",
+        "2667:7480",
+        "2667:7493",
+        "2673:7473",
+        "2677:7552",
+        "2677:7570"
+      ]
+    },
+    {
+      "file": "contact-sheets/14.png",
+      "nodes": [
+        "2677:7659",
+        "2682:7601",
+        "2682:7715",
+        "2682:7727",
+        "2682:7739",
+        "2682:7751"
+      ]
+    },
+    {
+      "file": "contact-sheets/15.png",
+      "nodes": [
+        "2682:7763",
+        "2691:29082",
+        "2691:29094",
+        "2694:7938",
+        "2698:7966",
+        "2701:7989"
+      ]
+    },
+    {
+      "file": "contact-sheets/16.png",
+      "nodes": [
+        "2701:8002",
+        "2701:8015",
+        "2701:8028",
+        "2701:8041",
+        "2702:8108",
+        "2706:8156"
+      ]
+    },
+    {
+      "file": "contact-sheets/17.png",
+      "nodes": [
+        "2706:8237",
+        "2706:8250",
+        "2706:8263",
+        "2706:8276",
+        "2706:8289",
+        "2706:8305"
+      ]
+    },
+    {
+      "file": "contact-sheets/18.png",
+      "nodes": [
+        "2706:8611",
+        "2706:8666",
+        "2706:8730",
+        "2706:8747",
+        "2706:8762",
+        "2706:8783"
+      ]
+    },
+    {
+      "file": "contact-sheets/19.png",
+      "nodes": [
+        "2706:8986",
+        "2706:8999",
+        "2713:8717",
+        "2713:8727",
+        "2713:8737",
+        "2713:8747"
+      ]
+    },
+    {
+      "file": "contact-sheets/20.png",
+      "nodes": [
+        "2713:8757",
+        "2713:8767",
+        "2713:8777",
+        "2713:8787",
+        "2713:8797",
+        "2713:8807"
+      ]
+    },
+    {
+      "file": "contact-sheets/21.png",
+      "nodes": [
+        "2714:9016",
+        "2715:30338",
+        "2715:30348",
+        "2715:30368"
+      ]
+    }
+  ]
+}
