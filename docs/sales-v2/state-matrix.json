@@ -1,34 +1,69 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-24T23:20:09.684Z",
-  "codeFingerprint": "2bebd2a6e87548c596be3d46e5ca67b8b264d87811d7cd882e09135323d1fa7e",
-  "testedCommit": "d9c53e653677e11062d5ef556dc520c467860b17",
-  "baseline": "d9c53e653677e11062d5ef556dc520c467860b17",
+  "generatedAt": "2026-11-25T19:58:24.874Z",
+  "codeFingerprint": "619112ce27922af72052581c8ad2806e1d96dd60f917180c001f65eb83dd4649",
+  "testedCommit": "23a2c72e6d11ce0f1be4525be907c0ca0ee8154f",
+  "baseline": "23a2c72e6d11ce0f1be4525be907c0ca0ee8154f",
   "historicalRegistryFrames": 396,
   "historicalMerchantFrames": 386,
   "approvedExtensions": 29,
   "registryFrames": 425,
   "reviewerUtilities": 10,
   "merchantFrames": 415,
-  "activeCaptured": 413,
-  "currentRuntimeReferences": 413,
+  "activeCaptured": 410,
+  "currentRuntimeReferences": 410,
   "representedReferencePairs": 414,
   "historicalRuntimeCaptures": [
+    "O38",
+    "F33",
+    "F35",
     "I32"
   ],
   "runtimePending": [],
   "sourceOnly": [
     "I27"
   ],
+  "linkedDetailSupersessions": [
+    {
+      "state": "O38",
+      "oldNode": "2464:15759",
+      "date": "2026-11-25",
+      "status": "SUPERSEDED",
+      "canonicalNode": "2774:6085",
+      "component": "ProductionOrderAmendments",
+      "decision": "Owner: Use C01 for all linked Production Order details",
+      "evidence": "docs/sales-v2/production-c01-entry-2026-11-25.md"
+    },
+    {
+      "state": "F33",
+      "oldNode": "2471:9974",
+      "date": "2026-11-25",
+      "status": "SUPERSEDED",
+      "canonicalNode": "2774:6085",
+      "component": "ProductionOrderAmendments",
+      "decision": "Owner: Use C01 for all linked Production Order details",
+      "evidence": "docs/sales-v2/production-c01-entry-2026-11-25.md"
+    },
+    {
+      "state": "F35",
+      "oldNode": "2471:10470",
+      "date": "2026-11-25",
+      "status": "SUPERSEDED",
+      "canonicalNode": "2774:6085",
+      "component": "ProductionOrderAmendments",
+      "decision": "Owner: Use C01 for all linked Production Order details",
+      "evidence": "docs/sales-v2/production-c01-entry-2026-11-25.md"
+    }
+  ],
   "visual": {
     "PASS": 392,
-    "FAIL": 21,
-    "NOT VERIFIED": 2
+    "FAIL": 18,
+    "NOT VERIFIED": 5
   },
   "functional": {
     "PASS": 404,
-    "FAIL": 3,
-    "NOT VERIFIED": 8
+    "FAIL": 2,
+    "NOT VERIFIED": 9
   },
   "missingActualRecordedUrl": [
     "O09",
@@ -6462,12 +6497,12 @@
         "proofRoute": null,
         "missingActualUrl": true
       },
-      "visualStatus": "FAIL",
-      "functionalStatus": "FAIL",
-      "visualScope": "Native linked-PRD Edit has no approved target/fields/revision semantics; actual source remains read-only.",
-      "functionalScope": "Native linked-PRD Edit has no approved target/fields/revision semantics; actual source remains read-only.",
+      "visualStatus": "NOT VERIFIED",
+      "functionalStatus": "NOT VERIFIED",
+      "visualScope": "Owner's 25 November decision supersedes this saved linked-detail presentation with Production C01 (2774:6085). Old native/app evidence is historical, not a current C01 parity verdict. Scoped current entry tests are documented separately; no automatic PASS.",
+      "functionalScope": "Owner's 25 November decision supersedes this saved linked-detail presentation with Production C01 (2774:6085). Old native/app evidence is historical, not a current C01 parity verdict. Scoped current entry tests are documented separately; no automatic PASS.",
       "evidence": {
-        "representation": "current-operational-state",
+        "representation": "historical-superseded-presentation",
         "native": "/private/tmp/threadflo-sales-v2-qa/linked-planning/native/O38.png",
         "application": "/private/tmp/threadflo-sales-v2-qa/plan-record/O38.png",
         "comparison": "/private/tmp/threadflo-sales-v2-qa/state-review/O38-native-app.png",
@@ -6480,13 +6515,13 @@
         "packets": [
           {
             "file": "/private/tmp/threadflo-sales-v2-qa/plan-record/results.json",
-            "sha256": "68a32dae2add390034e78248a25aca1eecb3fe424d0ecf87830b6e1d9705dcb2"
+            "sha256": "4af93bc8208e2aa385a86a012406cb290534c6275a4dd75b623243f482ec5961"
           }
         ],
         "scripts": [
           {
             "file": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-plan-record-browser-tests.cjs",
-            "sha256": "f5f20bf90e9bd16f48d79baf65e7dca5319602177d926058daba307c9b99c9e5"
+            "sha256": "8377f748bc351dea6edd397a66071d81d88afb329f10bfc18e0fa1589add64f9"
           }
         ],
         "functionalMapping": null,
@@ -6495,12 +6530,22 @@
       "remainingDifference": [
         "Linked PRD native Edit has no target/field/quantity-impact semantics or safe linked revision command; original remains readonly, no dead Edit.",
         "Native Edit lacks target/field/revision semantics. Actual source stays readonly; no fake JI reference if no Job Issue exists.",
-        "Native linked-PRD Edit has no approved target/fields/revision semantics; actual source remains read-only."
+        "Owner's 25 November decision supersedes this saved linked-detail presentation with Production C01 (2774:6085). Old native/app evidence is historical, not a current C01 parity verdict. Scoped current entry tests are documented separately; no automatic PASS."
       ],
       "closedFindings": [],
       "sourceOnlyPreview": false,
-      "supersededBy": [],
-      "supersededPresentation": false,
+      "supersededBy": [
+        "2774:6085"
+      ],
+      "supersededPresentation": true,
+      "authorityUpdate": {
+        "date": "2026-11-25",
+        "status": "SUPERSEDED",
+        "canonicalNode": "2774:6085",
+        "component": "ProductionOrderAmendments",
+        "decision": "Owner: Use C01 for all linked Production Order details",
+        "evidence": "docs/sales-v2/production-c01-entry-2026-11-25.md"
+      },
       "acceptance": {
         "merchant": false,
         "device": false,
@@ -6652,7 +6697,7 @@
         "native": "/private/tmp/threadflo-sales-v2-qa/plan-record/native-O41.png",
         "application": "/private/tmp/threadflo-sales-v2-qa/plan-record/O41.png",
         "comparison": "/private/tmp/threadflo-sales-v2-qa/state-review/O41-native-app.png",
-        "applicationSHA256": "77768ea038e61e3e2352693e769a75a1ce77dc33e0d4283c21bb68be94e66a6e",
+        "applicationSHA256": "794f8a4d223af41822398e9aa4c3e5739d1965609d87b28655b8df78f9b1b50e",
         "nativeSHA256": "b7202e76a302308f54f5cefd859785650cfb43d5ea65f391f1e67b4e048a34e4",
         "comparisonSHA256": "4b63a7af63cd32f5c138fe92002705937dc35f495dacc0d798504723174723c8",
         "humanReports": [
@@ -6661,13 +6706,13 @@
         "packets": [
           {
             "file": "/private/tmp/threadflo-sales-v2-qa/plan-record/results.json",
-            "sha256": "68a32dae2add390034e78248a25aca1eecb3fe424d0ecf87830b6e1d9705dcb2"
+            "sha256": "4af93bc8208e2aa385a86a012406cb290534c6275a4dd75b623243f482ec5961"
           }
         ],
         "scripts": [
           {
             "file": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-plan-record-browser-tests.cjs",
-            "sha256": "f5f20bf90e9bd16f48d79baf65e7dca5319602177d926058daba307c9b99c9e5"
+            "sha256": "8377f748bc351dea6edd397a66071d81d88afb329f10bfc18e0fa1589add64f9"
           }
         ],
         "functionalMapping": {
@@ -8871,16 +8916,16 @@
         "proofRoute": null,
         "missingActualUrl": true
       },
-      "visualStatus": "FAIL",
+      "visualStatus": "NOT VERIFIED",
       "functionalStatus": "NOT VERIFIED",
-      "visualScope": "Native No Job Issue yet / View Job Issue-Receipt and Edit are contradictory or undefined; actual no-JI source exposes truthful Create and no dead Edit.",
-      "functionalScope": "No actual JI exists in this source; native contradictory open-JI action and undefined Edit cannot be certified.",
+      "visualScope": "Owner's 25 November decision supersedes this saved linked-detail presentation with Production C01 (2774:6085). Old native/app evidence is historical, not a current C01 parity verdict. Scoped current entry tests are documented separately; no automatic PASS.",
+      "functionalScope": "Owner's 25 November decision supersedes this saved linked-detail presentation with Production C01 (2774:6085). Old native/app evidence is historical, not a current C01 parity verdict. Scoped current entry tests are documented separately; no automatic PASS.",
       "evidence": {
-        "representation": "current-operational-state",
+        "representation": "historical-superseded-presentation",
         "native": "/private/tmp/threadflo-sales-v2-qa/production-bridge/native/F33.png",
         "application": "/private/tmp/threadflo-sales-v2-qa/production-bridge/F33-actual-no-job-source-traversal.png",
         "comparison": "/private/tmp/threadflo-sales-v2-qa/state-review/F33-native-app.png",
-        "applicationSHA256": "64815af50e049c551271909a8d09da94c5131a9df1f71e9291c09f3f33c71201",
+        "applicationSHA256": "a39fd9d446640df4fce9c9957d602688d6148af3f76b5165d292ca5e45d4a6aa",
         "nativeSHA256": "649e5f59e8a320975b9fb20db5b4fa671dbef72a2ced35e57ba804432ae4306d",
         "comparisonSHA256": "6f5c3e50ae63460b24838668ca31b546d96b8d7f8e0fb8f5c4bda5ec99b32908",
         "humanReports": [
@@ -8889,13 +8934,13 @@
         "packets": [
           {
             "file": "/private/tmp/threadflo-sales-v2-qa/production-bridge/browser-results.json",
-            "sha256": "d9dd3c5cd49f3f85fb55c6c58189654a02059e5ba61b41f0dbd7eb02f7604a5a"
+            "sha256": "c194d0b397bc95aee0844f99cba15c313669a39c2d67677234a0596db43bef38"
           }
         ],
         "scripts": [
           {
             "file": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-production-bridge-browser-tests.cjs",
-            "sha256": "1ef6a68dee8475ee8a301d25c791f94c855102f4d153b8b627d24a6d9528a5f3"
+            "sha256": "2dac02f8ee7c741f82e4bb6cb3b3bb8e98bab2a18d862c3a4b0571af4221cc5c"
           }
         ],
         "functionalMapping": {
@@ -8909,14 +8954,23 @@
       "remainingDifference": [
         "Native32px device status strip is intentionally excluded from browser content; compare content anchors with that offset, not global pixel equality.",
         "Native No Job Issue yet plus View Job Issue/Receipt is contradictory. Verified empty history uses approved Create; only an actual saved JI can be opened. Undefined native Edit remains omitted; no invented job.",
-        "Native No Job Issue yet / View Job Issue-Receipt and Edit are contradictory or undefined; actual no-JI source exposes truthful Create and no dead Edit.",
-        "No actual JI exists in this source; native contradictory open-JI action and undefined Edit cannot be certified.",
+        "Owner's 25 November decision supersedes this saved linked-detail presentation with Production C01 (2774:6085). Old native/app evidence is historical, not a current C01 parity verdict. Scoped current entry tests are documented separately; no automatic PASS.",
         "Exact prototype requires View Job Issue/Receipt while stating No Job Issue yet, and undefined Edit behavior. Cannot claim those nonexistent source actions verified; truthful actual Create replaces missing JI, no invented issue or edit."
       ],
       "closedFindings": [],
       "sourceOnlyPreview": false,
-      "supersededBy": [],
-      "supersededPresentation": false,
+      "supersededBy": [
+        "2774:6085"
+      ],
+      "supersededPresentation": true,
+      "authorityUpdate": {
+        "date": "2026-11-25",
+        "status": "SUPERSEDED",
+        "canonicalNode": "2774:6085",
+        "component": "ProductionOrderAmendments",
+        "decision": "Owner: Use C01 for all linked Production Order details",
+        "evidence": "docs/sales-v2/production-c01-entry-2026-11-25.md"
+      },
       "acceptance": {
         "merchant": false,
         "device": false,
@@ -8945,7 +8999,7 @@
         "native": "/private/tmp/threadflo-sales-v2-qa/production-bridge/native/F34.png",
         "application": "/private/tmp/threadflo-sales-v2-qa/production-bridge/F34.png",
         "comparison": "/private/tmp/threadflo-sales-v2-qa/state-review/F34-native-app.png",
-        "applicationSHA256": "752fc600939055da67dc68a1d514cb068688fb9b745e1c9c56df75ba435d1b94",
+        "applicationSHA256": "eb0d96b2a2c2c65945b6aad5fc989a670accd059697c721a75b46d4695cc6f46",
         "nativeSHA256": "34fdf230f81e5fb571f7e50095c975b884db033f1ba783c5ed47dceadf1e0fe9",
         "comparisonSHA256": "ddc9408acd0c25b3a5502f312ab55fe79fd28d60972ea4bf3b681675963a20ff",
         "humanReports": [
@@ -8954,13 +9008,13 @@
         "packets": [
           {
             "file": "/private/tmp/threadflo-sales-v2-qa/production-bridge/browser-results.json",
-            "sha256": "d9dd3c5cd49f3f85fb55c6c58189654a02059e5ba61b41f0dbd7eb02f7604a5a"
+            "sha256": "c194d0b397bc95aee0844f99cba15c313669a39c2d67677234a0596db43bef38"
           }
         ],
         "scripts": [
           {
             "file": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-production-bridge-browser-tests.cjs",
-            "sha256": "1ef6a68dee8475ee8a301d25c791f94c855102f4d153b8b627d24a6d9528a5f3"
+            "sha256": "2dac02f8ee7c741f82e4bb6cb3b3bb8e98bab2a18d862c3a4b0571af4221cc5c"
           }
         ],
         "functionalMapping": {
@@ -8998,16 +9052,16 @@
         "proofRoute": null,
         "missingActualUrl": true
       },
-      "visualStatus": "FAIL",
+      "visualStatus": "NOT VERIFIED",
       "functionalStatus": "NOT VERIFIED",
-      "visualScope": "Native No Job Issue yet / View Job Issue-Receipt and Edit are contradictory or undefined; actual no-JI source exposes truthful Create and no dead Edit.",
-      "functionalScope": "No actual JI exists in this source; native contradictory open-JI action and undefined Edit cannot be certified.",
+      "visualScope": "Owner's 25 November decision supersedes this saved linked-detail presentation with Production C01 (2774:6085). Old native/app evidence is historical, not a current C01 parity verdict. Scoped current entry tests are documented separately; no automatic PASS.",
+      "functionalScope": "Owner's 25 November decision supersedes this saved linked-detail presentation with Production C01 (2774:6085). Old native/app evidence is historical, not a current C01 parity verdict. Scoped current entry tests are documented separately; no automatic PASS.",
       "evidence": {
-        "representation": "current-operational-state",
+        "representation": "historical-superseded-presentation",
         "native": "/private/tmp/threadflo-sales-v2-qa/production-bridge/native/F35.png",
         "application": "/private/tmp/threadflo-sales-v2-qa/production-bridge/F35-actual-no-job-source-traversal.png",
         "comparison": "/private/tmp/threadflo-sales-v2-qa/state-review/F35-native-app.png",
-        "applicationSHA256": "64815af50e049c551271909a8d09da94c5131a9df1f71e9291c09f3f33c71201",
+        "applicationSHA256": "a39fd9d446640df4fce9c9957d602688d6148af3f76b5165d292ca5e45d4a6aa",
         "nativeSHA256": "649e5f59e8a320975b9fb20db5b4fa671dbef72a2ced35e57ba804432ae4306d",
         "comparisonSHA256": "6f5c3e50ae63460b24838668ca31b546d96b8d7f8e0fb8f5c4bda5ec99b32908",
         "humanReports": [
@@ -9016,13 +9070,13 @@
         "packets": [
           {
             "file": "/private/tmp/threadflo-sales-v2-qa/production-bridge/browser-results.json",
-            "sha256": "d9dd3c5cd49f3f85fb55c6c58189654a02059e5ba61b41f0dbd7eb02f7604a5a"
+            "sha256": "c194d0b397bc95aee0844f99cba15c313669a39c2d67677234a0596db43bef38"
           }
         ],
         "scripts": [
           {
             "file": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-production-bridge-browser-tests.cjs",
-            "sha256": "1ef6a68dee8475ee8a301d25c791f94c855102f4d153b8b627d24a6d9528a5f3"
+            "sha256": "2dac02f8ee7c741f82e4bb6cb3b3bb8e98bab2a18d862c3a4b0571af4221cc5c"
           }
         ],
         "functionalMapping": {
@@ -9036,14 +9090,23 @@
       "remainingDifference": [
         "Native32px device status strip is intentionally excluded from browser content; compare content anchors with that offset, not global pixel equality.",
         "Native No Job Issue yet plus View Job Issue/Receipt is contradictory. Verified empty history uses approved Create; only an actual saved JI can be opened. Undefined native Edit remains omitted; no invented job.",
-        "Native No Job Issue yet / View Job Issue-Receipt and Edit are contradictory or undefined; actual no-JI source exposes truthful Create and no dead Edit.",
-        "No actual JI exists in this source; native contradictory open-JI action and undefined Edit cannot be certified.",
+        "Owner's 25 November decision supersedes this saved linked-detail presentation with Production C01 (2774:6085). Old native/app evidence is historical, not a current C01 parity verdict. Scoped current entry tests are documented separately; no automatic PASS.",
         "Exact prototype requires View Job Issue/Receipt while stating No Job Issue yet, and undefined Edit behavior. Cannot claim those nonexistent source actions verified; truthful actual Create replaces missing JI, no invented issue or edit."
       ],
       "closedFindings": [],
       "sourceOnlyPreview": false,
-      "supersededBy": [],
-      "supersededPresentation": false,
+      "supersededBy": [
+        "2774:6085"
+      ],
+      "supersededPresentation": true,
+      "authorityUpdate": {
+        "date": "2026-11-25",
+        "status": "SUPERSEDED",
+        "canonicalNode": "2774:6085",
+        "component": "ProductionOrderAmendments",
+        "decision": "Owner: Use C01 for all linked Production Order details",
+        "evidence": "docs/sales-v2/production-c01-entry-2026-11-25.md"
+      },
       "acceptance": {
         "merchant": false,
         "device": false,
@@ -9072,7 +9135,7 @@
         "native": "/private/tmp/threadflo-sales-v2-qa/production-bridge/native/F36.png",
         "application": "/private/tmp/threadflo-sales-v2-qa/production-bridge/F36.png",
         "comparison": "/private/tmp/threadflo-sales-v2-qa/state-review/F36-native-app.png",
-        "applicationSHA256": "0c267e85f2deacc26388ed6e3030dcf15ebadcad2216943162597055499efb1e",
+        "applicationSHA256": "6e66f00f32dbdc2b622b289e837ddef7bac604ae8d1199b7d8b712813495b920",
         "nativeSHA256": "34fdf230f81e5fb571f7e50095c975b884db033f1ba783c5ed47dceadf1e0fe9",
         "comparisonSHA256": "47254cf06e6a9831bd8ee7b80ba0c2ea0658494a4ea73bab6c73e5f72054b453",
         "humanReports": [
@@ -9081,13 +9144,13 @@
         "packets": [
           {
             "file": "/private/tmp/threadflo-sales-v2-qa/production-bridge/browser-results.json",
-            "sha256": "d9dd3c5cd49f3f85fb55c6c58189654a02059e5ba61b41f0dbd7eb02f7604a5a"
+            "sha256": "c194d0b397bc95aee0844f99cba15c313669a39c2d67677234a0596db43bef38"
           }
         ],
         "scripts": [
           {
             "file": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-production-bridge-browser-tests.cjs",
-            "sha256": "1ef6a68dee8475ee8a301d25c791f94c855102f4d153b8b627d24a6d9528a5f3"
+            "sha256": "2dac02f8ee7c741f82e4bb6cb3b3bb8e98bab2a18d862c3a4b0571af4221cc5c"
           }
         ],
         "functionalMapping": {
@@ -9143,13 +9206,13 @@
         "packets": [
           {
             "file": "/private/tmp/threadflo-sales-v2-qa/production-bridge/browser-results.json",
-            "sha256": "d9dd3c5cd49f3f85fb55c6c58189654a02059e5ba61b41f0dbd7eb02f7604a5a"
+            "sha256": "c194d0b397bc95aee0844f99cba15c313669a39c2d67677234a0596db43bef38"
           }
         ],
         "scripts": [
           {
             "file": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-production-bridge-browser-tests.cjs",
-            "sha256": "1ef6a68dee8475ee8a301d25c791f94c855102f4d153b8b627d24a6d9528a5f3"
+            "sha256": "2dac02f8ee7c741f82e4bb6cb3b3bb8e98bab2a18d862c3a4b0571af4221cc5c"
           }
         ],
         "functionalMapping": {
@@ -9205,13 +9268,13 @@
         "packets": [
           {
             "file": "/private/tmp/threadflo-sales-v2-qa/production-bridge/browser-results.json",
-            "sha256": "d9dd3c5cd49f3f85fb55c6c58189654a02059e5ba61b41f0dbd7eb02f7604a5a"
+            "sha256": "c194d0b397bc95aee0844f99cba15c313669a39c2d67677234a0596db43bef38"
           }
         ],
         "scripts": [
           {
             "file": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-production-bridge-browser-tests.cjs",
-            "sha256": "1ef6a68dee8475ee8a301d25c791f94c855102f4d153b8b627d24a6d9528a5f3"
+            "sha256": "2dac02f8ee7c741f82e4bb6cb3b3bb8e98bab2a18d862c3a4b0571af4221cc5c"
           }
         ],
         "functionalMapping": {
@@ -9267,13 +9330,13 @@
         "packets": [
           {
             "file": "/private/tmp/threadflo-sales-v2-qa/production-bridge/browser-results.json",
-            "sha256": "d9dd3c5cd49f3f85fb55c6c58189654a02059e5ba61b41f0dbd7eb02f7604a5a"
+            "sha256": "c194d0b397bc95aee0844f99cba15c313669a39c2d67677234a0596db43bef38"
           }
         ],
         "scripts": [
           {
             "file": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-production-bridge-browser-tests.cjs",
-            "sha256": "1ef6a68dee8475ee8a301d25c791f94c855102f4d153b8b627d24a6d9528a5f3"
+            "sha256": "2dac02f8ee7c741f82e4bb6cb3b3bb8e98bab2a18d862c3a4b0571af4221cc5c"
           }
         ],
         "functionalMapping": {

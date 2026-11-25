@@ -89,6 +89,9 @@ tested merge commit. Documentation/evidence is excluded from that fingerprint.
 
 Final inventory: **2,339 operational files**, SHA256
 `619112ce27922af72052581c8ad2806e1d96dd60f917180c001f65eb83dd4649`.
+Exact tested functional merge: `23a2c72e6d11ce0f1be4525be907c0ca0ee8154f`.
+The follow-up commit updates documentation/matrix metadata only; it does not
+change the tested operational bytes.
 
 ## Remaining exceptions — READY FOR MERGE: NO for both PRs
 

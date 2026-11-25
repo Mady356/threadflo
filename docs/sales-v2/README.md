@@ -1,5 +1,14 @@
 # Sales V2 implementation record
 
+**Latest continuation,25 November:** [C01 for every linked Production Order
+detail](production-c01-entry-2026-11-25.md), including actual Sales entry,
+source-aware Back, loaded reload proof and preserved local stock/history/money.
+O38/F33/F35's old detail presentations are explicitly superseded, not new PASSes.
+Separate creation confirmations remain unchanged. The matrix's other states
+retain inherited scoped evidence; this is not a fresh full-system acceptance.
+Exact tested functional merge: `23a2c72e6d11ce0f1be4525be907c0ca0ee8154f`.
+Both stacked PRs remain **READY FOR MERGE: NO**.
+
 Status: **review candidate; explicit acceptance gates remain**. Read the latest
 [completion delivery](completion-delivery-2026-11-24.md),
 [per-state matrix](state-matrix.md) and [packaged comparison index](evidence/artifact-index.json).
