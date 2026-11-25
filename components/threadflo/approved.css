@@ -298,6 +298,8 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .tf-amount-correction .sales-v2-correction-footer > .tf-primary{height:46px;min-height:46px}
 .tf-app.tf-approved .demand-planning .demand-selection-dock > .tf-primary{height:44px;min-height:44px}
 .tf-app.tf-approved .demand-planning .demand-planning-dock > .tf-action-navigation{min-height:44px;align-items:flex-start;padding:7px 0 0;color:var(--tf-muted);font-size:11px}
+/* O28/O43 (2464:15042 / 2464:15988): Edit › sits in the PRD-reference column, same muted 11px label. */
+.tf-app.tf-approved .demand-planning .demand-created-item > p:first-of-type > .tf-action-navigation{flex:none;width:103px;min-height:44px;padding:0;justify-content:flex-start;color:var(--tf-muted);font:400 11px/16px var(--tf-font)}
 
 /* Native Sales V2 action instances: appearance has one owner. Feature
    stylesheets retain layout only; exact approved dimensions/roles are mapped

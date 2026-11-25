@@ -30,7 +30,9 @@
    "FAIL": 6
   },
   "currentHeadVisual": {
-   "NOT VERIFIED": 750
+   "NOT VERIFIED": 748,
+   "PASS (Edit \u203a control; 390\u00d7844 vs native 2464:15042)": 1,
+   "PASS (Edit \u203a control; 390\u00d7844 vs native 2464:15988)": 1
   },
   "duplicateNodeWithinModule": [],
   "crossModuleNodes": []
@@ -4974,11 +4976,15 @@
    },
    "currentHead": {
     "visual": "NOT VERIFIED",
-    "functional": "NOT VERIFIED (state level); see suite results",
-    "integrationNote": null
+    "functional": "PASS (connected browser)",
+    "verification": {
+     "productionOriginBack": "PASS"
+    },
+    "evidence": "docs/integration/four-module/evidence/o28-o43-ui/",
+    "integrationNote": "C01 Back: origin Sales Order only when it is one of the order's sources; Production entry (and a non-source returnTo) returns to Production"
    },
    "exception": null,
-   "owner": "Production (PR #23/#29)"
+   "owner": "Production"
   },
   {
    "figmaNode": "2774:6116",
@@ -4998,11 +5004,15 @@
    },
    "currentHead": {
     "visual": "NOT VERIFIED",
-    "functional": "NOT VERIFIED (state level); see suite results",
-    "integrationNote": null
+    "functional": "PASS (connected browser)",
+    "verification": {
+     "accessibleLabels": "PASS (no change needed)"
+    },
+    "evidence": "docs/integration/four-module/evidence/o28-o43-ui/",
+    "integrationNote": "C02 Customer contact / Internal notes are named by their wrapping <label> (Chrome AX: labelwrapped); keyboard focus visible"
    },
    "exception": null,
-   "owner": "Production (PR #23/#29)"
+   "owner": "Production"
   },
   {
    "figmaNode": "2774:6150",
@@ -7253,9 +7263,16 @@
     "evidence": "docs/sales-v2/state-matrix.json"
    },
    "currentHead": {
-    "visual": "NOT VERIFIED",
-    "functional": "PASS (connected browser)",
-    "integrationNote": "O28 'Edit \u203a' now opens canonical C01 (?order=<id>&returnTo=<origin SO>); browser-verified on full chain: 2-order batch, allocations preserved, Back to origin SO, no stock/job/SO change. Functional PASS (current head); visual NOT VERIFIED (Edit label weight differs from reference)"
+    "visual": "PASS (Edit \u203a control; 390\u00d7844 vs native 2464:15042)",
+    "functional": "PASS (Sales UI \u2192 batch \u2192 C01/C02 quantity edit \u2192 Back)",
+    "verification": {
+     "o28Functional": "PASS",
+     "visualParity": "PASS",
+     "salesUiCreation": "PASS",
+     "batchQuantityEdit": "PASS (decrease saved; over-demand increase refused)"
+    },
+    "evidence": "docs/integration/four-module/evidence/o28-o43-ui/",
+    "integrationNote": "O28 'Edit \u203a' opens canonical C01 (?order=<id>&returnTo=<origin SO>). Sales Orders/Make lines created in the Sales UI; batch quantity edit saved (2\u21921) and over-demand increase refused (409, nothing changed)"
    },
    "exception": "Linked PRD native Edit has no target/field/quantity-impact semantics or safe linked revision command; original remains readonly, no dead Edit.; Use linked-planning O28-aggregate-created for same-spec batch. Native linked-PRD Edit target/fields/revision impacts undefined; source remains readonly without a dead Edit control.; Native linked-PRD Edit has no approved target/fields/revision semantics; no misleading dead Edit is rendered.",
    "owner": "Production + Sales owner"
@@ -7613,9 +7630,15 @@
     "evidence": "docs/sales-v2/state-matrix.json"
    },
    "currentHead": {
-    "visual": "NOT VERIFIED",
-    "functional": "PASS (connected browser)",
-    "integrationNote": "O43 'Edit \u203a' opens canonical C01; browser-verified: C02 save persisted revision 2, Back to origin SO, no stock/job/SO change. Functional PASS (current head); visual NOT VERIFIED"
+    "visual": "PASS (Edit \u203a control; 390\u00d7844 vs native 2464:15988)",
+    "functional": "PASS (Sales UI \u2192 C01/C02 note \u2192 reload \u2192 Back)",
+    "verification": {
+     "o43Functional": "PASS",
+     "visualParity": "PASS",
+     "salesUiCreation": "PASS"
+    },
+    "evidence": "docs/integration/four-module/evidence/o28-o43-ui/",
+    "integrationNote": "O43 'Edit \u203a' opens canonical C01; Sales-UI-created SO; C02 note saved, persisted after reload; Back to origin SO"
    },
    "exception": "Linked PRD native Edit has no target/field/quantity-impact semantics or safe linked revision command; original remains readonly, no dead Edit.; Linked PRD readonly; native Edit target and transaction impacts remain undefined.; Native linked-PRD Edit has no approved target/fields/revision semantics; actual source remains read-only.",
    "owner": "Production + Sales owner"
