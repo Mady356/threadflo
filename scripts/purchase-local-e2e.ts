@@ -1245,6 +1245,7 @@ async function main() {
     }
     // Distinct, actually persisted suppliers using the same article remain separate
     // in the contextual return picker. This is read-only; no sample history is invented.
+    acceptanceStage = "actual distinct-supplier return and scanner contexts";
     for (const [original, chooseNode, scanNode] of [[other, "9954", "9970"], [separateSupplierPurchase, "9962", "9981"]] as const) {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`${base}/purchase/purchase-returns?purchase=${original.purchaseId}&mode=return`);
@@ -1257,7 +1258,7 @@ async function main() {
       await expect(scan.getByRole("button", { name: "Use matched item", exact: true })).toBeDisabled();
       await expect(scan).toContainText(String(original.document.h.bill_no));
       await page.screenshot({ path: `${output}/node-2387-${scanNode}-390.png` });
-      await scan.getByRole("button", { name: "Back to return", exact: true }).click();
+      await scan.locator(".tf-primary-action-bar").getByRole("button", { name: "Back to return", exact: true }).click();
       await expect(page.getByRole("button", { name: "Review return", exact: true })).toBeDisabled();
     }
     await writeFile(`${provenanceOutput}/browser-diagnostics.json`, JSON.stringify({ errors, consoleErrors, failedResponses }, null, 2));
@@ -1302,6 +1303,7 @@ async function main() {
 void main().catch((error) => {
   // Playwright request diagnostics include auth cookies; never print that log.
   console.error(`${acceptanceStage}: ${error instanceof Error?error.message.split('\n')[0]:'Local Purchase acceptance failed'}`);
+  if (String(error?.message||"").includes("strict mode violation")) console.error(error.message);
   if (error?.matcherResult) console.error(JSON.stringify({ assertion: error.matcherResult.message, actual: error.matcherResult.actual, expected: error.matcherResult.expected, testFrames: String(error.stack||"").split("\n").filter(line=>line.includes("scripts/purchase-local-e2e.ts")) }, null, 2));
   process.exitCode = 1;
 });
