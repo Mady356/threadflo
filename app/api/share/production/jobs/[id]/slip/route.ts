@@ -4,6 +4,7 @@ import { productionAccess, productionJobDetail, productionRows } from "@/lib/ser
 import { auditShare, authorizeShare, shareActor } from "@/lib/server/share/access";
 import { slipModel, slipPdf } from "@/lib/server/share/job-slip";
 import { fileSafe } from "@/lib/share/filename";
+import { productionJobSlipAmendments } from "@/lib/server/production-amendments";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,8 +28,10 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     const [group] = await productionRows("company_entities", { id: entity });
     const shop = (await productionRows("business_groups" as never, { id: actor.businessGroupId }))[0]?.name || group?.name || "Threadflo";
     const model = await slipModel(detail as never, actor.businessGroupId, shop);
+    model.amendments = await productionJobSlipAmendments(op, entity, id, url.searchParams.get("amendment") || "");
     const bytes = await slipPdf(model, url.origin);
-    const name = `Job-slip-${fileSafe(model.reference)}-r${model.revision}.pdf`;
+    const lastAmendment = model.amendments.at(-1);
+    const name = `Job-slip-${fileSafe(model.reference)}-r${model.revision}${lastAmendment ? `-amendment-${lastAmendment.revision}-${lastAmendment.accepted ? "accepted" : lastAmendment.declined ? "declined" : "pending"}` : ""}.pdf`;
     await auditShare(actor, { source: "production_job", sourceId: id, intent: "document", format: "pdf", files: 1, phase: "prepared" });
     return new NextResponse(new Uint8Array(bytes), {
       headers: {

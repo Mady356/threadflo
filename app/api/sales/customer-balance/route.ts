@@ -12,6 +12,9 @@ async function handleGET(request: Request) {
     if (!UUID.test(entity) || !UUID.test(customer) || (exclude && !UUID.test(exclude)))
       throw new AuthError("Invalid balance request", 400);
     if (!(await allowedEntities(actor)).includes(entity)) throw new AuthError("Location not authorised", 403);
+    const contact=await salesDatabase().from('customers').select('id').eq('id',customer).eq('business_group_id',actor.businessGroupId).maybeSingle();
+    if(contact.error)throw new AuthError('Could not verify the customer.',503);
+    if(!contact.data)throw new AuthError('Customer not found in this business.',404);
     const args = [actor.businessId, entity, customer, exclude];
     const local = salesLocalDB();
     const balance = local

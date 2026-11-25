@@ -15,6 +15,7 @@ export type { CatalogueItem };
 export function channelItem(item: CatalogueItem, channel: unknown): CatalogueItem {
   const wholesale = channel === "Wholesale";
   return { ...item, line: { ...item.line,
+    pricingChannel: wholesale ? "Wholesale" : "Retail",
     rate: item.line.priceKnown!==undefined?item.line.rate:wholesale ? item.line.wholesaleRate ?? item.line.retailRate ?? item.line.rate : item.line.retailRate ?? item.line.rate,
     priceOrigin: wholesale ? item.line.wholesaleRate == null ? "Retail fallback · manager approval required" : "Wholesale price · GST included" : item.line.priceOrigin,
   } };
@@ -22,24 +23,33 @@ export function channelItem(item: CatalogueItem, channel: unknown): CatalogueIte
 type Page = { items: CatalogueItem[]; total: number; catalogueSize: number; next: number | null; categories?: string[];facets?:FacetOptions };
 
 /** A new bill line for this item; each call gets its own line identity. */
+export function catalogueSelection(item: CatalogueItem) {
+  const choices = [...new Map((item.variants || []).map(v => [JSON.stringify([v.colour,v.size]),v])).values()];
+  const chosen = choices.length === 1 ? choices[0] : null;
+  return {pid:item.product.id,unit:item.line.unit,variant:item.line.variant,
+    requestedColour:chosen?.colour || undefined,requestedSize:chosen?.size || undefined};
+}
 export function catalogueLine(item: CatalogueItem): VoucherLine {
-  const { line, product } = item;
+  const { line } = item;
+  const prices=(item.variants||[]).map(v=>v.price),preset=prices.length&&prices.every(p=>p!==null&&p===prices[0])?prices[0]:undefined;
   return {
     id: crypto.randomUUID(),
-    pid: product.id,
     name: line.name,
     code: line.code,
     photo: line.photo,
     itemMasterId: line.itemMasterId,
     category: line.category,
     qty: 1,
-    unit: line.unit,
     rate: line.rate,
     disc: 0,
     hsn: line.hsn,
     tax_profile: line.tax_profile,
     note: "",
-    variant: line.variant,
+    ...catalogueSelection(item),
+    presetRate:preset??undefined,
+    priceBinding:"catalogue",
+    pricingChannel:line.pricingChannel || "Retail",
+    priceKnown:line.priceKnown ?? true,
     priceOrigin: line.priceOrigin,
   } as VoucherLine;
 }

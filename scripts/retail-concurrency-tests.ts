@@ -10,7 +10,7 @@ import {visitTotals,paymentAllocation,type SalesVisit} from '../lib/threadflo/sa
 async function main(){
  const input=process.env.THREADFLO_RETAIL_TEST_DATABASE_URL;
  assert(input,'Set an explicit new isolated loopback database.');const url=new URL(input);
- assert(['localhost','127.0.0.1'].includes(url.hostname)&&url.pathname==='/threadflo_retail_20261024','Refusing a non-fixture database.');
+ assert(['localhost','127.0.0.1'].includes(url.hostname)&&(url.pathname==='/threadflo_retail_20261024'||/^\/threadflo_retail_fixture_[a-z0-9_]+$/.test(url.pathname)),'Refusing a non-fixture database.');
  const client=new Client({connectionString:input}),pool=new Pool({connectionString:input,max:5});await client.connect();
  try{
   assert.equal((await client.query("select 1 from pg_tables where schemaname='public'")).rowCount,0,'Refusing a nonempty database.');

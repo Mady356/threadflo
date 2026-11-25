@@ -1,0 +1,8 @@
+
+> satvaseekr-os@0.1.0 test:production:amendments:connected
+> node --import tsx scripts/production-amendment-connected-tests.ts && node scripts/production-amendment-browser-tests.cjs && node --import tsx scripts/production-amendment-boundary-tests.ts && node --import tsx scripts/production-amendment-reissue-tests.ts
+
+PASS actual localhost API → native PostgreSQL: unissued split edit; original JI untouched; 2 of 3 explicit piece request; no pre-acceptance effect; staff acceptance/rejection; exact replay/tamper/conflict/foreign actor/history guards; zero stock, custody, charge or accounting mutations.
+PASS actual six-screen amendment browser flow at 390×844: selection/deselection, production-only metadata save, committed-reply loss+reload+same-operation retry, explicit acceptance, double-tap guard, linked pending/accepted PDF, Back, original JI/stock/money unchanged; no page errors.
+PASS native concurrent same-operation request replay, acceptance/refusal race, stale rollback proof, foreign store; raw-metre manufacture locks ambiguous garment quantities while allowing contact/delivery/notes; no premature finished identities.
+PASS real API/PG rejection → blocked direct reissue → actual boutique Job Receive → new linked Job Issue; original barcode/cost/history preserved, replay creates one link/slip, no payment or approved charge change.

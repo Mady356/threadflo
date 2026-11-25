@@ -1,6 +1,7 @@
 "use client";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
 import { Button, money } from "../ui";
+import {invoiceBalance} from '@/lib/threadflo/sales-finance';
 export function SalesCollection({
   record,
   selected,
@@ -21,7 +22,7 @@ export function SalesCollection({
   const eligible = (record.lines || []).filter(
     (l) => Number(l.quantity) > Number(l.handed) && l.readiness === "Ready",
   );
-  const due = Math.max(0, record.total - record.returned - record.paid);
+  const due = invoiceBalance(record);
   return (
     <fieldset disabled={busy}>
       <p>What is being handed over now?</p>

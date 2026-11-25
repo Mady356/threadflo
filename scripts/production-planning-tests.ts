@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-import {PGlite} from '@electric-sql/pglite';
+import {productionFixtureDB} from './production-fixture-db';
 import {validateOrder,type ProductionOrder} from '../lib/production/orders';
 import {applyProduction,blankJob,type Context,type Job,type Stock} from '../lib/production/workspace';
 const id=(n:number)=>`81000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 async function main(){
- const db=new PGlite();
+ const db=await productionFixtureDB();
  try{
   await db.exec(`create role anon;create role authenticated;create role service_role;
    create table businesses(id uuid primary key);create table business_groups(id uuid primary key,auth_business_id uuid);create table company_entities(id uuid primary key,business_group_id uuid);
@@ -112,7 +112,7 @@ async function main(){
    const op=randomUUID(),receipt=applyProduction(issued.job,{id:next.id,revision:2,operationId:op,action:'receive',payload:{location:id(12),finalReceipt:true,materials:[{inputId:next.inputs[0].id,unused:1}],outputs:[]}},{...context,stocks:custody},randomUUID);
    batchEntries.push({id:next.id,revision:2,operation:op,hash:JSON.stringify(receipt),effect:receipt});
   }
-  const batchOp=randomUUID(),batch=(entries:any[],hash='batch-v1')=>db.query<any>('select commit_production_receive_batch($1,$2,$3,$4,$5,$6,$7) r',[id(1),id(2),id(9),id(3),batchOp,hash,entries]);
+  const batchOp=randomUUID(),batch=(entries:any[],hash='batch-v1')=>db.query<any>('select commit_production_receive_batch($1,$2,$3,$4,$5,$6,$7) r',[id(1),id(2),id(9),id(3),batchOp,hash,JSON.stringify(entries)]);
   const beforeCount=Number((await db.query<any>('select count(*) n from job_receive_records')).rows[0].n);
   const invalidBatch=structuredClone(batchEntries);invalidBatch[1].revision=1;
   await assert.rejects(batch(invalidBatch),/job_revision_conflict/);
@@ -129,6 +129,78 @@ async function main(){
   console.log('PASS persisted existing SQL engine + snapshot wrapper: draft no stock, one physical multi-PRD issue, replay no second slip/move, immutable confirmed instruction snapshots.');
   console.log('PASS planning SQL: one multi-item plan, cross-operation conversion reuse, hash replay, store isolation, no stock, service-only writes.');
   console.log('PASS existing Production effects: zero-movement draft, multi-PRD partial handover, shared-source total bounds, partial receipt leaves other PRD outstanding, immutable instructions and customer ownership.');
+  await db.exec(await readFile('supabase/migrations/20261122052428_production_incremental_receipts.sql','utf8'));
+  await db.query('insert into inventory_locations values($1,$2)',[id(300),id(3)]);
+  const v2Context={...context,locations:[id(12),id(300)],locationEntities:{[id(12)]:id(3),[id(300)]:id(3)},products:[{...context.products[0],business_product_code:'PERMANENT-CODE'}]};
+  let sequence=400;
+  const seedIncremental=async(plan?:ProductionOrder)=>{
+   const serial=sequence;sequence+=10;
+   const planned=plan||(await run({...order,id:id(serial),sourceVisitId:undefined,items:[{...order.items[0],id:id(serial+1),quantity:10}]})).order;
+   const raw={...source,id:id(serial+2),quantity:10,metadata:{unit:'pcs'}};
+   await db.query('insert into inventory_units(id,product_id,company_entity_id,location_id,status,sku,quantity,metadata,cost_price,barcode) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',[raw.id,raw.product_id,raw.company_entity_id,raw.location_id,raw.status,raw.sku,raw.quantity,raw.metadata,raw.cost_price,raw.barcode]);
+   const next=blankJob(id(serial+3),id(3),context.now);Object.assign(next,{worker:id(13),source:id(12),process:'Embroidery',receiptMode:'grouped',receiptReconciliation:'incremental',receiptWorkflowVersion:2,orderGroups:[{id:id(serial+4),orderId:planned.id,orderRevision:planned.revision,snapshot:planned}],inputs:[{...job.inputs[0],id:id(serial+5),stockId:raw.id,quantity:10,orderGroupId:id(serial+4),orderItemId:planned.items[0].id}]});
+   const draft=applyProduction(null,{id:next.id,revision:0,operationId:randomUUID(),action:'save',document:next,payload:{}},{...v2Context,stocks:[raw]},randomUUID);await commitEffect(draft,0);
+   const issue=applyProduction(draft.job,{id:next.id,revision:1,operationId:randomUUID(),action:'issue',payload:{}},{...v2Context,stocks:[raw]},randomUUID);await commitEffect(issue,1);
+   return {job:issue.job!,plan:planned as ProductionOrder};
+  };
+  const prepareIncremental=async(active:Job,used:number,unused:number,output:number,split=false)=>{
+   const custody=(await db.query<any>("select * from inventory_units where metadata->>'productionJob'=$1",[active.id])).rows.map(row=>({...row,quantity:Number(row.quantity)}));
+   const group=active.orderGroups![0],operation=randomUUID();
+   const payload={version:2,location:id(12),materials:[{inputId:active.inputs[0].id,used,unused,allocations:split&&unused>1?[{location:id(12),quantity:1},{location:id(300),quantity:unused-1}]:[{location:id(12),quantity:unused}]}],outputs:output?[{id:randomUUID(),orderGroupId:group.id,orderItemId:group.snapshot.items[0].id,productId:source.product_id,name:'Finished kurta',quantity:output,unit:'pcs',stage:'finished',allocations:split&&output>1?[{location:id(12),quantity:1},{location:id(300),quantity:output-1}]:[{location:id(12),quantity:output}]}]:[]};
+   return {operation,effect:applyProduction(active,{id:active.id,revision:active.revision,operationId:operation,action:'receive',payload},{...v2Context,stocks:custody},randomUUID)};
+  };
+  const materialOnly=await seedIncremental(),partialReturn=await prepareIncremental(materialOnly.job,0,2,0,true);
+  const missingAllocation={...materialOnly.job,status:'draft' as const,inputs:materialOnly.job.inputs.map(input=>({...input,orderItemId:undefined}))};
+  assert.throws(()=>applyProduction(missingAllocation,{id:missingAllocation.id,revision:missingAllocation.revision,operationId:randomUUID(),action:'issue',payload:{}},v2Context,randomUUID),/exact original planned item/);
+  let materialJob=(await commitEffect(partialReturn.effect,2,partialReturn.operation)).job as Job;
+  assert.equal(materialJob.status,'active');assert.equal(materialJob.inputs[0].used,0);assert.equal(materialJob.inputs[0].unused,2);
+  assert.equal(materialJob.outputs.length,0);assert.equal(materialJob.receiptId,undefined);
+  const returnedRows=(await db.query<any>("select * from inventory_units where metadata->>'returnedFromJob'=$1",[materialJob.id])).rows;
+  assert.equal(returnedRows.filter(row=>Number(row.quantity)>0).length,2,'Material returns split across receiving locations');
+  assert(returnedRows.every(row=>row.barcode===source.barcode),'Returned original identity is never regenerated');
+  const allBack=await prepareIncremental(materialJob,0,8,0);
+  materialJob=(await commitEffect(allBack.effect,materialJob.revision,allBack.operation)).job;
+  assert.equal(materialJob.status,'completed');assert.equal(materialJob.outputs.length,0,'All-material return closes issue without manufacturing finished stock');
+  assert.equal((await db.query<any>('select document from production_orders where id=$1',[materialOnly.plan.id])).rows[0].document.status,'planned');
+  const manufacturing=await seedIncremental(),firstReceipt=await prepareIncremental(manufacturing.job,3,1,2,true);
+  let active=(await commitEffect(firstReceipt.effect,2,firstReceipt.operation)).job as Job;
+  assert.equal(active.status,'active');assert.equal(active.inputs[0].quantity-active.inputs[0].used-active.inputs[0].unused,6);
+  const secondReceipt=await prepareIncremental(active,6,0,5);
+  const finished=await commitEffect(secondReceipt.effect,active.revision,secondReceipt.operation);active=finished.job;
+  assert.equal(active.status,'completed','Issue closes when its custody is reconciled, not when the entire plan is fulfilled');
+  assert.deepEqual(await commitEffect(secondReceipt.effect,3,secondReceipt.operation),finished,'Repeated receipt acknowledgement does not create pieces twice');
+  const pieces=(await db.query<any>("select * from inventory_units where metadata->>'productionJob'=$1 and metadata->>'physicalIdentityVersion'='1'",[active.id])).rows;
+  assert.equal(pieces.length,7);assert.equal(new Set(pieces.map(piece=>piece.barcode)).size,7);assert(pieces.every(piece=>/^UF-/.test(piece.barcode)&&Number(piece.quantity)===1));
+  const another=await seedIncremental(manufacturing.plan),overflow=await prepareIncremental(another.job,4,0,4);
+  const beforeOverflow=Number((await db.query<any>('select count(*) n from job_receive_records')).rows[0].n);
+  await assert.rejects(commitEffect(overflow.effect,2,overflow.operation),/planned_output_already_received/);
+  assert.equal(Number((await db.query<any>('select count(*) n from job_receive_records')).rows[0].n),beforeOverflow,'Shared plan bound fails before any stock or receipt is posted');
+  assert.equal((await db.query<any>('select workspace_revision from production_jobs where id=$1',[another.job.id])).rows[0].workspace_revision,2);
+  await assert.rejects(prepareIncremental(another.job,9,2,1),/exceed material/);
+  await assert.rejects(prepareIncremental(another.job,1,0,0),/Material-only receipts require/);
+  const changed=structuredClone(overflow.effect);delete changed.job!.receiptWorkflowVersion;
+  await assert.rejects(commitEffect(changed,2),/receipt_contract_immutable/);
+  const batchFirst=await seedIncremental(),batchSecond=await seedIncremental(batchFirst.plan);
+  const receipts=await Promise.all([prepareIncremental(batchFirst.job,6,0,6),prepareIncremental(batchSecond.job,6,0,6)]);
+  const v2Entries=receipts.map((row,index)=>({id:[batchFirst.job.id,batchSecond.job.id][index],revision:2,operation:row.operation,hash:JSON.stringify(row.effect),effect:row.effect}));
+  const atomicBefore=Number((await db.query<any>('select count(*) n from job_receive_records')).rows[0].n);
+  await assert.rejects(db.query('select commit_production_receive_batch($1,$2,$3,$4,$5,$6,$7)',[id(1),id(2),id(9),id(3),randomUUID(),'incremental-overflow',JSON.stringify(v2Entries)]),/planned_output_already_received/);
+  assert.equal(Number((await db.query<any>('select count(*) n from job_receive_records')).rows[0].n),atomicBefore,'Cross-issue overflow of second source rolls back entire incremental batch');
+  if(db.native){
+   const first=await seedIncremental(),second=await seedIncremental(first.plan);
+   const [a,b]=await Promise.all([prepareIncremental(first.job,6,0,6),prepareIncremental(second.job,6,0,6)]);
+   const race=await Promise.allSettled([commitEffect(a.effect,2,a.operation),commitEffect(b.effect,2,b.operation)]);
+   assert.equal(race.filter(result=>result.status==='fulfilled').length,1,'Concurrent receipts cannot exceed one plan');
+   const rejected=race.find(result=>result.status==='rejected') as PromiseRejectedResult;assert.match(rejected.reason.message,/planned_output_already_received/);
+   const winner=race[0].status==='fulfilled'?a:b;
+   const replay=await Promise.all([commitEffect(winner.effect,2,winner.operation),commitEffect(winner.effect,2,winner.operation)]);
+   assert.deepEqual(replay[0],replay[1],'Concurrent retries return the identical committed receipt');
+   const received=Number((await db.query<any>("select sum((o->>'returned')::numeric) n from production_jobs j cross join lateral jsonb_array_elements(j.workspace->'outputs') o where j.id=any($1)",[[first.job.id,second.job.id]])).rows[0].n);
+   assert.equal(received,6);
+   console.log('PASS native PostgreSQL concurrent receipts: global plan lock prevents over-fulfilment; concurrent identical retries create no extra receipt or permanent barcode.');
+  }
+  assert.equal((await db.query<any>(`select has_function_privilege('authenticated','commit_production_workspace_pre_incremental(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb)','execute') ok`)).rows[0].ok,false);
+  console.log('PASS incremental receipts in real SQL: partial/all material-only returns, independent issue/plan closure, per-material/output locations, permanent new identities only for actual output, repeatable partial receipts, global cross-issue fulfilment bounds, immutable legacy contract, no partial effects on rejection.');
  }finally{await db.close();}
 }
 void main().catch(e=>{console.error(e);process.exitCode=1;});

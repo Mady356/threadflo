@@ -1,0 +1,263 @@
+/* I18/19/43–45. Native visual shell around the existing authorized export,
+ * Bridge and explicit share actions; no replacement document generation. */
+.tf-app .tf-issued-so-record {
+  min-height: calc(100dvh - 210px);
+}
+.tf-app .sales-v2-wholesale-record .tf-issued-quantity {
+  width: 94px;
+  font: 400 10px / normal var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app
+  .sales-v2-wholesale-record
+  .sales-v2-service-record-items
+  .tf-issued-order-context {
+  width: 96px;
+}
+.tf-app .tf-issued-share > .tf-overlay {
+  background: rgb(25 22 34 / 22%);
+}
+/* N29 approved account-origin/unpaid instance only. The scope-safe existing
+ * accountReturn discriminator is supplied by Workspace; normal I18/I43 and
+ * paid-retail N30 retain the canonical dimmed Sheet. No new action variant. */
+.tf-app .tf-issued-share-account-unpaid > .tf-overlay {
+  background: transparent;
+}
+.tf-app.tf-approved .tf-issued-share > .tf-overlay > .tf-sheet {
+  display: block;
+  position: relative;
+  height: 536px;
+  min-height: 536px;
+  padding: 23px 18px 20px;
+  border-radius: 18px 18px 0 0;
+  box-shadow: none;
+}
+.tf-app.tf-approved .tf-issued-share-error > .tf-overlay > .tf-sheet {
+  height: auto;
+  max-height: 100dvh;
+  overflow-y: auto;
+}
+.tf-app.tf-approved .tf-issued-share > .tf-overlay > .tf-sheet > .tf-grab {
+  position: absolute;
+  top: 10px;
+  left: calc(50% - 21px);
+  width: 42px;
+  height: 4px;
+  margin: 0;
+  background: var(--tf-border);
+  border-radius: 2px;
+}
+.tf-app.tf-approved
+  .tf-issued-share
+  > .tf-overlay
+  > .tf-sheet
+  > .tf-sheet-head {
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+}
+.tf-app.tf-approved
+  .tf-issued-share
+  > .tf-overlay
+  > .tf-sheet
+  > .tf-sheet-head
+  h2 {
+  margin: 0;
+  min-height: 29px;
+  font: 600 19px / normal var(--tf-font);
+}
+.tf-app.tf-approved
+  .tf-issued-share
+  > .tf-overlay
+  > .tf-sheet
+  > .tf-sheet-head
+  .tf-icon-action {
+  width: 44px;
+  min-width: 44px;
+}
+.tf-app .tf-issued-share-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.tf-app .tf-issued-share-options > small {
+  margin-top: 16px;
+  min-height: 21px;
+  font: 400 12px / normal var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-issued-share-summary {
+  min-height: 74px;
+  margin: 0 0 3px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--tf-primary-soft);
+}
+.tf-app .tf-issued-share-summary > strong {
+  display: block;
+  min-height: 23px;
+  font: 600 14px / normal var(--tf-font);
+}
+.tf-app .tf-issued-share-summary > small {
+  display: block;
+  margin-top: 10px;
+  min-height: 21px;
+  font: 400 11px / normal var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app.tf-approved .tf-issued-share-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  text-align: left;
+  text-decoration: none;
+}
+.tf-app.tf-approved .tf-issued-share-options > span {
+  display: block;
+  width: 100%;
+}
+.tf-app .tf-issued-share-option > svg {
+  display: none;
+}
+.tf-app .tf-issued-share-options > span > .tf-issued-share-option::after,
+.tf-app .tf-issued-share-options > .sh-button.tf-issued-share-option::after {
+  content: "›";
+  color: var(--tf-muted);
+}
+.tf-app .tf-issued-share-caption {
+  margin: 15px 0 0;
+  min-height: 52px;
+  color: var(--tf-muted);
+  font: 400 11px / normal var(--tf-font);
+}
+.tf-app
+  .sales-v2-invoice-preview-view:not(.sales-v2-retail-preview-view)
+  .sv-bill-scroll {
+  padding: 17px 18px 32px;
+  background: var(--tf-primary-soft);
+}
+.tf-app
+  .sales-v2-invoice-preview-view:not(.sales-v2-retail-preview-view)
+  .sv-bill {
+  background: var(--tf-primary-soft);
+}
+.tf-app .tf-retail-issued-preview {
+  position: relative;
+}
+.tf-app .tf-retail-preview-caption {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  font: 400 10px/19px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-retail-issued-preview .sales-v2-service-record-source > p {
+  margin: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font: 400 11px / normal var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-issued-preview-paper {
+  min-height: 542px;
+  padding: 12px 13px 10px;
+  border: 1px solid var(--tf-border);
+  border-radius: 13px;
+  background: var(--tf-card);
+  color: var(--tf-ink);
+  font: 400 12px / normal var(--tf-font);
+}
+.tf-app .tf-issued-preview-paper > header {
+  min-height: 55px;
+  border-bottom: 1px solid var(--tf-border);
+}
+.tf-app .tf-issued-preview-paper h2 {
+  min-height: 28px;
+  margin: 0;
+  font: 600 19px / normal var(--tf-font);
+}
+.tf-app .tf-issued-preview-paper > header > small {
+  display: block;
+  min-height: 18px;
+  margin-top: 4px;
+  color: var(--tf-muted);
+  font: 400 10px / normal var(--tf-font);
+}
+.tf-app .tf-issued-preview-paper h3 {
+  min-height: 24px;
+  margin: 14px 0 0;
+  font: 600 17px / normal var(--tf-font);
+}
+.tf-app .tf-issued-preview-date {
+  min-height: 20px;
+  margin: 5px 0 0;
+  color: var(--tf-muted);
+  font: 400 11px / normal var(--tf-font);
+}
+.tf-app .tf-issued-preview-customer {
+  min-height: 35px;
+  margin: 7px 0 0;
+  border-bottom: 1px solid var(--tf-border);
+  font: 400 12px / normal var(--tf-font);
+}
+.tf-app .tf-issued-preview-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px;
+  gap: 10px;
+  min-height: 28px;
+  margin-top: 16px;
+  color: var(--tf-muted);
+  font: 400 10px / normal var(--tf-font);
+}
+.tf-app .tf-issued-preview-lines {
+  min-height: 173px;
+}
+.tf-app .tf-issued-preview-lines > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px;
+  gap: 10px;
+  min-height: 56px;
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-issued-preview-lines strong {
+  font: 600 12px / normal var(--tf-font);
+}
+.tf-app .tf-issued-preview-total {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding-top: 15px;
+  border-top: 1px solid var(--tf-border);
+}
+.tf-app .tf-issued-preview-total strong {
+  padding-top: 5px;
+  font: 600 14px / normal var(--tf-font);
+}
+.tf-app .tf-issued-preview-total b {
+  font: 600 20px / normal var(--tf-font);
+}
+.tf-app .tf-issued-preview-payment {
+  min-height: 39px;
+  margin: 0;
+  color: var(--tf-muted);
+  font: 400 11px / normal var(--tf-font);
+}
+.tf-app .tf-issued-preview-note {
+  min-height: 42px;
+  margin: 4px 0 0;
+  color: var(--tf-muted);
+  font: 400 10px / normal var(--tf-font);
+}
+@media (max-height: 600px) {
+  .tf-app.tf-approved .tf-issued-share > .tf-overlay > .tf-sheet {
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+}

@@ -5,7 +5,7 @@ export function salesRpcValues(
   parameters: Record<string, unknown>,
 ) {
   return Object.entries(parameters).map(([key, value]) =>
-    name === "sales_refund_payment_command" && key === "p_payments"
+    ((name === "sales_refund_payment_command" && key === "p_payments") || (name === "sales_v2_draft_worklist" && key === "p_retained"))
       ? JSON.stringify(value)
       : value,
   );

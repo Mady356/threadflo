@@ -10,6 +10,7 @@ import {
 import { workerPartyTypes } from "@/lib/production/workers";
 import { UUID } from "./sales-workspace";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { reviewedOutputIdentities, verifyOutputIdentityReview } from "./production-output-identities";
 import { canAccessFunction, type FunctionKey } from "@/lib/function-access";
 import {
   applyProduction,
@@ -39,6 +40,7 @@ const tables = [
   "production_jobs",
   "production_job_events",
   "inventory_units",
+  "inventory_movements",
   "inventory_locations",
   "products",
   "external_parties",
@@ -50,6 +52,9 @@ const tables = [
   "job_issue_slips",
   "job_receive_records",
   "production_orders",
+  "production_plan_allocations",
+  "production_execution_attachment_claims",
+  "sales_order_attachments",
   "godown_transfers",
   "sales_orders",
   "sales_visits",
@@ -268,11 +273,16 @@ export async function productionActor(request: Request) {
       !timingSafeEqual(Buffer.from(actual), Buffer.from(expected))
     )
       throw new AuthError("Local test authentication required", 401);
+    // A combined Sales/Production E2E fixture uses Sales' fixed fictional
+    // scope. The selection comes only from the guarded server database URL,
+    // never from a browser role/actor parameter or a hosted session.
+    const sharedSalesFixture=/^\/(?:threadflo_sales_v2_test_|threadflo_production_fixture_sales_bridge_)[a-z0-9_]+$/.test(new URL(process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL!).pathname);
+    const productionRole=sharedSalesFixture&&process.env.THREADFLO_PRODUCTION_TEST_ROLE==='production';
     return {
-      userId: "00000000-0000-4000-8000-000000000001",
-      businessId: "00000000-0000-4000-8000-000000000002",
-      businessGroupId: "00000000-0000-4000-8000-000000000003",
-      role: "owner",
+      userId: productionRole?'20000000-0000-4000-8000-000000900001':`${sharedSalesFixture?"2":"0"}0000000-0000-4000-8000-000000000001`,
+      businessId: `${sharedSalesFixture?"2":"0"}0000000-0000-4000-8000-000000000002`,
+      businessGroupId: `${sharedSalesFixture?"2":"0"}0000000-0000-4000-8000-000000000003`,
+      role: productionRole?'production':"owner",
       isDemo: true,
     } as OperationalActor;
   }
@@ -764,6 +774,10 @@ export async function productionCommand(
         409,
       );
   }
+  const identityScope={business:a.businessId,group:a.businessGroupId,entity};
+  let identityReview:ReturnType<typeof verifyOutputIdentityReview>|null=null;
+  try{identityReview=c.payload?.identityReview===undefined?null:verifyOutputIdentityReview(identityScope,c);}catch(error){throw new AuthError(error instanceof Error?error.message:'Review output identities before confirming',409);}
+  if(identityReview&&current?.receiptWorkflowVersion!==2)throw new AuthError('Reviewed output identities require an incremental Job Issue',409);
   let effect;
   try {
     effect = applyProduction(
@@ -780,6 +794,11 @@ export async function productionCommand(
           commandContext.locations.map((l: any) => [l.id, l.company_entity_id]),
         ),
         workers: commandContext.workers.filter((w: any) => w.metadata?.archived !== true && w.metadata?.status !== "archived").map((w: any) => w.id),
+        ...(identityReview?{outputIdentity:(output:string,location:string,piece:number)=>{
+          const identity=identityReview.outputs.find(row=>row.outputId===output)?.pieces.filter(row=>row.location===location)[piece];
+          if(!identity)throw Error('Reviewed output identity is missing. Review before confirming.');
+          return identity;
+        }}:{}),
       },
       randomUUID,
     );
@@ -789,6 +808,7 @@ export async function productionCommand(
       409,
     );
   }
+  if(identityReview)effect.outputIdentityReview=identityReview;
   for (const destination of Array.from(
     new Set(effect.stocks.map((s) => s.after.company_entity_id)),
   ))
@@ -841,6 +861,16 @@ export async function productionCommand(
     if(!asset||asset.metadata?.entity!==entity||asset.metadata?.job!==c.id||asset.purpose!=='job_issue')throw new AuthError('Received item photo is outside this job',403);
   }
   let committed: any;
+  if (effect.job?.receiptWorkflowVersion === 2) {
+    const version = local
+      ? await local.query('select production_incremental_receive_version() version').then(result => result.rows[0].version).catch(() => null)
+      : await createSupabaseAdminClient().rpc('production_incremental_receive_version').then(({ data, error }) => error ? null : data);
+    if (version !== 2) throw new AuthError('Incremental Job Receive requires the approved receipt database update. Your entries remain on this device.', 503);
+  }
+  if(identityReview){
+    const version=local?await local.query('select production_reviewed_outputs_version() version').then(r=>r.rows[0].version).catch(()=>null):await createSupabaseAdminClient().rpc('production_reviewed_outputs_version').then(({data,error})=>error?null:data);
+    if(version!==1)throw new AuthError('Reviewed output identities require the approved database update. Your entries remain on this device.',503);
+  }
   // Internal batch preparation performs ALL existing validation but no mutation.
   if(prepareOnly)return {args};
   try {
@@ -884,6 +914,26 @@ export async function productionCommand(
   }
   await notifyCommunications(a, c, committed);
   return committed;
+}
+
+/** No mutation: future identities become physical stock only at confirmed CAS. */
+export async function productionPrepareReceive(a:OperationalActor,entity:string,operation:string,commands:Command[]){
+  await productionAccess(a,entity,'receive');
+  if(!UUID.test(operation)||!Array.isArray(commands)||!commands.length||commands.length>20||new Set(commands.map(c=>c?.id)).size!==commands.length||new Set(commands.map(c=>c?.operationId)).size!==commands.length||commands.some(c=>!c||c.action!=='receive'||c.operationId===operation))throw new AuthError('Choose up to20 distinct Job Issues',400);
+  const prepared:Command[]=[];
+  let pieces=0;
+  for(const command of commands){
+    if(command.payload?.identityReview!==undefined)throw new AuthError('Start a new explicit review rather than replacing a retained confirmation',409);
+    const checked=await productionCommand(a,entity,command,true);
+    if(!checked.args||checked.args.p_effect.job?.receiptWorkflowVersion!==2)throw new AuthError('Review an active incremental Job Issue',409);
+    const review=reviewedOutputIdentities({business:a.businessId,group:a.businessGroupId,entity},command);
+    pieces+=review.outputs.reduce((n,row)=>n+row.pieces.length,0);
+    if(pieces>5000)throw new AuthError('Review at most5,000 output pieces in one batch',400);
+    const next={...command,payload:{...command.payload,identityReview:review}};
+    await productionCommand(a,entity,next,true);
+    prepared.push(next);
+  }
+  return {version:1,entity,operation,commands:prepared};
 }
 
 export async function productionReceiveBatch(
@@ -995,6 +1045,8 @@ export async function productionReceiveBatch(
         "job_revision_conflict",
         "stock_revision_conflict",
         "job_missing",
+        "planned_output_already_received",
+        "planned_item_requires_revision_review",
       ].includes(error.message || "")
     )
       Object.assign(rejected, { outcome: "not_applied" });

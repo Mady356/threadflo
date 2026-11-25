@@ -481,29 +481,6 @@
   width: 24px;
   min-width: 24px;
 }
-.tf-app.tf-approved .wf-sales-context {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 0 10px;
-  background: none;
-  border: 0;
-}
-.wf-sales-context .sv-customer {
-  flex: 1;
-  min-width: 0;
-  justify-content: start;
-}
-.wf-sales-context .sv-customer strong {
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wf-sales-context > .wf-text-action {
-  font-size: 11px;
-  white-space: nowrap;
-}
 .tf-app.tf-approved
   .sv-footer
   .retail-actions

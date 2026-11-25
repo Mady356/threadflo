@@ -1,0 +1,44 @@
+{
+  "captures": [
+    "F37",
+    "F37-actual-work-required",
+    "F37-saved-actual-fulfilment",
+    "F38",
+    "F38-actual-work-required",
+    "F39",
+    "F37-source-error",
+    "F37-foreign-source-rejected",
+    "F37-short-320",
+    "F37-unknown-retains-original",
+    "F37-unknown-then403-preserves-request",
+    "F37-unknown-reload-with-no-pending-demand",
+    "F37-original-acknowledged-returns-to-source",
+    "F34-master-search-loading",
+    "F34-master-search-error",
+    "F34-master-search-empty",
+    "F34-malformed-master-rejected",
+    "F34-actual-master-variant-selected",
+    "F34-verified-variant-in-retained-command",
+    "F34-unknown-reload-preserves-exact-reviewed-identities",
+    "C01-from-F33-source-entry",
+    "C01-from-F35-source-entry",
+    "F34",
+    "F36"
+  ],
+  "writes": 5,
+  "errors": [],
+  "consoleHealth": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "proof": "Fictional HTTP only; not persistence",
+  "differences": [
+    "F37/F38 missing actual work type uses the approved O09 chooser before commit; no inferred Stitching",
+    "F34/F36 show exact server-allocated future UF UUID barcodes; full real identity length wraps the native field beyond the short TF sample card height; no stock/printing before confirmation",
+    "Owner's 25 November approval supersedes the former F33/O38/F35 linked detail layouts with C01. Both fulfilment source contexts open actual C01 and Back returns to the exact source. With no actual Job Issue, Edit is enabled and Request change is disabled. No unapproved Create Job Issue button is added to C01; existing Jobs issue navigation remains available. C02 and saved-order entry have separate scoped evidence."
+  ]
+}

@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import Link from "next/link";
 import {
@@ -65,14 +66,23 @@ export function NewAction(
     </Button>
   );
 }
+/** Native 1764:209: a 36px affordance inside a 44px hit target. It is not
+ * another Action V2 colour/size variant; the Figma component is distinct. */
+export function TertiaryAction({children,className='',...props}:ButtonHTMLAttributes<HTMLButtonElement>){
+  return <button type="button" {...props} className={`tf-tertiary-action ${className}`} data-figma-node="1764:209"><span><img src="/approved/icons/tertiary-plus.svg" width="15" height="15" alt=""/>{children}</span></button>;
+}
 export function IconButton({
   icon,
   label,
+  surface = "solid",
+  iconSrc,
   className = "",
   ...props
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
-  icon: "plus" | "minus" | "scan" | "return-close" | "filter" | "sort";
+  icon: "plus" | "minus" | "scan" | "return-close" | "customer-close" | "filter" | "sort";
   label: string;
+  surface?: "solid" | "inset";
+  iconSrc?: string;
 }) {
   return (
     <button
@@ -81,8 +91,9 @@ export function IconButton({
       className={`tf-icon-action ${className}`}
       aria-label={label}
       data-figma-component="1736:271"
+      data-tf-surface={surface}
     >
-      <img src={`/approved/icons/${icon}.svg`} width="20" height="20" alt="" />
+      <img src={iconSrc || `/approved/icons/${icon}.svg`} width={icon==='customer-close'?22:20} height={icon==='customer-close'?22:20} alt="" />
     </button>
   );
 }
@@ -92,29 +103,46 @@ export function TaskHeader({
   backLabel = "Back",
   action,
   directory = false,
+  onBack,
+  context,
+  disabled = false,
+  backIcon = "people",
 }: {
   title: string;
   back?: string;
   backLabel?: string;
   action?: ReactNode;
   directory?: boolean;
+  onBack?: () => void;
+  context?: string;
+  disabled?: boolean;
+  backIcon?: "people" | "invoice" | "invoice-wholesale";
 }) {
+  const backAsset = `/approved/icons/${backIcon}-back.svg`,
+    backSize = backIcon === "invoice" ? 21 : backIcon === "invoice-wholesale" ? 22 : 20;
   return (
     <header
       className={`tf-task-header ${directory ? "tf-directory-header" : ""}`}
       data-figma-component="554:166"
     >
-      {back ? (
+      {onBack ? <button type="button" className="tf-back" aria-label={backLabel} disabled={disabled} onClick={onBack}><img src={backAsset} width={backSize} height={backSize} alt=""/></button> : back ? (
         <Link className="tf-back" href={back} aria-label={backLabel}>
           <img
-            src="/approved/icons/people-back.svg"
-            width="20"
-            height="20"
+            src={backAsset}
+            width={backSize}
+            height={backSize}
             alt=""
           />
         </Link>
       ) : null}
-      <h1>{title}</h1>
+      {context ? (
+        <div className="tf-task-context-title">
+          <h1>{title}</h1>
+          <p>{context}</p>
+        </div>
+      ) : (
+        <h1>{title}</h1>
+      )}
       {action}
     </header>
   );
@@ -206,16 +234,18 @@ export function SearchInput({
   placeholder = "Search",
   autoFocus = false,
   density = "standard",
+  iconSrc,
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   autoFocus?: boolean;
   density?: "standard" | "directory" | "item";
+  iconSrc?: string;
 }) {
   return (
     <label className={`tf-search tf-search-${density}`}>
-      <Search />
+      {iconSrc ? <Image src={iconSrc} width={20} height={20} alt="" unoptimized/> : <Search />}
       <input
         aria-label={placeholder}
         placeholder={placeholder}
@@ -398,6 +428,11 @@ export function Sheet({
   compact = false,
   onBack,
   headerAction,
+  closeIconSrc,
+  closeIcon = "return-close",
+  initialFocus = "first",
+  className = "",
+  closeLabel,
 }: {
   title: string;
   children: ReactNode;
@@ -406,6 +441,11 @@ export function Sheet({
   compact?: boolean;
   onBack?: () => void;
   headerAction?: ReactNode;
+  closeIconSrc?: string;
+  closeIcon?: "return-close" | "customer-close";
+  initialFocus?: "first" | "container";
+  className?: string;
+  closeLabel?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -424,9 +464,15 @@ export function Sheet({
           'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]',
         ) || [],
       );
-    focusable()[0]?.focus();
+    if(initialFocus === "container")root?.focus();else focusable()[0]?.focus();
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !pausedRef.current) closeRef.current();
+      if (e.key === "Escape") {
+        // Consume Escape even while paused: otherwise the browser's native
+        // <dialog> cancel can dismiss the parent after this sheet closes.
+        e.preventDefault();
+        e.stopPropagation();
+        if (!pausedRef.current) closeRef.current();
+      }
       if (e.key === "Tab") {
         const els = focusable(),
           first = els[0],
@@ -450,9 +496,9 @@ export function Sheet({
     return () => {
       document.body.style.overflow = overflow;
       document.removeEventListener("keydown", key);
-      previous?.focus();
+      previous?.focus({ preventScroll: true });
     };
-  }, []);
+  }, [initialFocus]);
   useEffect(() => {
     const root = ref.current;
     if (root && !root.contains(document.activeElement)) {
@@ -472,7 +518,7 @@ export function Sheet({
       }}
     >
       <div
-        className={`tf-sheet ${compact ? "tf-sheet-compact" : ""}`}
+        className={`tf-sheet ${compact ? "tf-sheet-compact" : ""} ${className}`}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
@@ -499,8 +545,9 @@ export function Sheet({
           <h2 id={titleId}>{title}</h2>
           {headerAction || (
             <IconButton
-              icon="return-close"
-              label={compact ? "Close filters" : "Close"}
+              icon={closeIcon}
+              iconSrc={closeIconSrc}
+              label={closeLabel || (compact ? "Close filters" : "Close")}
               disabled={paused}
               onClick={onClose}
             />

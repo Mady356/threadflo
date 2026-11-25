@@ -1,0 +1,167 @@
+/* Approved native linked-account composition: I20, N04/06/08/17/35. */
+.tf-customer-linked-account {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--tf-card);
+  color: var(--tf-ink);
+  font-family: var(--tf-font);
+}
+.tf-customer-linked-account .tf-task-header {
+  height: 74px;
+  min-height: 74px;
+  padding: 17px 14px 13px;
+  gap: 11px;
+  flex: none;
+  border-bottom: 0;
+}
+.tf-customer-linked-account .tf-task-header h1 {
+  font: 600 18px/28px var(--tf-font);
+}
+.tf-customer-account-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 18px 0;
+  display: flex;
+  flex-direction: column;
+}
+.tf-customer-linked-account .tf-customer-account-scroll h2 {
+  margin: 0;
+  font: 600 16px/24px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-customer-linked-account .tf-customer-account-caption {
+  min-height: 30px;
+  margin: 9px 0 17px;
+  font: 400 11px/15px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-customer-account-summary {
+  min-height: 104px;
+  border: 1px solid var(--tf-border);
+  border-radius: 13px;
+  padding: 11px;
+  flex: none;
+}
+.tf-customer-account-summary strong {
+  display: block;
+  font: 600 23px/31px var(--tf-font);
+}
+.tf-customer-linked-account .tf-customer-account-summary p {
+  margin: 9px 0 5px;
+  font: 400 12px/19px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-customer-account-summary small {
+  display: block;
+  font: 400 10px/14px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-customer-linked-account .tf-customer-account-scroll h3 {
+  margin: 17px 0 9px;
+  font: 600 16px/24px var(--tf-font);
+}
+.tf-customer-account-events {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+.tf-customer-account-event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(20px, auto) minmax(16px, auto) minmax(14px, auto);
+  gap: 6px 8px;
+  min-height: 83px;
+  padding: 9px 11px 10px;
+  border: 1px solid var(--tf-border);
+  border-radius: 13px;
+  color: var(--tf-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  flex: none;
+}
+.tf-customer-account-event strong {
+  font: 600 13px/20px var(--tf-font);
+}
+.tf-customer-account-event b {
+  font: 600 12px/20px var(--tf-font);
+  text-align: right;
+}
+.tf-customer-account-event > span {
+  grid-column: 1 / -1;
+  font: 400 11px/16px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-customer-account-event > small {
+  grid-column: 1 / -1;
+  font: 400 10px/14px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-customer-linked-account .tf-customer-account-explanation {
+  margin: auto 0 0;
+  min-height: 59px;
+  padding-top: 10px;
+  font: 400 10px/15px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-customer-account-extra {
+  font: 400 11px/17px var(--tf-font);
+  color: var(--tf-muted);
+  padding-block: 8px;
+}
+.tf-app .tf-customer-linked-account > .tf-customer-account-dock {
+  position: static;
+  flex: none;
+  min-height: 123px;
+  height: 123px;
+  padding: 11px 18px 0;
+  border-top: 1px solid var(--tf-border);
+  gap: 0;
+}
+.tf-customer-account-dock > strong {
+  font: 600 15px/24px var(--tf-font);
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-customer-account-dock > .tf-primary {
+  width: 100%;
+}
+.tf-customer-account-dock > small {
+  font: 400 10px/14px var(--tf-font);
+  color: var(--tf-muted);
+  margin-top: 10px;
+}
+.tf-customer-account-settled .tf-customer-account-events {
+  gap: 10px;
+}
+/* Exact source-proven T04/T39/T44 aftercare variants; ordinary N/I unchanged. */
+.tf-customer-account-correction-event { min-height:68px; grid-template-rows:minmax(21px,auto) minmax(21px,auto); gap:7px 8px; border-radius:11px; margin-top:-9px; padding:10px 11px 9px; }
+.tf-customer-account-correction-event strong { font:600 12px/21px var(--tf-font); }
+.tf-customer-account-corrected-partial .tf-customer-account-scroll h3 { margin-bottom:1px; }
+.tf-customer-account-corrected-partial .tf-customer-account-events { gap:13px; }
+.tf-customer-account-corrected-partial .tf-customer-account-correction-event, .tf-customer-account-compact-receipt { min-height:63px; grid-template-rows:minmax(22px,auto) minmax(20px,auto); gap:3px 8px; border-radius:10px; margin:0; padding:8px 11px 9px; }
+.tf-customer-account-corrected-partial .tf-customer-account-correction-event strong, .tf-customer-account-compact-receipt strong { font:600 11px/22px var(--tf-font); }
+.tf-customer-account-corrected-partial .tf-customer-account-correction-event > span, .tf-customer-account-compact-receipt > span { font:400 10px/20px var(--tf-font); }
+.tf-customer-account-corrected-settled .tf-customer-account-scroll { padding-top:17px; }
+.tf-customer-account-corrected-settled .tf-customer-account-scroll h2 { font:600 17px/30px var(--tf-font); }
+.tf-customer-account-corrected-settled .tf-customer-account-caption { min-height:23px; margin:3px 0 25px; }
+.tf-customer-account-corrected-settled .tf-customer-account-summary { min-height:119px; border-radius:12px; }
+.tf-customer-account-corrected-settled .tf-customer-account-summary strong { font:600 25px/42px var(--tf-font); }
+.tf-customer-account-corrected-settled .tf-customer-account-summary p { margin:7px 0 3px; font:400 11px/22px var(--tf-font); }
+.tf-customer-account-corrected-settled .tf-customer-account-scroll h3 { margin:32px 0 17px; font:600 14px/25px var(--tf-font); }
+.tf-customer-account-corrected-settled .tf-customer-account-events { gap:14px; }
+.tf-customer-account-corrected-settled .tf-customer-account-event { min-height:65px; grid-template-rows:minmax(22px,auto) minmax(20px,auto); gap:5px 8px; padding:10px 11px 6px; border-radius:10px; }
+.tf-customer-account-corrected-settled .tf-customer-account-event strong { font:600 12px/22px var(--tf-font); }
+.tf-customer-account-corrected-settled .tf-customer-account-event > span { font:400 10px/20px var(--tf-font); }
+.tf-customer-account-corrected-settled .tf-customer-account-receipt-group { min-height:67px; }
+.tf-customer-account-corrected-settled .tf-customer-account-correction-event { min-height:68px; margin-top:-2px; }
+@media (max-width: 350px) {
+  .tf-app .tf-customer-linked-account > .tf-customer-account-dock {
+    height: auto;
+    min-height: 123px;
+    padding-bottom: 8px;
+  }
+}

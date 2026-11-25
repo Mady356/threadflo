@@ -1,0 +1,40 @@
+{
+  "status": "OWNER_DESIGN_REQUIRED",
+  "scope": "Additional actual advance collection after an SO has already been saved, not initial SO collection, not applying existing funding to an SI, and not Manage Advance refund/transfer",
+  "finding": "No other currently reachable approved UI entry records a later additional advance receipt. Latest ADV01 replaces the historical ledger entry and contains only Manage Advance refund/transfer options.",
+  "sourceEvidence": [
+    {
+      "file": "components/threadflo/sales/SalesOrders.tsx",
+      "lines": [722, 726, 799],
+      "fact": "Advance staging entry is rendered only for order.revision===0 and opens InitialOrderAdvance."
+    },
+    {
+      "file": "components/threadflo/sales/InitialOrderAdvance.tsx",
+      "fact": "Stages actual amount/method/reference/date/confirmation; only new-order Save commits this initial receipt atomically."
+    },
+    {
+      "file": "components/threadflo/sales/CheckoutAdvance.tsx",
+      "fact": "Reads existing available SO funding and stages explicit advanceAllocations for invoice issuance. It records no new incoming payment; UI states 'Previously recorded money · not a new payment'."
+    },
+    {
+      "file": "components/threadflo/sales/OrderAdvanceLedger.tsx",
+      "lines": [215, 237, 293],
+      "fact": "Superseded ledger had extra 'Record advance actually received' control and action:advance command. It is no longer the operational view=advance dispatch."
+    },
+    {
+      "file": "components/threadflo/sales/SalesOrderFulfilment.tsx",
+      "fact": "The same real view=advance route now dispatches the explicitly approved SalesAdvanceManagement; no hidden alternative collection route was added."
+    },
+    {
+      "file": "components/threadflo/design-system/component-map.ts",
+      "fact": "Historical I32 node2475:10274 is explicitly superseded by approved ADV01–29 starting2761:13788."
+    }
+  ],
+  "retainedBehavior": [
+    "Initial advance collection on new SO remains reachable and transactional.",
+    "Existing funding application at actual SI checkout remains explicit and separately guarded.",
+    "Native/API existing action:advance receipt command remains implemented and tested; no command or receipt history was deleted.",
+    "Approved refund-due, actual payout and eligible same-customer transfer UI is implemented on the canonical ADV route."
+  ],
+  "notImplementedWithoutDesign": "No new button, overflow action or hidden route was invented to replace the removed extra later-receipt entry. Owner must approve its placement before claiming all previous collection entry points are preserved."
+}

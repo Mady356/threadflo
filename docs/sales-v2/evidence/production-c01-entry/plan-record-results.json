@@ -1,0 +1,82 @@
+{
+  "source": "Actual operational routes, fictional HTTP, not DB persistence",
+  "captures": [
+    {
+      "state": "C01-supersedes-O38",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/C01-supersedes-O38.png"
+    },
+    {
+      "state": "C02-from-Sales-linked-order",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/C02-from-Sales-linked-order.png"
+    },
+    {
+      "state": "C01-loading",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/C01-loading.png"
+    },
+    {
+      "state": "C01-error",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/C01-error.png"
+    },
+    {
+      "state": "C01-malformed",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/C01-malformed.png"
+    },
+    {
+      "state": "C01-supersedes-F33-issued",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/C01-supersedes-F33-issued.png"
+    },
+    {
+      "state": "C01-320-short",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/C01-320-short.png"
+    },
+    {
+      "state": "O41",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/O41.png"
+    },
+    {
+      "state": "O41-incomplete-draft-restored",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/O41-incomplete-draft-restored.png"
+    },
+    {
+      "state": "O41-due-date",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/O41-due-date.png"
+    },
+    {
+      "state": "O41-selected-plan",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/O41-selected-plan.png"
+    },
+    {
+      "state": "O41-no-material-confirm-blocked",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/O41-no-material-confirm-blocked.png"
+    },
+    {
+      "state": "O41-320-short",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/O41-320-short.png"
+    },
+    {
+      "state": "O41-plans-loading",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/O41-plans-loading.png"
+    },
+    {
+      "state": "O41-plans-error",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/O41-plans-error.png"
+    },
+    {
+      "state": "O41-plans-empty",
+      "path": "/private/tmp/threadflo-sales-v2-qa/plan-record/O41-plans-empty.png"
+    }
+  ],
+  "historyReads": 6,
+  "commands": 0,
+  "pageErrors": [],
+  "unexpectedConsole": [],
+  "supersededDetails": {
+    "frames": [
+      "2464:15759",
+      "2471:9974"
+    ],
+    "canonical": "2774:6085",
+    "authority": "Owner: use C01 for all linked Production Order details, 25 November 2026"
+  },
+  "unresolved": []
+}

@@ -1,0 +1,748 @@
+{
+  "scope": "Actual operational routes with fictional intercepted HTTP; not DB/hosted/payment proof",
+  "captures": [
+    {
+      "name": "ADV01",
+      "node": "2761:13788",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV01.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV01.png",
+      "interaction": "Opens original SO, exact source balance and real allocation link; no write."
+    },
+    {
+      "name": "ADV02",
+      "node": "2761:13812",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV02.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV02.png",
+      "interaction": "Manage action opens two approved choices; no write."
+    },
+    {
+      "name": "ADV03",
+      "node": "2761:13836",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV03.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV03.png",
+      "interaction": "Refund amount editable; no command before review."
+    },
+    {
+      "name": "ADV04",
+      "node": "2761:13860",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV04.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV04.png",
+      "interaction": "All four native handling methods; Close/Escape preserves form."
+    },
+    {
+      "name": "ADV05",
+      "node": "2761:13884",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV05.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV05.png",
+      "interaction": "Refund due review explicitly has no cash payout."
+    },
+    {
+      "name": "ADV06",
+      "node": "2761:13908",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV06.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV06.png",
+      "interaction": "Confirm once records linked due, not money paid; exposes payout entry."
+    },
+    {
+      "name": "ADV14",
+      "node": "2762:14400",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV14.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV14.png",
+      "interaction": "Existing due selected; actual payout reference required, no second advance deduction."
+    },
+    {
+      "name": "ADV25",
+      "node": "2762:15104",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV25.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV25.png",
+      "interaction": "Existing due has exactly Cash, UPI and Bank, no second Later/credit option."
+    },
+    {
+      "name": "ADV26",
+      "node": "2762:15129",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV26.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV26.png",
+      "interaction": "UPI due payout edit preserves source payable and amount."
+    },
+    {
+      "name": "ADV28",
+      "node": "2762:15179",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV28.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV28.png",
+      "interaction": "UPI due review shows actual reference and due reduction only."
+    },
+    {
+      "name": "ADV27",
+      "node": "2762:15154",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV27.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV27.png",
+      "interaction": "Bank due payout actual UTR field."
+    },
+    {
+      "name": "ADV29",
+      "node": "2762:15223",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV29.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV29.png",
+      "interaction": "Bank due review source and payment evidence."
+    },
+    {
+      "name": "ADV15",
+      "node": "2762:14443",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV15.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV15.png",
+      "interaction": "Cash due review, actual sent attestation is reviewed explicit action."
+    },
+    {
+      "name": "ADV23",
+      "node": "2762:14924",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV23.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV23.png",
+      "interaction": "Cash requires actual reference; no payment inferred from method selection."
+    },
+    {
+      "name": "ADV12",
+      "node": "2761:14052",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV12.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV12.png",
+      "interaction": "Cash refund review uses immutable source amount and actual payout evidence."
+    },
+    {
+      "name": "ADV13",
+      "node": "2761:14076",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV13.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV13.png",
+      "interaction": "Cash successful recorded source result; exactly one command."
+    },
+    {
+      "name": "ADV17",
+      "node": "2762:14574",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV17.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV17.png",
+      "interaction": "UPI requires actual reference; no payment inferred from method selection."
+    },
+    {
+      "name": "ADV19",
+      "node": "2762:14660",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV19.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV19.png",
+      "interaction": "UPI refund review uses immutable source amount and actual payout evidence."
+    },
+    {
+      "name": "ADV21",
+      "node": "2762:14746",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV21.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV21.png",
+      "interaction": "UPI successful recorded source result; exactly one command."
+    },
+    {
+      "name": "ADV18",
+      "node": "2762:14617",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV18.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV18.png",
+      "interaction": "Bank requires actual reference; no payment inferred from method selection."
+    },
+    {
+      "name": "ADV20",
+      "node": "2762:14703",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV20.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV20.png",
+      "interaction": "Bank refund review uses immutable source amount and actual payout evidence."
+    },
+    {
+      "name": "ADV22",
+      "node": "2762:14771",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV22.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV22.png",
+      "interaction": "Bank successful recorded source result; exactly one command."
+    },
+    {
+      "name": "ADV07",
+      "node": "2761:13932",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV07.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV07.png",
+      "interaction": "Transfer disabled until actual target chosen; no collection action."
+    },
+    {
+      "name": "ADV08",
+      "node": "2761:13956",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV08.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV08.png",
+      "interaction": "Eligible actual same-customer order and search entry."
+    },
+    {
+      "name": "ADV24",
+      "node": "2762:14948",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV24.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV24.png",
+      "interaction": "Search request echoes original customer/source; selects only verified target."
+    },
+    {
+      "name": "ADV16",
+      "node": "2762:14550",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV16.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV16.png",
+      "interaction": "Selected target can be edited; review now enabled."
+    },
+    {
+      "name": "ADV09",
+      "node": "2761:13980",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV09.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV09.png",
+      "interaction": "Transfer review source/target revisions; no cash or invoice created."
+    },
+    {
+      "name": "ADV10",
+      "node": "2761:14004",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV10.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV10.png",
+      "interaction": "Transfer records linked event; cash total unchanged."
+    },
+    {
+      "name": "ADV11",
+      "node": "2761:14028",
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/ADV11.png",
+      "native": "/private/tmp/threadflo-sales-v2-qa/advance/native/ADV11.png",
+      "interaction": "Known rollback refreshes actual changed balance; no replacement write."
+    },
+    {
+      "name": "partial-due-access",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/partial-due-access.png",
+      "native": null,
+      "interaction": "Exact existing payable row opens payout while other advance remains; no arbitrary first payable."
+    },
+    {
+      "name": "lost-response-403-reload-same-operation",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/lost-response-403-reload-same-operation.png",
+      "native": null,
+      "interaction": "Unknown→403→reload→strict absence retries exact original operation and request."
+    },
+    {
+      "name": "confirmed-absent-known-rollback",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/confirmed-absent-known-rollback.png",
+      "native": null,
+      "interaction": "Only explicit operation absence plus exact retry known rollback clears original, allowing fresh balance review."
+    },
+    {
+      "name": "corrupt-cache-fail-closed",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/corrupt-cache-fail-closed.png",
+      "native": null,
+      "interaction": "Corrupt retained intent blocks all replacement writes and is not erased."
+    },
+    {
+      "name": "unavailable",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/unavailable.png",
+      "native": null,
+      "interaction": "Read failure never displayed as zero; reload control remains."
+    },
+    {
+      "name": "foreign-source",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/foreign-source.png",
+      "native": null,
+      "interaction": "Cross-store source rejected before writable state."
+    },
+    {
+      "name": "loading-no-assumed-balance",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/loading-no-assumed-balance.png",
+      "native": null,
+      "interaction": "Loading source is visibly pending, never zero or writable."
+    },
+    {
+      "name": "empty-ledger",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/empty-ledger.png",
+      "native": null,
+      "interaction": "Verified empty source has no invented funding, refund or transfer."
+    },
+    {
+      "name": "foreign-target-rejected",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/foreign-target-rejected.png",
+      "native": null,
+      "interaction": "Cross-customer target rejected before selection."
+    },
+    {
+      "name": "empty-target-search",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/empty-target-search.png",
+      "native": null,
+      "interaction": "Empty same-customer search is truthful and does not permit transfer."
+    },
+    {
+      "name": "cancelled-source-financial-aftercare",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/cancelled-source-financial-aftercare.png",
+      "native": null,
+      "interaction": "Cancelled demand does not prevent separately authorised advance refund; review is not a new invoice."
+    },
+    {
+      "name": "long-source-review-reachable",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/long-source-review-reachable.png",
+      "native": null,
+      "interaction": "Full saved source text remains visible/scrollable;48px confirmation remains in viewport."
+    },
+    {
+      "name": "supplemental-320",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 320,
+        "height": 720
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/supplemental-320.png",
+      "native": null,
+      "interaction": "Native form/sheet remain scrollable and usable at narrow width."
+    },
+    {
+      "name": "supplemental-short",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 500
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/supplemental-short.png",
+      "native": null,
+      "interaction": "Short viewport review retains final action through internal scrolling."
+    },
+    {
+      "name": "readonly-recovery-no-resubmit",
+      "node": null,
+      "url": "http://localhost:3201/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "path": "/private/tmp/threadflo-sales-v2-qa/advance/readonly-recovery-no-resubmit.png",
+      "native": null,
+      "interaction": "Read-only staff can inspect original-operation absence but cannot resubmit money command; retained request is preserved."
+    }
+  ],
+  "checks": [
+    "Due payout does not consume advance twice",
+    "In-flight Escape and Close locked, one command only",
+    "Zero, fractional paise and excessive amounts rejected"
+  ],
+  "posts": [
+    {
+      "version": 2,
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "orderId": "75000000-0000-4000-8000-000000002400",
+      "operation": "8d235483-d145-43fd-b947-ebeb5b180556",
+      "request": {
+        "version": 2,
+        "orderRevision": 3,
+        "fulfilmentRevision": 1,
+        "amount": 1000,
+        "date": "2026-11-24",
+        "action": "refund_due"
+      }
+    },
+    {
+      "version": 2,
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "orderId": "75000000-0000-4000-8000-000000002400",
+      "operation": "b9555457-60c3-46b8-a0be-ffbac3636d31",
+      "request": {
+        "version": 2,
+        "orderRevision": 3,
+        "fulfilmentRevision": 2,
+        "amount": 1000,
+        "date": "2026-11-24",
+        "action": "refund_payment",
+        "payableId": "75000000-0000-4000-8000-000000008506",
+        "payableRevision": 1,
+        "method": "Cash",
+        "reference": "POS-EXAMPLE-214",
+        "sent": true
+      }
+    },
+    {
+      "version": 2,
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "orderId": "75000000-0000-4000-8000-000000002400",
+      "operation": "8dd24fe7-2e14-41ab-9720-11ed8621ffed",
+      "request": {
+        "version": 2,
+        "orderRevision": 3,
+        "fulfilmentRevision": 1,
+        "amount": 1000,
+        "date": "2026-11-24",
+        "action": "refund_paid",
+        "method": "Cash",
+        "reference": "POS-EXAMPLE-214",
+        "sent": true
+      }
+    },
+    {
+      "version": 2,
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "orderId": "75000000-0000-4000-8000-000000002400",
+      "operation": "e0ee005f-c1c5-46e1-b8ab-40132c277388",
+      "request": {
+        "version": 2,
+        "orderRevision": 3,
+        "fulfilmentRevision": 1,
+        "amount": 1000,
+        "date": "2026-11-24",
+        "action": "refund_paid",
+        "method": "UPI",
+        "reference": "UPI-EXAMPLE-214",
+        "sent": true
+      }
+    },
+    {
+      "version": 2,
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "orderId": "75000000-0000-4000-8000-000000002400",
+      "operation": "a746eb90-4ffc-4721-9f47-ec0b6d7f45b6",
+      "request": {
+        "version": 2,
+        "orderRevision": 3,
+        "fulfilmentRevision": 1,
+        "amount": 1000,
+        "date": "2026-11-24",
+        "action": "refund_paid",
+        "method": "Bank transfer",
+        "reference": "UTR-EXAMPLE-214",
+        "sent": true
+      }
+    },
+    {
+      "version": 2,
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "orderId": "75000000-0000-4000-8000-000000002400",
+      "operation": "bdafb281-499c-4dc0-9b9a-3472360aa980",
+      "request": {
+        "version": 2,
+        "orderRevision": 3,
+        "fulfilmentRevision": 1,
+        "amount": 1000,
+        "date": "2026-11-24",
+        "action": "transfer",
+        "targetOrderId": "75000000-0000-4000-8000-000000008504",
+        "targetRevision": 2,
+        "targetFulfilmentRevision": 1
+      }
+    },
+    {
+      "version": 2,
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "orderId": "75000000-0000-4000-8000-000000002400",
+      "operation": "68d9f0c0-cd56-4f5c-9b54-517d3e5e18a7",
+      "request": {
+        "version": 2,
+        "orderRevision": 3,
+        "fulfilmentRevision": 1,
+        "amount": 1000,
+        "date": "2026-11-24",
+        "action": "refund_due"
+      }
+    },
+    {
+      "version": 2,
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "orderId": "75000000-0000-4000-8000-000000002400",
+      "operation": "c2e16e2e-0d7d-40dc-aa89-039979709a3a",
+      "request": {
+        "version": 2,
+        "orderRevision": 3,
+        "fulfilmentRevision": 1,
+        "amount": 400,
+        "date": "2026-11-24",
+        "action": "refund_due"
+      }
+    },
+    {
+      "version": 2,
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "orderId": "75000000-0000-4000-8000-000000002400",
+      "operation": "945fd935-9176-46fe-9fa4-5e18e263462b",
+      "request": {
+        "version": 2,
+        "orderRevision": 3,
+        "fulfilmentRevision": 1,
+        "amount": 1000,
+        "date": "2026-11-24",
+        "action": "refund_paid",
+        "method": "Cash",
+        "reference": "POS-EXAMPLE-214",
+        "sent": true
+      }
+    },
+    {
+      "version": 2,
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "orderId": "75000000-0000-4000-8000-000000002400",
+      "operation": "945fd935-9176-46fe-9fa4-5e18e263462b",
+      "request": {
+        "version": 2,
+        "orderRevision": 3,
+        "fulfilmentRevision": 1,
+        "amount": 1000,
+        "date": "2026-11-24",
+        "action": "refund_paid",
+        "method": "Cash",
+        "reference": "POS-EXAMPLE-214",
+        "sent": true
+      }
+    },
+    {
+      "version": 2,
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "orderId": "75000000-0000-4000-8000-000000002400",
+      "operation": "a79ec4a0-e40c-48cf-8c42-ae90297f1e79",
+      "request": {
+        "version": 2,
+        "orderRevision": 3,
+        "fulfilmentRevision": 1,
+        "amount": 1000,
+        "date": "2026-11-24",
+        "action": "refund_due"
+      }
+    },
+    {
+      "version": 2,
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "orderId": "75000000-0000-4000-8000-000000002400",
+      "operation": "a79ec4a0-e40c-48cf-8c42-ae90297f1e79",
+      "request": {
+        "version": 2,
+        "orderRevision": 3,
+        "fulfilmentRevision": 1,
+        "amount": 1000,
+        "date": "2026-11-24",
+        "action": "refund_due"
+      }
+    },
+    {
+      "version": 2,
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "orderId": "75000000-0000-4000-8000-000000002400",
+      "operation": "c1f09ae8-6887-4c27-bd0c-2b846bd5a073",
+      "request": {
+        "version": 2,
+        "orderRevision": 3,
+        "fulfilmentRevision": 1,
+        "amount": 1000,
+        "date": "2026-11-24",
+        "action": "refund_due"
+      }
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "browserFallback": "Browser plugin not available; existing Playwright/Chrome"
+}

@@ -9,7 +9,7 @@ import {
 } from "@/lib/threadflo/customer-master";
 import { gstStates } from "@/lib/tax/states";
 import { ProductionFlow } from "./production/ProductionFlow";
-import { Button } from "./ui";
+import { Button, Sheet } from "./ui";
 
 export const emptyCustomer: CustomerFields = {
   name: "",
@@ -172,12 +172,14 @@ export function CustomerEditor({
   initial,
   onClose,
   onSaved,
+  appearance = "directory",
 }: {
   entity: string;
   customer?: CustomerContact;
   initial?: Partial<CustomerFields>;
   onClose: () => void;
   onSaved: (contact: CustomerContact) => void;
+  appearance?: "directory" | "sales-contact";
 }) {
   const auth = useAuth(),
     cache = `threadflo:customer-editor:v1:${auth.user?.businessId}:${auth.user?.id}:${entity}:${customer?.id || "new"}`,
@@ -282,6 +284,19 @@ export function CustomerEditor({
       if (scope.current === expectedScope) setBusy(false);
     }
   }
+  if (appearance === "sales-contact" && !customer) return (
+    <div className="sales-v2-customer-sheet sales-v2-customer-create" data-figma-node="2455:8127">
+      <Sheet title="Add customer" onClose={onClose} paused={busy} initialFocus="container" closeIcon="customer-close">
+        <fieldset disabled={!ready || busy || Boolean(pending)}>
+          <label><span>Name</span><input autoComplete="name" maxLength={150} value={value.name} onChange={e=>setValue({...value,name:e.target.value})}/></label>
+          <label><span>Phone</span><input aria-label="Phone (optional)" type="tel" autoComplete="tel" value={value.phone} onChange={e=>setValue({...value,phone:e.target.value})}/></label>
+        </fieldset>
+        {error ? <p role="alert">{error}</p> : null}
+        {pending ? <p role="status">Save not confirmed. Check the retained request before creating another customer.</p> : null}
+        <Button variant="primary" disabled={!ready || busy || !UUID.test(entity) || !value.name.trim()} onClick={()=>void save()}>{busy ? "Saving…" : pending ? "Check original customer save" : "Save customer"}</Button>
+      </Sheet>
+    </div>
+  );
   return (
     <ProductionFlow
       label={customer ? "Edit customer" : "New customer"}

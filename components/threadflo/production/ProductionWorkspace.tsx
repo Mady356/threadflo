@@ -7,6 +7,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { SlipReview } from "./SlipReview";
 import { JobListCard } from "./JobListCard";
 import { TransferWorkspace } from "./TransferWorkspace";
+import {ProductionRecords} from './ProductionRecords';
 import { ShareButton } from "@/components/share/ShareSheet";
 import { jobSlipUrl, productionShareAdapter } from "@/lib/share/adapters/production";
 import { ChevronLeft, ChevronRight, MoreVertical, Plus, Search, ScanLine,Printer } from "lucide-react";
@@ -42,6 +43,7 @@ import "../workflows.css";
 import { WorkflowBrand } from "../WorkflowBrand";
 import { jobNextAction, jobScanQuery } from "@/lib/production/presentation";
 import dynamic from "next/dynamic";
+const IncrementalReceive = dynamic(() => import('./IncrementalReceive').then(module => module.IncrementalReceive));
 // Loaded when scanning starts; the dialog depends on the operational store.
 const ProductCodeScannerDialog = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then((m) => m.ProductCodeScannerDialog),
@@ -55,6 +57,7 @@ import {canAccessFunction} from '@/lib/function-access';
 import {JobIssueDetail} from './JobIssueDetail';
 import {JobReceive} from './JobReceive';
 import {MultiIssueReceive} from './MultiIssueReceive';
+import './production-home.css';
 import type {ProductionData} from './useProduction';
 const ProductionOrders=dynamic(()=>import('./ProductionOrders').then(m=>m.ProductionOrders));
 const JobIssueComposer=dynamic(()=>import('./JobIssueComposer').then(m=>m.JobIssueComposer));
@@ -279,7 +282,24 @@ export function ProductionWorkspace({
   }, [data, scope, loadProduction]); // Entry is consumed once, never resets edited work on refresh.
   const restoredReceiptScope=useRef('');
   useEffect(()=>{if(!data||restoredReceiptScope.current===scope)return;restoredReceiptScope.current=scope;try{const saved=JSON.parse(localStorage.getItem(`threadflo:receive-selection:v1:${scope}`)||'null');if(saved){if(!Array.isArray(saved.jobs)||!saved.jobs.length||saved.jobs.some((j:Job)=>j.entity!==entity)||!saved.data)throw Error('Invalid receipt');setBatchReceive(saved);}}catch{setNotice('A retained receipt could not be opened. Do not repeat its confirmation until its original result is checked.');}},[data,scope,entity]);
-  async function continueReceipts(){if(openingReceipts||!Object.keys(receiptSelections).length)return;setOpeningReceipts(true);try{const details=await Promise.all(Object.values(receiptSelections).map(j=>api.load(j.id) as Promise<ProductionData&{job:Job}>));const jobs=details.map(d=>d.job);if(jobs.some(j=>!j||j.entity!==entity||j.status==='completed'||j.status==='draft'))throw Error('An issue changed. Review the current Jobs list.');const merged={...data!,workers:[...new Map(details.flatMap(d=>d.workers).map(w=>[w.id,w])).values()],products:[...new Map(details.flatMap(d=>d.products).map(p=>[p.id,p])).values()],stocks:[...new Map(details.flatMap(d=>d.stocks).map(s=>[s.id,s])).values()]};if(jobs.length===1){selectJob(jobs[0],'receive',false);}else{const saved={jobs,data:merged};localStorage.setItem(`threadflo:receive-selection:v1:${scope}`,JSON.stringify(saved));setBatchReceive(saved);}}catch(e){setNotice((e as Error).message);}finally{setOpeningReceipts(false);}}
+  async function continueReceipts() {
+    if(openingReceipts||!Object.keys(receiptSelections).length)return;
+    setOpeningReceipts(true);
+    try {
+      const details=await Promise.all(Object.values(receiptSelections).map(job=>api.load(job.id) as Promise<ProductionData&{job:Job}>));
+      const jobs=details.map(detail=>detail.job);
+      if(jobs.some(job=>!job||job.entity!==entity||job.status==='completed'||job.status==='draft'))throw Error('An issue changed. Review the current Jobs list.');
+      if(jobs.some(job=>job.receiptWorkflowVersion===2)&&!jobs.every(job=>job.receiptWorkflowVersion===2))throw Error('Receive historical final-receipt issues separately from new incremental issues. Their original receipt rules are unchanged.');
+      const merged={...data!,workers:[...new Map(details.flatMap(detail=>detail.workers).map(worker=>[worker.id,worker])).values()],products:[...new Map(details.flatMap(detail=>detail.products).map(product=>[product.id,product])).values()],stocks:[...new Map(details.flatMap(detail=>detail.stocks).map(stock=>[stock.id,stock])).values()]};
+      if(jobs.length===1)selectJob(jobs[0],'receive',false);
+      else {
+        const saved={jobs,data:merged};
+        localStorage.setItem(`threadflo:receive-selection:v1:${scope}`,JSON.stringify(saved));
+        setBatchReceive(saved);
+      }
+    } catch(error) {setNotice((error as Error).message);}
+    finally {setOpeningReceipts(false);}
+  }
   useEffect(() => {
     if (!sheet || sheetOpen.current) return;
     sheetOpen.current = true;
@@ -678,10 +698,18 @@ export function ProductionWorkspace({
     additional: "Send additional materials",
     transfer: "Recorded stock move",
   };
+  function returnToJobs() {
+    setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});
+    setSheet(null);setJob(null);setDirty(false);sheetOpen.current=false;
+    localStorage.removeItem(`threadflo:receive-selection:v1:${scope}`);
+    window.history.replaceState({...window.history.state,productionSheet:false,productionView:false},'',`/production?entity=${encodeURIComponent(entity)}`);
+    void api.load();
+  }
+  if(params.get('records')==='1'&&!job&&!composing&&!params.get('job'))return <ProductionRecords entity={entity} user={auth.user?.id||''} data={data} openMovement={move=>{setTransfer(move);openSheet('transfer');}}/>;
   return (
-    <section className="pr-workspace" ref={root}>
-      {!job&&!selectedWorker?<HomeHeader title="Production" action={selectingReceipts?<button className="final-receive-cancel" disabled={openingReceipts} onClick={()=>{setSelectingReceipts(false);setReceiptSelections({});}}>Cancel</button>:undefined}/>:null}
-      <header className={`pr-header${job?.orderGroups?.length&&!draft?' pr-group-header':''}`}>
+    <section className={!job&&!selectedWorker?'production-home':'pr-workspace'} ref={root} data-figma-node={!job&&!selectedWorker&&section==='issues'?(selectingReceipts?Object.keys(receiptSelections).length?'2435:4715':'2435:4685':'2435:4388'):undefined}>
+      {!job&&!selectedWorker?<HomeHeader title="Production" action={selectingReceipts?<Button variant="contextual" className="production-home-cancel" disabled={openingReceipts} onClick={()=>{setSelectingReceipts(false);setReceiptSelections({});}}>Cancel</Button>:undefined}/>:null}
+      {job||selectedWorker?<header className={`pr-header${job?.orderGroups?.length&&!draft?' pr-group-header':''}`}>
         {job || selectedWorker ? (
           <button disabled={api.busy} aria-label="Back to Production" onClick={() => job ? void back() : closeWorker()}>
             <ChevronLeft />
@@ -706,8 +734,8 @@ export function ProductionWorkspace({
             ···
           </button>
         ) : null}
-      </header>
-      {!job&&!selectedWorker?<nav className="pr-sections" role="tablist" aria-label="Production sections">{([['issues','Jobs'],['orders','Production Orders'],['transfer','Transfers']] as const).map(([id,label])=><button key={id} role="tab" aria-selected={section===id} onClick={()=>{setSelectingReceipts(false);setReceiptSelections({});chooseSection(id);}}>{label}</button>)}</nav>:null}
+      </header>:null}
+      {!job&&!selectedWorker?<nav className="production-home-tabs" role="tablist" aria-label="Production sections">{([['issues','Jobs'],['orders','Production Orders'],['transfer','Transfers']] as const).map(([id,label])=><button key={id} role="tab" aria-selected={section===id} onClick={()=>{setSelectingReceipts(false);setReceiptSelections({});chooseSection(id);}}>{label}</button>)}</nav>:null}
       {job?.orderGroups?.length&&draft?<section className="pr-card"><h2>{job.name||'Included Production Orders'}</h2>{job.orderGroups.map(g=><p key={g.id}>{g.snapshot.name||g.snapshot.reference} · {g.snapshot.workType}</p>)}<Button disabled={locked} onClick={()=>setComposing(true)}>Edit order handover</Button></section>:null}
       {job && api.detailLoading ? <p className="pr-muted" role="status">Loading job details…</p> : null}
       {notice ? (
@@ -741,16 +769,17 @@ export function ProductionWorkspace({
         </div>
       ) : null}
       {!job&&!selectedWorker&&section==='issues'?<>
-        <div className="pr-issues-home">
-          <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input aria-label="Search jobs" value={query} onChange={event=>{setQuery(event.target.value);setPage(1);}} placeholder={selectingReceipts?'Search issue or karigar':'Search'}/><button aria-label="Scan job slip" onClick={()=>setScan(true)}><ApprovedIcon name="scan"/></button></div>
+        <div className="production-home-content">
+          <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input aria-label="Search jobs" value={query} onChange={event=>{setQuery(event.target.value);setPage(1);}} placeholder={selectingReceipts?'Search issue or karigar':'Search job, karigar or item'}/><span className="production-search-divider" aria-hidden="true"/><button aria-label="Scan job slip" onClick={()=>setScan(true)}><ApprovedIcon name="scan"/></button></div>
+          {!selectingReceipts&&filter!=='Completed'?<div className="production-receive-entry"><Button disabled={locked||data.permissions?.receive===false} onClick={()=>openSheet('receivePicker')}>Job Receive</Button></div>:null}
           {drafts.length?<button className="pr-summary" onClick={()=>openSheet('drafts')}><span>Saved drafts</span><span>{drafts.length}<ChevronRight size={14}/></span></button>:null}
           {filter==='Completed'?<h2 className="pr-prototype-heading">Completed Jobs</h2>:null}
           {api.status==='Loading…'?<p role="status">Loading issues…</p>:null}
-          <div className="pr-issue-list">{filtered.map(j=><JobListCard key={j.id} job={j} worker={worker(j.worker)} disabled={locked||openingReceipts} canReceive={data.permissions?.receive!==false} open={()=>selectJob(j,null,false)} receive={()=>selectJob(j,'receive')} selecting={selectingReceipts} selected={Boolean(receiptSelections[j.id])} toggle={()=>setReceiptSelections(current=>{const next={...current};if(next[j.id])delete next[j.id];else next[j.id]=j;return next;})}/>)}</div>
+          <div className="production-job-list">{filtered.map(j=><JobListCard key={j.id} job={j} worker={worker(j.worker)} disabled={locked||openingReceipts} canReceive={data.permissions?.receive!==false} open={()=>selectJob(j,null,false)} receive={()=>selectJob(j,'receive')} selecting={selectingReceipts} selected={Boolean(receiptSelections[j.id])} toggle={()=>setReceiptSelections(current=>{const next={...current};if(next[j.id])delete next[j.id];else next[j.id]=j;return next;})}/>)}</div>
           {!filtered.length&&api.status!=='Loading…'?<p className="pr-muted">{query?'No matching issues.':filter==='Completed'?'No completed issues yet.':'No work with karigars yet.'}</p>:null}
           {data.nextCursor?<Button disabled={api.status==='Loading…'} onClick={()=>setPage(value=>value+1)}>Load more</Button>:null}
         </div>
-        <footer className="pr-home-dock">{selectingReceipts?<Button variant="primary" disabled={locked||openingReceipts||!Object.keys(receiptSelections).length||data.permissions?.receive===false} onClick={()=>void continueReceipts()}>{openingReceipts?'Opening receipts…':`Continue Job Receive${Object.keys(receiptSelections).length?` (${Object.keys(receiptSelections).length})`:''}`}</Button>:<><Button variant="primary" disabled={!canSend||locked} onClick={()=>{setFromOrder(undefined);setComposing(true);}}>New Job Issue</Button><Button disabled={locked||data.permissions?.receive===false} onClick={()=>openSheet('receivePicker')}>Job Receive</Button></>}</footer>
+        <PrimaryActionBar className="production-home-dock">{selectingReceipts?<Button variant="primary" disabled={locked||openingReceipts||!Object.keys(receiptSelections).length||data.permissions?.receive===false} onClick={()=>void continueReceipts()}>{openingReceipts?'Opening receipts…':`Continue Job Receive (${Object.keys(receiptSelections).length})`}</Button>:<Button variant="primary" disabled={!canSend||locked} onClick={()=>{setFromOrder(undefined);setComposing(true);}}>New Job Issue</Button>}</PrimaryActionBar>
       </>:!job&&section==='orders'?<ProductionOrders key={`${entity}:${auth.user?.id}`} entity={entity} user={auth.user?.id||''} canWrite={canSend} onIssue={order=>{setFromOrder(order);setComposing(true);}}/>:!job&&section==='transfer'?<>
         <TransferWorkspace key={`${entity}:${auth.user?.id}`} entity={entity} data={data} disabled={locked} canMove={data.permissions?.move??canAccessFunction(auth.user?.role,'godown_transfer')} openHistory={move=>{setTransfer(move);openSheet('transfer');}}/>
       </>:!job && directory ? (
@@ -1698,7 +1727,13 @@ export function ProductionWorkspace({
               </>
             ) : null}
             {sheet === "instructions" && job ? (
-              <>
+              !draft ? <>
+                <p>{job.instructions || "No additional issued instructions."}</p>
+                <p className="pr-muted">Original issued instructions are locked. Request a piece-specific change from the linked Production Order.</p>
+                {job.orderGroups?.map(group => <Link key={group.id} href={`/production?${new URLSearchParams({ entity, section: "orders", order: group.orderId })}`}>{group.snapshot.reference} · Open Production Order</Link>)}
+                {job.references.map(url => <a key={url} href={url} target="_blank" rel="noreferrer">Open saved reference</a>)}
+                <Button onClick={closeSheet}>Done</Button>
+              </> : <>
                 <label className="pr-field">
                   Work instructions
                   <textarea
@@ -1763,12 +1798,7 @@ export function ProductionWorkspace({
                 </label>
                 <Button
                   onClick={() => {
-                    if (draft) closeSheet();
-                    else
-                      void run("revise", {
-                        instructions: job.instructions,
-                        references: job.references,
-                      });
+                    closeSheet();
                   }}
                 >
                   Save instructions
@@ -1983,8 +2013,8 @@ export function ProductionWorkspace({
           }}
         />
       ) : null}
-      {sheet==='receive'&&job?.receiptMode==='grouped'?<JobReceive key={`${job.id}:${job.revision}`} job={job} data={data} user={auth.user?.id||''} disabled={locked} error={api.error} uncertain={api.uncertain} onClose={closeSheet} record={payload=>run('receive',payload)} check={()=>void api.check()} retry={()=>void api.retry()}/>:null}
-      {batchReceive?<MultiIssueReceive jobs={batchReceive.jobs} data={batchReceive.data} user={auth.user?.id||''} onClose={()=>{setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});}} onRecorded={()=>{localStorage.removeItem(`threadflo:receive-selection:v1:${scope}`);setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});void api.load();}}/>:null}
+      {sheet==='receive'&&job?.receiptWorkflowVersion===2?<IncrementalReceive key={job.id} jobs={[job]} data={data} user={auth.user?.id||''} selectionCache={`threadflo:receive-selection:v1:${scope}`} onClose={returnToJobs} onRecorded={returnToJobs}/>:sheet==='receive'&&job?.receiptMode==='grouped'?<JobReceive key={`${job.id}:${job.revision}`} job={job} data={data} user={auth.user?.id||''} disabled={locked} error={api.error} uncertain={api.uncertain} onClose={closeSheet} record={payload=>run('receive',payload)} check={()=>void api.check()} retry={()=>void api.retry()}/>:null}
+      {batchReceive?batchReceive.jobs.every(job=>job.receiptWorkflowVersion===2)?<IncrementalReceive jobs={batchReceive.jobs} data={batchReceive.data} user={auth.user?.id||''} selectionCache={`threadflo:receive-selection:v1:${scope}`} onClose={returnToJobs} onRecorded={returnToJobs}/>:<MultiIssueReceive jobs={batchReceive.jobs} data={batchReceive.data} user={auth.user?.id||''} onClose={()=>{setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});}} onRecorded={()=>{localStorage.removeItem(`threadflo:receive-selection:v1:${scope}`);setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});void api.load();}}/>:null}
       {composing?<JobIssueComposer key={`${entity}:${job?.id||'new'}`} entity={entity} user={auth.user?.id||''} data={data} initialOrder={fromOrder} initialJob={draft&&job?.orderGroups?.length?job:undefined} disabled={locked} command={api.command} onClose={()=>{setComposing(false);setFromOrder(undefined);}} onSaved={savedJob=>{setComposing(false);setFromOrder(undefined);selectJob(savedJob,null,false);}}/>:null}
     </section>
   );

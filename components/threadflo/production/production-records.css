@@ -1,0 +1,86 @@
+.production-records-task.production-task {
+  background: var(--tf-card);
+}
+.production-records-task > .tf-task-header {
+  min-height: 82px;
+  flex: none;
+  padding: 16px;
+  background: var(--tf-card);
+  border-bottom: 1px solid var(--tf-border);
+}
+.production-records-task > .tf-task-header > h1 {
+  font: 600 18px/28px var(--tf-font);
+  margin: 0;
+}
+.production-records-task > .production-task-content {
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 16px 20px;
+  gap: 10px;
+  background: var(--tf-card);
+}
+.production-record-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.production-record-categories > a {
+  min-height: 72px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--tf-ink);
+  border-bottom: 1px solid var(--tf-border);
+  font: 400 14px/20px var(--tf-font);
+}
+.production-record-categories > a > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.production-record-categories strong {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.production-record-categories small {
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+}
+.production-records-task .production-transfer-home,
+.production-records-task .production-orders-home {
+  padding: 0;
+  background: var(--tf-card);
+}
+.production-records-task .production-transfer-record-row {
+  border: 0;
+  border-bottom: 1px solid var(--tf-border);
+  border-radius: 0;
+  padding: 14px 0;
+  min-height: 70px;
+  gap: 4px;
+  justify-content: center;
+}
+.production-records-task .production-transfer-record-row strong {
+  font: 500 14px/21px var(--tf-font);
+}
+.production-records-task .production-transfer-record-row small {
+  font: 400 12px/17px var(--tf-font);
+}
+.production-records-task .tf-approved-context-search {
+  width: 350px;
+  max-width: 100%;
+}
+.production-records-task .production-orders-section-title,
+.production-records-task .production-transfer-section-title {
+  display: none;
+}
+.production-records-task .production-order-list-card {
+  border: 0;
+  border-bottom: 1px solid var(--tf-border);
+  border-radius: 0;
+  padding: 14px 0;
+}

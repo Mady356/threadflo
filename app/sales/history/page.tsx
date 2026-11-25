@@ -1,2 +1,4 @@
-import {SalesHome} from '@/components/threadflo/sales/SalesHome';
-export default function Page(){return <SalesHome/>;}
+import { SalesInvoiceIndex } from "@/components/threadflo/sales/SalesInvoiceIndex";
+export default function Page() {
+  return <SalesInvoiceIndex />;
+}

@@ -1,0 +1,120 @@
+/* O38 / F33 saved source-linked plan; preview device chrome is not app UI. */
+.production-task.production-plan-record {
+  background: #f9f8fa;
+  color: var(--tf-ink);
+  font: 400 12px / normal var(--tf-font);
+}
+.production-plan-record > .tf-task-header {
+  height: 76px;
+  min-height: 76px;
+  padding: 16px 18px 14px;
+}
+.production-plan-record-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 20px 12px;
+}
+.production-plan-record-scroll > section {
+  flex: none;
+  width: 100%;
+  background: var(--tf-card);
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.tf-app .production-plan-record-scroll p {
+  margin: 0;
+  font: 400 11px / normal var(--tf-font);
+  color: var(--tf-muted);
+}
+.production-plan-record-source {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 68px;
+  padding: 13px !important;
+}
+.production-plan-record-source > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(70px, 1fr);
+  gap: 8px;
+  font-size: 12px;
+}
+.production-plan-record-source small {
+  font: 500 11px / normal var(--tf-font);
+  color: var(--tf-muted);
+}
+.production-plan-record-item {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 153px;
+}
+.tf-app .production-plan-record-item > h2 {
+  margin: 0;
+  font: 600 13px / normal var(--tf-font);
+}
+.production-plan-record-item > div {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+}
+.production-plan-record-item summary {
+  list-style: none;
+  cursor: pointer;
+  font: 500 11px / normal var(--tf-font);
+  color: var(--tf-muted);
+}
+.production-plan-record-item summary::-webkit-details-marker {
+  display: none;
+}
+.production-plan-record-item details[open] > p {
+  margin-block: 10px;
+}
+.production-plan-record-item details a {
+  display: block;
+  font: 400 11px/20px var(--tf-font);
+}
+.production-plan-record-work {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 92px;
+}
+.production-plan-record-work > div,
+.production-plan-record-work > a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  font: 400 12px / normal var(--tf-font);
+}
+.tf-app .production-plan-record-scroll > .production-plan-record-note {
+  min-height: 38px;
+  font: 400 12px / normal var(--tf-font);
+}
+.production-plan-record-dock {
+  flex: none;
+  min-height: 102px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 20px 8px;
+  background: var(--tf-card);
+}
+.production-plan-record-dock > .tf-button {
+  width: 100%;
+}
+.production-plan-record-dock > a:not(.tf-button) {
+  display: block;
+}
+@media (max-height: 650px) {
+  .production-plan-record-dock {
+    min-height: 92px;
+  }
+}

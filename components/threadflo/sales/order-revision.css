@@ -1,0 +1,45 @@
+/* Native O17/O18/O19. Moved from sales-v2.css, not layered duplicates. */
+.tf-app .sales-v2-order-revision > .tf-task-header {
+  height: 74px;
+  min-height: 74px;
+}
+.tf-app .sales-v2-revision-field {
+  display: block;
+  min-height: 67px;
+  padding-top: 5px;
+  border-bottom: 1px solid var(--tf-border);
+}
+.tf-app .sales-v2-revision-field textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 0 5px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  font: 500 13px/20px var(--tf-font);
+}
+.tf-app .sales-v2-revision-field > .tf-button {
+  justify-content: flex-start;
+  width: 100%;
+}
+.tf-app .sales-v2-revision-hero {
+  min-height: 86px;
+  padding-top: 6px;
+  border-bottom: 1px solid var(--tf-border);
+}
+.tf-app .sales-v2-revision-hero h2 {
+  margin: 0;
+  font: 600 19px/26px var(--tf-font);
+}
+.tf-app .sales-v2-revision-hero > small {
+  margin-top: 14px;
+}
+.tf-app .sales-v2-revision-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0;
+}

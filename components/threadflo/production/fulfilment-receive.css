@@ -1,0 +1,47 @@
+/* Native F34/F36 source-linked receipt review, same receipt command/editor.
+   Server-allocated future identities become stock only on confirmation. */
+.production-reviewed-barcodes {
+  overflow-wrap: anywhere;
+}
+.production-task-content[data-figma-node="2471:10399"] {
+  padding-top: 18px;
+}
+.production-task-content[data-figma-node="2471:10399"]
+  > .production-caption:first-child {
+  font-size: 12px;
+  line-height: 17px;
+  margin-bottom: 14px;
+}
+.production-task-content[data-figma-node="2471:10399"] > p:nth-of-type(2) {
+  font-size: 14px;
+  line-height: 20px;
+  margin-bottom: 14px;
+}
+.production-task-content[data-figma-node="2471:10399"] h2 {
+  margin: 14px 0 13px;
+}
+.production-task-content[data-figma-node="2471:10399"]
+  .production-summary-card {
+  min-height: 128px;
+  padding: 14px;
+  display: grid;
+  align-content: space-around;
+  gap: 12px;
+}
+.production-task-content[data-figma-node="2471:10399"]
+  .production-summary-card
+  > div {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  font: 500 14px/19px var(--tf-font);
+}
+.tf-app.tf-approved
+  .production-task:has([data-figma-node="2471:10399"])
+  .production-task-dock.tf-primary-action-bar {
+  padding: 12px 18px 14px;
+}
+.production-task-content[data-figma-node="2471:10399"]
+  > .production-caption:last-child {
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 17px;
+}

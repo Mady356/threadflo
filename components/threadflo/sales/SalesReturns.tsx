@@ -10,16 +10,21 @@ import { useAuth } from "@/lib/auth";
 import { useOSStore } from "@/lib/os-store";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
 import { visitLabel } from "@/lib/threadflo/sales-visit";
-import { Screen, SearchInput, Row, Photo, Button, Empty, money } from "../ui";
+import { Screen, SearchInput, Row, Photo, Button, Empty, TaskHeader, money } from "../ui";
 import "./sales.css";
 import "../workflows.css";
 import { ReturnSettlement } from "./ReturnSettlement";
-import { originalReturnValue } from "@/lib/threadflo/sales-refunds";
+import {selectedReturnValue,savedReturnEventValue,returnFinancialAllocation} from '@/lib/threadflo/sales-return-value';
+import {MinimalReturnForm} from './MinimalReturnForm';
+import {SalesExchange} from './SalesExchange';
+import {useWorkspaceBootstrap} from '@/lib/workspace-bootstrap';
 export function SalesReturns() {
   const auth = useAuth(), store = useOSStore(), query = useSearchParams();
+  if (query.get("mode") === "exchange") return <SalesExchange />;
   return <ScopedSalesReturns key={`${auth.user?.id}:${auth.user?.businessId}:${store.activeEntityId}:${query.get("visit") || "list"}`} />;
 }
 function ScopedSalesReturns() {
+  const workspace=useWorkspaceBootstrap();
   const router = useRouter(),
     replacementId = useRef(crypto.randomUUID());
   const [receiving, setReceiving] = useState(""),
@@ -43,11 +48,12 @@ function ScopedSalesReturns() {
         }
       >
     >({}),
-    [outcome, setOutcome] = useState(""),
+    [outcome, setOutcome] = useState(query.get('mode')==='exchange'?'Exchange':'Refund'),
     [reason, setReason] = useState(""),
     [accountingDate,setAccountingDate]=useState(accountingToday()),
     [refundMethod, setRefundMethod] = useState("Cash"),
     [done, setDone] = useState(false),
+    [completedAmount,setCompletedAmount]=useState<number|null>(null),
     [attempt, setAttempt] = useState(0);
   const op = useRef<Record<string, unknown> | null>(null),
     legacyStorageKey = `threadflo:sales:return:${auth.user?.businessId}:${auth.user?.id}`,
@@ -56,6 +62,7 @@ function ScopedSalesReturns() {
     [loading, setLoading] = useState(true);
   const [replacement, setReplacement] = useState<SalesVisit | null>(null);
   const [review, setReview] = useState(false);
+  const [actualRefund,setActualRefund]=useState(false),[refundReference,setRefundReference]=useState(''),[refundSent,setRefundSent]=useState(false);
   const [deferred, setDeferred] = useState(true), [rejected, setRejected] = useState(false), [recoveryBlocked, setRecoveryBlocked] = useState(false);
   const sending = useRef(false);
   const canReturn = ["owner", "admin", "manager"].includes(auth.user?.role || "");
@@ -68,7 +75,7 @@ function ScopedSalesReturns() {
         const remote = await response.json();
         const cached = JSON.parse(
           localStorage.getItem(
-            `threadflo:sales:v3:${auth.user!.businessId}:${auth.user!.id}:${id}`,
+            `threadflo:sales:v3:${auth.user!.businessId}:${auth.user!.id}:${s.activeEntityId}:${id}`,
           ) || "null",
         );
         const v: SalesVisit | null = response.ok
@@ -93,7 +100,7 @@ function ScopedSalesReturns() {
     return () => {
       live = false;
     };
-  }, [query, auth.user]);
+  }, [query, auth.user, s.activeEntityId]);
   useEffect(() => {
     if (!auth.user) return;
     try {
@@ -117,6 +124,7 @@ function ScopedSalesReturns() {
         setReason(saved.payload.reason || "");
         setAccountingDate(saved.payload.accountingDate||accountingToday());
         setRefundMethod(saved.payload.refundMethod || "Cash");
+        setActualRefund(Boolean(saved.payload.actualRefund));setRefundReference(saved.payload.actualRefund?.reference||'');setRefundSent(Boolean(saved.payload.actualRefund?.sent));
         setDeferred(saved.payload.refundPayableVersion === 1);
         setSelected(
           Object.fromEntries(
@@ -152,9 +160,11 @@ function ScopedSalesReturns() {
       if (!r.ok) throw Error(b.error);
       setRecord(b);
       if (b.events?.some((e: { id: string }) => e.id === op.current?.eventId)) {
+        setCompletedAmount(savedReturnEventValue(b,String(op.current?.eventId)));
         setDone(true);
         clearOperation();
         setError("");
+        if (["Refund", "Store credit"].includes(outcome)) router.replace(`/sales?visit=${b.id}&context=return`);
       } else
         setError(
           "No completed return found. Retry safely uses the same operation ID.",
@@ -209,15 +219,10 @@ function ScopedSalesReturns() {
     }
   }
   const lines = Object.entries(selected).filter(([, v]) => v.quantity > 0),
-    amount = lines.reduce((sum, [id, v]) => {
-      const l = record?.lines?.find((l) => l.id === id);
-      return (
-        sum +
-        (l ? originalReturnValue(l, v.quantity, Boolean(record?.document.document.taxSnapshot)) : 0)
-      );
-    }, 0);
+    allocation=returnFinancialAllocation(record,lines),
+    projection=done&&completedAmount!==null?{amount:completedAmount,issue:''}:allocation,amount=projection.amount;
   async function confirm() {
-    if (!record || busy || sending.current || recoveryBlocked) return;
+    if (!record || busy || sending.current || recoveryBlocked||(!op.current&&projection.issue)) return;
     sending.current = true;
     const hadPendingRequest = Boolean(op.current);
     setBusy(true);
@@ -230,11 +235,13 @@ function ScopedSalesReturns() {
         action: "return",
         payload: {
           location: receiving || record.document.document.h.godown,
-          outcome,
+          outcome:amount===0?'Refund':outcome,
           reason,
           ...(["owner","admin"].includes(auth.user?.role||"")?{accountingDate}:{}),
           refundMethod,
-          ...(outcome === "Refund" ? { refundPayableVersion: 1 } : {}),
+          ...(allocation.review?{returnAllocation:allocation.review}:{}),
+          ...(outcome === "Refund"||amount===0 ? { refundPayableVersion: 1 } : {}),
+          ...(outcome==='Refund'&&actualRefund&&allocation.excess>0?{actualRefund:{reference:refundReference,sent:refundSent}}:{}),
           lines: lines.map(([id, l]) => ({ id, ...l })),
         },
       };
@@ -254,11 +261,13 @@ function ScopedSalesReturns() {
         throw Error(b.error);
       }
       if (b.id !== op.current?.id || !b.events?.some((event: {id:string}) => event.id === op.current?.eventId)) throw Error("The return acknowledgement could not be verified.");
+      setCompletedAmount(savedReturnEventValue(b,String(op.current.eventId)));
       setRecord(b);
       setDone(true);
       setReview(false);
       clearOperation();
       s.retryOperationalLoad();
+      if (["Refund", "Store credit"].includes(outcome)) router.replace(`/sales?visit=${b.id}&context=return`);
     } catch (e) {
       setReview(false);
       setError(
@@ -274,6 +283,7 @@ function ScopedSalesReturns() {
   }
   function chooseReplacement() {
     if (!record || !auth.user) return;
+    if(projection.issue||amount<=0){setError(projection.issue||'These units have no remaining exchange value. Record their physical return without creating new credit.');return;}
     try {
       const document = newVoucher(s, "si");
       document.id = replacementId.current;
@@ -321,7 +331,7 @@ function ScopedSalesReturns() {
           exchange: v.exchange,
         };
       localStorage.setItem(
-        `threadflo:sales:v3:${auth.user.businessId}:${auth.user.id}:${v.id}`,
+        `threadflo:sales:v3:${auth.user.businessId}:${auth.user.id}:${document.h.company_entity_id}:${v.id}`,
         JSON.stringify(v),
       );
       router.push(`/sales/record-sale?visit=${v.id}`);
@@ -331,6 +341,8 @@ function ScopedSalesReturns() {
       );
     }
   }
+  if (query.get("visit") && !record) return <section className="tf-minimal-return"><TaskHeader title="Return goods" back={`/sales?visit=${query.get("visit")}&context=return`} /><div className="tf-minimal-return-scroll">{loading ? <p role="status">Loading original invoice…</p> : <><p className="tf-minimal-return-notice" role="alert">{error || "The original invoice is unavailable. No return was submitted."}</p><Button disabled={busy} onClick={() => { setLoading(true); setError(""); setAttempt(value => value + 1); }}>Reload original invoice</Button></>}</div></section>;
+  if(record&&!done)return <MinimalReturnForm record={record} selected={selected} setSelected={setSelected} locations={(workspace.data?.locations||s.locations).filter(l=>l.company_entity_id===record.document.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} location={receiving||String(record.document.document.h.godown)} setLocation={setReceiving} amount={amount} outcome={outcome} setOutcome={setOutcome} method={refundMethod} setMethod={setRefundMethod} actualRefund={actualRefund} setActualRefund={setActualRefund} refundReference={refundReference} setRefundReference={setRefundReference} refundSent={refundSent} setRefundSent={setRefundSent} busy={busy} locked={uncertain||Boolean(op.current)||recoveryBlocked} recoveryBlocked={recoveryBlocked} canReturn={canReturn} error={error} valueIssue={projection.issue} recover={reconcile} retry={()=>void confirm()} review={review} setReview={setReview} confirm={()=>{if(outcome==='Exchange')chooseReplacement();else void confirm();}}/>;
   return (
     <div className="sv-return">
       <Screen title="Return" back="/sales" detail>
@@ -421,7 +433,7 @@ function ScopedSalesReturns() {
               <>
                 <h2>Return recorded</h2>
                 <p>
-                  {outcome}. Stock condition and the financial resolution are saved. The original invoice is unchanged.
+                  {amount===0?'Physical return':outcome}. Stock condition and the financial resolution are saved. The original invoice is unchanged.
                 </p>
                 {outcome === "Exchange" && (
                   <Link
@@ -431,13 +443,13 @@ function ScopedSalesReturns() {
                     Choose replacement items
                   </Link>
                 )}
-                {outcome === "Store credit" && (
+                {amount>0&&outcome === "Store credit" && (
                   <p>
                     Return credit retained against this customer. No cash refund
                     was recorded.
                   </p>
                 )}
-                {outcome === "Refund" ? deferred ? <><p>Refund payable recorded. No payment has been recorded by this return.</p><Link className="tf-button tf-primary" href={`/sales/refunds?visit=${record.id}`}>Refund details · record payment when sent</Link></> : <p>This refund was recorded under the earlier payment workflow. Its original receipt is retained on the invoice; it has not been relabelled unpaid.</p> : null}
+                {amount===0?<p>Physical return recorded. No payment or new refund payable was created; earlier corrections remain on the original account.</p>:outcome === "Refund" ? actualRefund?<><p>Staff recorded this refund as actually sent by {refundMethod}. The saved return and payment remain linked.</p><Link className="tf-button tf-primary" href={`/sales/refunds?visit=${record.id}`}>View saved refund details</Link></>:deferred ? <><p>Refund payable recorded. No payment has been recorded by this return.</p><Link className="tf-button tf-primary" href={`/sales/refunds?visit=${record.id}`}>Refund details · record payment when sent</Link></> : <p>This refund was recorded under the earlier payment workflow. Its original receipt is retained on the invoice; it has not been relabelled unpaid.</p> : null}
                 <Link
                   className="tf-button"
                   href={`/sales/record-sale?visit=${record.id}`}

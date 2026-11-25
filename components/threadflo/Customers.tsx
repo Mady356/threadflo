@@ -88,7 +88,7 @@ function ScopedCustomers({ entity }: { entity: string }) {
   return (
     <section
       className="wf-master-screen wf-people"
-      data-figma-node="2188:12347"
+      data-figma-node="2487:10261"
     >
       <TaskHeader
         title="Customers"
@@ -158,9 +158,6 @@ function ScopedCustomers({ entity }: { entity: string }) {
             Load more customers
           </Button>
         ) : null}
-        <Link className="wf-text-action" href="/more/customers/legacy">
-          Legacy contact records
-        </Link>
       </div>
       {adding ? (
         <CustomerEditor

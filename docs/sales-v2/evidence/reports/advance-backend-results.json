@@ -1,0 +1,34 @@
+{
+  "verifiedAt": "2026-11-24T22:47:43Z",
+  "workspace": "/private/tmp/threadflo-sales-v2",
+  "migration": "supabase/migrations/20261124220511_sales_v2_advance_management_transfers.sql",
+  "script": "scripts/sales-v2-advance-management-tests.ts",
+  "pglite": { "status": "PASS", "session": 88468, "exitCode": 0 },
+  "native": {
+    "status": "PASS",
+    "session": 31203,
+    "exitCode": 0,
+    "database": "threadflo_production_fixture_advance_management_20261124d",
+    "host": "127.0.0.1",
+    "port": 55498,
+    "freshDatabaseNameCheckedBeforeCreation": true,
+    "multiClientConcurrency": true
+  },
+  "assertions": [
+    "Aggregate two original 500 receipts into one reviewed 1000 transfer with two real funding children",
+    "Transferred child funding is not counted as another cash receipt/account collection",
+    "Original root receipt method/reference/amount/date lineage survives retransfer and SI application",
+    "Aggregate refund-due is distinct from actual payout; partial and aggregate real payouts are recorded once",
+    "Exact original operation replay returns its immutable result without reallocating funding or RF identities",
+    "Changed payload and cross-family reuse of a management parent identity fail without mutations",
+    "Opposite-direction transfers serialize without deadlock/over-allocation",
+    "Concurrent actual SI versus refund/transfer has one financial consumer and rolls back losing stock/SI effects",
+    "Foreign customer/entity, ineligible target, stale source/target revision, and unauthorized helper access fail closed",
+    "Malformed funding/payable totals and mismatched action allocation shapes are rejected by strict DTO readers",
+    "Stale result fulfilment revision and foreign allocated source ID cannot clear the retained original intent",
+    "An actually canceled source SO can refund and transfer its existing liability without resurrecting demand or changing the canceled document",
+    "V2 intent rejects noncanonical uppercase operation/entity/order/target UUIDs before any write, retaining exact PostgreSQL lowercase reconciliation identity; V1 is unchanged"
+  ],
+  "scopedEslint": { "status": "PASS", "session": 27991, "exitCode": 0 },
+  "notClaimed": ["Hosted migration applied", "Merchant data verified", "ADV visual parity", "Actual HTTP test owned by parent", "Production deployment"]
+}

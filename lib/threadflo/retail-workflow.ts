@@ -1,6 +1,9 @@
 import { number, type VoucherDocument, type VoucherLine } from './voucher-config';
 import type {StockIdentity} from '@/lib/inventory/stock-identity';
 import {partitionErrors,partitionIntent} from './receipt-partitions';
+import {pieceMatchesRequested} from './sales-variant';
+import {bindReceiptPrice} from './sales-pricing';
+import {sameQuantityUnit} from './quantity-unit';
 
 export const RETAIL_IDENTITY_VERSION = 3;
 export const countableGarment = (unit: unknown) => ['pc','pcs','piece','pieces'].includes(String(unit || 'pcs').trim().toLowerCase());
@@ -42,16 +45,23 @@ export function purchaseIntent(doc: VoucherDocument) {
     lines: doc.lines.map(line => ({...Object.fromEntries(lineKeys.map(k => [k, line[k] ?? null])),...(line.receivingLocation?{receivingLocation:line.receivingLocation}:{}),...(partitionIntent(line).length?{receiptPartitions:partitionIntent(line)}:{})})) };
 }
 
-export type RetailPiece = { id: string; barcode: string | null; quantity: number; colour: string; revision: number; unit: string; serialized: boolean; identity?: StockIdentity };
+export type RetailPiece = { id: string; barcode: string | null; quantity: number; colour: string; size?: string; revision: number; unit: string; serialized: boolean; identity?: StockIdentity; retailPreset?:number|null; wholesalePreset?:number|null };
 export function stagePiece(line: VoucherLine, piece: RetailPiece, existing: VoucherLine[], colour?: string): VoucherLine {
-  if (!piece.id || piece.quantity <= 0) throw Error('This piece is unavailable.');
+  if (!piece.id || !Number.isFinite(piece.quantity) || piece.quantity <= 0) throw Error('This piece is unavailable.');
+  if (!pieceMatchesRequested(line,piece,colour)) throw Error('This piece does not match the selected colour and size. Choose matching stock or change the cart selection.');
+  if (piece.unit && line.unit && !sameQuantityUnit(piece.unit,line.unit)) throw Error('This lot uses a different unit. Review the cart selection.');
   if (piece.serialized && existing.some(l => l.stockBarcode === piece.barcode || l.stockId === piece.id)) throw Error('This piece is already in the cart.');
-  return { ...line, qty: piece.serialized ? 1 : line.qty, stockId: piece.id, stockBarcode: piece.barcode || '',
+  const selectedQty=piece.serialized?1:Number(line.qty),otherQty=existing.filter(l=>l.id!==line.id&&l.stockId===piece.id).reduce((n,l)=>n+Number(l.qty),0);
+  if(!Number.isFinite(selectedQty)||selectedQty<=0||!Number.isFinite(otherQty)||selectedQty+otherQty>piece.quantity+1e-6)throw Error('This lot has less stock than the quantities selected in the cart. Adjust the cart quantity or choose another lot.');
+  return { ...bindReceiptPrice(line,piece), qty: piece.serialized ? 1 : line.qty, stockId: piece.id, stockBarcode: piece.barcode || '',
     stockRevision: piece.revision, pieceSerialized: piece.serialized, pieceColour: piece.colour || colour || '',
-    colourWasKnown: Boolean(piece.colour), unit: piece.unit || line.unit };
+    colourWasKnown: Boolean(piece.colour), pieceSize: piece.size || '', unit: piece.unit || line.unit };
 }
 
 export function purchaseMatchingKey(doc:VoucherDocument){return JSON.stringify([doc.h.company_entity_id,doc.h.party,doc.h.supplier_name,doc.h.supplier_gstin,doc.lines.map(l=>[l.id,l.supplierCode,l.category,l.name,l.selectedProductId])]);}
 
 /** Custody/quality/reservation predicate shared by all retail read and confirm paths. */
 export const saleableUnit=(u:{status?:string;quantity?:unknown;metadata?:Record<string,unknown>})=>u.status==='in_stock'&&Number(u.quantity)>0&&!u.metadata?.reservation&&!u.metadata?.condition&&u.metadata?.inventoryStage!=='wip'&&u.metadata?.ownership!=='customer';
+/** A held piece is usable only in the exact matching SO line, revalidated under
+ * the commit transaction's source-order and physical-stock locks. */
+export const saleableForOrderLine=(u:{status?:string;quantity?:unknown;metadata?:Record<string,unknown>},line:VoucherLine)=>saleableUnit(u)||Boolean(line.sourceSalesOrderId&&line.sourceSalesOrderLineId&&u.status==='reserved'&&Number(u.quantity)>0&&!u.metadata?.salesVisit&&!u.metadata?.salesLine&&!u.metadata?.condition&&u.metadata?.ownership!=='customer'&&u.metadata?.inventoryStage!=='wip'&&u.metadata?.salesOrder===line.sourceSalesOrderId&&u.metadata?.salesOrderLine===line.sourceSalesOrderLineId);
