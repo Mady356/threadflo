@@ -51,7 +51,7 @@ Branch `integration/four-module-acceptance` (PR #41) → `main` (`8a84da0`). Thi
 - `test:integration:migrations` PASS. The populated witness checks rows in 277 tables that existed before the first post-V2 migration, comparing **the columns present at that point**. It proves original data is preserved, not that complete rows are byte-identical once columns are added. New columns are checked by their own suites (e.g. allocations, revisions, receipt prices).
 - Post-chain posture (`combined/security-posture.txt`): no client privilege on any RLS-less table and no client-readable definer view. `apply_stock_delta` is service-role only; both stock views are invoker-only with no column grants. Future objects get no client defaults. The 12 client-executable definer functions are RLS membership helpers plus one trigger function.
 - `test:security:stock-db` (#37) PASS on the combined code.
-- Levels: native PostgreSQL schema/role tests and adapter-backed application tests are done. **Real Supabase Auth/PostgREST/RLS was not run** (section 6).
+- Levels: native PostgreSQL schema/role tests, adapter-backed application tests, **and real local Supabase Auth/PostgREST/RLS** (`combined/real-auth/`, `scripts/integration/real-auth-acceptance.cjs`). The task-owned stack was built from the same 191 migrations on the Supabase Postgres image (native pgvector). Users were created with GoTrue and provisioned through `create_owner_workspace`, plus a branch-limited Sales user. With real JWTs, owner A sees no business B products, customers, parties or stock. Anon reads nothing from client-facing tables. `apply_stock_delta` and both stock views are refused for anon and authenticated users, and B's stock is unchanged. The service role still reaches the guard. Vision, worker and Passport commands are not client-executable.
 
 ## 4. The 18 failures from the first combined run
 
@@ -80,15 +80,15 @@ Also fixed while verifying Purchase: `purchase-home-tests` source assertions now
 | Sales → Production | PASS in browser: Sales Orders created via the Sales UI; O43/O28 Edit → C01/C02; refused over-demand and allowed quantity edits; allocations; persistence; Back/URL cleanup (`combined/journeys/`) |
 | Production → inventory/Sales | PASS: amendments pipeline (split edit, piece requests, acceptance/refusal, Job Receive, reissue with the same permanent barcode, no stock/money effects); production, workers, contracts, planning, completion reads |
 | Sales completion and finance | PASS: `test:sales:v2` (+completion, aftercare, collections, initial-advance, receipt-prices, kept-corrections, cancellation, fulfilment), `sales-refunds`, `sales:catalogue` |
-| More and shared masters | Database level PASS (`test:more`, `more:schema`, `more:catalogue` on the full chain). **Populated browser states NOT VERIFIED** (section 6) |
+| More and shared masters | PASS: database suites on the full chain, and real-Auth browser sign-in to More. Customers, suppliers, karigars, locations and products load populated with business A's data, with no Retry and no business B data. The Sales user sees A's customers only. More production records and staff were empty (no seeded production orders or staff) |
 | Vision | PASS: capture, phases 2–7, flags, worker/worker-db, review-db, dataset, real-schema, kurta proof; blind-review browser with only `THREADFLO_MOTIF_IDENTITIES` on (no identity/model calls); flag off → "Motif identities are off". garment-integration as above |
-| Design gate | `test:design-fidelity` PASS; 32 actions on 24 screens have identical computed styles after the CSS move. More footer, label/price editor and contact sheets not rendered (no More backend); that is a passing code rule, not visual parity |
+| Design gate | `test:design-fidelity` PASS. Computed styles are identical before and after the CSS move for 32 actions on 24 Production/More screens (adapter backend) and for the contact-editor footer and task-header actions on the real backend. Print labels, price editor, code review and the contact choice sheet did not render, so for them this is a passing code rule (same selectors and values), not visual parity |
 | Build | `next build` PASS (340 pages; supabase-js Edge-runtime warning only) |
 | Typecheck / lint | PASS / 0 errors |
 
 ## 6. Remaining limits
 
-1. **Real Supabase Auth/PostgREST/RLS and populated More screens: NOT VERIFIED.** More's workspace routes require a real Supabase session (`requireOperationalActor`; no local adapter). The local Docker daemon is unresponsive (API calls hang beyond 10 minutes) and the Supabase CLI is not installed. Restarting Docker Desktop could stop other agents' containers, so it was not done.
+1. Docker Desktop's backend was hung. It was restarted at the user's request; the other agents' containers came back with it, and the Purchase local stack was not touched.
 2. **Production database not inspected.** The read-only table-existence probe with the production service-role key was denied by the session's permission policy and was not retried by any other route. Supported path: an operator with production access runs `docs/security/production-closeout-readonly.sql` plus a migration-history listing (Supabase SQL editor or a read-only MCP binding to the production project) and shares the output.
 3. Hosted rollout: derive the sequence from the target's actual history (see #38's `MIGRATION_RECONCILIATION.md`). Do not apply blindly; `20261123235900` is out of order relative to later files.
 
