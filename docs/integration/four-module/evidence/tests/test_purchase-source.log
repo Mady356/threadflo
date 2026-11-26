@@ -1,0 +1,1 @@
+PASS purchase source: store and server sources match the pre-refactor expressions (GSTIN/name matching, supplier products incl. Item Master links, line defaults, fabric, code mapping with and without a supplier)

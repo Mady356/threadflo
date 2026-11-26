@@ -1,0 +1,26 @@
+{
+  "purchase": "a2b1d662-59e2-42e6-9a50-225052f9dc76",
+  "other": "c2391fb6-cb74-45b4-9fb1-bf4b0adf1c28",
+  "differentSupplier": "16f61213-a103-4273-ac67-32463db34e7e",
+  "returnId": "1c10f675-05b6-40cd-91c6-837cb1a97a56",
+  "correction": "261ff9bd-b491-447e-a635-4707fdab18f3",
+  "evidence": {
+    "original": "d4b3895b-262d-4c04-a6ed-974b843de06d",
+    "correction": "60752f99-2af3-4830-82dc-00d914039b46",
+    "return": "dc2f349d-ce69-40a8-862f-abc8ed97dbff",
+    "browserForms": {
+      "original": {
+        "id": "99c7474c-8052-4e43-810b-274174641548",
+        "attachmentId": "ca78316d-1e2e-499f-bd0e-a4090d43c059",
+        "reference": "FICTIONAL-UI-ORIGINAL-282a0898"
+      },
+      "correction": {
+        "id": "29f7b229-238b-4f16-ba38-0995f11fad21",
+        "attachmentId": "57f8c2b7-7767-4a2c-ba62-c62d2d77a367",
+        "reference": "FICTIONAL-UI-CORRECTION-9330da54"
+      }
+    },
+    "fileSha256": "af8f45f913cb5949154784edf466e31725c02d4f974c402ed17cb492ff08b2ae"
+  },
+  "checks": "real Auth, database, Storage, supplier creation/duplicate detection/exact replay, receipt/replay/variants/returns/kept-unit correction/original+correction+return evidence replay, private byte hashes and browser form upload/link/reload/role/CSRF/responsive"
+}

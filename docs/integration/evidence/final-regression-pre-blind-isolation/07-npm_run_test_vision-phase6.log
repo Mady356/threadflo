@@ -1,0 +1,22 @@
+
+> satvaseekr-os@0.1.0 test:vision-phase6
+> node --import tsx scripts/vision-phase6-tests.ts && node --import tsx scripts/vision-phase6-db-tests.ts
+
+PASS Phase 6 flag is off by default and separate from the Phase 4 flag
+PASS one row per product, only approved links join, and the synthetic totals follow the counting rules
+PASS repeated products, invoices, lines and stock units never inflate the figures
+PASS figures a role may not see are null, never zero, and no approved product means no commercial join
+PASS invoices without lines, with unnamed lines, with unreconciled totals or imported without visits are missing coverage, not zero sales
+PASS quantities are kept per unit, incompatible units never add, and missing units are explicit
+PASS records without a unit are listed individually with provenance, never summed or set against each other
+PASS disagreeing decisions after a merge need review and stay out of totals until one human decision resolves them
+PASS unmerge, removed or ineligible evidence, and an archived identity all stop a link from joining
+PASS the Phase 6 code path has no operational writes, no score, and reads commerce only through the existing report source
+PASS photographed products are bound only through their capture target and stay unconfirmed until a person decides
+PASS product links need human approval with authority, are idempotent, and refuse wrong products, branches and businesses
+PASS recorded sales, returns, legacy coverage and stock are counted once per invoice, line and unit
+PASS a stock move between locations counts once and a product moved to another branch only shows this branch's records
+PASS two motifs on one product keep separate decisions and identical, uninflated product figures
+PASS merge and unmerge carry links with the identity; split and revoked evidence make pinned approvals stale
+PASS conflicting decisions from merged identities need review, stay out of figures, and are settled by one authorized decision
+PASS decisions are append-only, branch and business scoped, permissioned, and nothing operational changed

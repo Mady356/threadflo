@@ -1,0 +1,356 @@
+/* Consolidated Production 2435:4387. These owned components deliberately do not
+   use the legacy pr-flow-page/card/field classes or redefine shared buttons. */
+.production-task {
+  position: fixed;
+  inset: 0;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  max-width: 390px;
+  height: 100dvh;
+  max-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--tf-background);
+  color: var(--tf-ink);
+  font: 400 14px/1.4 var(--tf-font);
+  overflow: hidden;
+}
+.production-task::backdrop {
+  background: #e8ebe7;
+}
+.production-task .tf-task-header {
+  min-height: 80px;
+  padding: 16px;
+  gap: 10px;
+}
+.production-task .tf-task-context-title {
+  flex: 1;
+  min-width: 0;
+}
+.production-task .tf-task-context-title h1 {
+  font: 600 18px/28px var(--tf-font);
+  margin: 0;
+}
+.production-task .tf-task-context-title p {
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+  margin: 2px 0 0;
+}
+.production-task-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--tf-card);
+  border-radius: 24px 24px 0 0;
+  padding: 18px 20px 24px;
+  scroll-padding-block: 20px;
+}
+.production-task-content p {
+  margin: 0 0 14px;
+}
+.production-task .production-task-content h2 {
+  font: 400 14px/20px var(--tf-font);
+  color: var(--tf-ink);
+  margin: 16px 0 12px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.production-task-content strong {
+  font-weight: 600;
+}
+.production-task-content .production-caption {
+  color: var(--tf-muted);
+  font: 400 12px/17px var(--tf-font);
+}
+.production-task-dock.tf-primary-action-bar {
+  position: static;
+  transform: none;
+  inset: auto;
+  flex: none;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 12px 18px max(12px, env(safe-area-inset-bottom));
+  background: var(--tf-card);
+  border-top: 1px solid var(--tf-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.production-task-dock > .tf-button {
+  width: 100%;
+}
+.production-receive-section + .production-receive-section {
+  margin-top: 24px;
+}
+.production-receive-context {
+  border: 1px solid var(--tf-border);
+  border-radius: 16px;
+  padding: 14px;
+  display: grid;
+  gap: 0;
+}
+.production-receive-context > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.production-receive-context strong {
+  font: 500 15px/21px var(--tf-font);
+}
+.production-receive-context a {
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+  text-decoration: none;
+  flex: none;
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+}
+.production-save {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--tf-ink);
+  font: 600 15px/21px var(--tf-font);
+  margin-left: auto;
+  display: block;
+}
+.production-empty-output {
+  border: 1px solid var(--tf-border);
+  border-radius: 16px;
+  padding: 18px 16px;
+  min-height: 101px;
+}
+.production-empty-output strong {
+  font: 600 15px/21px var(--tf-font);
+}
+.production-empty-output p {
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+  margin: 8px 0 0;
+}
+.production-tertiary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  padding: 0 4px;
+  min-height: 44px;
+  background: none;
+  font: 500 13px/18px var(--tf-font);
+  color: var(--tf-primary);
+  text-align: left;
+}
+.production-tertiary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.production-task .production-tertiary.sh-button{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;min-height:44px;justify-content:flex-start;font:400 12px/17px var(--tf-font);color:var(--tf-muted)}
+.production-receive-card {
+  border: 1px solid var(--tf-border);
+  border-radius: 16px;
+  background: var(--tf-card);
+  padding: 15px 11px 12px;
+  margin: 0 0 14px;
+}
+.production-receive-card-top {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  min-height: 58px;
+  padding: 0 4px;
+}
+.production-receive-card-top > div {
+  min-width: 0;
+  flex: 1;
+}
+.production-receive-card-top strong {
+  font: 600 15px/21px var(--tf-font);
+  overflow-wrap: anywhere;
+  display: block;
+  margin: 4px 0 10px;
+}
+.production-receive-card-top .production-caption {
+  margin: 0;
+}
+.production-quiet-field {
+  width: 104px;
+  min-width: 104px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+  background: var(--tf-card);
+  height: 58px;
+}
+.production-quiet-field input {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 20px;
+  min-width: 0;
+  width: 100%;
+  box-shadow: none;
+  color: var(--tf-ink);
+  font: 400 14px/20px var(--tf-font);
+  border-radius: 0;
+}
+.production-receive-card .production-issued {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 12px 4px;
+  font: 500 14px/20px var(--tf-font);
+}
+.production-issued > span {
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+}
+.production-material-balance {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  padding: 11px 10px;
+  margin: 0 0 8px;
+  min-height: 82px;
+}
+.production-material-balance .production-quiet-field {
+  width: 114px;
+  min-width: 114px;
+}
+.production-material-balance p {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+}
+.production-material-balance strong {
+  font: 500 14px/20px var(--tf-font);
+  color: var(--tf-ink);
+}
+.production-task-content h2.production-materials-heading {
+  margin-top: 26px;
+}
+.production-location-allocations {
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  padding: 8px 10px 3px;
+  display: grid;
+  gap: 4px;
+}
+.production-location-row {
+  background: var(--tf-primary-soft);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px;
+  min-height: 36px;
+}
+.production-location-row select {
+  min-width: 0;
+  flex: 1;
+  width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  font: 400 14px/20px var(--tf-font);
+  appearance: none;
+  min-height: 28px;
+}
+.production-location-row input {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  width: 52px;
+  min-height: 28px;
+  padding: 0;
+  text-align: right;
+  color: var(--tf-ink);
+  font: 400 14px/20px var(--tf-font);
+}
+.production-location-row input:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: var(--tf-ink);
+}
+.production-location-row button {
+  border: 0;
+  background: none;
+  min-width: 28px;
+  min-height: 32px;
+  font-size: 20px;
+  color: var(--tf-muted);
+}
+.production-summary-card {
+  border: 1px solid var(--tf-border);
+  border-radius: 16px;
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+  min-height: 128px;
+}
+.production-task-content[data-figma-node="2435:4791"] .production-summary-card {
+  min-height: 136px;
+}
+.production-task-content[data-figma-node="2435:4791"]
+  .production-finished-summary {
+  min-height: 168px;
+}
+.production-summary-card > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 43px;
+  font: 400 14px/20px var(--tf-font);
+}
+.production-task-content[data-figma-node="2435:4791"]
+  .production-summary-card
+  > div {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+}
+.production-summary-card a {
+  text-decoration: none;
+  color: var(--tf-ink);
+}
+.production-summary-card p {
+  margin: 0;
+}
+.production-error {
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--tf-error, #a32a37);
+  overflow-wrap: anywhere;
+}
+.production-add-output {
+  display: grid;
+  gap: 16px;
+}
+.production-add-output label {
+  display: grid;
+  gap: 8px;
+}
+.production-add-output select {
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: var(--tf-card);
+  font: 400 14px/20px var(--tf-font);
+}

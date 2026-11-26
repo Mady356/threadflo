@@ -1,0 +1,57 @@
+{
+  "suite": "final-post-fence-scoped-lint",
+  "command": [
+    "npx",
+    "eslint",
+    "components/threadflo/purchase-entry/DuplicatePurchase.tsx",
+    "components/threadflo/VoucherForm.tsx",
+    "scripts/purchase-atomic-return-tests.ts",
+    "scripts/purchase-financial-concurrency-tests.ts",
+    "scripts/purchase-twenty-piece-e2e.ts",
+    "scripts/purchase-final-state-scenarios.cjs",
+    "scripts/retail-purchase-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T00:20:22.538061+00:00",
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "f6e226e420f2c51bd9ff0e6f770d756f9054ded027022037f5d187e4d6b22dbe",
+  "workingTreeCodeDiffSha256": "d168f37afb097153f8eb2b100db0b72973bb5ce14e9804046baa7ca2de17a05d",
+  "gitStatusAtStart": " M components/threadflo/VoucherForm.tsx\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-financial-concurrency-tests.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M scripts/retail-purchase-browser-tests.cjs\n M tsconfig.json\n?? components/threadflo/purchase-entry/duplicate-purchase.css\n?? scripts/purchase-atomic-return-tests.ts\n?? supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/VoucherForm.tsx
+  120:4     warning  React Hook useLayoutEffect has missing dependencies: 'purchaseId' and 'router'. Either include them or remove the dependency array                                                                                                                                                       react-hooks/exhaustive-deps
+  187:4     warning  React Hook useEffect has a missing dependency: 'doc'. Either include it or remove the dependency array                                                                                                                                                                                   react-hooks/exhaustive-deps
+  190:1063  warning  React Hook useEffect has a missing dependency: 'doc'. Either include it or remove the dependency array                                                                                                                                                                                   react-hooks/exhaustive-deps
+  364:210   warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/private/tmp/threadflo-purchase-figma/components/threadflo/purchase-entry/DuplicatePurchase.tsx
+  55:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+✖ 5 problems (0 errors, 5 warnings)
+
+
+{
+  "suite": "final-post-fence-scoped-lint",
+  "command": [
+    "npx",
+    "eslint",
+    "components/threadflo/purchase-entry/DuplicatePurchase.tsx",
+    "components/threadflo/VoucherForm.tsx",
+    "scripts/purchase-atomic-return-tests.ts",
+    "scripts/purchase-financial-concurrency-tests.ts",
+    "scripts/purchase-twenty-piece-e2e.ts",
+    "scripts/purchase-final-state-scenarios.cjs",
+    "scripts/retail-purchase-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T00:20:22.538061+00:00",
+  "finishUtc": "2026-11-25T00:20:24.278039+00:00",
+  "seconds": 1.74,
+  "exitCode": 0,
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "f6e226e420f2c51bd9ff0e6f770d756f9054ded027022037f5d187e4d6b22dbe",
+  "workingTreeCodeDiffSha256": "d168f37afb097153f8eb2b100db0b72973bb5ce14e9804046baa7ca2de17a05d",
+  "gitStatusAtStart": " M components/threadflo/VoucherForm.tsx\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-financial-concurrency-tests.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M scripts/retail-purchase-browser-tests.cjs\n M tsconfig.json\n?? components/threadflo/purchase-entry/duplicate-purchase.css\n?? scripts/purchase-atomic-return-tests.ts\n?? supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-post-fence-scoped-lint.log"
+}

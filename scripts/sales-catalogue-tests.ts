@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { stagePiece } from "../lib/threadflo/retail-workflow";
 import { randomUUID } from "node:crypto";
 import { salesLocalDB, closeSalesDB } from "../lib/server/sales-database";
 import { salesCatalogueLookup, salesCataloguePage, type CatalogueFilters } from "../lib/server/sales-catalogue";
@@ -50,7 +51,9 @@ async function main() {
     gstin: "27AAACF1234A1Z3", kind: "regular", reviewedOn: "2026-09-01", turnoverByYear: {},
   }]);
   await db.query("insert into inventory_locations(id,name,company_entity_id,business_group_id) values($1,'Shop floor',$2,$3),($4,'Godown',$2,$3),($5,'Other shop',$6,$7) on conflict do nothing", [shop, entity, owner.businessGroupId, godown, outsiderShop, outsiderEntity, outsider.businessGroupId]);
-  await db.query("insert into entity_access(user_id,company_entity_id,permissions) values($1,$2,'{\"view\":true}')", [seller.userId, entity]);
+  // Membership per the authoritative sign-in contract (user_profiles); the seller also needs a branch Sales grant.
+  await db.query("insert into user_profiles(user_id,business_id,full_name,role) values($1,$2,'Catalogue owner','owner'),($3,$2,'Catalogue seller','sales'),($4,$5,'Other business owner','owner') on conflict do nothing", [owner.userId, owner.businessId, seller.userId, outsider.userId, outsider.businessId]);
+  await db.query("insert into entity_access(user_id,company_entity_id,permissions) values($1,$2,$3)", [seller.userId, entity, { view: true, sales_entry: true, browse_sale_products: true }]);
 
   async function product(title: string, opts: { category?: string; price?: number; status?: string; group?: string; barcode?: string; metadata?: object; color?: string } = {}) {
     const id = randomUUID();
@@ -111,11 +114,15 @@ async function main() {
   assert.equal(ch.line.rate, 4800);
   assert.equal(ch.line.gst, undefined);
   assert.equal(ch.line.hsn, "520812");
-  assert.equal(ch.line.code, "CAT-CH-01");
+  // Since 81c25344 the line shows the business-facing code (business/master/internal code, SKU) before the barcode.
+  assert.equal(ch.line.code, (await db!.query("select sku from products where id=$1", [chanderi])).rows[0].sku);
+  assert.notEqual(ch.line.code, "CAT-CH-01");
   const gh = first.items[1];
   assert.equal(gh.stock.here, 0);
   assert.equal(gh.stock.label, "1 available elsewhere");
-  assert.equal(gh.line.rate, 9500, "No units here: product retail rate, not another location's price");
+  // Receipt pricing (sales-pricing.ts): the only physical piece's receipt price is authoritative (godown 9900);
+  // the product/master rate (9500) is a preview only when no stock row exists. Catalogue rate = lowest matching variant (d2818cbc).
+  assert.equal(gh.line.rate, 9900, "No units here: the real piece's receipt price, not the product preset");
   const atGodown = await salesCatalogueLookup(owner, { entity, location: godown, ids: [ghagra] });
   assert.equal(atGodown.items[0].line.rate, 9900);
   assert.equal(atGodown.items[0].stock.here, 1);
@@ -139,10 +146,13 @@ async function main() {
   await assert.rejects(salesCatalogueLookup(outsider, { entity: outsiderEntity, location: shop, ids: [chanderi] }), /authorised selling location/);
 
   // Parity: a non-manager confirms a sale built from catalogue lines unchanged.
-  const lines = [ch].map((item) => ({
-    id: randomUUID(), pid: item.product.id, name: item.line.name, code: item.line.code, qty: 2, unit: item.line.unit,
-    rate: item.line.rate, gst: item.line.gst, disc: 0, hsn: item.line.hsn, handover: "Take now",
-  }));
+  // Sales V2 checkout binds each line to an actual sellable lot, as the UI does with stagePiece (two 1-pc lots here).
+  const lots = (await db!.query("select id,quantity,selling_price from inventory_units where product_id=$1 and location_id=$2 and status='in_stock' and coalesce(metadata->>'reservation','')='' order by id", [chanderi, shop])).rows;
+  assert.equal(lots.length, 2);
+  const lines = lots.map((lot: any) => stagePiece({
+    id: randomUUID(), pid: ch.product.id, name: ch.line.name, code: ch.line.code, qty: 1, unit: ch.line.unit,
+    rate: ch.line.rate, gst: ch.line.gst, disc: 0, hsn: ch.line.hsn, handover: "Take now",
+  } as any, { id: lot.id, barcode: null, quantity: Number(lot.quantity), colour: "", revision: 0, unit: ch.line.unit, serialized: false, retailPreset: Number(lot.selling_price) } as any, []));
   const id = randomUUID();
   const visit: SalesVisit = {
     id, revision: 0, status: "active", createdAt: "2026-10-11T10:00:00Z", updatedAt: "2026-10-11T10:00:00Z",

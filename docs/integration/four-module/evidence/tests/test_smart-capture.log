@@ -1,0 +1,5 @@
+PASS Smart Capture quality, purpose separation, hysteresis, future feedback and integration guards (browser tests cover decode/retention/cleanup).
+PASS mocked durable recovery: lost finalization response retains original, replay does not reupload/reattach/enqueue, and completed recovery is inert.
+PASS additive same-role photos, exact replacement, stable main, retained evidence, scoped shade review, invalid photo identity rejection.
+PASS photo sequence skips saved and locally queued photos and ends after last invoice line.
+PASS upload, queued, offline-worker, running, partial, completed, stopped and stale labels

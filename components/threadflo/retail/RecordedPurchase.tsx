@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import {
   type VoucherDocument,
@@ -8,12 +8,28 @@ import {
   number,
   calculate,
 } from "@/lib/threadflo/voucher-config";
-import { invoiceInterstate } from "@/lib/threadflo/purchase-invoice";
-import { Button, Sheet, money } from "../ui";
-import { ApprovedIcon } from "../ApprovedIcon";
+import {
+  invoiceInterstate,
+  hasPurchaseSource,
+} from "@/lib/threadflo/purchase-invoice";
+import {
+  Button,
+  money,
+  SearchInput,
+  ActionLink,
+  NavigationAction,
+} from "../ui";
 import { PurchaseLabels } from "./PurchaseLabels";
 import { AccountingStatus } from "../AccountingStatus";
 import { SupplierPayments } from "../purchase-entry/SupplierPayments";
+import { ReceiveRemaining } from "./ReceiveRemaining";
+import type { Place } from "../PlaceSelect";
+import { ModuleNavigation } from "../ModuleNavigation";
+import { PurchaseLinkedHistory } from "./PurchaseLinkedHistory";
+import { PurchaseCreditEvidence } from "./PurchaseCreditEvidence";
+import { PurchaseEntryPreview } from "./PurchaseEntryPreview";
+import { receiptPartitions } from "@/lib/threadflo/receipt-partitions";
+import { receiptSummary, receivingAllocations } from "@/lib/threadflo/purchase-receiving";
 const Scanner = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(
     (module) => module.ProductCodeScannerDialog,
@@ -26,6 +42,8 @@ export function RecordedPurchase({
   original,
   locationName,
   locationFor,
+  locations = [],
+  onReceived,
 }: {
   doc: VoucherDocument;
   photoFor: (line: VoucherLine) => string | undefined;
@@ -33,10 +51,15 @@ export function RecordedPurchase({
   original?: () => void;
   locationName: string;
   locationFor?: (line: VoucherLine) => string;
+  locations?: Place[];
+  onReceived?: (doc: VoucherDocument) => void;
 }) {
+  const params = useSearchParams();
   const [printing, setPrinting] = useState(false),
-    [history, setHistory] = useState(false),
-    [masters, setMasters] = useState(false),
+    [viewing, setViewing] = useState(false),
+    [receiving, setReceiving] = useState(false),
+    [pendingModule, setPendingModule] = useState<string | null>(null),
+    [history, setHistory] = useState(params.get("history") === "1"),
     [query, setQuery] = useState(""),
     [scan, setScan] = useState(false),
     totals = calculate(doc, invoiceInterstate(doc));
@@ -58,50 +81,46 @@ export function RecordedPurchase({
   )
     .map(([unit, quantity]) => `${quantity} ${unit}`)
     .join(" / ");
+  const receivedPlaces = new Set(doc.lines.flatMap(line => receivingAllocations(line, String(doc.h.godown || "")).filter(row => row.quantity > 0).map(row => row.location)).filter(Boolean)),
+    receivingLocation = receivedPlaces.size > 1 ? `${receivedPlaces.size} locations` : locationName,
+    compactManual = Boolean(doc.h.purchase_manual_entry) && !hasPurchaseSource(doc) && Number(doc.h.receipt_revision || 0) === 0 && !doc.lines.some(line => number(line.receivedQty ?? line.qty) < number(line.qty));
+  const receiptInspection = <NavigationAction
+    disabled={!onReceived || Number(doc.h.purchase_receiving_version) !== 1}
+    onClick={() => setReceiving(true)}
+  ><span>Received items</span><small>{receiptSummary(doc)}</small></NavigationAction>;
   return (
     <>
-      <div
-        className="v7-scroll wf-recorded-purchase"
-        data-figma-node="2188:30628"
-      >
-        <div className="tf-approved-context-search">
-          <ApprovedIcon name="search" />
-          <input
-            aria-label="Find item within this purchase"
-            placeholder="Find item within this purchase"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-          <button
-            aria-label="Scan item within purchase"
-            onClick={() => setScan(true)}
-          >
-            <ApprovedIcon name="scan" />
-          </button>
-        </div>
-        <section className="wf-review-card">
+      <div className={`purchase-recorded-content${compactManual ? " is-compact-manual" : ""}`} data-figma-node="2387:7291">
+        <SearchInput
+          placeholder="Find item within this purchase"
+          value={query}
+          onChange={setQuery}
+          onScan={() => setScan(true)}
+        />
+        <section className="purchase-recorded-summary">
           <strong>{String(doc.h.supplier_name || "Supplier")}</strong>
           <small>
             {String(doc.h.bill_no || "Unnumbered invoice")} · {date}
           </small>
           <div className="wf-review-row">
             <span>
-              {quantities} · {doc.lines.length} invoice lines
+              {quantities} · {doc.lines.length} invoice {doc.lines.length === 1 ? "line" : "lines"}
             </span>
             <strong>{money(totals.net)}</strong>
           </div>
           <div className="wf-review-row">
             <span>Receiving location</span>
-            <span>{locationName}</span>
+            <span>{receivingLocation}</span>
           </div>
           {doc.recordId ? (
-            <AccountingStatus purchaseId={doc.recordId} />
+            <AccountingStatus purchaseId={doc.recordId} row detailReference={String(doc.h.vchr || doc.h.bill_no || doc.recordId)} />
           ) : (
             <small>Received · accounting review needed</small>
           )}
+          {!compactManual ? receiptInspection : null}
         </section>
-        <section className="wf-review-card">
-          <strong>Items</strong>
+        <section className="purchase-recorded-summary">
+          <h2>Items</h2>
           {doc.lines
             .filter((line) =>
               `${line.name} ${line.code} ${line.supplierCode}`
@@ -115,26 +134,55 @@ export function RecordedPurchase({
                 ) : null}
                 <div>
                   <div className="wf-review-row">
-                    <span>{line.name}</span>
+                    <span>
+                      {[
+                        line.name,
+                        [
+                          ...new Set(
+                            receiptPartitions(line)
+                              .filter((row) => row.quantity > 0)
+                              .map((row) => row.colour)
+                              .filter(Boolean),
+                          ),
+                        ].join(" / ") + (compactManual ? ` / ${[...new Set(receiptPartitions(line).map(row => row.size).filter(Boolean))].join(", ")}` : ""),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
                     <span>
                       {number(line.receivedQty ?? line.qty)}{" "}
-                      {String(line.unit || "pcs")}
+                      {String(line.unit || "pcs")}{compactManual ? "" : " received"}
                     </span>
                   </div>
-                  <small>
+                  {!compactManual || receiptPartitions(line).filter(row => row.quantity > 0).length > 1 ? <small>
                     Supplier article{" "}
-                    {String(line.supplierCode || "Not recorded")} ·{" "}
-                    {line.code || "Code not set"}
-                  </small>
-                  <small>
-                    {locationFor?.(line) || locationName}
-                    {number(line.heldQty)
-                      ? ` · ${number(line.heldQty)} held`
+                    {String(line.supplierCode || "Not recorded")}
+                    {compactManual ? ` · ${receiptPartitions(line).filter(row => row.quantity > 0).length} variants` : receiptPartitions(line).length
+                      ? ` · ${receiptPartitions(line)
+                          .filter((row) => row.quantity > 0)
+                          .map(
+                            (row) =>
+                              `${row.size || row.colour || "Allocated"} ${row.quantity}`,
+                          )
+                          .join(" · ")} received`
                       : ""}
-                    {number(line.qty) > Number(line.receivedQty ?? line.qty)
-                      ? ` · ${number(line.qty) - Number(line.receivedQty ?? line.qty)} outstanding`
-                      : ""}
-                  </small>
+                  </small> : null}
+                  {new Set(receiptPartitions(line).map((row) => row.location))
+                    .size > 1 ||
+                  number(line.heldQty) ||
+                  number(line.qty) > Number(line.receivedQty ?? line.qty) ||
+                  (locationFor?.(line) &&
+                    locationFor(line) !== locationName) ? (
+                    <small>
+                      {locationFor?.(line) || locationName}
+                      {number(line.heldQty)
+                        ? ` · ${number(line.heldQty)} held`
+                        : ""}
+                      {number(line.qty) > Number(line.receivedQty ?? line.qty)
+                        ? ` · ${number(line.qty) - Number(line.receivedQty ?? line.qty)} outstanding`
+                        : ""}
+                    </small>
+                  ) : null}
                 </div>
               </article>
             ))}
@@ -147,25 +195,42 @@ export function RecordedPurchase({
             <small>No matching items in this purchase.</small>
           ) : null}
         </section>
-        <section className="wf-review-card wf-action-rows">
-          <Link
-            href={`/purchase/purchase-returns?purchase=${encodeURIComponent(doc.recordId || "")}`}
+        <section className="purchase-recorded-actions">
+          <div>
+            <ActionLink
+              variant="contextual"
+              href={`/purchase/purchase-returns?purchase=${encodeURIComponent(doc.recordId || "")}`}
+            >
+              Return or adjust
+            </ActionLink>
+            <Button variant="navigation" onClick={() => setViewing(true)}>
+              View ›
+            </Button>
+          </div>
+          <hr />
+          {hasPurchaseSource(doc) ? <Button
+            variant="navigation"
+            disabled={!original || !hasPurchaseSource(doc)}
+            onClick={original}
           >
-            <span>Return or adjust</span>
-            <small>View ›</small>
-          </Link>
-          <button disabled={!original || !doc.sourceUrl} onClick={original}>
             <span>Original supplier invoice</span>
             <small>Open ›</small>
-          </button>
-          <button disabled={!doc.recordId} onClick={() => setPrinting(true)}>
+          </Button> : <div className="purchase-recorded-absent-source"><span>Original invoice</span><small>Not attached</small></div>}
+          <hr />
+          <Button
+            variant="navigation"
+            disabled={!doc.recordId}
+            onClick={() => setPrinting(true)}
+          >
             <span>Print labels</span>
             <small>Choose ›</small>
-          </button>
-          <button onClick={() => setHistory(true)}>
+          </Button>
+          <hr />
+          <Button variant="navigation" onClick={() => setHistory(true)}>
             <span>History &amp; linked records</span>
             <small>View ›</small>
-          </button>
+          </Button>
+          {doc.recordId ? <PurchaseCreditEvidence purchaseId={doc.recordId} invoice={String(doc.h.bill_no||"")} supplier={String(doc.h.supplier_name||"")} /> : null}
         </section>
       </div>
       <footer className="wf-action-bar wf-purchase-share">
@@ -173,6 +238,13 @@ export function RecordedPurchase({
           Share purchase files
         </Button>
       </footer>
+      <div className="purchase-recorded-navigation">
+        <ModuleNavigation
+          pathname="/purchase"
+          pending={pendingModule}
+          onNavigate={setPendingModule}
+        />
+      </div>
       {scan ? (
         <Scanner
           open
@@ -185,66 +257,45 @@ export function RecordedPurchase({
           }}
         />
       ) : null}
+      {receiving && onReceived ? (
+        <ReceiveRemaining
+          doc={doc}
+          locations={locations}
+          onClose={() => setReceiving(false)}
+          onSaved={onReceived}
+        />
+      ) : null}
+      {viewing ? (
+        <PurchaseEntryPreview
+          doc={doc}
+          location={locationName}
+          busy={false}
+          errors={[]}
+          back={() => setViewing(false)}
+          confirm={() => {
+            setViewing(false);
+            share();
+          }}
+          readOnly
+        />
+      ) : null}
       {printing && doc.recordId ? (
         <PurchaseLabels
           purchaseId={doc.recordId}
+          allReceipts
+          receiptRevision={Number(doc.h.receipt_revision || 0)}
           onClose={() => setPrinting(false)}
         />
       ) : null}
-      {masters ? (
-        <Sheet title="Linked masters" onClose={() => setMasters(false)}>
-          <div className="v7-origin-list">
-            {doc.lines
-              .filter((line) => line.pid)
-              .map((line) => (
-                <Link
-                  key={line.id}
-                  href={`/products/${encodeURIComponent(line.pid)}`}
-                >
-                  <strong>{line.name}</strong>
-                  <small>{line.code}</small>
-                </Link>
-              ))}
-            {!doc.lines.some((line) => line.pid) ? (
-              <p>No linked item masters.</p>
-            ) : null}
-            <Link
-              href={`/more/parties/${encodeURIComponent(String(doc.h.party || ""))}`}
-            >
-              Supplier master
-            </Link>
-          </div>
-        </Sheet>
-      ) : null}
       {history ? (
-        <Sheet
-          title="Purchase history & linked records"
+        <PurchaseLinkedHistory
+          purchaseId={doc.recordId || doc.id}
+          document={doc}
+          locationName={locationName}
           onClose={() => setHistory(false)}
-        >
-          <div className="v7-history">
-            <p>
-              {doc.confirmed ? "Recorded" : "Received · accounting pending"} ·{" "}
-              {String(doc.h.bill_no || "")}
-            </p>
-            <Button
-              onClick={() => {
-                setHistory(false);
-                setMasters(true);
-              }}
-            >
-              Linked item and supplier masters
-            </Button>
-            {doc.history.map((event, index) => (
-              <article key={index}>
-                <strong>{event.title}</strong>
-                <p>{event.detail}</p>
-              </article>
-            ))}
-            {doc.recordId ? (
-              <SupplierPayments purchaseId={doc.recordId} />
-            ) : null}
-          </div>
-        </Sheet>
+          original={original ? () => { setHistory(false); original(); } : undefined}
+          extras={<>{compactManual ? receiptInspection : null}{doc.recordId ? <SupplierPayments purchaseId={doc.recordId} /> : null}</>}
+        />
       ) : null}
     </>
   );

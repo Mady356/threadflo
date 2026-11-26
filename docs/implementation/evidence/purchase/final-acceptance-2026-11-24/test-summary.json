@@ -1,0 +1,8 @@
+{
+  "executions": 48,
+  "exitZero": 35,
+  "failedAttempts": 13,
+  "theseAreNotUniquePassingSuites": true,
+  "currentRemainingFailure": "Full repository lint:2 unchanged archived errors /163 warnings",
+  "priorHomeAndDisplayFailures": "Updated for the approved Home and current PDF/HTML renderer; final assertions PASS. Earlier failed checkpoints remain visible."
+}

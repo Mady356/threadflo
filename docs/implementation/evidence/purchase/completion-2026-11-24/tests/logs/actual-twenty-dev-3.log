@@ -1,0 +1,47 @@
+{
+  "suite": "actual-twenty-dev-3",
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T22:44:01.666620+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "77a067af3224b9a12eab42e21bb67f99dc85c87a87190d3848ee3351de08257a",
+  "workingTreeCodeDiffSha256": "486e9f327bc065e8f379c8de27d4e9fbe3d41aad94a3c6807418dfa91f2b5c75",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+locator.click: Error: strict mode violation: getByRole('dialog', { name: 'Original supplier invoice', exact: true }).getByRole('button', { name: 'Back to purchase', exact: true }) resolved to 2 elements:
+    1) <button aria-label="Back to purchase">…</button> aka getByLabel('Back to purchase')
+    2) <button class="tf-button tf-primary">Back to purchase</button> aka getByText('Back to purchase')
+
+Call log:
+[2m  - waiting for getByRole('dialog', { name: 'Original supplier invoice', exact: true }).getByRole('button', { name: 'Back to purchase', exact: true })[22m
+
+    at main (/private/tmp/threadflo-purchase-figma/scripts/purchase-twenty-piece-e2e.ts:150:83) {
+  log: [
+    "  - waiting for getByRole('dialog', { name: 'Original supplier invoice', exact: true }).getByRole('button', { name: 'Back to purchase', exact: true })"
+  ]
+}
+
+{
+  "suite": "actual-twenty-dev-3",
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T22:44:01.666620+00:00",
+  "finishUtc": "2026-11-24T22:44:20.436789+00:00",
+  "seconds": 18.77,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "77a067af3224b9a12eab42e21bb67f99dc85c87a87190d3848ee3351de08257a",
+  "workingTreeCodeDiffSha256": "486e9f327bc065e8f379c8de27d4e9fbe3d41aad94a3c6807418dfa91f2b5c75",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/actual-twenty-dev-3.log"
+}

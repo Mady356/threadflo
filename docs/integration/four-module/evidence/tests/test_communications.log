@@ -1,0 +1,18 @@
+Error: Command failed: /opt/homebrew/opt/postgresql@17/bin/pg_ctl -D /Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/.threadflo-local/pg -l /Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/.threadflo-local/pg.log -w start -o -p 55432 -k /var/folders/r4/5m4wkpz95td3ntz26wdz07lc0000gn/T/tfpg-e3b273c5d4d8 -c listen_addresses=127.0.0.1
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at ensureCluster (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/comms-local-db.mjs:43:5)
+    at createDatabase (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/comms-local-db.mjs:66:9)
+    at main (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/communications-tests.ts:48:25)
+    at assert (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/communications-tests.ts:475:1)
+    at Object.<anonymous> (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/communications-tests.ts:481:2)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 10682,
+  stdout: null,
+  stderr: null
+}

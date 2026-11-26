@@ -1,0 +1,57 @@
+{
+  "rejectedRequest": "fb5b8f83-0f7a-4f74-b62c-1660cfda3859",
+  "barcode": "UF-FIXTURE-3",
+  "originalJob": "e0a318ee-d224-484d-a481-499333fe54db",
+  "newJob": "70cd2040-f078-4b0d-ad6a-aed5623c7d94",
+  "receipt": {
+    "entity": "77000000-0000-4000-8000-000000000004",
+    "command": {
+      "id": "e0a318ee-d224-484d-a481-499333fe54db",
+      "revision": 2,
+      "operationId": "b7588cf9-810b-4dda-89f4-c12aa86703ba",
+      "action": "receive",
+      "payload": {
+        "version": 2,
+        "location": "77000000-0000-4000-8000-000000000006",
+        "materials": [
+          {
+            "inputId": "9a21fdcf-b761-4062-8b1d-829d48751742",
+            "used": 0,
+            "unused": 0
+          },
+          {
+            "inputId": "980eadfa-175b-45b1-883b-2404f1839964",
+            "used": 0,
+            "unused": 0
+          },
+          {
+            "inputId": "1e79c44f-0be0-4273-a46a-50ffffacb006",
+            "used": 0,
+            "unused": 1
+          }
+        ],
+        "outputs": []
+      }
+    }
+  },
+  "issue": {
+    "entity": "77000000-0000-4000-8000-000000000004",
+    "command": {
+      "id": "70cd2040-f078-4b0d-ad6a-aed5623c7d94",
+      "revision": 1,
+      "operationId": "2a2baa2f-4bda-4868-b522-4f843dd36f6c",
+      "action": "issue",
+      "payload": {}
+    }
+  },
+  "links": [
+    {
+      "request_id": "fb5b8f83-0f7a-4f74-b62c-1660cfda3859",
+      "piece_barcode": "UF-FIXTURE-3",
+      "job_id": "70cd2040-f078-4b0d-ad6a-aed5623c7d94",
+      "created_at": "2026-11-25T20:29:39.107Z"
+    }
+  ],
+  "originalInstructionsRetained": true,
+  "noChargeOrAccountingChange": true
+}

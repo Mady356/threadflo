@@ -1,0 +1,11 @@
+
+> satvaseekr-os@0.1.0 test:workspace-navigation
+> node --import tsx scripts/last-screen-tests.ts && node --import tsx scripts/inline-transfer-tests.ts
+
+Last screen: employee/business isolation, internal destinations and action/secret stripping passed.
+Inline transfer engine: one multi-item batch, quantities/identity/reservations preserved, invalid and duplicate batches rejected.
+
+> satvaseekr-os@0.1.0 test:sales-refunds
+> node --import tsx scripts/sales-refund-tests.ts
+
+PASS deferred physical refund obligations; no false payment on return; partial/split settlement and exact replay; stale/overpayment/date/role/entity fences; actual receipt methods; original invoice/stock/movements unchanged; legacy refunds retain their original paid state; account payable clears only once.

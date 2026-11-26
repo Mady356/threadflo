@@ -1,0 +1,1 @@
+PASS receipt-specific prices, no master/cheapest substitution, oldest unpriced cohort retained, cart variant counter + checkout rate breakdown, exact piece and SO/agreed-rate preservation, price-race/permission atomic rollback, manager transaction-only rate and immutable retry. PGlite.

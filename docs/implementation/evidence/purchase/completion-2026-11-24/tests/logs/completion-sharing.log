@@ -1,0 +1,45 @@
+{
+  "suite": "completion-sharing",
+  "command": [
+    "npm",
+    "run",
+    "test:share"
+  ],
+  "startUtc": "2026-11-24T23:29:22.449590+00:00",
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "3229058096a3c02c411850e89b0ebfa2fdbe850b24d80cd35c0e2f4036d12fc8",
+  "workingTreeCodeDiffSha256": "7d75017bc8c710cbcd3d9cf6f1520591142d3868270c2a54137a0ff4eb0cabdb",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+> satvaseekr-os@0.1.0 test:share
+> node --import tsx scripts/share-tests.ts
+
+Error: connect ECONNREFUSED 127.0.0.1:55432
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16) {
+  errno: -61,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 55432
+}
+
+{
+  "suite": "completion-sharing",
+  "command": [
+    "npm",
+    "run",
+    "test:share"
+  ],
+  "startUtc": "2026-11-24T23:29:22.449590+00:00",
+  "finishUtc": "2026-11-24T23:29:23.493376+00:00",
+  "seconds": 1.04,
+  "exitCode": 1,
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "3229058096a3c02c411850e89b0ebfa2fdbe850b24d80cd35c0e2f4036d12fc8",
+  "workingTreeCodeDiffSha256": "7d75017bc8c710cbcd3d9cf6f1520591142d3868270c2a54137a0ff4eb0cabdb",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-sharing.log"
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Barcode, Camera, CameraOff, Loader2, X } from "lucide-react";
 import { buildProductScanPath, getProductScanTab } from "@/lib/product-labels";
@@ -32,6 +32,8 @@ export function ProductCodeScannerDialog({
   keepScanning = false,
   title = "Scan product label",
   manualPlaceholder = "Type product, barcode, or supplier item code",
+  reviewOnly = false,
+  renderPresentation,
 }: {
   open: boolean;
   onClose: () => void;
@@ -40,6 +42,12 @@ export function ProductCodeScannerDialog({
   keepScanning?: boolean;
   title?: string;
   manualPlaceholder?: string;
+  /** Purchase can review an authorised match before adding it to a return. */
+  reviewOnly?: boolean;
+  renderPresentation?: (controls: {
+    cameraArea: ReactNode; status: string; manualCode: string;
+    setManualCode: (value: string) => void; lookup: () => Promise<boolean>;
+  }) => ReactNode;
 }) {
   const router = useRouter();
   const store = useContext(OSStoreContext) as ReturnType<typeof useOSStore> | null;
@@ -127,7 +135,9 @@ export function ProductCodeScannerDialog({
       if (scanCallback.current) {
         const added = await scanCallback.current(value);
         if (!added) { setStatus(`No item added for “${value}”. Check stock or search the catalogue.`); return false; }
-        if (keepScanning) {
+        if (reviewOnly) {
+          setStatus("Match found. Review the item before continuing.");
+        } else if (keepScanning) {
           setScanCount((count) => count + 1);
           setStatus(`Added ${value}. Move the label away before scanning it again.`);
           setManualCode("");
@@ -169,9 +179,9 @@ export function ProductCodeScannerDialog({
         const results = await detectorRef.current.detect(video);
         const found = results.find((item) => item.rawValue);
         if (!found) lastCameraCode.current = "";
-        if (found && (!keepScanning || lastCameraCode.current !== found.rawValue)) {
+        if (found && (!(keepScanning || reviewOnly) || lastCameraCode.current !== found.rawValue)) {
           lastCameraCode.current = found.rawValue;
-          if (await openScannedValue(found.rawValue) && !keepScanning) return;
+          if (await openScannedValue(found.rawValue) && !keepScanning && !reviewOnly) return;
         }
       } catch {
         setStatus("Camera is active, but this frame could not be read. Keep the label steady.");
@@ -289,9 +299,13 @@ export function ProductCodeScannerDialog({
   };
 
   if (!open) return null;
+  if (renderPresentation) return renderPresentation({
+    cameraArea: renderCameraArea(), status, manualCode, setManualCode,
+    lookup: () => openScannedValue(manualCode),
+  });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/35 p-4 md:items-center">
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/35 p-4 md:items-center">
       <section role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-xl rounded-2xl bg-card p-4 shadow-soft ring-1 ring-border">
         <div className="flex items-start justify-between gap-4">
           <div>

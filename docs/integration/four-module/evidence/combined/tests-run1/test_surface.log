@@ -1,0 +1,2 @@
+{"passed":true,"fixtures":10,"output":"/var/folders/r4/5m4wkpz95td3ntz26wdz07lc0000gn/T/threadflo-surface-tests-yed3Rf","perf":[{"fixture":"single_clean_kurta","legacyMs":552,"surfaceMs":714},{"fixture":"overlapping","legacyMs":337,"surfaceMs":232}],"note":"Synthetic contracts/geometry tests and one real photo, no accuracy claim."}
+Surface migration: replay, append-only history, legacy version preservation passed.

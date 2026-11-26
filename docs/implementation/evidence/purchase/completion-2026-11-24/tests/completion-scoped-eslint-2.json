@@ -1,0 +1,30 @@
+{
+  "suite": "completion-scoped-eslint-2",
+  "command": [
+    "node",
+    "node_modules/eslint/bin/eslint.js",
+    "components/os/ProductCodeScannerDialog.tsx",
+    "components/threadflo/retail/PurchaseShareFiles.tsx",
+    "components/threadflo/retail/SupplierCreditNote.tsx",
+    "components/threadflo/retail/PurchasePreparation.tsx",
+    "components/threadflo/retail/PurchaseReturn.tsx",
+    "components/threadflo/retail/PurchaseReview.tsx",
+    "components/threadflo/retail/PurchaseVariants.tsx",
+    "components/threadflo/retail/ReceiptAllocations.tsx",
+    "components/threadflo/retail/PurchaseEntryPreview.tsx",
+    "components/threadflo/retail/RecordedPurchase.tsx",
+    "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+    "components/threadflo/purchase-entry/PurchaseCamera.tsx",
+    "components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx",
+    "components/threadflo/VoucherForm.tsx"
+  ],
+  "startUtc": "2026-11-24T23:13:19.188815+00:00",
+  "finishUtc": "2026-11-24T23:13:21.369731+00:00",
+  "seconds": 2.18,
+  "exitCode": 0,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "4f003f7759d79b1f2f406d01722bab168a184156c1fbda6cc7449fc2c222186f",
+  "workingTreeCodeDiffSha256": "a9feb88305beb6b51b4ad04537e46ed40853dded01acee595b0525696864dd6a",
+  "gitStatusAtStart": " M components/os/ProductCodeScannerDialog.tsx\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/invoice-capture.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/SupplierCreditNote.tsx\n M components/threadflo/retail/purchase-return.css\n M components/threadflo/retail/purchase-review.css\n M docs/implementation/evidence/purchase/runtime/purchase-entry-D01.pdf\n M docs/implementation/evidence/purchase/runtime/purchase-entry-pagination.pdf\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? components/threadflo/retail/PurchaseShareFiles.tsx\n?? components/threadflo/retail/purchase-share.css\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-original-viewer-hydration-e2e.ts\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-scoped-eslint-2.log"
+}

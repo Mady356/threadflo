@@ -1,0 +1,14 @@
+[
+  {
+    "command": "npm run test:production",
+    "code": 0,
+    "status": "PASS",
+    "environment": "full canonical chain, disposable PostgreSQL17"
+  },
+  {
+    "command": "npm run test:sales:connected",
+    "code": 0,
+    "status": "PASS",
+    "environment": "full canonical chain, disposable PostgreSQL17"
+  }
+]

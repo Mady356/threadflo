@@ -16,6 +16,8 @@ Object.assign(doc.lines[0],{pid:'saved-product',code:'EXISTING-SAT-CODE',purchas
 const original=structuredClone(doc);mapPurchaseItems(doc,inaccessibleLegacyCatalogue);assert.deepEqual(doc,original,'Existing codes and exact identities are preserved.');
 for(const [message,code] of [['business_code_in_use','business_code_in_use'],['supplier_identity_changed_review_again','supplier_identity_changed'],['mapping_changed_review_again','design_changed'],['item_unit_changed_review_again','design_changed'],['ambiguous_design_requires_review','design_review_required'],['operation_payload_changed','purchase_payload_changed'],['physical_receipt_required','receipt_confirmation_required']] as const){assert.equal(purchasePostFailure({code:'P0001',message},3).code,code);}
 assert.equal(purchasePostFailure({code:'42883',message:'function unavailable'},3).status,503);
+assert.equal(purchasePostFailure({message:'same_article_selection_conflict'},3).code,'same_article_selection_conflict');
+assert.match(purchasePostFailure({message:'same_article_selection_conflict'},3).message,/Add colours as variants/);
 assert.match(purchasePostFailure({code:'42883',message:'function unavailable'},3).message,/076–078/);
 assert.doesNotMatch(purchasePostFailure({code:'42883',message:'function unavailable'},2).message,/076–078/);
 assert.equal(purchasePostFailure({message:'product_supplier_mismatch'},3).status,403);

@@ -1,0 +1,33 @@
+{
+  "suite": "final-scope-types",
+  "command": [
+    "npx",
+    "tsc",
+    "--noEmit"
+  ],
+  "startUtc": "2026-11-25T00:27:41.059909+00:00",
+  "codeRevision": "1c185c0a97038db02a51852b4ebfb0a84dd37111",
+  "sourceManifestSha256": "9ddea899b0f48908d6a220fffc719728a7217d86853490cb85f62a9b1c7cb2c5",
+  "workingTreeCodeDiffSha256": "fd2cafbf0e54c111863b3ff4fb67e9ee02665148d4b19b7a27aa9f6cacf109fa",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-local-e2e.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+{
+  "suite": "final-scope-types",
+  "command": [
+    "npx",
+    "tsc",
+    "--noEmit"
+  ],
+  "startUtc": "2026-11-25T00:27:41.059909+00:00",
+  "finishUtc": "2026-11-25T00:28:04.687828+00:00",
+  "seconds": 23.63,
+  "exitCode": 0,
+  "codeRevision": "1c185c0a97038db02a51852b4ebfb0a84dd37111",
+  "sourceManifestSha256": "9ddea899b0f48908d6a220fffc719728a7217d86853490cb85f62a9b1c7cb2c5",
+  "workingTreeCodeDiffSha256": "fd2cafbf0e54c111863b3ff4fb67e9ee02665148d4b19b7a27aa9f6cacf109fa",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-local-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-scope-types.log"
+}

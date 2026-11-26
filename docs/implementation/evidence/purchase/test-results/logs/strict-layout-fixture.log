@@ -1,0 +1,10 @@
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.purchase-return-item').filter({ hasText: 'Kids shirt' }).getByRole('button', { name: 'Remove', exact: true })[22m
+
+    at /private/tmp/threadflo-purchase-figma/scripts/purchase-consolidated-browser-tests.cjs:579:125 {
+  log: [
+    "  - waiting for locator('.purchase-return-item').filter({ hasText: 'Kids shirt' }).getByRole('button', { name: 'Remove', exact: true })"
+  ],
+  name: 'TimeoutError'
+}

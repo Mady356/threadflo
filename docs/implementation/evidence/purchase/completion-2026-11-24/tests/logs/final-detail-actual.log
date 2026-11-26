@@ -1,0 +1,44 @@
+{
+  "suite": "final-detail-actual",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_LOCAL_E2E_URL=http://127.0.0.1:3195",
+    "PURCHASE_LOCAL_E2E_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-legacy-details",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:27:46.157474+00:00",
+  "codeRevision": "1c185c0a97038db02a51852b4ebfb0a84dd37111",
+  "sourceManifestSha256": "9ddea899b0f48908d6a220fffc719728a7217d86853490cb85f62a9b1c7cb2c5",
+  "workingTreeCodeDiffSha256": "fd2cafbf0e54c111863b3ff4fb67e9ee02665148d4b19b7a27aa9f6cacf109fa",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-local-e2e.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+fresh browser login: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:3195/login
+
+{
+  "suite": "final-detail-actual",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_LOCAL_E2E_URL=http://127.0.0.1:3195",
+    "PURCHASE_LOCAL_E2E_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-legacy-details",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:27:46.157474+00:00",
+  "finishUtc": "2026-11-25T00:27:48.481447+00:00",
+  "seconds": 2.32,
+  "exitCode": 1,
+  "codeRevision": "1c185c0a97038db02a51852b4ebfb0a84dd37111",
+  "sourceManifestSha256": "9ddea899b0f48908d6a220fffc719728a7217d86853490cb85f62a9b1c7cb2c5",
+  "workingTreeCodeDiffSha256": "fd2cafbf0e54c111863b3ff4fb67e9ee02665148d4b19b7a27aa9f6cacf109fa",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-local-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-detail-actual.log"
+}

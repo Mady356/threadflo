@@ -41,6 +41,8 @@ export async function POST(request: Request) {
     });
     if (!existing?.workspace) throw new AuthError("Job not found", 404);
     assertDraftVisible(visibleProductionJob(actor.userId, existing));
+    if (existing.workspace.status !== "draft")
+      throw new AuthError("Original issued references are locked. Use the linked Production Order's approved Request change flow.", 409);
     if (
       Number(request.headers.get("content-length") || 0) >
       10 * 1024 * 1024 + 65536

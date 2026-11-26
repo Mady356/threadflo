@@ -1,0 +1,17 @@
+{
+  "suite": "gap-full-lint",
+  "command": [
+    "npm",
+    "run",
+    "lint"
+  ],
+  "startUtc": "2026-11-25T02:39:18.721426+00:00",
+  "finishUtc": "2026-11-25T02:39:29.250132+00:00",
+  "seconds": 10.53,
+  "exitCode": 1,
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "e1d623f9a9d3209402db396bcaa79b067e41d0b2f103de8e319ee1a2fe84b34f",
+  "workingTreeCodeDiffSha256": "9a6e979b65d9e22b13b6837c49df8996b05cc25cc63919e558678e80b08cbd94",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-review.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? docs/implementation/evidence/purchase/gap-closure-2026-11-24/\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/gap-full-lint.log"
+}

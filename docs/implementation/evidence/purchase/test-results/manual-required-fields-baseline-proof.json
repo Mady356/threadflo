@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-11-24T09:10:47.208337+00:00",
+  "path": "components/threadflo/retail/PurchasePreparation.tsx",
+  "baselineRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+  "currentRevision": "415a12171fa9bb6c741684f447b94c37baadda96",
+  "guard": "disabled={\n            !doc.h.bill_no ||\n            !doc.h.date ||\n            !doc.h.godown ||\n            (!doc.h.party && !doc.h.supplier_name)\n          }\n          onClick={add}",
+  "guardSha256": "f469bf108622874457c8351681d71a1e0af0d0b30e9aa8138f4a240c174631ae",
+  "byteIdenticalGuard": true,
+  "precedence": "User brief section1 existing application behavior and backend invariants; section2 reuse existing functional components/business logic/tests; required invoice/date remain unresolved rather than fabricate data. No owner-approved visual decision is inferred."
+}

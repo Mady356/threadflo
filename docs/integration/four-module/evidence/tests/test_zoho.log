@@ -1,0 +1,3 @@
+PASS HTTP and security: REST v3, data-center/SSRF guards, no POST retries, fixed organization, receipt fingerprints, currency/allocation boundaries and owner authorization
+PASS cloud transport: all seven posting kinds, financial read-back, replay, simultaneous attempts, lost create/status responses, crash fence, conflicting mappings, exact identity/tax/account checks and no blind repost
+PASS canonical planning: saved inclusive/exclusive totals, exact approved masters/units, original invoice links, receipts/refunds/payments/returns, branch isolation and unchanged codes/barcodes

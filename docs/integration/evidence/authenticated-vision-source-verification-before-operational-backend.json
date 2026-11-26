@@ -1,0 +1,33 @@
+{
+  "verifiedAt": "2026-11-24T07:25:05.392Z",
+  "apiRunCommit": "fc775370e4dd9b3c8cb5797f7a7237cb5d1a6305",
+  "browserRunCommit": "fc775370e4dd9b3c8cb5797f7a7237cb5d1a6305",
+  "frozenCommit": "611b39ac15ffe877f98f60297b3d1b54e9511e05",
+  "result": "PASS",
+  "comparisons": [
+    {
+      "path": "scripts/vision-signed-in-hosted-tests.ts",
+      "testedSha256": "49b1cae6ef4e8ac083efbfd5f7757ac2e66faf16319713ac9e02b7155a3565d9",
+      "frozenSha256": "49b1cae6ef4e8ac083efbfd5f7757ac2e66faf16319713ac9e02b7155a3565d9",
+      "equal": true
+    },
+    {
+      "path": "scripts/vision-phase7-authenticated-review.ts",
+      "testedSha256": "c7611fd91c8d700373e21aa265c965a38374133eeca0a5384633fe582bf9ae08",
+      "frozenSha256": "c7611fd91c8d700373e21aa265c965a38374133eeca0a5384633fe582bf9ae08",
+      "equal": true
+    },
+    {
+      "path": "scripts/garment-worker.ts",
+      "testedSha256": "c6048daae1da3b355dbd2a8b933f5c29769191349cca2f02f159bca4a26b9b20",
+      "frozenSha256": "c6048daae1da3b355dbd2a8b933f5c29769191349cca2f02f159bca4a26b9b20",
+      "equal": true
+    },
+    {
+      "path": "scripts/vision-phase7-authenticated-browser-tests.cjs",
+      "testedSha256": "7fae74599f1ed871e8dc637168b0cf4c8b8bccbc9d6a7cd2293704118515eca9",
+      "frozenSha256": "7fae74599f1ed871e8dc637168b0cf4c8b8bccbc9d6a7cd2293704118515eca9",
+      "equal": true
+    }
+  ]
+}

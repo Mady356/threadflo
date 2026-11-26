@@ -1,3 +1,8 @@
+import {
+  validOrderAttachment,
+  type OrderAttachment,
+} from "./sales-order-attachments";
+import { quantityUnit } from "./quantity-unit";
 /** Sales Orders are demand. No inventory, reservation or invoice is created here. */
 export type SalesOrderLine = {
   id: string;
@@ -6,6 +11,9 @@ export type SalesOrderLine = {
   name: string;
   code: string;
   colour: string;
+  size?: string;
+  referenceAssets?: string[];
+  attachments?: OrderAttachment[];
   quantity: number;
   unit: string;
   estimatedRate: number;
@@ -16,6 +24,14 @@ export type SalesOrderLine = {
   cancelled: number;
 };
 export type SalesOrder = {
+  initialAdvance?: {
+    amount: number;
+    method: "Cash" | "UPI" | "Bank transfer" | "Card";
+    reference: string;
+    date: string;
+    received: true;
+  };
+  productionImpactReview?: { revision: number; allocationIds: string[] };
   id: string;
   entity: string;
   reference: string;
@@ -25,8 +41,38 @@ export type SalesOrder = {
   neededBy: string;
   lines: SalesOrderLine[];
 };
+export type OrderProductionImpact = {
+  allocationId: string;
+  productionOrderId: string;
+  productionItemId?: string;
+  productionReference?: string;
+  lineId: string;
+  original: Partial<SalesOrderLine>;
+  requested: Partial<SalesOrderLine>;
+  issues?: { id: string; reference: string; version: number; status: string }[];
+};
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function validateSalesOrder(order: SalesOrder) {
+  if (order?.initialAdvance) {
+    const a = order.initialAdvance;
+    if (
+      order.revision !== 0 ||
+      !Number.isFinite(a.amount) ||
+      a.amount <= 0 ||
+      a.amount > 9999999999.99 ||
+      Math.abs(a.amount * 100 - Math.round(a.amount * 100)) > 1e-6 ||
+      !["Cash", "UPI", "Bank transfer", "Card"].includes(a.method) ||
+      typeof a.reference !== "string" ||
+      a.reference.length > 200 ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(a.date) ||
+      !Number.isFinite(Date.parse(a.date)) ||
+      new Date(a.date).toISOString().slice(0, 10) !== a.date ||
+      a.received !== true
+    )
+      throw Error(
+        "Verify the actual initial advance, method, reference and date.",
+      );
+  }
   if (
     !order ||
     !uuid.test(order.id) ||
@@ -55,6 +101,23 @@ export function validateSalesOrder(order: SalesOrder) {
 }
 export function validateSalesOrderLine(line: SalesOrderLine) {
   if (
+    line.attachments !== undefined &&
+    (!Array.isArray(line.attachments) ||
+      line.attachments.length > 16 ||
+      new Set(line.attachments.map((a) => a.id)).size !==
+        line.attachments.length ||
+      line.attachments.some((a) => !validOrderAttachment(a)))
+  )
+    throw Error("Choose up to sixteen saved instruction attachments.");
+  if (
+    line.referenceAssets !== undefined &&
+    (!Array.isArray(line.referenceAssets) ||
+      line.referenceAssets.length > 8 ||
+      new Set(line.referenceAssets).size !== line.referenceAssets.length ||
+      line.referenceAssets.some((id) => !uuid.test(id)))
+  )
+    throw Error("Choose up to eight saved reference photos.");
+  if (
     !uuid.test(line.id) ||
     !["ready", "custom"].includes(line.kind) ||
     typeof line.name !== "string" ||
@@ -63,7 +126,9 @@ export function validateSalesOrderLine(line: SalesOrderLine) {
     typeof line.code !== "string" ||
     line.code.length > 100 ||
     typeof line.colour !== "string" ||
-    line.colour.length > 100
+    line.colour.length > 100 ||
+    (line.size !== undefined &&
+      (typeof line.size !== "string" || line.size.length > 100))
   )
     throw Error("Review the requested item.");
   if (
@@ -77,9 +142,7 @@ export function validateSalesOrderLine(line: SalesOrderLine) {
   )
     throw Error("Review order quantities and units.");
   if (
-    !["m", "mtr", "metre", "meter", "kg", "g", "l", "litre"].includes(
-      line.unit.toLowerCase(),
-    ) &&
+    !["m", "kg", "g", "l"].includes(quantityUnit(line.unit)) &&
     !Number.isInteger(line.quantity)
   )
     throw Error("Pieces require whole quantities.");

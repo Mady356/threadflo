@@ -1,0 +1,9 @@
+# Purchase final local completion evidence
+
+Open [index.html](index.html) locally for the filterable142-state gallery. [coordinator-review.json](coordinator-review.json) and [review-decisions.json](review-decisions.json) contain exact outcomes and required next actions. Current visual acceptance is108 PASS /2 FAIL /32 NOT VERIFIED; functional acceptance is120 PASS /0 FAIL /22 NOT VERIFIED. No whole frame is marked SUPERSEDED.
+
+All142 raw sources and134 native390×844 operational captures are retained without pixel edits. D01 is a separately generated595×842 A4 PDF render. Seven source-only states contain no invented runtime image. Native-size comparison canvases only remove Figma's32px illustrative OS strip;300px standalone sheets are bottom-aligned on clearly labelled gray comparison canvases. Hardware, hosted OCR, native share and real physical print acceptance are not inferred.
+
+[tests/executions.json](tests/executions.json) contains174 test/build command executions at their original checkpoints:117 exits0 and57 failures/refusals, including deliberately preserved red, diagnostic, superseded, fixture and environment failures. These numbers are execution history, not174 unique passing suites. Full logs/diffs/source manifests are in the17MB compressed archive and individual logs. Publication hashes show that no credential redaction was needed for these entries. Older acceptance snapshots are explicitly historical; their original relative references refer to the prior implementation/evidence directories.
+
+The current application bytes match optimized build09bb555a71b94439cd2424162603434109dcb989, manifest cf32314dc6fe7e2de92fd71ae9d4efd24a4e1e529990cd83b869b4ac1d89700d. Later test/document commits preserve those application bytes. The gallery has its own Chrome QA; the package checker validates every state, linked proof, image hash and viewport.

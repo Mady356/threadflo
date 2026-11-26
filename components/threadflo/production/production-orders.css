@@ -1,0 +1,314 @@
+/* Consolidated P23–32/P58/P61–63. Same task/field/action grammar as Issue. */
+.production-orders-home {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #f9f8fa;
+}
+.production-orders-home .tf-approved-context-search {
+  margin: 0;
+  flex: none;
+}
+.production-orders-section-title {
+  font: 400 12px/17px var(--tf-font);
+  margin: 0;
+}
+.production-order-list-card {
+  border: 1px solid var(--tf-border);
+  border-radius: 16px;
+  background: var(--tf-card);
+  padding: 14px;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  text-align: left;
+  color: var(--tf-ink);
+  font: 400 12px/17px var(--tf-font);
+  flex: none;
+}
+.production-order-list-card > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.production-order-list-card strong {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.production-order-list-card small {
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}
+.production-order-list-card > span > small {
+  max-width: 40%;
+  text-align: right;
+}
+.production-plan-task.production-task {
+  background: #f9f8fa;
+}
+.production-plan-task > .tf-task-header {
+  min-height: 77px;
+  flex: none;
+  padding: 16px 16px 14px;
+  background: var(--tf-card);
+  border-bottom: 1px solid var(--tf-border);
+}
+.production-plan-task > .tf-approved-home-header {
+  height: 74px;
+  flex: none;
+  background: var(--tf-card);
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--tf-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.production-plan-task > .tf-approved-home-header > h1 {
+  font: 600 22px/30px var(--tf-font);
+  margin: 0;
+}
+.production-selection-cancel {
+  width: 80px;
+  height: 40px;
+  min-height: 40px;
+  font: 500 13px/18px var(--tf-font);
+}
+.production-plan-task > .tf-task-header > h1 {
+  margin: 0;
+  font: 600 18px/28px var(--tf-font);
+}
+.production-plan-task > .production-task-content {
+  border-radius: 0;
+  padding: 14px 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #f9f8fa;
+  font: 400 14px/20px var(--tf-font);
+}
+.production-plan-task > .production-task-content > p {
+  margin: 0;
+}
+.production-plan-task .production-caption {
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+}
+.production-plan-task .tf-approved-context-search {
+  margin: 0;
+  flex: none;
+}
+.production-plan-choice {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  min-height: 80px;
+  border: 1px solid var(--tf-border);
+  border-radius: 16px;
+  background: var(--tf-card);
+  padding: 14px;
+  text-align: left;
+  color: var(--tf-ink);
+  font: 400 12px/17px var(--tf-font);
+  flex: none;
+}
+.production-plan-choice > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.production-plan-choice small {
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+}
+.production-plan-choice:first-of-type {
+  margin-top: 18px;
+}
+.production-plan-quiet {
+  display: block;
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--tf-muted);
+  font: 400 11px/16px var(--tf-font);
+  text-align: left;
+}
+.production-plan-context {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: none;
+  padding: 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  background: var(--tf-card);
+  color: var(--tf-ink);
+  text-decoration: none;
+  font: 400 12px/17px var(--tf-font);
+}
+.production-plan-context > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.production-plan-context strong {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.production-plan-context small {
+  font: 400 11px/16px var(--tf-font);
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}
+.production-plan-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: none;
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  background: var(--tf-card);
+  padding: 12px;
+  font: 400 12px/17px var(--tf-font);
+}
+.production-plan-item > strong {
+  font-weight: 500;
+}
+.production-plan-item > small {
+  font: 400 11px/16px var(--tf-font);
+  color: var(--tf-muted);
+}
+.production-plan-item .production-caption {
+  margin: 0;
+}
+.production-plan-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.production-plan-two > .production-issue-field {
+  min-width: 0;
+}
+.production-plan-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  font: 400 12px/17px var(--tf-font);
+  text-align: left;
+}
+.production-plan-row > small {
+  font: 400 11px/16px var(--tf-font);
+  color: var(--tf-muted);
+}
+.production-plan-record-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.production-plan-record-item + .production-plan-record-item {
+  padding-top: 10px;
+  border-top: 1px solid var(--tf-border);
+}
+.production-plan-record-item > strong {
+  font: 500 13px/18px var(--tf-font);
+}
+.production-source-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 12px 14px 44px;
+  border: 1px solid var(--tf-border);
+  border-radius: 16px;
+  min-height: 95px;
+  background: var(--tf-card);
+  flex: none;
+}
+.production-source-card > button[role="checkbox"] {
+  position: absolute;
+  left: 12px;
+  top: 24px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.production-source-card > button[role="checkbox"] > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 400 24px/28px var(--tf-font);
+  color: var(--tf-ink);
+}
+.production-source-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  padding-top: 9px;
+}
+.production-source-card p {
+  font: 400 12px/17px var(--tf-font);
+  margin: 0;
+}
+.production-source-card small {
+  font: 400 11px/16px var(--tf-font);
+  color: var(--tf-muted);
+}
+.production-source-card > a {
+  font: 400 11px/16px var(--tf-font);
+  color: var(--tf-muted);
+  text-decoration: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.production-plan-task > .production-task-dock {
+  padding: 10px 20px 14px;
+  gap: 4px;
+}
+.production-plan-task .production-issue-field textarea {
+  font: 400 13px/18px var(--tf-font);
+  border: 0;
+  resize: vertical;
+  padding: 0;
+  min-height: 100px;
+  width: 100%;
+  background: transparent;
+  color: var(--tf-ink);
+}
+.production-plan-task [role="alert"] {
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-danger);
+  margin: 0;
+}
+.production-plan-task :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--tf-primary-dark);
+  outline-offset: 2px;
+}
+.production-plan-media{display:grid;gap:12px}
+.production-plan-file{position:relative;overflow:hidden}
+.production-plan-file input{position:absolute;inset:0;opacity:0;cursor:pointer}

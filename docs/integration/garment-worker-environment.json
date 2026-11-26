@@ -1,0 +1,14 @@
+{
+  "recordedAt": "2026-11-24T06:55:42Z",
+  "commit": "4367e0cff402768e4b8448490491e7b14fff107e",
+  "evidenceClass": "engineering-fixture",
+  "hardware": {"model": "Mac17,2", "physicalMemoryBytes": 17179869184, "logicalCpuCount": 10},
+  "runtime": {"python": "3.13.0", "torch": "2.14.0", "transformers": "4.57.6", "device": "mps", "dtype": "float16", "torchCpuThreadsObservedInInstrumentedWorker": 4, "cudaAvailable": false},
+  "model": {"id": "Qwen/Qwen2-VL-2B-Instruct", "version": "qwen2-vl-2b-surface-v1", "revision": "895c3a49bc3fa70a340399125c650a463535e71c", "installedManifestVerified": true, "generation": {"maxNewTokens": 256, "doSample": false}, "processor": {"minPixels": 100352, "maxPixels": 200704}},
+  "instrumentedResourceWindow": {"systemLoadOneMinuteMin": 2.97412109375, "systemLoadOneMinuteMax": 3.4326171875, "peakRssBytes": 2700345344, "peakMpsDriverAllocatedBytes": 5573984256, "mpsRecommendedMaxMemoryBytes": 12713115648, "systemCpuCount": 10},
+  "unmodifiedPipelineOwnedProcessSample": {"semanticPid": 96694, "elapsedSeconds": 59, "cpuPercentFromPs": 7.9, "rssKiBFromPs": 137776, "interpretation": "One process sample only; MPS unified allocations are not represented by RSS alone. It cannot locate the model phase or prove GPU contention."},
+  "afterRunSystemSnapshot": {"memoryPressureReportedFreePercent": 38, "pageBytes": 16384, "pagesOccupiedByCompressor": 389705, "swapinsCumulative": 287293162, "swapoutsCumulative": 309910617, "interpretation": "Read after the full fixture completed. These system-wide cumulative swap counters are not this job's swap traffic or a per-job rate."},
+  "commands": ["sysctl -n hw.model hw.memsize hw.logicalcpu", "memory_pressure -Q", "vm_stat", "ps -axo pid,ppid,pcpu,rss,etime,command (only owned garment fixture rows retained)"],
+  "controls": {"coordinatedNoOtherTeamModelBuildOrDevRuns": true, "otherUserProcessesStopped": false, "originalModelEnvironmentReadOnly": true, "pythonBytecodeWritesDisabled": true, "semanticTimeoutMs": 180000, "semanticTimeoutIncreased": false, "newModelsDownloaded": false, "hostedWrites": false},
+  "note": "Quiet means coordinated team work, not exclusive hardware or a dedicated performance host. Existing user processes remained running. No SLA or root-cause claim follows from these samples. A one-second sample command attempted after completion reported that the owned process no longer existed and yielded no stack trace."
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "Current PDF test artifacts and native raster renders",
+  "test": "completion-2026-11-24/tests/final-pdf.json",
+  "renderCommands": [
+    "pdftoppm -f 1 -singlefile -r 72 -png final-purchase-entry-D01.pdf final-d01",
+    "pdftoppm -r 60 -png final-purchase-entry-pagination.pdf final-pagination"
+  ],
+  "renderedAt": "2026-11-25T00:31:43.126458+00:00",
+  "review": "Coordinator inspected D01 and all nine pagination renders; physical printing not verified",
+  "generatorSha256": "e579f98d931d1a54909faa13c8bfd36aafad982ad9702f67b394b58a654790aa",
+  "files": [
+    {
+      "path": "completion-2026-11-24/runtime/pdf/final-purchase-entry-D01.pdf",
+      "sha256": "b54ad436f94eb9a98c7e79178855eccc0978cb6c12fa1a1e7d422248b69e37fd"
+    },
+    {
+      "path": "completion-2026-11-24/runtime/pdf/final-purchase-entry-pagination.pdf",
+      "sha256": "524f51b8c11120244710433c1c1c91575942af735cf48fb755dad18db01db363"
+    },
+    {
+      "path": "completion-2026-11-24/runtime/pdf/D01.png",
+      "sha256": "145d80fa12b81dbeb9243eac1e7e20676559c7fe859f5b71129d5b69019ff0d4"
+    },
+    {
+      "path": "completion-2026-11-24/runtime/pdf/final-pagination-1.png",
+      "sha256": "8fee0dea7eda9318907e2acf89169b2a090cf2aba97656653b8437d824ffc05a"
+    },
+    {
+      "path": "completion-2026-11-24/runtime/pdf/final-pagination-2.png",
+      "sha256": "f2212cba2d3eb91b364600b4438070855d3a8c462edfb7999cbb94bd612065b6"
+    },
+    {
+      "path": "completion-2026-11-24/runtime/pdf/final-pagination-3.png",
+      "sha256": "5a270b3b82db30de8ec7675a995fbda1c7a40da0f5f26d8feb0e97f66a04bf0e"
+    },
+    {
+      "path": "completion-2026-11-24/runtime/pdf/final-pagination-4.png",
+      "sha256": "391995ffd773caf39cdc33eb659fcb4e88a11da32eab3da8a75078d47e03c3e7"
+    },
+    {
+      "path": "completion-2026-11-24/runtime/pdf/final-pagination-5.png",
+      "sha256": "0216af204d9f4777b79aa7400ba1a309357282a193dad1dda0ffc2722d66569c"
+    },
+    {
+      "path": "completion-2026-11-24/runtime/pdf/final-pagination-6.png",
+      "sha256": "417439c46acdde1b7e97f3b58c24fa9552d163bd118fa9ae4233e1ba1f54f1f1"
+    },
+    {
+      "path": "completion-2026-11-24/runtime/pdf/final-pagination-7.png",
+      "sha256": "572a47486b93f2a1ba788e78a7081b9d963d0ec80cb3c17074129e2e3132cafa"
+    },
+    {
+      "path": "completion-2026-11-24/runtime/pdf/final-pagination-8.png",
+      "sha256": "39451b0747f582519ccac4e8fa029e826e69b31fd64e7dce72b20c4b4a797020"
+    },
+    {
+      "path": "completion-2026-11-24/runtime/pdf/final-pagination-9.png",
+      "sha256": "8f12ced23c45cf45049c6de36c04385543c21a7da686a3e99593cde63e2d4f41"
+    }
+  ]
+}

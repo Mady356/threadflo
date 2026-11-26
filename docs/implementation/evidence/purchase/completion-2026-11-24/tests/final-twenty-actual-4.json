@@ -1,0 +1,22 @@
+{
+  "suite": "final-twenty-actual-4",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_ACTUAL_URL=http://127.0.0.1:3195",
+    "PURCHASE_TWENTY_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-twenty-4",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-twenty-piece-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:15:07.393081+00:00",
+  "finishUtc": "2026-11-25T00:15:29.253392+00:00",
+  "seconds": 21.86,
+  "exitCode": 0,
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "e6027203841d6bbb13f93738670eda25dd936ec3fb19e64342fea328963ef6c6",
+  "workingTreeCodeDiffSha256": "eb6b4796dce15a6cc1b68a84dd72cbb03c59617d55aa194fa81c9db7799b30b5",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-atomic-return-tests.ts\n?? supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-twenty-actual-4.log"
+}

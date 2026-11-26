@@ -1,0 +1,112 @@
+{
+  "verifiedAt": "2026-11-24T08:41:12.777Z",
+  "base": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+  "commands": [
+    "node --test scripts/ci/bridge-installer-inputs.test.mjs",
+    "actionlint v1.7.12 -shellcheck= -pyflakes=",
+    "YAML semantic comparisons + bash -n + actual aggregate shell execution"
+  ],
+  "scope": "No native/application builds, workflow dispatches, hosted database operations or deletion",
+  "records": [
+    {
+      "case": "docs",
+      "expected": "PASS",
+      "exitCode": 0,
+      "result": "PASS"
+    },
+    {
+      "case": "source",
+      "expected": "PASS",
+      "exitCode": 0,
+      "result": "PASS"
+    },
+    {
+      "case": "native",
+      "expected": "PASS",
+      "exitCode": 0,
+      "result": "PASS"
+    },
+    {
+      "case": "selection error",
+      "expected": "FAIL",
+      "exitCode": 1,
+      "result": "PASS"
+    },
+    {
+      "case": "native failure",
+      "expected": "FAIL",
+      "exitCode": 1,
+      "result": "PASS"
+    },
+    {
+      "case": "native cancelled",
+      "expected": "FAIL",
+      "exitCode": 1,
+      "result": "PASS"
+    },
+    {
+      "case": "required native skipped",
+      "expected": "FAIL",
+      "exitCode": 1,
+      "result": "PASS"
+    },
+    {
+      "case": "source failure",
+      "expected": "FAIL",
+      "exitCode": 1,
+      "result": "PASS"
+    },
+    {
+      "case": "required source skipped",
+      "expected": "FAIL",
+      "exitCode": 1,
+      "result": "PASS"
+    },
+    {
+      "case": "unexpected native run",
+      "expected": "FAIL",
+      "exitCode": 1,
+      "result": "PASS"
+    },
+    {
+      "case": "bad output",
+      "expected": "FAIL",
+      "exitCode": 1,
+      "result": "PASS"
+    },
+    {
+      "case": "bad type output",
+      "expected": "FAIL",
+      "exitCode": 1,
+      "result": "PASS"
+    },
+    {
+      "case": "YAML/event/test command preservation and bash syntax: bridge-windows.yml",
+      "result": "PASS"
+    },
+    {
+      "case": "YAML/event/test command preservation and bash syntax: gst-compliance.yml",
+      "result": "PASS"
+    },
+    {
+      "case": "YAML/event/test command preservation and bash syntax: observability-retention.yml",
+      "result": "PASS"
+    },
+    {
+      "case": "YAML/event/test command preservation and bash syntax: zoho-books.yml",
+      "result": "PASS"
+    },
+    {
+      "case": "PR supersession, cross-PR/workflow isolation, unique main/manual/release groups",
+      "result": "PASS"
+    }
+  ],
+  "sourceSha256": {
+    "scripts/ci/bridge-installer-inputs.mjs": "51d0a6779d1a9c889f4ed0baf9d38d259f8ef4217d259dbc0ed0c2ac74ee1677",
+    "scripts/ci/bridge-installer-inputs.test.mjs": "a85ce3167ecde868483238e79ca7dc9511dd9580fcd7018e79c8af21afa7ebb8",
+    ".github/workflows/bridge-windows.yml": "31335bac490a66b1dbe80582ee20a18fc1fe73dd497155ae1898da5a51180328",
+    ".github/workflows/gst-compliance.yml": "0ff77a9b31c451c295b5df9c6a3fe2c22e7b88afbf847bd6665849ce009d7490",
+    ".github/workflows/observability-retention.yml": "a054fd4742118a247ba48087a8f883d77b67ee599fce3c02917baa9931d3ca87",
+    ".github/workflows/zoho-books.yml": "90c1c115801e7d66515d0b28cb8db5989e5769adf16f139c7090d6a69c25745e"
+  }
+}

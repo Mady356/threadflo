@@ -1,0 +1,5 @@
+
+> satvaseekr-os@0.1.0 test:sales:v2:production-edits
+> node --import tsx scripts/sales-v2-production-edit-allocation-tests.ts
+
+PASS source-linked protected edits reconcile actual quantities, preserve original snapshots and zero-quantity history; issued/unissued split retains original JI and source snapshot; replay, competing allocation bounds, stale/foreign/direct bypass and deletion guards; no source/stock/custody/money changes.

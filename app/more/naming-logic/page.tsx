@@ -1,2 +1,2 @@
-import {ItemNamingSettings} from '@/components/threadflo/ItemNamingSettings';
-export default function Page(){return <ItemNamingSettings/>;}
+import {CodeRules} from '@/components/threadflo/CodeRules';
+export default function Page(){return <CodeRules/>;}

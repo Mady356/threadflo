@@ -1,0 +1,9 @@
+{
+  "copiedAtUtc": "2026-11-24T09:52:45.646969+00:00",
+  "source": "/private/tmp/threadflo-purchase-strict-final/purchase-draft-ordering.json",
+  "sha256": "f5c585a9ec7f3ac191ba993de4bbfdbb529235daf51311934d174aabf0f2f855",
+  "commandRecord": "strict-owner-retail-purchase-browser-hydrated",
+  "codeRevision": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+  "sourceManifestSha256": "b1ea55fdc01c835f1a4536320a89ec76e1a9480c2425ce3fb9d5c5ab9393f68f",
+  "scope": "Final separately mocked-fixture browser ordering regression events; held PUT acknowledgement and pending autosave timer phases. ActualAuth/DB/privateStorage acceptance is strict-hydrated-local-e2e, recorded separately."
+}

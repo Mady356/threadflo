@@ -1,0 +1,1 @@
+PASS Purchase supplier creation: actual fields, exact replay before historical duplicates, changed-request/role/business guards, literal normalized name/GST duplicate rejection, no auto-merge and service-only invoker ACL. Native concurrency is verified separately.

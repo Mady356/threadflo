@@ -1,0 +1,21 @@
+{
+  "suite": "completion-expanded-browser",
+  "command": [
+    "env",
+    "PURCHASE_FINAL_STATES=1",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-completion/final-browser",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T23:28:49.215120+00:00",
+  "finishUtc": "2026-11-24T23:29:23.465722+00:00",
+  "seconds": 34.25,
+  "exitCode": 1,
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "45067d2a4dbde50c4021c9879e595e341def6d771b62ca2ff83cec611d10fa17",
+  "workingTreeCodeDiffSha256": "70adc446c657eefa0b67d66b4a3474bba3602c46c848543c07b7b16160edfb8e",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-expanded-browser.log"
+}

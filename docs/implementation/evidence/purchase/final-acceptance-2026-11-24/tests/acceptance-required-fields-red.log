@@ -1,0 +1,86 @@
+{
+  "suite": "acceptance-required-fields-red",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/required-fields-red",
+    "PURCHASE_APPROVED_DECISIONS_ONLY=1",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T03:43:27.245990+00:00",
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "157975aba94d26fdea1d569813d3b25b7c8af563682160fe3e9b2041f5bbcddd",
+  "workingTreeCodeDiffSha256": "6dc77fe2292801418ea014ef6b47ff2956327ec0bbee187911b13bdd39de9901",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-final-state-scenarios.cjs\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+ExpectError: expect(locator).toBeDisabled() failed
+
+Locator:  getByRole('button', { name: 'Add invoice item', exact: true })
+Expected: disabled
+Received: enabled
+Timeout:  5000ms
+
+Call log:
+  - Expect "toBeDisabled" getByRole('button', { name: 'Add invoice item', exact: true }) with timeout 5000ms
+  - waiting for getByRole('button', { name: 'Add invoice item', exact: true })
+    14 × locator resolved to <button type="button" data-tf-action="primary" class="tf-button tf-action-primary tf-primary ">Add invoice item</button>
+       - unexpected value "enabled"
+
+    at captureRawStack (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright-core/lib/coreBundle.js:8588:17)
+    at callMatcherAsStep (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13310:57)
+    at Object.toBeDisabled (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13302:23)
+    at exports.approvedDecisionStates (/private/tmp/threadflo-purchase-figma/scripts/purchase-final-state-scenarios.cjs:133:87)
+    at async /private/tmp/threadflo-purchase-figma/scripts/purchase-consolidated-browser-tests.cjs:507:5 {
+  matcherResult: {
+    message: 'expect(locator).toBeDisabled() failed\n' +
+      '\n' +
+      "Locator:  getByRole('button', { name: 'Add invoice item', exact: true })\n" +
+      'Expected: disabled\n' +
+      'Received: enabled\n' +
+      'Timeout:  5000ms\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toBeDisabled" getByRole('button', { name: 'Add invoice item', exact: true }) with timeout 5000ms\n` +
+      "  - waiting for getByRole('button', { name: 'Add invoice item', exact: true })\n" +
+      '    14 × locator resolved to <button type="button" data-tf-action="primary" class="tf-button tf-action-primary tf-primary ">Add invoice item</button>\n' +
+      '       - unexpected value "enabled"\n',
+    pass: false,
+    actual: 'enabled',
+    name: 'toBeDisabled',
+    expected: 'disabled',
+    log: [
+      `  - Expect "toBeDisabled" getByRole('button', { name: 'Add invoice item', exact: true }) with timeout 5000ms`,
+      "  - waiting for getByRole('button', { name: 'Add invoice item', exact: true })",
+      '    14 × locator resolved to <button type="button" data-tf-action="primary" class="tf-button tf-action-primary tf-primary ">Add invoice item</button>',
+      '       - unexpected value "enabled"'
+    ],
+    timeout: 5000,
+    ariaSnapshot: '- button "Add invoice item"'
+  }
+}
+
+{
+  "suite": "acceptance-required-fields-red",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/required-fields-red",
+    "PURCHASE_APPROVED_DECISIONS_ONLY=1",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T03:43:27.245990+00:00",
+  "finishUtc": "2026-11-25T03:43:44.220197+00:00",
+  "seconds": 16.97,
+  "exitCode": 1,
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "157975aba94d26fdea1d569813d3b25b7c8af563682160fe3e9b2041f5bbcddd",
+  "workingTreeCodeDiffSha256": "6dc77fe2292801418ea014ef6b47ff2956327ec0bbee187911b13bdd39de9901",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-final-state-scenarios.cjs\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-required-fields-red.log"
+}

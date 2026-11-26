@@ -97,7 +97,7 @@ export function SalesCatalogue({
           <ApprovedIcon name="scan" />
         </button>
       </div>
-      <div className="final-catalogue-tools">
+      {catalogue.items.length || catalogue.loading ? <div className="final-catalogue-tools">
         {filterCount ? (
           <Button
             variant="navigation"
@@ -130,7 +130,7 @@ export function SalesCatalogue({
           aria-expanded={panel === "sort"}
           onClick={() => setPanel(panel === "sort" ? null : "sort")}
         />
-      </div>
+      </div> : null}
       {panel ? (
         <CatalogueFilters
           key={panel}
@@ -158,24 +158,11 @@ export function SalesCatalogue({
       {catalogue.loading ? (
         <Empty title="Loading inventory…" />
       ) : !catalogue.items.length && !catalogue.error ? (
-        <Empty
-          title={
-            catalogue.catalogueSize
-              ? "No matching items"
-              : "No stock available here"
-          }
-        >
-          <Button onClick={request}>Save customer request</Button>
-          <Button
-            onClick={() =>
-              update((visit) => {
-                visit.filters = clearCatalogueFacets(visit.filters);
-              })
-            }
-          >
-            Clear filters
-          </Button>
-        </Empty>
+        <div className="sales-v2-catalogue-empty" data-figma-node="2440:7704">
+          <h2>{catalogue.catalogueSize || visit.filters.query ? "No matching products" : "No stock available here"}</h2>
+          <p>{visit.filters.query ? `No products match “${visit.filters.query}”. Try a different search or clear your filters.` : "Try different filters or check the selected stock location."}</p>
+          {visit.filters.query || filterCount ? <button type="button" className="sales-v2-empty-clear" onClick={()=>update(v=>{v.filters={...clearCatalogueFacets(v.filters),query:""};})}><span><strong>Clear search</strong><span>Clear ›</span></span><small>Show all products again</small></button> : null}
+        </div>
       ) : (
         <div className="wf-catalogue-grid">
           {catalogue.items.map((item) => {
@@ -263,13 +250,9 @@ export function SalesCatalogue({
                       alt=""
                     />
                   </button>
-                  {variant.length ? (
+                  {!item.stock.here ? <span className="wf-stock-state">{!item.stock.elsewhere&&!item.stock.reserved?'Out of stock':item.stock.label}</span> : quantity>0&&variant.length ? (
                     <span className="wf-variant-badge">
-                      {[...new Set(variant)].join(" / ")}
-                    </span>
-                  ) : item.line.variant ? (
-                    <span className="wf-variant-badge">
-                      {item.line.variant}
+                      {[...new Set(variant)].join(" / ").replaceAll(' · ',' / ')}
                     </span>
                   ) : null}
                 </div>
@@ -288,9 +271,6 @@ export function SalesCatalogue({
                 <small className="wf-code" title={item.line.code || undefined}>
                   {item.line.code || "Code not set"}
                 </small>
-                {!item.stock.here ? (
-                  <small className="wf-stock-state">{item.stock.label}</small>
-                ) : null}
                 {item.line.priceKnown === false ? (
                   <Button
                     variant="contextual"
@@ -304,6 +284,7 @@ export function SalesCatalogue({
                     {quantity > 0 ? (
                       <IconButton
                         icon="minus"
+                        surface="inset"
                         label={`Decrease ${item.product.title}`}
                         disabled={!ready || quantity <= 0}
                         onClick={() => decrement(item.product.id)}
@@ -318,6 +299,7 @@ export function SalesCatalogue({
                     ) : null}
                     <IconButton
                       icon="plus"
+                      surface="inset"
                       label={`Add ${item.product.title}`}
                       disabled={
                         !item.stock.here ||

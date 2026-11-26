@@ -1,0 +1,32 @@
+{
+  "suite": "additional-entry-states-2",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T21:58:42.762086+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "c4abd28623495207eb7f75c3725a26347ba413d181c805ea90a2207bdb58b72f",
+  "workingTreeCodeDiffSha256": "ac41df98ab24d9de564e55f8ec42d7f442c197e7c2771115185cc6267955afe7",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+PASS additional populated-item, document and receiving states with fictional API fixtures
+
+{
+  "suite": "additional-entry-states-2",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T21:58:42.762086+00:00",
+  "finishUtc": "2026-11-24T21:59:02.446966+00:00",
+  "seconds": 19.68,
+  "exitCode": 0,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "c4abd28623495207eb7f75c3725a26347ba413d181c805ea90a2207bdb58b72f",
+  "workingTreeCodeDiffSha256": "ac41df98ab24d9de564e55f8ec42d7f442c197e7c2771115185cc6267955afe7",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/additional-entry-states-2.log"
+}

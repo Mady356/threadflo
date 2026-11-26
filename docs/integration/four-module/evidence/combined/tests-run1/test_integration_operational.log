@@ -1,0 +1,16 @@
+RUN npm run test:production on full canonical migration chain (disposable PG17)
+PASS: single transformation receipt, pending availability, shortage retained for review, exact-row cost finalization and replay without duplicate records
+PASS A: 20 sent, partial receipts, held acceptance, charges, separate allocated payment
+PASS B: different-worker rework, stale accept rejection, no duplicated output/charge
+PASS C: mixed units, 9 accepted/1 held, explicit reservation, cumulative reconciliation, no duplicate delta
+PASS D/E: move, concurrent stock lock, duplicate replay, changed-payload rejection, lost-response status recovery
+PASS E: restricted user branch access, payment denial, cross-tenant denial
+PASS E+: worker deduplication, concurrent receipt and hold decisions, loss review without write-off, moved hold location, additional issue
+{"entity":"00000000-0000-4000-8000-000000000004","job":"dd4cbea4-b75d-41fe-acdf-74e0c9d19bb8","transformation":"8b8c5223-580c-4221-b500-bdf1ab67f2e3","heldOnly":"5e8db932-502a-4a26-8857-38c1fde530c4","issued":"13841f89-90a5-4e6b-bbb4-0681abd5d3e7","location":"bc977586-c012-4319-997d-f5e714143776","destination":"9cc67065-1efc-444f-be7c-8d00a897e01e"}
+RUN npm run test:sales:connected on full canonical migration chain (disposable PG17)
+PASS connected Sales scope: missing authoritative membership, foreign actor/customer, explicit owner branch denial and ungranted Sales branch all refused atomically; provisioned owner and branch-granted Sales employee accepted.
+PASS wholesale quantity/rate → bank-transfer deposit → later balance payment → collection
+PASS: equal/cheaper exchange with explicit residual credit/refund; concurrent last-piece sale, partial handover and competing return; cross-business and revoked-location reads.
+PASS C/E: atomic 6900 return + 12400 replacement + 5500 receipt, duplicate exchange, no duplicate credit, unpaid-original rejection, stockout rollback.
+PASS: counter sale; manual alteration checkout/status/collection without Production jobs; historical linked Sales/Production collection/payment; no free customer stock; anonymous likes/no-purchase; payload-bound retry; original-value held refund.
+{"entity":"20000000-0000-4000-8000-000000000004","location":"20000000-0000-4000-8000-000000000005","counter":"8031fd97-6a3a-416d-81b6-448b64cd546b","mixed":"db9f31d9-38d0-4f4a-b5ec-44a1ef6b3b10","work":"e55bf82a-3e3f-451d-86e8-13dd0a2abeb6"}

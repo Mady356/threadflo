@@ -1,0 +1,24 @@
+{
+  "command": "npm run test:sales:connected",
+  "status": "FAIL",
+  "exitCode": 1,
+  "postgres": "17.11 (Homebrew)",
+  "migrations": 115,
+  "checkout": "/private/tmp/threadflo-sales29-baseline",
+  "fixtureIdentity": {
+    "actor": "20000000-0000-4000-8000-000000000001",
+    "business": "20000000-0000-4000-8000-000000000002",
+    "group": "20000000-0000-4000-8000-000000000003",
+    "entity": "20000000-0000-4000-8000-000000000004",
+    "customer": "20000000-0000-4000-8000-000000000006"
+  },
+  "diagnosis": {
+    "auth_user_exists": true,
+    "legacy_owner_exists": true,
+    "authoritative_profile_role": null,
+    "business_group_matches": true,
+    "branch_matches": true,
+    "customer_matches": true,
+    "explicit_branch_denial": false
+  }
+}

@@ -1,0 +1,268 @@
+/* T11–T18/T29/T30: customer property and service billing, native Manrope/Ajrakh.
+   These selectors intentionally do not restyle ordinary Sales or Production. */
+.tf-app .tf-custody > .tf-task-header,
+.tf-app .sales-v2-service-checkout > .tf-task-header {
+  height: 82px;
+  min-height: 82px;
+  padding: 16px 18px;
+  gap: 10px;
+}
+.tf-app .tf-custody > .tf-task-header .tf-task-context-title h1,
+.tf-app .sales-v2-service-checkout > .tf-task-header .tf-task-context-title h1 {
+  font: 600 18px/28px var(--tf-font);
+}
+.tf-app .tf-custody > .tf-task-header .tf-task-context-title p,
+.tf-app .sales-v2-service-checkout > .tf-task-header .tf-task-context-title p {
+  margin-top: 4px;
+  font: 400 12px/17px var(--tf-font);
+}
+.tf-app
+  :is(.tf-custody, .sales-v2-service-checkout)
+  .sales-v2-custody-footer
+  > .tf-button {
+  width: 100%;
+  flex: none;
+}
+.tf-app
+  :is(.tf-custody, .sales-v2-service-checkout)
+  .sales-v2-custody-footer
+  > strong {
+  line-height: normal;
+}
+.tf-app .tf-custody-intake .sales-v2-custody-subtitle {
+  line-height: 20px;
+  margin: 7px 0 19px;
+}
+.tf-app .tf-custody-intake .sales-v2-custody-field {
+  height: 65px;
+}
+.tf-app .tf-custody-intake .sales-v2-custody-field :is(input, select) {
+  height: 24px;
+  min-height: 24px;
+  margin-top: 4px;
+  padding: 0;
+  font: 600 13px/24px var(--tf-font);
+}
+.tf-app .tf-custody-intake .tf-custody-garment-description {
+  display: flex;
+  height: 24px;
+  margin-top: 4px;
+  white-space: pre;
+  font: 600 13px/24px var(--tf-font);
+}
+.tf-app .tf-custody-intake .tf-custody-garment-editor {
+  position: relative;
+  min-width: 1ch;
+  max-width: calc(100% - 53px);
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+.tf-app .tf-custody-intake .tf-custody-garment-editor > span {
+  display: block;
+  visibility: hidden;
+}
+.tf-app .tf-custody-intake .tf-custody-garment-editor > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0;
+}
+.tf-app .tf-custody-intake .sales-v2-custody-footnote {
+  margin: 24px 0 0;
+  line-height: 21px;
+}
+.tf-app .tf-custody-record .sales-v2-custody-scroll {
+  padding-top: 17px;
+}
+.tf-app .tf-custody-record .sales-v2-custody-context {
+  position: relative;
+  display: block;
+  min-height: 76px;
+  margin-bottom: 19px;
+}
+.tf-app .tf-custody-record .sales-v2-custody-context h2 {
+  line-height: 28px;
+  max-width: 60%;
+}
+.tf-app .tf-custody-record .sales-v2-custody-context > small {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  max-width: 48%;
+  text-align: right;
+  line-height: 20px;
+}
+.tf-app .tf-custody-record .sales-v2-custody-context p {
+  margin: 12px 0 0;
+  padding: 0;
+  line-height: 22px;
+}
+.tf-app .tf-custody-record .sales-v2-custody-scroll h3 {
+  margin-bottom: 11px;
+}
+.tf-app .tf-custody-record .sales-v2-custody-field {
+  height: 65px;
+  margin-bottom: 0;
+}
+.tf-app .tf-custody-record .sales-v2-custody-work {
+  margin: 18px 0 14px;
+  min-height: 73px;
+  gap: 3px;
+}
+.tf-app .tf-custody-record .sales-v2-custody-work small {
+  line-height: 22px;
+}
+.tf-app .tf-custody-record .sales-v2-custody-work strong {
+  line-height: 23px;
+}
+.tf-app
+  .tf-custody-record
+  .sales-v2-custody-scroll
+  h3.tf-custody-history-title {
+  line-height: 25px;
+  margin-bottom: 13px;
+}
+.tf-app .tf-custody-record .sales-v2-custody-event {
+  line-height: 23px;
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-custody-record .sales-v2-custody-quote {
+  margin-top: 9px;
+  line-height: 23px;
+}
+.tf-app .tf-custody-history-link {
+  display: block;
+  min-height: 40px;
+  padding-top: 7px;
+  font: 400 11px/23px var(--tf-font);
+  color: var(--tf-muted);
+  text-decoration: none;
+}
+.tf-app .tf-custody-handover-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 49px;
+  min-height: 49px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid var(--tf-border);
+  background: var(--tf-card);
+  text-align: left;
+  font: 400 12px/21px var(--tf-font);
+}
+.tf-app .tf-custody-handover-entry > span:last-child {
+  width: 18px;
+  font: 400 17px/25px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-custody-handover-modal .tf-overlay {
+  background: transparent;
+}
+.tf-app .tf-custody-handover-modal .tf-sheet {
+  height: 305px;
+  max-height: calc(100dvh - 16px);
+  min-height: 0;
+  border-radius: 18px 18px 0 0;
+  padding: 0 18px 32px;
+  gap: 0;
+}
+.tf-app .tf-custody-handover-modal .tf-grab {
+  margin: 9px auto 5px;
+  width: 42px;
+  height: 4px;
+  flex: none;
+}
+.tf-app .tf-custody-handover-modal .tf-sheet-head {
+  min-height: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  margin: 0 0 31px;
+}
+.tf-app .tf-custody-handover-modal .tf-sheet-head h2 {
+  font: 600 18px/29px var(--tf-font);
+  margin: 0;
+}
+.tf-app .tf-custody-handover-content {
+  font: 400 12px / normal var(--tf-font);
+  flex: none;
+}
+.tf-app .tf-custody-handover-content > strong {
+  display: block;
+  font: 600 13px/23px var(--tf-font);
+}
+.tf-app .tf-custody-handover-content > p {
+  min-height: 24px;
+  margin: 11px 0 0;
+  color: var(--tf-muted);
+}
+.tf-app .tf-custody-handover-content > p + p {
+  margin-top: 19px;
+  color: var(--tf-ink);
+}
+.tf-app .tf-custody-handover-content > .tf-primary {
+  width: 100%;
+  margin-top: 30px;
+}
+.tf-app
+  .tf-custody-handover-modal:has(
+    :is([role="alert"], [role="status"], .tf-custody-recovery)
+  )
+  .tf-sheet {
+  height: auto;
+  min-height: 305px;
+  overflow-y: auto;
+}
+.tf-app .tf-custody-recovery {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.tf-app .sales-v2-service-checkout > .sales-v2-custody-scroll > small {
+  display: block;
+  height: 19px;
+  font: 400 10px / normal var(--tf-font);
+}
+.tf-app .sales-v2-service-checkout h2 {
+  min-height: 31px;
+  margin: 5px 0 0;
+  font: 600 18px / normal var(--tf-font);
+}
+.tf-app .sales-v2-service-checkout .sales-v2-service-customer {
+  min-height: 71px;
+  margin-top: 28px;
+  gap: 7px;
+}
+.tf-app .sales-v2-service-checkout .sales-v2-service-customer small {
+  min-height: 21px;
+  line-height: normal;
+}
+.tf-app .sales-v2-service-checkout .sales-v2-service-customer strong {
+  min-height: 23px;
+  line-height: normal;
+}
+.tf-app .sales-v2-service-checkout h3 {
+  margin: 17px 0 14px;
+  line-height: 24px;
+}
+.tf-app .sales-v2-service-checkout .sales-v2-service-line {
+  margin: 0 0 24px;
+}
+.tf-app .sales-v2-service-review-payment {
+  min-height: 44px;
+  padding-top: 13px;
+}
+.tf-app .sales-v2-service-review-outstanding {
+  padding-top: 8px;
+}
+@media (max-width: 350px) {
+  .tf-app .tf-custody-record .sales-v2-custody-context {
+    min-height: 88px;
+  }
+  .tf-app .tf-custody-record .sales-v2-custody-context > small {
+    font-size: 10px;
+  }
+}

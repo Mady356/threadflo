@@ -1,0 +1,73 @@
+[
+  {
+    "phase": "inflight-put-held",
+    "events": [
+      {
+        "kind": "PUT",
+        "event": "dispatch",
+        "id": "736fcfb5-3e0b-43c8-86b0-92909f1a2082",
+        "at": 1795512564735
+      }
+    ]
+  },
+  {
+    "phase": "inflight-put-released",
+    "events": [
+      {
+        "kind": "PUT",
+        "event": "dispatch",
+        "id": "736fcfb5-3e0b-43c8-86b0-92909f1a2082",
+        "at": 1795512564735
+      },
+      {
+        "kind": "PUT",
+        "event": "settled",
+        "id": "736fcfb5-3e0b-43c8-86b0-92909f1a2082",
+        "status": 200,
+        "at": 1795512565286
+      },
+      {
+        "kind": "POST",
+        "event": "dispatch",
+        "id": "736fcfb5-3e0b-43c8-86b0-92909f1a2082",
+        "at": 1795512565286
+      },
+      {
+        "kind": "POST",
+        "event": "settled",
+        "id": "736fcfb5-3e0b-43c8-86b0-92909f1a2082",
+        "status": 200,
+        "at": 1795512565295
+      }
+    ]
+  },
+  {
+    "phase": "pending-timer-fired-during-post",
+    "events": [
+      {
+        "kind": "POST",
+        "event": "dispatch",
+        "id": "b1a1522c-0d21-4eaa-9331-965b3f733810",
+        "at": 1795512568227
+      }
+    ]
+  },
+  {
+    "phase": "pending-timer-after-post",
+    "events": [
+      {
+        "kind": "POST",
+        "event": "dispatch",
+        "id": "b1a1522c-0d21-4eaa-9331-965b3f733810",
+        "at": 1795512568227
+      },
+      {
+        "kind": "POST",
+        "event": "settled",
+        "id": "b1a1522c-0d21-4eaa-9331-965b3f733810",
+        "status": 200,
+        "at": 1795512568727
+      }
+    ]
+  }
+]

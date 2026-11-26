@@ -1,0 +1,14 @@
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('heading', { name: 'Return goods', exact: true }) to be visible[22m
+[2m    - waiting for "http://localhost:3194/purchase" navigation to finish...[22m
+[2m    - navigated to "http://localhost:3194/purchase"[22m
+
+    at /private/tmp/threadflo-purchase-figma/scripts/purchase-consolidated-browser-tests.cjs:541:6 {
+  log: [
+    "  - waiting for getByRole('heading', { name: 'Return goods', exact: true }) to be visible",
+    '    - waiting for "http://localhost:3194/purchase" navigation to finish...',
+    '    - navigated to "http://localhost:3194/purchase"'
+  ],
+  name: 'TimeoutError'
+}

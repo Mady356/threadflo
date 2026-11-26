@@ -1,0 +1,17 @@
+{
+  "suite": "final-shared-label-compat",
+  "command": [
+    "npm",
+    "run",
+    "test:bridge"
+  ],
+  "startUtc": "2026-11-25T00:09:06.179697+00:00",
+  "finishUtc": "2026-11-25T00:09:10.484362+00:00",
+  "seconds": 4.3,
+  "exitCode": 0,
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "8ff2c0ce96af28278612614d3b3868f84cb41d51da960cfac5c72d0fee9a3d5d",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-shared-label-compat.log"
+}

@@ -1,0 +1,1194 @@
+{
+  "2387:1698": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The copied Review/error frame retains an older hierarchy. Current2047 plus Received items and inline validation is operational; no explicit whole-frame disposition authorizes calling this older layout superseded.",
+    "visualNext": "Obtain a frame-specific precedence decision against current2047; reproduce the selected error layout and attach a fresh comparison. Do not revive Create separate item.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Obtain a frame-specific precedence decision against current2047; reproduce the selected error layout and attach a fresh comparison. Do not revive Create separate item."
+  },
+  "2387:1764": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The copied Review/error frame retains an older hierarchy. Current2047 plus Received items and inline validation is operational; no explicit whole-frame disposition authorizes calling this older layout superseded.",
+    "visualNext": "Obtain a frame-specific precedence decision against current2047; reproduce the selected error layout and attach a fresh comparison. Do not revive Create separate item.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Obtain a frame-specific precedence decision against current2047; reproduce the selected error layout and attach a fresh comparison. Do not revive Create separate item."
+  },
+  "2387:2785": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The copied Review/error frame retains an older hierarchy. Current2047 plus Received items and inline validation is operational; no explicit whole-frame disposition authorizes calling this older layout superseded.",
+    "visualNext": "Obtain a frame-specific precedence decision against current2047; reproduce the selected error layout and attach a fresh comparison. Do not revive Create separate item.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "No separate operational route reproduces this older copied Review composition; current2047 is tested.",
+    "functionalNext": "Resolve this exact frame against the current handoff, then exercise the approved composition. No whole-frame SUPERSEDED decision is assumed.",
+    "severity": "P2",
+    "nextAction": "Obtain a frame-specific precedence decision against current2047; reproduce the selected error layout and attach a fresh comparison. Do not revive Create separate item. Resolve this exact frame against the current handoff, then exercise the approved composition. No whole-frame SUPERSEDED decision is assumed."
+  },
+  "2389:6913": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The copied Review/error frame retains an older hierarchy. Current2047 plus Received items and inline validation is operational; no explicit whole-frame disposition authorizes calling this older layout superseded.",
+    "visualNext": "Obtain a frame-specific precedence decision against current2047; reproduce the selected error layout and attach a fresh comparison. Do not revive Create separate item.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Obtain a frame-specific precedence decision against current2047; reproduce the selected error layout and attach a fresh comparison. Do not revive Create separate item."
+  },
+  "2387:5612": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The copied example enables Add invoice item with missing required invoice/supplier fields. The operational guard keeps it disabled; the later D05 handoff explicitly removes the copied Draft label.",
+    "visualNext": "Confirm the enabled-state example versus the preserved required-field rule. Keep the current validation until an explicit business decision changes it.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Confirm the enabled-state example versus the preserved required-field rule. Keep the current validation until an explicit business decision changes it."
+  },
+  "2387:1838": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The copied example enables Add invoice item with missing required invoice/supplier fields. The operational guard keeps it disabled; the later D05 handoff explicitly removes the copied Draft label.",
+    "visualNext": "Confirm the enabled-state example versus the preserved required-field rule. Keep the current validation until an explicit business decision changes it.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Confirm the enabled-state example versus the preserved required-field rule. Keep the current validation until an explicit business decision changes it."
+  },
+  "2387:6054": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The copied example enables Add invoice item with missing required invoice/supplier fields. The operational guard keeps it disabled; the later D05 handoff explicitly removes the copied Draft label.",
+    "visualNext": "Confirm the enabled-state example versus the preserved required-field rule. Keep the current validation until an explicit business decision changes it.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Confirm the enabled-state example versus the preserved required-field rule. Keep the current validation until an explicit business decision changes it."
+  },
+  "2387:2601": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "Camera lifecycle/retake and preview were exercised with labelled synthetic input. No actual garment photographs or physical camera were supplied; this cannot certify the complete photographic state.",
+    "visualNext": "Use actual authorized garment photos on a target device; verify framing, capture, gallery choice, use/retake, private upload, variant identity and same-draft reload. Preserve original bytes.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Physical camera and complete actual-garment photo acceptance remain unverified. Browser lifecycle, synthetic retake and durable local recovery are separate passing checks.",
+    "functionalNext": "On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload.",
+    "severity": "P2",
+    "nextAction": "Use actual authorized garment photos on a target device; verify framing, capture, gallery choice, use/retake, private upload, variant identity and same-draft reload. Preserve original bytes. On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload."
+  },
+  "2387:2615": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "Camera lifecycle/retake and preview were exercised with labelled synthetic input. No actual garment photographs or physical camera were supplied; this cannot certify the complete photographic state.",
+    "visualNext": "Use actual authorized garment photos on a target device; verify framing, capture, gallery choice, use/retake, private upload, variant identity and same-draft reload. Preserve original bytes.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Physical camera and complete actual-garment photo acceptance remain unverified. Browser lifecycle, synthetic retake and durable local recovery are separate passing checks.",
+    "functionalNext": "On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload.",
+    "severity": "P2",
+    "nextAction": "Use actual authorized garment photos on a target device; verify framing, capture, gallery choice, use/retake, private upload, variant identity and same-draft reload. Preserve original bytes. On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload."
+  },
+  "2387:2635": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "Camera lifecycle/retake and preview were exercised with labelled synthetic input. No actual garment photographs or physical camera were supplied; this cannot certify the complete photographic state.",
+    "visualNext": "Use actual authorized garment photos on a target device; verify framing, capture, gallery choice, use/retake, private upload, variant identity and same-draft reload. Preserve original bytes.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Physical camera and complete actual-garment photo acceptance remain unverified. Browser lifecycle, synthetic retake and durable local recovery are separate passing checks.",
+    "functionalNext": "On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload.",
+    "severity": "P2",
+    "nextAction": "Use actual authorized garment photos on a target device; verify framing, capture, gallery choice, use/retake, private upload, variant identity and same-draft reload. Preserve original bytes. On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload."
+  },
+  "2387:2649": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "Camera lifecycle/retake and preview were exercised with labelled synthetic input. No actual garment photographs or physical camera were supplied; this cannot certify the complete photographic state.",
+    "visualNext": "Use actual authorized garment photos on a target device; verify framing, capture, gallery choice, use/retake, private upload, variant identity and same-draft reload. Preserve original bytes.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Physical camera and complete actual-garment photo acceptance remain unverified. Browser lifecycle, synthetic retake and durable local recovery are separate passing checks.",
+    "functionalNext": "On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload.",
+    "severity": "P2",
+    "nextAction": "Use actual authorized garment photos on a target device; verify framing, capture, gallery choice, use/retake, private upload, variant identity and same-draft reload. Preserve original bytes. On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload."
+  },
+  "2387:2669": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "Camera lifecycle/retake and preview were exercised with labelled synthetic input. No actual garment photographs or physical camera were supplied; this cannot certify the complete photographic state.",
+    "visualNext": "Use actual authorized garment photos on a target device; verify framing, capture, gallery choice, use/retake, private upload, variant identity and same-draft reload. Preserve original bytes.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Physical camera and complete actual-garment photo acceptance remain unverified. Browser lifecycle, synthetic retake and durable local recovery are separate passing checks.",
+    "functionalNext": "On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload.",
+    "severity": "P2",
+    "nextAction": "Use actual authorized garment photos on a target device; verify framing, capture, gallery choice, use/retake, private upload, variant identity and same-draft reload. Preserve original bytes. On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload."
+  },
+  "2387:2679": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "Camera lifecycle/retake and preview were exercised with labelled synthetic input. No actual garment photographs or physical camera were supplied; this cannot certify the complete photographic state.",
+    "visualNext": "Use actual authorized garment photos on a target device; verify framing, capture, gallery choice, use/retake, private upload, variant identity and same-draft reload. Preserve original bytes.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Physical camera and complete actual-garment photo acceptance remain unverified. Browser lifecycle, synthetic retake and durable local recovery are separate passing checks.",
+    "functionalNext": "On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload.",
+    "severity": "P2",
+    "nextAction": "Use actual authorized garment photos on a target device; verify framing, capture, gallery choice, use/retake, private upload, variant identity and same-draft reload. Preserve original bytes. On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload."
+  },
+  "2387:4286": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The real multi-variant receipt shows explicit per-variant allocation fields absent from the compact illustrative card. Those fields prevent guessing which unreceived variant entered stock.",
+    "visualNext": "Approve the compact-card disclosure treatment for explicit M/L custody, then compare this exact partial/incremental state. Retain all allocation/revision guards.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Approve the compact-card disclosure treatment for explicit M/L custody, then compare this exact partial/incremental state. Retain all allocation/revision guards."
+  },
+  "2387:4295": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The real multi-variant receipt shows explicit per-variant allocation fields absent from the compact illustrative card. Those fields prevent guessing which unreceived variant entered stock.",
+    "visualNext": "Approve the compact-card disclosure treatment for explicit M/L custody, then compare this exact partial/incremental state. Retain all allocation/revision guards.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Approve the compact-card disclosure treatment for explicit M/L custody, then compare this exact partial/incremental state. Retain all allocation/revision guards."
+  },
+  "2387:4671": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The real multi-variant receipt shows explicit per-variant allocation fields absent from the compact illustrative card. Those fields prevent guessing which unreceived variant entered stock.",
+    "visualNext": "Approve the compact-card disclosure treatment for explicit M/L custody, then compare this exact partial/incremental state. Retain all allocation/revision guards.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Approve the compact-card disclosure treatment for explicit M/L custody, then compare this exact partial/incremental state. Retain all allocation/revision guards."
+  },
+  "2387:4680": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The real multi-variant receipt shows explicit per-variant allocation fields absent from the compact illustrative card. Those fields prevent guessing which unreceived variant entered stock.",
+    "visualNext": "Approve the compact-card disclosure treatment for explicit M/L custody, then compare this exact partial/incremental state. Retain all allocation/revision guards.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Approve the compact-card disclosure treatment for explicit M/L custody, then compare this exact partial/incremental state. Retain all allocation/revision guards."
+  },
+  "2387:6332": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The unified recorded screen includes the existing Received items inspection row, which these copied full manual examples omit. Actual no-attachment, quantity, source identity and sharing are verified.",
+    "visualNext": "Resolve the manual recorded-row precedence with the current receiving workflow; verify any approved presentation without removing incremental-receipt access.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Resolve the manual recorded-row precedence with the current receiving workflow; verify any approved presentation without removing incremental-receipt access."
+  },
+  "2387:6604": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The unified recorded screen includes the existing Received items inspection row, which these copied full manual examples omit. Actual no-attachment, quantity, source identity and sharing are verified.",
+    "visualNext": "Resolve the manual recorded-row precedence with the current receiving workflow; verify any approved presentation without removing incremental-receipt access.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Resolve the manual recorded-row precedence with the current receiving workflow; verify any approved presentation without removing incremental-receipt access."
+  },
+  "2387:7640": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "Permanent per-piece identities render correctly, with expandable unique-label and actual-paper details beyond the simplified source preview. The real UF UUID barcode requires a supported100\u00d750mm layout; no illustrative barcode replaces it.",
+    "visualNext": "Approve the disclosure treatment and loaded-paper presentation; capture again and physically print/scan the controlled immutable job.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Real issued identity selection, full20/remaining18 quantities, local queue, exact replay, stale/foreign refusal and no stock/finance effects pass. Physical printer output and scan-back were not tested.",
+    "functionalNext": "Load approved paper on the target printer; print the immutable controlled job once, inspect bounds and scan every barcode back to the original piece IDs; retain output evidence.",
+    "severity": "P2",
+    "nextAction": "Approve the disclosure treatment and loaded-paper presentation; capture again and physically print/scan the controlled immutable job. Load approved paper on the target printer; print the immutable controlled job once, inspect bounds and scan every barcode back to the original piece IDs; retain output evidence."
+  },
+  "2387:8480": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "Permanent per-piece identities render correctly, with expandable unique-label and actual-paper details beyond the simplified source preview. The real UF UUID barcode requires a supported100\u00d750mm layout; no illustrative barcode replaces it.",
+    "visualNext": "Approve the disclosure treatment and loaded-paper presentation; capture again and physically print/scan the controlled immutable job.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Real issued identity selection, full20/remaining18 quantities, local queue, exact replay, stale/foreign refusal and no stock/finance effects pass. Physical printer output and scan-back were not tested.",
+    "functionalNext": "Load approved paper on the target printer; print the immutable controlled job once, inspect bounds and scan every barcode back to the original piece IDs; retain output evidence.",
+    "severity": "P2",
+    "nextAction": "Approve the disclosure treatment and loaded-paper presentation; capture again and physically print/scan the controlled immutable job. Load approved paper on the target printer; print the immutable controlled job once, inspect bounds and scan every barcode back to the original piece IDs; retain output evidence."
+  },
+  "2387:8161": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The two real private source pages open, decode, navigate and retain their bytes. The reused viewer exposes additional Rotate/Adjust corners/Download controls beyond the source toolbar.",
+    "visualNext": "Resolve Purchase-only read-only viewer control precedence; compare the approved toolbar on actual source pages without editing the original bytes.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Resolve Purchase-only read-only viewer control precedence; compare the approved toolbar on actual source pages without editing the original bytes."
+  },
+  "2387:7338": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The real original entry is read-only and retains all20 invoiced pieces. Its existing share action adds a footer control beyond the source single Back action.",
+    "visualNext": "Resolve the read-only entry footer against the approved source; retain the explicit canonical Back route and absence of Confirm purchase.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Resolve the read-only entry footer against the approved source; retain the explicit canonical Back route and absence of Confirm purchase."
+  },
+  "2387:10074": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "Actual receiving, return, credit-evidence and correction events belong to the same Purchase and load correctly. Extra truthful event/payment controls and the missing source-example actor caption prevent exact whole-frame certification.",
+    "visualNext": "Confirm which actual events/actor caption belong in this source composition; never invent a Staff member, hide real financial events or borrow history from another Purchase.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Confirm which actual events/actor caption belong in this source composition; never invent a Staff member, hide real financial events or borrow history from another Purchase."
+  },
+  "2389:7103": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "The two source reasons are featured; More reasons preserves three existing business reasons. The additional disclosure is not present in the standalone source sheet.",
+    "visualNext": "Approve preservation/disclosure of existing reasons versus this two-option illustration; do not silently delete business reasons.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Approve preservation/disclosure of existing reasons versus this two-option illustration; do not silently delete business reasons."
+  },
+  "2387:6889": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "These are native operating-system share sheets. No native target-device share sheet was captured, and no browser imitation is supplied.",
+    "visualNext": "On an authorized target mobile device, share the selected actual generated/original files, cancel and choose a destination; verify destination bytes and no financial effects.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Native share handoff, cancellation and destination bytes were not tested on the target operating system. Browser selection/preview/download checks are separate.",
+    "functionalNext": "Complete the target-device native share procedure, including cancellation, selected-file counts, destination byte hashes and unchanged stock/finance.",
+    "severity": "P2",
+    "nextAction": "On an authorized target mobile device, share the selected actual generated/original files, cancel and choose a destination; verify destination bytes and no financial effects. Complete the target-device native share procedure, including cancellation, selected-file counts, destination byte hashes and unchanged stock/finance."
+  },
+  "2387:6907": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "These are native operating-system share sheets. No native target-device share sheet was captured, and no browser imitation is supplied.",
+    "visualNext": "On an authorized target mobile device, share the selected actual generated/original files, cancel and choose a destination; verify destination bytes and no financial effects.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Native share handoff, cancellation and destination bytes were not tested on the target operating system. Browser selection/preview/download checks are separate.",
+    "functionalNext": "Complete the target-device native share procedure, including cancellation, selected-file counts, destination byte hashes and unchanged stock/finance.",
+    "severity": "P2",
+    "nextAction": "On an authorized target mobile device, share the selected actual generated/original files, cancel and choose a destination; verify destination bytes and no financial effects. Complete the target-device native share procedure, including cancellation, selected-file counts, destination byte hashes and unchanged stock/finance."
+  },
+  "2389:6994": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "These are native operating-system share sheets. No native target-device share sheet was captured, and no browser imitation is supplied.",
+    "visualNext": "On an authorized target mobile device, share the selected actual generated/original files, cancel and choose a destination; verify destination bytes and no financial effects.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Native share handoff, cancellation and destination bytes were not tested on the target operating system. Browser selection/preview/download checks are separate.",
+    "functionalNext": "Complete the target-device native share procedure, including cancellation, selected-file counts, destination byte hashes and unchanged stock/finance.",
+    "severity": "P2",
+    "nextAction": "On an authorized target mobile device, share the selected actual generated/original files, cancel and choose a destination; verify destination bytes and no financial effects. Complete the target-device native share procedure, including cancellation, selected-file counts, destination byte hashes and unchanged stock/finance."
+  },
+  "2389:7012": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "No authorized garment photo assets are attached to the actual local Purchase in these three exact shared-photo contexts. Synthetic camera input is not substituted for product photography.",
+    "visualNext": "Attach real authorized M/L/K garment photos to their original variants, then preview/share each exact retained file and verify bytes, selection, Back and no business posts.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Exact real M/L/K shared-photo preview/selection actions have no supplied authorized photographic assets.",
+    "functionalNext": "Attach actual authorized garment photographs to the original variants, then exercise each file preview, select/unselect, share/download and Back action.",
+    "severity": "P2",
+    "nextAction": "Attach real authorized M/L/K garment photos to their original variants, then preview/share each exact retained file and verify bytes, selection, Back and no business posts. Attach actual authorized garment photographs to the original variants, then exercise each file preview, select/unselect, share/download and Back action."
+  },
+  "2389:7024": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "No authorized garment photo assets are attached to the actual local Purchase in these three exact shared-photo contexts. Synthetic camera input is not substituted for product photography.",
+    "visualNext": "Attach real authorized M/L/K garment photos to their original variants, then preview/share each exact retained file and verify bytes, selection, Back and no business posts.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Exact real M/L/K shared-photo preview/selection actions have no supplied authorized photographic assets.",
+    "functionalNext": "Attach actual authorized garment photographs to the original variants, then exercise each file preview, select/unselect, share/download and Back action.",
+    "severity": "P2",
+    "nextAction": "Attach real authorized M/L/K garment photos to their original variants, then preview/share each exact retained file and verify bytes, selection, Back and no business posts. Attach actual authorized garment photographs to the original variants, then exercise each file preview, select/unselect, share/download and Back action."
+  },
+  "2389:7036": {
+    "visualParity": "NOT VERIFIED",
+    "visualNote": "No authorized garment photo assets are attached to the actual local Purchase in these three exact shared-photo contexts. Synthetic camera input is not substituted for product photography.",
+    "visualNext": "Attach real authorized M/L/K garment photos to their original variants, then preview/share each exact retained file and verify bytes, selection, Back and no business posts.",
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Exact real M/L/K shared-photo preview/selection actions have no supplied authorized photographic assets.",
+    "functionalNext": "Attach actual authorized garment photographs to the original variants, then exercise each file preview, select/unselect, share/download and Back action.",
+    "severity": "P2",
+    "nextAction": "Attach real authorized M/L/K garment photos to their original variants, then preview/share each exact retained file and verify bytes, selection, Back and no business posts. Attach actual authorized garment photographs to the original variants, then exercise each file preview, select/unselect, share/download and Back action."
+  },
+  "2387:1047": {
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Physical camera and complete actual-garment photo acceptance remain unverified. Browser lifecycle, synthetic retake and durable local recovery are separate passing checks.",
+    "functionalNext": "On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload.",
+    "visualParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "severity": "P2",
+    "nextAction": "On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload."
+  },
+  "2387:1405": {
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Actual local ingestion/private-source retention and post-verification transport-loss recovery pass. A hosted OCR provider did not complete extraction.",
+    "functionalNext": "Run separately authorized hosted OCR with actual test documents; retain provider outcomes and uncertain fields, and verify manual review/reload without fabricating values.",
+    "visualParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "severity": "P2",
+    "nextAction": "Run separately authorized hosted OCR with actual test documents; retain provider outcomes and uncertain fields, and verify manual review/reload without fabricating values."
+  },
+  "2387:7604": {
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Real issued identity selection, full20/remaining18 quantities, local queue, exact replay, stale/foreign refusal and no stock/finance effects pass. Physical printer output and scan-back were not tested.",
+    "functionalNext": "Load approved paper on the target printer; print the immutable controlled job once, inspect bounds and scan every barcode back to the original piece IDs; retain output evidence.",
+    "visualParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "severity": "P2",
+    "nextAction": "Load approved paper on the target printer; print the immutable controlled job once, inspect bounds and scan every barcode back to the original piece IDs; retain output evidence."
+  },
+  "2387:7622": {
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Real issued identity selection, full20/remaining18 quantities, local queue, exact replay, stale/foreign refusal and no stock/finance effects pass. Physical printer output and scan-back were not tested.",
+    "functionalNext": "Load approved paper on the target printer; print the immutable controlled job once, inspect bounds and scan every barcode back to the original piece IDs; retain output evidence.",
+    "visualParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "severity": "P2",
+    "nextAction": "Load approved paper on the target printer; print the immutable controlled job once, inspect bounds and scan every barcode back to the original piece IDs; retain output evidence."
+  },
+  "2387:9970": {
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Actual distinct-supplier context, disabled empty-match action and authenticated manual permanent-barcode lookup are tested. Physical optical barcode decoding was not tested.",
+    "functionalNext": "Scan real permanent labels using a target camera/scanner; verify eligible original Purchase/variant/custody, ambiguous/foreign refusal and explicit Use matched item before selection.",
+    "visualParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "severity": "P2",
+    "nextAction": "Scan real permanent labels using a target camera/scanner; verify eligible original Purchase/variant/custody, ambiguous/foreign refusal and explicit Use matched item before selection."
+  },
+  "2387:9981": {
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Actual distinct-supplier context, disabled empty-match action and authenticated manual permanent-barcode lookup are tested. Physical optical barcode decoding was not tested.",
+    "functionalNext": "Scan real permanent labels using a target camera/scanner; verify eligible original Purchase/variant/custody, ambiguous/foreign refusal and explicit Use matched item before selection.",
+    "visualParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "severity": "P2",
+    "nextAction": "Scan real permanent labels using a target camera/scanner; verify eligible original Purchase/variant/custody, ambiguous/foreign refusal and explicit Use matched item before selection."
+  },
+  "2387:9992": {
+    "functionalParity": "NOT VERIFIED",
+    "functionalNote": "Actual distinct-supplier context, disabled empty-match action and authenticated manual permanent-barcode lookup are tested. Physical optical barcode decoding was not tested.",
+    "functionalNext": "Scan real permanent labels using a target camera/scanner; verify eligible original Purchase/variant/custody, ambiguous/foreign refusal and explicit Use matched item before selection.",
+    "visualParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "severity": "P2",
+    "nextAction": "Scan real permanent labels using a target camera/scanner; verify eligible original Purchase/variant/custody, ambiguous/foreign refusal and explicit Use matched item before selection."
+  },
+  "2389:7048": {
+    "visualParity": "FAIL",
+    "visualNote": "The linked shared Item Master uses the current shared master layout, not the retained Purchase-frame Item details hierarchy. Actual canonical item identity and navigation pass.",
+    "visualNext": "Coordinate the approved shared master layout with More PR#33 and the integration owner. Do not modify another branch or silently replace the shared Sales/Production master experience.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Coordinate the approved shared master layout with More PR#33 and the integration owner. Do not modify another branch or silently replace the shared Sales/Production master experience."
+  },
+  "2389:7090": {
+    "visualParity": "FAIL",
+    "visualNote": "The linked shared Supplier page uses tabs, metrics and contact cards instead of the retained Purchase-frame Supplier details hierarchy. Actual authorized supplier identity and navigation pass.",
+    "visualNext": "Coordinate the approved shared master layout with More PR#33 and the integration owner. Do not modify another branch or silently replace the shared Sales/Production master experience.",
+    "functionalParity": "PASS",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Coordinate the approved shared master layout with More PR#33 and the integration owner. Do not modify another branch or silently replace the shared Sales/Production master experience."
+  },
+  "2387:557": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:569": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:581": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:596": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:609": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:622": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:635": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:648": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:1117": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:1251": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:1532": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:1550": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:1557": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:1564": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:2047": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:2115": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:2153": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:2166": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:2230": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:2241": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:2305": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:2326": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:2410": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:2484": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:2573": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:2691": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:3027": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:3058": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:3206": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:3283": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:3431": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:3579": {
+    "visualParity": "NOT VERIFIED",
+    "functionalParity": "PASS",
+    "visualNote": "The duplicate decision now occupies the native top layer and its canonical original link is clickable. The retained separate-record financial-consequence explanation and current supplier row styling differ from the compact source sheet.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "P2",
+    "nextAction": "Resolve compact duplicate-sheet presentation and existing consequence disclosure before exact visual acceptance; retain the passing actual409 refusal, visible decision, canonical link and no-effects assertions.",
+    "visualNext": "Resolve the compact supplier row and where the existing separate-record consequence explanation must appear before final confirmation; preserve the duplicate/replay guards and original record identity."
+  },
+  "2387:4277": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:4304": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:4372": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:4440": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:4449": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:4458": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:4467": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:4535": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:4603": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:4689": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:4739": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:4789": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:4839": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:4847": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:5665": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:5703": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:5724": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:5777": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:5845": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:5909": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:5973": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:6041": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:6107": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:6255": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:6379": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:6527": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:6651": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:6770": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2389:6979": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:7291": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:7486": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:8203": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:8218": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:8239": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:8254": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:8269": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:8335": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:8341": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:8357": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:8383": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:8409": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9266": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9277": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9302": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9327": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9352": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9373": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9398": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9427": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9486": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9545": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9604": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9659": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9714": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9738": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9762": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9786": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9810": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9846": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9882": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9918": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9954": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:9962": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:10003": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:10027": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:10041": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:10101": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:10137": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:10186": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  },
+  "2387:10235": {
+    "visualParity": "PASS",
+    "functionalParity": "PASS",
+    "visualNote": "Coordinator compared this exact raw source/runtime pair after excluding only illustrative source OS chrome. Header, hierarchy, fields/cards, actions, spacing and overflow are verified within the cited local fixture. Actual references, dates, quantities, metadata and missing attachments remain truthful test-data differences; handoff D03/D05 overrides only their explicitly obsolete elements.",
+    "functionalNote": "The exact state is exercised in its linked browser/PDF action trace. UI fixture actions and actual Auth/API/Postgres/private Storage transactions are labelled separately; no component-existence or screenshot-only inference certifies behavior.",
+    "severity": "None",
+    "nextAction": "Retain the cited exact-state regression and source-byte evidence; complete any separately listed hardware/provider acceptance without inferring it from this local PASS."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "suite": "final-photo-contexts-actual",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_LOCAL_E2E_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-legacy-photo-contexts",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:39:42.490129+00:00",
+  "finishUtc": "2026-11-25T00:40:05.767124+00:00",
+  "seconds": 23.28,
+  "exitCode": 0,
+  "codeRevision": "09bb555a71b94439cd2424162603434109dcb989",
+  "sourceManifestSha256": "60784759c16f9ebc7a33a692bd2f13fb99113079d9e90f0a7955ac375ca1959d",
+  "workingTreeCodeDiffSha256": "fd509754944dddd8a07eaa808fd2c431d5e5ebf88e2576e127d005f76b1864bb",
+  "gitStatusAtStart": " M scripts/purchase-local-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-photo-contexts-actual.log"
+}

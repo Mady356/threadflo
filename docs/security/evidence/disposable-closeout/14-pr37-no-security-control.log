@@ -1,0 +1,20 @@
+RUN npm run test:sales:catalogue on main104 WITHOUT security candidate (unchanged application/test source), fresh disposable PG17
+
+> satvaseekr-os@0.1.0 test:sales:catalogue
+> node --import tsx scripts/sales-catalogue-tests.ts
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'Blue Chanderi Saree-1cf12f62'
+- 'CAT-CH-01'
+
+    at main (/private/tmp/threadflo-closeout-security-test/scripts/sales-catalogue-tests.ts:114:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Blue Chanderi Saree-1cf12f62',
+  expected: 'CAT-CH-01',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

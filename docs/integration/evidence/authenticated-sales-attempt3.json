@@ -1,0 +1,126 @@
+{
+  "result": "FAIL",
+  "at": "2026-11-24T07:24:46.322Z",
+  "auth": "Actual local Supabase Auth password sessions/JWTs and SSR browser cookies; no development actor adapter",
+  "hostedMutation": false,
+  "merchantData": false,
+  "browserPlugin": "Not available; existing Playwright with system Chrome",
+  "checks": [
+    {
+      "id": "AUTH-1",
+      "result": "PASS",
+      "entry": "Admin provisioning + actual Auth password sign-in + getUser + Next order/fulfilment",
+      "observed": "Nine distinct real Auth identities with authoritative user_profiles; Sales JWT saved demand; exact target absent from initial bounded page"
+    },
+    {
+      "id": "AUTH-2",
+      "result": "PASS",
+      "entry": "Actual JWT GET exact barcode and unauthorized POST reservation",
+      "roles": [
+        {
+          "actor": "owner",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "admin",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "manager",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "sales",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "noItem",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "purchase",
+          "expected": 403,
+          "actual": 403
+        },
+        {
+          "actor": "inventory",
+          "expected": 403,
+          "actual": 403
+        },
+        {
+          "actor": "branchDenied",
+          "expected": 403,
+          "actual": 403
+        },
+        {
+          "actor": "crossBusiness",
+          "expected": 403,
+          "actual": 403
+        },
+        {
+          "actor": "signedOut",
+          "expected": 401,
+          "actual": 401
+        }
+      ],
+      "observed": "Scoped unique lookup, wrong-line ineligibility, foreign barcode indistinguishable from unknown; zero scoped public-table changes including all stock/reservation/audit rows"
+    },
+    {
+      "id": "AUTH-3",
+      "result": "PASS",
+      "entry": "/login → real GoTrue password sign-in → SSR cookies → actual /api/auth/me and /api/workspace/bootstrap",
+      "observed": "Sales identity and supabase source verified; no local actor storage/cookie; meaningful fulfilment page/title"
+    },
+    {
+      "id": "AUTH-4",
+      "result": "PASS",
+      "entry": "Actual cookie-authenticated barcode selection → intervening synthetic piece revision → Confirm reservation",
+      "observed": "409 stale exact-piece refusal; every scoped public table unchanged by rejected command"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "actual-jwt-exact-barcode-390",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/86866279/actual-jwt-exact-barcode-390.png",
+      "sha256": "6f09bfa2cb446f3a50057d927c67bb43b4a89943991419733152327b525e927f"
+    },
+    {
+      "name": "actual-jwt-stale-reserve-390",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/86866279/actual-jwt-stale-reserve-390.png",
+      "sha256": "e298104833c2ec4571ba7ba187842dde6cbf520fe63de232f811b51d0c6d023e"
+    }
+  ],
+  "phase": "browser reserve and invoice recovery",
+  "base": "http://localhost:3209",
+  "supabase": "http://127.0.0.1:55561",
+  "run": "86866279",
+  "screenshotDirectory": "/private/tmp/threadflo-sales-auth-acceptance/86866279",
+  "commit": "e5e862167d24873c157030f950af90133b6cfec4",
+  "viewports": [
+    "390x844",
+    "1280x900"
+  ],
+  "fixture": {
+    "business": "c0a7d4fb-aaf2-46ff-8052-01b321130396",
+    "group": "c0a7d4fb-aaf2-46ff-8052-01b321130396",
+    "entity": "4104dc06-833b-4e50-a0be-739dbcda6ee9",
+    "otherEntity": "c0697991-5ef6-41a3-ba7f-a62578dc836d",
+    "foreignEntity": "d858b328-9bf6-416d-97b2-d9254fba4106",
+    "product": "d89254bf-c344-40a9-adce-1fa7aaddbf56",
+    "order": "668022d1-1d99-4fb6-90b2-3dde2a32973a",
+    "correctLine": "38cb4ce4-bece-4409-8951-940f70069238",
+    "otherLine": "97b30e5d-cef9-4f13-81b3-412c1338acf9",
+    "targetStock": "fe527e37-a4ab-4b80-9d41-0dcac5420ab2",
+    "syntheticReadyPieces": 205
+  },
+  "failure": {
+    "phase": "browser reserve and invoice recovery",
+    "message": "locator.click: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Review invoice', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button disabled type=\"button\" data-tf-action=\"primary\" class=\"tf-button tf-action-primary tf-primary \">Review invoice</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    116 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m        - element is not enabled\u001b[22m\n\u001b[2m      - retrying click action\u001b[22m\n\u001b[2m        - waiting 500ms\u001b[22m\n"
+  },
+  "completedAt": "2026-11-24T07:26:08.482Z"
+}

@@ -1,0 +1,17 @@
+{
+  "suite": "final-label-types",
+  "command": [
+    "npx",
+    "tsc",
+    "--noEmit"
+  ],
+  "startUtc": "2026-11-25T00:06:16.904347+00:00",
+  "finishUtc": "2026-11-25T00:06:38.576264+00:00",
+  "seconds": 21.67,
+  "exitCode": 0,
+  "codeRevision": "f79861642c8aeaa3148dc615b2770910f1a9ba58",
+  "sourceManifestSha256": "25075b34d2b1e4471b76931aeff810fbc4bd4355d339fd4963a5c3ef828274c1",
+  "workingTreeCodeDiffSha256": "6e06994393fe8c9a8e34c7beff63ee1b2a3c782d217cacff3e795c4354ab421e",
+  "gitStatusAtStart": " M app/api/retail/purchase-labels/route.ts\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M next-env.d.ts\n M scripts/retail-purchase-browser-tests.cjs\n M tsconfig.json\n M vercel.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-label-types.log"
+}

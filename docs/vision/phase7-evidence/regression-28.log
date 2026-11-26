@@ -1,0 +1,10 @@
+
+> satvaseekr-os@0.1.0 test:vision-phase7-worker
+> python3 scripts/vision-model-timing-tests.py && node --import tsx scripts/vision-phase7-worker-tests.ts
+
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.005s
+
+OK
+PASS Phase7 worker failures, exact job/attempt lineage, immutable measurement requirement, real roster denominators, recall@K, false matches, novel abstention, unresolved rankings, family/condition metrics and uncertainty (engineering fixtures)

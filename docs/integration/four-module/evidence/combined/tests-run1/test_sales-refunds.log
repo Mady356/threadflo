@@ -1,0 +1,1 @@
+PASS deferred physical refund obligations; no false payment on return; partial/split settlement and exact replay; stale/overpayment/date/role/entity fences; actual receipt methods; original invoice/stock/movements unchanged; legacy refunds retain their original paid state; account payable clears only once.

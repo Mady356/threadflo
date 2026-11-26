@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {fulfilmentPlanningSource} from "../lib/production/fulfilment-plan";
+import type {UnplannedOrder} from "../lib/production/demand-planning";
+import {createRequire} from "node:module";
+const require=createRequire(import.meta.url),{fulfilmentFixture}=require("./fixtures/sales-fulfilment-v2.cjs");
+const {state}=fulfilmentFixture("handed"),custom=state.order.lines.find((line:any)=>line.fulfilment==="Make"),pending:UnplannedOrder={id:state.order.id,reference:state.order.reference,sourceKind:"order",revision:state.order.revision,customer:state.order.customer.name,lines:[custom]};
+const result=fulfilmentPlanningSource(state,pending,state.order.entity);assert.equal(result.excluded,3);assert.equal(result.alreadyAvailable,true);assert.equal(result.state.order.lines.length,3,"Make-only demand cannot erase whole SO context");
+const foreign=structuredClone(state);foreign.order.id="00000000-0000-4000-8000-000000000099";assert.throws(()=>fulfilmentPlanningSource(foreign,pending,state.order.entity),/could not be verified/);
+const stale=structuredClone(state);stale.order.revision++;assert.throws(()=>fulfilmentPlanningSource(stale,pending,state.order.entity),/demand changed/);
+const cancelled=structuredClone(state);cancelled.order.status="cancelled";assert.throws(()=>fulfilmentPlanningSource(cancelled,pending,state.order.entity),/demand changed/);
+const malformed=structuredClone(state);malformed.order.lines[0].invoiced=999;assert.throws(()=>fulfilmentPlanningSource(malformed,pending,state.order.entity),/could not be verified/);
+const bounded=structuredClone(state);bounded.hasMore=true;assert.equal(fulfilmentPlanningSource(bounded,pending,state.order.entity).alreadyAvailable,false,"An incomplete stock projection never proves availability");
+const changed=structuredClone(pending);changed.lines[0].quantity=999;assert.throws(()=>fulfilmentPlanningSource(state,changed,state.order.entity),/demand changed/);
+console.log("PASS fulfilment planning whole-source identity/revision/status, actual ready-made exclusion, bounded availability, malformed/foreign/stale/over-quantity fail closed.");

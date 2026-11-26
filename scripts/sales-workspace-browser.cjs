@@ -19,7 +19,7 @@ let browser;
   const b=req.postDataJSON(),old=records.get(b.id);if(old&&old.revision!==b.revision)return route.fulfill({status:409,json:{error:'Revision conflict'}});
   const record={...old,id:b.id,document:b.document||old.document,revision:(old?.revision||0)+1,status:b.action==='confirm'?'confirmed':old?.status||'active',sale_id:old?.sale_id||null,total:old?.total||0,paid:old?.paid||0,returned:old?.returned||0,fulfilled:false,updated_at:new Date().toISOString(),events:old?.events||[],created_at:old?.created_at||new Date().toISOString()};
   if(b.action==='confirm'){record.total=9300;record.paid=7000;record.sale_id='mock-sale';record.events=[{id:b.eventId,kind:'confirm',created_at:new Date().toISOString()}];record.receipts=b.document.payments.map(p=>({...p,status:'staff_recorded'}));record.lines=b.document.document.lines.map(l=>({id:l.id,snapshot:l,quantity:1,total:l.rate,handed:l.service?0:1,returned:0,task_id:l.service?'mock-task':null}));}
-  if(b.action==='return'){record.returned=6900;record.paid=100;record.events=[...record.events,{id:b.eventId,kind:'return',created_at:new Date().toISOString()}];record.lines[0].returned=1;}
+  if(b.action==='return'){record.returned=6900;record.paid=100;record.events=[...record.events,{id:b.eventId,kind:'return',created_at:new Date().toISOString()}];record.lines[0].returned=1;record.credits=[...(record.credits||[]),{event_id:b.eventId,line_id:record.lines[0].id,amount:6900}];}
   records.set(b.id,record);
   // Persist the command, then lose its response: the client must reconcile.
   if(['confirm','return'].includes(b.action))return route.fulfill({status:503,json:{error:'Simulated lost response'}});

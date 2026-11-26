@@ -47,8 +47,10 @@ import {
 } from "./CataloguePanels";
 import "./passport-overview.css";
 import "./item-master.css";
+import {MoreItemOverview} from './MoreItemOverview';
 
-type Props = {
+export type PassportOverviewProps = {
+  more?: boolean;
   data: PassportData;
   stock: PassportStock | null;
   stockError: string;
@@ -75,7 +77,10 @@ type Props = {
 const tabs = ["Overview", "Stock", "Pricing", "History"] as const;
 type Section =
   (typeof tabs)[number] | "Photos & Documents" | "Codes & labels" | "Variants";
-export function PassportOverview(props: Props) {
+export function PassportOverview(props: PassportOverviewProps) {
+  return props.more ? <MoreItemOverview {...props}/> : <StandardPassportOverview {...props}/>;
+}
+function StandardPassportOverview(props: PassportOverviewProps) {
   const { data, stock, image, photos, selected } = props,
     p = data.profile,
     auth = useAuth();
@@ -501,6 +506,7 @@ export function PassportOverview(props: Props) {
               How is availability calculated?
               <ChevronRight size={16} />
             </button>
+            <a className="im-link-row" href={`/more/products/${data.product.id}/journey`}>Stock journey <ChevronRight size={16} /></a>
           </>
         ) : null}
         {["Pricing", "Codes & labels", "Variants"].includes(tab) && !context ? (
@@ -515,7 +521,7 @@ export function PassportOverview(props: Props) {
           <CataloguePricing data={context} onSaved={catalogue.reload} />
         ) : null}
         {tab === "Codes & labels" && context ? (
-          <CatalogueCodes data={context} title={data.product.title} />
+          <CatalogueCodes data={context} title={data.product.title} entity={data.product.entity} />
         ) : null}
         {tab === "Variants" && context ? (
           <CatalogueVariants data={context} canCreate={data.canEdit} />

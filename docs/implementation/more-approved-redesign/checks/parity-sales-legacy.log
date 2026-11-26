@@ -1,0 +1,5 @@
+
+> satvaseekr-os@0.1.0 test:sales:legacy
+> node --import tsx scripts/sales-workspace-tests.ts
+
+PASS: tax-inclusive fixture, cash change, independent reactions, duplicate pieces, explicit context, save/close without posting, atomic stock, receipts, fulfilment, alterations exactly once, stale revisions, return limits/condition, original values, exchange credit and role isolation.

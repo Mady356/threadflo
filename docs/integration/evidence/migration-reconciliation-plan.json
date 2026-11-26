@@ -1,0 +1,1676 @@
+{
+  "scope": "Matched captured public application catalogue, except explicit platform/vector limitations; synthetic rows only, no production restore",
+  "schemaDifferences": [
+    {
+      "key": "constraints:visual_embeddings.visual_embeddings_check",
+      "expected": {
+        "definition": "CHECK (vector_dims(embedding) = dimension)",
+        "name": "visual_embeddings_check",
+        "table": "visual_embeddings",
+        "type": "c"
+      },
+      "actual": {
+        "definition": "CHECK (vector_dims(embedding::real[]) = dimension)",
+        "name": "visual_embeddings_check",
+        "table": "visual_embeddings",
+        "type": "c"
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "eventTriggers:issue_graphql_placeholder",
+      "expected": {
+        "enabled": "O",
+        "event": "sql_drop",
+        "function": "set_graphql_placeholder()",
+        "name": "issue_graphql_placeholder"
+      },
+      "actual": null,
+      "status": "ABSENT"
+    },
+    {
+      "key": "eventTriggers:pgrst_ddl_watch",
+      "expected": {
+        "enabled": "O",
+        "event": "ddl_command_end",
+        "function": "pgrst_ddl_watch()",
+        "name": "pgrst_ddl_watch"
+      },
+      "actual": null,
+      "status": "ABSENT"
+    },
+    {
+      "key": "eventTriggers:pgrst_drop_watch",
+      "expected": {
+        "enabled": "O",
+        "event": "sql_drop",
+        "function": "pgrst_drop_watch()",
+        "name": "pgrst_drop_watch"
+      },
+      "actual": null,
+      "status": "ABSENT"
+    },
+    {
+      "key": "eventTriggers:issue_pg_cron_access",
+      "expected": {
+        "enabled": "O",
+        "event": "ddl_command_end",
+        "function": "grant_pg_cron_access()",
+        "name": "issue_pg_cron_access"
+      },
+      "actual": null,
+      "status": "ABSENT"
+    },
+    {
+      "key": "eventTriggers:issue_pg_net_access",
+      "expected": {
+        "enabled": "O",
+        "event": "ddl_command_end",
+        "function": "grant_pg_net_access()",
+        "name": "issue_pg_net_access"
+      },
+      "actual": null,
+      "status": "ABSENT"
+    },
+    {
+      "key": "eventTriggers:issue_pg_graphql_access",
+      "expected": {
+        "enabled": "O",
+        "event": "ddl_command_end",
+        "function": "grant_pg_graphql_access()",
+        "name": "issue_pg_graphql_access"
+      },
+      "actual": null,
+      "status": "ABSENT"
+    },
+    {
+      "key": "extensions:vector",
+      "expected": {
+        "name": "vector",
+        "schema": "extensions",
+        "version": "0.8.0"
+      },
+      "actual": null,
+      "status": "ABSENT"
+    },
+    {
+      "key": "extensions:uuid-ossp",
+      "expected": {
+        "name": "uuid-ossp",
+        "schema": "extensions",
+        "version": "1.1"
+      },
+      "actual": null,
+      "status": "ABSENT"
+    },
+    {
+      "key": "extensions:pg_stat_statements",
+      "expected": {
+        "name": "pg_stat_statements",
+        "schema": "extensions",
+        "version": "1.11"
+      },
+      "actual": null,
+      "status": "ABSENT"
+    },
+    {
+      "key": "extensions:supabase_vault",
+      "expected": {
+        "name": "supabase_vault",
+        "schema": "vault",
+        "version": "0.3.1"
+      },
+      "actual": null,
+      "status": "ABSENT"
+    }
+  ],
+  "unmodeledApplicationDifferences": [],
+  "candidateSteps": [
+    {
+      "stage": "security-only",
+      "sha256": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930",
+      "result": "PASS"
+    },
+    {
+      "stage": "draft historical gap DDL (017 accounting + 020 unique index/future default)",
+      "sha256": "19da85eb48cec15c7c2a2786a0198d614ae19232c7f5d3cd2288e79a0c7c6110",
+      "result": "PASS"
+    },
+    {
+      "stage": "105_vision_capture_sessions.sql",
+      "sha256": "32ac4c5ca789c50845a2ae397695fd3a28eaacad870d86df9248107ec22bb608",
+      "result": "PASS"
+    },
+    {
+      "stage": "106_vision_region_observations.sql",
+      "sha256": "2a7cd2db8b6755b3272a37413b4e1d9984dc493683aa2ea89b2ba46e6632af78",
+      "result": "PASS"
+    },
+    {
+      "stage": "107_vision_region_specialist_evidence.sql",
+      "sha256": "a9103bb5815bce3069283909129d518b210cfbbd1c8dabcefd10e66de643dce2",
+      "result": "PASS"
+    },
+    {
+      "stage": "108_vision_motif_reference_gallery.sql",
+      "sha256": "53dd9a7933b9158bdbd908c1b09c4c1ad0710a1161f9e540255484fd997aad42",
+      "result": "PASS"
+    },
+    {
+      "stage": "109_vision_motif_identities.sql",
+      "sha256": "9aecf11d130ae0fcb96ae598edaa484c4e793adac218959339e3a92000d72aac",
+      "result": "PASS"
+    },
+    {
+      "stage": "110_vision_evaluation_learning.sql",
+      "sha256": "691bfcacec72ed2c9c98bb49d63a6acc226ab22c7649565049750ca15860da86",
+      "result": "PASS"
+    },
+    {
+      "stage": "111_vision_product_motif_links.sql",
+      "sha256": "54028cb1ceee0da11e0c81ede72395602fb139b7597d185ee6fbcf86dffe46f5",
+      "result": "PASS"
+    },
+    {
+      "stage": "112_vision_verified_evaluation.sql",
+      "sha256": "e1765b92590fb0fdac7ee460da21a337ef88da85503d7d7d464d264955b02621",
+      "result": "PASS"
+    },
+    {
+      "stage": "113_vision_attribute_promotions.sql",
+      "sha256": "a1e880facc0bf731c277d283659eff7b40a22088f74a6609cfce6ec8e40436e1",
+      "result": "PASS"
+    },
+    {
+      "stage": "114_vision_verified_evaluation_trust.sql",
+      "sha256": "6e46944c448c7bd140bfa6f0d92ef93988b9e28d239816b40ad8eac7ac7854eb",
+      "result": "PASS"
+    },
+    {
+      "stage": "115_vision_function_grants.sql",
+      "sha256": "1914620b6351935a32544939531668b7730fcd41100f582ef8c34904c04f6fd4",
+      "result": "PASS"
+    },
+    {
+      "stage": "116_vision_live_gallery_eligibility.sql",
+      "sha256": "993abe5f72c9b0763ccdb04629e58e1e49ab19e8e942c2487550cb065a9de55b",
+      "result": "PASS"
+    },
+    {
+      "stage": "117_vision_promotion_search_path.sql",
+      "sha256": "14c0fd3b4a04437272f6c25286ec13271babedbccee81a00a71523a24a043953",
+      "result": "PASS"
+    },
+    {
+      "stage": "118_vision_snapshot_review_join.sql",
+      "sha256": "343de66a67cba6697c8ea86f1061da492e1d80bd9f84a585affcfa0cc090f441",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261120194245_purchase_receiving_completion.sql",
+      "sha256": "fae78645547338fcf9a6bbc1430697e392086d544f3c97a1b6faab7c39849d05",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261120195352_purchase_return_batches.sql",
+      "sha256": "470aa0731fb602c9f04c524067650ebd23224b6acf9f87bf8d15b7cb4a5b57bb",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261120202305_purchase_financial_adjustments.sql",
+      "sha256": "0b87beb96ef655ac3ad14c60ca3af1804eaf07615c32a90ae9595a5d3310c449",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261120221005_purchase_supplier_design_grouping.sql",
+      "sha256": "b29aea1b93b89bd5e213ad34f69c87bdf037b638175cbeedcb89df6e25fea2ec",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261120222635_purchase_retained_unit_financial_basis.sql",
+      "sha256": "7d287a59bbe52bd53ae86f543c36227489350e444107927f1da2c66497d4c12a",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261120230039_purchase_amount_accounting_export.sql",
+      "sha256": "2b02e32cd3c425c19058e44a9b03ab5c2a68a9ca0df9adf12aea44adf6bfcf1b",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261120233720_purchase_item_details_and_colours.sql",
+      "sha256": "dc40e488651780dde3c753951c1ffb15dcad1445571ee0ccca8563247b95b736",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261122052428_production_incremental_receipts.sql",
+      "sha256": "7f7778ceb8c6a5afe3ae6dedb57b84646b2f2b4bb8f3e29f9908f48c34fe4baa",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261122052434_production_planning_allocations.sql",
+      "sha256": "f0177716de1ac8d57f161686db4e61d6378c75e3bc052dabf1128c419d7a7601",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261122053021_production_transfer_completion.sql",
+      "sha256": "dbd0d18e3e5b26ebfb4d70d768107ffac64c43dccd6f2db0cfbf965c89d37088",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123084953_sales_v2_production_junction.sql",
+      "sha256": "85532cf4dbb563eca2221cddec547be914792526ce845d2fd145a8357287d245",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123085926_sales_v2_financial_events.sql",
+      "sha256": "0d5e444980269654d2b20c79e10d61b0181a0fa19b9a61438aed545b2cab0c68",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123085927_sales_v2_fulfilment_events.sql",
+      "sha256": "b6437aec9a79cfb0187b64c999153e385d5e8247890a6bdcda4412cc1f896906",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123085928_sales_v2_customer_custody.sql",
+      "sha256": "0436f6712ca34c6ac0a089a0ee14fcc71aa232b6b8005807fabf63504306e7a5",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123085929_sales_v2_reference_versions.sql",
+      "sha256": "1968ba6264db0a8f663039cc36d9e48fb542d92ea94cbd9ca300e573368ba2ee",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123122428_sales_v2_purchase_candidate_paging.sql",
+      "sha256": "472121d60671c16d9669a2e62652e0172293db22262c4b51455fa247286dab54",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123195359_sales_v2_invoice_index.sql",
+      "sha256": "b42f93187ab15d485361a389d74da5cb4728e9581bf3bd42c61cbec2444dd726",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123203427_sales_v2_collection_documents.sql",
+      "sha256": "4ab9f4016bca9e94a241451e3cffa808a86154bc9c0c7e957381a19b57e5226d",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123220000_sales_v2_order_link_guards.sql",
+      "sha256": "8970f565338c03b2cb4a3ab37202f1ce195641e62a6d773182d07f538b593d73",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123221000_sales_v2_unit_vocabulary.sql",
+      "sha256": "0e88e03fabf83b4a6b0c24e035de180f44d4b37fa8ad21b755ccda33209c7d5b",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123222000_sales_v2_ready_barcode_lookup.sql",
+      "sha256": "8747bc0c23b6f9e2b6ead526a7d7c06c23620823f12e976df5bae452fcb49c35",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123223000_vision_independent_review_dataset.sql",
+      "sha256": "ba45bc1cc8d8cf826b6b4af248912e9ac91ce44ae6c88621c50ce4348582b563",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123224000_vision_worker_execution_evidence.sql",
+      "sha256": "1bf851c3e88dd660f5ed888474830c3f76e0d1a0f45a7cd0d1c71257298d66bf",
+      "result": "PASS"
+    },
+    {
+      "stage": "20261123235900_security_client_role_baseline.sql",
+      "sha256": "c32e99f3c8174851b2b944034c6de891aff01b2dc7160830c3797831dca2cfdd",
+      "result": "PASS"
+    }
+  ],
+  "securityPath": "/private/tmp/threadflo-security/supabase/migrations/20261124064921_production_stock_security_remediation.sql",
+  "securitySha256": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930",
+  "postconditions": {
+    "anon_stock": false,
+    "authenticated_stock": false,
+    "service_stock": true,
+    "anon_view": false,
+    "authenticated_view": false,
+    "rlsless_tables": 0,
+    "visit_outer_wrapper": true,
+    "visit_inner_wrapper": true
+  },
+  "witnessBefore": {
+    "businesses": {
+      "count": 1,
+      "hash": "be6d2db5e09b6c342e908bf0d9bb34ce"
+    },
+    "business_groups": {
+      "count": 1,
+      "hash": "c7bcfa419b5fa026cc7184ede1766ff0"
+    },
+    "company_entities": {
+      "count": 1,
+      "hash": "9bf8ca4e94cc089f0de77ad9251a6120"
+    },
+    "inventory_locations": {
+      "count": 1,
+      "hash": "7e23e7d26e3b90441a31271b404f06a3"
+    },
+    "products": {
+      "count": 1,
+      "hash": "d2bbdd09895a4cbd17796bddad98fc76"
+    },
+    "customers": {
+      "count": 1,
+      "hash": "9ecdbe578d3af1a9bb70809dac5d07cd"
+    },
+    "inventory_units": {
+      "count": 1,
+      "hash": "bcd209bd2bd925c010a2d1de5f536234"
+    }
+  },
+  "witnessAfter": {
+    "businesses": {
+      "count": 1,
+      "hash": "be6d2db5e09b6c342e908bf0d9bb34ce"
+    },
+    "business_groups": {
+      "count": 1,
+      "hash": "c7bcfa419b5fa026cc7184ede1766ff0"
+    },
+    "company_entities": {
+      "count": 1,
+      "hash": "9bf8ca4e94cc089f0de77ad9251a6120"
+    },
+    "inventory_locations": {
+      "count": 1,
+      "hash": "7e23e7d26e3b90441a31271b404f06a3"
+    },
+    "products": {
+      "count": 1,
+      "hash": "d2bbdd09895a4cbd17796bddad98fc76"
+    },
+    "customers": {
+      "count": 1,
+      "hash": "9ecdbe578d3af1a9bb70809dac5d07cd"
+    },
+    "inventory_units": {
+      "count": 1,
+      "hash": "bcd209bd2bd925c010a2d1de5f536234"
+    }
+  },
+  "existingColumnWitnessUnchanged": true,
+  "dataBackfillVerification": "NOT ESTABLISHED for private production rows",
+  "finalDifferenceFromCanonical": [
+    {
+      "key": "relations:accounting_sync_attempts",
+      "expected": {
+        "acl": "{anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "anonSelect": true,
+        "authenticatedSelect": true,
+        "forceRls": false,
+        "key": "accounting_sync_attempts",
+        "kind": "r",
+        "options": null,
+        "owner": "postgres",
+        "rls": true,
+        "serviceSelect": true
+      },
+      "actual": {
+        "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "anonSelect": false,
+        "authenticatedSelect": false,
+        "forceRls": false,
+        "key": "accounting_sync_attempts",
+        "kind": "r",
+        "options": null,
+        "owner": "postgres",
+        "rls": true,
+        "serviceSelect": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "relations:accounting_posting_policies",
+      "expected": {
+        "acl": "{anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "anonSelect": true,
+        "authenticatedSelect": true,
+        "forceRls": false,
+        "key": "accounting_posting_policies",
+        "kind": "r",
+        "options": null,
+        "owner": "postgres",
+        "rls": true,
+        "serviceSelect": true
+      },
+      "actual": {
+        "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "anonSelect": false,
+        "authenticatedSelect": false,
+        "forceRls": false,
+        "key": "accounting_posting_policies",
+        "kind": "r",
+        "options": null,
+        "owner": "postgres",
+        "rls": true,
+        "serviceSelect": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "relations:accounting_financial_cache",
+      "expected": {
+        "acl": "{anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "anonSelect": true,
+        "authenticatedSelect": true,
+        "forceRls": false,
+        "key": "accounting_financial_cache",
+        "kind": "r",
+        "options": null,
+        "owner": "postgres",
+        "rls": true,
+        "serviceSelect": true
+      },
+      "actual": {
+        "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "anonSelect": false,
+        "authenticatedSelect": false,
+        "forceRls": false,
+        "key": "accounting_financial_cache",
+        "kind": "r",
+        "options": null,
+        "owner": "postgres",
+        "rls": true,
+        "serviceSelect": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "relations:accounting_bridge_devices",
+      "expected": {
+        "acl": "{anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "anonSelect": true,
+        "authenticatedSelect": true,
+        "forceRls": false,
+        "key": "accounting_bridge_devices",
+        "kind": "r",
+        "options": null,
+        "owner": "postgres",
+        "rls": true,
+        "serviceSelect": true
+      },
+      "actual": {
+        "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "anonSelect": false,
+        "authenticatedSelect": false,
+        "forceRls": false,
+        "key": "accounting_bridge_devices",
+        "kind": "r",
+        "options": null,
+        "owner": "postgres",
+        "rls": true,
+        "serviceSelect": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:set_limit(real)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "79156a0336c67021d9428bff7da30542",
+        "config": null,
+        "definer": false,
+        "key": "set_limit(real)",
+        "language": "c",
+        "name": "set_limit",
+        "owner": "postgres",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "79156a0336c67021d9428bff7da30542",
+        "config": null,
+        "definer": false,
+        "key": "set_limit(real)",
+        "language": "c",
+        "name": "set_limit",
+        "owner": "supabase_admin",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:show_limit()",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "3ab6c68b603f0310182efe3695d82a92",
+        "config": null,
+        "definer": false,
+        "key": "show_limit()",
+        "language": "c",
+        "name": "show_limit",
+        "owner": "postgres",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "3ab6c68b603f0310182efe3695d82a92",
+        "config": null,
+        "definer": false,
+        "key": "show_limit()",
+        "language": "c",
+        "name": "show_limit",
+        "owner": "supabase_admin",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:show_trgm(text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "bb20c15988887dca8023fcdec2e15705",
+        "config": null,
+        "definer": false,
+        "key": "show_trgm(text)",
+        "language": "c",
+        "name": "show_trgm",
+        "owner": "postgres",
+        "result": "text[]",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "bb20c15988887dca8023fcdec2e15705",
+        "config": null,
+        "definer": false,
+        "key": "show_trgm(text)",
+        "language": "c",
+        "name": "show_trgm",
+        "owner": "supabase_admin",
+        "result": "text[]",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:similarity(text,text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "a65b94a37c1cfdf8414dc6e5180328ee",
+        "config": null,
+        "definer": false,
+        "key": "similarity(text,text)",
+        "language": "c",
+        "name": "similarity",
+        "owner": "postgres",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "a65b94a37c1cfdf8414dc6e5180328ee",
+        "config": null,
+        "definer": false,
+        "key": "similarity(text,text)",
+        "language": "c",
+        "name": "similarity",
+        "owner": "supabase_admin",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:similarity_op(text,text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "4317659571d5d65d8c2c051c25c0cecd",
+        "config": null,
+        "definer": false,
+        "key": "similarity_op(text,text)",
+        "language": "c",
+        "name": "similarity_op",
+        "owner": "postgres",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "4317659571d5d65d8c2c051c25c0cecd",
+        "config": null,
+        "definer": false,
+        "key": "similarity_op(text,text)",
+        "language": "c",
+        "name": "similarity_op",
+        "owner": "supabase_admin",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:word_similarity(text,text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "b9d296bc7ed64b19e32192351e9b284f",
+        "config": null,
+        "definer": false,
+        "key": "word_similarity(text,text)",
+        "language": "c",
+        "name": "word_similarity",
+        "owner": "postgres",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "b9d296bc7ed64b19e32192351e9b284f",
+        "config": null,
+        "definer": false,
+        "key": "word_similarity(text,text)",
+        "language": "c",
+        "name": "word_similarity",
+        "owner": "supabase_admin",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:word_similarity_op(text,text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "5412212962db1aa604d6b20bbcf89c75",
+        "config": null,
+        "definer": false,
+        "key": "word_similarity_op(text,text)",
+        "language": "c",
+        "name": "word_similarity_op",
+        "owner": "postgres",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "5412212962db1aa604d6b20bbcf89c75",
+        "config": null,
+        "definer": false,
+        "key": "word_similarity_op(text,text)",
+        "language": "c",
+        "name": "word_similarity_op",
+        "owner": "supabase_admin",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:word_similarity_commutator_op(text,text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "02611902707b5de0d52c0f6a91da6218",
+        "config": null,
+        "definer": false,
+        "key": "word_similarity_commutator_op(text,text)",
+        "language": "c",
+        "name": "word_similarity_commutator_op",
+        "owner": "postgres",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "02611902707b5de0d52c0f6a91da6218",
+        "config": null,
+        "definer": false,
+        "key": "word_similarity_commutator_op(text,text)",
+        "language": "c",
+        "name": "word_similarity_commutator_op",
+        "owner": "supabase_admin",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:similarity_dist(text,text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "ace88dc523cc3a38ee252b232a6f3233",
+        "config": null,
+        "definer": false,
+        "key": "similarity_dist(text,text)",
+        "language": "c",
+        "name": "similarity_dist",
+        "owner": "postgres",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "ace88dc523cc3a38ee252b232a6f3233",
+        "config": null,
+        "definer": false,
+        "key": "similarity_dist(text,text)",
+        "language": "c",
+        "name": "similarity_dist",
+        "owner": "supabase_admin",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:word_similarity_dist_op(text,text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "ba8863f446eceb450a04b6c324db7419",
+        "config": null,
+        "definer": false,
+        "key": "word_similarity_dist_op(text,text)",
+        "language": "c",
+        "name": "word_similarity_dist_op",
+        "owner": "postgres",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "ba8863f446eceb450a04b6c324db7419",
+        "config": null,
+        "definer": false,
+        "key": "word_similarity_dist_op(text,text)",
+        "language": "c",
+        "name": "word_similarity_dist_op",
+        "owner": "supabase_admin",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:word_similarity_dist_commutator_op(text,text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "d3dad69b1ecbf95b0cd4ad9d0b898eca",
+        "config": null,
+        "definer": false,
+        "key": "word_similarity_dist_commutator_op(text,text)",
+        "language": "c",
+        "name": "word_similarity_dist_commutator_op",
+        "owner": "postgres",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "d3dad69b1ecbf95b0cd4ad9d0b898eca",
+        "config": null,
+        "definer": false,
+        "key": "word_similarity_dist_commutator_op(text,text)",
+        "language": "c",
+        "name": "word_similarity_dist_commutator_op",
+        "owner": "supabase_admin",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gtrgm_in(cstring)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "af406f0d6fd3f9f056beb474dc267883",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_in(cstring)",
+        "language": "c",
+        "name": "gtrgm_in",
+        "owner": "postgres",
+        "result": "gtrgm",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "af406f0d6fd3f9f056beb474dc267883",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_in(cstring)",
+        "language": "c",
+        "name": "gtrgm_in",
+        "owner": "supabase_admin",
+        "result": "gtrgm",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gtrgm_out(gtrgm)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "809b516b4474d75b7ea2606e56263a8b",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_out(gtrgm)",
+        "language": "c",
+        "name": "gtrgm_out",
+        "owner": "postgres",
+        "result": "cstring",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "809b516b4474d75b7ea2606e56263a8b",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_out(gtrgm)",
+        "language": "c",
+        "name": "gtrgm_out",
+        "owner": "supabase_admin",
+        "result": "cstring",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gtrgm_consistent(internal,text,smallint,oid,internal)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "520315289c6207994f47bd6b574fcbe2",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_consistent(internal,text,smallint,oid,internal)",
+        "language": "c",
+        "name": "gtrgm_consistent",
+        "owner": "postgres",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "520315289c6207994f47bd6b574fcbe2",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_consistent(internal,text,smallint,oid,internal)",
+        "language": "c",
+        "name": "gtrgm_consistent",
+        "owner": "supabase_admin",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gtrgm_distance(internal,text,smallint,oid,internal)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "96b6ebcb046f8c4a69cbe07f341d676e",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_distance(internal,text,smallint,oid,internal)",
+        "language": "c",
+        "name": "gtrgm_distance",
+        "owner": "postgres",
+        "result": "double precision",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "96b6ebcb046f8c4a69cbe07f341d676e",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_distance(internal,text,smallint,oid,internal)",
+        "language": "c",
+        "name": "gtrgm_distance",
+        "owner": "supabase_admin",
+        "result": "double precision",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gtrgm_compress(internal)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "0c5e51542dfa58ac5c28c29a37958c04",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_compress(internal)",
+        "language": "c",
+        "name": "gtrgm_compress",
+        "owner": "postgres",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "0c5e51542dfa58ac5c28c29a37958c04",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_compress(internal)",
+        "language": "c",
+        "name": "gtrgm_compress",
+        "owner": "supabase_admin",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gtrgm_decompress(internal)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "92fd74d4efb9a0f25dd35b9b75f71a6b",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_decompress(internal)",
+        "language": "c",
+        "name": "gtrgm_decompress",
+        "owner": "postgres",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "92fd74d4efb9a0f25dd35b9b75f71a6b",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_decompress(internal)",
+        "language": "c",
+        "name": "gtrgm_decompress",
+        "owner": "supabase_admin",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gtrgm_penalty(internal,internal,internal)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "78a76e7fec267214504a675b59c13d82",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_penalty(internal,internal,internal)",
+        "language": "c",
+        "name": "gtrgm_penalty",
+        "owner": "postgres",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "78a76e7fec267214504a675b59c13d82",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_penalty(internal,internal,internal)",
+        "language": "c",
+        "name": "gtrgm_penalty",
+        "owner": "supabase_admin",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gtrgm_picksplit(internal,internal)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "c2073eb2953664de02fe1c5070a2c0e3",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_picksplit(internal,internal)",
+        "language": "c",
+        "name": "gtrgm_picksplit",
+        "owner": "postgres",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "c2073eb2953664de02fe1c5070a2c0e3",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_picksplit(internal,internal)",
+        "language": "c",
+        "name": "gtrgm_picksplit",
+        "owner": "supabase_admin",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gtrgm_union(internal,internal)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "ac59a0687df15075468862ca946ee148",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_union(internal,internal)",
+        "language": "c",
+        "name": "gtrgm_union",
+        "owner": "postgres",
+        "result": "gtrgm",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "ac59a0687df15075468862ca946ee148",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_union(internal,internal)",
+        "language": "c",
+        "name": "gtrgm_union",
+        "owner": "supabase_admin",
+        "result": "gtrgm",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gtrgm_same(gtrgm,gtrgm,internal)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "5b60e89adb1cae9e6b7e3b9e7512a859",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_same(gtrgm,gtrgm,internal)",
+        "language": "c",
+        "name": "gtrgm_same",
+        "owner": "postgres",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "5b60e89adb1cae9e6b7e3b9e7512a859",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_same(gtrgm,gtrgm,internal)",
+        "language": "c",
+        "name": "gtrgm_same",
+        "owner": "supabase_admin",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gin_extract_value_trgm(text,internal)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "c75ed6efb95d6922885e652c3b1ae63f",
+        "config": null,
+        "definer": false,
+        "key": "gin_extract_value_trgm(text,internal)",
+        "language": "c",
+        "name": "gin_extract_value_trgm",
+        "owner": "postgres",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "c75ed6efb95d6922885e652c3b1ae63f",
+        "config": null,
+        "definer": false,
+        "key": "gin_extract_value_trgm(text,internal)",
+        "language": "c",
+        "name": "gin_extract_value_trgm",
+        "owner": "supabase_admin",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gin_extract_query_trgm(text,internal,smallint,internal,internal,internal,internal)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "bcc3d1b35e67c79fdd7743051b5bb54e",
+        "config": null,
+        "definer": false,
+        "key": "gin_extract_query_trgm(text,internal,smallint,internal,internal,internal,internal)",
+        "language": "c",
+        "name": "gin_extract_query_trgm",
+        "owner": "postgres",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "bcc3d1b35e67c79fdd7743051b5bb54e",
+        "config": null,
+        "definer": false,
+        "key": "gin_extract_query_trgm(text,internal,smallint,internal,internal,internal,internal)",
+        "language": "c",
+        "name": "gin_extract_query_trgm",
+        "owner": "supabase_admin",
+        "result": "internal",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gin_trgm_consistent(internal,smallint,text,integer,internal,internal,internal,internal)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "1a51ef4f90da1f8206849b90da034f15",
+        "config": null,
+        "definer": false,
+        "key": "gin_trgm_consistent(internal,smallint,text,integer,internal,internal,internal,internal)",
+        "language": "c",
+        "name": "gin_trgm_consistent",
+        "owner": "postgres",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "1a51ef4f90da1f8206849b90da034f15",
+        "config": null,
+        "definer": false,
+        "key": "gin_trgm_consistent(internal,smallint,text,integer,internal,internal,internal,internal)",
+        "language": "c",
+        "name": "gin_trgm_consistent",
+        "owner": "supabase_admin",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gin_trgm_triconsistent(internal,smallint,text,integer,internal,internal,internal)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "2042fbe8e50aa61204b33362850572be",
+        "config": null,
+        "definer": false,
+        "key": "gin_trgm_triconsistent(internal,smallint,text,integer,internal,internal,internal)",
+        "language": "c",
+        "name": "gin_trgm_triconsistent",
+        "owner": "postgres",
+        "result": "\"char\"",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "2042fbe8e50aa61204b33362850572be",
+        "config": null,
+        "definer": false,
+        "key": "gin_trgm_triconsistent(internal,smallint,text,integer,internal,internal,internal)",
+        "language": "c",
+        "name": "gin_trgm_triconsistent",
+        "owner": "supabase_admin",
+        "result": "\"char\"",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:strict_word_similarity(text,text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "658697160f2064b47734aebdbd38425f",
+        "config": null,
+        "definer": false,
+        "key": "strict_word_similarity(text,text)",
+        "language": "c",
+        "name": "strict_word_similarity",
+        "owner": "postgres",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "658697160f2064b47734aebdbd38425f",
+        "config": null,
+        "definer": false,
+        "key": "strict_word_similarity(text,text)",
+        "language": "c",
+        "name": "strict_word_similarity",
+        "owner": "supabase_admin",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:strict_word_similarity_op(text,text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "04fed7fd0767165a07b85c5ec4fd59a1",
+        "config": null,
+        "definer": false,
+        "key": "strict_word_similarity_op(text,text)",
+        "language": "c",
+        "name": "strict_word_similarity_op",
+        "owner": "postgres",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "04fed7fd0767165a07b85c5ec4fd59a1",
+        "config": null,
+        "definer": false,
+        "key": "strict_word_similarity_op(text,text)",
+        "language": "c",
+        "name": "strict_word_similarity_op",
+        "owner": "supabase_admin",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:strict_word_similarity_commutator_op(text,text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "d06f5838b6234053cb93ddd82002f172",
+        "config": null,
+        "definer": false,
+        "key": "strict_word_similarity_commutator_op(text,text)",
+        "language": "c",
+        "name": "strict_word_similarity_commutator_op",
+        "owner": "postgres",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "d06f5838b6234053cb93ddd82002f172",
+        "config": null,
+        "definer": false,
+        "key": "strict_word_similarity_commutator_op(text,text)",
+        "language": "c",
+        "name": "strict_word_similarity_commutator_op",
+        "owner": "supabase_admin",
+        "result": "boolean",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:strict_word_similarity_dist_op(text,text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "4a6a81f56250df9a7e29bb72de12835f",
+        "config": null,
+        "definer": false,
+        "key": "strict_word_similarity_dist_op(text,text)",
+        "language": "c",
+        "name": "strict_word_similarity_dist_op",
+        "owner": "postgres",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "4a6a81f56250df9a7e29bb72de12835f",
+        "config": null,
+        "definer": false,
+        "key": "strict_word_similarity_dist_op(text,text)",
+        "language": "c",
+        "name": "strict_word_similarity_dist_op",
+        "owner": "supabase_admin",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:strict_word_similarity_dist_commutator_op(text,text)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "21d307ff0ca968d7cb12e9ecdf15ed5e",
+        "config": null,
+        "definer": false,
+        "key": "strict_word_similarity_dist_commutator_op(text,text)",
+        "language": "c",
+        "name": "strict_word_similarity_dist_commutator_op",
+        "owner": "postgres",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "21d307ff0ca968d7cb12e9ecdf15ed5e",
+        "config": null,
+        "definer": false,
+        "key": "strict_word_similarity_dist_commutator_op(text,text)",
+        "language": "c",
+        "name": "strict_word_similarity_dist_commutator_op",
+        "owner": "supabase_admin",
+        "result": "real",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:gtrgm_options(internal)",
+      "expected": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "e959830838e9384393160a2b19d70bb7",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_options(internal)",
+        "language": "c",
+        "name": "gtrgm_options",
+        "owner": "postgres",
+        "result": "void",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin,supabase_admin=X/supabase_admin}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "e959830838e9384393160a2b19d70bb7",
+        "config": null,
+        "definer": false,
+        "key": "gtrgm_options(internal)",
+        "language": "c",
+        "name": "gtrgm_options",
+        "owner": "supabase_admin",
+        "result": "void",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:accounting_outbox_from_transaction()",
+      "expected": {
+        "acl": "{anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "a9d91dc6b1cadc475a5251bc82efb269",
+        "config": [
+          "search_path=public"
+        ],
+        "definer": true,
+        "key": "accounting_outbox_from_transaction()",
+        "language": "plpgsql",
+        "name": "accounting_outbox_from_transaction",
+        "owner": "postgres",
+        "result": "trigger",
+        "serviceExecute": true
+      },
+      "actual": {
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": false,
+        "authenticatedExecute": false,
+        "bodyMd5": "a9d91dc6b1cadc475a5251bc82efb269",
+        "config": [
+          "search_path=public"
+        ],
+        "definer": true,
+        "key": "accounting_outbox_from_transaction()",
+        "language": "plpgsql",
+        "name": "accounting_outbox_from_transaction",
+        "owner": "postgres",
+        "result": "trigger",
+        "serviceExecute": true
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "defaults:postgres.public.r",
+      "expected": {
+        "acl": "{anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "kind": "r",
+        "owner": "postgres",
+        "schema": "public"
+      },
+      "actual": {
+        "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "kind": "r",
+        "owner": "postgres",
+        "schema": "public"
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "defaults:postgres.public.f",
+      "expected": {
+        "acl": "{anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+        "kind": "f",
+        "owner": "postgres",
+        "schema": "public"
+      },
+      "actual": {
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "kind": "f",
+        "owner": "postgres",
+        "schema": "public"
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "defaults:postgres.public.S",
+      "expected": {
+        "acl": "{anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}",
+        "kind": "S",
+        "owner": "postgres",
+        "schema": "public"
+      },
+      "actual": {
+        "acl": "{postgres=rwU/postgres,service_role=rwU/postgres}",
+        "kind": "S",
+        "owner": "postgres",
+        "schema": "public"
+      },
+      "status": "DIFFERS"
+    },
+    {
+      "key": "functions:rls_auto_enable()",
+      "expected": null,
+      "actual": {
+        "acl": "{=X/postgres,anon=X/postgres,authenticated=X/postgres,postgres=X/postgres,service_role=X/postgres}",
+        "anonExecute": true,
+        "authenticatedExecute": true,
+        "bodyMd5": "99be20677b456ea8d3be47bdd44fb369",
+        "config": [
+          "search_path=pg_catalog"
+        ],
+        "definer": true,
+        "key": "rls_auto_enable()",
+        "language": "plpgsql",
+        "name": "rls_auto_enable",
+        "owner": "postgres",
+        "result": "event_trigger",
+        "serviceExecute": true
+      },
+      "status": "EXTRA"
+    },
+    {
+      "key": "eventTriggers:ensure_rls",
+      "expected": null,
+      "actual": {
+        "enabled": "O",
+        "event": "ddl_command_end",
+        "function": "rls_auto_enable()",
+        "name": "ensure_rls"
+      },
+      "status": "EXTRA"
+    },
+    {
+      "key": "defaults:supabase_admin.public.S",
+      "expected": null,
+      "actual": {
+        "acl": "{anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,postgres=rwU/supabase_admin,service_role=rwU/supabase_admin}",
+        "kind": "S",
+        "owner": "supabase_admin",
+        "schema": "public"
+      },
+      "status": "EXTRA"
+    },
+    {
+      "key": "defaults:supabase_admin.public.r",
+      "expected": null,
+      "actual": {
+        "acl": "{anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,postgres=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}",
+        "kind": "r",
+        "owner": "supabase_admin",
+        "schema": "public"
+      },
+      "status": "EXTRA"
+    },
+    {
+      "key": "defaults:supabase_admin.public.f",
+      "expected": null,
+      "actual": {
+        "acl": "{anon=X/supabase_admin,authenticated=X/supabase_admin,postgres=X/supabase_admin,service_role=X/supabase_admin}",
+        "kind": "f",
+        "owner": "supabase_admin",
+        "schema": "public"
+      },
+      "status": "EXTRA"
+    },
+    {
+      "key": "defaults:postgres.null.f",
+      "expected": null,
+      "actual": {
+        "acl": "{postgres=X/postgres}",
+        "kind": "f",
+        "owner": "postgres",
+        "schema": null
+      },
+      "status": "EXTRA"
+    }
+  ],
+  "connectedSales": {
+    "command": "npm run test:sales:connected",
+    "status": "PASS",
+    "fixture": "clone of matched application-catalogue reconstruction after security, draft gap patch, and 38 feature steps"
+  },
+  "completedAt": "2026-11-24T07:30:39.919Z"
+}

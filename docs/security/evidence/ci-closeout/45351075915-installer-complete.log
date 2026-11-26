@@ -1,0 +1,1596 @@
+﻿2026-11-24T07:50:19.4845237Z Current runner version: '2.338.2'
+2026-11-24T07:50:19.4880948Z ##[group]Runner Image Provisioner
+2026-11-24T07:50:19.4882088Z Hosted Compute Agent
+2026-11-24T07:50:19.4882831Z Version: 20261111.635
+2026-11-24T07:50:19.4883741Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-24T07:50:19.4884749Z Build Date: 2026-11-11T01:49:01Z
+2026-11-24T07:50:19.4886329Z Worker ID: {a034c22d-4218-4128-aa0d-beb7059c4a7c}
+2026-11-24T07:50:19.4887404Z Region: southcentralus
+2026-11-24T07:50:19.4888169Z Cloud: Azure
+2026-11-24T07:50:19.4888987Z ##[endgroup]
+2026-11-24T07:50:19.4891502Z ##[group]Operating System
+2026-11-24T07:50:19.4892459Z Microsoft Windows Server 2025
+2026-11-24T07:50:19.4893287Z 10.0.26100
+2026-11-24T07:50:19.4893888Z Datacenter
+2026-11-24T07:50:19.4894534Z ##[endgroup]
+2026-11-24T07:50:19.4895222Z ##[group]Runner Image
+2026-11-24T07:50:19.4896488Z Image: windows-2025-vs2026
+2026-11-24T07:50:19.4897369Z Version: 20261116.315.1
+2026-11-24T07:50:19.4899562Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261116.315/images/windows/Windows2025-VS2026-Readme.md
+2026-11-24T07:50:19.4901862Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261116.315
+2026-11-24T07:50:19.4903168Z ##[endgroup]
+2026-11-24T07:50:19.4904721Z ##[group]GITHUB_TOKEN Permissions
+2026-11-24T07:50:19.4907299Z Contents: read
+2026-11-24T07:50:19.4908180Z Metadata: read
+2026-11-24T07:50:19.4909105Z ##[endgroup]
+2026-11-24T07:50:19.4911854Z Secret source: Actions
+2026-11-24T07:50:19.4912944Z Cache mode: write
+2026-11-24T07:50:19.4913900Z Prepare workflow directory
+2026-11-24T07:50:19.5437970Z Prepare all required actions
+2026-11-24T07:50:19.5511235Z Getting action download info
+2026-11-24T07:50:19.8394785Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-24T07:50:19.9673021Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-11-24T07:50:20.1218301Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-24T07:50:20.4729446Z Complete job name: installer
+2026-11-24T07:50:20.6530033Z ##[group]Run actions/checkout@v4
+2026-11-24T07:50:20.6532348Z with:
+2026-11-24T07:50:20.6533021Z   repository: Mady356/threadflo
+2026-11-24T07:50:20.6537845Z   token: ***
+2026-11-24T07:50:20.6538363Z   ssh-strict: true
+2026-11-24T07:50:20.6538996Z   ssh-user: git
+2026-11-24T07:50:20.6539840Z   persist-credentials: true
+2026-11-24T07:50:20.6540407Z   clean: true
+2026-11-24T07:50:20.6540935Z   sparse-checkout-cone-mode: true
+2026-11-24T07:50:20.6541663Z   fetch-depth: 1
+2026-11-24T07:50:20.6542260Z   fetch-tags: false
+2026-11-24T07:50:20.6543112Z   show-progress: true
+2026-11-24T07:50:20.6544257Z   lfs: false
+2026-11-24T07:50:20.6545040Z   submodules: false
+2026-11-24T07:50:20.6545881Z   set-safe-directory: true
+2026-11-24T07:50:20.6546706Z   allow-unsafe-pr-checkout: false
+2026-11-24T07:50:20.6548257Z ##[endgroup]
+2026-11-24T07:50:22.3050980Z Syncing repository: Mady356/threadflo
+2026-11-24T07:50:22.3052535Z ##[group]Getting Git version info
+2026-11-24T07:50:22.3053690Z Working directory is 'D:\a\threadflo\threadflo'
+2026-11-24T07:50:22.3075408Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-24T07:50:22.3076124Z git version 2.56.1.windows.1
+2026-11-24T07:50:22.3078008Z ##[endgroup]
+2026-11-24T07:50:22.3083581Z Temporarily overriding HOME='D:\a\_temp\d00632fe-77d3-4cdf-94ea-3761b8ecd428' before making global git config changes
+2026-11-24T07:50:22.3084815Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-24T07:50:22.3086765Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\threadflo\threadflo
+2026-11-24T07:50:22.3089163Z Deleting the contents of 'D:\a\threadflo\threadflo'
+2026-11-24T07:50:22.3089991Z ##[group]Initializing the repository
+2026-11-24T07:50:22.3090530Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\threadflo\threadflo
+2026-11-24T07:50:22.3093759Z Initialized empty Git repository in D:/a/threadflo/threadflo/.git/
+2026-11-24T07:50:22.3095058Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Mady356/threadflo
+2026-11-24T07:50:22.3096913Z ##[endgroup]
+2026-11-24T07:50:22.3097563Z ##[group]Disabling automatic garbage collection
+2026-11-24T07:50:22.3098358Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-24T07:50:22.3100306Z ##[endgroup]
+2026-11-24T07:50:22.3101164Z ##[group]Setting up auth
+2026-11-24T07:50:22.3102000Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-24T07:50:22.3105182Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-24T07:50:23.4768170Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-24T07:50:23.5202757Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-24T07:50:24.2013849Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-24T07:50:24.2429472Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-24T07:50:24.8828944Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-24T07:50:24.9253220Z ##[endgroup]
+2026-11-24T07:50:24.9254602Z ##[group]Fetching the repository
+2026-11-24T07:50:24.9270171Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +efa9e0b4f457834a17a680bb4e339dcf0d5b217d:refs/remotes/pull/37/merge
+2026-11-24T07:50:27.6396602Z From https://github.com/Mady356/threadflo
+2026-11-24T07:50:27.6398734Z  * [new ref]         efa9e0b4f457834a17a680bb4e339dcf0d5b217d -> pull/37/merge
+2026-11-24T07:50:27.6445265Z ##[endgroup]
+2026-11-24T07:50:27.6446693Z ##[group]Determining the checkout info
+2026-11-24T07:50:27.6447955Z ##[endgroup]
+2026-11-24T07:50:27.6470989Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-24T07:50:27.7029687Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-24T07:50:27.7477706Z ##[group]Checking out the ref
+2026-11-24T07:50:27.7488508Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force refs/remotes/pull/37/merge
+2026-11-24T07:50:28.5550714Z Note: switching to 'refs/remotes/pull/37/merge'.
+2026-11-24T07:50:28.5553129Z 
+2026-11-24T07:50:28.5553724Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-24T07:50:28.5566118Z changes and commit them, and you can discard any commits you make in this
+2026-11-24T07:50:28.5579555Z state without impacting any branches by switching back to a branch.
+2026-11-24T07:50:28.5581588Z 
+2026-11-24T07:50:28.5583216Z If you want to create a new branch to retain commits you create, you may
+2026-11-24T07:50:28.5584571Z do so (now or later) by using -c with the switch command. Example:
+2026-11-24T07:50:28.5595137Z 
+2026-11-24T07:50:28.5599593Z   git switch -c <new-branch-name>
+2026-11-24T07:50:28.5623319Z 
+2026-11-24T07:50:28.5644251Z Or undo this operation with:
+2026-11-24T07:50:28.5691078Z 
+2026-11-24T07:50:28.5701898Z   git switch -
+2026-11-24T07:50:28.5705511Z 
+2026-11-24T07:50:28.5710559Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-24T07:50:28.5730355Z 
+2026-11-24T07:50:28.5781323Z HEAD is now at efa9e0b Merge c8078ee0f60afc73ada66d843009653688c5ab99 into 8a84da0cf467e9940937805f78420a1aab0f3da0
+2026-11-24T07:50:28.5844560Z ##[endgroup]
+2026-11-24T07:50:28.6259263Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-24T07:50:28.6629828Z efa9e0b4f457834a17a680bb4e339dcf0d5b217d
+2026-11-24T07:50:28.7268888Z ##[group]Run actions/setup-node@v4
+2026-11-24T07:50:28.7269421Z with:
+2026-11-24T07:50:28.7269722Z   node-version: 22
+2026-11-24T07:50:28.7270007Z   cache: npm
+2026-11-24T07:50:28.7270307Z   always-auth: false
+2026-11-24T07:50:28.7270634Z   check-latest: false
+2026-11-24T07:50:28.7273319Z   token: ***
+2026-11-24T07:50:28.7273851Z ##[endgroup]
+2026-11-24T07:50:28.9268377Z (node:6352) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-24T07:50:28.9290848Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-24T07:50:28.9295753Z Found in cache @ C:\hostedtoolcache\windows\node\22.23.5\x64
+2026-11-24T07:50:28.9296907Z ##[group]Environment details
+2026-11-24T07:50:33.6658255Z node: v22.23.5
+2026-11-24T07:50:33.6659232Z npm: 10.9.9
+2026-11-24T07:50:33.6659811Z yarn: 1.22.22
+2026-11-24T07:50:33.6660888Z ##[endgroup]
+2026-11-24T07:50:33.7520224Z [command]C:\Windows\system32\cmd.exe /D /S /C "C:\hostedtoolcache\windows\node\22.23.5\x64\npm.cmd config get cache"
+2026-11-24T07:50:34.2945707Z C:\npm\cache
+2026-11-24T07:50:34.6226487Z npm cache is not found
+2026-11-24T07:50:34.6594007Z ##[group]Run rustup default stable-x86_64-pc-windows-msvc
+2026-11-24T07:50:34.6594820Z [36;1mrustup default stable-x86_64-pc-windows-msvc[0m
+2026-11-24T07:50:34.7246061Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-24T07:50:34.7246621Z ##[endgroup]
+2026-11-24T07:50:35.7286314Z info: using existing install for stable-x86_64-pc-windows-msvc
+2026-11-24T07:50:35.7483738Z info: default toolchain set to stable-x86_64-pc-windows-msvc
+2026-11-24T07:50:35.7486548Z 
+2026-11-24T07:50:38.4582149Z   stable-x86_64-pc-windows-msvc unchanged - rustc 1.100.0 (0ef1bc386 2026-11-09)
+2026-11-24T07:50:38.4582945Z 
+2026-11-24T07:50:38.6065694Z ##[group]Run ./bridge-desktop/build-windows.ps1
+2026-11-24T07:50:38.6066298Z [36;1m./bridge-desktop/build-windows.ps1[0m
+2026-11-24T07:50:38.6133206Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-24T07:50:38.6133623Z ##[endgroup]
+2026-11-24T07:50:45.7938411Z npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+2026-11-24T07:50:48.7270261Z npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+2026-11-24T07:50:51.1539957Z npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-11-24T07:50:51.3683978Z npm warn deprecated @humanwhocodes/config-array@0.13.0: Use @eslint/config-array instead
+2026-11-24T07:50:52.9323999Z npm warn deprecated @humanwhocodes/object-schema@2.0.3: Use @eslint/object-schema instead
+2026-11-24T07:51:10.2551739Z npm warn deprecated eslint@8.57.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+2026-11-24T07:52:08.6678089Z 
+2026-11-24T07:52:08.6680985Z added 454 packages, and audited 455 packages in 1m
+2026-11-24T07:52:08.6682802Z 
+2026-11-24T07:52:08.6683551Z 161 packages are looking for funding
+2026-11-24T07:52:08.6685558Z   run `npm fund` for details
+2026-11-24T07:52:08.9831875Z 
+2026-11-24T07:52:08.9833437Z 19 vulnerabilities (2 low, 9 moderate, 7 high, 1 critical)
+2026-11-24T07:52:08.9840726Z 
+2026-11-24T07:52:08.9841803Z To address issues that do not require attention, run:
+2026-11-24T07:52:08.9861263Z   npm audit fix
+2026-11-24T07:52:08.9862090Z 
+2026-11-24T07:52:08.9862671Z To address all issues (including breaking changes), run:
+2026-11-24T07:52:08.9863380Z   npm audit fix --force
+2026-11-24T07:52:08.9863749Z 
+2026-11-24T07:52:08.9864042Z Run `npm audit` for details.
+2026-11-24T07:53:08.7531678Z 
+2026-11-24T07:53:08.7554831Z > satvaseekr-os@0.1.0 test:bridge
+2026-11-24T07:53:08.7593128Z > tsc -p scripts/tsconfig.bridge-tests.json && node scripts/bridge-test-runner.cjs && node scripts/bridge-migration-tests.mjs && node scripts/bridge-bootstrap-tests.cjs && node scripts/bridge-shop-db-tests.mjs && node scripts/bridge-shop-orchestration-tests.cjs
+2026-11-24T07:53:08.7601744Z 
+2026-11-24T07:53:16.1956407Z   ✓ shop XML reads are company-fenced and cover nested groups without financial imports
+2026-11-24T07:53:16.2040616Z   ✓ shop parser retains rich typed nested data and rejects partial or ambiguous pages
+2026-11-24T07:53:16.2058487Z   ✓ shop reconciliation handles nested party groups, prior invoices and on-account balances
+2026-11-24T07:53:16.2196197Z   ✓ shop voucher reconciliation rejects changed party, date and bill allocations with the same total
+2026-11-24T07:53:16.2203946Z   ✓ shop invoices reconcile inventory accounting allocations against Tally's complete GL list once
+2026-11-24T07:53:16.2208282Z   ✓ shop parent names stay data and cannot become TDL expressions
+2026-11-24T07:53:16.2213489Z   ✓ paired store resolution rejects ambiguity, foreign stores and rebinding
+2026-11-24T07:53:16.2247719Z   ✓ ledger suggestions preserve exact saved choices and leave tax ambiguity unresolved
+2026-11-24T07:53:16.2387325Z   ✓ master bootstrap verifies the GUID before dispatch and completes fenced reads
+2026-11-24T07:53:16.2432017Z   ✓ failed bootstrap never queues masters and supports a new read-only verification
+2026-11-24T07:53:16.2455109Z   ✓ legacy unverified master reports fail visibly instead of looping
+2026-11-24T07:53:16.2545551Z   ✓ master reads reject unpinned and conflicting Tally identities
+2026-11-24T07:53:16.2833635Z   ✓ permission guidance distinguishes HTTP targets, folders and unknown transports
+2026-11-24T07:53:16.2886580Z   ✓ HTTP permission failure retains diagnostics and reaches connection and job views
+2026-11-24T07:53:16.2888547Z   ✓ document payload is bounded and rejects missing paper/text and malformed QR
+2026-11-24T07:53:16.2946317Z   ✓ document queue requires compatible printer, carries immutable snapshot and deduplicates
+2026-11-24T07:53:16.2950805Z   ✓ document printer tests use the GDI document protocol instead of unsupported TEXT
+2026-11-24T07:53:16.2954269Z   ✓ automatic vouchers use only exact reviewed identities and preserve inclusive totals
+2026-11-24T07:53:16.2988164Z   ✓ Tally mixed-success import is not accepted as completed
+2026-11-24T07:53:16.2991383Z   ✓ Tally receipt evidence uses GUID/version and exact bill allocations
+2026-11-24T07:53:16.2993007Z   ✓ receipt staging is immutable, tenant scoped and does not apply money
+2026-11-24T07:53:16.2994767Z   ✓ uncertain zero-progress print requires explicit audited reprint with unchanged identity
+2026-11-24T07:53:16.2996421Z   ✓ pairing code is single use and normalises input
+2026-11-24T07:53:16.2997888Z   ✓ expired pairing codes are rejected; a new code retires the old one
+2026-11-24T07:53:16.2999447Z   ✓ only owners/admins can create pairing codes
+2026-11-24T07:53:16.3001051Z   ✓ admin pairing stays compatible with Bridge 0.2.0 and tenant state stays isolated
+2026-11-24T07:53:16.3002359Z   ✓ device tokens: exchange, expiry, revocation
+2026-11-24T07:53:16.3003635Z   ✓ store refuses unscoped queries on tenant tables
+2026-11-24T07:53:16.3005143Z   ✓ tenant isolation: another business can't see or touch rows
+2026-11-24T07:53:16.3006582Z   ✓ printer is detected from the OS name and becomes the default
+2026-11-24T07:53:16.3010626Z   ✓ print job: default printer, idempotency, hold threshold, permissions
+2026-11-24T07:53:16.3184230Z   ✓ agent claims, fencing tokens and completion
+2026-11-24T07:53:16.3207215Z   ✓ cancel during printing tells the agent to stop
+2026-11-24T07:53:16.3230239Z   ✓ interrupted print: explicit choice between remaining and all
+2026-11-24T07:53:16.3251903Z   ✓ late completion after an offline print is accepted for the same attempt
+2026-11-24T07:53:16.3275466Z   ✓ heartbeat marks vanished printers offline and records reconnects
+2026-11-24T07:53:16.3348664Z   ✓ ERP: Tally connect, health check, voucher posting and friendly failure
+2026-11-24T07:53:16.3373590Z   ✓ ERP: unreachable Tally retries with backoff, then fails
+2026-11-24T07:53:16.3393681Z   ✓ ERP: a job held offline and never run is released, not marked interrupted
+2026-11-24T07:53:16.3407668Z   ✓ ERP: one primary; disconnect promotes the next; duplicates refused
+2026-11-24T07:53:16.3411430Z   ✓ Success connector is honest: only a reachability check
+2026-11-24T07:53:16.3420787Z   ✓ Tally XML: balanced signs, escaping, and response parsing
+2026-11-24T07:53:16.3540711Z   ✓ Tally read-back reconciles ambiguous writes without blind resend
+2026-11-24T07:53:16.3700739Z   ✓ posted purchase export uses canonical rows, fresh identity proof and one durable job
+2026-11-24T07:53:16.3702752Z   ✓ internal preview requires explicit enablement and a named internal user
+2026-11-24T07:53:16.3705072Z   ✓ desktop-selected Tally GUID cannot silently change behind an identical company name
+2026-11-24T07:53:16.3712704Z   ✓ labels: sanitising clamps elements inside the label
+2026-11-24T07:53:16.3713823Z   ✓ security helpers
+2026-11-24T07:53:16.3714741Z   ✓ settings: merge validates values and folders
+2026-11-24T07:53:16.3735820Z   ✓ overview headline reflects attention
+2026-11-24T07:53:16.3757669Z   ✓ revoking a device archives its printers and stops its work
+2026-11-24T07:53:16.3759070Z   ✓ source identity collections reject missing GUIDs and duplicate identities
+2026-11-24T07:53:16.3769397Z   ✓ Tally collection requires complete structural XML, never a status page
+2026-11-24T07:53:16.3788026Z   ✓ Tally typed scalar fields retain master identities and voucher read-back values
+2026-11-24T07:53:16.3803643Z   ✓ company discovery never silently selects the first company
+2026-11-24T07:53:16.3812857Z   ✓ in-flight response cannot cross a changed company scope
+2026-11-24T07:53:16.3823348Z   ✓ saved ERP jobs are not dispatched after changing company
+2026-11-24T07:53:16.3834614Z   ✓ voucher read-back uses validated nested XML with typed attributes and empty collections
+2026-11-24T07:53:16.3839917Z   ✓ settlement XML balances receipts/payments and allocates the exact bill without stock
+2026-11-24T07:53:16.3846502Z   ✓ return allocation preserves issued prices, GST and original bill identity
+2026-11-24T07:53:16.3891361Z   ✓ automatic customer receipt uses canonical data, one read and one write across overlapping polls
+2026-11-24T07:53:16.3915348Z   ✓ uncertain receipt write reconciles by its stable identity without another money write
+2026-11-24T07:53:16.3916269Z 
+2026-11-24T07:53:16.3916652Z 62/62 bridge tests passed
+2026-11-24T07:53:19.1985234Z bridge migration tests passed
+2026-11-24T07:53:22.0568306Z Guided setup SQL passed: atomic creation, replay safety, tenant/store rejection and unchanged approved identity reuse
+2026-11-24T07:53:22.0570992Z Identity review service-to-SQL reason, link, exclusion, replay and rejection tests passed
+2026-11-24T07:53:22.0725164Z Bridge bootstrap service-to-SQL tests passed
+2026-11-24T07:53:24.9101829Z Shop import SQL passed: immutable pages, replay, tenant/role/GUID fences, baseline approval and canonical master reuse without duplicates
+2026-11-24T07:53:28.9097812Z Shop orchestration passed: actual SQL staging, complete two-pass scan, parent stock, replay recovery, source drift rejection, device scheduling isolation and zero financial writes
+2026-11-24T07:53:32.5992548Z PASS: actual migrations; atomic sale outbox/replay; approved baseline gate; unmapped/payment-ledger/company/tenant fences; ₹10,000 − ₹4,000 = ₹6,000 once; no duplicate sale/stock; changed receipt conflict; automation pause.
+2026-11-24T07:53:32.5998383Z PASS: purchase posting capture/rollback/replay; no receipt or historical backfill; store/scope/approver fences; automatic purchase opt-out and resume.
+2026-11-24T07:53:32.6000161Z PASS: exact automatic receipt import; no echo; changed export conflict; bill/ledger fences; supplier payment replay/balance/atomicity; sales/purchase return capture; opt-out; role isolation.
+2026-11-24T07:53:34.2328788Z     Updating crates.io index
+2026-11-24T07:53:36.8380448Z  Downloading crates ...
+2026-11-24T07:53:37.0030323Z   Downloaded adler2 v2.0.1
+2026-11-24T07:53:37.1856509Z   Downloaded atomic-waker v1.1.2
+2026-11-24T07:53:37.2045744Z   Downloaded auto-launch v0.6.0
+2026-11-24T07:53:37.2236213Z   Downloaded cfg_aliases v0.2.2
+2026-11-24T07:53:37.2360138Z   Downloaded alloc-stdlib v0.3.0
+2026-11-24T07:53:37.2540093Z   Downloaded alloc-no-stdlib v3.0.0
+2026-11-24T07:53:37.2713114Z   Downloaded block-buffer v0.10.4
+2026-11-24T07:53:37.2806802Z   Downloaded bs58 v0.5.1
+2026-11-24T07:53:37.3016361Z   Downloaded cpufeatures v0.3.1
+2026-11-24T07:53:37.3138062Z   Downloaded cpufeatures v0.2.17
+2026-11-24T07:53:37.3508937Z   Downloaded dpi v0.1.2
+2026-11-24T07:53:37.3603323Z   Downloaded sharded-slab v0.1.7
+2026-11-24T07:53:37.4074464Z   Downloaded bit-set v0.8.0
+2026-11-24T07:53:37.4226545Z   Downloaded serialize-to-javascript v0.1.2
+2026-11-24T07:53:37.4330612Z   Downloaded cfg-if v1.0.5
+2026-11-24T07:53:37.4452802Z   Downloaded crypto-common v0.1.7
+2026-11-24T07:53:37.4538426Z   Downloaded dtoa-short v0.3.5
+2026-11-24T07:53:37.4617425Z   Downloaded dirs-sys v0.5.0
+2026-11-24T07:53:37.4752003Z   Downloaded cssparser-macros v0.7.1
+2026-11-24T07:53:37.4829333Z   Downloaded defmt-parser v1.0.0
+2026-11-24T07:53:37.4916377Z   Downloaded hostname v0.4.2
+2026-11-24T07:53:37.5071779Z   Downloaded cargo-platform v0.1.9
+2026-11-24T07:53:37.5178998Z   Downloaded dyn-clone v1.0.20
+2026-11-24T07:53:37.5329682Z   Downloaded equivalent v1.0.2
+2026-11-24T07:53:37.5462488Z   Downloaded bitflags v1.3.2
+2026-11-24T07:53:37.5798338Z   Downloaded form_urlencoded v1.2.2
+2026-11-24T07:53:37.5906606Z   Downloaded futures-core v0.3.34
+2026-11-24T07:53:37.6078509Z   Downloaded dirs v7.0.0
+2026-11-24T07:53:37.6210541Z   Downloaded dunce v1.0.5
+2026-11-24T07:53:37.6334580Z   Downloaded futures-sink v0.3.34
+2026-11-24T07:53:37.6456124Z   Downloaded futures-task v0.3.34
+2026-11-24T07:53:37.6584390Z   Downloaded generic-array v0.14.7
+2026-11-24T07:53:37.6722547Z   Downloaded serialize-to-javascript-impl v0.1.2
+2026-11-24T07:53:37.6795905Z   Downloaded stable_deref_trait v1.2.1
+2026-11-24T07:53:37.6913231Z   Downloaded byteorder v1.5.0
+2026-11-24T07:53:37.7041490Z   Downloaded cipher v0.4.4
+2026-11-24T07:53:37.7180934Z   Downloaded ctr v0.9.2
+2026-11-24T07:53:37.7402425Z   Downloaded darling_macro v0.24.1
+2026-11-24T07:53:37.7469658Z   Downloaded defmt-macros v1.1.1
+2026-11-24T07:53:37.7853550Z   Downloaded digest v0.10.7
+2026-11-24T07:53:37.8030302Z   Downloaded fastrand v2.5.0
+2026-11-24T07:53:37.8180545Z   Downloaded fnv v1.0.7
+2026-11-24T07:53:37.8259724Z   Downloaded futures-io v0.3.34
+2026-11-24T07:53:37.8372486Z   Downloaded futures-macro v0.3.34
+2026-11-24T07:53:37.8469122Z   Downloaded ghash v0.5.1
+2026-11-24T07:53:37.8589770Z   Downloaded heck v0.5.0
+2026-11-24T07:53:37.8757202Z   Downloaded hex v0.4.3
+2026-11-24T07:53:37.8901977Z   Downloaded http-body v1.1.0
+2026-11-24T07:53:37.8998312Z   Downloaded rand_pcg v0.10.2
+2026-11-24T07:53:37.9179098Z   Downloaded serde_repr v0.1.21
+2026-11-24T07:53:37.9376929Z   Downloaded servo_arc v0.4.3
+2026-11-24T07:53:37.9451548Z   Downloaded string_cache_codegen v0.6.1
+2026-11-24T07:53:37.9545435Z   Downloaded strsim v0.11.1
+2026-11-24T07:53:37.9676346Z   Downloaded subtle v2.6.1
+2026-11-24T07:53:37.9810339Z   Downloaded symlink v0.1.0
+2026-11-24T07:53:37.9965971Z   Downloaded thread_local v1.1.10
+2026-11-24T07:53:38.0080999Z   Downloaded time-core v0.1.9
+2026-11-24T07:53:38.0168225Z   Downloaded tower-service v0.3.3
+2026-11-24T07:53:38.0240752Z   Downloaded try-lock v0.2.5
+2026-11-24T07:53:38.0323978Z   Downloaded typeid v1.0.3
+2026-11-24T07:53:38.0472138Z   Downloaded version_check v0.9.5
+2026-11-24T07:53:38.0585304Z   Downloaded windows-implement v0.60.2
+2026-11-24T07:53:38.0699061Z   Downloaded anyhow v1.0.104
+2026-11-24T07:53:38.1040949Z   Downloaded autocfg v1.5.1
+2026-11-24T07:53:38.1175727Z   Downloaded bit-vec v0.8.0
+2026-11-24T07:53:38.1284778Z   Downloaded camino v1.2.6
+2026-11-24T07:53:38.1384096Z   Downloaded cargo_metadata v0.19.2
+2026-11-24T07:53:38.1527410Z   Downloaded cargo_toml v1.0.1
+2026-11-24T07:53:38.1666268Z   Downloaded chacha20 v0.10.2
+2026-11-24T07:53:38.1870537Z   Downloaded crossbeam-utils v0.8.23
+2026-11-24T07:53:38.2769991Z   Downloaded ctor v1.0.13
+2026-11-24T07:53:38.2992086Z   Downloaded deranged v0.5.8
+2026-11-24T07:53:38.9475718Z   Downloaded displaydoc v0.2.7
+2026-11-24T07:53:38.9671884Z   Downloaded embed-resource v3.0.12
+2026-11-24T07:53:38.9807616Z   Downloaded erased-serde v0.4.10
+2026-11-24T07:53:38.9991812Z   Downloaded fdeflate v0.3.7
+2026-11-24T07:53:39.0133159Z   Downloaded find-msvc-tools v0.1.14
+2026-11-24T07:53:39.0263468Z   Downloaded foldhash v0.2.0
+2026-11-24T07:53:39.0349176Z   Downloaded futures-channel v0.3.34
+2026-11-24T07:53:39.0491460Z   Downloaded getrandom v0.2.17
+2026-11-24T07:53:39.0745053Z   Downloaded glob v0.3.4
+2026-11-24T07:53:39.0854539Z   Downloaded http-body-util v0.1.5
+2026-11-24T07:53:39.1033989Z   Downloaded hyper-rustls v0.27.10
+2026-11-24T07:53:39.1158163Z   Downloaded rand_chacha v0.9.0
+2026-11-24T07:53:39.1245417Z   Downloaded serde_core v1.0.229
+2026-11-24T07:53:39.1437759Z   Downloaded serde_derive_internals v0.29.1
+2026-11-24T07:53:39.1555291Z   Downloaded sync_wrapper v1.0.2
+2026-11-24T07:53:39.1627977Z   Downloaded tower-layer v0.3.3
+2026-11-24T07:53:39.1702315Z   Downloaded tracing-log v0.2.0
+2026-11-24T07:53:39.1798976Z   Downloaded universal-hash v0.5.1
+2026-11-24T07:53:39.1866602Z   Downloaded untrusted v0.9.0
+2026-11-24T07:53:39.1993654Z   Downloaded utf8_iter v1.0.4
+2026-11-24T07:53:39.2096537Z   Downloaded vswhom v0.1.0
+2026-11-24T07:53:39.2198079Z   Downloaded vswhom-sys v0.1.3
+2026-11-24T07:53:39.2297457Z   Downloaded walkdir v2.5.0
+2026-11-24T07:53:39.2423773Z   Downloaded want v0.3.2
+2026-11-24T07:53:39.2508221Z   Downloaded web-time v1.1.0
+2026-11-24T07:53:39.2620131Z   Downloaded web_atoms v0.2.6
+2026-11-24T07:53:39.2697056Z   Downloaded webview2-com v0.39.1
+2026-11-24T07:53:39.2809868Z   Downloaded webview2-com-macros v0.8.1
+2026-11-24T07:53:39.2896756Z   Downloaded winapi-util v0.1.11
+2026-11-24T07:53:39.2997398Z   Downloaded windows-collections v0.3.2
+2026-11-24T07:53:39.3082340Z   Downloaded windows-future v0.3.2
+2026-11-24T07:53:39.3228036Z   Downloaded windows-interface v0.59.3
+2026-11-24T07:53:39.3294269Z   Downloaded windows-link v0.2.1
+2026-11-24T07:53:39.3359515Z   Downloaded windows-numerics v0.3.1
+2026-11-24T07:53:39.3459612Z   Downloaded windows-targets v0.53.5
+2026-11-24T07:53:39.3545208Z   Downloaded windows-threading v0.2.1
+2026-11-24T07:53:39.3615177Z   Downloaded windows-version v0.1.7
+2026-11-24T07:53:39.3684357Z   Downloaded zerofrom v0.1.8
+2026-11-24T07:53:39.3749616Z   Downloaded aho-corasick v1.1.5
+2026-11-24T07:53:39.4092849Z   Downloaded base64 v0.22.1
+2026-11-24T07:53:39.4342132Z   Downloaded base64 v0.23.1
+2026-11-24T07:53:39.4611450Z   Downloaded bitflags v2.13.2
+2026-11-24T07:53:39.5002049Z   Downloaded bytes v1.12.1
+2026-11-24T07:53:39.5264742Z   Downloaded cfb v0.14.0
+2026-11-24T07:53:39.5601609Z   Downloaded cookie v0.18.2
+2026-11-24T07:53:39.5771586Z   Downloaded crc32fast v1.5.2
+2026-11-24T07:53:39.5900808Z   Downloaded crossbeam-channel v0.5.17
+2026-11-24T07:53:39.6206799Z   Downloaded cssparser v0.37.0
+2026-11-24T07:53:39.6389039Z   Downloaded darling v0.24.1
+2026-11-24T07:53:39.7105826Z   Downloaded darling_core v0.24.1
+2026-11-24T07:53:40.0871083Z   Downloaded defmt v1.1.1
+2026-11-24T07:53:40.1340980Z   Downloaded dtoa v1.0.11
+2026-11-24T07:53:40.1445406Z   Downloaded flate2 v1.1.10
+2026-11-24T07:53:40.1863164Z   Downloaded getrandom v0.3.4
+2026-11-24T07:53:40.2144472Z   Downloaded getrandom v0.4.3
+2026-11-24T07:53:40.2453296Z   Downloaded html5ever v0.39.0
+2026-11-24T07:53:40.2729415Z   Downloaded httparse v1.10.1
+2026-11-24T07:53:40.2901000Z   Downloaded ico v0.5.0
+2026-11-24T07:53:40.3159211Z   Downloaded rustls-webpki v0.103.15
+2026-11-24T07:53:40.3357413Z   Downloaded schemars v1.2.2
+2026-11-24T07:53:40.5370105Z   Downloaded selectors v0.38.0
+2026-11-24T07:53:40.5505397Z   Downloaded serde v1.0.229
+2026-11-24T07:53:40.5731966Z   Downloaded serde_with_macros v3.24.0
+2026-11-24T07:53:40.5888482Z   Downloaded sha2 v0.10.9
+2026-11-24T07:53:40.6113382Z   Downloaded shlex v2.0.1
+2026-11-24T07:53:40.6206407Z   Downloaded simd-adler32 v0.3.10
+2026-11-24T07:53:40.6357740Z   Downloaded siphasher v1.0.4
+2026-11-24T07:53:40.6466606Z   Downloaded slab v0.4.12
+2026-11-24T07:53:40.6557326Z   Downloaded smallvec v1.16.3
+2026-11-24T07:53:40.6640276Z   Downloaded string_cache v0.9.0
+2026-11-24T07:53:40.6765613Z   Downloaded synstructure v0.14.0
+2026-11-24T07:53:40.6833715Z   Downloaded tauri-build v2.7.2
+2026-11-24T07:53:40.6947358Z   Downloaded tauri-codegen v2.7.2
+2026-11-24T07:53:40.7042762Z   Downloaded tauri-macros v2.7.2
+2026-11-24T07:53:40.7142882Z   Downloaded tauri-plugin v2.7.1
+2026-11-24T07:53:40.7240321Z   Downloaded tauri-plugin-autostart v2.7.0
+2026-11-24T07:53:40.7389980Z   Downloaded tauri-plugin-single-instance v2.5.3
+2026-11-24T07:53:40.7495133Z   Downloaded tauri-runtime v2.12.1
+2026-11-24T07:53:40.7606340Z   Downloaded tauri-winres v0.3.6
+2026-11-24T07:53:40.7745817Z   Downloaded tendril v0.5.1
+2026-11-24T07:53:40.7874704Z   Downloaded thiserror v2.0.21
+2026-11-24T07:53:40.8466084Z   Downloaded thiserror-impl v2.0.21
+2026-11-24T07:53:40.8603287Z   Downloaded time-macros v0.2.32
+2026-11-24T07:53:40.8794824Z   Downloaded tinystr v0.8.4
+2026-11-24T07:53:40.8941144Z   Downloaded tokio-macros v2.7.2
+2026-11-24T07:53:40.9017576Z   Downloaded tokio-rustls v0.26.6
+2026-11-24T07:53:40.9121957Z   Downloaded toml_datetime v1.1.2+spec-1.1.0
+2026-11-24T07:53:40.9205929Z   Downloaded toml_writer v1.1.3+spec-1.1.0
+2026-11-24T07:53:40.9294156Z   Downloaded tracing-appender v0.2.5
+2026-11-24T07:53:40.9438868Z   Downloaded tracing-attributes v0.1.31
+2026-11-24T07:53:40.9656118Z   Downloaded unicode-ident v1.0.26
+2026-11-24T07:53:40.9863604Z   Downloaded urlpattern v0.6.0
+2026-11-24T07:53:41.0050852Z   Downloaded windows-core v0.62.2
+2026-11-24T07:53:41.0305536Z   Downloaded zmij v1.0.23
+2026-11-24T07:53:41.0420759Z   Downloaded aes v0.8.4
+2026-11-24T07:53:41.0649354Z   Downloaded aes-gcm v0.10.3
+2026-11-24T07:53:41.6140825Z   Downloaded cc v1.7.0
+2026-11-24T07:53:41.6367237Z   Downloaded derive_more v2.1.1
+2026-11-24T07:53:41.7545608Z   Downloaded derive_more-impl v2.1.1
+2026-11-24T07:53:41.7921968Z   Downloaded dom_query v0.28.0
+2026-11-24T07:53:41.8333666Z   Downloaded futures-util v0.3.34
+2026-11-24T07:53:41.9433249Z   Downloaded hashbrown v0.12.3
+2026-11-24T07:53:41.9672257Z   Downloaded hashbrown v0.17.1
+2026-11-24T07:53:42.0013506Z   Downloaded http v1.5.0
+2026-11-24T07:53:42.0254914Z   Downloaded hyper v1.12.0
+2026-11-24T07:53:42.0782264Z   Downloaded hyper-util v0.1.21
+2026-11-24T07:53:42.1196521Z   Downloaded icu_locale_core v2.3.0
+2026-11-24T07:53:42.1944541Z   Downloaded icu_normalizer_data v2.3.0
+2026-11-24T07:53:42.2086453Z   Downloaded keyboard-types v0.8.3
+2026-11-24T07:53:42.2333762Z   Downloaded litemap v0.8.3
+2026-11-24T07:53:42.2531619Z   Downloaded lock_api v0.4.14
+2026-11-24T07:53:42.2635098Z   Downloaded mime v0.3.17
+2026-11-24T07:53:42.2729253Z   Downloaded powerfmt v0.2.1
+2026-11-24T07:53:42.2848954Z   Downloaded regex v1.13.1
+2026-11-24T07:53:42.3230912Z   Downloaded reqwest v0.13.5
+2026-11-24T07:53:42.3586592Z   Downloaded rustls v0.23.45
+2026-11-24T07:53:42.8359898Z   Downloaded socket2 v0.6.5
+2026-11-24T07:53:42.8466236Z   Downloaded softbuffer v0.4.8
+2026-11-24T07:53:42.8738964Z   Downloaded tauri-plugin-opener v2.7.1
+2026-11-24T07:53:42.9090664Z   Downloaded tauri-plugin-updater v2.13.3
+2026-11-24T07:53:42.9288865Z   Downloaded tauri-winrt-notification v0.8.1
+2026-11-24T07:53:42.9567468Z   Downloaded tempfile v3.27.0
+2026-11-24T07:53:42.9780839Z   Downloaded tinyvec v1.13.3
+2026-11-24T07:53:43.0036819Z   Downloaded toml v1.1.8+spec-1.1.0
+2026-11-24T07:53:43.0386268Z   Downloaded toml_parser v1.1.5+spec-1.1.0
+2026-11-24T07:53:43.0543477Z   Downloaded tracing-core v0.1.36
+2026-11-24T07:53:43.0741473Z   Downloaded tray-icon v0.25.1
+2026-11-24T07:53:43.0955026Z   Downloaded uuid v1.28.0
+2026-11-24T07:53:43.1178398Z   Downloaded windows-registry v0.6.1
+2026-11-24T07:53:43.1381401Z   Downloaded windows-result v0.4.1
+2026-11-24T07:53:43.1505276Z   Downloaded windows-strings v0.5.1
+2026-11-24T07:53:43.1706652Z   Downloaded writeable v0.6.4
+2026-11-24T07:53:43.1854035Z   Downloaded zip v4.6.1
+2026-11-24T07:53:43.2125010Z   Downloaded zlib-rs v0.6.8
+2026-11-24T07:53:43.2544653Z   Downloaded brotli-decompressor v6.0.1
+2026-11-24T07:53:43.2888409Z   Downloaded chrono v0.4.45
+2026-11-24T07:53:43.3295544Z   Downloaded icu_normalizer v2.3.0
+2026-11-24T07:53:43.3678105Z   Downloaded memchr v2.8.3
+2026-11-24T07:53:43.4057660Z   Downloaded minisign-verify v0.3.0
+2026-11-24T07:53:43.4200092Z   Downloaded miniz_oxide v0.8.9
+2026-11-24T07:53:43.4376763Z   Downloaded miniz_oxide v0.9.1
+2026-11-24T07:53:43.4561662Z   Downloaded parking_lot v0.12.5
+2026-11-24T07:53:43.4756294Z   Downloaded parking_lot_core v0.9.12
+2026-11-24T07:53:43.4953979Z   Downloaded percent-encoding v2.3.2
+2026-11-24T07:53:43.5019250Z   Downloaded phf v0.13.1
+2026-11-24T07:53:43.5147059Z   Downloaded phf_codegen v0.13.1
+2026-11-24T07:53:43.5224006Z   Downloaded phf_generator v0.13.1
+2026-11-24T07:53:43.5328319Z   Downloaded phf_macros v0.13.1
+2026-11-24T07:53:43.5396789Z   Downloaded phf_shared v0.13.1
+2026-11-24T07:53:43.5465489Z   Downloaded pin-project-lite v0.2.17
+2026-11-24T07:53:43.6239709Z   Downloaded plist v1.10.1
+2026-11-24T07:53:43.6582041Z   Downloaded png v0.17.16
+2026-11-24T07:53:43.6898264Z   Downloaded png v0.18.1
+2026-11-24T07:53:43.7190953Z   Downloaded polyval v0.6.2
+2026-11-24T07:53:43.7291282Z   Downloaded potential_utf v0.1.6
+2026-11-24T07:53:43.7371286Z   Downloaded ppv-lite86 v0.2.21
+2026-11-24T07:53:43.7453227Z   Downloaded raw-window-handle v0.6.2
+2026-11-24T07:53:43.7622473Z   Downloaded serde_spanned v1.1.2
+2026-11-24T07:53:43.7723686Z   Downloaded tauri-plugin-notification v2.6.0
+2026-11-24T07:53:44.2898552Z   Downloaded tauri-runtime-wry v2.12.1
+2026-11-24T07:53:44.3055311Z   Downloaded typenum v1.20.1
+2026-11-24T07:53:44.3236428Z   Downloaded url v2.5.8
+2026-11-24T07:53:44.3398474Z   Downloaded winreg v0.56.0
+2026-11-24T07:53:44.3656875Z   Downloaded yoke v0.8.3
+2026-11-24T07:53:44.3789240Z   Downloaded yoke-derive v0.8.4
+2026-11-24T07:53:44.3893106Z   Downloaded brotli v9.0.0
+2026-11-24T07:53:44.4518502Z   Downloaded icu_collections v2.3.0
+2026-11-24T07:53:44.5043931Z   Downloaded icu_properties v2.3.0
+2026-11-24T07:53:44.5220062Z   Downloaded icu_properties_data v2.3.0
+2026-11-24T07:53:44.6165293Z   Downloaded icu_provider v2.3.1
+2026-11-24T07:53:44.6346123Z   Downloaded ident_case v1.0.1
+2026-11-24T07:53:44.6411934Z   Downloaded idna_adapter v1.2.2
+2026-11-24T07:53:44.6483219Z   Downloaded tokio-util v0.7.20
+2026-11-24T07:53:44.7124844Z   Downloaded tower v0.5.3
+2026-11-24T07:53:44.7952761Z   Downloaded unicode-segmentation v1.13.3
+2026-11-24T07:53:44.8109656Z   Downloaded idna v1.1.0
+2026-11-24T07:53:44.8277415Z   Downloaded indexmap v1.9.3
+2026-11-24T07:53:44.8513421Z   Downloaded indexmap v2.14.2
+2026-11-24T07:53:44.8790916Z   Downloaded infer v0.22.0
+2026-11-24T07:53:44.8949206Z   Downloaded inout v0.1.4
+2026-11-24T07:53:44.9029689Z   Downloaded ipnet v2.12.2
+2026-11-24T07:53:44.9160325Z   Downloaded itoa v1.0.18
+2026-11-24T07:53:44.9258535Z   Downloaded jiff-core v0.1.1
+2026-11-24T07:53:44.9467370Z   Downloaded jiff-tzdb-platform v0.1.3
+2026-11-24T07:53:44.9534239Z   Downloaded lazy_static v1.5.1
+2026-11-24T07:53:44.9695544Z   Downloaded rand_core v0.6.4
+2026-11-24T07:53:44.9785043Z   Downloaded serde_derive v1.0.229
+2026-11-24T07:53:45.0025675Z   Downloaded serde_json v1.0.152
+2026-11-24T07:53:45.0649476Z   Downloaded tauri-utils v2.10.1
+2026-11-24T07:53:45.0895611Z   Downloaded tower-http v0.6.11
+2026-11-24T07:53:45.2472524Z   Downloaded jiff v0.2.38
+2026-11-24T07:53:45.7290477Z   Downloaded json-patch v4.2.0
+2026-11-24T07:53:45.7373706Z   Downloaded jsonptr v0.7.1
+2026-11-24T07:53:45.7614854Z   Downloaded keyring v3.6.3
+2026-11-24T07:53:45.7823100Z   Downloaded serde_urlencoded v0.7.1
+2026-11-24T07:53:45.7943611Z   Downloaded tracing-subscriber v0.3.23
+2026-11-24T07:53:45.8485241Z   Downloaded webpki-roots v1.0.9
+2026-11-24T07:53:45.8597839Z   Downloaded zerofrom-derive v0.1.8
+2026-11-24T07:53:45.8669842Z   Downloaded jiff-tzdb v0.1.9
+2026-11-24T07:53:45.8796986Z   Downloaded libc v0.2.190
+2026-11-24T07:53:46.1733142Z   Downloaded winnow v1.0.4
+2026-11-24T07:53:46.2465688Z   Downloaded zerocopy v0.8.62
+2026-11-24T07:53:46.4964122Z   Downloaded zeroize v1.9.1
+2026-11-24T07:53:46.5062765Z   Downloaded zerotrie v0.2.5
+2026-11-24T07:53:46.9691729Z   Downloaded aead v0.5.2
+2026-11-24T07:53:46.9771820Z   Downloaded log v0.4.34
+2026-11-24T07:53:46.9963345Z   Downloaded lru-slab v0.1.3
+2026-11-24T07:53:47.0035049Z   Downloaded markup5ever v0.39.0
+2026-11-24T07:53:47.0130367Z   Downloaded matchers v0.2.0
+2026-11-24T07:53:47.0240059Z   Downloaded nu-ansi-term v0.50.3
+2026-11-24T07:53:47.0427097Z   Downloaded opaque-debug v0.3.1
+2026-11-24T07:53:47.0505649Z   Downloaded open v5.4.4
+2026-11-24T07:53:47.0631042Z   Downloaded option-ext v0.2.0
+2026-11-24T07:53:47.0709613Z   Downloaded precomputed-hash v0.1.1
+2026-11-24T07:53:47.0795798Z   Downloaded time v0.3.55
+2026-11-24T07:53:47.3827625Z   Downloaded wry v0.57.0
+2026-11-24T07:53:47.4439625Z   Downloaded zerovec-derive v0.11.6
+2026-11-24T07:53:47.4640694Z   Downloaded mio v1.2.4
+2026-11-24T07:53:47.5121519Z   Downloaded muda v0.20.0
+2026-11-24T07:53:47.5557506Z   Downloaded new_debug_unreachable v1.0.6
+2026-11-24T07:53:47.5669897Z   Downloaded notify-rust v4.18.2
+2026-11-24T07:53:47.5912376Z   Downloaded num-conv v0.2.2
+2026-11-24T07:53:47.5991231Z   Downloaded num-traits v0.2.19
+2026-11-24T07:53:47.6227106Z   Downloaded proc-macro2 v1.0.107
+2026-11-24T07:53:47.6459681Z   Downloaded syn v2.0.119
+2026-11-24T07:53:47.7134882Z   Downloaded syn v3.0.7
+2026-11-24T07:53:47.8214002Z   Downloaded tao v0.37.1
+2026-11-24T07:53:48.1823673Z   Downloaded tauri v2.12.3
+2026-11-24T07:53:48.2982601Z   Downloaded once_cell v1.21.4
+2026-11-24T07:53:48.3217033Z   Downloaded quinn v0.11.12
+2026-11-24T07:53:48.3466752Z   Downloaded ref-cast v1.0.27
+2026-11-24T07:53:48.3748736Z   Downloaded semver v1.0.28
+2026-11-24T07:53:48.4026968Z   Downloaded zerovec v0.11.8
+2026-11-24T07:53:48.4553267Z   Downloaded os_info v3.15.0
+2026-11-24T07:53:48.4783473Z   Downloaded quick-xml v0.42.0
+2026-11-24T07:53:48.5130967Z   Downloaded quinn-udp v0.5.16
+2026-11-24T07:53:48.5241196Z   Downloaded quote v1.0.47
+2026-11-24T07:53:48.5497306Z   Downloaded ref-cast-impl v1.0.27
+2026-11-24T07:53:48.5558335Z   Downloaded ryu v1.0.23
+2026-11-24T07:53:48.5819721Z   Downloaded same-file v1.0.6
+2026-11-24T07:53:48.5931610Z   Downloaded schemars_derive v0.8.22
+2026-11-24T07:53:48.6055106Z   Downloaded scopeguard v1.2.0
+2026-11-24T07:53:48.6160246Z   Downloaded serde-untagged v0.1.9
+2026-11-24T07:53:48.6313777Z   Downloaded tracing v0.1.44
+2026-11-24T07:53:48.7097987Z   Downloaded rustc-hash v2.1.3
+2026-11-24T07:53:48.7201482Z   Downloaded rustc_version v0.4.1
+2026-11-24T07:53:48.7298903Z   Downloaded rustls-pki-types v1.15.1
+2026-11-24T07:53:48.7524703Z   Downloaded rand_core v0.10.1
+2026-11-24T07:53:48.7675464Z   Downloaded schemars v0.8.22
+2026-11-24T07:53:48.9196119Z   Downloaded schemars v0.9.0
+2026-11-24T07:53:49.0594077Z   Downloaded rand_chacha v0.3.1
+2026-11-24T07:53:49.0674381Z   Downloaded rand_core v0.9.5
+2026-11-24T07:53:49.0763897Z   Downloaded rand v0.8.8
+2026-11-24T07:53:49.1067685Z   Downloaded rand v0.9.5
+2026-11-24T07:53:49.1340474Z   Downloaded rand v0.10.3
+2026-11-24T07:53:49.1604452Z   Downloaded reqwest v0.12.28
+2026-11-24T07:53:49.2012740Z   Downloaded serde_with v3.24.0
+2026-11-24T07:53:49.8160282Z   Downloaded rustls-platform-verifier v0.7.1
+2026-11-24T07:53:49.8535840Z   Downloaded quinn-proto v0.11.19
+2026-11-24T07:53:49.8942501Z   Downloaded regex-syntax v0.8.11
+2026-11-24T07:53:49.9268192Z   Downloaded tokio v1.53.2
+2026-11-24T07:53:50.2738819Z   Downloaded windows_x86_64_msvc v0.53.1
+2026-11-24T07:53:50.2985130Z   Downloaded regex-automata v0.4.18
+2026-11-24T07:53:50.3769210Z   Downloaded window-vibrancy v0.8.1
+2026-11-24T07:53:50.4097757Z   Downloaded ring v0.17.14
+2026-11-24T07:53:51.2013740Z   Downloaded windows-sys v0.60.2
+2026-11-24T07:53:51.4749584Z   Downloaded windows-sys v0.61.2
+2026-11-24T07:53:51.7399067Z   Downloaded webview2-com-sys v0.39.1
+2026-11-24T07:53:51.8427865Z   Downloaded windows v0.62.2
+2026-11-24T07:53:55.3482071Z    Compiling proc-macro2 v1.0.107
+2026-11-24T07:53:55.3482771Z    Compiling unicode-ident v1.0.26
+2026-11-24T07:54:02.3798754Z    Compiling quote v1.0.47
+2026-11-24T07:54:04.6303471Z    Compiling windows-link v0.2.1
+2026-11-24T07:54:04.8211410Z    Compiling cfg-if v1.0.5
+2026-11-24T07:54:04.9128582Z    Compiling serde_core v1.0.229
+2026-11-24T07:54:05.7471203Z    Compiling memchr v2.8.3
+2026-11-24T07:54:08.0274623Z    Compiling syn v3.0.7
+2026-11-24T07:54:11.2273343Z    Compiling syn v2.0.119
+2026-11-24T07:54:15.7014807Z    Compiling synstructure v0.14.0
+2026-11-24T07:54:16.7140594Z    Compiling zerofrom-derive v0.1.8
+2026-11-24T07:54:18.6251329Z    Compiling yoke-derive v0.8.4
+2026-11-24T07:54:18.8387502Z    Compiling zerofrom v0.1.8
+2026-11-24T07:54:19.0145038Z    Compiling zerovec-derive v0.11.6
+2026-11-24T07:54:20.2557184Z    Compiling serde_derive v1.0.229
+2026-11-24T07:54:20.6372530Z    Compiling displaydoc v0.2.7
+2026-11-24T07:54:21.6802579Z    Compiling itoa v1.0.18
+2026-11-24T07:54:21.9389568Z    Compiling litemap v0.8.3
+2026-11-24T07:54:22.2200939Z    Compiling writeable v0.6.4
+2026-11-24T07:54:22.5594960Z    Compiling siphasher v1.0.4
+2026-11-24T07:54:22.8155732Z    Compiling utf8_iter v1.0.4
+2026-11-24T07:54:23.4834294Z    Compiling phf_shared v0.13.1
+2026-11-24T07:54:23.8511338Z    Compiling icu_properties_data v2.3.0
+2026-11-24T07:54:24.1035591Z    Compiling icu_normalizer_data v2.3.0
+2026-11-24T07:54:24.6149830Z    Compiling fastrand v2.5.0
+2026-11-24T07:54:24.9627013Z    Compiling thiserror v2.0.21
+2026-11-24T07:54:25.5136671Z    Compiling phf_generator v0.13.1
+2026-11-24T07:54:26.0322633Z    Compiling thiserror-impl v2.0.21
+2026-11-24T07:54:27.5687576Z    Compiling stable_deref_trait v1.2.1
+2026-11-24T07:54:27.6632430Z    Compiling bytes v1.12.1
+2026-11-24T07:54:27.9623242Z    Compiling zmij v1.0.23
+2026-11-24T07:54:28.3767728Z    Compiling smallvec v1.16.3
+2026-11-24T07:54:28.7302516Z    Compiling yoke v0.8.3
+2026-11-24T07:54:29.0575528Z    Compiling windows-sys v0.61.2
+2026-11-24T07:54:29.3770775Z    Compiling zerovec v0.11.8
+2026-11-24T07:54:30.2559558Z    Compiling http v1.5.0
+2026-11-24T07:54:32.0998721Z    Compiling aho-corasick v1.1.5
+2026-11-24T07:54:36.4704901Z    Compiling serde v1.0.229
+2026-11-24T07:54:36.8759994Z    Compiling regex-syntax v0.8.11
+2026-11-24T07:54:42.2819126Z    Compiling parking_lot_core v0.9.12
+2026-11-24T07:54:42.6839260Z    Compiling phf_macros v0.13.1
+2026-11-24T07:54:43.8752049Z    Compiling num-conv v0.2.2
+2026-11-24T07:54:44.1404190Z    Compiling time-core v0.1.9
+2026-11-24T07:54:45.1066234Z    Compiling shlex v2.0.1
+2026-11-24T07:54:45.3497239Z    Compiling scopeguard v1.2.0
+2026-11-24T07:54:45.5981701Z    Compiling powerfmt v0.2.1
+2026-11-24T07:54:45.8168682Z    Compiling find-msvc-tools v0.1.14
+2026-11-24T07:54:46.0225318Z    Compiling lock_api v0.4.14
+2026-11-24T07:54:46.3381862Z    Compiling tinystr v0.8.4
+2026-11-24T07:54:46.6048290Z    Compiling cc v1.7.0
+2026-11-24T07:54:47.0969626Z    Compiling phf_codegen v0.13.1
+2026-11-24T07:54:47.2562398Z    Compiling typeid v1.0.3
+2026-11-24T07:54:47.6040134Z    Compiling winnow v1.0.4
+2026-11-24T07:54:48.1606951Z    Compiling ident_case v1.0.1
+2026-11-24T07:54:48.2588040Z    Compiling base64 v0.23.1
+2026-11-24T07:54:48.9998440Z    Compiling strsim v0.11.1
+2026-11-24T07:54:49.2895206Z    Compiling darling_core v0.24.1
+2026-11-24T07:54:49.4505558Z    Compiling toml_parser v1.1.5+spec-1.1.0
+2026-11-24T07:54:50.7682877Z    Compiling icu_locale_core v2.3.0
+2026-11-24T07:54:52.9291157Z    Compiling potential_utf v0.1.6
+2026-11-24T07:54:53.1079979Z    Compiling zerotrie v0.2.5
+2026-11-24T07:54:54.0830691Z    Compiling erased-serde v0.4.10
+2026-11-24T07:54:54.3741806Z    Compiling toml_writer v1.1.3+spec-1.1.0
+2026-11-24T07:54:54.6438950Z    Compiling version_check v0.9.5
+2026-11-24T07:54:55.0436936Z    Compiling darling_macro v0.24.1
+2026-11-24T07:54:55.6076480Z    Compiling icu_provider v2.3.1
+2026-11-24T07:54:56.1124853Z    Compiling icu_collections v2.3.0
+2026-11-24T07:54:57.1392859Z    Compiling new_debug_unreachable v1.0.6
+2026-11-24T07:54:57.1957896Z    Compiling hashbrown v0.17.1
+2026-11-24T07:54:58.0902317Z    Compiling getrandom v0.4.3
+2026-11-24T07:54:58.3785671Z    Compiling web-time v1.1.0
+2026-11-24T07:54:58.4739135Z    Compiling fnv v1.0.7
+2026-11-24T07:54:58.5540397Z    Compiling equivalent v1.0.2
+2026-11-24T07:54:58.6245980Z    Compiling indexmap v2.14.2
+2026-11-24T07:54:59.6150558Z    Compiling darling v0.24.1
+2026-11-24T07:54:59.6832962Z    Compiling phf v0.13.1
+2026-11-24T07:55:00.3154572Z    Compiling string_cache_codegen v0.6.1
+2026-11-24T07:55:00.4032687Z    Compiling alloc-no-stdlib v3.0.0
+2026-11-24T07:55:00.7423208Z    Compiling dunce v1.0.5
+2026-11-24T07:55:00.9767197Z    Compiling serde_json v1.0.152
+2026-11-24T07:55:01.0218003Z    Compiling precomputed-hash v0.1.1
+2026-11-24T07:55:01.0903306Z    Compiling web_atoms v0.2.6
+2026-11-24T07:55:01.2901230Z    Compiling alloc-stdlib v0.3.0
+2026-11-24T07:55:01.3989866Z    Compiling parking_lot v0.12.5
+2026-11-24T07:55:01.8794763Z    Compiling serde_with_macros v3.24.0
+2026-11-24T07:55:02.5456363Z    Compiling icu_properties v2.3.0
+2026-11-24T07:55:03.4289113Z    Compiling icu_normalizer v2.3.0
+2026-11-24T07:55:04.4940623Z    Compiling semver v1.0.28
+2026-11-24T07:55:04.8596712Z    Compiling quick-xml v0.42.0
+2026-11-24T07:55:05.0434211Z    Compiling anyhow v1.0.104
+2026-11-24T07:55:05.5209991Z    Compiling idna_adapter v1.2.2
+2026-11-24T07:55:06.0289190Z    Compiling string_cache v0.9.0
+2026-11-24T07:55:06.2573896Z    Compiling brotli-decompressor v6.0.1
+2026-11-24T07:55:08.3571959Z    Compiling toml_datetime v1.1.2+spec-1.1.0
+2026-11-24T07:55:08.5090200Z    Compiling serde_spanned v1.1.2
+2026-11-24T07:55:08.6434590Z    Compiling percent-encoding v2.3.2
+2026-11-24T07:55:08.8061067Z    Compiling dtoa v1.0.11
+2026-11-24T07:55:08.8968493Z    Compiling log v0.4.34
+2026-11-24T07:55:08.9596755Z    Compiling libc v0.2.190
+2026-11-24T07:55:09.1642217Z    Compiling autocfg v1.5.1
+2026-11-24T07:55:09.7783453Z    Compiling indexmap v1.9.3
+2026-11-24T07:55:10.0961973Z    Compiling dtoa-short v0.3.5
+2026-11-24T07:55:10.1921080Z    Compiling form_urlencoded v1.2.2
+2026-11-24T07:55:10.2161536Z    Compiling toml v1.1.8+spec-1.1.0
+2026-11-24T07:55:10.3670484Z    Compiling brotli v9.0.0
+2026-11-24T07:55:14.2081098Z    Compiling idna v1.1.0
+2026-11-24T07:55:15.8283129Z    Compiling uuid v1.28.0
+2026-11-24T07:55:15.8493916Z    Compiling tendril v0.5.1
+2026-11-24T07:55:16.2142300Z    Compiling selectors v0.38.0
+2026-11-24T07:55:16.4508645Z    Compiling derive_more-impl v2.1.1
+2026-11-24T07:55:16.7206343Z    Compiling cssparser-macros v0.7.1
+2026-11-24T07:55:17.3110141Z    Compiling glob v0.3.4
+2026-11-24T07:55:17.9553412Z    Compiling camino v1.2.6
+2026-11-24T07:55:18.0968952Z    Compiling ctor v1.0.13
+2026-11-24T07:55:18.2823857Z    Compiling bitflags v2.13.2
+2026-11-24T07:55:18.3668864Z    Compiling derive_more v2.1.1
+2026-11-24T07:55:18.4776004Z    Compiling cssparser v0.37.0
+2026-11-24T07:55:18.5461251Z    Compiling markup5ever v0.39.0
+2026-11-24T07:55:18.8520763Z    Compiling url v2.5.8
+2026-11-24T07:55:20.3798339Z    Compiling winapi-util v0.1.11
+2026-11-24T07:55:20.7401576Z    Compiling regex-automata v0.4.18
+2026-11-24T07:55:20.8647395Z    Compiling servo_arc v0.4.3
+2026-11-24T07:55:21.0551543Z    Compiling serde_derive_internals v0.29.1
+2026-11-24T07:55:22.4173224Z    Compiling windows-result v0.4.1
+2026-11-24T07:55:22.8475257Z    Compiling windows-strings v0.5.1
+2026-11-24T07:55:23.3743119Z    Compiling deranged v0.5.8
+2026-11-24T07:55:24.9208333Z    Compiling schemars v0.8.22
+2026-11-24T07:55:25.1814635Z    Compiling rustc-hash v2.1.3
+2026-11-24T07:55:25.6183619Z    Compiling bit-vec v0.8.0
+2026-11-24T07:55:25.7123786Z    Compiling hashbrown v0.12.3
+2026-11-24T07:55:25.9345202Z    Compiling bit-set v0.8.0
+2026-11-24T07:55:26.9475013Z    Compiling time v0.3.55
+2026-11-24T07:55:27.5875950Z    Compiling regex v1.13.1
+2026-11-24T07:55:28.3370870Z    Compiling schemars_derive v0.8.22
+2026-11-24T07:55:30.1139287Z    Compiling same-file v1.0.6
+2026-11-24T07:55:30.2253424Z    Compiling html5ever v0.39.0
+2026-11-24T07:55:30.8996245Z    Compiling cfb v0.14.0
+2026-11-24T07:55:32.1978470Z    Compiling jsonptr v0.7.1
+2026-11-24T07:55:33.0538231Z    Compiling generic-array v0.14.7
+2026-11-24T07:55:33.2882783Z    Compiling cargo-platform v0.1.9
+2026-11-24T07:55:33.3030531Z    Compiling foldhash v0.2.0
+2026-11-24T07:55:33.4976085Z    Compiling dyn-clone v1.0.20
+2026-11-24T07:55:33.6109449Z    Compiling once_cell v1.21.4
+2026-11-24T07:55:33.8700354Z    Compiling cargo_metadata v0.19.2
+2026-11-24T07:55:35.8121518Z    Compiling dom_query v0.28.0
+2026-11-24T07:55:35.9754586Z    Compiling serde-untagged v0.1.9
+2026-11-24T07:55:36.3420317Z    Compiling json-patch v4.2.0
+2026-11-24T07:55:37.1317409Z    Compiling infer v0.22.0
+2026-11-24T07:55:38.1056167Z    Compiling walkdir v2.5.0
+2026-11-24T07:55:38.1141582Z    Compiling plist v1.10.1
+2026-11-24T07:55:38.7286671Z    Compiling urlpattern v0.6.0
+2026-11-24T07:55:39.8291745Z    Compiling serde_with v3.24.0
+2026-11-24T07:55:40.2066660Z    Compiling typenum v1.20.1
+2026-11-24T07:55:41.1978728Z    Compiling pin-project-lite v0.2.17
+2026-11-24T07:55:42.3868602Z    Compiling tauri-utils v2.10.1
+2026-11-24T07:55:42.4317387Z    Compiling getrandom v0.2.17
+2026-11-24T07:55:45.2312968Z    Compiling vswhom-sys v0.1.3
+2026-11-24T07:55:51.8786897Z    Compiling windows-implement v0.60.2
+2026-11-24T07:55:52.8406985Z    Compiling windows-interface v0.59.3
+2026-11-24T07:55:54.1792862Z    Compiling option-ext v0.2.0
+2026-11-24T07:55:54.2541446Z    Compiling windows-core v0.62.2
+2026-11-24T07:55:55.0858821Z    Compiling vswhom v0.1.0
+2026-11-24T07:55:58.5671292Z    Compiling rustc_version v0.4.1
+2026-11-24T07:55:58.9194721Z    Compiling winreg v0.56.0
+2026-11-24T07:55:59.3296411Z    Compiling embed-resource v3.0.12
+2026-11-24T07:55:59.9717315Z    Compiling dirs-sys v0.5.0
+2026-11-24T07:56:00.3089134Z    Compiling tracing-core v0.1.36
+2026-11-24T07:56:01.4017085Z    Compiling mio v1.2.4
+2026-11-24T07:56:02.8490899Z    Compiling socket2 v0.6.5
+2026-11-24T07:56:03.6809748Z    Compiling tokio-macros v2.7.2
+2026-11-24T07:56:04.2074622Z    Compiling windows-threading v0.2.1
+2026-11-24T07:56:04.3916165Z    Compiling heck v0.5.0
+2026-11-24T07:56:04.7663917Z    Compiling tokio v1.53.2
+2026-11-24T07:56:04.8986498Z    Compiling windows-future v0.3.2
+2026-11-24T07:56:05.9224427Z    Compiling dirs v7.0.0
+2026-11-24T07:56:07.7516124Z    Compiling tauri-winres v0.3.6
+2026-11-24T07:56:08.1874807Z    Compiling windows-collections v0.3.2
+2026-11-24T07:56:08.8296737Z    Compiling windows-numerics v0.3.1
+2026-11-24T07:56:09.0596290Z    Compiling cargo_toml v1.0.1
+2026-11-24T07:56:13.6928488Z    Compiling tracing-attributes v0.1.31
+2026-11-24T07:56:15.4505390Z    Compiling crc32fast v1.5.2
+2026-11-24T07:56:15.6015092Z    Compiling simd-adler32 v0.3.10
+2026-11-24T07:56:15.8114484Z    Compiling tracing v0.1.44
+2026-11-24T07:56:15.8902541Z    Compiling tauri-build v2.7.2
+2026-11-24T07:56:16.3715511Z    Compiling windows v0.62.2
+2026-11-24T07:56:21.7328924Z    Compiling time-macros v0.2.32
+2026-11-24T07:56:36.5288931Z    Compiling crossbeam-utils v0.8.23
+2026-11-24T07:56:36.9135217Z    Compiling adler2 v2.0.1
+2026-11-24T07:56:41.5428367Z    Compiling tauri-plugin v2.7.1
+2026-11-24T07:56:42.0714969Z    Compiling cpufeatures v0.2.17
+2026-11-24T07:56:42.1307553Z    Compiling futures-core v0.3.34
+2026-11-24T07:56:43.1720902Z    Compiling miniz_oxide v0.9.1
+2026-11-24T07:56:44.1463025Z    Compiling tauri v2.12.3
+2026-11-24T07:56:46.4645581Z    Compiling dpi v0.1.2
+2026-11-24T07:56:46.9244750Z    Compiling webview2-com-sys v0.39.1
+2026-11-24T07:56:47.2849913Z    Compiling windows-version v0.1.7
+2026-11-24T07:56:47.3945795Z    Compiling raw-window-handle v0.6.2
+2026-11-24T07:56:47.9188027Z    Compiling flate2 v1.1.10
+2026-11-24T07:56:48.4931056Z    Compiling crossbeam-channel v0.5.17
+2026-11-24T07:56:49.3595922Z    Compiling miniz_oxide v0.8.9
+2026-11-24T07:56:50.3136425Z    Compiling fdeflate v0.3.7
+2026-11-24T07:56:50.8857270Z    Compiling rand_core v0.6.4
+2026-11-24T07:56:51.2170089Z    Compiling cookie v0.18.2
+2026-11-24T07:56:51.4548484Z    Compiling ring v0.17.14
+2026-11-24T07:56:53.3400137Z    Compiling subtle v2.6.1
+2026-11-24T07:56:53.4956323Z    Compiling zeroize v1.9.1
+2026-11-24T07:56:53.7338461Z    Compiling getrandom v0.3.4
+2026-11-24T07:57:00.7476100Z    Compiling crypto-common v0.1.7
+2026-11-24T07:57:00.8510528Z    Compiling block-buffer v0.10.4
+2026-11-24T07:57:03.0345808Z    Compiling webview2-com-macros v0.8.1
+2026-11-24T07:57:03.7288986Z    Compiling bitflags v1.3.2
+2026-11-24T07:57:03.7915331Z    Compiling byteorder v1.5.0
+2026-11-24T07:57:04.0645809Z    Compiling png v0.17.16
+2026-11-24T07:57:12.0501536Z    Compiling webview2-com v0.39.1
+2026-11-24T07:57:22.5639643Z    Compiling digest v0.10.7
+2026-11-24T07:57:26.7257515Z    Compiling rustls-pki-types v1.15.1
+2026-11-24T07:57:29.2907326Z    Compiling tauri-runtime v2.12.1
+2026-11-24T07:57:29.5826355Z    Compiling untrusted v0.9.0
+2026-11-24T07:57:29.6970658Z    Compiling wry v0.57.0
+2026-11-24T07:57:30.1453687Z    Compiling muda v0.20.0
+2026-11-24T07:57:35.2486479Z    Compiling sha2 v0.10.9
+2026-11-24T07:57:35.8028262Z    Compiling ico v0.5.0
+2026-11-24T07:57:36.7275718Z    Compiling png v0.18.1
+2026-11-24T07:57:38.3820173Z    Compiling keyboard-types v0.8.3
+2026-11-24T07:57:39.8248119Z    Compiling http-body v1.1.0
+2026-11-24T07:57:40.0122709Z    Compiling futures-macro v0.3.34
+2026-11-24T07:57:41.1456431Z    Compiling zerocopy v0.8.62
+2026-11-24T07:57:41.6107243Z    Compiling unicode-segmentation v1.13.3
+2026-11-24T07:57:42.3355872Z    Compiling slab v0.4.12
+2026-11-24T07:57:42.5254835Z    Compiling tray-icon v0.25.1
+2026-11-24T07:57:42.8276696Z    Compiling tauri-runtime-wry v2.12.1
+2026-11-24T07:57:43.0977190Z    Compiling futures-task v0.3.34
+2026-11-24T07:57:43.3191520Z    Compiling httparse v1.10.1
+2026-11-24T07:57:43.8397835Z    Compiling rustls v0.23.45
+2026-11-24T07:57:44.1622144Z    Compiling futures-util v0.3.34
+2026-11-24T07:57:47.0099586Z    Compiling tao v0.37.1
+2026-11-24T07:57:52.9235622Z    Compiling tauri-codegen v2.7.2
+2026-11-24T07:57:54.8934191Z    Compiling rustls-webpki v0.103.15
+2026-11-24T07:57:56.8800238Z    Compiling softbuffer v0.4.8
+2026-11-24T07:57:57.8887684Z    Compiling windows-registry v0.6.1
+2026-11-24T07:57:58.0710445Z    Compiling serialize-to-javascript-impl v0.1.2
+2026-11-24T07:57:58.3333646Z    Compiling try-lock v0.2.5
+2026-11-24T07:57:58.4432966Z    Compiling tower-service v0.3.3
+2026-11-24T07:57:58.5375977Z    Compiling want v0.3.2
+2026-11-24T07:57:58.7579489Z    Compiling serialize-to-javascript v0.1.2
+2026-11-24T07:57:59.1314596Z    Compiling tauri-macros v2.7.2
+2026-11-24T07:58:09.5075294Z    Compiling window-vibrancy v0.8.1
+2026-11-24T07:58:10.0130847Z    Compiling serde_repr v0.1.21
+2026-11-24T07:58:10.6385836Z    Compiling mime v0.3.17
+2026-11-24T07:58:11.2012452Z    Compiling atomic-waker v1.1.2
+2026-11-24T07:58:11.3684079Z    Compiling hyper v1.12.0
+2026-11-24T07:58:14.1622001Z    Compiling ppv-lite86 v0.2.21
+2026-11-24T07:58:14.6470384Z    Compiling futures-channel v0.3.34
+2026-11-24T07:58:14.9358523Z    Compiling sync_wrapper v1.0.2
+2026-11-24T07:58:15.0278956Z    Compiling windows_x86_64_msvc v0.53.1
+2026-11-24T07:58:15.7228336Z    Compiling ipnet v2.12.2
+2026-11-24T07:58:16.6919596Z    Compiling tower-layer v0.3.3
+2026-11-24T07:58:16.9090285Z    Compiling tower v0.5.3
+2026-11-24T07:58:17.6548483Z    Compiling hyper-util v0.1.21
+2026-11-24T07:58:23.9595236Z    Compiling tokio-rustls v0.26.6
+2026-11-24T07:58:28.1252340Z    Compiling webpki-roots v1.0.9
+2026-11-24T07:58:28.1252991Z    Compiling inout v0.1.4
+2026-11-24T07:58:28.1253456Z    Compiling cipher v0.4.4
+2026-11-24T07:58:28.1254051Z    Compiling hyper-rustls v0.27.10
+2026-11-24T07:58:28.1254619Z    Compiling tower-http v0.6.11
+2026-11-24T07:58:28.1255158Z    Compiling http-body-util v0.1.5
+2026-11-24T07:58:28.1255765Z    Compiling universal-hash v0.5.1
+2026-11-24T07:58:28.1256336Z    Compiling rand_core v0.9.5
+2026-11-24T07:58:28.1256930Z    Compiling tauri-plugin-updater v2.13.3
+2026-11-24T07:58:28.1257557Z    Compiling tauri-plugin-autostart v2.7.0
+2026-11-24T07:58:28.1258146Z    Compiling tauri-plugin-opener v2.7.1
+2026-11-24T07:58:28.4544778Z    Compiling tauri-plugin-notification v2.6.0
+2026-11-24T07:58:30.1686263Z    Compiling opaque-debug v0.3.1
+2026-11-24T07:58:30.5025364Z    Compiling lazy_static v1.5.1
+2026-11-24T07:58:30.5844804Z    Compiling futures-sink v0.3.34
+2026-11-24T07:58:30.7255603Z    Compiling tokio-util v0.7.20
+2026-11-24T07:58:31.1314320Z    Compiling sharded-slab v0.1.7
+2026-11-24T07:58:31.5106008Z    Compiling polyval v0.6.2
+2026-11-24T07:58:32.1609441Z    Compiling rand_chacha v0.9.0
+2026-11-24T07:58:32.1670326Z    Compiling windows-targets v0.53.5
+2026-11-24T07:58:32.2212726Z    Compiling rustls-platform-verifier v0.7.1
+2026-11-24T07:58:32.7542000Z    Compiling tauri-winrt-notification v0.8.1
+2026-11-24T07:58:32.8542068Z    Compiling matchers v0.2.0
+2026-11-24T07:58:33.0080937Z    Compiling tracing-log v0.2.0
+2026-11-24T07:58:33.3913461Z    Compiling os_info v3.15.0
+2026-11-24T07:58:33.6776321Z    Compiling nu-ansi-term v0.50.3
+2026-11-24T07:58:33.8983878Z    Compiling thread_local v1.1.10
+2026-11-24T07:58:34.2111988Z    Compiling ryu v1.0.23
+2026-11-24T07:58:34.5223725Z    Compiling base64 v0.22.1
+2026-11-24T07:58:34.8741167Z    Compiling tempfile v3.27.0
+2026-11-24T07:58:35.6898808Z    Compiling serde_urlencoded v0.7.1
+2026-11-24T07:58:36.2198499Z    Compiling tracing-subscriber v0.3.23
+2026-11-24T07:58:36.5557637Z    Compiling auto-launch v0.6.0
+2026-11-24T07:58:37.1269537Z    Compiling notify-rust v4.18.2
+2026-11-24T07:58:38.1126619Z    Compiling reqwest v0.13.5
+2026-11-24T07:58:44.2814754Z    Compiling rand v0.9.5
+2026-11-24T07:58:47.4724950Z    Compiling windows-sys v0.60.2
+2026-11-24T07:58:51.7231848Z    Compiling ghash v0.5.1
+2026-11-24T07:58:52.9968066Z    Compiling aes v0.8.4
+2026-11-24T07:58:56.0633637Z    Compiling ctr v0.9.2
+2026-11-24T07:58:56.8428998Z    Compiling rand_chacha v0.3.1
+2026-11-24T07:58:56.9573669Z    Compiling aead v0.5.2
+2026-11-24T07:58:58.1557399Z    Compiling zip v4.6.1
+2026-11-24T07:58:58.1720733Z    Compiling threadflo-bridge v0.5.0 (D:\a\threadflo\threadflo\bridge-agent\src-tauri)
+2026-11-24T07:59:01.1045634Z    Compiling open v5.4.4
+2026-11-24T07:59:01.6043907Z    Compiling symlink v0.1.0
+2026-11-24T07:59:01.8896345Z    Compiling minisign-verify v0.3.0
+2026-11-24T07:59:06.4469377Z    Compiling tracing-appender v0.2.5
+2026-11-24T07:59:10.6259046Z    Compiling aes-gcm v0.10.3
+2026-11-24T07:59:10.9187542Z    Compiling rand v0.8.8
+2026-11-24T07:59:12.3063840Z    Compiling keyring v3.6.3
+2026-11-24T07:59:22.3761612Z    Compiling reqwest v0.12.28
+2026-11-24T07:59:30.1801581Z    Compiling tauri-plugin-single-instance v2.5.3
+2026-11-24T07:59:30.8559955Z    Compiling hostname v0.4.2
+2026-11-24T07:59:36.6452570Z warning: fields `status` and `code` are never read
+2026-11-24T07:59:36.6770340Z   --> src\cloud.rs:23:16
+2026-11-24T07:59:36.6939903Z    |
+2026-11-24T07:59:36.6941000Z 23 |     Rejected { status: u16, message: String, code: Option<String> },
+2026-11-24T07:59:36.6941923Z    |     --------   ^^^^^^                        ^^^^
+2026-11-24T07:59:36.6942518Z    |     |
+2026-11-24T07:59:36.6943103Z    |     fields in this variant
+2026-11-24T07:59:36.6943621Z    |
+2026-11-24T07:59:36.6944527Z    = note: `CloudError` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+2026-11-24T07:59:36.6945694Z    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+2026-11-24T07:59:36.6946259Z 
+2026-11-24T07:59:36.6946693Z warning: field `access_token_expires_at` is never read
+2026-11-24T07:59:36.6947345Z   --> src\model.rs:15:9
+2026-11-24T07:59:36.6947830Z    |
+2026-11-24T07:59:36.6948295Z 11 | pub struct PairResponse {
+2026-11-24T07:59:36.6948984Z    |            ------------ field in this struct
+2026-11-24T07:59:36.6949905Z ...
+2026-11-24T07:59:36.6950476Z 15 |     pub access_token_expires_at: String,
+2026-11-24T07:59:36.6951094Z    |         ^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-24T07:59:36.6951593Z    |
+2026-11-24T07:59:36.6952613Z    = note: `PairResponse` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+2026-11-24T07:59:36.6953368Z 
+2026-11-24T07:59:44.9853385Z warning: `threadflo-bridge` (bin "threadflo-bridge" test) generated 2 warnings
+2026-11-24T07:59:44.9888648Z     Finished `test` profile [unoptimized + debuginfo] target(s) in 6m 11s
+2026-11-24T07:59:45.4773557Z      Running unittests src\main.rs (bridge-agent\src-tauri\target\debug\build\threadflo-bridge/32917ef7ee5f476a\out\threadflo_bridge-32917ef7ee5f476a.exe)
+2026-11-24T07:59:45.5382872Z 
+2026-11-24T07:59:45.5396364Z running 19 tests
+2026-11-24T07:59:45.5399189Z test engine::backoff::tests::grows_and_caps ... ok
+2026-11-24T07:59:45.5409925Z test engine::backoff::tests::jitter_differs_by_seed ... ok
+2026-11-24T07:59:45.5413374Z test engine::document::tests::rejects_unbounded_documents ... ok
+2026-11-24T07:59:45.5422793Z test engine::document::tests::printer_test_is_a_bounded_driver_document ... ok
+2026-11-24T07:59:45.7925368Z test engine::journal::tests::limit_and_prefix ... ok
+2026-11-24T07:59:46.0093365Z test engine::journal::tests::survives_reopen ... ok
+2026-11-24T07:59:46.1558518Z test engine::journal::tests::torn_tail_is_dropped ... ok
+2026-11-24T07:59:46.1824121Z test engine::journal::tests::wrong_key_quarantines_file ... ok
+2026-11-24T07:59:46.1831646Z test engine::label::tests::batches_and_resume ... ok
+2026-11-24T07:59:46.1834057Z test engine::label::tests::test_pages ... ok
+2026-11-24T07:59:46.1836767Z test engine::label::tests::tspl_basics ... ok
+2026-11-24T07:59:46.1838900Z test engine::label::tests::zpl_300dpi_and_ean ... ok
+2026-11-24T07:59:46.1841539Z test engine::label::tests::zpl_basics ... ok
+2026-11-24T07:59:46.1843610Z test engine::netguard::tests::allowlist_required ... ok
+2026-11-24T07:59:46.1845589Z test engine::netguard::tests::private_hosts ... ok
+2026-11-24T07:59:46.1852290Z test erp::company_tests::fences_company_replacement_and_unsafe_xml ... ok
+2026-11-24T07:59:46.1857557Z test store::tests::legacy_print_journal_is_uncertain_not_safe_to_resume ... ok
+2026-11-24T07:59:46.2041926Z test store::tests::unresolved_submission_survives_restart_and_blocks_resubmission ... ok
+2026-11-24T07:59:46.8563062Z test engine::journal::tests::compaction_keeps_live_items ... ok
+2026-11-24T07:59:46.8563865Z 
+2026-11-24T07:59:46.8564627Z test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+2026-11-24T07:59:46.8565385Z 
+2026-11-24T07:59:50.5255479Z    Compiling threadflo-bridge v0.5.0 (D:\a\threadflo\threadflo\bridge-agent\src-tauri)
+2026-11-24T07:59:52.8104218Z warning: fields `status` and `code` are never read
+2026-11-24T07:59:52.8105399Z   --> src\cloud.rs:23:16
+2026-11-24T07:59:52.8105865Z    |
+2026-11-24T07:59:52.8106504Z 23 |     Rejected { status: u16, message: String, code: Option<String> },
+2026-11-24T07:59:52.8107232Z    |     --------   ^^^^^^                        ^^^^
+2026-11-24T07:59:52.8107726Z    |     |
+2026-11-24T07:59:52.8109654Z    |     fields in this variant
+2026-11-24T07:59:52.8110163Z    |
+2026-11-24T07:59:52.8113076Z    = note: `CloudError` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+2026-11-24T07:59:52.8114261Z    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+2026-11-24T07:59:52.8116704Z 
+2026-11-24T07:59:52.8117216Z warning: struct `NoSeal` is never constructed
+2026-11-24T07:59:52.8123807Z   --> src\engine\journal.rs:28:12
+2026-11-24T07:59:52.8124673Z    |
+2026-11-24T07:59:52.8125264Z 28 | pub struct NoSeal;
+2026-11-24T07:59:52.8125931Z    |            ^^^^^^
+2026-11-24T07:59:52.8126293Z 
+2026-11-24T07:59:52.8127188Z warning: methods `len` and `is_empty` are never used
+2026-11-24T07:59:52.8127965Z    --> src\engine\journal.rs:176:12
+2026-11-24T07:59:52.8128620Z     |
+2026-11-24T07:59:52.8129239Z  71 | impl<S: Sealer> Journal<S> {
+2026-11-24T07:59:52.8130001Z     | -------------------------- methods in this implementation
+2026-11-24T07:59:52.8130714Z ...
+2026-11-24T07:59:52.8131315Z 176 |     pub fn len(&self) -> usize {
+2026-11-24T07:59:52.8131976Z     |            ^^^
+2026-11-24T07:59:52.8132628Z ...
+2026-11-24T07:59:52.8133222Z 180 |     pub fn is_empty(&self) -> bool {
+2026-11-24T07:59:52.8133879Z     |            ^^^^^^^^
+2026-11-24T07:59:52.8134298Z 
+2026-11-24T07:59:52.8134676Z warning: function `total_labels` is never used
+2026-11-24T07:59:52.8135475Z    --> src\engine\label.rs:317:8
+2026-11-24T07:59:52.8136066Z     |
+2026-11-24T07:59:52.8136750Z 317 | pub fn total_labels(rows: &[LabelRow]) -> u32 {
+2026-11-24T07:59:52.8137441Z     |        ^^^^^^^^^^^^
+2026-11-24T07:59:52.8137886Z 
+2026-11-24T07:59:52.8138367Z warning: field `access_token_expires_at` is never read
+2026-11-24T07:59:52.8139472Z   --> src\model.rs:15:9
+2026-11-24T07:59:52.8140063Z    |
+2026-11-24T07:59:52.8140680Z 11 | pub struct PairResponse {
+2026-11-24T07:59:52.8141374Z    |            ------------ field in this struct
+2026-11-24T07:59:52.8142059Z ...
+2026-11-24T07:59:52.8142721Z 15 |     pub access_token_expires_at: String,
+2026-11-24T07:59:52.8143702Z    |         ^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-24T07:59:52.8144347Z    |
+2026-11-24T07:59:52.8145357Z    = note: `PairResponse` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+2026-11-24T07:59:52.8146183Z 
+2026-11-24T08:00:20.3859047Z warning: `threadflo-bridge` (bin "threadflo-bridge") generated 5 warnings
+2026-11-24T08:00:20.3868159Z     Finished `dev` profile [unoptimized + debuginfo] target(s) in 33.39s
+2026-11-24T08:00:27.6334027Z npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+2026-11-24T08:00:27.8113290Z npm warn deprecated lodash.isequal@4.5.0: This package is deprecated. Use require('node:util').isDeepStrictEqual instead.
+2026-11-24T08:00:28.1132790Z npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+2026-11-24T08:00:28.3965412Z npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-11-24T08:00:29.7685210Z npm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+2026-11-24T08:00:35.1319499Z 
+2026-11-24T08:00:35.1321057Z added 298 packages, and audited 299 packages in 13s
+2026-11-24T08:00:35.1324252Z 
+2026-11-24T08:00:35.1324789Z 48 packages are looking for funding
+2026-11-24T08:00:35.1325541Z   run `npm fund` for details
+2026-11-24T08:00:35.1732255Z 
+2026-11-24T08:00:35.1733639Z 9 vulnerabilities (7 moderate, 2 high)
+2026-11-24T08:00:35.1734365Z 
+2026-11-24T08:00:35.1734912Z To address issues that do not require attention, run:
+2026-11-24T08:00:35.1735642Z   npm audit fix
+2026-11-24T08:00:35.1736026Z 
+2026-11-24T08:00:35.1736503Z To address all issues (including breaking changes), run:
+2026-11-24T08:00:35.1737318Z   npm audit fix --force
+2026-11-24T08:00:35.1737664Z 
+2026-11-24T08:00:35.1738005Z Run `npm audit` for details.
+2026-11-24T08:00:35.5859829Z 
+2026-11-24T08:00:35.5861192Z > threadflo-bridge-desktop@0.5.0 test
+2026-11-24T08:00:35.5862240Z > node --test tests/*.test.cjs
+2026-11-24T08:00:35.5862728Z 
+2026-11-24T08:00:35.6927049Z TAP version 13
+2026-11-24T08:00:35.7577798Z # Subtest: IPC only accepts typed narrow actions
+2026-11-24T08:00:35.7579431Z ok 1 - IPC only accepts typed narrow actions
+2026-11-24T08:00:35.7580235Z   ---
+2026-11-24T08:00:35.7580966Z   duration_ms: 3.5978
+2026-11-24T08:00:35.7581596Z   type: 'test'
+2026-11-24T08:00:35.7582115Z   ...
+2026-11-24T08:00:35.7582836Z # Subtest: rejects payload and native authority escalation
+2026-11-24T08:00:35.7583766Z ok 2 - rejects payload and native authority escalation
+2026-11-24T08:00:35.7584529Z   ---
+2026-11-24T08:00:35.7585061Z   duration_ms: 0.4075
+2026-11-24T08:00:35.7585575Z   type: 'test'
+2026-11-24T08:00:35.7586683Z   ...
+2026-11-24T08:00:35.7587463Z # Subtest: only the fixed Zoho settings URL can open in the system browser
+2026-11-24T08:00:35.7588488Z ok 3 - only the fixed Zoho settings URL can open in the system browser
+2026-11-24T08:00:35.7589163Z   ---
+2026-11-24T08:00:35.7589663Z   duration_ms: 0.2995
+2026-11-24T08:00:35.7590283Z   type: 'test'
+2026-11-24T08:00:35.7590813Z   ...
+2026-11-24T08:00:35.8330459Z # Subtest: desktop, installer and native engine use one Bridge version
+2026-11-24T08:00:35.8338053Z ok 4 - desktop, installer and native engine use one Bridge version
+2026-11-24T08:00:35.8345452Z   ---
+2026-11-24T08:00:35.8346548Z   duration_ms: 1.5731
+2026-11-24T08:00:35.8347063Z   type: 'test'
+2026-11-24T08:00:35.8347647Z   ...
+2026-11-24T08:00:35.8470144Z 1..4
+2026-11-24T08:00:35.8470940Z # tests 4
+2026-11-24T08:00:35.8471677Z # suites 0
+2026-11-24T08:00:35.8472265Z # pass 4
+2026-11-24T08:00:35.8472808Z # fail 0
+2026-11-24T08:00:35.8473491Z # cancelled 0
+2026-11-24T08:00:35.8474020Z # skipped 0
+2026-11-24T08:00:35.8474542Z # todo 0
+2026-11-24T08:00:35.8475062Z # duration_ms 183.987
+2026-11-24T08:00:37.5306545Z Downloading Chrome for Testing 153.0.8010.12 (playwright chromium v1243)[2m from https://cdn.playwright.dev/builds/cft/153.0.8010.12/win64/chrome-win64.zip[22m
+2026-11-24T08:00:38.1041361Z |                                                                                |   0% of 195.6 MiB
+2026-11-24T08:00:38.4961582Z |■■■■■■■■                                                                        |  10% of 195.6 MiB
+2026-11-24T08:00:38.7807843Z |■■■■■■■■■■■■■■■■                                                                |  20% of 195.6 MiB
+2026-11-24T08:00:38.9936565Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 195.6 MiB
+2026-11-24T08:00:39.2031682Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 195.6 MiB
+2026-11-24T08:00:39.4391774Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 195.6 MiB
+2026-11-24T08:00:39.6392444Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 195.6 MiB
+2026-11-24T08:00:39.8631304Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 195.6 MiB
+2026-11-24T08:00:40.0523616Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 195.6 MiB
+2026-11-24T08:00:40.2780979Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 195.6 MiB
+2026-11-24T08:00:40.4721503Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 195.6 MiB
+2026-11-24T08:00:46.5038579Z Chrome for Testing 153.0.8010.12 (playwright chromium v1243) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\chromium-1243
+2026-11-24T08:00:46.5046591Z Downloading FFmpeg (playwright ffmpeg v1011)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-win64.zip[22m
+2026-11-24T08:00:47.0296638Z |                                                                                |   1% of 1.3 MiB
+2026-11-24T08:00:47.0500248Z |■■■■■■■■                                                                        |  10% of 1.3 MiB
+2026-11-24T08:00:47.0650481Z |■■■■■■■■■■■■■■■■                                                                |  21% of 1.3 MiB
+2026-11-24T08:00:47.0727359Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 1.3 MiB
+2026-11-24T08:00:47.0788731Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 1.3 MiB
+2026-11-24T08:00:47.0825674Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 1.3 MiB
+2026-11-24T08:00:47.0865977Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 1.3 MiB
+2026-11-24T08:00:47.0904350Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 1.3 MiB
+2026-11-24T08:00:47.0930588Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 1.3 MiB
+2026-11-24T08:00:47.0960590Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 1.3 MiB
+2026-11-24T08:00:47.0980367Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 1.3 MiB
+2026-11-24T08:00:47.1759674Z FFmpeg (playwright ffmpeg v1011) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\ffmpeg-1011
+2026-11-24T08:00:47.1768656Z Downloading Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243)[2m from https://cdn.playwright.dev/builds/cft/153.0.8010.12/win64/chrome-headless-shell-win64.zip[22m
+2026-11-24T08:00:47.7488886Z |                                                                                |   0% of 114.6 MiB
+2026-11-24T08:00:47.9815396Z |■■■■■■■■                                                                        |  10% of 114.6 MiB
+2026-11-24T08:00:48.1471252Z |■■■■■■■■■■■■■■■■                                                                |  20% of 114.6 MiB
+2026-11-24T08:00:48.2792776Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 114.6 MiB
+2026-11-24T08:00:48.4204434Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 114.6 MiB
+2026-11-24T08:00:48.5277026Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 114.6 MiB
+2026-11-24T08:00:48.6669598Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 114.6 MiB
+2026-11-24T08:00:48.7879730Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 114.6 MiB
+2026-11-24T08:00:48.8977469Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 114.6 MiB
+2026-11-24T08:00:49.0097206Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 114.6 MiB
+2026-11-24T08:00:49.1147232Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 114.6 MiB
+2026-11-24T08:00:53.6395098Z Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\chromium_headless_shell-1243
+2026-11-24T08:00:53.6423067Z Downloading Winldd (playwright winldd v1007)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/winldd/1007/winldd-win64.zip[22m
+2026-11-24T08:00:54.2672023Z |■■■■■■■■                                                                        |  12% of 0.1 MiB
+2026-11-24T08:00:54.2675183Z |■■■■■■■■■■■■■■■■                                                                |  25% of 0.1 MiB
+2026-11-24T08:00:54.2689212Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  38% of 0.1 MiB
+2026-11-24T08:00:54.2780059Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  51% of 0.1 MiB
+2026-11-24T08:00:54.2801673Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 0.1 MiB
+2026-11-24T08:00:54.2829524Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  89% of 0.1 MiB
+2026-11-24T08:00:54.2846786Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0.1 MiB
+2026-11-24T08:00:54.4588953Z Winldd (playwright winldd v1007) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\winldd-1007
+2026-11-24T08:00:54.8920555Z 
+2026-11-24T08:00:54.8942979Z > threadflo-bridge-desktop@0.5.0 test:ui
+2026-11-24T08:00:54.9000707Z > npm run build && node tests/renderer-fixtures.cjs && node tests/identity-review-fixture.cjs && node tests/purchase-export-fixture.cjs && node tests/financial-fixture.cjs && node tests/shop-import-fixture.cjs
+2026-11-24T08:00:54.9031582Z 
+2026-11-24T08:00:55.2210342Z 
+2026-11-24T08:00:55.2211730Z > threadflo-bridge-desktop@0.5.0 build
+2026-11-24T08:00:55.2212558Z > node build.mjs
+2026-11-24T08:00:55.2213040Z 
+2026-11-24T08:01:04.4838433Z Guided renderer fixtures passed: code-only pairing, gated navigation, companies, customer recovery, supplier creation, product exclusion, required mappings, connected state, responsive layout and printer regression. Simulated adapters; no hardware or accounting writes.
+2026-11-24T08:01:06.1235711Z Desktop identity reason/link/exclusion/cancel/failed-save regression passed (simulated adapter).
+2026-11-24T08:01:11.8096465Z Purchase export UI passed: automatic status without clicks or writes, explicit recovery, lost-response recovery, one write, existing-voucher refusal, mapping errors and mobile layout.
+2026-11-24T08:01:17.8301343Z Financial UI passed: automatic read-only status, canonical payment entry, response-loss/reload recovery without duplicates, definite rejection, desktop/mobile, no runtime errors.
+2026-11-24T08:01:19.6434593Z Shop browser fixture passed: read, lost-response replay, reviewed baseline, existing-master link, desktop/mobile and runtime checks
+2026-11-24T08:01:19.6436323Z Screenshots: C:\Users\RUNNER~1\AppData\Local\Temp\threadflo-shop-ui-MvjAug
+2026-11-24T08:01:20.0890332Z 
+2026-11-24T08:01:20.0891585Z > threadflo-bridge-desktop@0.5.0 test:electron
+2026-11-24T08:01:20.0892619Z > npm run build && node tests/native-smoke.cjs
+2026-11-24T08:01:20.0893569Z 
+2026-11-24T08:01:20.4032968Z 
+2026-11-24T08:01:20.4034300Z > threadflo-bridge-desktop@0.5.0 build
+2026-11-24T08:01:20.4035277Z > node build.mjs
+2026-11-24T08:01:20.4036079Z 
+2026-11-24T08:01:21.3561150Z Downloading Electron binary...
+2026-11-24T08:01:30.5211348Z cold_visible_ms 9166
+2026-11-24T08:01:30.5976087Z native status {
+2026-11-24T08:01:30.5976864Z   autostart: null,
+2026-11-24T08:01:30.5977498Z   businessName: null,
+2026-11-24T08:01:30.5978005Z   deviceId: null,
+2026-11-24T08:01:30.5978481Z   deviceName: null,
+2026-11-24T08:01:30.5978974Z   foldersToApprove: [],
+2026-11-24T08:01:30.5979732Z   lastContact: null,
+2026-11-24T08:01:30.5980295Z   lastError: null,
+2026-11-24T08:01:30.5980766Z   online: false,
+2026-11-24T08:01:30.5981281Z   osVersion: 'Windows 10.0.26100',
+2026-11-24T08:01:30.5981834Z   paired: false,
+2026-11-24T08:01:30.5982311Z   pendingJobs: 0,
+2026-11-24T08:01:30.5982863Z   pendingReports: 0,
+2026-11-24T08:01:30.5983333Z   printers: [],
+2026-11-24T08:01:30.5983786Z   printing: null,
+2026-11-24T08:01:30.5984273Z   revoked: false,
+2026-11-24T08:01:30.5984868Z   server: 'https://app.threadflo.in',
+2026-11-24T08:01:30.5985552Z   tallyCompany: null,
+2026-11-24T08:01:30.5986043Z   tallyCompanyGuid: null,
+2026-11-24T08:01:30.5986540Z   tallyReachable: null,
+2026-11-24T08:01:30.5987086Z   tallyStatusCode: null,
+2026-11-24T08:01:30.5987625Z   version: '0.5.0',
+2026-11-24T08:01:30.5988122Z   desktopVersion: '0.5.0'
+2026-11-24T08:01:30.5994645Z }
+2026-11-24T08:01:30.6327589Z title Threadflo Bridge url file:///D:/a/threadflo/threadflo/bridge-desktop/dist/index.html errors []
+2026-11-24T08:01:30.6360759Z renderer_boundary {
+2026-11-24T08:01:30.6366799Z   require: 'undefined',
+2026-11-24T08:01:30.6395068Z   process: 'undefined',
+2026-11-24T08:01:30.6401567Z   methods: [
+2026-11-24T08:01:30.6416441Z     'status',        'workspace',
+2026-11-24T08:01:30.6422700Z     'tallyReview',   'pair',
+2026-11-24T08:01:30.6468883Z     'unpair',        'discover',
+2026-11-24T08:01:30.7071430Z     'addPrinter',    'printerAction',
+2026-11-24T08:01:30.7234403Z     'disconnectErp', 'tallyDiscover',
+2026-11-24T08:01:30.7245054Z     'tallyConnect'
+2026-11-24T08:01:30.7303540Z   ]
+2026-11-24T08:01:30.7330102Z }
+2026-11-24T08:01:31.6910264Z    Compiling proc-macro2 v1.0.107
+2026-11-24T08:01:31.6911316Z    Compiling unicode-ident v1.0.26
+2026-11-24T08:01:31.8591891Z    Compiling quote v1.0.47
+2026-11-24T08:01:32.2148692Z    Compiling windows-link v0.2.1
+2026-11-24T08:01:32.3799512Z    Compiling serde_core v1.0.229
+2026-11-24T08:01:34.0742094Z    Compiling syn v3.0.7
+2026-11-24T08:01:36.3328036Z    Compiling syn v2.0.119
+2026-11-24T08:01:42.0390018Z    Compiling synstructure v0.14.0
+2026-11-24T08:01:42.9274225Z    Compiling zerofrom-derive v0.1.8
+2026-11-24T08:01:44.0970551Z    Compiling yoke-derive v0.8.4
+2026-11-24T08:01:44.8754669Z    Compiling zerovec-derive v0.11.6
+2026-11-24T08:01:45.8216342Z    Compiling serde_derive v1.0.229
+2026-11-24T08:01:46.4191891Z    Compiling displaydoc v0.2.7
+2026-11-24T08:01:47.4763493Z    Compiling icu_properties_data v2.3.0
+2026-11-24T08:01:47.7468398Z    Compiling icu_normalizer_data v2.3.0
+2026-11-24T08:01:47.9802640Z    Compiling thiserror v2.0.21
+2026-11-24T08:01:48.7689860Z    Compiling siphasher v1.0.4
+2026-11-24T08:01:49.0846094Z    Compiling cfg-if v1.0.5
+2026-11-24T08:01:49.1537631Z    Compiling phf_shared v0.13.1
+2026-11-24T08:01:50.4011032Z    Compiling thiserror-impl v2.0.21
+2026-11-24T08:01:52.4244491Z    Compiling fastrand v2.5.0
+2026-11-24T08:01:52.6372312Z    Compiling phf_generator v0.13.1
+2026-11-24T08:01:52.8337194Z    Compiling stable_deref_trait v1.2.1
+2026-11-24T08:01:52.9153248Z    Compiling zmij v1.0.23
+2026-11-24T08:01:53.2259310Z    Compiling zerofrom v0.1.8
+2026-11-24T08:01:53.2756749Z    Compiling smallvec v1.16.3
+2026-11-24T08:01:53.3753514Z    Compiling yoke v0.8.3
+2026-11-24T08:01:53.5841896Z    Compiling windows-sys v0.61.2
+2026-11-24T08:01:53.6810982Z    Compiling parking_lot_core v0.9.12
+2026-11-24T08:01:53.9516410Z    Compiling zerovec v0.11.8
+2026-11-24T08:01:54.9604442Z    Compiling serde v1.0.229
+2026-11-24T08:01:55.3378550Z    Compiling phf_macros v0.13.1
+2026-11-24T08:01:56.3714015Z    Compiling typeid v1.0.3
+2026-11-24T08:01:56.7088850Z    Compiling memchr v2.8.3
+2026-11-24T08:01:57.9845278Z    Compiling time-core v0.1.9
+2026-11-24T08:01:58.2882460Z    Compiling num-conv v0.2.2
+2026-11-24T08:01:59.4633547Z    Compiling shlex v2.0.1
+2026-11-24T08:01:59.7777355Z    Compiling version_check v0.9.5
+2026-11-24T08:02:00.1783521Z    Compiling find-msvc-tools v0.1.14
+2026-11-24T08:02:01.5584659Z    Compiling cc v1.7.0
+2026-11-24T08:02:04.5987573Z    Compiling tinystr v0.8.4
+2026-11-24T08:02:04.9339777Z    Compiling phf_codegen v0.13.1
+2026-11-24T08:02:05.0759882Z    Compiling ident_case v1.0.1
+2026-11-24T08:02:05.1893272Z    Compiling itoa v1.0.18
+2026-11-24T08:02:05.4032760Z    Compiling writeable v0.6.4
+2026-11-24T08:02:05.8821162Z    Compiling litemap v0.8.3
+2026-11-24T08:02:06.1596233Z    Compiling strsim v0.11.1
+2026-11-24T08:02:06.6006954Z    Compiling getrandom v0.4.3
+2026-11-24T08:02:06.9784880Z    Compiling erased-serde v0.4.10
+2026-11-24T08:02:07.3373630Z    Compiling darling_core v0.24.1
+2026-11-24T08:02:09.2169383Z    Compiling icu_locale_core v2.3.0
+2026-11-24T08:02:11.0859625Z    Compiling potential_utf v0.1.6
+2026-11-24T08:02:11.2788173Z    Compiling zerotrie v0.2.5
+2026-11-24T08:02:12.3896090Z    Compiling utf8_iter v1.0.4
+2026-11-24T08:02:12.5930157Z    Compiling icu_collections v2.3.0
+2026-11-24T08:02:13.2972974Z    Compiling darling_macro v0.24.1
+2026-11-24T08:02:13.8382873Z    Compiling icu_provider v2.3.1
+2026-11-24T08:02:14.4368831Z    Compiling anyhow v1.0.104
+2026-11-24T08:02:14.8069863Z    Compiling scopeguard v1.2.0
+2026-11-24T08:02:14.8983825Z    Compiling new_debug_unreachable v1.0.6
+2026-11-24T08:02:14.9592302Z    Compiling lock_api v0.4.14
+2026-11-24T08:02:17.0193214Z    Compiling darling v0.24.1
+2026-11-24T08:02:17.1132589Z    Compiling phf v0.13.1
+2026-11-24T08:02:17.3403762Z    Compiling string_cache_codegen v0.6.1
+2026-11-24T08:02:17.8778237Z    Compiling precomputed-hash v0.1.1
+2026-11-24T08:02:17.8912692Z    Compiling serde_json v1.0.152
+2026-11-24T08:02:17.9707242Z    Compiling libc v0.2.190
+2026-11-24T08:02:18.1787864Z    Compiling web_atoms v0.2.6
+2026-11-24T08:02:19.0387516Z    Compiling serde_with_macros v3.24.0
+2026-11-24T08:02:19.2626969Z    Compiling parking_lot v0.12.5
+2026-11-24T08:02:19.8450435Z    Compiling icu_normalizer v2.3.0
+2026-11-24T08:02:20.5212085Z    Compiling icu_properties v2.3.0
+2026-11-24T08:02:20.6327928Z    Compiling semver v1.0.28
+2026-11-24T08:02:21.0723487Z    Compiling winnow v1.0.4
+2026-11-24T08:02:21.6277659Z    Compiling toml_parser v1.1.5+spec-1.1.0
+2026-11-24T08:02:22.5267694Z    Compiling idna_adapter v1.2.2
+2026-11-24T08:02:23.1567926Z    Compiling string_cache v0.9.0
+2026-11-24T08:02:23.5902326Z    Compiling toml_datetime v1.1.2+spec-1.1.0
+2026-11-24T08:02:24.0161375Z    Compiling serde_spanned v1.1.2
+2026-11-24T08:02:24.6099448Z    Compiling toml_writer v1.1.3+spec-1.1.0
+2026-11-24T08:02:24.6815692Z    Compiling autocfg v1.5.1
+2026-11-24T08:02:24.9161297Z    Compiling log v0.4.34
+2026-11-24T08:02:25.1533111Z    Compiling dtoa v1.0.11
+2026-11-24T08:02:25.3359993Z    Compiling percent-encoding v2.3.2
+2026-11-24T08:02:25.3620287Z    Compiling dtoa-short v0.3.5
+2026-11-24T08:02:25.4842016Z    Compiling form_urlencoded v1.2.2
+2026-11-24T08:02:25.7053661Z    Compiling indexmap v1.9.3
+2026-11-24T08:02:25.7587724Z    Compiling toml v1.1.8+spec-1.1.0
+2026-11-24T08:02:27.0360520Z    Compiling uuid v1.28.0
+2026-11-24T08:02:27.8002917Z    Compiling idna v1.1.0
+2026-11-24T08:02:27.8918667Z    Compiling tendril v0.5.1
+2026-11-24T08:02:28.3671353Z    Compiling selectors v0.38.0
+2026-11-24T08:02:28.6648754Z    Compiling generic-array v0.14.7
+2026-11-24T08:02:28.8564841Z    Compiling aho-corasick v1.1.5
+2026-11-24T08:02:28.9064860Z    Compiling derive_more-impl v2.1.1
+2026-11-24T08:02:30.3855413Z    Compiling cssparser-macros v0.7.1
+2026-11-24T08:02:30.8951230Z    Compiling bitflags v2.13.2
+2026-11-24T08:02:31.2493375Z    Compiling regex-syntax v0.8.11
+2026-11-24T08:02:31.6802196Z    Compiling camino v1.2.6
+2026-11-24T08:02:32.0295692Z    Compiling alloc-no-stdlib v3.0.0
+2026-11-24T08:02:32.2188875Z    Compiling alloc-stdlib v0.3.0
+2026-11-24T08:02:32.4002022Z    Compiling cssparser v0.37.0
+2026-11-24T08:02:33.5845387Z    Compiling derive_more v2.1.1
+2026-11-24T08:02:33.8275633Z    Compiling regex-automata v0.4.18
+2026-11-24T08:02:34.9111585Z    Compiling markup5ever v0.39.0
+2026-11-24T08:02:35.2380534Z    Compiling url v2.5.8
+2026-11-24T08:02:37.4841043Z    Compiling winapi-util v0.1.11
+2026-11-24T08:02:37.8160109Z    Compiling servo_arc v0.4.3
+2026-11-24T08:02:38.0272267Z    Compiling serde_derive_internals v0.29.1
+2026-11-24T08:02:39.0027239Z    Compiling windows-strings v0.5.1
+2026-11-24T08:02:39.4120065Z    Compiling windows-result v0.4.1
+2026-11-24T08:02:39.8251877Z    Compiling rustc-hash v2.1.3
+2026-11-24T08:02:40.0493243Z    Compiling hashbrown v0.17.1
+2026-11-24T08:02:41.0763255Z    Compiling fnv v1.0.7
+2026-11-24T08:02:41.1579175Z    Compiling powerfmt v0.2.1
+2026-11-24T08:02:41.3675393Z    Compiling equivalent v1.0.2
+2026-11-24T08:02:41.4365363Z    Compiling bit-vec v0.8.0
+2026-11-24T08:02:41.7408139Z    Compiling deranged v0.5.8
+2026-11-24T08:02:41.7559393Z    Compiling hashbrown v0.12.3
+2026-11-24T08:02:42.5067162Z    Compiling web-time v1.1.0
+2026-11-24T08:02:42.5827528Z    Compiling schemars v0.8.22
+2026-11-24T08:02:42.8908086Z    Compiling cfb v0.14.0
+2026-11-24T08:02:43.1518611Z    Compiling time v0.3.55
+2026-11-24T08:02:44.7322293Z    Compiling bit-set v0.8.0
+2026-11-24T08:02:44.9761584Z    Compiling indexmap v2.14.2
+2026-11-24T08:02:46.4810230Z    Compiling schemars_derive v0.8.22
+2026-11-24T08:02:48.2391157Z    Compiling same-file v1.0.6
+2026-11-24T08:02:48.3147944Z    Compiling regex v1.13.1
+2026-11-24T08:02:48.3953452Z    Compiling html5ever v0.39.0
+2026-11-24T08:02:49.5501672Z    Compiling brotli-decompressor v6.0.1
+2026-11-24T08:02:50.5192410Z    Compiling jsonptr v0.7.1
+2026-11-24T08:02:51.3916997Z    Compiling cargo-platform v0.1.9
+2026-11-24T08:02:51.4281615Z    Compiling quick-xml v0.42.0
+2026-11-24T08:02:51.6739274Z    Compiling dunce v1.0.5
+2026-11-24T08:02:51.8589295Z    Compiling once_cell v1.21.4
+2026-11-24T08:02:52.1331831Z    Compiling bytes v1.12.1
+2026-11-24T08:02:52.9020433Z    Compiling foldhash v0.2.0
+2026-11-24T08:02:53.2147979Z    Compiling base64 v0.23.1
+2026-11-24T08:02:53.2864703Z    Compiling dyn-clone v1.0.20
+2026-11-24T08:02:53.8754906Z    Compiling plist v1.10.1
+2026-11-24T08:02:55.3988885Z    Compiling dom_query v0.28.0
+2026-11-24T08:02:55.6955726Z    Compiling http v1.5.0
+2026-11-24T08:02:57.3928303Z    Compiling cargo_metadata v0.19.2
+2026-11-24T08:02:58.3150671Z    Compiling brotli v9.0.0
+2026-11-24T08:02:59.2223518Z    Compiling json-patch v4.2.0
+2026-11-24T08:02:59.8439392Z    Compiling urlpattern v0.6.0
+2026-11-24T08:03:01.0830493Z    Compiling walkdir v2.5.0
+2026-11-24T08:03:01.5210661Z    Compiling serde-untagged v0.1.9
+2026-11-24T08:03:01.8447186Z    Compiling infer v0.22.0
+2026-11-24T08:03:02.6018405Z    Compiling serde_with v3.24.0
+2026-11-24T08:03:03.1140093Z    Compiling pin-project-lite v0.2.17
+2026-11-24T08:03:03.2035606Z    Compiling ctor v1.0.13
+2026-11-24T08:03:04.6973335Z    Compiling glob v0.3.4
+2026-11-24T08:03:05.4230187Z    Compiling tauri-utils v2.10.1
+2026-11-24T08:03:05.4477953Z    Compiling getrandom v0.2.17
+2026-11-24T08:03:09.8517568Z    Compiling vswhom-sys v0.1.3
+2026-11-24T08:03:13.7774550Z    Compiling windows-interface v0.59.3
+2026-11-24T08:03:14.8505248Z    Compiling windows-implement v0.60.2
+2026-11-24T08:03:19.7384783Z    Compiling windows-core v0.62.2
+2026-11-24T08:03:23.8844212Z    Compiling vswhom v0.1.0
+2026-11-24T08:03:27.7784741Z    Compiling rustc_version v0.4.1
+2026-11-24T08:03:28.1390775Z    Compiling winreg v0.56.0
+2026-11-24T08:03:28.6817564Z    Compiling option-ext v0.2.0
+2026-11-24T08:03:28.7564320Z    Compiling crc32fast v1.5.2
+2026-11-24T08:03:29.0752050Z    Compiling dirs-sys v0.5.0
+2026-11-24T08:03:29.2005469Z    Compiling embed-resource v3.0.12
+2026-11-24T08:03:29.9926779Z    Compiling tracing-core v0.1.36
+2026-11-24T08:03:31.2483678Z    Compiling mio v1.2.4
+2026-11-24T08:03:31.6274036Z    Compiling socket2 v0.6.5
+2026-11-24T08:03:32.7852259Z    Compiling tokio-macros v2.7.2
+2026-11-24T08:03:32.7994695Z    Compiling windows-threading v0.2.1
+2026-11-24T08:03:33.1937030Z    Compiling heck v0.5.0
+2026-11-24T08:03:33.5399972Z    Compiling windows-future v0.3.2
+2026-11-24T08:03:33.7100599Z    Compiling tokio v1.53.2
+2026-11-24T08:03:36.6883034Z    Compiling tauri-winres v0.3.6
+2026-11-24T08:03:37.1284507Z    Compiling dirs v7.0.0
+2026-11-24T08:03:37.2470992Z    Compiling windows-numerics v0.3.1
+2026-11-24T08:03:37.5640209Z    Compiling windows-collections v0.3.2
+2026-11-24T08:03:43.3037555Z    Compiling cargo_toml v1.0.1
+2026-11-24T08:03:46.3956922Z    Compiling tracing-attributes v0.1.31
+2026-11-24T08:03:47.8886965Z    Compiling simd-adler32 v0.3.10
+2026-11-24T08:03:48.3444256Z    Compiling tracing v0.1.44
+2026-11-24T08:03:48.7462902Z    Compiling tauri-build v2.7.2
+2026-11-24T08:03:54.7449246Z    Compiling windows v0.62.2
+2026-11-24T08:04:10.4874764Z    Compiling time-macros v0.2.32
+2026-11-24T08:04:16.6238267Z    Compiling crossbeam-utils v0.8.23
+2026-11-24T08:04:17.3209125Z    Compiling adler2 v2.0.1
+2026-11-24T08:04:22.3908744Z    Compiling tauri-plugin v2.7.1
+2026-11-24T08:04:23.0240324Z    Compiling typenum v1.20.1
+2026-11-24T08:04:24.8075918Z    Compiling futures-core v0.3.34
+2026-11-24T08:04:28.8804805Z    Compiling miniz_oxide v0.9.1
+2026-11-24T08:04:29.8320080Z    Compiling tauri v2.12.3
+2026-11-24T08:04:31.4619119Z    Compiling dpi v0.1.2
+2026-11-24T08:04:31.9442889Z    Compiling webview2-com-sys v0.39.1
+2026-11-24T08:04:32.3138715Z    Compiling windows-version v0.1.7
+2026-11-24T08:04:33.4276565Z    Compiling raw-window-handle v0.6.2
+2026-11-24T08:04:35.6637749Z    Compiling flate2 v1.1.10
+2026-11-24T08:04:36.5637777Z    Compiling crossbeam-channel v0.5.17
+2026-11-24T08:04:37.5099425Z    Compiling miniz_oxide v0.8.9
+2026-11-24T08:04:38.4192628Z    Compiling fdeflate v0.3.7
+2026-11-24T08:04:38.9974755Z    Compiling rand_core v0.6.4
+2026-11-24T08:04:39.7066757Z    Compiling ring v0.17.14
+2026-11-24T08:04:40.4003740Z    Compiling cookie v0.18.2
+2026-11-24T08:04:41.5839146Z    Compiling subtle v2.6.1
+2026-11-24T08:04:43.3458178Z    Compiling getrandom v0.3.4
+2026-11-24T08:04:44.7903320Z    Compiling zeroize v1.9.1
+2026-11-24T08:05:05.8059273Z    Compiling crypto-common v0.1.7
+2026-11-24T08:05:05.9140928Z    Compiling block-buffer v0.10.4
+2026-11-24T08:05:09.0085982Z    Compiling webview2-com-macros v0.8.1
+2026-11-24T08:05:10.1516531Z    Compiling bitflags v1.3.2
+2026-11-24T08:05:10.2276953Z    Compiling png v0.17.16
+2026-11-24T08:05:11.9942473Z    Compiling webview2-com v0.39.1
+2026-11-24T08:05:18.9850456Z    Compiling digest v0.10.7
+2026-11-24T08:05:24.6705026Z    Compiling rustls-pki-types v1.15.1
+2026-11-24T08:05:26.4056319Z    Compiling muda v0.20.0
+2026-11-24T08:05:26.7369081Z    Compiling wry v0.57.0
+2026-11-24T08:05:27.1650850Z    Compiling cpufeatures v0.2.17
+2026-11-24T08:05:27.3815874Z    Compiling tauri-runtime v2.12.1
+2026-11-24T08:05:27.6665545Z    Compiling untrusted v0.9.0
+2026-11-24T08:05:28.4362392Z    Compiling byteorder v1.5.0
+2026-11-24T08:05:28.7388404Z    Compiling ico v0.5.0
+2026-11-24T08:05:35.3444913Z    Compiling sha2 v0.10.9
+2026-11-24T08:05:37.1180402Z    Compiling png v0.18.1
+2026-11-24T08:05:38.7850779Z    Compiling keyboard-types v0.8.3
+2026-11-24T08:05:40.6511535Z    Compiling http-body v1.1.0
+2026-11-24T08:05:40.8482653Z    Compiling futures-macro v0.3.34
+2026-11-24T08:05:42.0869847Z    Compiling slab v0.4.12
+2026-11-24T08:05:42.2971005Z    Compiling tray-icon v0.25.1
+2026-11-24T08:05:42.5745828Z    Compiling httparse v1.10.1
+2026-11-24T08:05:43.0216441Z    Compiling unicode-segmentation v1.13.3
+2026-11-24T08:05:43.8312998Z    Compiling zerocopy v0.8.62
+2026-11-24T08:05:44.3549251Z    Compiling rustls v0.23.45
+2026-11-24T08:05:44.5723009Z    Compiling tauri-runtime-wry v2.12.1
+2026-11-24T08:05:44.8669396Z    Compiling futures-task v0.3.34
+2026-11-24T08:05:45.0730024Z    Compiling futures-util v0.3.34
+2026-11-24T08:05:48.4201355Z    Compiling tao v0.37.1
+2026-11-24T08:05:55.8348178Z    Compiling tauri-codegen v2.7.2
+2026-11-24T08:05:59.2481936Z    Compiling rustls-webpki v0.103.15
+2026-11-24T08:06:00.9112408Z    Compiling softbuffer v0.4.8
+2026-11-24T08:06:02.1003745Z    Compiling windows-registry v0.6.1
+2026-11-24T08:06:02.1150249Z    Compiling serialize-to-javascript-impl v0.1.2
+2026-11-24T08:06:02.6087238Z    Compiling try-lock v0.2.5
+2026-11-24T08:06:02.6173270Z    Compiling tower-service v0.3.3
+2026-11-24T08:06:02.7070539Z    Compiling want v0.3.2
+2026-11-24T08:06:02.7185074Z    Compiling serialize-to-javascript v0.1.2
+2026-11-24T08:06:04.7807589Z    Compiling tauri-macros v2.7.2
+2026-11-24T08:06:14.9346013Z    Compiling window-vibrancy v0.8.1
+2026-11-24T08:06:15.1815265Z    Compiling serde_repr v0.1.21
+2026-11-24T08:06:15.7954576Z    Compiling atomic-waker v1.1.2
+2026-11-24T08:06:15.9506939Z    Compiling mime v0.3.17
+2026-11-24T08:06:18.4062795Z    Compiling hyper v1.12.0
+2026-11-24T08:06:21.2095550Z    Compiling ppv-lite86 v0.2.21
+2026-11-24T08:06:21.7300394Z    Compiling futures-channel v0.3.34
+2026-11-24T08:06:22.0505484Z    Compiling sync_wrapper v1.0.2
+2026-11-24T08:06:22.1524719Z    Compiling tower-layer v0.3.3
+2026-11-24T08:06:22.3522157Z    Compiling windows_x86_64_msvc v0.53.1
+2026-11-24T08:06:22.6227464Z    Compiling ipnet v2.12.2
+2026-11-24T08:06:24.0504375Z    Compiling hyper-util v0.1.21
+2026-11-24T08:06:27.1882528Z    Compiling tower v0.5.3
+2026-11-24T08:06:28.0380106Z    Compiling tokio-rustls v0.26.6
+2026-11-24T08:06:28.4173884Z    Compiling webpki-roots v1.0.9
+2026-11-24T08:06:28.5803288Z    Compiling inout v0.1.4
+2026-11-24T08:06:28.7799629Z    Compiling cipher v0.4.4
+2026-11-24T08:06:29.1262280Z    Compiling hyper-rustls v0.27.10
+2026-11-24T08:06:29.5922570Z    Compiling tower-http v0.6.11
+2026-11-24T08:06:30.5047385Z    Compiling http-body-util v0.1.5
+2026-11-24T08:06:30.9112267Z    Compiling universal-hash v0.5.1
+2026-11-24T08:06:31.0439054Z    Compiling rand_core v0.9.5
+2026-11-24T08:06:31.3571107Z    Compiling tauri-plugin-notification v2.6.0
+2026-11-24T08:06:32.5638832Z    Compiling tauri-plugin-autostart v2.7.0
+2026-11-24T08:06:33.7181468Z    Compiling tauri-plugin-opener v2.7.1
+2026-11-24T08:06:33.9247941Z    Compiling tauri-plugin-updater v2.13.3
+2026-11-24T08:06:35.3005241Z    Compiling lazy_static v1.5.1
+2026-11-24T08:06:35.3131378Z    Compiling futures-sink v0.3.34
+2026-11-24T08:06:35.3907312Z    Compiling opaque-debug v0.3.1
+2026-11-24T08:06:35.4157433Z    Compiling tokio-util v0.7.20
+2026-11-24T08:06:35.4492350Z    Compiling polyval v0.6.2
+2026-11-24T08:06:35.7565173Z    Compiling sharded-slab v0.1.7
+2026-11-24T08:06:36.7265284Z    Compiling rand_chacha v0.9.0
+2026-11-24T08:06:36.8803340Z    Compiling windows-targets v0.53.5
+2026-11-24T08:06:36.9439163Z    Compiling rustls-platform-verifier v0.7.1
+2026-11-24T08:06:37.3238000Z    Compiling tauri-winrt-notification v0.8.1
+2026-11-24T08:06:37.4943977Z    Compiling matchers v0.2.0
+2026-11-24T08:06:37.6326826Z    Compiling tracing-log v0.2.0
+2026-11-24T08:06:38.0006281Z    Compiling os_info v3.15.0
+2026-11-24T08:06:38.3793872Z    Compiling nu-ansi-term v0.50.3
+2026-11-24T08:06:38.6571455Z    Compiling thread_local v1.1.10
+2026-11-24T08:06:38.9780921Z    Compiling base64 v0.22.1
+2026-11-24T08:06:39.3397215Z    Compiling ryu v1.0.23
+2026-11-24T08:06:39.6013747Z    Compiling serde_urlencoded v0.7.1
+2026-11-24T08:06:39.6658486Z    Compiling tempfile v3.27.0
+2026-11-24T08:06:40.1356862Z    Compiling tracing-subscriber v0.3.23
+2026-11-24T08:06:45.1958828Z    Compiling auto-launch v0.6.0
+2026-11-24T08:06:45.1963202Z    Compiling notify-rust v4.18.2
+2026-11-24T08:06:45.2282941Z    Compiling reqwest v0.13.5
+2026-11-24T08:06:45.6427688Z    Compiling rand v0.9.5
+2026-11-24T08:06:46.7320798Z    Compiling windows-sys v0.60.2
+2026-11-24T08:06:48.2358727Z    Compiling zip v4.6.1
+2026-11-24T08:06:50.4797009Z    Compiling ghash v0.5.1
+2026-11-24T08:06:50.6067510Z    Compiling aes v0.8.4
+2026-11-24T08:06:51.3309800Z    Compiling ctr v0.9.2
+2026-11-24T08:06:51.5405682Z    Compiling rand_chacha v0.3.1
+2026-11-24T08:06:51.5539769Z    Compiling aead v0.5.2
+2026-11-24T08:06:51.7610626Z    Compiling open v5.4.4
+2026-11-24T08:06:52.2154379Z    Compiling threadflo-bridge v0.5.0 (D:\a\threadflo\threadflo\bridge-agent\src-tauri)
+2026-11-24T08:06:52.2310708Z    Compiling symlink v0.1.0
+2026-11-24T08:06:52.4360124Z    Compiling minisign-verify v0.3.0
+2026-11-24T08:06:53.9183449Z    Compiling keyring v3.6.3
+2026-11-24T08:06:54.9509845Z    Compiling tracing-appender v0.2.5
+2026-11-24T08:06:57.9362666Z    Compiling rand v0.8.8
+2026-11-24T08:06:59.0418168Z    Compiling aes-gcm v0.10.3
+2026-11-24T08:06:59.5753368Z    Compiling reqwest v0.12.28
+2026-11-24T08:07:02.9147393Z    Compiling tauri-plugin-single-instance v2.5.3
+2026-11-24T08:07:03.2381712Z    Compiling hostname v0.4.2
+2026-11-24T08:07:09.2538851Z warning: fields `status` and `code` are never read
+2026-11-24T08:07:09.2539801Z   --> src\cloud.rs:23:16
+2026-11-24T08:07:09.2544672Z    |
+2026-11-24T08:07:09.2545376Z 23 |     Rejected { status: u16, message: String, code: Option<String> },
+2026-11-24T08:07:09.2546021Z    |     --------   ^^^^^^                        ^^^^
+2026-11-24T08:07:09.2548227Z    |     |
+2026-11-24T08:07:09.2548628Z    |     fields in this variant
+2026-11-24T08:07:09.2551103Z    |
+2026-11-24T08:07:09.2551914Z    = note: `CloudError` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+2026-11-24T08:07:09.2552847Z    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+2026-11-24T08:07:09.2555081Z 
+2026-11-24T08:07:09.2555343Z warning: struct `NoSeal` is never constructed
+2026-11-24T08:07:09.2556267Z   --> src\engine\journal.rs:28:12
+2026-11-24T08:07:09.2558403Z    |
+2026-11-24T08:07:09.2558792Z 28 | pub struct NoSeal;
+2026-11-24T08:07:09.2559163Z    |            ^^^^^^
+2026-11-24T08:07:09.2560922Z 
+2026-11-24T08:07:09.2562067Z warning: methods `len` and `is_empty` are never used
+2026-11-24T08:07:09.2568865Z    --> src\engine\journal.rs:176:12
+2026-11-24T08:07:09.2569412Z     |
+2026-11-24T08:07:09.2569802Z  71 | impl<S: Sealer> Journal<S> {
+2026-11-24T08:07:09.2572111Z     | -------------------------- methods in this implementation
+2026-11-24T08:07:09.2572564Z ...
+2026-11-24T08:07:09.2574657Z 176 |     pub fn len(&self) -> usize {
+2026-11-24T08:07:09.2575150Z     |            ^^^
+2026-11-24T08:07:09.2575492Z ...
+2026-11-24T08:07:09.2577795Z 180 |     pub fn is_empty(&self) -> bool {
+2026-11-24T08:07:09.2578329Z     |            ^^^^^^^^
+2026-11-24T08:07:09.2578582Z 
+2026-11-24T08:07:09.2578824Z warning: function `total_labels` is never used
+2026-11-24T08:07:09.2581396Z    --> src\engine\label.rs:317:8
+2026-11-24T08:07:09.2581789Z     |
+2026-11-24T08:07:09.2584456Z 317 | pub fn total_labels(rows: &[LabelRow]) -> u32 {
+2026-11-24T08:07:09.2585017Z     |        ^^^^^^^^^^^^
+2026-11-24T08:07:09.2585270Z 
+2026-11-24T08:07:09.2585544Z warning: field `access_token_expires_at` is never read
+2026-11-24T08:07:09.2587925Z   --> src\model.rs:15:9
+2026-11-24T08:07:09.2588324Z    |
+2026-11-24T08:07:09.2590421Z 11 | pub struct PairResponse {
+2026-11-24T08:07:09.2590935Z    |            ------------ field in this struct
+2026-11-24T08:07:09.2591373Z ...
+2026-11-24T08:07:09.2593805Z 15 |     pub access_token_expires_at: String,
+2026-11-24T08:07:09.2594291Z    |         ^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-24T08:07:09.2596811Z    |
+2026-11-24T08:07:09.2597699Z    = note: `PairResponse` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+2026-11-24T08:07:09.2598365Z 
+2026-11-24T08:10:11.7817232Z warning: `threadflo-bridge` (bin "threadflo-bridge") generated 5 warnings
+2026-11-24T08:10:11.7844534Z     Finished `release` profile [optimized] target(s) in 8m 40s
+2026-11-24T08:10:12.7487037Z 
+2026-11-24T08:10:12.7487880Z > threadflo-bridge-desktop@0.5.0 pack:win
+2026-11-24T08:10:12.7488880Z > npm run build && electron-builder --win nsis --x64 --publish never
+2026-11-24T08:10:12.7489439Z 
+2026-11-24T08:10:13.0924872Z 
+2026-11-24T08:10:13.0925748Z > threadflo-bridge-desktop@0.5.0 build
+2026-11-24T08:10:13.0926465Z > node build.mjs
+2026-11-24T08:10:13.0926836Z 
+2026-11-24T08:10:14.9264411Z   • electron-builder  version=26.15.3 os=10.0.26100
+2026-11-24T08:10:14.9304318Z   • loaded configuration  file=package.json ("build" field)
+2026-11-24T08:10:16.2016455Z   • executing @electron/rebuild  electronVersion=44.7.0 arch=x64 buildFromSource=false workspaceRoot=D:\a\threadflo\threadflo\bridge-desktop projectDir=./ appDir=./
+2026-11-24T08:10:16.2019617Z   • installing native dependencies  arch=x64
+2026-11-24T08:10:16.4734939Z   • completed installing native dependencies
+2026-11-24T08:10:16.4814204Z   • packaging       platform=win32 arch=x64 electron=44.7.0 appOutDir=release\win-unpacked
+2026-11-24T08:10:16.7169854Z   • downloaded      label=electron progress=100%
+2026-11-24T08:10:22.7436406Z   • downloaded electron zip extracted successfully  output=D:\a\threadflo\threadflo\bridge-desktop\release\win-unpacked
+2026-11-24T08:10:22.7596479Z   • searching for node modules  pm=npm searchDir=D:\a\threadflo\threadflo\bridge-desktop
+2026-11-24T08:10:28.3736164Z   • updating asar integrity executable resource  executablePath=release\win-unpacked\Threadflo Bridge.exe
+2026-11-24T08:10:28.3738448Z   • executable resource editing and code signing skipped — signAndEditExecutable is false. To skip only code signing while keeping icon and metadata applied, use signExecutable: false instead.  exe=release\win-unpacked\Threadflo Bridge.exe
+2026-11-24T08:10:28.3741706Z   • building        target=nsis file=release\Threadflo Bridge Setup 0.5.0.exe archs=x64 oneClick=false perMachine=false
+2026-11-24T08:10:28.3743187Z   • downloaded      label=nsis-3.0.4.1.7z progress=100%
+2026-11-24T08:10:28.3743987Z   • downloaded      label=7zip-win-x64.tar.gz progress=100%
+2026-11-24T08:11:56.9763503Z   • downloaded      label=nsis-resources-3.4.1.7z progress=100%
+2026-11-24T08:11:59.0072218Z   • signing with signtool.exe  path=release\Threadflo Bridge Setup 0.5.0.__uninstaller.exe
+2026-11-24T08:12:01.7484308Z   • signing with signtool.exe  path=release\Threadflo Bridge Setup 0.5.0.exe
+2026-11-24T08:12:01.7499934Z   • building block map  blockMapFile=release\Threadflo Bridge Setup 0.5.0.exe.blockmap
+2026-11-24T08:12:06.7695663Z 
+2026-11-24T08:12:06.7823637Z [32;1mAlgorithm : [0mSHA256
+2026-11-24T08:12:06.7832019Z [32;1mHash      : [0mEABCF2FF576459AF527BAFC947F651FB9AA5440C525147F39CBBC1B984AFEACC
+2026-11-24T08:12:06.7844180Z [32;1mPath      : [0mD:\a\threadflo\threadflo\bridge-desktop\release\Threadflo Bridge Setup 0.5.0.exe
+2026-11-24T08:12:06.7844892Z 
+2026-11-24T08:12:07.0403384Z ##[group]Run Get-ChildItem bridge-desktop/release/*.exe | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content bridge-desktop/release/SHA256.json
+2026-11-24T08:12:07.0405607Z [36;1mGet-ChildItem bridge-desktop/release/*.exe | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content bridge-desktop/release/SHA256.json[0m
+2026-11-24T08:12:07.0604132Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-24T08:12:07.0604549Z ##[endgroup]
+2026-11-24T08:12:08.3079489Z ##[group]Run actions/upload-artifact@v4
+2026-11-24T08:12:08.3080121Z with:
+2026-11-24T08:12:08.3080542Z   name: Threadflo-Bridge-Windows-x64-development
+2026-11-24T08:12:08.3081384Z   path: bridge-desktop/release/*.exe
+bridge-desktop/release/SHA256.json
+
+2026-11-24T08:12:08.3082051Z   if-no-files-found: error
+2026-11-24T08:12:08.3082505Z   retention-days: 14
+2026-11-24T08:12:08.3082923Z   compression-level: 6
+2026-11-24T08:12:08.3083317Z   overwrite: false
+2026-11-24T08:12:08.3083740Z   include-hidden-files: false
+2026-11-24T08:12:08.3084181Z ##[endgroup]
+2026-11-24T08:12:09.0362849Z (node:3772) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-24T08:12:09.0366323Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-24T08:12:09.0497131Z With the provided path, there will be 2 files uploaded
+2026-11-24T08:12:09.0502211Z Artifact name is valid!
+2026-11-24T08:12:09.0503741Z Root directory input is valid!
+2026-11-24T08:12:09.2497325Z ##[error]Failed to CreateArtifact: Artifact storage quota has been hit. Unable to upload any new artifacts. Usage is recalculated every 6-12 hours.
+More info on storage limits: https://docs.github.com/en/billing/managing-billing-for-github-actions/about-billing-for-github-actions#calculating-minute-and-storage-spending
+2026-11-24T08:12:09.2978280Z Post job cleanup.
+2026-11-24T08:12:09.4995044Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-24T08:12:09.6096759Z git version 2.56.1.windows.1
+2026-11-24T08:12:09.6202940Z Temporarily overriding HOME='D:\a\_temp\2311492a-2f13-4eb6-85a6-3672fb7738ba' before making global git config changes
+2026-11-24T08:12:09.6207119Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-24T08:12:09.6217052Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\threadflo\threadflo
+2026-11-24T08:12:09.6694395Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-24T08:12:09.7116745Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-24T08:12:10.4169368Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-24T08:12:10.4529274Z http.https://github.com/.extraheader
+2026-11-24T08:12:10.4586043Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-11-24T08:12:10.5203563Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-24T08:12:11.1307376Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-24T08:12:11.1713636Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-24T08:12:11.7927866Z Cleaning up orphan processes
+2026-11-24T08:12:11.9274143Z Terminate orphan process: pid (8212) (vctip)
+2026-11-24T08:12:11.9711515Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

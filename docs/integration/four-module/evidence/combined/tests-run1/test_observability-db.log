@@ -1,0 +1,20 @@
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'failed'
+- 'success'
+
+    at main (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/observability-db-tests.ts:125:12) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'failed',
+  expected: 'success',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.0

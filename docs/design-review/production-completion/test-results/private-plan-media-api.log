@@ -1,0 +1,1 @@
+PASS actual local HTTP and PostgreSQL private plan media: signature validation, actor/store scope, private bytes, exact-ID replay, changed payload rejection, no cross-plan attachment, read-only denial, restrictive RLS/private bucket.

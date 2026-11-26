@@ -1,0 +1,22 @@
+{
+  "file": "node-2387-1557-390.png",
+  "state": "node-2387-1557",
+  "figmaNode": "2387:1557",
+  "route": "/purchase/purchase-entry?draft=5b388f4d-1449-4f9d-87ea-da3d1c17ec20&source=photo",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "Actual local Auth/API/private Storage; pre-existing repository source bytes; explicit network delay/loss, no OCR substitution or physical camera acceptance",
+  "baseCommit": "09bb555a71b94439cd2424162603434109dcb989",
+  "sourceFingerprint": "aa9455bd3acf382e102f6e30212ac30294f7cc435b498a5e7872462f8a7bed6c",
+  "capturedAt": "2026-11-25T00:41:30.418Z",
+  "title": "threadflo",
+  "headings": [
+    "Invoice reading paused"
+  ],
+  "nodeAnnotations": [
+    "2387:1557"
+  ],
+  "frameworkOverlay": false
+}

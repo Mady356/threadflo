@@ -1,7 +1,2 @@
-import { AdminPage } from "@/components/threadflo/Admin";
-
-export const dynamic = "force-dynamic";
-
-export default function Page() {
-  return <AdminPage kind="settings" />;
-}
+import { MoreSettings } from "@/components/threadflo/MoreSettings";
+export default function Page() { return <MoreSettings />; }

@@ -10,6 +10,7 @@ import { PeopleDatum } from "./Customers";
 import { ProductionFlow } from "./production/ProductionFlow";
 import { Button, money } from "./ui";
 import type { RefundPayable } from "@/lib/threadflo/sales-refunds";
+import { CustomerLinkedAccount } from "./sales/CustomerLinkedAccount";
 type Entry = {
   key: string;
   kind: string;
@@ -31,6 +32,19 @@ type Account = {
   next: number | null;
   refundPayables?: RefundPayable[];
   refundNext?: number | null;
+  adjustmentNext?: number | null;
+  advanceNext?: number | null;
+  amountCorrections?: Entry[];
+  advances?: {
+    id: string;
+    order_id: string;
+    reference: string;
+    amount: number;
+    method: string;
+    payment_reference: string;
+    accounting_date: string;
+    remaining: number;
+  }[];
 };
 const labels: Record<string, string> = {
   invoice: "Original invoice",
@@ -42,6 +56,8 @@ const labels: Record<string, string> = {
   supplier_payment: "Payment recorded",
   purchase_return: "Supplier adjustment",
   legacy_invoice: "Earlier sales invoice",
+  amount_correction: "Amount correction",
+  advance_applied: "Prior advance applied · no new money",
 };
 const dateLabel = (value: string | null) =>
   value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))
@@ -62,7 +78,13 @@ export function PartyAccount({
   const boot = useWorkspaceBootstrap(),
     auth = useAuth(),
     entity = boot.data?.activeEntityId || "";
-  return (
+  return kind === "customer" ? (
+    <CustomerLinkedAccount
+      key={`${auth.user?.id}:${auth.user?.businessId}:${entity}:${id}`}
+      entity={entity}
+      customer={id}
+    />
+  ) : (
     <ScopedPartyAccount
       key={`${auth.user?.id}:${auth.user?.businessId}:${entity}:${kind}:${id}`}
       entity={entity}
@@ -129,6 +151,22 @@ function ScopedPartyAccount({
                         ),
                     ),
                   ],
+                  amountCorrections: [
+                    ...(old.amountCorrections || []),
+                    ...(body.amountCorrections || []).filter(
+                      (entry: Entry) =>
+                        !old.amountCorrections?.some(
+                          (row) => row.key === entry.key,
+                        ),
+                    ),
+                  ],
+                  advances: [
+                    ...(old.advances || []),
+                    ...(body.advances || []).filter(
+                      (entry: { id: string }) =>
+                        !old.advances?.some((row) => row.id === entry.id),
+                    ),
+                  ],
                 }
               : body,
           );
@@ -142,6 +180,8 @@ function ScopedPartyAccount({
     return () => controller.abort();
   }, [entity, id, kind, offset, attempt]);
   const summary = account?.summary,
+    knownMoney = (value:number|undefined) => typeof value==="number"&&Number.isFinite(value)?money(value):"Not confirmed",
+    dueDates=account?.entries.filter(entry=>entry.kind==="purchase"&&entry.balance!==null&&entry.balance>0&&entry.due_date).map(entry=>entry.due_date!).sort()||[],
     showDue = kind === "supplier" || Boolean(summary?.balanceDue),
     source = (entry: Entry) =>
       entry.kind === "legacy_invoice"
@@ -151,8 +191,8 @@ function ScopedPartyAccount({
           : `/purchase/purchase-entry?purchase=${entry.invoice_id}`;
   return (
     <section
-      className="wf-master-screen wf-people"
-      data-figma-node={kind === "customer" ? "2188:24143" : "2188:23982"}
+      className={`wf-master-screen wf-people ${kind==="supplier"?"more-supplier-account":"more-customer-account"}`}
+      data-figma-node={kind === "customer" ? "2619:5919" : "2658:6867"}
     >
       <header className="wf-task-header">
         <Link
@@ -185,7 +225,10 @@ function ScopedPartyAccount({
         {account && summary && !error ? (
           <>
             <CustomerIdentity customer={account.contact} />
-            <div className="wf-people-balance">
+            {kind==="supplier"?<>
+              <PeopleDatum label="Amount due" value={knownMoney(summary.balanceDue)}/>
+              <PeopleDatum label={account.next!==null?"Due date · loaded invoices":"Due date"} value={dateLabel(dueDates[0]||null)}/>
+            </>:<div className="wf-people-balance">
               <span>
                 {summary.legacyInvoices
                   ? "Sales workspace balance"
@@ -205,7 +248,7 @@ function ScopedPartyAccount({
                 {summary.invoices === 1 ? "invoice" : "invoices"} · current
                 branch
               </small>
-            </div>
+            </div>}
             {summary.legacyInvoices > 0 ? (
               <p role="status">
                 {summary.legacyInvoices} earlier sales{" "}
@@ -218,6 +261,24 @@ function ScopedPartyAccount({
             ) : null}
             {kind === "customer" ? (
               <>
+                {summary.actualCollected !== undefined ? (
+                  <PeopleDatum
+                    label="Money received"
+                    value={money(summary.actualCollected)}
+                  />
+                ) : null}
+                {summary.amountCorrections > 0 ? (
+                  <PeopleDatum
+                    label="Amount corrections · not money received"
+                    value={money(summary.amountCorrections)}
+                  />
+                ) : null}
+                {summary.unappliedAdvance > 0 ? (
+                  <PeopleDatum
+                    label="Unapplied advance"
+                    value={money(summary.unappliedAdvance)}
+                  />
+                ) : null}
                 <PeopleDatum
                   label="Return credit"
                   value={money(summary.returnCredit)}
@@ -241,16 +302,12 @@ function ScopedPartyAccount({
             ) : (
               <>
                 <PeopleDatum
-                  label="Invoice total"
-                  value={money(summary.purchases)}
-                />
-                <PeopleDatum
                   label="Payments recorded"
-                  value={money(summary.payments)}
+                  value={knownMoney(summary.payments)}
                 />
                 <PeopleDatum
                   label="Credits applied"
-                  value={money(summary.creditsApplied)}
+                  value={knownMoney(summary.creditsApplied)}
                 />
                 {summary.supplierCredit > 0 ? (
                   <PeopleDatum
@@ -317,14 +374,52 @@ function ScopedPartyAccount({
                 />
               </Link>
             ))}
+            {account.amountCorrections?.map((entry) => (
+              <Link
+                key={entry.key}
+                className="wf-people-record"
+                href={`/sales/corrections?visit=${entry.invoice_id}&adjustment=${entry.source_id}`}
+              >
+                <span>
+                  <strong>Amount correction</strong>
+                  <small>
+                    {entry.reference} · {money(entry.amount)} · {entry.mode}
+                  </small>
+                </span>
+                <span aria-hidden="true">›</span>
+              </Link>
+            ))}
+            {account.advances?.map((advance) => (
+              <Link
+                key={advance.id}
+                className="wf-people-record"
+                href={`/sales/orders/fulfilment?id=${advance.order_id}&entity=${entity}`}
+              >
+                <span>
+                  <strong>Advance received · {advance.method}</strong>
+                  <small>
+                    {advance.reference} · {money(advance.amount)} ·{" "}
+                    {money(advance.remaining)} unapplied
+                  </small>
+                </span>
+                <span aria-hidden="true">›</span>
+              </Link>
+            ))}
             {!account.entries.length ? (
               <p>No recorded transactions in this branch.</p>
             ) : null}
-            {account.next !== null || account.refundNext != null ? (
+            {account.next !== null ||
+            account.refundNext != null ||
+            account.adjustmentNext != null ||
+            account.advanceNext != null ? (
               <Button
                 disabled={loading}
                 onClick={() => {
-                  const next = account.next ?? account.refundNext;
+                  const next =
+                    account.next ??
+                    account.refundNext ??
+                    account.adjustmentNext ??
+                    account.advanceNext;
                   if (next != null) setOffset(next);
                 }}
               >

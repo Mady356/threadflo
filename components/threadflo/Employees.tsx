@@ -11,6 +11,7 @@ import {
   TaskHeader,
 } from "./ui";
 import { ProductionFlow } from "./production/ProductionFlow";
+import { EmployeeWorkHistory } from "./EmployeeWorkHistory";
 type Employee = {
   id: string;
   company_entity_id: string;
@@ -40,6 +41,7 @@ export function Employees() {
     [offset, setOffset] = useState(0),
     [next, setNext] = useState<number | null>(null),
     [detail, setDetail] = useState<Employee | null>(null),
+    [history, setHistory] = useState(false),
     [form, setForm] = useState<Save | null>(null),
     [pending, setPending] = useState<Save | null>(null),
     [error, setError] = useState(""),
@@ -52,6 +54,7 @@ export function Employees() {
     setRows([]);
     setOffset(0);
     setDetail(null);
+    setHistory(false);
     try {
       const retained = JSON.parse(localStorage.getItem(cache) || "null");
       if (retained?.entity === entity) {
@@ -141,7 +144,7 @@ export function Employees() {
         }),
         body = await response.json();
       if (!response.ok) {
-        if ([400, 403, 404, 409].includes(response.status)) {
+        if ([400, 404, 409].includes(response.status)) {
           localStorage.removeItem(cache);
           setPending(null);
         }
@@ -162,8 +165,8 @@ export function Employees() {
   }
   return (
     <section
-      className="wf-master-screen wf-people"
-      data-figma-node="2188:12359"
+      className="wf-master-screen wf-people more-employee-screen"
+      data-figma-node="2629:6107"
     >
       <TaskHeader
         title="Employees"
@@ -224,7 +227,7 @@ export function Employees() {
           </>
         )}
       </div>
-      {detail && !form ? (
+      {detail && !form && !history ? (
         <ProductionFlow label="Employee" onClose={() => setDetail(null)}>
           <header className="wf-task-header">
             <button
@@ -238,29 +241,77 @@ export function Employees() {
                 alt=""
               />
             </button>
-            <h1>Employee</h1>
+            <h1>Employee details</h1>
+            <Button
+              aria-label="Edit employee"
+              disabled={!manage}
+              onClick={() => edit(detail)}
+            >
+              Edit
+            </Button>
           </header>
           <div className="wf-master-body">
-            <h2>{detail.name}</h2>
-            <small>{detail.code}</small>
-            <section className="wf-review-card">
-              <span>{detail.role_label || "Role not set"}</span>
-              <span>
-                {boot.data?.entities.find(
-                  (branch) => branch.id === detail.company_entity_id,
-                )?.name || "Current branch"}
+            <div className="more-identity">
+              <span className="wf-initials">
+                {detail.name
+                  .split(/\s+/)
+                  .map((part) => part[0])
+                  .slice(0, 2)
+                  .join("")}
               </span>
-              <span>{detail.status}</span>
-              <span>{detail.phone || "Phone not added"}</span>
-            </section>
-            <p className="wf-caption">
-              An employee record does not grant app access. Login users and
-              permissions are managed separately.
-            </p>
-            <Button disabled={!manage} onClick={() => edit(detail)}>
-              Edit employee
-            </Button>
+              <span>
+                <h2>{detail.name}</h2>
+                <small>{detail.code}</small>
+              </span>
+            </div>
+            <div className="more-fact">
+              <span>Work profile</span>
+              <strong>
+                {[
+                  detail.role_label,
+                  boot.data?.entities.find(
+                    (branch) => branch.id === detail.company_entity_id,
+                  )?.name,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || "Not set"}
+              </strong>
+            </div>
+            <div className="more-fact">
+              <span>Status</span>
+              <strong>
+                {detail.status === "active" ? "Active" : "Inactive"}
+              </strong>
+            </div>
+            <div className="more-fact">
+              <span>Phone</span>
+              <strong>{detail.phone || "Not added"}</strong>
+            </div>
+            <div className="more-fact">
+              <span>App login</span>
+              <strong>Not linked</strong>
+            </div>
+
+            <button className="more-menu-row" onClick={() => setHistory(true)}>
+              <span>
+                <strong>Work history</strong>
+                <small>Transactions and assigned work</small>
+              </span>
+              <span aria-hidden="true">›</span>
+            </button>
           </div>
+        </ProductionFlow>
+      ) : null}
+      {detail && history && !form ? (
+        <ProductionFlow label="Work history" onClose={() => setHistory(false)}>
+          <EmployeeWorkHistory
+            key={detail.id}
+            id={detail.id}
+            entity={entity}
+            name={detail.name}
+            code={detail.code}
+            onBack={() => setHistory(false)}
+          />
         </ProductionFlow>
       ) : null}
       {form ? (
@@ -287,6 +338,21 @@ export function Employees() {
             <h1>{form.revision ? "Edit employee" : "New employee"}</h1>
           </header>
           <div className="wf-master-body wf-master-form">
+            {form.revision && detail ? (
+              <div className="more-identity">
+                <span className="wf-initials">
+                  {detail.name
+                    .split(/\s+/)
+                    .map((part) => part[0])
+                    .slice(0, 2)
+                    .join("")}
+                </span>
+                <span>
+                  <h2>{detail.name}</h2>
+                  <small>{detail.code}</small>
+                </span>
+              </div>
+            ) : null}
             <fieldset disabled={busy || Boolean(pending)}>
               <label>
                 Name
@@ -299,7 +365,7 @@ export function Employees() {
                 />
               </label>
               <label>
-                Role
+                Work role
                 <input
                   value={form.role}
                   maxLength={120}
@@ -363,7 +429,9 @@ export function Employees() {
                 ? "Saving…"
                 : pending
                   ? "Check / retry original save"
-                  : "Save employee"}
+                  : form.revision
+                    ? "Save changes"
+                    : "Save employee"}
             </Button>
           </footer>
         </ProductionFlow>

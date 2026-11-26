@@ -1,0 +1,142 @@
+{
+  "id": "7c2ec6be-f8fc-4c89-885b-7f0b14a8e13b",
+  "status": "needs_review",
+  "attempts": 1,
+  "elapsedMs": 4065,
+  "history": [
+    {
+      "at": "2026-11-26T00:43:48.674271-08:00",
+      "event": "claimed",
+      "token": "597354c5-d87d-4f84-bb5f-391e18b73ab4",
+      "worker": "a8848760-4950-4845-a762-6bd40579874a",
+      "attempt": 1
+    },
+    {
+      "at": "2026-11-26T00:43:51.638279-08:00",
+      "error": null,
+      "event": "needs_review",
+      "token": "597354c5-d87d-4f84-bb5f-391e18b73ab4",
+      "attempt": 1
+    }
+  ],
+  "stages": [
+    {
+      "id": "ingestion",
+      "error": null,
+      "status": "ready",
+      "startedAt": "2026-11-26T08:43:48.677Z",
+      "completedAt": "2026-11-26T08:43:49.392Z"
+    },
+    {
+      "id": "quality",
+      "error": null,
+      "status": "ready",
+      "startedAt": "2026-11-26T08:43:48.677Z",
+      "completedAt": "2026-11-26T08:43:49.392Z"
+    },
+    {
+      "id": "segmentation",
+      "error": null,
+      "status": "ready",
+      "startedAt": "2026-11-26T08:43:48.677Z",
+      "completedAt": "2026-11-26T08:43:49.392Z"
+    },
+    {
+      "id": "geometry",
+      "error": null,
+      "status": "ready",
+      "startedAt": "2026-11-26T08:43:48.677Z",
+      "completedAt": "2026-11-26T08:43:49.392Z"
+    },
+    {
+      "id": "color_texture",
+      "error": null,
+      "status": "ready",
+      "startedAt": "2026-11-26T08:43:48.677Z",
+      "completedAt": "2026-11-26T08:43:49.392Z"
+    },
+    {
+      "id": "explicit_embeddings",
+      "error": null,
+      "status": "ready",
+      "startedAt": "2026-11-26T08:43:48.677Z",
+      "completedAt": "2026-11-26T08:43:49.392Z"
+    },
+    {
+      "id": "relationship_graph",
+      "error": null,
+      "status": "ready",
+      "startedAt": "2026-11-26T08:43:48.677Z",
+      "completedAt": "2026-11-26T08:43:49.392Z"
+    },
+    {
+      "id": "pretrained_segmentation",
+      "error": "checkpoint_unavailable",
+      "status": "unavailable",
+      "startedAt": "2026-11-26T08:43:49.418Z",
+      "completedAt": "2026-11-26T08:43:51.531Z"
+    },
+    {
+      "id": "learned_embeddings",
+      "error": null,
+      "status": "ready",
+      "startedAt": "2026-11-26T08:43:49.418Z",
+      "completedAt": "2026-11-26T08:43:51.531Z"
+    },
+    {
+      "id": "semantic_attributes",
+      "error": "checkpoint_unavailable",
+      "status": "failed",
+      "startedAt": "2026-11-26T08:43:51.562Z",
+      "completedAt": "2026-11-26T08:43:51.606Z"
+    }
+  ],
+  "runtime": {
+    "sam2": {
+      "cpuMs": 9.2,
+      "error": "The worker checked its model files: checkpoint missing or invalid.",
+      "device": null,
+      "initMs": null,
+      "source": null,
+      "inferMs": null,
+      "license": "Apache-2.0",
+      "modelId": "facebookresearch/sam2.1-hiera-tiny",
+      "version": "sam2.1",
+      "fallbackReason": null,
+      "peakMemoryBytes": 220446720,
+      "requestedDevice": "mps",
+      "checkpointSha256": null
+    },
+    "dinov2": {
+      "cpuMs": 509.1,
+      "error": null,
+      "device": "mps",
+      "initMs": 373.3,
+      "source": "https://github.com/facebookresearch/dinov2",
+      "inferMs": 753.5,
+      "license": "Apache-2.0",
+      "modelId": "threadflo.dinov2-vits14-384",
+      "version": "1.0.0",
+      "fallbackReason": null,
+      "peakMemoryBytes": 468385792,
+      "requestedDevice": "mps"
+    }
+  },
+  "semantic": {
+    "mode": "VISUAL_ONLY",
+    "error": "The worker checked its model files: checkpoint missing or invalid.",
+    "device": null,
+    "initMs": null,
+    "status": "unavailable",
+    "inferMs": null,
+    "license": "Apache-2.0",
+    "modelId": "Qwen/Qwen2-VL-2B-Instruct",
+    "proposals": [],
+    "rejections": [],
+    "modelOutput": null,
+    "modelVersion": "qwen2-vl-2b-surface-v1",
+    "surfaceProposals": [],
+    "originalProposals": []
+  },
+  "regions": 49
+}

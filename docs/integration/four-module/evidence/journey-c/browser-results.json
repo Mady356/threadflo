@@ -1,0 +1,126 @@
+{
+  "shots": [
+    "PCE-read-unavailable",
+    "PCE-loading",
+    "PCE01",
+    "PCE02",
+    "PCE03",
+    "PCE-recovery",
+    "PCE04",
+    "PCE05",
+    "PCE06",
+    "PCE-refused"
+  ],
+  "writes": [
+    {
+      "version": 1,
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+      "operationId": "82ac03cc-4c28-4e53-bf24-8baaeb93fbb6",
+      "revision": 2,
+      "action": "edit",
+      "due": "2026-11-29",
+      "contact": "+91 90000 00000",
+      "internalNotes": "Customer prefers early pickup",
+      "items": [
+        {
+          "id": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+          "description": "Cotton kurta",
+          "quantity": 0,
+          "instructions": "Small gold motifs; neckline plain."
+        },
+        {
+          "id": "5d007c2f-0633-4b1b-8877-20a82bbc833c",
+          "description": "Cotton kurta",
+          "quantity": 6,
+          "instructions": "Silver cuffs for unissued work only"
+        },
+        {
+          "id": "08178026-2839-4aae-8ab0-a97d1ed2cfe8",
+          "description": "Dupatta",
+          "quantity": 6,
+          "instructions": "Plain border"
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+      "operationId": "d1ed7a08-4103-47ce-8c18-f6ddd832e664",
+      "revision": 3,
+      "action": "request",
+      "jobId": "e0a318ee-d224-484d-a481-499333fe54db",
+      "itemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+      "pieces": [
+        "5eeb926b-8f85-4f4c-adfc-539e57aa231b",
+        "dbba313d-2c86-4046-8fcd-fdd768ea3ba0"
+      ],
+      "instructions": "Add gold trim to cuff of 2 kurtas",
+      "reason": "Customer requested a change"
+    },
+    {
+      "version": 1,
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+      "operationId": "d1ed7a08-4103-47ce-8c18-f6ddd832e664",
+      "revision": 3,
+      "action": "request",
+      "jobId": "e0a318ee-d224-484d-a481-499333fe54db",
+      "itemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+      "pieces": [
+        "5eeb926b-8f85-4f4c-adfc-539e57aa231b",
+        "dbba313d-2c86-4046-8fcd-fdd768ea3ba0"
+      ],
+      "instructions": "Add gold trim to cuff of 2 kurtas",
+      "reason": "Customer requested a change"
+    },
+    {
+      "version": 1,
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+      "operationId": "df92f5cd-c877-4981-90dd-87e958492dbe",
+      "revision": 3,
+      "action": "respond",
+      "requestId": "d1ed7a08-4103-47ce-8c18-f6ddd832e664",
+      "accepted": true,
+      "method": "Phone call",
+      "note": "Fixture karigar confirmed the new cuff detail"
+    },
+    {
+      "version": 1,
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+      "operationId": "c9bc7608-a549-4e6a-bc3b-6e8208e3deec",
+      "revision": 3,
+      "action": "request",
+      "jobId": "e0a318ee-d224-484d-a481-499333fe54db",
+      "itemId": "cbfac04e-1a60-4d16-b0d0-a11b18d18d14",
+      "pieces": [
+        "5eeb926b-8f85-4f4c-adfc-539e57aa231b"
+      ],
+      "instructions": "Fictional further change that the worker declines",
+      "reason": "Testing the explicit refusal action"
+    },
+    {
+      "version": 1,
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "orderId": "0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+      "operationId": "c2bf30e5-b51e-420f-8a0f-a30a09224d4c",
+      "revision": 3,
+      "action": "respond",
+      "requestId": "c9bc7608-a549-4e6a-bc3b-6e8208e3deec",
+      "accepted": false,
+      "method": "Fictional phone call",
+      "note": "Worker cannot accommodate; receive at boutique before new work"
+    }
+  ],
+  "errors": [],
+  "page": "http://127.0.0.1:3211/production?entity=77000000-0000-4000-8000-000000000004&section=orders&order=0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "originalJobUntouched": true,
+  "stockAndMoneyUnchanged": true
+}

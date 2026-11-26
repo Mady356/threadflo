@@ -1,0 +1,16 @@
+{
+  "suite": "camera-retake-green",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T21:47:36.007891+00:00",
+  "finishUtc": "2026-11-24T21:47:44.202885+00:00",
+  "seconds": 8.19,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "ecc0b419f9f182770c5e58cd14c2d4481ecef04726d06448fbd0a189d92a0241",
+  "workingTreeCodeDiffSha256": "6222274ac5aaa860b41fe6992de3e82063de461b3fdead7f77b663eaf98de1c6",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/camera-retake-green.log"
+}

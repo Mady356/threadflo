@@ -1,0 +1,15 @@
+[
+ {"suite":"test:communications","exit":0,"note":"first-pass failure was this harness's missing LC_ALL; rerun PASS (12 checks)"},
+ {"suite":"test:share","exit":1,"classification":"inherited","note":"same failure at PR #29 head: job-slip reads production_change_requests but share fixture applies only migrations <=015 + 19/26/27/28/33/36/55"},
+ {"suite":"test:retail:concurrency","exit":0,"db":"fresh threadflo_retail_fixture_fm (suite-managed schema)"},
+ {"suite":"test:more:schema","exit":0,"db":"full 173-file chain, renamed threadflo_intelligence_redesign_test"},
+ {"suite":"test:more:catalogue","exit":0,"db":"full 173-file chain, renamed threadflo_passport_test_more_parity"},
+ {"suite":"test:production","exit":0,"db":"full 173-file chain"},
+ {"suite":"test:sales:connected","exit":0,"db":"full 173-file chain, renamed threadflo_sales_20261001"},
+ {"suite":"test:production:workers","exit":1,"classification":"NOT VERIFIED (fixture)","note":"needs an actor branch grant not provided by production-connected-seed; 'Branch is not authorised'"},
+ {"suite":"test:sales:catalogue","exit":1,"classification":"NOT VERIFIED (fixture)","note":"hard-codes DB name threadflo_sales_20261001 shared with sales:connected; not rerun on a second copy"},
+ {"suite":"test:sales:v2:*:api (16 suites)","exit":null,"classification":"NOT VERIFIED (fixture)","note":"require the Sales agent's incrementally-migrated minimal-schema fixture threadflo_sales_v2_test_j on its own 55498 cluster; their seeds insert into businesses(id) only, which the full chain rejects (name NOT NULL)"},
+ {"suite":"sales-production-connected-ui / production-bridge browser","exit":null,"classification":"NOT VERIFIED (fixture)","note":"bridge seed assumes a partial schema (adds existing columns, businesses without name)"},
+ {"suite":"purchase-twenty-piece-e2e / purchase-local-e2e","exit":null,"classification":"NOT VERIFIED (environment)","note":"requires the Purchase agent's local Supabase stack (55421/55422) which holds only Purchase-branch schema; not mutated"},
+ {"suite":"test:intelligence:explore, intelligence:v4:db, garment-*, visual-persistence, zoho:db","exit":null,"classification":"out of scope / precondition","note":"Vision/Intelligence/Zoho fixtures not part of this four-module integration"}
+]

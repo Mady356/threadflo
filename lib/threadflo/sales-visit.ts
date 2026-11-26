@@ -5,6 +5,7 @@ import {
   type VoucherDocument,
   type VoucherLine,
 } from "./voucher-config";
+import {saleLineMergeKey} from './sales-variant';
 
 export const VISIT_OPTIONS = {
   buyingFor: ["Self", "Daughter", "Other family", "Unknown / not shared"],
@@ -14,6 +15,7 @@ export type SalePayment = {
   id: string;
   mode: "Cash" | "UPI" | "Card" | "Bank transfer";
   amount: number;
+  reference?: string;
 };
 export type SalesVisit = {
   id: string;
@@ -44,6 +46,8 @@ export type SalesVisit = {
   view: "items" | "bill";
   scroll: number;
   payments: SalePayment[];
+  credits?: {id:string;kind:'return'|'adjustment'|'advance';amount:number}[];
+  advanceAllocations?: {id:string;amount:number}[];
   noPurchaseReason: string;
   exchange?: {
     residual?: 'Store credit'|'Refund';
@@ -61,6 +65,12 @@ export type SalesVisit = {
   };
 };
 export type VisitRecord = {
+  adjusted?: number;
+  balance_due?: number;
+  /** The source was read through the atomic unpaid-balance-first return protocol. */
+  returnAllocationVersion?: 1;
+  remainingLineBasis?: import("./sales-finance").RemainingLineBasis[];
+  amountCorrections?: {id:string;reference:string;amount:number;balanceReduction?:number;balanceAfter?:number|null;date:string;reason:string;settlement:string}[];
   lifecycle?: "In progress" | "Completed";
   invoice_number?: string;
   id: string;
@@ -76,11 +86,44 @@ export type VisitRecord = {
   returned: number;
   fulfilled: boolean;
   receipts?: Receipt[];
+  collections?: CollectionDocument[];
+  collectionDocumentsAvailable?: boolean;
+  returnDocuments?: import("./sales-return-documents").SalesReturnDocument[];
+  returnDocumentsAvailable?: boolean;
+  returnDocumentsNext?: number | null;
+  exchangeLinks?: import("./sales-exchange-links").SalesExchangeLink[];
+  exchangeLinksAvailable?: boolean;
+  exchangeLinksNext?: number | null;
+  credits?: {event_id:string;amount:number|string;line_id?:string}[];
   lines?: FulfilmentLine[];
   events?: { kind: string; created_at: string }[];
 };
+export type CollectionDocument = {
+  event_id: string;
+  reference: string;
+  accounting_date: string;
+  amount: number;
+  due_before: number;
+  due_after: number;
+  actual_received_total: number;
+  created_at: string;
+  snapshot: {
+    invoice: string | null;
+    customer: string | null;
+    customerPhone?: string | null;
+    issuer?: string;
+    recordedBy?: string;
+    locationId: string;
+    location: string;
+    methods: {mode: string; amount: number; reference: string}[];
+    verification: "staff_recorded";
+    /** Prospective source identity, absent on older collection documents. */
+    origin?: "invoice_issue";
+  };
+};
 export type Receipt = {
   id: string;
+  event_id?: string;
   amount: number;
   mode: string;
   status: string;
@@ -145,6 +188,7 @@ export function validateVisit(v: SalesVisit, complete = false) {
   )
     throw Error("Invalid sales visit");
   if (complete) {
+    if(v.document.lines.some(l=>l.priceKnown===false))throw Error("A selected receipt has no selling price. An authorised manager must set this invoice's price before issue.");
     const errors = validateVoucher(v.document);
     if (errors.length) throw Error(errors.join(" "));
     if (v.document.lines.some((l) => number(l.qty) <= 0 || !l.name.trim()))
@@ -196,15 +240,14 @@ export function addSaleLine(v: SalesVisit, line: VoucherLine, unique = false): V
   if (line.stockId && existingPiece(v,line)) throw Error("This piece is already in the cart.");
   if (matching.length && unique && !line.stockId)
     throw Error("This uniquely tracked piece is already on the bill.");
+  const added: VoucherLine = {...line,
+    handover: line.handover || String(v.document.h.defaultHandover || "Take now"),
+    handoverExplicit: line.handoverExplicit ?? false};
+  const key = saleLineMergeKey(added);
   const existing = v.document.lines.find(
-    (l) => l.pid === line.pid && l.unit === line.unit && !l.service && !l.reference && !line.service && !line.reference && !l.stockId && !line.stockId,
+    (l) => saleLineMergeKey(l) === key && !l.service && !l.reference && !line.service && !line.reference && !l.stockId && !line.stockId,
   );
   if (existing) { existing.qty = number(existing.qty) + 1; return existing; }
-  const added: VoucherLine = {
-      ...line,
-      handover: String(v.document.h.defaultHandover || "Take now"),
-      handoverExplicit: false,
-    };
   v.document.lines.push(added);
   return added;
 }

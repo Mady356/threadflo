@@ -5,11 +5,12 @@ import { connectionScope } from "./connection-scope";
 import { BridgeError, connectorFor, enqueuePlan } from "./service";
 import { saleVoucher, type ApprovedIdentity } from "./sale-voucher";
 import { postedPurchaseVoucher } from "./purchase-export";
-import { returnVoucher } from "./financial-vouchers";
+import { returnVoucher, purchaseAmountVoucher } from "./financial-vouchers";
 import type { BridgeContext, ErpConnectionRow, SyncJobRow } from "./types";
 import type {
   ErpSettlement,
   ErpReturn,
+  ErpAdjustment,
   TallyVoucherType,
 } from "./erp/connector";
 
@@ -20,7 +21,8 @@ type Outbox = {
     | "refund"
     | "supplier_payment"
     | "sales_return"
-    | "purchase_return";
+    | "purchase_return"
+    | "purchase_adjustment";
   record_id: string;
   snapshot: {
     record?: Record<string, any>;
@@ -98,7 +100,7 @@ export async function financialPlan(
       throw Error(`Choose an exact payment ledger for ${mode} in Bridge.`);
     return m[0].remote_value;
   };
-  let voucher: ErpReturn | ErpSettlement,
+  let voucher: ErpReturn | ErpSettlement | ErpAdjustment,
     type: TallyVoucherType,
     originalKey: string,
     refundVisit: string | undefined,
@@ -228,6 +230,8 @@ export async function financialPlan(
           .eq("business_id", ctx.businessId)
           .eq("id", row.record_id),
       );
+    else if(row.kind === 'purchase_adjustment')
+      record=await single(db.from('purchase_amount_adjustments').select('*').eq('business_id',ctx.businessId).eq('id',row.record_id).eq('purchase_id',saved.purchase_id));
     else
       record = await single(
         db
@@ -247,7 +251,7 @@ export async function financialPlan(
             "mode",
             "accounting_date",
           ]
-        : [
+        : row.kind === 'purchase_adjustment' ? ['id','purchase_id','target','total_delta','tax_snapshot','accounting_date','reason','source_document'] : [
             "id",
             "purchase_entry_id",
             "supplier_id",
@@ -255,9 +259,10 @@ export async function financialPlan(
             "quantity",
             "total_amount",
             "status",
+            "tax_snapshot",
           ];
     for (const key of keys)
-      if (record[key] !== saved[key])
+      if (!isDeepStrictEqual(record[key], saved[key]))
         throw Error("The saved supplier transaction changed after capture.");
     const p = await single(
       db
@@ -268,7 +273,7 @@ export async function financialPlan(
     );
     if (
       p.company_entity_id !== binding.company_entity_id ||
-      p.supplier_id !== record.supplier_id
+      p.supplier_id !== (record.supplier_id || record.source_document?.h?.party)
     )
       throw Error("The purchase is outside this approved store or supplier.");
     const rows = await db
@@ -290,11 +295,14 @@ export async function financialPlan(
         billReference: original.number,
         amount: Number(record.amount),
       };
+    } else if(row.kind === 'purchase_adjustment') {
+      voucher=purchaseAmountVoucher(original,record);
+      type=voucher.delta<0?'Debit Note':'Credit Note';
     } else {
       if (record.status !== "posted")
         throw Error("Only posted purchase returns can be exported.");
       const indices = (p.raw_ocr_payload.voucher_document.lines || [])
-        .map((r: any, i: number) => (r.pid === record.product_id ? i : -1))
+        .map((r: any, i: number) => (r.pid === record.product_id && (!record.metadata?.sourceDocumentLineId || r.id===record.metadata.sourceDocumentLineId) ? i : -1))
         .filter((i: number) => i >= 0);
       if (indices.length !== 1)
         throw Error(
@@ -308,6 +316,7 @@ export async function financialPlan(
         record.id,
         row.snapshot.date,
         false,
+        record.tax_snapshot || undefined,
       );
       type = "Debit Note";
     }
@@ -325,8 +334,8 @@ export async function financialPlan(
   if (["queued", "running", "paused"].includes(originalJob.status)) wait();
   if (originalJob.status !== "completed")
     throw Error("Reconcile the original invoice before this transaction.");
-  if ("lines" in voucher) {
-    const sales = type === "Credit Note",
+  if ("lines" in voucher || "delta" in voucher) {
+    const sales = "lines" in voucher && type === "Credit Note",
       required = [
         [sales ? "sales_ledger" : "purchase_ledger", "default"],
         ...(voucher.cgst
@@ -393,7 +402,7 @@ export async function financialPlan(
     voucher,
     check: connector.getVoucher(row.record_id, type),
     write:
-      "lines" in voucher
+      "delta" in voucher ? connector.createAdjustment(voucher) : "lines" in voucher
         ? connector.createReturn(voucher)
         : connector.createSettlement(voucher),
   };

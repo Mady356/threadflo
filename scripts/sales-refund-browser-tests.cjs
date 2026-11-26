@@ -10,7 +10,9 @@ assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
 const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
   try {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -118,11 +120,42 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
         writes.push(body);
         assert.equal(body.payload.refundPayableVersion, 1);
         assert.equal(body.action, "return");
+        assert.equal(body.payload.outcome, "Refund");
+        assert.equal(
+          body.payload.actualRefund,
+          undefined,
+          "Record for later cannot attest or create an actual payment",
+        );
+        assert.deepEqual(
+          body.payload.lines.map(
+            ({ id, quantity, condition, disposition, checked }) => ({
+              id,
+              quantity,
+              condition,
+              disposition,
+              checked,
+            }),
+          ),
+          [
+            {
+              id: id(12),
+              quantity: 1,
+              condition: "Damaged",
+              disposition: "Hold for check",
+              checked: false,
+            },
+          ],
+          "Damaged goods remain in QC hold, not available stock or implicitly approved by the current owner",
+        );
         source.returned = 1050;
         source.paid = 0;
         source.revision++;
         source.lines[0].returned = 1;
         source.events.push({ id: body.eventId, kind: "return" });
+        source.credits = [
+          ...(source.credits || []),
+          { event_id: body.eventId, line_id: source.lines[0].id, amount: 1050 },
+        ];
         payable = {
           id: body.eventId,
           visit_id: source.id,
@@ -131,6 +164,7 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
           remaining: 1050,
           planned_method: body.payload.refundMethod,
           revision: 1,
+          accounting_date: "2026-11-18",
           created_at: "2026-11-18T10:00:00Z",
         };
         return r.fulfill({ json: source });
@@ -143,6 +177,15 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
         writes.push(body);
         tries++;
         if (!originalPayment) {
+          assert.equal(body.version, 1);
+          assert.equal(body.visit, source.id);
+          assert.equal(body.payable, payable.id);
+          assert.equal(body.revision, 1);
+          assert.deepEqual(
+            body.payments,
+            [{ method: "UPI", amount: 700, reference: "F-UPI-775" }],
+            "The first payment records only the actual explicit UPI amount, never a default cash refund",
+          );
           originalPayment = body;
           payable = { ...payable, paid: 700, remaining: 350, revision: 2 };
           payments = [
@@ -153,6 +196,7 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
               reference: "F-UPI-775",
               payable: payable.id,
               date: "2026-11-18",
+              created_at: "2026-11-18T10:01:00Z",
             },
           ];
           return r.fulfill({
@@ -198,6 +242,7 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
             reference: "F-BANK",
             payable: payable.id,
             date: "2026-11-18",
+            created_at: "2026-11-18T10:02:00Z",
           },
           {
             id: id(32),
@@ -206,6 +251,7 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
             reference: "",
             payable: payable.id,
             date: "2026-11-18",
+            created_at: "2026-11-18T10:02:00Z",
           },
         );
         return r.fulfill({
@@ -228,6 +274,7 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
           contact: {
             id: id(20),
             name: "Fictional Meera",
+            phone: "",
             code: "CUS-F20",
             type: "Retail",
           },
@@ -271,20 +318,31 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     };
     await page.goto(base + "/sales/sales-returns?visit=" + source.id);
     await expect(
-      page.getByRole("heading", { name: "Fictional Meera", exact: true }),
+      page.getByRole("heading", { name: "Return goods", exact: true }),
     ).toBeVisible();
-    await page.getByLabel("Return quantity", { exact: true }).fill("1");
     await page
-      .getByRole("combobox", { name: /^Condition/ })
-      .selectOption("Damaged");
+      .getByRole("button", { name: "+ Add to return", exact: true })
+      .click();
+    await expect(page.getByLabel(/^Return quantity ·/)).toHaveValue(
+      "1",
+      "Add selects one original unit, never the full original line",
+    );
     await page
-      .getByRole("combobox", { name: /^Financial resolution/ })
-      .selectOption("Refund");
+      .getByRole("button", { name: "Not saleable", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Not saleable", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: /Settlement Refund/ }).click();
     await page
-      .getByRole("button", { name: "Review return · ₹1,050", exact: true })
+      .getByRole("dialog", { name: "How should we settle this?", exact: true })
+      .getByRole("button", { name: /^Refund Pay now or record for later$/ })
+      .click();
+    await page
+      .getByRole("button", { name: "Review return", exact: true })
       .click();
     let sheet = page.getByRole("dialog", {
-      name: "Return settlement",
+      name: "Review return",
       exact: true,
     });
     await expect(sheet).toBeVisible();
@@ -311,57 +369,55 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await expect(sheet).toHaveCount(0);
     assert.equal(writes.length, 0);
     await page
-      .getByRole("button", { name: "Review return · ₹1,050", exact: true })
+      .getByRole("button", { name: "Change return settlement", exact: true })
       .click();
-    sheet = page.getByRole("dialog", {
-      name: "Return settlement",
-      exact: true,
-    });
-    await sheet.getByRole("button", { name: "Credit", exact: true }).click();
+    await page
+      .getByRole("dialog", { name: "How should we settle this?", exact: true })
+      .getByRole("button", { name: /^Store credit Keep/ })
+      .click();
+    await page
+      .getByRole("button", { name: "Review store credit", exact: true })
+      .click();
     let credit = page.getByRole("dialog", {
-      name: "Return settlement",
+      name: "Review return",
       exact: true,
     });
     await expect(
-      credit.getByText("Not a cash refund", { exact: true }),
+      credit.getByText("For Fictional Meera · no cash refund", { exact: true }),
     ).toBeVisible();
     await capture("return-credit-review-390.png");
-    assert.equal(
-      await credit
-        .locator("header img")
-        .evaluate(
-          (img) =>
-            img.complete &&
-            img.naturalWidth === 21 &&
-            img.getBoundingClientRect().width === 21 &&
-            img.getBoundingClientRect().height === 21,
-        ),
-      true,
-      "Approved 21px Back asset is exact",
-    );
+    await expect(credit.getByText("QC hold", { exact: true })).toBeVisible();
     assert.equal(writes.length, 0);
-    await credit
-      .getByRole("button", { name: "Change settlement", exact: true })
-      .first()
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: /Settlement Store credit/ }).click();
+    await page
+      .getByRole("dialog", { name: "How should we settle this?", exact: true })
+      .getByRole("button", { name: /^Refund Pay now or record for later$/ })
+      .click();
+    await page.getByRole("button", { name: /Payment Later/ }).click();
+    await page
+      .getByRole("dialog", { name: "Refund ₹1,050", exact: true })
+      .getByRole("button", { name: /^Record for later Leave/ })
+      .click();
+    await page
+      .getByRole("button", { name: "Review return", exact: true })
       .click();
     sheet = page.getByRole("dialog", {
-      name: "Return settlement",
+      name: "Review return",
       exact: true,
     });
     await sheet
       .getByRole("button", { name: "Confirm return", exact: true })
       .click();
-    await expect(
-      page.getByRole("heading", { name: "Return recorded", exact: true }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(
+      base + `/sales?visit=${source.id}&context=return`,
+    );
     assert.equal(writes.length, 1);
     assert.equal(payments.length, 0);
-    await page
-      .getByRole("link", {
-        name: "Refund details · record payment when sent",
-        exact: true,
-      })
-      .click();
+    // Native M returns now finish on the immutable issued invoice, rather
+    // than the superseded standalone Return recorded screen. Open the
+    // existing refund ledger explicitly; source-card coverage lives in M.
+    await page.goto(base + `/sales/refunds?visit=${source.id}`);
     await expect(
       page.getByText("Refund not yet paid", { exact: true }),
     ).toBeVisible();
@@ -512,9 +568,7 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await expect(
       page.getByRole("heading", { name: "Refund details", exact: true }),
     ).toBeVisible();
-    await page
-      .getByRole("link", { name: "Back to return or account", exact: true })
-      .click();
+    await page.goBack();
     await expect(
       page.getByRole("heading", { name: "Customer account", exact: true }),
     ).toBeVisible();
@@ -535,9 +589,9 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await expect(
       page.getByRole("button", { name: "Retry same return", exact: true }),
     ).toBeDisabled();
-    await expect(page.locator(".sv-return").getByRole("alert")).toContainText(
-      "Could not recover the previous return",
-    );
+    await expect(
+      page.locator(".tf-minimal-return").getByRole("alert"),
+    ).toContainText("Could not recover the previous return");
     assert.equal(
       writes.length,
       beforeAccountWrites,

@@ -1,0 +1,24 @@
+{
+  "actualEntryPoint": true,
+  "noDatabaseOrAuthMutations": true,
+  "results": [
+    {
+      "name": "local target without explicit opt-in",
+      "result": "PASS",
+      "exitCode": 1,
+      "refusal": "Refusing: not the disposable project"
+    },
+    {
+      "name": "local opt-in with foreign Supabase port",
+      "result": "PASS",
+      "exitCode": 1,
+      "refusal": "requires exactly http://127.0.0.1:55561"
+    },
+    {
+      "name": "local opt-in with foreign PostgreSQL port",
+      "result": "PASS",
+      "exitCode": 1,
+      "refusal": "requires postgres on 127.0.0.1:55562/postgres"
+    }
+  ]
+}

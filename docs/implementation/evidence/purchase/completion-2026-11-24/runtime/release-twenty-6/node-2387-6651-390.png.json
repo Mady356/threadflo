@@ -1,0 +1,24 @@
+{
+  "file": "node-2387-6651-390.png",
+  "state": "node-2387-6651",
+  "figmaNode": "2387:6651",
+  "route": "/r/71d785c4-02d2-4823-850a-a03ca2b5d067",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "Actual isolated local browser/Auth/API/Postgres with fictional 20-piece invoice; no API substitutions",
+  "baseCommit": "09bb555a71b94439cd2424162603434109dcb989",
+  "sourceFingerprint": "841055aa816fe377c75fc263d5e5f2cba007130e218f13a558f716aadaa07998",
+  "capturedAt": "2026-11-25T00:36:01.620Z",
+  "title": "threadflo",
+  "headings": [
+    "Purchase recorded",
+    "Share purchase"
+  ],
+  "nodeAnnotations": [
+    "2387:7291",
+    "2387:6651"
+  ],
+  "frameworkOverlay": false
+}

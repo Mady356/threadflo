@@ -1,0 +1,225 @@
+{
+  "commit": "4367e0cff402768e4b8448490491e7b14fff107e",
+  "measuredAt": "2026-11-24T06:49:39Z",
+  "evidenceClass": "engineering-fixture",
+  "photograph": "fixtures/visual-decomposition/kurta_front.png",
+  "photographSha256": "0e74c52bf11b48e36858b3f8bcb028c517414006b0bc3e4aad7aebd5934d65f8",
+  "modelId": "Qwen/Qwen2-VL-2B-Instruct",
+  "modelRevision": "895c3a49bc3fa70a340399125c650a463535e71c",
+  "installedManifestVerified": true,
+  "manifestVerificationMs": 1872.1414169995114,
+  "device": "mps",
+  "timeoutMs": 180000,
+  "timeoutChanged": false,
+  "timedOut": false,
+  "exitCode": 0,
+  "elapsedMs": 25049.554000026546,
+  "events": [
+    {
+      "stage": "import_started",
+      "elapsedMs": 0.10304094757884741,
+      "python": "3.13.0"
+    },
+    {
+      "stage": "imports_complete",
+      "elapsedMs": 4073.6696659587324,
+      "torch": "2.14.0",
+      "transformers": "4.57.6",
+      "mpsAvailable": true,
+      "requestedDevice": "mps",
+      "cpuThreads": 4
+    },
+    {
+      "stage": "processor_load_started",
+      "elapsedMs": 4074.2754159728065
+    },
+    {
+      "stage": "processor_load_complete",
+      "elapsedMs": 4351.161665981635,
+      "durationMs": 276.88570809550583
+    },
+    {
+      "stage": "weight_load_started",
+      "elapsedMs": 4351.219040923752,
+      "requestedDtype": "torch.float16"
+    },
+    {
+      "stage": "weight_load_complete",
+      "elapsedMs": 13491.187916020863,
+      "durationMs": 9139.946124982089,
+      "peakRssBytes": 2700345344
+    },
+    {
+      "stage": "device_transfer_started",
+      "elapsedMs": 13491.278833011165,
+      "device": "mps"
+    },
+    {
+      "stage": "device_transfer_complete",
+      "elapsedMs": 14836.7805830203,
+      "durationMs": 1345.4633330693468,
+      "peakRssBytes": 2700345344,
+      "current_allocated_memory": 4448653824,
+      "driver_allocated_memory": 5486608384,
+      "recommended_max_memory": 12713115648
+    },
+    {
+      "stage": "generation_started",
+      "elapsedMs": 14876.554499962367,
+      "device": "mps",
+      "dtype": "torch.float16",
+      "inputTokens": 1221,
+      "maxNewTokens": 256,
+      "doSample": false,
+      "imageGrid": [
+        [
+          1,
+          34,
+          28
+        ]
+      ],
+      "peakRssBytes": 2700345344,
+      "current_allocated_memory": 4453261568,
+      "driver_allocated_memory": 5486608384,
+      "recommended_max_memory": 12713115648
+    },
+    {
+      "stage": "prefill_started",
+      "elapsedMs": 15522.888374980539,
+      "inputTokens": 1221
+    },
+    {
+      "stage": "prefill_complete",
+      "elapsedMs": 16472.993665956892,
+      "forwardCalls": 1,
+      "durationMs": 950.0078749842942,
+      "peakRssBytes": 2700345344,
+      "current_allocated_memory": 4865817856,
+      "driver_allocated_memory": 5532008448,
+      "recommended_max_memory": 12713115648
+    },
+    {
+      "stage": "decode_progress",
+      "elapsedMs": 17121.94229103625,
+      "forwardCalls": 16,
+      "durationMs": 48.697874997742474,
+      "peakRssBytes": 2700345344,
+      "current_allocated_memory": 4489634304,
+      "driver_allocated_memory": 5565595648,
+      "recommended_max_memory": 12713115648
+    },
+    {
+      "stage": "decode_progress",
+      "elapsedMs": 17841.816124971956,
+      "forwardCalls": 32,
+      "durationMs": 41.33937507867813,
+      "peakRssBytes": 2700345344,
+      "current_allocated_memory": 4490093568,
+      "driver_allocated_memory": 5565595648,
+      "recommended_max_memory": 12713115648
+    },
+    {
+      "stage": "decode_progress",
+      "elapsedMs": 18535.780165926553,
+      "forwardCalls": 48,
+      "durationMs": 43.23849990032613,
+      "peakRssBytes": 2700345344,
+      "current_allocated_memory": 4490552320,
+      "driver_allocated_memory": 5573984256,
+      "recommended_max_memory": 12713115648
+    },
+    {
+      "stage": "generation_complete",
+      "elapsedMs": 18622.847790946253,
+      "durationMs": 3746.972124907188,
+      "outputTokens": 50,
+      "forwardCalls": 50,
+      "peakRssBytes": 2700345344,
+      "current_allocated_memory": 4453272064,
+      "driver_allocated_memory": 5573984256,
+      "recommended_max_memory": 12713115648
+    },
+    {
+      "stage": "decode_complete",
+      "elapsedMs": 18625.778540968895,
+      "decodedCharacters": 158,
+      "decodedSha256": "a2de6929926900f63e5c8c9b7de89d85dd7322c75cb4c5875e34cce109f1119e",
+      "jsonObjectParseable": true
+    },
+    {
+      "stage": "worker_returned",
+      "elapsedMs": 18626.15470797755,
+      "peakRssBytes": 2700345344,
+      "current_allocated_memory": 4448654080,
+      "driver_allocated_memory": 5573984256,
+      "recommended_max_memory": 12713115648
+    }
+  ],
+  "outputs": [
+    {
+      "status": "ready",
+      "error": null,
+      "modelId": "Qwen/Qwen2-VL-2B-Instruct",
+      "modelVersion": "qwen2-vl-2b-surface-v1",
+      "license": "Apache-2.0",
+      "mode": "VISUAL_ONLY",
+      "proposals": [],
+      "modelOutput": null,
+      "surfaceProposals": [],
+      "device": "mps",
+      "initMs": 10763.7,
+      "inferMs": 3750.0,
+      "cpuMs": 5598.0,
+      "peakMemoryBytes": 2700345344
+    }
+  ],
+  "resourceSamples": [
+    {
+      "elapsedMs": 1.8965000053867698,
+      "psPidCpuPercentRssKiBElapsed": "92999   0.0   4624 00:00",
+      "loadAverage": [
+        2.97412109375,
+        3.0009765625,
+        4.2822265625
+      ]
+    },
+    {
+      "elapsedMs": 5005.709917051718,
+      "psPidCpuPercentRssKiBElapsed": "92999  72.5 1159776 00:05",
+      "loadAverage": [
+        3.29638671875,
+        3.06689453125,
+        4.2978515625
+      ]
+    },
+    {
+      "elapsedMs": 10017.281458945945,
+      "psPidCpuPercentRssKiBElapsed": "92999  33.3 2315024 00:10",
+      "loadAverage": [
+        3.4326171875,
+        3.0986328125,
+        4.3017578125
+      ]
+    },
+    {
+      "elapsedMs": 15030.489083961584,
+      "psPidCpuPercentRssKiBElapsed": "92999  65.5 189952 00:15",
+      "loadAverage": [
+        3.39794921875,
+        3.0966796875,
+        4.2939453125
+      ]
+    },
+    {
+      "elapsedMs": 20043.67695900146,
+      "psPidCpuPercentRssKiBElapsed": "92999  56.8 481152 00:20",
+      "loadAverage": [
+        3.36572265625,
+        3.0947265625,
+        4.2861328125
+      ]
+    }
+  ],
+  "localRawLogDirectory": "/var/folders/r4/5m4wkpz95td3ntz26wdz07lc0000gn/T/threadflo-semantic-diagnosis-66xzf_dp",
+  "note": "Instrumented execution of the unchanged worker main/load/generate settings. Only the owned diagnostic child can be killed at the existing 180-second boundary. Generated free text is not exported. No merchant data, model training or real-saree claim."
+}

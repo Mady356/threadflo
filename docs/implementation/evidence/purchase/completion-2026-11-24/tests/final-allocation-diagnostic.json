@@ -1,0 +1,21 @@
+{
+  "suite": "final-allocation-diagnostic",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_FINAL_ENTRY_ONLY=1",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-completion/entry-allocation-diagnostic",
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T00:13:13.302162+00:00",
+  "finishUtc": "2026-11-25T00:13:38.157303+00:00",
+  "seconds": 24.85,
+  "exitCode": 1,
+  "codeRevision": "acde7faf73cea63f9b1eca41ccd7752797423769",
+  "sourceManifestSha256": "a501da2ae2228d1828dff8d66d2feaafee2bdb3f0e4454d4ab874d61888122b9",
+  "workingTreeCodeDiffSha256": "f6202a741d56b9c363da36efe3436f8bc35dd66fb7dc44ff4fa541ce31052fb7",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-allocation-diagnostic.log"
+}

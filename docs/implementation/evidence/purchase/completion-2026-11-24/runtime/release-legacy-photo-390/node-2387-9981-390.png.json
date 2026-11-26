@@ -1,0 +1,24 @@
+{
+  "file": "node-2387-9981-390.png",
+  "state": "node-2387-9981",
+  "figmaNode": "2387:9981",
+  "route": "/purchase/purchase-returns?purchase=4badbcca-e98f-448d-b106-92052e9179f1&mode=return",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "Actual isolated local Auth/Postgres/private Storage with fictional data; no substituted API responses",
+  "baseCommit": "09bb555a71b94439cd2424162603434109dcb989",
+  "sourceFingerprint": "ced4c9ee7e0227903b6d72eb2fbe42b439f52dddad95c99507195729cad8a9f5",
+  "capturedAt": "2026-11-25T00:42:11.582Z",
+  "title": "threadflo",
+  "headings": [
+    "Return goods",
+    "Scan return item"
+  ],
+  "nodeAnnotations": [
+    "2387:9277",
+    "2387:9992"
+  ],
+  "frameworkOverlay": false
+}

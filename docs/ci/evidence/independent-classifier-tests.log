@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: unrelated Purchase/Sales UI, security SQL and docs do not select Windows
+ok 1 - unrelated Purchase/Sales UI, security SQL and docs do not select Windows
+  ---
+  duration_ms: 7.899
+  type: 'test'
+  ...
+# Subtest: native, desktop, server contract, root lock/config and Bridge checks remain selected
+ok 2 - native, desktop, server contract, root lock/config and Bridge checks remain selected
+  ---
+  duration_ms: 1.673625
+  type: 'test'
+  ...
+# Subtest: transitive source, CSS and all literal fixture inputs remain selected
+ok 3 - transitive source, CSS and all literal fixture inputs remain selected
+  ---
+  duration_ms: 0.639583
+  type: 'test'
+  ...
+# Subtest: new and removed dependency edges are evaluated in both revisions
+ok 4 - new and removed dependency edges are evaluated in both revisions
+  ---
+  duration_ms: 0.182084
+  type: 'test'
+  ...
+# Subtest: embedded browser fixture imports resolve from repository root
+ok 5 - embedded browser fixture imports resolve from repository root
+  ---
+  duration_ms: 0.128417
+  type: 'test'
+  ...
+# Subtest: unresolved local imports fail conservatively; known generated outputs are excluded
+ok 6 - unresolved local imports fail conservatively; known generated outputs are excluded
+  ---
+  duration_ms: 0.256583
+  type: 'test'
+  ...
+# Subtest: unrelated npm script additions do not change the installed dependency graph
+ok 7 - unrelated npm script additions do not change the installed dependency graph
+  ---
+  duration_ms: 0.273916
+  type: 'test'
+  ...
+# Subtest: all manifest fields, lifecycle hooks and invoked scripts remain material
+ok 8 - all manifest fields, lifecycle hooks and invoked scripts remain material
+  ---
+  duration_ms: 0.910416
+  type: 'test'
+  ...
+# Subtest: nested scripts and hook dependencies are retained recursively
+ok 9 - nested scripts and hook dependencies are retained recursively
+  ---
+  duration_ms: 0.32675
+  type: 'test'
+  ...
+# Subtest: invoked helper scripts and extended JSON configs add transitive roots
+ok 10 - invoked helper scripts and extended JSON configs add transitive roots
+  ---
+  duration_ms: 0.521375
+  type: 'test'
+  ...
+# Subtest: computed or missing invoked helper script falls back to the full build
+ok 11 - computed or missing invoked helper script falls back to the full build
+  ---
+  duration_ms: 0.1545
+  type: 'test'
+  ...
+# Subtest: policy-only workflow edits keep workload identical; execution changes select Windows
+ok 12 - policy-only workflow edits keep workload identical; execution changes select Windows
+  ---
+  duration_ms: 0.904625
+  type: 'test'
+  ...
+# Subtest: manual, release and tag executions always retain all required Windows checks
+ok 13 - manual, release and tag executions always retain all required Windows checks
+  ---
+  duration_ms: 0.037
+  type: 'test'
+  ...
+# Subtest: repository workflow keeps stable failure-propagating status and all validation lanes
+ok 14 - repository workflow keeps stable failure-propagating status and all validation lanes
+  ---
+  duration_ms: 0.160166
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70.088709

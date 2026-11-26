@@ -1,0 +1,108 @@
+{
+  "result": "PASS",
+  "baseCommit": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+  "reviewedHashesSha256": {
+    "scripts/ci/bridge-installer-inputs.mjs": "51d0a6779d1a9c889f4ed0baf9d38d259f8ef4217d259dbc0ed0c2ac74ee1677",
+    "scripts/ci/bridge-installer-inputs.test.mjs": "a85ce3167ecde868483238e79ca7dc9511dd9580fcd7018e79c8af21afa7ebb8",
+    ".github/workflows/bridge-windows.yml": "31335bac490a66b1dbe80582ee20a18fc1fe73dd497155ae1898da5a51180328"
+  },
+  "unitTestCommand": "node --test scripts/ci/bridge-installer-inputs.test.mjs",
+  "unitTestGroups": 14,
+  "unitTestFailures": 0,
+  "unitLogSha256": "a48e0b9084910483e98190b570182a3880302c1086490a9efae5128ebd028be7",
+  "dependencyInputs": 146,
+  "unresolvedDependencies": [],
+  "missingSeparatelyAuditedInputs": [],
+  "cases": [
+    {
+      "file": "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+      "windows": false,
+      "types": true,
+      "reasons": [],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "file": "components/threadflo/sales/SalesWorkspace.tsx",
+      "windows": false,
+      "types": true,
+      "reasons": [],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "file": "components/threadflo/purchase-entry/PurchaseTallyExport.tsx",
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "transitive source/fixture dependency: components/threadflo/purchase-entry/PurchaseTallyExport.tsx"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "file": "lib/tax/gst.ts",
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "transitive source/fixture dependency: lib/tax/gst.ts"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "file": "supabase/migrations/015_fix_stock_delta_move.sql",
+      "windows": true,
+      "types": false,
+      "reasons": [
+        "transitive source/fixture dependency: supabase/migrations/015_fix_stock_delta_move.sql"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "file": "scripts/sales-workspace-tests.ts",
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "transitive source/fixture dependency: scripts/sales-workspace-tests.ts"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "file": "rust-toolchain.toml",
+      "windows": true,
+      "types": false,
+      "reasons": [
+        "installer/Bridge/config input: rust-toolchain.toml"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "file": "Cargo.lock",
+      "windows": true,
+      "types": false,
+      "reasons": [
+        "installer/Bridge/config input: Cargo.lock"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    }
+  ],
+  "unrelatedSecurityScriptAdditionIgnored": true,
+  "windowsWorkloadUnchanged": true,
+  "optimizationOnlyDecision": {
+    "windows": false,
+    "types": false,
+    "reasons": [],
+    "dependencyInputs": 146,
+    "unresolved": []
+  },
+  "limitations": [
+    "No Windows installer or application build executed.",
+    "Release/tag events are absent from the audited main workflow; manual/tag/release classifier behavior is tested without dispatch.",
+    "GitHub branch protection and hosted check results are reviewed separately by the root agent."
+  ]
+}

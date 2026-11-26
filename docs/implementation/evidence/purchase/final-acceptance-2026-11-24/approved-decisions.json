@@ -1,0 +1,39 @@
+{
+  "authority": "approved-gap-closure-brief.txt",
+  "decisions": {
+    "2387:2785": {
+      "decision": "A",
+      "basis": "APPROVED REPLACEMENT",
+      "target": "2387:2047",
+      "visual": "User decision A explicitly replaces old invoice/supplier-first P07 with current item-first2047. This is approval-based visual acceptance, not a claim to reproduce P07 pixels. Current uncertainty1698, inline HSN/GST1764, missing-tax3027 and allocation6913 remain tested.",
+      "functional": "Current item-first workflow preserves invoice/date/location editing, supplier selection, photos/variant identity, full invoice totals, inline tax confirmation, Received items, preview guards and saved drafts. The old Apply tax details action maps to explicit inline confirmation and tax review; Create separate item remains absent."
+    },
+    "2387:1838": {
+      "decision": "B",
+      "basis": "APPROVED DIFFERENCE",
+      "visual": "Decision B preserves disabled Add invoice item while required supplier/invoice/date are absent. D05 removes Draft. The saved-source caption truthfully reflects real retained private source bytes.",
+      "functional": "Actual private upload and response-loss recovery retain identical source bytes through manual continuation and same-draft reload. Missing invoice/date/supplier keep Add invoice item disabled; no financial/stock post occurs."
+    },
+    "2387:5612": {
+      "decision": "B",
+      "basis": "APPROVED DIFFERENCE",
+      "visual": "Decision B overrides the illustrative enabled action; blank required fields keep Add invoice item disabled. D05 removes Draft. Invoice/supplier cards, fields and footer retain the approved structure.",
+      "functional": "All eight invoice/date/supplier combinations are executed; only complete required information enables the action. Whitespace-only invoice or unresolved supplier name is refused. The existing real branch default location remains intact."
+    },
+    "2387:6054": {
+      "decision": "B",
+      "basis": "APPROVED DIFFERENCE",
+      "visual": "Decision B keeps Add invoice item disabled after a real newly created supplier is selected while invoice number/date are missing. D05 removes Draft; canonical supplier selection remains visible.",
+      "functional": "Real local Supplier Master creation, exact replay and selected supplier identity are verified without creating a Purchase or stock/ledger movement. Missing invoice number/date still block entry."
+    },
+    "2389:7103": {
+      "decision": "C",
+      "basis": "APPROVED DIFFERENCE",
+      "visual": "Decision C approves the two prominent source reasons plus a minimal More reasons disclosure for the three retained business reasons. The source sheet is390×300; the actual application capture is390×844.",
+      "functional": "The two prominent and three disclosed reasons are individually selected and retain their exact strings in the scoped session draft. Cancel preserves the reason. No return request is made by reason selection."
+    }
+  },
+  "replacedCompositionCount": 1,
+  "approvedDifferenceCount": 4,
+  "strictOldP07PixelParityClaimed": false
+}

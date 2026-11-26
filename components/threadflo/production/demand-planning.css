@@ -1,0 +1,474 @@
+/* Native O25–31 composition. Shared typography/actions are not redefined. */
+.production-task.demand-planning {
+  background: #f9f8fa;
+}
+.demand-planning .tf-task-header {
+  min-height: 76px;
+  height: 76px;
+  padding: 16px;
+  border-bottom: 1px solid var(--tf-border);
+  flex: none;
+}
+.demand-planning .tf-task-header h1 {
+  font: 600 18px/28px var(--tf-font);
+}
+.demand-planning .tf-task-header:not(:has(.tf-back)) h1 {
+  font-size: 22px;
+  line-height: 39px;
+}
+.demand-planning .tf-task-header > .tf-button {
+  width: 80px;
+  margin-left: auto;
+  flex: none;
+}
+.demand-planning-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 15px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  scroll-padding-block: 18px;
+}
+.demand-planning-content p,
+.demand-planning-content small {
+  margin: 0;
+  color: var(--tf-muted);
+  font: 400 11px/16px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.demand-planning-content strong {
+  font: 600 13px/18px var(--tf-font);
+}
+.demand-planning-content .demand-planned-item > small {
+  font-size: 10px;
+  line-height: 14px;
+}
+.demand-group-quantity .tf-button {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+.demand-group-quantity { position: relative; }
+.demand-group-quantity::after { content: ""; height: 18px; }
+.production-task.demand-direct {
+  background: var(--tf-card);
+}
+.demand-direct .tf-task-header {
+  height: 75px;
+  min-height: 75px;
+  border-bottom: 0;
+  padding: 17px 15px 14px;
+}
+.demand-direct .demand-planning-content {
+  padding: 17px 18px 24px;
+  gap: 0;
+  background: var(--tf-card);
+}
+.demand-direct-source {
+  min-height: 80px;
+  position: relative;
+  border-bottom: 1px solid var(--tf-border);
+  flex: none;
+}
+.demand-direct-source > small {
+  display: block;
+  padding-top: 1px;
+  font: 500 10px/14px var(--tf-font);
+}
+.demand-direct-source > strong {
+  display: block;
+  margin-top: 9px;
+  font: 600 14px/20px var(--tf-font);
+}
+.demand-direct-source > p {
+  margin-top: 7px;
+  font: 400 11px/15px var(--tf-font);
+}
+.demand-direct-source > a {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  transform: translateY(7px);
+  color: var(--tf-ink);
+  font: 500 11px/15px var(--tf-font);
+  text-decoration: none;
+}
+.demand-direct-item {
+  min-height: 117px;
+  position: relative;
+  border-bottom: 1px solid var(--tf-border);
+  flex: none;
+  padding: 6px 0 8px;
+}
+.demand-direct-item > small {
+  font: 500 10px/14px var(--tf-font);
+}
+.demand-reference-preview {
+  position: absolute;
+  left: 0;
+  top: 34px;
+  height: 50px;
+  width: 50px;
+  border-radius: 10px;
+  background: var(--tf-primary-soft);
+  color: var(--tf-muted);
+  display: grid;
+  place-items: center;
+  font: 600 11px/15px var(--tf-font);
+}
+.demand-direct-item > strong {
+  position: absolute;
+  top: 34px;
+  left: 63px;
+  right: 0;
+  margin: 0;
+  font: 600 15px/21px var(--tf-font);
+}
+.demand-direct-item > p {
+  position: absolute;
+  top: 60px;
+  left: 63px;
+  right: 0;
+  margin: 0;
+  font: 400 11px/15px var(--tf-font);
+}
+.demand-direct-item > .tf-button {
+  position: absolute;
+  top: 75px;
+  left: 63px;
+  right: 0;
+  margin: 0;
+  justify-content: flex-start;
+}
+.demand-direct-row {
+  min-height: 65px;
+  border-bottom: 1px solid var(--tf-border);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: none;
+}
+.demand-direct-row > span {
+  padding-top: 17px;
+  font: 500 13px/18px var(--tf-font);
+}
+.demand-direct-row > .tf-button {
+  margin: 4px 0 0 auto;
+  max-width: 56%;
+  justify-content: flex-end;
+  text-align: right;
+}
+.demand-direct .demand-direct-note {
+  min-height: 39px;
+  padding-top: 10px;
+  font: 400 11px/15px var(--tf-font);
+}
+.tf-app.tf-approved .demand-direct .demand-direct-dock.tf-primary-action-bar {
+  position: static;
+  inset: auto;
+  transform: none;
+  width: 100%;
+  max-width: none;
+  flex: none;
+  min-height: 123px;
+  height: 123px;
+  padding: 11px 18px 0;
+  border-top: 1px solid var(--tf-border);
+  gap: 0;
+}
+.demand-direct-dock > strong {
+  font: 600 15px/21px var(--tf-font);
+  margin-bottom: 7px;
+}
+.demand-direct-dock > p {
+  margin: 10px 0 0;
+  font: 400 10px/14px var(--tf-font);
+  color: var(--tf-muted);
+}
+.demand-worker-picker {
+  display: grid;
+  gap: 8px;
+}
+.demand-worker-picker > .tf-button {
+  justify-content: flex-start;
+  text-align: left;
+}
+@media (max-width: 350px) {
+  .demand-direct-source {
+    min-height: 96px;
+  }
+  .demand-direct-source > strong {
+    padding-right: 0;
+  }
+  .demand-direct-item {
+    min-height: 136px;
+  }
+}
+.demand-planning-content .demand-planning-caption {
+  font-size: 12px;
+  line-height: 17px;
+}
+.demand-selection .tf-approved-context-search {
+  flex: none;
+  margin: 0;
+  height: 52px;
+  width: 100%;
+}
+.demand-select-card {
+  position: relative;
+  border: 1px solid var(--tf-border);
+  border-radius: 16px;
+  background: var(--tf-card);
+  padding: 14px 14px 14px 44px;
+  display: grid;
+  gap: 9px;
+  flex: none;
+  min-width: 0;
+  font: 400 12px/17px var(--tf-font);
+}
+.demand-select-card > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+.demand-select-card a {
+  font: 500 11px/16px var(--tf-font);
+  color: var(--tf-muted);
+  text-decoration: none;
+  flex: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.demand-select-toggle {
+  position: absolute;
+  top: 15px;
+  left: 3px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--tf-ink);
+}
+.demand-select-toggle span {
+  position: absolute;
+  left: 16px;
+  top: 9px;
+  font: 600 17px/24px var(--tf-font);
+}
+.demand-card {
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  background: var(--tf-card);
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  flex: none;
+  font: 400 12px/17px var(--tf-font);
+}
+.demand-source-card > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 18px;
+  position: relative;
+}
+.demand-source-card {
+  gap: 6px;
+}
+.demand-source-card .tf-button {
+  flex: none;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100px;
+  justify-content: flex-start;
+}
+.demand-source-card small {
+  overflow-wrap: anywhere;
+  max-width: 103px;
+}
+.demand-text-field {
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+  background: var(--tf-card);
+  padding: 10px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: none;
+}
+.demand-text-field > span {
+  color: var(--tf-muted);
+  font: 400 10px/14px var(--tf-font);
+}
+.demand-text-field > input {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  min-height: 18px;
+  width: 100%;
+  min-width: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--tf-ink);
+  font: 500 13px/18px var(--tf-font);
+}
+.demand-planned-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.demand-planned-fields .tf-quantity {
+  margin: 0;
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+  padding: 10px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  height: 58px;
+}
+.demand-planned-fields .tf-quantity > span:first-child {
+  color: var(--tf-muted);
+  font: 400 10px/14px var(--tf-font);
+}
+.demand-planned-fields .tf-quantity input {
+  min-height: 18px;
+  font: 500 13px/18px var(--tf-font);
+  text-align: left;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.demand-instruction-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  position: relative;
+}
+.demand-instruction-row:last-of-type {
+  min-height: 17px;
+}
+.demand-instruction-row:last-of-type > .tf-button {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.demand-select-card.compact > div {
+  min-height: 17px;
+  position: relative;
+}
+.demand-select-card.compact a {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.demand-select-card.compact .demand-select-toggle {
+  top: 0;
+}
+.demand-planning-content > .tf-tertiary-action {
+  align-self: flex-start;
+}
+.demand-created-item {
+  min-height: 153px;
+}
+.demand-created-item > p:first-of-type {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--tf-ink);
+  font-size: 12px;
+}
+.demand-created-item summary {
+  font: 500 11px/16px var(--tf-font);
+  color: var(--tf-muted);
+  cursor: pointer;
+}
+.demand-created-work {
+  min-height: 94px;
+  padding-top: 23px;
+}
+.tf-app.tf-approved
+  .demand-planning:not(.demand-direct)
+  .demand-planning-dock.tf-primary-action-bar {
+  position: static;
+  inset: auto;
+  transform: none;
+  width: 100%;
+  max-width: none;
+  flex: none;
+  min-height: 102px;
+  padding: 10px 20px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--tf-card);
+  border: 0;
+}
+.tf-app.tf-approved
+  .demand-planning:not(.demand-direct)
+  .demand-planning-dock
+  > .tf-primary {
+  width: 100%;
+}
+.tf-app.tf-approved
+  .demand-planning:not(.demand-direct)
+  .demand-planning-dock
+  > .tf-action-navigation {
+  align-self: flex-start;
+  justify-content: flex-start;
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 0;
+}
+.tf-app.tf-approved
+  .demand-planning
+  .demand-selection-dock.tf-primary-action-bar {
+  min-height: 72px;
+  border-top: 1px solid var(--tf-border);
+  padding: 12px 18px 14px;
+}
+.demand-instructions-editor {
+  display: grid;
+  gap: 16px;
+}
+.demand-instructions-editor label {
+  display: grid;
+  gap: 8px;
+}
+.demand-instructions-editor textarea {
+  min-height: 105px;
+  width: 100%;
+  font: 400 13px/20px var(--tf-font);
+  padding: 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+}

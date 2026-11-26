@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -9,7 +10,8 @@ import {
 } from "@/lib/threadflo/customer-master";
 import { gstStates } from "@/lib/tax/states";
 import { ProductionFlow } from "./production/ProductionFlow";
-import { Button } from "./ui";
+import { Button, Sheet } from "./ui";
+import "./more.css";
 
 export const emptyCustomer: CustomerFields = {
   name: "",
@@ -64,11 +66,13 @@ export function CustomerContactFields({
   onChange,
   disabled,
   editing = false,
+  matches = [],
 }: {
   value: CustomerFields;
   onChange: (fields: CustomerFields) => void;
   disabled: boolean;
   editing?: boolean;
+  matches?: CustomerContact[];
 }) {
   const change = (key: keyof CustomerFields, next: string) =>
     onChange({ ...value, [key]: next });
@@ -103,59 +107,86 @@ export function CustomerContactFields({
           onChange={(e) => change("phone", e.target.value)}
         />
       </label>
-      <label>
-        Customer type
-        <select
-          aria-label="Customer type"
-          value={value.type}
-          onChange={(e) => change("type", e.target.value)}
-        >
-          <option>Retail</option>
-          <option>Wholesale</option>
-        </select>
-      </label>
-      {editing ? (
-        <label>
-          Contact note (optional)
-          <input
-            maxLength={500}
-            value={value.contactNote || ""}
-            onChange={(e) => change("contactNote", e.target.value)}
-          />
-        </label>
+      {matches.length ? (
+        <div className="more-customer-phone-match">
+          <p className="more-inline-validation">
+            {matches.length === 1
+              ? `This number matches ${matches[0].name}.`
+              : "This number matches existing customers."}
+          </p>
+          {matches.map((match) => (
+            <Link
+              className="more-menu-row more-customer-match-link"
+              href={`/more/customers/${match.id}`}
+              key={match.id}
+            >
+              <span>
+                <strong>View {match.name}</strong>
+                <small>
+                  {match.code} · •••• {match.phone.slice(-4)}
+                </small>
+              </span>
+              <span aria-hidden="true">›</span>
+            </Link>
+          ))}
+        </div>
       ) : (
-        address
+        <>
+          <label>
+            Customer type
+            <select
+              aria-label="Customer type"
+              value={value.type}
+              onChange={(e) => change("type", e.target.value)}
+            >
+              <option>Retail</option>
+              <option>Wholesale</option>
+            </select>
+          </label>
+          {editing ? (
+            <label>
+              Contact note (optional)
+              <input
+                maxLength={500}
+                value={value.contactNote || ""}
+                onChange={(e) => change("contactNote", e.target.value)}
+              />
+            </label>
+          ) : (
+            address
+          )}
+          <details className="wf-customer-tax">
+            <summary>
+              {editing ? "Address & tax details" : "Tax details (optional)"}
+            </summary>
+            {editing ? address : null}
+            <label>
+              GSTIN (optional)
+              <input
+                maxLength={15}
+                autoCapitalize="characters"
+                value={value.gstin || ""}
+                onChange={(e) => change("gstin", e.target.value.toUpperCase())}
+              />
+            </label>
+            <label>
+              State (optional)
+              <select
+                aria-label="State (optional)"
+                value={value.state || ""}
+                onChange={(e) => change("state", e.target.value)}
+              >
+                <option value="">Not added</option>
+                {Object.entries(gstStates).map(([code, name]) => (
+                  <option key={code} value={code}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </details>
+        </>
       )}
-      <details className="wf-customer-tax">
-        <summary>
-          {editing ? "Address & tax details" : "Tax details (optional)"}
-        </summary>
-        {editing ? address : null}
-        <label>
-          GSTIN (optional)
-          <input
-            maxLength={15}
-            autoCapitalize="characters"
-            value={value.gstin || ""}
-            onChange={(e) => change("gstin", e.target.value.toUpperCase())}
-          />
-        </label>
-        <label>
-          State (optional)
-          <select
-            aria-label="State (optional)"
-            value={value.state || ""}
-            onChange={(e) => change("state", e.target.value)}
-          >
-            <option value="">Not added</option>
-            {Object.entries(gstStates).map(([code, name]) => (
-              <option key={code} value={code}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-      </details>
     </fieldset>
   );
 }
@@ -172,17 +203,21 @@ export function CustomerEditor({
   initial,
   onClose,
   onSaved,
+  appearance = "directory",
 }: {
   entity: string;
   customer?: CustomerContact;
   initial?: Partial<CustomerFields>;
   onClose: () => void;
   onSaved: (contact: CustomerContact) => void;
+  appearance?: "directory" | "sales-contact";
 }) {
   const auth = useAuth(),
     cache = `threadflo:customer-editor:v1:${auth.user?.businessId}:${auth.user?.id}:${entity}:${customer?.id || "new"}`,
     lock = useRef(false),
     scope = useRef(cache);
+  const formRoot = useRef<HTMLDivElement>(null),
+    [matches, setMatches] = useState<CustomerContact[]>([]);
   scope.current = cache;
   const [value, setValue] = useState<CustomerFields>(() => ({
       ...emptyCustomer,
@@ -219,6 +254,37 @@ export function CustomerEditor({
       );
     }
   }, [cache, customer, entity]);
+  useEffect(() => {
+    setMatches([]);
+    const phone = value.phone.replace(/[^0-9]/g, "").slice(-10);
+    if (customer || pending || phone.length !== 10) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      void fetch(
+        `/api/workspace/customers?${new URLSearchParams({ entity, q: phone })}`,
+        { cache: "no-store", signal: controller.signal },
+      )
+        .then(async (response) => {
+          const body = await response.json();
+          if (!response.ok)
+            throw Error(body.error || "Customer lookup unavailable");
+          return body.customers as CustomerContact[];
+        })
+        .then((rows) => {
+          if (!controller.signal.aborted)
+            setMatches(
+              rows.filter(
+                (row) => row.phone?.replace(/[^0-9]/g, "").slice(-10) === phone,
+              ),
+            );
+        })
+        .catch(() => {});
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [value.phone, entity, customer, pending]);
   async function save() {
     if (lock.current || !ready || !UUID.test(entity)) return;
     const expectedScope = cache;
@@ -282,6 +348,19 @@ export function CustomerEditor({
       if (scope.current === expectedScope) setBusy(false);
     }
   }
+  if (appearance === "sales-contact" && !customer) return (
+    <div className="sales-v2-customer-sheet sales-v2-customer-create" data-figma-node="2455:8127">
+      <Sheet title="Add customer" onClose={onClose} paused={busy} initialFocus="container" closeIcon="customer-close">
+        <fieldset disabled={!ready || busy || Boolean(pending)}>
+          <label><span>Name</span><input autoComplete="name" maxLength={150} value={value.name} onChange={e=>setValue({...value,name:e.target.value})}/></label>
+          <label><span>Phone</span><input aria-label="Phone (optional)" type="tel" autoComplete="tel" value={value.phone} onChange={e=>setValue({...value,phone:e.target.value})}/></label>
+        </fieldset>
+        {error ? <p role="alert">{error}</p> : null}
+        {pending ? <p role="status">Save not confirmed. Check the retained request before creating another customer.</p> : null}
+        <Button variant="primary" disabled={!ready || busy || !UUID.test(entity) || !value.name.trim()} onClick={()=>void save()}>{busy ? "Saving…" : pending ? "Check original customer save" : "Save customer"}</Button>
+      </Sheet>
+    </div>
+  );
   return (
     <ProductionFlow
       label={customer ? "Edit customer" : "New customer"}
@@ -306,10 +385,21 @@ export function CustomerEditor({
         <h1>{customer ? "Edit customer" : "New customer"}</h1>
       </header>
       <div
+        ref={formRoot}
         className="wf-master-body wf-master-form wf-people-form"
         data-figma-node={customer ? "2188:23812" : "2188:12814"}
       >
         {customer ? <CustomerIdentity customer={customer} /> : null}
+        {matches.length ? (
+          <div role="status" className="more-match-notice">
+            <strong>Matching customer found</strong>
+            <small>
+              {matches.length === 1
+                ? `${matches[0].name} uses this phone number.`
+                : "This phone number matches existing customers."}
+            </small>
+          </div>
+        ) : null}
         {error ? <p role="alert">{error}</p> : null}
         {pending ? (
           <p role="status">
@@ -322,21 +412,35 @@ export function CustomerEditor({
           onChange={setValue}
           disabled={!ready || busy || Boolean(pending)}
           editing={Boolean(customer)}
+          matches={matches}
         />
       </div>
       <footer className="wf-action-bar wf-people-footer">
         <Button
           variant="primary"
-          disabled={!ready || busy || !UUID.test(entity) || !value.name.trim()}
-          onClick={() => void save()}
+          disabled={
+            !ready ||
+            busy ||
+            !UUID.test(entity) ||
+            (!matches.length && !value.name.trim())
+          }
+          onClick={() =>
+            matches.length
+              ? formRoot.current
+                  ?.querySelector<HTMLInputElement>('input[type="tel"]')
+                  ?.focus()
+              : void save()
+          }
         >
-          {busy
-            ? "Saving…"
-            : pending
-              ? "Check original customer save"
-              : customer
-                ? "Save changes"
-                : "Save customer"}
+          {matches.length
+            ? "Change phone number"
+            : busy
+              ? "Saving…"
+              : pending
+                ? "Check original customer save"
+                : customer
+                  ? "Save changes"
+                  : "Save customer"}
         </Button>
       </footer>
     </ProductionFlow>

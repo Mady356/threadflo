@@ -1,0 +1,1095 @@
+{
+  "source": "https://api.github.com/repos/Mady356/threadflo/pulls/14/files?per_page=100",
+  "files": [
+    {
+      "filename": "app/api/bridge/status/route.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/item-code-lookup/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/item-naming/route.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/production/orders/history/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/production/orders/route.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/production/receive-batch/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/production/stock/search/route.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/production/transfers/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/purchase-invoices/reversal/route.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/sales/catalogue/route.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/sales/customer-profile/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/sales/drafts/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/sales/refunds/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/workspace/contacts/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/workspace/customers/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/workspace/employees/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/workspace/locations/route.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/workspace/party-account/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/more/customers/[id]/account/page.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/more/customers/[id]/page.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/more/customers/legacy/page.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/more/customers/page.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/more/integrations/page.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/more/karigars/page.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/more/locations/page.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/more/naming-logic/labels/page.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/more/parties/[id]/account/page.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/more/purchases/page.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/page.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/sales/drafts/page.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/sales/refunds/page.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/CodeRules.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/Connections.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/ContactEditor.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/CustomerEditor.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/Customers.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/Employees.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/GodownEditor.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/Godowns.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/ItemMasterV2.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/ItemNamingSettings.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/LastScreen.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/MasterRecords.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/Masters.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/More.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/NewMasterItem.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/PartyAccount.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/PurchaseInvoiceDocument.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/Shell.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/approved.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/corrections.css",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/final-redesign.css",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/production/InlineTransfers.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/production/JobIssueComposer.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/production/JobListCard.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/production/JobReceive.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/production/MultiIssueReceive.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/production/ProductionEditors.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/production/ProductionOrders.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/production/ProductionWorkspace.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/production/TransferWorkspace.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/production/useProduction.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/PurchaseHome.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/CustomerSignIn.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchaseEntryPreview.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchaseReturn.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchaseReview.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/ReceiptColours.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/RecordedPurchase.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/CatalogueFilters.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/CustomerProfile.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/DraftSales.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/InvoiceReview.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/InvoiceShare.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/RefundDetails.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/ReturnSettlement.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/SalesBill.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/SalesCatalogue.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/SalesCustomer.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/SalesNavigator.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/SalesOrders.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/SalesReturns.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/SalesWorkspace.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/localSalesCatalogue.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/refunds.css",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/sales/useSalesCatalogue.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-17/coverage.json",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/CORRECTION_MATRIX.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/IMPLEMENTATION_CHECKPOINT.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/CONTRACT.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/README.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/VISUAL_COMPARISONS.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/browser-results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/figma/2188-12598.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/figma/2188-18158.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/figma/2188-30573.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/figma/2251-197.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/figma/2251-263.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/figma/2251-296.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/figma/2251-396.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/figma/2251-496.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/figma/2252-10635.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/figma/2252-10721.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/figma/2252-5941.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/add-godown-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/before-godowns-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/before-jobs-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/before-purchase-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/before-receive-picker-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/before-sell-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/filters-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/godown-detail-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/godowns-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/jobs-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/jobs-selection-both-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/jobs-selection-none-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/multi-receive-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/multi-recorded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/multi-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/orders-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/price-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/purchase-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/purchase-records-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/purchase-resumed-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/receive-salim-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/final-design/screenshots/sell-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/ambiguous-alias-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/code-rule-index-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/code-rule-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/connections-disconnected-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/customer-account-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/customer-edit-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/customer-new-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/customers-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/item-created-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/items-master-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/new-employee-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/new-item-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/plan-from-sales-order-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/purchase-preview-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/purchase-recorded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/purchase-return-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/purchase-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/record-refund-default-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/refund-partial-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/return-credit-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/return-settlement-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/supplier-account-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/transfer-arrived-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/2026-11-18/screenshots/transfer-in-transit-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/business-product-codes.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/os-types.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/production/orders.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/production/receive-selection.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/production/transfers.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/production/workspace.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/server/item-master-catalogue.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/server/master-access.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/server/production-orders.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/server/production-transfers.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/server/production-workspace.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/server/sales-catalogue.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/server/sales-database.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/server/sales-refund-capability.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/server/sales-rpc-values.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/server/sales-workspace.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/catalogue-filters.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/customer-master.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/display-code.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/item-naming.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/last-screen.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/purchase-drafts.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/receipt-partitions.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/sales-refunds.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/sales-visit.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "package.json",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/dislike.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/filter-check.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/filter-chevron.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/filter.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/like.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/minus.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/people-back.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/people-chevron.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/people-search.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/plus.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/return-close.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/selection-circle.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/sort.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/customer-account-browser-tests.cjs",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/final-redesign-browser-tests.cjs",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/final-redesign-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/implementation-coverage.mjs",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/inline-transfer-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/last-screen-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/master-code-corrections-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/production-planning-tests.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-partition-tests.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/retail-production-tests.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/retail-purchase-browser-tests.cjs",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/sales-refund-browser-tests.cjs",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/sales-refund-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/transfer-lifecycle-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/workflow-correction-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/workflow-corrections-browser-tests.cjs",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/093_sales_order_production_planning.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/094_independent_employees_location_details.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/095_sales_draft_management.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/096_customer_profiles_notes.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/097_godown_transfer_lifecycle.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/098_master_business_code_creation.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/099_group_code_rules.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/100_receipt_size_allocations.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/101_shared_customer_master.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/102_source_linked_party_accounts.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/103_deferred_sales_refunds.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/104_production_receive_batch.sql",
+      "status": "added",
+      "previous_filename": null
+    }
+  ]
+}

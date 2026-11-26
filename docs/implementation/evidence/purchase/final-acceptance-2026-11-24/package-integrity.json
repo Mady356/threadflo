@@ -1,0 +1,35 @@
+{
+  "result": "PASS",
+  "checkedAt": "2026-11-25T04:12:22.133844+00:00",
+  "states": 142,
+  "counts": {
+    "visualParity": {
+      "PASS": 131,
+      "NOT VERIFIED": 9,
+      "FAIL": 2
+    },
+    "functionalParity": {
+      "PASS": 124,
+      "NOT VERIFIED": 18
+    }
+  },
+  "freshBrowserStates": 138,
+  "freshA4": 1,
+  "nativeSourceOnly": [
+    "2387:6889",
+    "2387:6907",
+    "2389:6994"
+  ],
+  "freshFigmaSourceHashMatches": 83,
+  "retainedSourceReExportsBlocked": 59,
+  "evidencePathsAndHashes": "PASS",
+  "matrixManifestAndTestMetadata": "PASS",
+  "relativeHtmlAndReportLinks": "PASS",
+  "viewportsAndNoFrameworkOverlay": "PASS",
+  "archiveAndTextCredentialScan": {
+    "itemsScanned": 550,
+    "findings": []
+  },
+  "galleryImages": 281,
+  "deploymentGuard": false
+}

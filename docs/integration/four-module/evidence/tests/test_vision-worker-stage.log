@@ -1,0 +1,2 @@
+PASS semantic stage finalization through actual worker: successful and invalid subprocess output, final published preview.
+PASS persistent model protocol: ordered isolated responses, process reuse, abort kills/restarts, crash recovery, pre-aborted work never runs.

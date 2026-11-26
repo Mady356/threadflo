@@ -1,0 +1,544 @@
+
+> satvaseekr-os@0.1.0 build
+> next build
+
+   ▲ Next.js 15.5.19
+
+   Creating an optimized production build ...
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (102kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (250kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+ ⚠ Compiled with warnings in 675ms
+
+./node_modules/@supabase/supabase-js/dist/index.mjs
+A Node.js API is used (process.version at line: 27) which is not supported in the Edge Runtime.
+Learn more: https://nextjs.org/docs/api-reference/edge-runtime
+
+Import trace for requested module:
+./node_modules/@supabase/supabase-js/dist/index.mjs
+./node_modules/@supabase/ssr/dist/module/createBrowserClient.js
+./node_modules/@supabase/ssr/dist/module/index.js
+./lib/supabase/middleware.ts
+
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ Compiled successfully in 30.2s
+   Linting and checking validity of types ...
+
+   We detected TypeScript in your project and reconfigured your tsconfig.json file for you.
+   The following suggested values were added to your tsconfig.json. These values can be changed to fit your project's needs:
+
+   	- include was updated to add '.next-build-check/types/**/*.ts'
+
+ ⨯ ESLint: Plugin "@next/next" was conflicted between ".eslintrc.json » eslint-config-next/core-web-vitals » plugin:@next/next/core-web-vitals" and "../../../.eslintrc.json » eslint-config-next/core-web-vitals » plugin:@next/next/core-web-vitals".
+   Collecting page data ...
+   Generating static pages (0/340) ...
+   Generating static pages (85/340) 
+   Generating static pages (170/340) 
+   Generating static pages (255/340) 
+ ✓ Generating static pages (340/340)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                                     Size  First Load JS
+┌ ƒ /                                                        2.68 kB         177 kB
+├ ƒ /_not-found                                              1.01 kB         105 kB
+├ ƒ /accounting                                              3.44 kB         269 kB
+├ ƒ /add                                                     7.14 kB         270 kB
+├ ƒ /alterations                                               197 B         275 kB
+├ ƒ /api/auth/activate                                         999 B         105 kB
+├ ƒ /api/auth/me                                               999 B         105 kB
+├ ƒ /api/auth/provision                                        999 B         105 kB
+├ ƒ /api/auth/register                                         999 B         105 kB
+├ ƒ /api/auth/resend                                           999 B         105 kB
+├ ƒ /api/auth/signout                                          999 B         105 kB
+├ ƒ /api/bridge/agent/heartbeat                                999 B         105 kB
+├ ƒ /api/bridge/agent/logs                                     999 B         105 kB
+├ ƒ /api/bridge/agent/pair                                     999 B         105 kB
+├ ƒ /api/bridge/agent/poll                                     999 B         105 kB
+├ ƒ /api/bridge/agent/print-jobs/[id]                          999 B         105 kB
+├ ƒ /api/bridge/agent/sync-jobs/[id]                           999 B         105 kB
+├ ƒ /api/bridge/agent/token                                    999 B         105 kB
+├ ƒ /api/bridge/agent/workspace                                999 B         105 kB
+├ ƒ /api/bridge/cloud/worker                                   999 B         105 kB
+├ ƒ /api/bridge/devices/[id]                                   999 B         105 kB
+├ ƒ /api/bridge/devices/pairing-codes                          999 B         105 kB
+├ ƒ /api/bridge/diagnostics                                    999 B         105 kB
+├ ƒ /api/bridge/documents                                      999 B         105 kB
+├ ƒ /api/bridge/erp                                            999 B         105 kB
+├ ƒ /api/bridge/erp/[id]                                       999 B         105 kB
+├ ƒ /api/bridge/erp/[id]/identities                            999 B         105 kB
+├ ƒ /api/bridge/erp/[id]/receipts                              999 B         105 kB
+├ ƒ /api/bridge/erp/[id]/shop                                  999 B         105 kB
+├ ƒ /api/bridge/erp/financial-status                           999 B         105 kB
+├ ƒ /api/bridge/erp/post                                       999 B         105 kB
+├ ƒ /api/bridge/erp/purchases                                  999 B         105 kB
+├ ƒ /api/bridge/erp/supplier-payments                          999 B         105 kB
+├ ƒ /api/bridge/identities/search                              999 B         105 kB
+├ ƒ /api/bridge/jobs/[source]/[id]                             999 B         105 kB
+├ ƒ /api/bridge/onboarding                                     999 B         105 kB
+├ ƒ /api/bridge/preview                                        999 B         105 kB
+├ ƒ /api/bridge/print-jobs                                     999 B         105 kB
+├ ƒ /api/bridge/print-jobs/[id]                                999 B         105 kB
+├ ƒ /api/bridge/printers                                       999 B         105 kB
+├ ƒ /api/bridge/printers/[id]                                  999 B         105 kB
+├ ƒ /api/bridge/receipt-evidence/[id]                          999 B         105 kB
+├ ƒ /api/bridge/settings                                       999 B         105 kB
+├ ƒ /api/bridge/status                                         999 B         105 kB
+├ ƒ /api/bridge/sync                                           999 B         105 kB
+├ ƒ /api/bridge/sync-jobs/[id]                                 999 B         105 kB
+├ ƒ /api/bridge/templates                                      999 B         105 kB
+├ ƒ /api/bridge/templates/[id]                                 999 B         105 kB
+├ ƒ /api/bridge/zoho                                           999 B         105 kB
+├ ƒ /api/capture/assets                                        999 B         105 kB
+├ ƒ /api/capture/assets/[id]                                   999 B         105 kB
+├ ƒ /api/capture/assets/[id]/finalize                          999 B         105 kB
+├ ƒ /api/capture/assets/[id]/perspective                       999 B         105 kB
+├ ƒ /api/capture/invoices/start                                999 B         105 kB
+├ ƒ /api/capture/profiles                                      999 B         105 kB
+├ ƒ /api/capture/profiles/[id]                                 999 B         105 kB
+├ ƒ /api/capture/profiles/[id]/category                        999 B         105 kB
+├ ƒ /api/capture/profiles/[id]/visual-labels                   999 B         105 kB
+├ ƒ /api/capture/runs                                          999 B         105 kB
+├ ƒ /api/capture/runs/[id]                                     999 B         105 kB
+├ ƒ /api/capture/runs/[id]/breakdown                           999 B         105 kB
+├ ƒ /api/capture/selection                                     999 B         105 kB
+├ ƒ /api/colour-inventory                                      999 B         105 kB
+├ ƒ /api/colour-inventory/[id]/colour                          999 B         105 kB
+├ ƒ /api/communications/automations                            999 B         105 kB
+├ ƒ /api/communications/connection                             999 B         105 kB
+├ ƒ /api/communications/contacts                               999 B         105 kB
+├ ƒ /api/communications/contacts/[id]                          999 B         105 kB
+├ ƒ /api/communications/contacts/connect                       999 B         105 kB
+├ ƒ /api/communications/contacts/link                          999 B         105 kB
+├ ƒ /api/communications/conversations/[id]                     999 B         105 kB
+├ ƒ /api/communications/conversations/[id]/reply               999 B         105 kB
+├ ƒ /api/communications/conversations/[id]/seen                999 B         105 kB
+├ ƒ /api/communications/dev/simulate                           999 B         105 kB
+├ ƒ /api/communications/inbox                                  999 B         105 kB
+├ ƒ /api/communications/outbox/[id]                            999 B         105 kB
+├ ƒ /api/communications/production/jobs/[id]                   999 B         105 kB
+├ ƒ /api/communications/production/summary                     999 B         105 kB
+├ ƒ /api/communications/status                                 999 B         105 kB
+├ ƒ /api/communications/webhooks/whatsapp                      999 B         105 kB
+├ ƒ /api/demo/seed                                             999 B         105 kB
+├ ƒ /api/dev/local-session                                     999 B         105 kB
+├ ƒ /api/integrations/accounting/enqueue                       999 B         105 kB
+├ ƒ /api/integrations/zoho/callback                            999 B         105 kB
+├ ƒ /api/integrations/zoho/connect                             999 B         105 kB
+├ ƒ /api/integrations/zoho/disconnect                          999 B         105 kB
+├ ƒ /api/integrations/zoho/organizations                       999 B         105 kB
+├ ƒ /api/integrations/zoho/select-organization                 999 B         105 kB
+├ ƒ /api/integrations/zoho/status                              999 B         105 kB
+├ ƒ /api/integrations/zoho/test                                999 B         105 kB
+├ ƒ /api/intelligence/ask                                      999 B         105 kB
+├ ƒ /api/intelligence/evaluate                                 999 B         105 kB
+├ ƒ /api/intelligence/explore                                  999 B         105 kB
+├ ƒ /api/intelligence/improvement                              999 B         105 kB
+├ ƒ /api/intelligence/invoice                                  999 B         105 kB
+├ ƒ /api/intelligence/knowledge                                999 B         105 kB
+├ ƒ /api/intelligence/predictions                              999 B         105 kB
+├ ƒ /api/intelligence/workspace                                999 B         105 kB
+├ ƒ /api/internal/living-map/assessments                       999 B         105 kB
+├ ƒ /api/internal/living-map/graph                             999 B         105 kB
+├ ƒ /api/internal/living-map/nodes/[id]                        999 B         105 kB
+├ ƒ /api/internal/living-map/nodes/[id]/agent-context          999 B         105 kB
+├ ƒ /api/internal/living-map/nodes/[id]/metrics                999 B         105 kB
+├ ƒ /api/internal/living-map/overview                          999 B         105 kB
+├ ƒ /api/internal/ops/issues/[id]                              999 B         105 kB
+├ ƒ /api/internal/ops/prune                                    999 B         105 kB
+├ ƒ /api/internal/ops/signals                                  999 B         105 kB
+├ ƒ /api/internal/product-analysis                             999 B         105 kB
+├ ƒ /api/internal/product-capture-readiness                    999 B         105 kB
+├ ƒ /api/invoices/confirm                                      999 B         105 kB
+├ ƒ /api/invoices/drafts                                       999 B         105 kB
+├ ƒ /api/invoices/read                                         999 B         105 kB
+├ ƒ /api/item-code-lookup                                      999 B         105 kB
+├ ƒ /api/item-master                                           999 B         105 kB
+├ ƒ /api/item-naming                                           999 B         105 kB
+├ ƒ /api/observability/client-error                            999 B         105 kB
+├ ƒ /api/ocr                                                   999 B         105 kB
+├ ƒ /api/ocr/document                                          999 B         105 kB
+├ ƒ /api/ocr/invoice                                           999 B         105 kB
+├ ƒ /api/ocr/product-photo                                     999 B         105 kB
+├ ƒ /api/ocr/status                                            999 B         105 kB
+├ ƒ /api/onboarding/business                                   999 B         105 kB
+├ ƒ /api/onboarding/invitations                                999 B         105 kB
+├ ƒ /api/onboarding/invitations/[token]                        999 B         105 kB
+├ ƒ /api/onboarding/invitations/[token]/accept                 999 B         105 kB
+├ ƒ /api/onboarding/otp/send                                   999 B         105 kB
+├ ƒ /api/operational/migrate-local                             999 B         105 kB
+├ ƒ /api/operational/mutate                                    999 B         105 kB
+├ ƒ /api/operational/query                                     999 B         105 kB
+├ ƒ /api/production/home                                       999 B         105 kB
+├ ƒ /api/production/jobs/[id]                                  999 B         105 kB
+├ ƒ /api/production/media                                      999 B         105 kB
+├ ƒ /api/production/orders                                     999 B         105 kB
+├ ƒ /api/production/orders/amendments                          999 B         105 kB
+├ ƒ /api/production/orders/history                             999 B         105 kB
+├ ƒ /api/production/orders/media                               999 B         105 kB
+├ ƒ /api/production/products/search                            999 B         105 kB
+├ ƒ /api/production/receive-batch                              999 B         105 kB
+├ ƒ /api/production/receive-batch/prepare                      999 B         105 kB
+├ ƒ /api/production/slip                                       999 B         105 kB
+├ ƒ /api/production/stock/search                               999 B         105 kB
+├ ƒ /api/production/transfers                                  999 B         105 kB
+├ ƒ /api/production/transfers/media                            999 B         105 kB
+├ ƒ /api/production/workers/search                             999 B         105 kB
+├ ƒ /api/production/workspace                                  999 B         105 kB
+├ ƒ /api/products/[id]/catalog-lifecycle                       999 B         105 kB
+├ ƒ /api/products/[id]/passport                                999 B         105 kB
+├ ƒ /api/products/[id]/passport/legacy-photo/[media]           999 B         105 kB
+├ ƒ /api/products/[id]/passport/photo/[asset]                  999 B         105 kB
+├ ƒ /api/products/[id]/tax-profile                             999 B         105 kB
+├ ƒ /api/purchase-invoices/adjustments                         999 B         105 kB
+├ ƒ /api/purchase-invoices/credit-file                         999 B         105 kB
+├ ƒ /api/purchase-invoices/discard                             999 B         105 kB
+├ ƒ /api/purchase-invoices/identity                            999 B         105 kB
+├ ƒ /api/purchase-invoices/items                               999 B         105 kB
+├ ƒ /api/purchase-invoices/lifecycle                           999 B         105 kB
+├ ƒ /api/purchase-invoices/linked-records                      999 B         105 kB
+├ ƒ /api/purchase-invoices/masters                             999 B         105 kB
+├ ƒ /api/purchase-invoices/match                               999 B         105 kB
+├ ƒ /api/purchase-invoices/receiving                           999 B         105 kB
+├ ƒ /api/purchase-invoices/return-batch                        999 B         105 kB
+├ ƒ /api/purchase-invoices/return-origins                      999 B         105 kB
+├ ƒ /api/purchase-invoices/reversal                            999 B         105 kB
+├ ƒ /api/purchase-invoices/share-post                          999 B         105 kB
+├ ƒ /api/purchase-invoices/source                              999 B         105 kB
+├ ƒ /api/purchase-invoices/supplier-credit                     999 B         105 kB
+├ ƒ /api/purchase-invoices/tax-review                          999 B         105 kB
+├ ƒ /api/purchase-invoices/worklist                            999 B         105 kB
+├ ƒ /api/retail/colours                                        999 B         105 kB
+├ ƒ /api/retail/purchase-labels                                999 B         105 kB
+├ ƒ /api/sales/advance-aftercare                               999 B         105 kB
+├ ƒ /api/sales/amount-corrections                              999 B         105 kB
+├ ƒ /api/sales/catalogue                                       999 B         105 kB
+├ ƒ /api/sales/credit-history                                  999 B         105 kB
+├ ƒ /api/sales/credits                                         999 B         105 kB
+├ ƒ /api/sales/custody                                         999 B         105 kB
+├ ƒ /api/sales/custody/[id]/worker-receipt                     999 B         105 kB
+├ ƒ /api/sales/customer-balance                                999 B         105 kB
+├ ƒ /api/sales/customer-permission                             999 B         105 kB
+├ ƒ /api/sales/customer-profile                                999 B         105 kB
+├ ƒ /api/sales/customer-verification                           999 B         105 kB
+├ ƒ /api/sales/customers                                       999 B         105 kB
+├ ƒ /api/sales/drafts                                          999 B         105 kB
+├ ƒ /api/sales/exchange-links                                  999 B         105 kB
+├ ƒ /api/sales/fulfilment                                      999 B         105 kB
+├ ƒ /api/sales/home                                            999 B         105 kB
+├ ƒ /api/sales/invoices                                        999 B         105 kB
+├ ƒ /api/sales/media                                           999 B         105 kB
+├ ƒ /api/sales/order-attachments                               999 B         105 kB
+├ ƒ /api/sales/order-media                                     999 B         105 kB
+├ ƒ /api/sales/orders                                          999 B         105 kB
+├ ƒ /api/sales/pieces                                          999 B         105 kB
+├ ƒ /api/sales/refunds                                         999 B         105 kB
+├ ƒ /api/sales/return-disposition                              999 B         105 kB
+├ ƒ /api/sales/return-documents                                999 B         105 kB
+├ ƒ /api/sales/visits                                          999 B         105 kB
+├ ƒ /api/sales/visits/[id]/eway                                999 B         105 kB
+├ ƒ /api/sales/visits/[id]/invoice                             999 B         105 kB
+├ ƒ /api/sales/visits/[id]/invoice/pages                       999 B         105 kB
+├ ƒ /api/sales/visits/[id]/receipts/[event]                    999 B         105 kB
+├ ƒ /api/share/authorize                                       999 B         105 kB
+├ ƒ /api/share/production/jobs/[id]/receipt                    999 B         105 kB
+├ ƒ /api/share/production/jobs/[id]/slip                       999 B         105 kB
+├ ƒ /api/share/products                                        999 B         105 kB
+├ ƒ /api/support/issues                                        999 B         105 kB
+├ ƒ /api/team                                                  999 B         105 kB
+├ ƒ /api/team/active                                           999 B         105 kB
+├ ƒ /api/team/invitations/[id]                                 999 B         105 kB
+├ ƒ /api/team/members/[userId]                                 999 B         105 kB
+├ ƒ /api/uploads                                               999 B         105 kB
+├ ƒ /api/uploads/file/[businessId]/[id]                        999 B         105 kB
+├ ƒ /api/vision/documents                                      999 B         105 kB
+├ ƒ /api/vision/documents/[id]                                 999 B         105 kB
+├ ƒ /api/vision/documents/cleanup                              999 B         105 kB
+├ ƒ /api/vision/documents/extract                              999 B         105 kB
+├ ƒ /api/vision/documents/reserve                              999 B         105 kB
+├ ƒ /api/vision/evaluation/dataset                             999 B         105 kB
+├ ƒ /api/vision/extractions/[id]                               999 B         105 kB
+├ ƒ /api/vision/guided-capture                                 999 B         105 kB
+├ ƒ /api/vision/ingestions/[id]                                999 B         105 kB
+├ ƒ /api/vision/motif-commerce                                 999 B         105 kB
+├ ƒ /api/vision/motif-gallery                                  999 B         105 kB
+├ ƒ /api/vision/motif-identities                               999 B         105 kB
+├ ƒ /api/vision/motif-identities/reviews                       999 B         105 kB
+├ ƒ /api/vision/motif-promotions                               999 B         105 kB
+├ ƒ /api/vision/products/analyze                               999 B         105 kB
+├ ƒ /api/vision/products/confirm                               999 B         105 kB
+├ ƒ /api/vision/sessions                                       999 B         105 kB
+├ ƒ /api/vision/sessions/[id]                                  999 B         105 kB
+├ ƒ /api/vision/sessions/[id]/abandon                          999 B         105 kB
+├ ƒ /api/vision/sessions/[id]/assets                           999 B         105 kB
+├ ƒ /api/vision/sessions/[id]/corrections                      999 B         105 kB
+├ ƒ /api/vision/sessions/[id]/exceptions                       999 B         105 kB
+├ ƒ /api/vision/sessions/[id]/regions                          999 B         105 kB
+├ ƒ /api/vision/sessions/[id]/review                           999 B         105 kB
+├ ƒ /api/vision/sessions/[id]/specialists                      999 B         105 kB
+├ ƒ /api/vision/sessions/[id]/submit                           999 B         105 kB
+├ ƒ /api/visual-decomposition/catalog                          999 B         105 kB
+├ ƒ /api/visual-decomposition/corrections                      999 B         105 kB
+├ ƒ /api/visual-decomposition/draft                            999 B         105 kB
+├ ƒ /api/visual-decomposition/fixtures/[id]/annotations        999 B         105 kB
+├ ƒ /api/visual-decomposition/jobs                             999 B         105 kB
+├ ƒ /api/visual-decomposition/jobs/[id]                        999 B         105 kB
+├ ƒ /api/visual-decomposition/photos                           999 B         105 kB
+├ ƒ /api/visual-decomposition/photos/[businessId]/[imageId]    999 B         105 kB
+├ ƒ /api/visual-decomposition/photos/associate                 999 B         105 kB
+├ ƒ /api/visual-decomposition/photos/reconcile                 999 B         105 kB
+├ ƒ /api/visual-decomposition/refine                           999 B         105 kB
+├ ƒ /api/visual-decomposition/session                          999 B         105 kB
+├ ƒ /api/visual-decomposition/similarity                       999 B         105 kB
+├ ƒ /api/webhooks/zoho                                         999 B         105 kB
+├ ƒ /api/workspace/bootstrap                                   999 B         105 kB
+├ ƒ /api/workspace/business-details                            999 B         105 kB
+├ ƒ /api/workspace/contacts                                    999 B         105 kB
+├ ƒ /api/workspace/customers                                   999 B         105 kB
+├ ƒ /api/workspace/employees                                   999 B         105 kB
+├ ƒ /api/workspace/employees/history                           999 B         105 kB
+├ ƒ /api/workspace/locations                                   999 B         105 kB
+├ ƒ /api/workspace/party-account                               999 B         105 kB
+├ ƒ /api/workspace/production-records                          999 B         105 kB
+├ ƒ /api/workspace/stock                                       999 B         105 kB
+├ ƒ /api/workspace/worker-records                              999 B         105 kB
+├ ƒ /approvals                                                 198 B         275 kB
+├ ƒ /auth/callback                                             999 B         105 kB
+├ ƒ /auth/recovery                                             994 B         190 kB
+├ ƒ /auth/reset-password                                     1.28 kB         190 kB
+├ ƒ /boards                                                    999 B         105 kB
+├ ƒ /bridge                                                    145 B         122 kB
+├ ƒ /bridge/activity                                           999 B         105 kB
+├ ƒ /bridge/devices                                            999 B         105 kB
+├ ƒ /bridge/download                                           923 B         111 kB
+├ ƒ /bridge/erp                                                144 B         122 kB
+├ ƒ /bridge/erp/[id]                                         9.02 kB         127 kB
+├ ƒ /bridge/erp/[id]/identities                              3.62 kB         114 kB
+├ ƒ /bridge/erp/[id]/receipts                                 2.4 kB         113 kB
+├ ƒ /bridge/erp/[id]/shop                                      175 B         109 kB
+├ ƒ /bridge/erp/add                                            999 B         105 kB
+├ ƒ /bridge/print-requests/[id]                              1.32 kB         119 kB
+├ ƒ /bridge/printers                                           144 B         122 kB
+├ ƒ /bridge/printers/add                                       999 B         105 kB
+├ ƒ /bridge/printers/templates/[id]                            999 B         105 kB
+├ ƒ /bridge/settings                                           999 B         105 kB
+├ ƒ /bridge/setup                                              999 B         105 kB
+├ ƒ /catalogue                                                 999 B         105 kB
+├ ƒ /customer/login                                          1.51 kB         264 kB
+├ ƒ /customer/me                                               615 B         108 kB
+├ ƒ /customers                                                 198 B         275 kB
+├ ƒ /design-review                                           54.6 kB         159 kB
+├ ƒ /discover                                                  999 B         105 kB
+├ ƒ /exports                                                   999 B         105 kB
+├ ƒ /finance                                                   999 B         105 kB
+├ ƒ /flow                                                    6.42 kB         282 kB
+├ ƒ /gst                                                       197 B         275 kB
+├ ○ /icon.svg                                                    0 B            0 B
+├ ƒ /insights                                                  999 B         105 kB
+├ ƒ /intelligence                                            25.1 kB         221 kB
+├ ƒ /intelligence/evaluate                                   4.42 kB         193 kB
+├ ƒ /intelligence/insights/[id]                                218 B         299 kB
+├ ƒ /intelligence/reports/[id]                                 218 B         299 kB
+├ ƒ /internal/ops                                            2.23 kB         191 kB
+├ ƒ /inventory                                                 230 B         222 kB
+├ ƒ /inventory/items/[id]                                    7.76 kB         273 kB
+├ ƒ /inventory/movements                                       328 B         306 kB
+├ ƒ /inventory/overview                                        324 B         306 kB
+├ ƒ /inventory/product-passport                                325 B         306 kB
+├ ƒ /inventory/stock                                           324 B         306 kB
+├ ƒ /inventory/wip                                             323 B         306 kB
+├ ƒ /inward                                                    999 B         105 kB
+├ ƒ /issue                                                     197 B         275 kB
+├ ƒ /jobwork                                                   999 B         105 kB
+├ ƒ /join/[token]                                            2.38 kB         191 kB
+├ ƒ /legacy                                                    999 B         105 kB
+├ ƒ /login                                                     152 B         192 kB
+├ ƒ /logout                                                   1.2 kB         175 kB
+├ ƒ /marketing-preview                                       1.96 kB         106 kB
+├ ƒ /master                                                    17 kB         276 kB
+├ ƒ /materials                                                 198 B         275 kB
+├ ƒ /messages                                                4.23 kB         264 kB
+├ ƒ /more                                                    3.31 kB         278 kB
+├ ƒ /more/audit                                                233 B         301 kB
+├ ƒ /more/communications                                       999 B         105 kB
+├ ƒ /more/communications/automations                           999 B         105 kB
+├ ƒ /more/communications/c/[id]                                999 B         105 kB
+├ ƒ /more/communications/contacts                              999 B         105 kB
+├ ƒ /more/communications/settings                              999 B         105 kB
+├ ƒ /more/customers                                          6.29 kB         198 kB
+├ ƒ /more/customers/[id]                                     6.29 kB         198 kB
+├ ƒ /more/customers/[id]/account                               162 B         211 kB
+├ ƒ /more/customers/legacy                                   1.21 kB         298 kB
+├ ƒ /more/import-export                                        233 B         301 kB
+├ ƒ /more/integrations                                       2.83 kB         191 kB
+├ ƒ /more/integrations/[id]                                   3.7 kB         192 kB
+├ ƒ /more/integrations/tally                                   231 B         301 kB
+├ ƒ /more/integrations/whatsapp                                231 B         301 kB
+├ ƒ /more/integrations/zoho                                    999 B         105 kB
+├ ƒ /more/items/[id]                                           252 B         330 kB
+├ ƒ /more/items/[id]/edit                                      251 B         330 kB
+├ ƒ /more/karigars                                             257 B         330 kB
+├ ƒ /more/locations                                            158 B         197 kB
+├ ƒ /more/locations/[id]                                       158 B         197 kB
+├ ƒ /more/naming-logic                                         197 B         198 kB
+├ ƒ /more/naming-logic/labels                                2.18 kB         200 kB
+├ ƒ /more/parties/[id]                                         248 B         330 kB
+├ ƒ /more/parties/[id]/account                                 163 B         211 kB
+├ ƒ /more/product-analysis                                   4.82 kB         179 kB
+├ ƒ /more/production                                         3.22 kB         192 kB
+├ ƒ /more/production/source/[kind]/[id]                      3.48 kB         192 kB
+├ ƒ /more/products                                             257 B         330 kB
+├ ƒ /more/products/[id]                                        252 B         330 kB
+├ ƒ /more/products/[id]/journey                              7.35 kB         196 kB
+├ ƒ /more/products/new                                         251 B         330 kB
+├ ƒ /more/products/stock-move                                1.95 kB         200 kB
+├ ƒ /more/purchases                                            165 B         208 kB
+├ ƒ /more/purchases/[id]                                     4.46 kB         200 kB
+├ ƒ /more/return-approvals                                    2.4 kB         191 kB
+├ ƒ /more/settings                                           2.01 kB         191 kB
+├ ƒ /more/settings/bridge                                    1.93 kB         190 kB
+├ ƒ /more/settings/bridge/shop                               1.94 kB         195 kB
+├ ƒ /more/settings/bridge/zoho                               5.64 kB         194 kB
+├ ƒ /more/settings/business                                   7.6 kB         196 kB
+├ ƒ /more/settings/documents                                   231 B         301 kB
+├ ƒ /more/smart-capture-test                                 2.96 kB         389 kB
+├ ƒ /more/staff                                                257 B         330 kB
+├ ƒ /more/stock-movements                                    4.43 kB         193 kB
+├ ƒ /more/suppliers                                            257 B         330 kB
+├ ƒ /more/team                                               1.77 kB         277 kB
+├ ƒ /more/unavailable                                          421 B         189 kB
+├ ƒ /more/users                                                233 B         301 kB
+├ ƒ /more/users/[id]                                           233 B         301 kB
+├ ƒ /more/vision-lab                                         8.56 kB         189 kB
+├ ƒ /my-work                                                 59.1 kB         324 kB
+├ ƒ /onboarding                                                999 B         105 kB
+├ ƒ /orders                                                    999 B         105 kB
+├ ƒ /os                                                        999 B         105 kB
+├ ƒ /owner                                                   1.48 kB         284 kB
+├ ƒ /owner/ask                                               4.24 kB         281 kB
+├ ƒ /owner/customers                                           296 B         286 kB
+├ ƒ /owner/decisions                                         2.22 kB         274 kB
+├ ƒ /owner/insights/[id]                                      4.5 kB         283 kB
+├ ƒ /owner/inventory                                         1.26 kB         283 kB
+├ ƒ /owner/inventory/ageing                                  4.32 kB         283 kB
+├ ƒ /owner/inventory/items                                   1.86 kB         284 kB
+├ ƒ /owner/inventory/items/[id]                              5.46 kB         284 kB
+├ ƒ /owner/more                                              2.22 kB         274 kB
+├ ƒ /owner/production                                          295 B         286 kB
+├ ƒ /owner/reports/[key]                                     1.83 kB         284 kB
+├ ƒ /owner/sales                                               294 B         286 kB
+├ ƒ /owner/suppliers                                           294 B         286 kB
+├ ƒ /payments                                                  197 B         275 kB
+├ ƒ /print/alteration-request/[id]                           1.41 kB         261 kB
+├ ƒ /print/barcode-labels/[id]                               2.22 kB         266 kB
+├ ƒ /print/barcode/[id]                                      2.23 kB         266 kB
+├ ƒ /print/barcodes                                           1.2 kB         265 kB
+├ ƒ /print/credit-note/[id]                                  1.48 kB         261 kB
+├ ƒ /print/debit-note/[id]                                   2.31 kB         265 kB
+├ ƒ /print/godown-transfer/[id]                              1.79 kB         261 kB
+├ ƒ /print/job-issue/[id]                                    2.37 kB         262 kB
+├ ƒ /print/job-receive/[id]                                  2.23 kB         262 kB
+├ ƒ /print/person-id/[id]                                    2.15 kB         262 kB
+├ ƒ /print/production/[id]                                   2.79 kB         191 kB
+├ ƒ /print/purchase-entry/[id]                               6.09 kB         292 kB
+├ ƒ /print/purchase-return/[id]                              2.27 kB         265 kB
+├ ƒ /print/sale-invoice/[id]                                 2.38 kB         265 kB
+├ ƒ /print/sales-return/[id]                                 1.72 kB         261 kB
+├ ƒ /print/sales-visit/[id]                                    990 B         105 kB
+├ ƒ /production                                                191 B         284 kB
+├ ƒ /production/analysis                                       999 B         105 kB
+├ ƒ /production/finished-goods-tagging                         999 B         105 kB
+├ ƒ /production/godown-transfer                                191 B         284 kB
+├ ƒ /production/job-issue                                      191 B         284 kB
+├ ƒ /production/job-receive                                    191 B         284 kB
+├ ƒ /production/jobs/[id]                                    1.49 kB         288 kB
+├ ƒ /production/passport/[id]                                15.5 kB         289 kB
+├ ƒ /production/qc-correction                                  999 B         105 kB
+├ ƒ /production/timeline                                       999 B         105 kB
+├ ƒ /production/wip                                            999 B         105 kB
+├ ƒ /products                                                6.58 kB         274 kB
+├ ƒ /products/[id]                                           34.1 kB         297 kB
+├ ƒ /products/[id]/passport                                  36.2 kB         240 kB
+├ ƒ /products/[id]/saree-capture                             6.81 kB         187 kB
+├ ƒ /products/new                                              999 B         105 kB
+├ ƒ /profiles                                                  284 B         274 kB
+├ ƒ /profiles/[id]                                           8.12 kB         278 kB
+├ ƒ /profiles/customers                                        297 B         274 kB
+├ ƒ /profiles/dyers                                            295 B         274 kB
+├ ƒ /profiles/finishers                                        295 B         274 kB
+├ ƒ /profiles/karigars                                         296 B         274 kB
+├ ƒ /profiles/manufacturers                                    300 B         274 kB
+├ ƒ /profiles/staff                                            293 B         274 kB
+├ ƒ /profiles/suppliers                                        296 B         274 kB
+├ ƒ /profiles/tailors                                          295 B         274 kB
+├ ƒ /purchase                                                  165 B         208 kB
+├ ƒ /purchase/analysis                                         999 B         105 kB
+├ ƒ /purchase/credit-notes                                     999 B         105 kB
+├ ƒ /purchase/debit-notes                                      999 B         105 kB
+├ ƒ /purchase/inventory-master                                 230 B         222 kB
+├ ƒ /purchase/inventory-master/[id]                            227 B         222 kB
+├ ƒ /purchase/inventory-master/add                             226 B         222 kB
+├ ƒ /purchase/motif-commerce                                 8.39 kB         123 kB
+├ ƒ /purchase/motif-identities                                 189 B         111 kB
+├ ƒ /purchase/motif-identities/blind                         2.02 kB         113 kB
+├ ƒ /purchase/motif-review                                   3.21 kB         108 kB
+├ ƒ /purchase/purchase-entry                                   481 B         442 kB
+├ ƒ /purchase/purchase-returns                               19.5 kB         227 kB
+├ ƒ /purchase/purchases                                        999 B         105 kB
+├ ƒ /purchase/reverse                                          268 B         442 kB
+├ ƒ /purchase/saree-capture                                  4.53 kB         185 kB
+├ ƒ /purchases                                                 197 B         275 kB
+├ ƒ /r/[id]                                                    268 B         442 kB
+├ ƒ /rates                                                     197 B         275 kB
+├ ƒ /receive                                                   197 B         275 kB
+├ ƒ /reports                                                   198 B         275 kB
+├ ƒ /requests                                                  197 B         275 kB
+├ ƒ /retail                                                    999 B         105 kB
+├ ƒ /sales                                                     220 B         318 kB
+├ ƒ /sales/alterations                                         999 B         105 kB
+├ ƒ /sales/analysis                                            999 B         105 kB
+├ ƒ /sales/catalogue                                           999 B         105 kB
+├ ƒ /sales/corrections                                       14.5 kB         203 kB
+├ ƒ /sales/customer-account                                  8.59 kB         197 kB
+├ ƒ /sales/customer-feedback                                   999 B         105 kB
+├ ƒ /sales/customers/[id]                                    5.32 kB         268 kB
+├ ƒ /sales/discount-approval                                   999 B         105 kB
+├ ƒ /sales/drafts                                            6.12 kB         202 kB
+├ ƒ /sales/history                                           7.44 kB         203 kB
+├ ƒ /sales/orders                                            23.4 kB         229 kB
+├ ƒ /sales/orders/fulfilment                                 30.4 kB         245 kB
+├ ƒ /sales/record-sale                                         219 B         318 kB
+├ ƒ /sales/refunds                                           8.23 kB         200 kB
+├ ƒ /sales/sales-returns                                     16.8 kB         325 kB
+├ ƒ /sales/services                                          12.2 kB         210 kB
+├ ƒ /scan                                                    3.62 kB         278 kB
+├ ƒ /search                                                  5.04 kB         292 kB
+├ ƒ /sell                                                      999 B         105 kB
+├ ƒ /settings                                                  33 kB         299 kB
+├ ƒ /settings/bridge                                           999 B         105 kB
+├ ƒ /settings/integrations                                     999 B         105 kB
+├ ƒ /settings/phase-readiness                                2.11 kB         114 kB
+├ ƒ /setup                                                   1.47 kB         190 kB
+├ ƒ /signup                                                    153 B         192 kB
+├ ƒ /stock                                                     999 B         105 kB
+├ ƒ /supplier-products                                         197 B         275 kB
+├ ƒ /transfer                                                  198 B         275 kB
+├ ƒ /vocabulary                                                999 B         105 kB
+├ ƒ /welcome                                                   999 B         105 kB
+└ ƒ /work                                                      999 B         105 kB
++ First Load JS shared by all                                 104 kB
+  ├ chunks/31255-a5e2329efa4925e2.js                           46 kB
+  ├ chunks/4bd1b696-bad92808725a934a.js                      54.2 kB
+  └ other shared chunks (total)                              4.03 kB
+
+
+ƒ Middleware                                                 93.2 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+build exit 0

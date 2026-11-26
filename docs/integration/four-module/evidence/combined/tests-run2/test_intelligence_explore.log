@@ -1,0 +1,2 @@
+PASS Explore / Map pure rules: combined filters, pagination, zero baseline, unit separation, exact geographic evidence; no addresses or precise coordinates.
+PASS PostgreSQL Explore: same gross values as Sales reports, returned/cancelled handling, actual catalogue images/attributes, Map→Explore equality, privacy, tenant/domain/revocation rejection and unchanged stock/transaction snapshots.

@@ -1,0 +1,9 @@
+
+> satvaseekr-os@0.1.0 test:sales:v2:collections
+> node --import tsx scripts/sales-v2-collection-tests.ts && node --import tsx scripts/sales-v2-finance-tests.ts && node --import tsx scripts/sales-v2-security-tests.ts
+
+PASS actual-money cents, overcollection/zero/precision/duplicate/reference guards, India accounting calendar, immutable corrected-balance receipt model, full-glyph Manrope/Hindi PDF and long-reference pagination.
+PASS paid correction: exclusive refund-due / customer credit / actual payout; 1950 invoice with 100 credit + 1850 real UPI; draft leaves credit intact; two-actor redemption conflict; atomic physical return + actual payout rolls back and replays exactly.
+PASS successive price corrections use locked source revision, not timestamp/UUID ordering, and preserve their original tax snapshots.
+PASS Sales V2 finance: immutable reviewed source, Meera 32000 - 100 - 12000 - 8000 - 11900 = 0; actual receipts 31900; exact replay, overcollection and permission guards; no physical stock effects.
+PASS Sales V2 security: RLS/default-deny on every source table, no browser RPC bypass, private legacy calls revoked, source evidence immutable through service API, actor denied, explicit public product DTO excludes vendor costs/private worker metadata.

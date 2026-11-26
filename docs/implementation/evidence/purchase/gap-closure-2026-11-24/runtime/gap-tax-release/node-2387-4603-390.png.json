@@ -1,0 +1,22 @@
+{
+  "file": "node-2387-4603-390.png",
+  "state": "node-2387-4603",
+  "figmaNode": "2387:4603",
+  "route": "/purchase/purchase-entry?draft=43965039-da4b-46fa-93b8-5d4d6cf3977c",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceFingerprint": "4564ca5bcc05b103b8d615a308cedabae1dcad4aab8cbfff3415afe149c5ae6b",
+  "capturedAt": "2026-11-25T02:52:18.821Z",
+  "title": "threadflo",
+  "headings": [
+    "Review purchase"
+  ],
+  "nodeAnnotations": [
+    "2387:2047"
+  ],
+  "frameworkOverlay": false
+}

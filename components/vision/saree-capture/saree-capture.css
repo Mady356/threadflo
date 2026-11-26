@@ -1,0 +1,7 @@
+.gpc-stage { position: relative; width: 100%; transform-origin: 0 0; }
+/* .gpc-view img (live camera) is absolute and inset; in the annotator the photo must size the stage, or the overlay collapses to 0px. */
+.gpc-stage img { position: static; inset: auto; object-fit: initial; width: 100%; height: auto; display: block; user-select: none; }
+.gpc-regions { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.gpc-status, .gpc-region-list { display: grid; gap: 8px; margin: 8px 0; }
+.gpc-status div, .gpc-region-list button { display: flex; justify-content: space-between; gap: 8px; text-align: left; }
+.gpc-note { font-size: 13px; color: #6b6f84; }

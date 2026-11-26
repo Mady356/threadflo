@@ -1,0 +1,34 @@
+{
+  "purchase": "8ebb81e0-6922-4c43-9583-4d8217ba468b",
+  "other": "2308baca-b0ca-4d90-9ecf-a412af8b3dee",
+  "differentSupplier": "5c2a9d6a-aa14-440f-a3be-74822dbdefc4",
+  "manualSupplier": {
+    "id": "7a6c31dd-beb7-46db-b2c3-f372524b9a45",
+    "draftId": "c56df341-1785-43a1-b08c-b6491add82cb",
+    "gstin": "unknown",
+    "browserForm": true,
+    "draftReloaded": true,
+    "financialAndStockSnapshotUnchanged": true
+  },
+  "returnId": "53b3d6f0-f859-4868-bf7a-8dc972dbe923",
+  "correction": "34b494b5-f04e-4239-9d08-f65f5c17f6b8",
+  "evidence": {
+    "original": "53177d0f-e6f3-4b5d-a505-498025ce2ca1",
+    "correction": "f16a653c-e39e-472c-8899-a38f4da52355",
+    "return": "539fc300-1d01-49b4-b668-3e622668699e",
+    "browserForms": {
+      "original": {
+        "id": "54a859ac-3fbc-4087-ade5-c0ca1c9dff01",
+        "attachmentId": "51c0da31-f154-41ba-b024-5a182004e6b8",
+        "reference": "FICTIONAL-UI-ORIGINAL-87286970"
+      },
+      "correction": {
+        "id": "594a725e-cfb3-4c89-9f7d-ce302e9c5c56",
+        "attachmentId": "6529e8e5-249a-4666-971b-a6b5f101b71e",
+        "reference": "FICTIONAL-UI-CORRECTION-5f94f0c9"
+      }
+    },
+    "fileSha256": "f64c360451beddc25e90c93248a1dd39358e6b164db17e589dabcfc1436f8245"
+  },
+  "checks": "real Auth, database, Storage, supplier creation/duplicate detection/exact replay, receipt/replay/variants/returns/kept-unit correction/original+correction+return evidence replay, private byte hashes and browser form upload/link/reload/role/CSRF/responsive"
+}

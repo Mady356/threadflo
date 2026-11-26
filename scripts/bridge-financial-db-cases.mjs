@@ -391,6 +391,21 @@ export async function financialCases(db, id) {
     /permission denied/,
   );
   await db.exec("reset role");
+  // Exercise the new price-correction capture with the installed, real
+  // owner/company/baseline-fenced Tally capture function (081 preserves it).
+  const capture=(await one("select pg_get_functiondef('bridge_capture_financial(uuid,uuid,text,uuid,jsonb)'::regprocedure) definition")).definition;
+  await db.exec(capture.replace('FUNCTION public.bridge_capture_financial(', 'FUNCTION public.bridge_capture_financial_tally('));
+  await db.exec('revoke all on function bridge_capture_financial_tally(uuid,uuid,text,uuid,jsonb) from public,anon,authenticated;grant execute on function bridge_capture_financial_tally(uuid,uuid,text,uuid,jsonb) to service_role;');
+  await db.exec(`create table purchase_amount_adjustments(id uuid primary key,business_id uuid,purchase_id uuid,accounting_date date,accounting_status text default 'needs_attention');create table if not exists entity_access(user_id uuid,company_entity_id uuid,permissions jsonb);`);
+  await db.exec(await readFile('supabase/migrations/20261120230039_purchase_amount_accounting_export.sql','utf8'));
+  await db.query('insert into purchase_amount_adjustments(id,business_id,purchase_id,accounting_date) values($1,$2,$3,$4)',[id(400),id(1),id(143),'2026-10-01']);
+  const amountOut=await one('select * from bridge_financial_outbox where record_id=$1',[id(400)]);assert.equal(amountOut.kind,'purchase_adjustment');assert.equal((await one('select accounting_status from purchase_amount_adjustments where id=$1',[id(400)])).accounting_status,'queued');
+  const states=async()=>(await one('select purchase_amount_accounting_states($1,$2,$3,$4) r',[id(1),id(2),id(8),id(143)])).r;
+  assert.equal((await states())[id(400)],'queued','Pending outbox without an acknowledgment is never acknowledged');
+  await db.query("insert into sync_jobs(id,business_id,connection_id,category,operation,direction,title,status,entity_type,connection_scope) values($1,$2,$3,'erp','create_return','push','Amount fixture','completed','automatic_financial',$4)",[id(401),id(1),id(140),ps]);await db.query('update bridge_financial_outbox set sync_job_id=$1 where id=$2',[id(401),amountOut.id]);assert.equal((await states())[id(400)],'acknowledged');
+  const extra=(await db.query("insert into bridge_financial_outbox(business_id,connection_id,connection_scope,kind,record_id,snapshot) values($1,$2,$3,'purchase_adjustment',$4,'{}') returning id",[id(1),id(40),scope,id(400)])).rows[0];assert.equal((await states())[id(400)],'queued','One completed connection cannot certify another pending connection');await db.query("update bridge_financial_outbox set status='blocked' where id=$1",[extra.id]);assert.equal((await states())[id(400)],'needs_attention');
+  await db.query('delete from bridge_financial_outbox where id=$1',[extra.id]);
+  await one('select bridge_set_automation($1,$2,$3,$4,false,$5)',[id(1),id(140),id(8),ps,id(3)]);await db.query('insert into purchase_amount_adjustments(id,business_id,purchase_id,accounting_date) values($1,$2,$3,$4)',[id(402),id(1),id(143),'2026-10-01']);assert.equal(Number((await one('select count(*) n from bridge_financial_outbox where record_id=$1',[id(402)])).n),0);assert.equal((await states())[id(402)],'needs_attention');
   const after = await one(
     "select (select count(*) from inventory_movements) stock,(select count(*) from sale_entries) sales",
   );

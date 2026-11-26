@@ -1,0 +1,6 @@
+
+> satvaseekr-os@0.1.0 test:observability
+> node --import tsx scripts/observability-tests.ts
+
+local diagnostic build p50=0.0013ms p95=0.0020ms (CPU only, no database, 40 batches of 100)
+observability tests passed

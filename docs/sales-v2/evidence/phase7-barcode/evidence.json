@@ -1,0 +1,45 @@
+{
+  "result": "PASS",
+  "base": "http://localhost:3207",
+  "viewports": [
+    "390x844",
+    "1280x900"
+  ],
+  "auth": "Development token actor adapter, not Supabase JWT",
+  "backend": "Native disposable PostgreSQL; real Next barcode/reserve/catalogue/invoice routes",
+  "checks": [
+    "Meaningful fulfilment screen/title",
+    "Barcode beyond first page exact match, product/colour/size/quantity/location",
+    "Unknown barcode and unauthenticated API denial",
+    "Read-only lookup",
+    "Stale revision explicit refusal, zero partial reservations",
+    "Successful existing reserve command",
+    "Existing invoice checkout, one allocation and deduction",
+    "No page errors or framework overlay; expected stale409 and new-local-checkout draft404 only"
+  ],
+  "expectedHttpFailures": [
+    {
+      "status": 409,
+      "path": "/api/sales/fulfilment"
+    },
+    {
+      "status": 404,
+      "path": "/api/sales/visits"
+    },
+    {
+      "status": 404,
+      "path": "/api/sales/visits"
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 409 (Conflict)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "screenshots": [
+    "exact-match-390",
+    "stale-reserve-390",
+    "invoiced-390",
+    "fulfilment-1280"
+  ]
+}

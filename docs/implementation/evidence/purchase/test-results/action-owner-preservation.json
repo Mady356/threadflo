@@ -1,0 +1,89 @@
+{
+  "checkedAt": "2026-11-24T09:39:25.142Z",
+  "baselineRevision": "9708f5d4645e8e6613b4351b1c78f81190e0e6aa",
+  "canonicalOwner": "components/threadflo/approved.css",
+  "scope": "Four existing Purchase selectors only; original canonical stylesheet is an unchanged prefix. This is declaration/ownership proof; rendered acceptance is separate.",
+  "preservedDeclarations": 11,
+  "auditUnchanged": true,
+  "rules": [
+    {
+      "file": "components/threadflo/approved.css",
+      "selector": ".tf-app .purchase-captured-page > div > .tf-button",
+      "declarations": [
+        [
+          "height",
+          "44px",
+          false
+        ],
+        [
+          "min-height",
+          "44px",
+          false
+        ],
+        [
+          "border-radius",
+          "16px",
+          false
+        ]
+      ]
+    },
+    {
+      "file": "components/threadflo/approved.css",
+      "selector": ".tf-app .purchase-invoice-camera[data-figma-node=\"2387:1117\"] > .tf-primary-action-bar > .tf-button",
+      "declarations": [
+        [
+          "height",
+          "44px",
+          false
+        ],
+        [
+          "min-height",
+          "44px",
+          false
+        ],
+        [
+          "border-radius",
+          "16px",
+          false
+        ]
+      ]
+    },
+    {
+      "file": "components/threadflo/approved.css",
+      "selector": ".tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled",
+      "declarations": [
+        [
+          "background",
+          "var(--tf-background)",
+          false
+        ],
+        [
+          "color",
+          "var(--tf-muted)",
+          false
+        ],
+        [
+          "border",
+          "1px solid var(--tf-border)",
+          false
+        ],
+        [
+          "opacity",
+          "1",
+          false
+        ]
+      ]
+    },
+    {
+      "file": "components/threadflo/approved.css",
+      "selector": ".tf-app.tf-approved .purchase-return-workspace[data-figma-node=\"2387:9277\"]:not(:has(.purchase-receipt-card)) > .tf-primary-action-bar .tf-primary:disabled",
+      "declarations": [
+        [
+          "opacity",
+          ".4",
+          false
+        ]
+      ]
+    }
+  ]
+}

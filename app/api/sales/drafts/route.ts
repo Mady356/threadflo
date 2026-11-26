@@ -15,35 +15,18 @@ async function access(entity: string) {
 }
 export async function GET(request: Request) {
   try {
-    const params = new URL(request.url).searchParams,
-      entity = params.get("entity") || "",
-      actor = await access(entity),
-      offset = Number(params.get("offset") || 0),
-      status = params.get("discarded") === "1" ? "discarded" : "active";
-    if (!Number.isSafeInteger(offset) || offset < 0)
-      throw new AuthError("Invalid page.", 400);
-    const result = await salesDatabase()
-      .from("sales_visits")
-      .select("id,revision,status,document,updated_at,created_at")
-      .eq("business_id", actor.businessId)
-      .eq("business_group_id", actor.businessGroupId)
-      .eq("company_entity_id", entity)
-      .eq("created_by", actor.userId)
-      .eq("status", status)
-      .order("updated_at", { ascending: false })
-      .order("id")
-      .range(offset, offset + 25);
-    if (result.error) throw new AuthError("Draft sales unavailable.", 503);
-    return NextResponse.json(
-      {
-        drafts: result.data?.slice(0, 25) || [],
-        next: (result.data?.length || 0) > 25 ? offset + 25 : null,
-      },
-      { headers: { "Cache-Control": "private, no-store" } },
-    );
-  } catch (error) {
-    return authErrorResponse(error);
-  }
+    const params=new URL(request.url).searchParams,entity=params.get("entity")||"",actor=await access(entity),
+      offset=Number(params.get("offset")||0),exclude=params.get("exclude")||"",q=(params.get("q")||"").trim(),
+      retained=(params.get("retained")||"").split(",").filter(Boolean);
+    if(!Number.isSafeInteger(offset)||offset<0||offset>100000||q.length>100||(exclude&&!UUID.test(exclude))||retained.length>50||retained.some(id=>!UUID.test(id)))
+      throw new AuthError("Invalid draft worklist.",400);
+    const result=await salesDatabase().rpc("sales_v2_draft_worklist",{
+      p_business:actor.businessId,p_group:actor.businessGroupId,p_entity:entity,p_actor:actor.userId,p_query:q,p_offset:offset,
+      p_discarded:params.get("discarded")==="1",p_exclude:exclude||null,p_counts_only:params.get("exists")==="1",p_retained:retained,
+    });
+    if(result.error)throw new AuthError("Draft sales unavailable. Install the reviewed Sales worklist update; retained drafts are unchanged.",503);
+    return NextResponse.json(result.data,{headers:{"Cache-Control":"private, no-store"}});
+  }catch(error){return authErrorResponse(error);}
 }
 export async function POST(request: Request) {
   try {

@@ -1,0 +1,40 @@
+{
+  "suite": "acceptance-label-browser",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/label-browser",
+    "node",
+    "scripts/retail-purchase-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T03:50:20.319316+00:00",
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+  "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+PASS actual Purchase route, receipt distinction, same recorded record and durable label request: /private/tmp/threadflo-purchase-final-acceptance/label-browser
+
+{
+  "suite": "acceptance-label-browser",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "RETAIL_TEST_URL=http://localhost:3194",
+    "RETAIL_TEST_OUTPUT=/private/tmp/threadflo-purchase-final-acceptance/label-browser",
+    "node",
+    "scripts/retail-purchase-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T03:50:20.319316+00:00",
+  "finishUtc": "2026-11-25T03:50:31.380533+00:00",
+  "seconds": 11.06,
+  "exitCode": 0,
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "afc444c09772bfa5f5a6b563c83cd9cabd7186b44bd62068bc0eb5d871f4fd1a",
+  "workingTreeCodeDiffSha256": "41a16aae2767c77a3d39d43c900b505fce976a782f64b8dad7498fdd62d216c7",
+  "gitStatusAtStart": " M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-label-browser.log"
+}

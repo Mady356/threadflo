@@ -1,0 +1,21 @@
+{
+  "suite": "final-capture-actual-2",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_CAPTURE_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-capture-2",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-capture-recovery-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:41:27.954808+00:00",
+  "finishUtc": "2026-11-25T00:41:31.513315+00:00",
+  "seconds": 3.56,
+  "exitCode": 0,
+  "codeRevision": "09bb555a71b94439cd2424162603434109dcb989",
+  "sourceManifestSha256": "60784759c16f9ebc7a33a692bd2f13fb99113079d9e90f0a7955ac375ca1959d",
+  "workingTreeCodeDiffSha256": "fd509754944dddd8a07eaa808fd2c431d5e5ebf88e2576e127d005f76b1864bb",
+  "gitStatusAtStart": " M scripts/purchase-local-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-capture-actual-2.log"
+}

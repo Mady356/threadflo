@@ -1,0 +1,30 @@
+
+> satvaseekr-os@0.1.0 test:integration:operational
+> node --import tsx scripts/integration-operational-regression-tests.ts
+
+RUN npm run test:production on full canonical migration chain (disposable PG17)
+
+> satvaseekr-os@0.1.0 test:production
+> node --import tsx scripts/production-workspace-tests.ts
+
+PASS: single transformation receipt, pending availability, shortage retained for review, exact-row cost finalization and replay without duplicate records
+PASS A: 20 sent, partial receipts, held acceptance, charges, separate allocated payment
+PASS B: different-worker rework, stale accept rejection, no duplicated output/charge
+PASS C: mixed units, 9 accepted/1 held, explicit reservation, cumulative reconciliation, no duplicate delta
+PASS D/E: move, concurrent stock lock, duplicate replay, changed-payload rejection, lost-response status recovery
+PASS E: restricted user branch access, payment denial, cross-tenant denial
+PASS E+: worker deduplication, concurrent receipt and hold decisions, loss review without write-off, moved hold location, additional issue
+{"entity":"00000000-0000-4000-8000-000000000004","job":"1c409ab8-e676-4404-ad39-c7c433bd3482","transformation":"47345dea-bc3d-4202-b471-84d741f42ffd","heldOnly":"446f89cb-45bb-4ee5-bdf1-0cc6f95d7df0","issued":"241de982-5c27-491f-92e0-49999bb4cc32","location":"213b8e7d-f769-4152-a940-f03953552e6a","destination":"669455cc-52ad-428a-8aa8-6856ceefe5ff"}
+RUN npm run test:sales:connected on full canonical migration chain (disposable PG17)
+
+> satvaseekr-os@0.1.0 test:sales:connected
+> node --import tsx scripts/sales-connected-tests.ts
+
+AuthError: customer_scope_denied
+    at salesCommand (/private/tmp/threadflo-phase7/lib/server/sales-workspace.ts:721:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async command (/private/tmp/threadflo-phase7/scripts/sales-connected-tests.ts:151:20)
+    at async main (/private/tmp/threadflo-phase7/scripts/sales-connected-tests.ts:157:13) {
+  status: 409,
+  code: undefined
+}

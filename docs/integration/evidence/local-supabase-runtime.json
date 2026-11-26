@@ -1,0 +1,96 @@
+{
+  "at": "2026-11-24T07:21:23.832Z",
+  "docker": "29.5.3",
+  "supabaseCLI": "2.81.2",
+  "project": "threadflo-auth-acceptance",
+  "loopbackOnly": true,
+  "containers": [
+    {
+      "name": "/supabase_db_threadflo-auth-acceptance",
+      "image": "public.ecr.aws/supabase/postgres:17.6.1.095",
+      "imageId": "sha256:965e2dfb5a23a0d6541b6106541e777b303656ebabd4e878746b189d550c0a66",
+      "ports": {
+        "5432/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "55562"
+          }
+        ]
+      },
+      "status": "running",
+      "health": "healthy",
+      "network": [
+        "threadflo-auth-loopback"
+      ]
+    },
+    {
+      "name": "/supabase_kong_threadflo-auth-acceptance",
+      "image": "public.ecr.aws/supabase/kong:2.8.1",
+      "imageId": "sha256:1b53405d8680a09d6f44494b7990bf7da2ea43f84a258c59717d4539abf09f6d",
+      "ports": {
+        "8000/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "55561"
+          }
+        ]
+      },
+      "status": "running",
+      "health": "healthy",
+      "network": [
+        "threadflo-auth-loopback"
+      ]
+    },
+    {
+      "name": "/supabase_inbucket_threadflo-auth-acceptance",
+      "image": "public.ecr.aws/supabase/mailpit:v1.22.3",
+      "imageId": "sha256:f7f7c31de4de59540ad6515a0ca057a77525bca2069b6e747d873ca66c10fe08",
+      "ports": {
+        "8025/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "55564"
+          }
+        ]
+      },
+      "status": "running",
+      "health": "healthy",
+      "network": [
+        "threadflo-auth-loopback"
+      ]
+    },
+    {
+      "name": "/supabase_storage_threadflo-auth-acceptance",
+      "image": "public.ecr.aws/supabase/storage-api:v1.41.8",
+      "imageId": "sha256:e43d86f81570b58e2a5d048d32694635f467cfd34348ede6fd7ceeb89825d842",
+      "ports": {},
+      "status": "running",
+      "health": "healthy",
+      "network": [
+        "threadflo-auth-loopback"
+      ]
+    },
+    {
+      "name": "/supabase_rest_threadflo-auth-acceptance",
+      "image": "public.ecr.aws/supabase/postgrest:v14.5",
+      "imageId": "sha256:b574528fe109c8343c1247155734d03df8c34b462f342dca0ccc20244fc36ef9",
+      "ports": {},
+      "status": "running",
+      "network": [
+        "threadflo-auth-loopback"
+      ]
+    },
+    {
+      "name": "/supabase_auth_threadflo-auth-acceptance",
+      "image": "public.ecr.aws/supabase/gotrue:v2.187.0",
+      "imageId": "sha256:8b0b3f68d9a8667e183b481ff74f5d72eedc1e8b70f6bde2aab1e5d79d16df62",
+      "ports": {},
+      "status": "running",
+      "health": "healthy",
+      "network": [
+        "threadflo-auth-loopback"
+      ]
+    }
+  ],
+  "hosted": false
+}

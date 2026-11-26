@@ -17,6 +17,7 @@ import os
 from functools import lru_cache
 from vision_device import selected_device
 from model_manifest import DINO_SOURCE_SHA256, source_digest
+from vision_model_timing import measured_forward, ModelForwardFailure
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +30,7 @@ CHECKPOINT_SHA256 = "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb3
 CHECKPOINT_URL = "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt"
 SAM_CONFIG = "configs/sam2.1/sam2.1_hiera_t.yaml"
 SAM_REVISION = "2b90b9f5ceec907a1c18123530e92e794ad901a4"
+DINO_CHECKPOINT_SHA256 = "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9"
 DINO_PREPROCESS = {
     "id": "imagenet-resize-224-bicubic",
     "version": "1.0.0",
@@ -223,7 +225,7 @@ def dino_model(requested):
     weights = Path(os.environ.get('THREADFLO_DINO_CHECKPOINT', str(Path(torch.hub.get_dir()) / 'checkpoints' / 'dinov2_vits14_pretrain.pth')))
     if not source.is_dir() or not weights.is_file():
         raise RuntimeError('DINO source/checkpoint missing; provision offline before starting the worker')
-    if sha256_file(weights) != 'b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9':
+    if sha256_file(weights) != DINO_CHECKPOINT_SHA256:
         raise RuntimeError('DINO checkpoint checksum mismatch')
     if source_digest(source) != DINO_SOURCE_SHA256:
         raise RuntimeError('DINO source checksum mismatch; use the approved offline source tree')
@@ -238,7 +240,7 @@ def dino_model(requested):
     return model, device, fallback
 
 
-def run_dino(image: Image.Image, prompts: list[dict]) -> dict:
+def run_dino(image: Image.Image, prompts: list[dict], execution_context: dict | None = None) -> dict:
     requested = selected_device(torch)
     started = time.perf_counter()
     model, device, fallback = dino_model(requested)
@@ -259,21 +261,48 @@ def run_dino(image: Image.Image, prompts: list[dict]) -> dict:
         tensors.append((tensor - mean) / std)
         kept.append(prompt)
     infer_started = time.perf_counter()
+    context = execution_context or {}
+    execution = {
+        "schema": "threadflo.model-execution.v1", "executionId": context.get("executionId"),
+        "jobId": context.get("jobId"), "jobAttempt": context.get("jobAttempt"),
+        "modelId": "threadflo.dinov2-vits14-384", "modelVersion": "1.0.0",
+        "checkpointSha256": DINO_CHECKPOINT_SHA256,
+        "preprocessing": "imagenet-resize-224-bicubic@1.0.0", "recipe": "bbox-crop-v1", "dimension": 384,
+        "measurement": "synchronized-forward-pass", "timer": "perf_counter_ns", "device": device,
+        "startedAt": None, "endedAt": None, "elapsedMs": None, "status": "unavailable", "error": "no_assessable_crop",
+        "failedAttempts": [],
+    }
+    def synchronize():
+        if device == "mps":
+            torch.mps.synchronize()
+        elif device.startswith("cuda"):
+            torch.cuda.synchronize(device)
+
+    def forward(batch):
+        # Host-to-device transfer and preprocessing are deliberately outside the timer.
+        tensor = batch.to(device)
+        with torch.inference_mode():
+            return measured_forward(lambda: model(tensor), synchronize)
     embeddings = []
     if tensors:
         batch = torch.stack(tensors)
         try:
-            with torch.inference_mode():
-                output = model(batch.to(device))
-        except Exception as error:
+            output, measurement = forward(batch)
+        except ModelForwardFailure as error:
+            execution["failedAttempts"].append({**error.measurement, "device": device})
             if device == "mps":
-                fallback = f"MPS DINOv2 inference failed: {error}"
+                fallback = "MPS DINOv2 inference failed; CPU retry was required"
                 device = "cpu"
                 model = model.to(device).eval()
-                with torch.inference_mode():
-                    output = model(batch.to(device))
+                try:
+                    output, measurement = forward(batch)
+                except ModelForwardFailure as retry_error:
+                    execution.update({**retry_error.measurement, "device": device})
+                    return {"ok": False, "error": "model_forward_failed", "embeddings": [], "modelExecution": execution}
             else:
-                raise
+                execution.update({**error.measurement, "device": device})
+                return {"ok": False, "error": "model_forward_failed", "embeddings": [], "modelExecution": execution}
+        execution.update({**measurement, "device": device})
         output = torch.nn.functional.normalize(output.float(), dim=-1).cpu()
         for prompt, vector in zip(kept, output):
             values = [round(float(value), 6) for value in vector.tolist()]
@@ -295,7 +324,11 @@ def run_dino(image: Image.Image, prompts: list[dict]) -> dict:
         "error": None,
         "dimension": 384,
         "preprocessing": DINO_PREPROCESS,
+        "checkpointSha256": DINO_CHECKPOINT_SHA256,
+        "checkpointVerified": True,
+        "recipe": "bbox-crop-v1",
         "embeddings": embeddings,
+        "modelExecution": execution,
     }
 
 
@@ -320,7 +353,7 @@ def main() -> None:
         result["dino"] = {"ok": True, "embeddings": [], "skipped": True}
     else:
         try:
-            result["dino"] = run_dino(image, prompts)
+            result["dino"] = run_dino(image, prompts, request.get("executionContext"))
         except Exception:
             result["dino"] = {"ok": False, "error": traceback.format_exc(), "embeddings": [], "device": None, "requestedDevice": os.environ.get('THREADFLO_VISION_DEVICE', 'auto'), "fallbackReason": None}
     if not request.get("skipDino"):

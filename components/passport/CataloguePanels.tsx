@@ -1,11 +1,15 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
+import { useCatalogueContext } from "@/lib/use-catalogue-context";
+export { useCatalogueContext } from "@/lib/use-catalogue-context";
 import { captureJSON } from "@/lib/smart-capture/client";
 import type { CatalogueContext } from "@/lib/item-master-contract";
 import { Code128Svg } from "@/components/os/ProductPassportLabel";
 import { PrintLabelsButton } from "@/components/bridge/PrintLabelsButton";
 import { Sheet } from "@/components/threadflo/ui";
+import { PermanentLabels } from "@/components/threadflo/PermanentLabels";
+import { ItemTaxProfile } from "@/components/master/ItemTaxProfile";
 
 export const catalogueMoney = (n: number | null | undefined) =>
   n == null
@@ -13,41 +17,21 @@ export const catalogueMoney = (n: number | null | undefined) =>
     : new Intl.NumberFormat("en-IN", {
         style: "currency",
         currency: "INR",
+        minimumFractionDigits: 0,
         maximumFractionDigits: 2,
       }).format(n);
-export function useCatalogueContext(id: string) {
-  const [data, setData] = useState<CatalogueContext | null>(null),
-    [error, setError] = useState(""),
-    [version, setVersion] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    setData(null);
-    setError("");
-    void fetch(`/api/item-master?product=${encodeURIComponent(id)}`, {
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then(async (r) => {
-        const b = await r.json();
-        if (!r.ok) throw Error(b.error || "Catalogue unavailable");
-        return b as CatalogueContext;
-      })
-      .then((value) => {
-        if (!controller.signal.aborted) setData(value);
-      })
-      .catch((e) => {
-        if (!controller.signal.aborted) setError(e.message);
-      });
-    return () => controller.abort();
-  }, [id, version]);
-  return { data, error, reload: () => setVersion((v) => v + 1) };
-}
 export function CataloguePricing({
   data,
   onSaved,
+  more,
+  variantTitle,
+  onClose,
 }: {
   data: CatalogueContext;
   onSaved: () => void;
+  more?: boolean;
+  variantTitle?: string;
+  onClose?: () => void;
 }) {
   const [open, setOpen] = useState(false),
     [priceKind, setPriceKind] = useState("price"),
@@ -70,6 +54,7 @@ export function CataloguePricing({
       await captureJSON("/api/item-master", request);
       pending.current = null;
       setOpen(false);
+      onClose?.();
       onSaved();
       window.dispatchEvent(new Event("catalogue-changed"));
     } catch (e) {
@@ -80,6 +65,71 @@ export function CataloguePricing({
       setBusy(false);
     }
   }
+  if (more)
+    return (
+      <Sheet
+        title="Edit default price"
+        paused={busy || Boolean(pending.current)}
+        onClose={() => {
+          if (!busy && !pending.current) onClose?.();
+        }}
+      >
+        <div className="more-price-editor">
+          <div className="more-price-identity">
+            <strong>{variantTitle}</strong>
+            <small>{data.code || "Code not set"}</small>
+          </div>
+          <label className="im-field">
+            New default selling price
+            <span className="more-price-amount">
+              <span aria-hidden="true">₹</span>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={pending.current ? String(pending.current.amount) : value}
+                disabled={
+                  busy || Boolean(pending.current) || !data.price.editable
+                }
+                onChange={(event) => setValue(event.target.value)}
+              />
+            </span>
+          </label>
+          <small>
+            Current default:{" "}
+            {data.defaultPrice === undefined
+              ? "Unavailable"
+              : catalogueMoney(data.defaultPrice)}
+          </small>
+          <p className="more-caption">
+            Existing pieces and issued invoices retain their recorded prices.
+          </p>
+          {data.price.reason ? (
+            <p role="status" className="more-caption">
+              {data.price.reason}
+            </p>
+          ) : null}
+          {error ? <p role="alert">{error}</p> : null}
+          <button
+            className="tf-button tf-primary"
+            disabled={
+              !data.price.editable ||
+              busy ||
+              value === "" ||
+              !Number.isFinite(Number(value)) ||
+              Number(value) < 0
+            }
+            onClick={() => void save()}
+          >
+            {busy
+              ? "Saving…"
+              : pending.current
+                ? "Retry same save"
+                : "Save default price"}
+          </button>
+        </div>
+      </Sheet>
+    );
   return (
     <>
       <section className="im-panel">
@@ -124,43 +174,78 @@ export function CataloguePricing({
           ) : null}
         </div>
       </section>
-      {data.wholesale ? <section className="im-panel">
-        <header><h2>Wholesale selling price</h2>
-          {data.wholesale.editable ? <button onClick={() => {
-            setPriceKind(String(pending.current?.action || "wholesale_price"));
-            setValue(pending.current ? String(pending.current.amount) : data.wholesale?.amount == null ? "" : String(data.wholesale.amount));
-            setError(""); setOpen(true);
-          }}>Edit wholesale price</button> : null}
-        </header>
-        <div className="im-panel-body"><strong className="im-price">{catalogueMoney(data.wholesale.amount)}</strong>
-          <p className="im-muted">GST inclusive · new wholesale sales only. Recorded invoices stay unchanged.</p>
-        </div>
-      </section> : null}
+      {data.wholesale ? (
+        <section className="im-panel">
+          <header>
+            <h2>Wholesale selling price</h2>
+            {data.wholesale.editable ? (
+              <button
+                onClick={() => {
+                  setPriceKind(
+                    String(pending.current?.action || "wholesale_price"),
+                  );
+                  setValue(
+                    pending.current
+                      ? String(pending.current.amount)
+                      : data.wholesale?.amount == null
+                        ? ""
+                        : String(data.wholesale.amount),
+                  );
+                  setError("");
+                  setOpen(true);
+                }}
+              >
+                Edit wholesale price
+              </button>
+            ) : null}
+          </header>
+          <div className="im-panel-body">
+            <strong className="im-price">
+              {catalogueMoney(data.wholesale.amount)}
+            </strong>
+            <p className="im-muted">
+              GST inclusive · new wholesale sales only. Recorded invoices stay
+              unchanged.
+            </p>
+          </div>
+        </section>
+      ) : null}
       <h2 className="im-section-title">Recent price changes</h2>
       {data.history
         .filter((e) => e.action === "price" || e.action === "wholesale_price")
         .map((e) => (
           <div className="im-timeline" key={e.id}>
-            <b>{e.action === "wholesale_price" ? "Wholesale" : "Retail"} · {catalogueMoney(e.after as number)}</b>
+            <b>
+              {e.action === "wholesale_price" ? "Wholesale" : "Retail"} ·{" "}
+              {catalogueMoney(e.after as number)}
+            </b>
             <small>
               {new Date(e.at).toLocaleString()} · {e.actor}
             </small>
           </div>
         ))}
-      {!data.history.some((e) => e.action === "price" || e.action === "wholesale_price") ? (
+      {!data.history.some(
+        (e) => e.action === "price" || e.action === "wholesale_price",
+      ) ? (
         <p className="im-muted">
           No recorded price changes in this catalogue history.
         </p>
       ) : null}
       {open ? (
         <Sheet
-          title={priceKind === "wholesale_price" ? "Edit wholesale price" : "Edit selling price"}
+          title={
+            priceKind === "wholesale_price"
+              ? "Edit wholesale price"
+              : "Edit selling price"
+          }
           onClose={() => {
             if (!busy) setOpen(false);
           }}
         >
           <label className="im-field">
-            {priceKind === "wholesale_price" ? "Wholesale rate (GST inclusive)" : data.price.source}
+            {priceKind === "wholesale_price"
+              ? "Wholesale rate (GST inclusive)"
+              : data.price.source}
             <input
               type="number"
               min="0"
@@ -196,153 +281,148 @@ export function CataloguePricing({
     </>
   );
 }
+
+/** Compact approved projection; the existing editor still authorises each rate. */
+export function MoreCataloguePricing({
+  data,
+  onSaved,
+  onHistory,
+}: {
+  data: CatalogueContext;
+  onSaved: () => void;
+  onHistory: () => void;
+}) {
+  const [selected, setSelected] = useState("");
+  const target = useCatalogueContext(selected || data.id);
+  const variants = data.variants.filter(
+    (row) => row.id !== data.parentId && (data.parentId || row.id !== data.id),
+  );
+  const rows = variants.length
+    ? variants
+    : [
+        data.variants.find((row) => row.id === data.id) || {
+          id: data.id,
+          title: "This item",
+          code: data.code,
+          selected: true,
+          colour: undefined,
+          size: undefined,
+          defaultPrice: data.defaultPrice,
+        },
+      ];
+  return (
+    <>
+      <h3 className="more-caption more-section-label">
+        Default selling prices
+      </h3>
+      <div className="more-price-list">
+        {rows.map((row) => (
+          <button
+            className="more-menu-row"
+            key={row.id}
+            onClick={() => setSelected(row.id)}
+          >
+            <span>
+              <strong>
+                {[row.colour, row.size].filter(Boolean).join(" / ") ||
+                  row.title}
+              </strong>
+              <small>{row.code || "Code not set"}</small>
+            </span>
+            <span className="more-price-value">
+              {row.defaultPrice === undefined
+                ? "Unavailable"
+                : catalogueMoney(row.defaultPrice)}
+            </span>
+            <span aria-hidden="true">›</span>
+          </button>
+        ))}
+      </div>
+      <p className="more-caption">
+        Default changes are restricted where older stock could inherit the new
+        rate.
+      </p>
+      <h3 className="more-caption more-section-label">Tax</h3>
+      <ItemTaxProfile productId={data.id} more />
+      <h3 className="more-caption more-section-label">History</h3>
+      <button className="more-menu-row" onClick={onHistory}>
+        <span>
+          <strong>Price history</strong>
+          <small>Recorded default price changes</small>
+        </span>
+        <span aria-hidden="true">›</span>
+      </button>
+      {selected && target.data && target.data.id === selected ? (
+        <CataloguePricing
+          key={selected}
+          data={target.data}
+          more
+          variantTitle={rows.find((row) => row.id === selected)?.title}
+          onClose={() => setSelected("")}
+          onSaved={() => {
+            target.reload();
+            onSaved();
+          }}
+        />
+      ) : null}
+      {selected && !target.data && !target.error ? (
+        <p role="status">Loading price…</p>
+      ) : null}
+      {selected && target.error ? (
+        <p role="alert">
+          {target.error}
+          <button onClick={target.reload}>Retry price</button>
+          <button onClick={() => setSelected("")}>Cancel</button>
+        </p>
+      ) : null}
+    </>
+  );
+}
 export function CatalogueCodes({
   data,
   title,
+  entity,
 }: {
   data: CatalogueContext;
   title: string;
+  entity: string;
 }) {
-  const [printing, setPrinting] = useState(false),
-    [correction, setCorrection] = useState(false),
-    [count, setCount] = useState(1);
-  const key = useRef("");
-  const valid = Boolean(
-    data.code && data.barcode && /^[\x20-\x7e]+$/.test(data.barcode),
-  );
   return (
     <>
-      <section className="im-panel">
-        <header>
-          <h2>Codes & labels</h2>
-          <span className="im-tag">
-            {data.code ? "Assigned" : "Code pending"}
-          </span>
-        </header>
-        <div className="im-panel-body">
-          <p className="im-muted">Canonical internal code</p>
-          <strong>{data.code || "Code pending"}</strong>
-          {valid ? (
-            <div className="im-label">
-              <b>{title}</b>
-              <Code128Svg value={data.barcode!} />
-              <small>{data.barcode}</small>
-            </div>
-          ) : (
-            <p className="im-notice">
-              No printable canonical barcode is available. Opening this page
-              never allocates a code.
-            </p>
-          )}
-          {valid ? (
-            <button
-              className="tf-button tf-primary"
-              onClick={() => {
-                key.current = crypto.randomUUID();
-                setPrinting(true);
-              }}
-            >
-              Print / reprint labels
-            </button>
-          ) : null}
-        </div>
-      </section>
+      <div className="more-fact">
+        <span>Business display code</span>
+        <strong>{data.code || "Code not set"}</strong>
+      </div>
+      <PermanentLabels
+        product={data.id}
+        entity={entity}
+        title={title}
+        code={data.code || ""}
+      />
       <section className="im-panel">
         <header>
           <h2>Supplier aliases</h2>
         </header>
         <div className="im-panel-body">
           {data.aliases.length ? (
-            data.aliases.map((a) => (
-              <div className="im-data-row" key={`${a.supplierId}:${a.code}`}>
-                <b>{a.code}</b>
-                <small>
-                  {a.source}
-                  {a.supplierId ? ` · Supplier ${a.supplierId}` : ""}
-                </small>
+            data.aliases.map((alias) => (
+              <div
+                className="im-data-row"
+                key={`${alias.supplierId}:${alias.code}`}
+              >
+                <strong>{alias.code}</strong>
+                <small>{alias.source}</small>
               </div>
             ))
           ) : (
             <p className="im-muted">No supplier alias recorded.</p>
           )}
           <p className="im-muted">
-            Supplier references remain separate from the internal code. Add or
-            match them through Purchase.
+            Supplier references, display codes and permanent stock barcodes
+            retain their own identities.
           </p>
         </div>
       </section>
-      <button className="im-link-row" onClick={() => setCorrection(true)}>
-        Code correction safeguards
-      </button>
-      {correction ? (
-        <Sheet
-          title="Protected code correction"
-          onClose={() => setCorrection(false)}
-        >
-          <p className="im-notice">
-            This code may appear on printed labels and historical records.
-            Direct editing is disabled.
-          </p>
-          <p>
-            A correction requires the canonical code service to validate
-            uniqueness and retain old aliases. That correction workflow is not
-            yet available here; no change has been submitted.
-          </p>
-          <button className="tf-button" onClick={() => setCorrection(false)}>
-            Keep existing code
-          </button>
-        </Sheet>
-      ) : null}
-      {printing ? (
-        <Sheet title="Print labels" onClose={() => setPrinting(false)}>
-          <div className="im-label">
-            <b>{title}</b>
-            <Code128Svg value={data.barcode!} />
-            <small>{data.code}</small>
-          </div>
-          <label className="im-field">
-            Number of copies
-            <input
-              type="number"
-              min="1"
-              max="100"
-              value={count}
-              onChange={(e) => {
-                key.current = crypto.randomUUID();
-                setCount(Number(e.target.value));
-              }}
-            />
-          </label>
-          <p className="im-notice">
-            Reuses the existing barcode. This does not receive stock or create a
-            product.
-          </p>
-          {Number.isInteger(count) && count > 0 && count <= 100 ? (
-            <PrintLabelsButton
-              request={() => ({
-                idempotencyKey: `catalogue:${data.id}:${key.current}`,
-                title,
-                entityType: "product",
-                entityId: data.id,
-                templateKind: "product",
-                labels: [
-                  {
-                    copies: count,
-                    fields: {
-                      barcode: data.barcode!,
-                      sku: data.code,
-                      item_name: title,
-                      product_id: data.id,
-                    },
-                  },
-                ],
-              })}
-            />
-          ) : (
-            <p role="alert">Choose 1–100 copies.</p>
-          )}
-        </Sheet>
-      ) : null}
     </>
   );
 }

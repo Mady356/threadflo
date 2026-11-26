@@ -1,0 +1,74 @@
+diff --git a/components/threadflo/retail/PurchaseMasterReference.tsx b/components/threadflo/retail/PurchaseMasterReference.tsx
+new file mode 100644
+--- /dev/null
++++ b/components/threadflo/retail/PurchaseMasterReference.tsx
+@@ -0,0 +1,48 @@
++"use client";
++import { TaskHeader, ActionLink, NavigationAction } from "../ui";
++import "./purchase-master-reference.css";
++
++// Integration proposal for More #33. The owning route supplies already-authorized
++// canonical data and callbacks. Importing this module changes no default route.
++type Link = { href: string; label: string; detail?: string };
++export type PurchaseItemReferenceProps = {
++  name: string; code: string; photoUrl?: string; onBack: () => void;
++  editHref?: string; addVariantHref?: string;
++  variants: { id: string; label: string; code: string; available: string; href: string }[];
++  pricing: Link; stock: Link; activity: Link;
++};
++export function PurchaseItemReference(p: PurchaseItemReferenceProps) {
++  return <main className="purchase-master-reference">
++    <TaskHeader title="Item details" onBack={p.onBack} />
++    <div className="purchase-master-reference-content">
++      {p.photoUrl ? <img className="purchase-master-reference-photo" src={p.photoUrl} alt={p.name} /> : null}
++      <div className="purchase-master-reference-name"><h1>{p.name}</h1>{p.editHref ? <ActionLink variant="navigation" href={p.editHref}>Edit</ActionLink> : null}</div>
++      <small>{p.code}</small>
++      <div className="purchase-master-reference-name"><small>Variants</small>{p.addVariantHref ? <ActionLink variant="navigation" href={p.addVariantHref}>+ Add variant</ActionLink> : null}</div>
++      {p.variants.map(v => <ActionLink className="purchase-master-reference-variant" variant="navigation" key={v.id} href={v.href}>
++        <span>{v.label}<small>{v.code}</small></span><small>{v.available}</small><span aria-hidden="true">›</span>
++      </ActionLink>)}
++      <small>About this design</small>
++      {[p.pricing,p.stock,p.activity].map(link => <ReferenceLink key={link.href} {...link} />)}
++    </div>
++  </main>;
++}
++export type PurchaseSupplierReferenceProps = {
++  name: string; code: string; initials: string; phone?: string; state?: string;
++  onBack: () => void; edit?: () => void;
++  purchases: Link; account: Link; tax: Link;
++};
++export function PurchaseSupplierReference(p: PurchaseSupplierReferenceProps) {
++  return <main className="purchase-master-reference">
++    <TaskHeader title="Supplier details" onBack={p.onBack} action={p.edit ? <NavigationAction onClick={p.edit}>Edit</NavigationAction> : undefined} />
++    <div className="purchase-master-reference-content purchase-master-reference-supplier">
++      <div className="purchase-master-reference-supplier-name"><span aria-hidden="true">{p.initials}</span><div><h1>{p.name}</h1><small>{p.code}</small></div></div>
++      <div><small>Phone</small><p>{p.phone || "Not recorded"}</p></div>
++      <div><small>State</small><p>{p.state || "Not recorded"}</p></div>
++      {[p.purchases,p.account,p.tax].map(link => <ReferenceLink key={link.href} {...link} />)}
++    </div>
++  </main>;
++}
++function ReferenceLink(p: Link) {
++  return <ActionLink className="purchase-master-reference-link" variant="navigation" href={p.href}><span>{p.label}{p.detail ? <small>{p.detail}</small> : null}</span><span aria-hidden="true">›</span></ActionLink>;
++}
+diff --git a/components/threadflo/retail/purchase-master-reference.css b/components/threadflo/retail/purchase-master-reference.css
+new file mode 100644
+--- /dev/null
++++ b/components/threadflo/retail/purchase-master-reference.css
+@@ -0,0 +1,16 @@
++.purchase-master-reference { min-height: 100dvh; background: var(--tf-card); color: var(--tf-ink); }
++.purchase-master-reference-content { padding: 14px 18px 22px; display: flex; flex-direction: column; gap: 16px; }
++.purchase-master-reference h1 { margin: 0; font: 600 20px/28px var(--tf-font); }
++.purchase-master-reference small { display: block; color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
++.purchase-master-reference-photo { width: 100%; height: 188px; object-fit: contain; border-radius: 12px; background: var(--tf-background); }
++.purchase-master-reference-name { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
++.purchase-master-reference-variant { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 12px; border: 1px solid var(--tf-border); border-radius: 10px; text-align: left; }
++.purchase-master-reference-variant > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
++.purchase-master-reference-variant small { margin-top: 4px; }
++.purchase-master-reference-link { display: flex; align-items: center; justify-content: space-between; min-height: 62px; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--tf-border); text-align: left; }
++.purchase-master-reference-link small { margin-top: 7px; }
++.purchase-master-reference-supplier { padding: 26px 16px; gap: 24px; }
++.purchase-master-reference-supplier-name { display: flex; gap: 12px; align-items: center; }
++.purchase-master-reference-supplier-name > span { width: 56px; height: 56px; display: grid; place-items: center; background: var(--tf-primary-soft); border-radius: 18px; }
++.purchase-master-reference-supplier-name small { margin-top: 4px; }
++.purchase-master-reference-supplier p { margin: 6px 0 0; font: 400 14px/20px var(--tf-font); }

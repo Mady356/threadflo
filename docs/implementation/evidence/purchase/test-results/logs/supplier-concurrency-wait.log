@@ -1,0 +1,1 @@
+PASS native supplier creation: observed READ COMMITTED advisory-lock wait sees the committed winner; different-UUID GST/name races have one winner; request-UUID races/replay, historical ambiguity, tenant/role denial, invoker-only grants and zero purchase/stock/accounting effects.

@@ -1,0 +1,1 @@
+PASS migration 039: repeatable, JS-equivalent stock buckets, held/reserved overlap, customer-owned/rework exclusion, grouped current custody, tenant isolation, service-only access, >10k units with bounded response.

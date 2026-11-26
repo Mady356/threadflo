@@ -1,0 +1,218 @@
+{
+  "savedAt": "2026-11-24T08:08:11.063Z",
+  "productionProject": "hedaspnaeqwekzdeuukd",
+  "productionStatus": "ACTIVE_HEALTHY",
+  "baselineReadScope": "Catalog metadata only",
+  "exactSqlSha256": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930",
+  "vercel": {
+    "teamId": "team_X9ojBSiR6rCGtpB1viq9Uumg",
+    "teams": {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"result\": {\n    \"teams\": [],\n    \"pagination\": {\n      \"count\": 0\n    }\n  }\n}"
+          }
+        ],
+        "structuredContent": null,
+        "isError": false
+      }
+    },
+    "projectInspection": {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"error\":{\"message\":\"Vercel API request failed (403: forbidden). Not authorized: Trying to access resource under scope \\\"satvaseekr\\\". You must re-authenticate to this scope or use a token with access to this scope.\",\"recovery\":\"Call authorize_team_access (or authorize_team_sso if that is the available tool) with this teamId and show the user the returned link. After they approve team access and complete SSO if required, retry the same request with this connection. Do not ask them to reconnect.\",\"remediation\":{\"actor\":\"agent\",\"action\":\"authorize_team_access\"},\"status\":403,\"code\":\"forbidden\",\"operation\":\"GET /v9/projects/{idOrName}\",\"saml\":false,\"ssoEnforced\":false,\"scope\":\"satvaseekr\",\"teamId\":\"team_X9ojBSiR6rCGtpB1viq9Uumg\",\"requestId\":\"iad1:sfo1:iad1:sfo1::vq6pr-1795507441985-441f37e851bd\"},\"cliFallback\":{\"commandTemplate\":\"vercel --scope {teamSlugOrId} project inspect {projectName}\",\"guidance\":\"Call authorize_team_access (or authorize_team_sso if that is the available tool) with this teamId and show the user the returned link. After they approve team access and complete SSO if required, retry the same request with this connection. Do not ask them to reconnect.\",\"kind\":\"api\",\"argv\":[\"vercel\",\"api\",\"/v9/projects/{idOrName}\",\"--method\",\"GET\"],\"help\":\"vercel project inspect --help\",\"limitations\":\"Same endpoint and method only after translating inputs. --input preserves JSON object bodies, not top-level arrays or primitives; use MCP for those forms. CLI authentication and default team can differ. JSONL stays text instead of MCP aggregation; response field selection, bounds and error handling differ.\",\"nativeAlternative\":{\"argv\":[\"vercel\",\"--scope\",\"{teamSlugOrId}\",\"project\",\"inspect\",\"{projectName}\"],\"help\":[\"vercel\",\"project\",\"inspect\",\"--help\"],\"limitations\":\"Uses GET /v9/projects/{idOrName}, then summarizes different fields than MCP. Resolve the project in the intended team; JSON output is also a summary.\"},\"contextBindings\":{\"teamId\":\"teamId\",\"projectId\":\"idOrName\"},\"instructions\":\"Replace path placeholders with URL-encoded values. Add query inputs to the URL (repeat the key for arrays; omit null/undefined), headers with --header, and a JSON object body file with --input. Preserve schema defaults and coercions; an omitted optional JSON body on POST/PUT/PATCH is {} in MCP. Set teamId explicitly when supported; a slug alone does not override the CLI default team. Preserve required inputs and scoped context. Do not use -F for query parameters or --paginate unless all pages are intended. Native alternatives have limited input/output parity.\",\"inputs\":[{\"key\":\"idOrName\",\"name\":\"idOrName\",\"location\":\"path\",\"required\":true},{\"key\":\"teamId\",\"name\":\"teamId\",\"location\":\"query\",\"required\":false},{\"key\":\"slug\",\"name\":\"slug\",\"location\":\"query\",\"required\":false}],\"targetInstructions\":\"Fill team/project placeholders from tool inputs or route context and apply explicit scope selectors. Reuse known IDs without identity/team probes; discover only missing scope or diagnose a CLI access/not-found error. Never use a different CLI default.\",\"context\":{\"teamId\":\"team_X9ojBSiR6rCGtpB1viq9Uumg\"}}}"
+          }
+        ],
+        "structuredContent": {
+          "error": {
+            "message": "Vercel API request failed (403: forbidden). Not authorized: Trying to access resource under scope \"satvaseekr\". You must re-authenticate to this scope or use a token with access to this scope.",
+            "recovery": "Call authorize_team_access (or authorize_team_sso if that is the available tool) with this teamId and show the user the returned link. After they approve team access and complete SSO if required, retry the same request with this connection. Do not ask them to reconnect.",
+            "remediation": {
+              "actor": "agent",
+              "action": "authorize_team_access"
+            },
+            "status": 403,
+            "code": "forbidden",
+            "operation": "GET /v9/projects/{idOrName}",
+            "saml": false,
+            "ssoEnforced": false,
+            "scope": "satvaseekr",
+            "teamId": "team_X9ojBSiR6rCGtpB1viq9Uumg",
+            "requestId": "iad1:sfo1:iad1:sfo1::vq6pr-1795507441985-441f37e851bd"
+          },
+          "cliFallback": {
+            "commandTemplate": "vercel --scope {teamSlugOrId} project inspect {projectName}",
+            "guidance": "Call authorize_team_access (or authorize_team_sso if that is the available tool) with this teamId and show the user the returned link. After they approve team access and complete SSO if required, retry the same request with this connection. Do not ask them to reconnect.",
+            "kind": "api",
+            "argv": [
+              "vercel",
+              "api",
+              "/v9/projects/{idOrName}",
+              "--method",
+              "GET"
+            ],
+            "help": "vercel project inspect --help",
+            "limitations": "Same endpoint and method only after translating inputs. --input preserves JSON object bodies, not top-level arrays or primitives; use MCP for those forms. CLI authentication and default team can differ. JSONL stays text instead of MCP aggregation; response field selection, bounds and error handling differ.",
+            "nativeAlternative": {
+              "argv": [
+                "vercel",
+                "--scope",
+                "{teamSlugOrId}",
+                "project",
+                "inspect",
+                "{projectName}"
+              ],
+              "help": [
+                "vercel",
+                "project",
+                "inspect",
+                "--help"
+              ],
+              "limitations": "Uses GET /v9/projects/{idOrName}, then summarizes different fields than MCP. Resolve the project in the intended team; JSON output is also a summary."
+            },
+            "contextBindings": {
+              "teamId": "teamId",
+              "projectId": "idOrName"
+            },
+            "instructions": "Replace path placeholders with URL-encoded values. Add query inputs to the URL (repeat the key for arrays; omit null/undefined), headers with --header, and a JSON object body file with --input. Preserve schema defaults and coercions; an omitted optional JSON body on POST/PUT/PATCH is {} in MCP. Set teamId explicitly when supported; a slug alone does not override the CLI default team. Preserve required inputs and scoped context. Do not use -F for query parameters or --paginate unless all pages are intended. Native alternatives have limited input/output parity.",
+            "inputs": [
+              {
+                "key": "idOrName",
+                "name": "idOrName",
+                "location": "path",
+                "required": true
+              },
+              {
+                "key": "teamId",
+                "name": "teamId",
+                "location": "query",
+                "required": false
+              },
+              {
+                "key": "slug",
+                "name": "slug",
+                "location": "query",
+                "required": false
+              }
+            ],
+            "targetInstructions": "Fill team/project placeholders from tool inputs or route context and apply explicit scope selectors. Reuse known IDs without identity/team probes; discover only missing scope or diagnose a CLI access/not-found error. Never use a different CLI default.",
+            "context": {
+              "teamId": "team_X9ojBSiR6rCGtpB1viq9Uumg"
+            }
+          },
+          "error_code": "INVALID_ARGUMENT"
+        },
+        "isError": true
+      }
+    },
+    "deploymentInspection": {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"error\":{\"message\":\"Vercel API request failed (403: forbidden). Not authorized: Trying to access resource under scope \\\"satvaseekr\\\". You must re-authenticate to this scope or use a token with access to this scope.\",\"recovery\":\"Call authorize_team_access (or authorize_team_sso if that is the available tool) with this teamId and show the user the returned link. After they approve team access and complete SSO if required, retry the same request with this connection. Do not ask them to reconnect.\",\"remediation\":{\"actor\":\"agent\",\"action\":\"authorize_team_access\"},\"status\":403,\"code\":\"forbidden\",\"operation\":\"GET /v13/deployments/{idOrUrl}\",\"saml\":false,\"ssoEnforced\":false,\"scope\":\"satvaseekr\",\"teamId\":\"team_X9ojBSiR6rCGtpB1viq9Uumg\",\"requestId\":\"iad1:sfo1:iad1:sfo1::vqlww-1795507442312-1934a1985dd9\"},\"cliFallback\":{\"commandTemplate\":\"vercel --scope {teamSlugOrId} inspect {deploymentIdOrUrl}\",\"guidance\":\"Call authorize_team_access (or authorize_team_sso if that is the available tool) with this teamId and show the user the returned link. After they approve team access and complete SSO if required, retry the same request with this connection. Do not ask them to reconnect.\",\"kind\":\"api\",\"argv\":[\"vercel\",\"api\",\"/v13/deployments/{idOrUrl}\",\"--method\",\"GET\"],\"help\":\"vercel inspect --help\",\"limitations\":\"Same endpoint and method only after translating inputs. --input preserves JSON object bodies, not top-level arrays or primitives; use MCP for those forms. CLI authentication and default team can differ. JSONL stays text instead of MCP aggregation; response field selection, bounds and error handling differ.\",\"nativeAlternative\":{\"argv\":[\"vercel\",\"--scope\",\"{teamSlugOrId}\",\"inspect\",\"{deploymentIdOrUrl}\"],\"help\":[\"vercel\",\"inspect\",\"--help\"],\"limitations\":\"Uses GET /v13/deployments plus build lookups. CLI and handwritten MCP select different response fields; API-only options are not mapped.\"},\"contextBindings\":{\"teamId\":\"teamId\"},\"instructions\":\"Replace path placeholders with URL-encoded values. Add query inputs to the URL (repeat the key for arrays; omit null/undefined), headers with --header, and a JSON object body file with --input. Preserve schema defaults and coercions; an omitted optional JSON body on POST/PUT/PATCH is {} in MCP. Set teamId explicitly when supported; a slug alone does not override the CLI default team. Preserve required inputs and scoped context. Do not use -F for query parameters or --paginate unless all pages are intended. Native alternatives have limited input/output parity.\",\"inputs\":[{\"key\":\"idOrUrl\",\"name\":\"idOrUrl\",\"location\":\"path\",\"required\":true},{\"key\":\"withGitRepoInfo\",\"name\":\"withGitRepoInfo\",\"location\":\"query\",\"required\":false},{\"key\":\"teamId\",\"name\":\"teamId\",\"location\":\"query\",\"required\":false},{\"key\":\"slug\",\"name\":\"slug\",\"location\":\"query\",\"required\":false}],\"targetInstructions\":\"Fill team/project placeholders from tool inputs or route context and apply explicit scope selectors. Reuse known IDs without identity/team probes; discover only missing scope or diagnose a CLI access/not-found error. Never use a different CLI default.\",\"context\":{\"teamId\":\"team_X9ojBSiR6rCGtpB1viq9Uumg\"}}}"
+          }
+        ],
+        "structuredContent": {
+          "error": {
+            "message": "Vercel API request failed (403: forbidden). Not authorized: Trying to access resource under scope \"satvaseekr\". You must re-authenticate to this scope or use a token with access to this scope.",
+            "recovery": "Call authorize_team_access (or authorize_team_sso if that is the available tool) with this teamId and show the user the returned link. After they approve team access and complete SSO if required, retry the same request with this connection. Do not ask them to reconnect.",
+            "remediation": {
+              "actor": "agent",
+              "action": "authorize_team_access"
+            },
+            "status": 403,
+            "code": "forbidden",
+            "operation": "GET /v13/deployments/{idOrUrl}",
+            "saml": false,
+            "ssoEnforced": false,
+            "scope": "satvaseekr",
+            "teamId": "team_X9ojBSiR6rCGtpB1viq9Uumg",
+            "requestId": "iad1:sfo1:iad1:sfo1::vqlww-1795507442312-1934a1985dd9"
+          },
+          "cliFallback": {
+            "commandTemplate": "vercel --scope {teamSlugOrId} inspect {deploymentIdOrUrl}",
+            "guidance": "Call authorize_team_access (or authorize_team_sso if that is the available tool) with this teamId and show the user the returned link. After they approve team access and complete SSO if required, retry the same request with this connection. Do not ask them to reconnect.",
+            "kind": "api",
+            "argv": [
+              "vercel",
+              "api",
+              "/v13/deployments/{idOrUrl}",
+              "--method",
+              "GET"
+            ],
+            "help": "vercel inspect --help",
+            "limitations": "Same endpoint and method only after translating inputs. --input preserves JSON object bodies, not top-level arrays or primitives; use MCP for those forms. CLI authentication and default team can differ. JSONL stays text instead of MCP aggregation; response field selection, bounds and error handling differ.",
+            "nativeAlternative": {
+              "argv": [
+                "vercel",
+                "--scope",
+                "{teamSlugOrId}",
+                "inspect",
+                "{deploymentIdOrUrl}"
+              ],
+              "help": [
+                "vercel",
+                "inspect",
+                "--help"
+              ],
+              "limitations": "Uses GET /v13/deployments plus build lookups. CLI and handwritten MCP select different response fields; API-only options are not mapped."
+            },
+            "contextBindings": {
+              "teamId": "teamId"
+            },
+            "instructions": "Replace path placeholders with URL-encoded values. Add query inputs to the URL (repeat the key for arrays; omit null/undefined), headers with --header, and a JSON object body file with --input. Preserve schema defaults and coercions; an omitted optional JSON body on POST/PUT/PATCH is {} in MCP. Set teamId explicitly when supported; a slug alone does not override the CLI default team. Preserve required inputs and scoped context. Do not use -F for query parameters or --paginate unless all pages are intended. Native alternatives have limited input/output parity.",
+            "inputs": [
+              {
+                "key": "idOrUrl",
+                "name": "idOrUrl",
+                "location": "path",
+                "required": true
+              },
+              {
+                "key": "withGitRepoInfo",
+                "name": "withGitRepoInfo",
+                "location": "query",
+                "required": false
+              },
+              {
+                "key": "teamId",
+                "name": "teamId",
+                "location": "query",
+                "required": false
+              },
+              {
+                "key": "slug",
+                "name": "slug",
+                "location": "query",
+                "required": false
+              }
+            ],
+            "targetInstructions": "Fill team/project placeholders from tool inputs or route context and apply explicit scope selectors. Reuse known IDs without identity/team probes; discover only missing scope or diagnose a CLI access/not-found error. Never use a different CLI default.",
+            "context": {
+              "teamId": "team_X9ojBSiR6rCGtpB1viq9Uumg"
+            }
+          },
+          "error_code": "INVALID_ARGUMENT"
+        },
+        "isError": true
+      }
+    },
+    "access": "UNVERIFIED; owner approval of team access required",
+    "branchExclusionsVerifiedLocally": true
+  },
+  "backup": {
+    "restorePoint": "UNVERIFIED",
+    "verifier": "UNASSIGNED",
+    "restoreOperator": "UNASSIGNED",
+    "authorizedDeploymentOperator": "UNASSIGNED",
+    "changeWindow": "UNASSIGNED",
+    "ownerAuthorization": "NOT GRANTED"
+  }
+}

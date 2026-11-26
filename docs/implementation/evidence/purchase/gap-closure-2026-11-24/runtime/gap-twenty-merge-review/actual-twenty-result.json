@@ -1,0 +1,92 @@
+{
+  "result": "PASS",
+  "purchase": "e4c693ba-4a22-419f-ace8-b8c3d9d3ab6a",
+  "originalDraft": "85cb1b76-33c2-41fb-aad5-a721a5acf711",
+  "actor": "2fcd3d32-167c-4252-92e9-d4edcfa3dae0",
+  "invoiceTotal": 9240,
+  "invoiced": 20,
+  "initialPhysicalPieces": 16,
+  "laterPhysicalPieces": 4,
+  "finalPhysicalPieces": 20,
+  "accountingEvents": 1,
+  "returnedPieces": 2,
+  "returnCredit": 1050,
+  "retainedPieces": 18,
+  "retainedCottonPieces": 10,
+  "correctionDelta": 105,
+  "manualPurchases": [
+    {
+      "id": "cd3e087e-738c-4da1-abdd-d6b4c1310834",
+      "kind": "new",
+      "total": 2940
+    },
+    {
+      "id": "cf40e71b-fbb4-4274-ab5e-c47730c8b0dd",
+      "kind": "existing",
+      "total": 6300
+    },
+    {
+      "id": "22387c63-6474-4002-9f61-a2fae87e0199",
+      "kind": "existing-single",
+      "total": 6300
+    }
+  ],
+  "exactReturnReplay": true,
+  "exactCorrectionReplay": true,
+  "linkedEvents": [
+    {
+      "id": "f658f291-97c0-4e9d-bbe4-e207a352b4a9",
+      "href": "/r/e4c693ba-4a22-419f-ace8-b8c3d9d3ab6a"
+    },
+    {
+      "id": "fe15ea3a-5076-4a09-9b82-9e3ff6468fa1",
+      "href": "/purchase/purchase-returns?purchase=e4c693ba-4a22-419f-ace8-b8c3d9d3ab6a&event=fe15ea3a-5076-4a09-9b82-9e3ff6468fa1"
+    },
+    {
+      "id": "5e35e463-9884-4983-bace-3233bd7e2ac0",
+      "href": "/purchase/purchase-returns?purchase=e4c693ba-4a22-419f-ace8-b8c3d9d3ab6a&event=fe15ea3a-5076-4a09-9b82-9e3ff6468fa1"
+    },
+    {
+      "id": "11d47bde-d187-4422-bdd7-ae032c08d2f9",
+      "href": "/purchase/purchase-returns?purchase=e4c693ba-4a22-419f-ace8-b8c3d9d3ab6a&mode=correction&event=11d47bde-d187-4422-bdd7-ae032c08d2f9"
+    }
+  ],
+  "sourceIdentityPreserved": true,
+  "permanentBarcodes": 20,
+  "exactConfirmationReplay": true,
+  "exactReceivingReplay": true,
+  "originalSources": [
+    {
+      "id": "c54ce54e-b070-4b20-8af3-f9e8af2785a2",
+      "url": "/api/capture/assets/c54ce54e-b070-4b20-8af3-f9e8af2785a2",
+      "mime": "image/png",
+      "sha256": "2ec84e4aeeb2c780c6f19f0be356dba69d53c7ec71c2b48b39f4f94c35284562",
+      "bytes": 112827
+    },
+    {
+      "id": "316cc58f-6cb9-48f6-9a22-444c4eb2a53e",
+      "url": "/api/capture/assets/316cc58f-6cb9-48f6-9a22-444c4eb2a53e",
+      "mime": "image/png",
+      "sha256": "8f9aa5e43df20f61f93607d786c14cf102aa792eb57cb765f4357330a6d0dda1",
+      "bytes": 122020
+    }
+  ],
+  "sourceNote": "Pre-existing repository supplier-page fixtures, byte-for-byte; values entered manually, not OCR.",
+  "pageErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "failedUiResponses": [
+    {
+      "path": "/api/purchase-invoices/share-post",
+      "status": 409,
+      "documentId": "1de058a7-751d-4ebf-8f83-13c098c410c9"
+    }
+  ],
+  "expectedRefusalDrafts": [
+    "1de058a7-751d-4ebf-8f83-13c098c410c9"
+  ],
+  "unexpectedConsoleErrors": [],
+  "unexpectedUiResponses": [],
+  "hostedProvidersVerified": false
+}

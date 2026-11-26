@@ -1,0 +1,18 @@
+AssertionError [ERR_ASSERTION]: Use a NEW isolated local database; see docs/GARMENT_WORKER.md
+    at main (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/visual-persistence-tests.ts:9:8)
+    at assert (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/visual-persistence-tests.ts:178:6)
+    at Object.<anonymous> (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/visual-persistence-tests.ts:178:90)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14)
+    at Object.transformer (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:3176)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Module._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at cjsLoader (node:internal/modules/esm/translators:309:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

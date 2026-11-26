@@ -1,0 +1,104 @@
+/* O41 task entry. Actual material handover fields remain below selected PRDs. */
+.production-task.production-issue-entry {
+  background: #f9f8fa;
+}
+.production-issue-entry > .tf-task-header {
+  height: 76px;
+  min-height: 76px;
+  padding: 16px 18px 14px;
+}
+.production-issue-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 20px 12px;
+  font: 400 12px / normal var(--tf-font);
+}
+.production-issue-content > * {
+  flex-shrink: 0;
+}
+.production-issue-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  padding: 10px;
+  background: var(--tf-card);
+  min-height: 58px;
+}
+.production-issue-field > span,
+.production-issue-field > label {
+  color: var(--tf-muted);
+  font: 400 10px/14px var(--tf-font);
+}
+.production-issue-field > input,
+.production-issue-field > select {
+  min-height: 18px;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  color: var(--tf-ink);
+  font: 500 13px/18px var(--tf-font);
+  width: 100%;
+  box-shadow: none;
+}
+.production-issue-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 11px;
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  background: var(--tf-card);
+  min-height: 63px;
+}
+.production-issue-dates > div {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 17px;
+}
+.production-issue-dates select {
+  border: 0;
+  padding: 0;
+  max-width: 45%;
+  min-height: 17px;
+  background: none;
+  color: var(--tf-muted);
+  font: 500 11px/17px var(--tf-font);
+}
+.production-issue-dates .tf-button {
+  margin: -13px 0;
+}
+.production-issue-dates > div:last-child {
+  padding-right: 44px;
+}
+.production-issue-dates > div:last-child > .tf-button {
+  position: absolute;
+  right: 0;
+}
+.production-issue-plan-search {
+  width: 100%;
+  min-height: 52px;
+  flex: none;
+  margin: 0;
+}
+.production-issue-dock {
+  flex: none;
+  min-height: 122px;
+  padding: 10px 20px 7px;
+  background: var(--tf-card);
+  border-top: 1px solid var(--tf-border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.production-issue-dock > .tf-button {
+  width: 100%;
+}

@@ -1,0 +1,2761 @@
+{
+  "database": "/threadflo_production_fixture_sales_bridge_combined_ui_c03",
+  "requests": [
+    {
+      "path": "/api/sales/orders",
+      "status": 200,
+      "body": {
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "operation": "b843a992-bd84-4abb-85a4-5046fcdb663b",
+        "action": "save",
+        "order": {
+          "id": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+          "entity": "20000000-0000-4000-8000-000000000004",
+          "reference": "",
+          "revision": 0,
+          "status": "open",
+          "customer": {
+            "id": "20000000-0000-4000-8000-000000000010",
+            "name": "Fictional customer A",
+            "phone": ""
+          },
+          "neededBy": "",
+          "lines": [
+            {
+              "id": "05763290-40fe-412b-8f1b-359715866fae",
+              "kind": "custom",
+              "name": "Fictional custom lehenga",
+              "code": "REF-LH12",
+              "colour": "Maroon",
+              "size": "M",
+              "referenceAssets": [],
+              "quantity": 2,
+              "unit": "pcs",
+              "estimatedRate": 1050,
+              "fulfilment": "Make",
+              "instructions": "Original customer 0 instructions",
+              "instructionVersion": 1,
+              "invoiced": 0,
+              "cancelled": 0
+            }
+          ]
+        }
+      },
+      "result": {
+        "order": {
+          "id": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+          "lines": [
+            {
+              "id": "05763290-40fe-412b-8f1b-359715866fae",
+              "code": "REF-LH12",
+              "kind": "custom",
+              "name": "Fictional custom lehenga",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Original customer 0 instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ],
+          "entity": "20000000-0000-4000-8000-000000000004",
+          "status": "open",
+          "customer": {
+            "id": "20000000-0000-4000-8000-000000000010",
+            "name": "Fictional customer A",
+            "phone": ""
+          },
+          "neededBy": "",
+          "revision": 1,
+          "reference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB"
+        },
+        "operation": "b843a992-bd84-4abb-85a4-5046fcdb663b"
+      }
+    },
+    {
+      "path": "/api/sales/orders",
+      "status": 200,
+      "body": {
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "operation": "4cbddeac-c085-4c61-9ba6-2855632ac7ca",
+        "action": "save",
+        "order": {
+          "id": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+          "entity": "20000000-0000-4000-8000-000000000004",
+          "reference": "",
+          "revision": 0,
+          "status": "open",
+          "customer": {
+            "id": "20000000-0000-4000-8000-000000000011",
+            "name": "Fictional customer B",
+            "phone": ""
+          },
+          "neededBy": "",
+          "lines": [
+            {
+              "id": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+              "kind": "custom",
+              "name": "Fictional custom lehenga",
+              "code": "REF-LH12",
+              "colour": "Maroon",
+              "size": "M",
+              "referenceAssets": [],
+              "quantity": 3,
+              "unit": "pcs",
+              "estimatedRate": 1050,
+              "fulfilment": "Make",
+              "instructions": "Original customer 1 instructions",
+              "instructionVersion": 1,
+              "invoiced": 0,
+              "cancelled": 0
+            }
+          ]
+        }
+      },
+      "result": {
+        "order": {
+          "id": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+          "lines": [
+            {
+              "id": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+              "code": "REF-LH12",
+              "kind": "custom",
+              "name": "Fictional custom lehenga",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 3,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Original customer 1 instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ],
+          "entity": "20000000-0000-4000-8000-000000000004",
+          "status": "open",
+          "customer": {
+            "id": "20000000-0000-4000-8000-000000000011",
+            "name": "Fictional customer B",
+            "phone": ""
+          },
+          "neededBy": "",
+          "revision": 1,
+          "reference": "SO/764EAF8D58BF465180C689C6CAD8BC4C"
+        },
+        "operation": "4cbddeac-c085-4c61-9ba6-2855632ac7ca"
+      }
+    },
+    {
+      "path": "/api/production/orders",
+      "status": 200,
+      "body": {
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "operationId": "70629a37-a8db-49ad-ae35-faac83ba9ac9",
+        "name": "Fictional two-customer batch",
+        "workType": "Stitching",
+        "due": "",
+        "planLines": [
+          {
+            "orderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+            "lineId": "05763290-40fe-412b-8f1b-359715866fae",
+            "revision": 1,
+            "quantity": 2
+          },
+          {
+            "orderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+            "lineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+            "revision": 1,
+            "quantity": 3
+          }
+        ],
+        "planDraft": {
+          "id": "3a6d201e-51cb-4553-9205-616d853a8b04",
+          "entity": "20000000-0000-4000-8000-000000000004",
+          "reference": "PRD/3A6D201E51CB4553",
+          "name": "Fictional two-customer batch",
+          "workType": "Stitching",
+          "due": "",
+          "revision": 0,
+          "status": "planned",
+          "items": [
+            {
+              "id": "d59de290-2046-41a3-b66e-e280d75ec72f",
+              "description": "Fictional custom lehenga",
+              "quantity": 2,
+              "unit": "pcs",
+              "instructions": {
+                "text": "Original customer 0 instructions",
+                "version": 1,
+                "attachmentIds": [],
+                "sourceLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                "sourceRevision": 1
+              }
+            },
+            {
+              "id": "15a3eea4-aea9-48d6-9d10-bbdc4e5d2753",
+              "description": "Fictional custom lehenga",
+              "quantity": 3,
+              "unit": "pcs",
+              "instructions": {
+                "text": "Original customer 1 instructions",
+                "version": 1,
+                "attachmentIds": [],
+                "sourceLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                "sourceRevision": 1
+              }
+            }
+          ]
+        }
+      },
+      "result": {
+        "order": {
+          "id": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+          "due": "",
+          "name": "Fictional two-customer batch",
+          "items": [
+            {
+              "id": "a6608370-07c9-4edb-b062-5675a9030b1f",
+              "unit": "pcs",
+              "quantity": 2,
+              "description": "Fictional custom lehenga",
+              "instructions": {
+                "text": "Original customer 0 instructions",
+                "version": 1,
+                "sourceLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "05763290-40fe-412b-8f1b-359715866fae",
+                  "code": "REF-LH12",
+                  "kind": "custom",
+                  "name": "Fictional custom lehenga",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Original customer 0 instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB",
+                  "instructionVersion": 1
+                }
+              }
+            },
+            {
+              "id": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+              "unit": "pcs",
+              "quantity": 3,
+              "description": "Fictional custom lehenga",
+              "instructions": {
+                "text": "Original customer 1 instructions",
+                "version": 1,
+                "sourceLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                  "code": "REF-LH12",
+                  "kind": "custom",
+                  "name": "Fictional custom lehenga",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 3,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Original customer 1 instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000011",
+                    "name": "Fictional customer B",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/764EAF8D58BF465180C689C6CAD8BC4C",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "entity": "20000000-0000-4000-8000-000000000004",
+          "status": "planned",
+          "revision": 1,
+          "workType": "Stitching",
+          "reference": "PRD/4F8DA85F6A5045B4B1431C3FCD6689FC",
+          "planningVersion": 2,
+          "sourceAllocations": [
+            {
+              "itemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+              "lineId": "05763290-40fe-412b-8f1b-359715866fae",
+              "orderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 2,
+              "revision": 1,
+              "reference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB"
+            },
+            {
+              "itemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+              "lineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+              "orderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000011",
+                "name": "Fictional customer B",
+                "phone": ""
+              },
+              "quantity": 3,
+              "revision": 1,
+              "reference": "SO/764EAF8D58BF465180C689C6CAD8BC4C"
+            }
+          ]
+        },
+        "operationId": "70629a37-a8db-49ad-ae35-faac83ba9ac9",
+        "version": 1,
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "requestHash": "af2feb7d8ce298974a0ab98ae4e1942d432a3f020f32838329a6e4c8adf6e3ce"
+      }
+    },
+    {
+      "path": "/api/production/workspace",
+      "status": 200,
+      "body": {
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "command": {
+          "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+          "revision": 0,
+          "operationId": "81ffc673-3cb5-4fe1-a295-71337c0a1257",
+          "action": "save",
+          "document": {
+            "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+            "revision": 0,
+            "entity": "20000000-0000-4000-8000-000000000004",
+            "reference": "JI/C013662D70EF451C",
+            "worker": "20000000-0000-4000-8000-000000000012",
+            "process": "Stitching",
+            "source": "20000000-0000-4000-8000-000000000005",
+            "due": "",
+            "instructions": "",
+            "references": [],
+            "notes": "",
+            "mode": "same",
+            "inputs": [
+              {
+                "id": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+                "stockId": "20000000-0000-4000-8000-000000000023",
+                "productId": "20000000-0000-4000-8000-000000000020",
+                "name": "Fictional cotton production input",
+                "code": "RAW-BRIDGE",
+                "unit": "m",
+                "quantity": 2,
+                "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851",
+                "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                "used": 0,
+                "unused": 0,
+                "scrap": 0,
+                "loss": 0
+              },
+              {
+                "id": "17165833-b69e-418e-88e1-36de8b8ee701",
+                "stockId": "20000000-0000-4000-8000-000000000023",
+                "productId": "20000000-0000-4000-8000-000000000020",
+                "name": "Fictional cotton production input",
+                "code": "RAW-BRIDGE",
+                "unit": "m",
+                "quantity": 3,
+                "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851",
+                "orderItemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                "used": 0,
+                "unused": 0,
+                "scrap": 0,
+                "loss": 0
+              }
+            ],
+            "outputs": [],
+            "rate": {
+              "status": "to_agree",
+              "rate": null,
+              "basis": "accepted",
+              "due": "approval",
+              "approved": 0,
+              "version": 1
+            },
+            "paid": 0,
+            "status": "draft",
+            "createdAt": "2026-11-25T06:19:33.499Z",
+            "completedAt": null,
+            "orderGroups": [
+              {
+                "id": "89f216a2-fc19-4256-8b79-f44527a88851",
+                "orderId": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+                "orderRevision": 3,
+                "snapshot": {
+                  "id": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+                  "due": "",
+                  "name": "Fictional two-customer batch",
+                  "items": [
+                    {
+                      "id": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                      "unit": "pcs",
+                      "quantity": 2,
+                      "description": "Fictional custom lehenga",
+                      "instructions": {
+                        "text": "Original customer 0 instructions",
+                        "version": 1,
+                        "sourceLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                        "attachmentIds": [],
+                        "sourceRevision": 1,
+                        "sourceSnapshot": {
+                          "id": "05763290-40fe-412b-8f1b-359715866fae",
+                          "code": "REF-LH12",
+                          "kind": "custom",
+                          "name": "Fictional custom lehenga",
+                          "size": "M",
+                          "unit": "pcs",
+                          "colour": "Maroon",
+                          "invoiced": 0,
+                          "quantity": 2,
+                          "cancelled": 0,
+                          "fulfilment": "Make",
+                          "attachments": [],
+                          "instructions": "Original customer 0 instructions",
+                          "estimatedRate": 1050,
+                          "sourceOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                          "sourceCustomer": {
+                            "id": "20000000-0000-4000-8000-000000000010",
+                            "name": "Fictional customer A",
+                            "phone": ""
+                          },
+                          "referenceAssets": [],
+                          "sourceReference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB",
+                          "instructionVersion": 1
+                        }
+                      }
+                    },
+                    {
+                      "id": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                      "unit": "pcs",
+                      "quantity": 3,
+                      "description": "Fictional custom lehenga",
+                      "instructions": {
+                        "text": "Original customer 1 instructions",
+                        "version": 1,
+                        "sourceLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                        "attachmentIds": [],
+                        "sourceRevision": 1,
+                        "sourceSnapshot": {
+                          "id": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                          "code": "REF-LH12",
+                          "kind": "custom",
+                          "name": "Fictional custom lehenga",
+                          "size": "M",
+                          "unit": "pcs",
+                          "colour": "Maroon",
+                          "invoiced": 0,
+                          "quantity": 3,
+                          "cancelled": 0,
+                          "fulfilment": "Make",
+                          "attachments": [],
+                          "instructions": "Original customer 1 instructions",
+                          "estimatedRate": 1050,
+                          "sourceOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                          "sourceCustomer": {
+                            "id": "20000000-0000-4000-8000-000000000011",
+                            "name": "Fictional customer B",
+                            "phone": ""
+                          },
+                          "referenceAssets": [],
+                          "sourceReference": "SO/764EAF8D58BF465180C689C6CAD8BC4C",
+                          "instructionVersion": 1
+                        }
+                      }
+                    }
+                  ],
+                  "entity": "20000000-0000-4000-8000-000000000004",
+                  "status": "planned",
+                  "contact": "Fictional Production contact",
+                  "revision": 3,
+                  "workType": "Stitching",
+                  "reference": "PRD/4F8DA85F6A5045B4B1431C3FCD6689FC",
+                  "internalNotes": "Source-linked unissued quantity review",
+                  "planningVersion": 2,
+                  "sourceAllocations": [
+                    {
+                      "itemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                      "lineId": "05763290-40fe-412b-8f1b-359715866fae",
+                      "orderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                      "customer": {
+                        "id": "20000000-0000-4000-8000-000000000010",
+                        "name": "Fictional customer A",
+                        "phone": ""
+                      },
+                      "quantity": 2,
+                      "revision": 1,
+                      "reference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB"
+                    },
+                    {
+                      "itemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                      "lineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                      "orderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                      "customer": {
+                        "id": "20000000-0000-4000-8000-000000000011",
+                        "name": "Fictional customer B",
+                        "phone": ""
+                      },
+                      "quantity": 3,
+                      "revision": 1,
+                      "reference": "SO/764EAF8D58BF465180C689C6CAD8BC4C"
+                    }
+                  ]
+                }
+              }
+            ],
+            "issueDate": "2026-11-24",
+            "name": "Fictional two-customer batch",
+            "receiptMode": "grouped",
+            "receiptReconciliation": "incremental",
+            "receiptWorkflowVersion": 2
+          },
+          "payload": {}
+        }
+      },
+      "result": {
+        "job": {
+          "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+          "due": "",
+          "mode": "same",
+          "name": "Fictional two-customer batch",
+          "paid": 0,
+          "rate": {
+            "due": "approval",
+            "rate": null,
+            "basis": "accepted",
+            "status": "to_agree",
+            "version": 1,
+            "approved": 0
+          },
+          "notes": "",
+          "entity": "20000000-0000-4000-8000-000000000004",
+          "inputs": [
+            {
+              "id": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+              "code": "RAW-BRIDGE",
+              "loss": 0,
+              "name": "Fictional cotton production input",
+              "unit": "m",
+              "used": 0,
+              "scrap": 0,
+              "short": 0,
+              "unused": 0,
+              "stockId": "20000000-0000-4000-8000-000000000023",
+              "quantity": 2,
+              "productId": "20000000-0000-4000-8000-000000000020",
+              "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+              "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+            },
+            {
+              "id": "17165833-b69e-418e-88e1-36de8b8ee701",
+              "code": "RAW-BRIDGE",
+              "loss": 0,
+              "name": "Fictional cotton production input",
+              "unit": "m",
+              "used": 0,
+              "scrap": 0,
+              "short": 0,
+              "unused": 0,
+              "stockId": "20000000-0000-4000-8000-000000000023",
+              "quantity": 3,
+              "productId": "20000000-0000-4000-8000-000000000020",
+              "orderItemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+              "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+            }
+          ],
+          "source": "20000000-0000-4000-8000-000000000005",
+          "status": "draft",
+          "worker": "20000000-0000-4000-8000-000000000012",
+          "outputs": [],
+          "process": "Stitching",
+          "revision": 1,
+          "createdAt": "2026-11-25T06:19:33.499Z",
+          "issueDate": "2026-11-24",
+          "reference": "JI/C013662D70EF451C",
+          "references": [],
+          "completedAt": null,
+          "orderGroups": [
+            {
+              "id": "89f216a2-fc19-4256-8b79-f44527a88851",
+              "orderId": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+              "snapshot": {
+                "id": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+                "due": "",
+                "name": "Fictional two-customer batch",
+                "items": [
+                  {
+                    "id": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                    "unit": "pcs",
+                    "quantity": 2,
+                    "description": "Fictional custom lehenga",
+                    "instructions": {
+                      "text": "Original customer 0 instructions",
+                      "version": 1,
+                      "sourceLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                      "attachmentIds": [],
+                      "sourceRevision": 1,
+                      "sourceSnapshot": {
+                        "id": "05763290-40fe-412b-8f1b-359715866fae",
+                        "code": "REF-LH12",
+                        "kind": "custom",
+                        "name": "Fictional custom lehenga",
+                        "size": "M",
+                        "unit": "pcs",
+                        "colour": "Maroon",
+                        "invoiced": 0,
+                        "quantity": 2,
+                        "cancelled": 0,
+                        "fulfilment": "Make",
+                        "attachments": [],
+                        "instructions": "Original customer 0 instructions",
+                        "estimatedRate": 1050,
+                        "sourceOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                        "sourceCustomer": {
+                          "id": "20000000-0000-4000-8000-000000000010",
+                          "name": "Fictional customer A",
+                          "phone": ""
+                        },
+                        "referenceAssets": [],
+                        "sourceReference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB",
+                        "instructionVersion": 1
+                      }
+                    }
+                  },
+                  {
+                    "id": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                    "unit": "pcs",
+                    "quantity": 3,
+                    "description": "Fictional custom lehenga",
+                    "instructions": {
+                      "text": "Original customer 1 instructions",
+                      "version": 1,
+                      "sourceLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                      "attachmentIds": [],
+                      "sourceRevision": 1,
+                      "sourceSnapshot": {
+                        "id": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                        "code": "REF-LH12",
+                        "kind": "custom",
+                        "name": "Fictional custom lehenga",
+                        "size": "M",
+                        "unit": "pcs",
+                        "colour": "Maroon",
+                        "invoiced": 0,
+                        "quantity": 3,
+                        "cancelled": 0,
+                        "fulfilment": "Make",
+                        "attachments": [],
+                        "instructions": "Original customer 1 instructions",
+                        "estimatedRate": 1050,
+                        "sourceOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                        "sourceCustomer": {
+                          "id": "20000000-0000-4000-8000-000000000011",
+                          "name": "Fictional customer B",
+                          "phone": ""
+                        },
+                        "referenceAssets": [],
+                        "sourceReference": "SO/764EAF8D58BF465180C689C6CAD8BC4C",
+                        "instructionVersion": 1
+                      }
+                    }
+                  }
+                ],
+                "entity": "20000000-0000-4000-8000-000000000004",
+                "status": "planned",
+                "contact": "Fictional Production contact",
+                "revision": 3,
+                "workType": "Stitching",
+                "reference": "PRD/4F8DA85F6A5045B4B1431C3FCD6689FC",
+                "internalNotes": "Source-linked unissued quantity review",
+                "planningVersion": 2,
+                "sourceAllocations": [
+                  {
+                    "itemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                    "lineId": "05763290-40fe-412b-8f1b-359715866fae",
+                    "orderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                    "customer": {
+                      "id": "20000000-0000-4000-8000-000000000010",
+                      "name": "Fictional customer A",
+                      "phone": ""
+                    },
+                    "quantity": 2,
+                    "revision": 1,
+                    "reference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB"
+                  },
+                  {
+                    "itemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                    "lineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                    "orderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                    "customer": {
+                      "id": "20000000-0000-4000-8000-000000000011",
+                      "name": "Fictional customer B",
+                      "phone": ""
+                    },
+                    "quantity": 3,
+                    "revision": 1,
+                    "reference": "SO/764EAF8D58BF465180C689C6CAD8BC4C"
+                  }
+                ]
+              },
+              "orderRevision": 3
+            }
+          ],
+          "receiptMode": "grouped",
+          "instructions": "",
+          "receiptReconciliation": "incremental",
+          "receiptWorkflowVersion": 2
+        },
+        "event": {
+          "at": "2026-11-25T06:19:37.994Z",
+          "id": "81ffc673-3cb5-4fe1-a295-71337c0a1257",
+          "actor": "20000000-0000-4000-8000-000000000001",
+          "action": "save",
+          "payload": {
+            "agreementBefore": null,
+            "recognisedAfter": null,
+            "recognisedBefore": null
+          }
+        },
+        "action": "save",
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "worker": null,
+        "recordedAt": "2026-11-24T22:19:38.007126-08:00",
+        "movementIds": [],
+        "operationId": "81ffc673-3cb5-4fe1-a295-71337c0a1257"
+      }
+    },
+    {
+      "path": "/api/production/workspace",
+      "status": 200,
+      "body": {
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "command": {
+          "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+          "revision": 1,
+          "operationId": "abe7b3ee-6755-4bd9-9718-6404d9861b94",
+          "action": "issue",
+          "payload": {}
+        }
+      },
+      "result": {
+        "job": {
+          "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+          "due": "",
+          "mode": "same",
+          "name": "Fictional two-customer batch",
+          "paid": 0,
+          "rate": {
+            "due": "approval",
+            "rate": null,
+            "basis": "accepted",
+            "status": "to_agree",
+            "version": 1,
+            "approved": 0
+          },
+          "notes": "",
+          "entity": "20000000-0000-4000-8000-000000000004",
+          "inputs": [
+            {
+              "id": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+              "code": "RAW-BRIDGE",
+              "loss": 0,
+              "name": "Fictional cotton production input",
+              "unit": "m",
+              "used": 0,
+              "scrap": 0,
+              "short": 0,
+              "unused": 0,
+              "stockId": "a54f875e-1b34-4014-845e-15bade6efb84",
+              "quantity": 2,
+              "productId": "20000000-0000-4000-8000-000000000020",
+              "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+              "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+            },
+            {
+              "id": "17165833-b69e-418e-88e1-36de8b8ee701",
+              "code": "RAW-BRIDGE",
+              "loss": 0,
+              "name": "Fictional cotton production input",
+              "unit": "m",
+              "used": 0,
+              "scrap": 0,
+              "short": 0,
+              "unused": 0,
+              "stockId": "fb29515c-17ad-4b57-941b-6c59e2198de7",
+              "quantity": 3,
+              "productId": "20000000-0000-4000-8000-000000000020",
+              "orderItemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+              "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+            }
+          ],
+          "source": "20000000-0000-4000-8000-000000000005",
+          "status": "active",
+          "worker": "20000000-0000-4000-8000-000000000012",
+          "outputs": [],
+          "process": "Stitching",
+          "revision": 2,
+          "createdAt": "2026-11-25T06:19:33.499Z",
+          "issueDate": "2026-11-24",
+          "reference": "JI/C013662D70EF451C",
+          "references": [],
+          "completedAt": null,
+          "orderGroups": [
+            {
+              "id": "89f216a2-fc19-4256-8b79-f44527a88851",
+              "orderId": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+              "snapshot": {
+                "id": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+                "due": "",
+                "name": "Fictional two-customer batch",
+                "items": [
+                  {
+                    "id": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                    "unit": "pcs",
+                    "quantity": 2,
+                    "description": "Fictional custom lehenga",
+                    "instructions": {
+                      "text": "Original customer 0 instructions",
+                      "version": 1,
+                      "sourceLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                      "attachmentIds": [],
+                      "sourceRevision": 1,
+                      "sourceSnapshot": {
+                        "id": "05763290-40fe-412b-8f1b-359715866fae",
+                        "code": "REF-LH12",
+                        "kind": "custom",
+                        "name": "Fictional custom lehenga",
+                        "size": "M",
+                        "unit": "pcs",
+                        "colour": "Maroon",
+                        "invoiced": 0,
+                        "quantity": 2,
+                        "cancelled": 0,
+                        "fulfilment": "Make",
+                        "attachments": [],
+                        "instructions": "Original customer 0 instructions",
+                        "estimatedRate": 1050,
+                        "sourceOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                        "sourceCustomer": {
+                          "id": "20000000-0000-4000-8000-000000000010",
+                          "name": "Fictional customer A",
+                          "phone": ""
+                        },
+                        "referenceAssets": [],
+                        "sourceReference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB",
+                        "instructionVersion": 1
+                      }
+                    }
+                  },
+                  {
+                    "id": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                    "unit": "pcs",
+                    "quantity": 3,
+                    "description": "Fictional custom lehenga",
+                    "instructions": {
+                      "text": "Original customer 1 instructions",
+                      "version": 1,
+                      "sourceLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                      "attachmentIds": [],
+                      "sourceRevision": 1,
+                      "sourceSnapshot": {
+                        "id": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                        "code": "REF-LH12",
+                        "kind": "custom",
+                        "name": "Fictional custom lehenga",
+                        "size": "M",
+                        "unit": "pcs",
+                        "colour": "Maroon",
+                        "invoiced": 0,
+                        "quantity": 3,
+                        "cancelled": 0,
+                        "fulfilment": "Make",
+                        "attachments": [],
+                        "instructions": "Original customer 1 instructions",
+                        "estimatedRate": 1050,
+                        "sourceOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                        "sourceCustomer": {
+                          "id": "20000000-0000-4000-8000-000000000011",
+                          "name": "Fictional customer B",
+                          "phone": ""
+                        },
+                        "referenceAssets": [],
+                        "sourceReference": "SO/764EAF8D58BF465180C689C6CAD8BC4C",
+                        "instructionVersion": 1
+                      }
+                    }
+                  }
+                ],
+                "entity": "20000000-0000-4000-8000-000000000004",
+                "status": "planned",
+                "contact": "Fictional Production contact",
+                "revision": 3,
+                "workType": "Stitching",
+                "reference": "PRD/4F8DA85F6A5045B4B1431C3FCD6689FC",
+                "internalNotes": "Source-linked unissued quantity review",
+                "planningVersion": 2,
+                "sourceAllocations": [
+                  {
+                    "itemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                    "lineId": "05763290-40fe-412b-8f1b-359715866fae",
+                    "orderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                    "customer": {
+                      "id": "20000000-0000-4000-8000-000000000010",
+                      "name": "Fictional customer A",
+                      "phone": ""
+                    },
+                    "quantity": 2,
+                    "revision": 1,
+                    "reference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB"
+                  },
+                  {
+                    "itemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                    "lineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                    "orderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                    "customer": {
+                      "id": "20000000-0000-4000-8000-000000000011",
+                      "name": "Fictional customer B",
+                      "phone": ""
+                    },
+                    "quantity": 3,
+                    "revision": 1,
+                    "reference": "SO/764EAF8D58BF465180C689C6CAD8BC4C"
+                  }
+                ]
+              },
+              "orderRevision": 3
+            }
+          ],
+          "receiptMode": "grouped",
+          "instructions": "",
+          "receiptReconciliation": "incremental",
+          "receiptWorkflowVersion": 2
+        },
+        "event": {
+          "at": "2026-11-25T06:19:39.651Z",
+          "id": "abe7b3ee-6755-4bd9-9718-6404d9861b94",
+          "actor": "20000000-0000-4000-8000-000000000001",
+          "action": "issue",
+          "payload": {
+            "agreementBefore": {
+              "due": "approval",
+              "rate": null,
+              "basis": "accepted",
+              "status": "to_agree",
+              "version": 1,
+              "approved": 0
+            },
+            "recognisedAfter": null,
+            "recognisedBefore": null
+          }
+        },
+        "action": "issue",
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "worker": null,
+        "recordedAt": "2026-11-24T22:19:39.665218-08:00",
+        "movementIds": [
+          "1dd15da1-a13d-4194-b449-97857e0fc12a",
+          "df9f2cb6-e132-4a48-af19-be6616094681"
+        ],
+        "operationId": "abe7b3ee-6755-4bd9-9718-6404d9861b94"
+      }
+    },
+    {
+      "path": "/api/production/receive-batch/prepare",
+      "status": 200,
+      "body": {
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "operation": "6eb5a351-f01e-44fb-a594-922000532676",
+        "commands": [
+          {
+            "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+            "revision": 2,
+            "operationId": "44814908-5b24-4bac-b754-d725f0dddbc0",
+            "action": "receive",
+            "payload": {
+              "version": 2,
+              "location": "20000000-0000-4000-8000-000000000005",
+              "materials": [
+                {
+                  "inputId": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+                  "used": 1,
+                  "unused": 0,
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 0
+                    }
+                  ]
+                },
+                {
+                  "inputId": "17165833-b69e-418e-88e1-36de8b8ee701",
+                  "used": 0,
+                  "unused": 0,
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 0
+                    }
+                  ]
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "3f160f5a-adb0-4bc3-ba07-cdbf5e75b265",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851",
+                  "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                  "name": "Fictional custom lehenga",
+                  "productId": "20000000-0000-4000-8000-000000000021",
+                  "unit": "pcs",
+                  "quantity": 1,
+                  "stage": "finished",
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 1
+                    }
+                  ],
+                  "colour": "Maroon",
+                  "size": "M"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "result": {
+        "version": 1,
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "operation": "6eb5a351-f01e-44fb-a594-922000532676",
+        "commands": [
+          {
+            "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+            "revision": 2,
+            "operationId": "44814908-5b24-4bac-b754-d725f0dddbc0",
+            "action": "receive",
+            "payload": {
+              "version": 2,
+              "location": "20000000-0000-4000-8000-000000000005",
+              "materials": [
+                {
+                  "inputId": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+                  "used": 1,
+                  "unused": 0,
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 0
+                    }
+                  ]
+                },
+                {
+                  "inputId": "17165833-b69e-418e-88e1-36de8b8ee701",
+                  "used": 0,
+                  "unused": 0,
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 0
+                    }
+                  ]
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "3f160f5a-adb0-4bc3-ba07-cdbf5e75b265",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851",
+                  "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                  "name": "Fictional custom lehenga",
+                  "productId": "20000000-0000-4000-8000-000000000021",
+                  "unit": "pcs",
+                  "quantity": 1,
+                  "stage": "finished",
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 1
+                    }
+                  ],
+                  "colour": "Maroon",
+                  "size": "M"
+                }
+              ],
+              "identityReview": {
+                "version": 1,
+                "hash": "14a858356c95f924612fab056b1b78a08bb4e5886d86f3b05d54e31d07c79dd3",
+                "outputs": [
+                  {
+                    "outputId": "3f160f5a-adb0-4bc3-ba07-cdbf5e75b265",
+                    "pieces": [
+                      {
+                        "id": "b9535491-95d6-876c-b18d-40b0694e832d",
+                        "barcode": "UF-B953549195D6876CB18D40B0694E832D",
+                        "location": "20000000-0000-4000-8000-000000000005"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "/api/production/receive-batch",
+      "status": 200,
+      "body": {
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "operation": "6eb5a351-f01e-44fb-a594-922000532676",
+        "commands": [
+          {
+            "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+            "revision": 2,
+            "operationId": "44814908-5b24-4bac-b754-d725f0dddbc0",
+            "action": "receive",
+            "payload": {
+              "version": 2,
+              "location": "20000000-0000-4000-8000-000000000005",
+              "materials": [
+                {
+                  "inputId": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+                  "used": 1,
+                  "unused": 0,
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 0
+                    }
+                  ]
+                },
+                {
+                  "inputId": "17165833-b69e-418e-88e1-36de8b8ee701",
+                  "used": 0,
+                  "unused": 0,
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 0
+                    }
+                  ]
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "3f160f5a-adb0-4bc3-ba07-cdbf5e75b265",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851",
+                  "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                  "name": "Fictional custom lehenga",
+                  "productId": "20000000-0000-4000-8000-000000000021",
+                  "unit": "pcs",
+                  "quantity": 1,
+                  "stage": "finished",
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 1
+                    }
+                  ],
+                  "colour": "Maroon",
+                  "size": "M"
+                }
+              ],
+              "identityReview": {
+                "version": 1,
+                "hash": "14a858356c95f924612fab056b1b78a08bb4e5886d86f3b05d54e31d07c79dd3",
+                "outputs": [
+                  {
+                    "outputId": "3f160f5a-adb0-4bc3-ba07-cdbf5e75b265",
+                    "pieces": [
+                      {
+                        "id": "b9535491-95d6-876c-b18d-40b0694e832d",
+                        "barcode": "UF-B953549195D6876CB18D40B0694E832D",
+                        "location": "20000000-0000-4000-8000-000000000005"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "result": {
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "results": [
+          {
+            "job": {
+              "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+              "due": "",
+              "mode": "same",
+              "name": "Fictional two-customer batch",
+              "paid": 0,
+              "rate": {
+                "due": "approval",
+                "rate": null,
+                "basis": "accepted",
+                "status": "to_agree",
+                "version": 1,
+                "approved": 0
+              },
+              "notes": "",
+              "entity": "20000000-0000-4000-8000-000000000004",
+              "inputs": [
+                {
+                  "id": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+                  "code": "RAW-BRIDGE",
+                  "loss": 0,
+                  "name": "Fictional cotton production input",
+                  "unit": "m",
+                  "used": 1,
+                  "scrap": 0,
+                  "short": 0,
+                  "unused": 0,
+                  "stockId": "a54f875e-1b34-4014-845e-15bade6efb84",
+                  "quantity": 2,
+                  "productId": "20000000-0000-4000-8000-000000000020",
+                  "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                },
+                {
+                  "id": "17165833-b69e-418e-88e1-36de8b8ee701",
+                  "code": "RAW-BRIDGE",
+                  "loss": 0,
+                  "name": "Fictional cotton production input",
+                  "unit": "m",
+                  "used": 0,
+                  "scrap": 0,
+                  "short": 0,
+                  "unused": 0,
+                  "stockId": "fb29515c-17ad-4b57-941b-6c59e2198de7",
+                  "quantity": 3,
+                  "productId": "20000000-0000-4000-8000-000000000020",
+                  "orderItemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                }
+              ],
+              "source": "20000000-0000-4000-8000-000000000005",
+              "status": "active",
+              "worker": "20000000-0000-4000-8000-000000000012",
+              "outputs": [
+                {
+                  "id": "3f160f5a-adb0-4bc3-ba07-cdbf5e75b265",
+                  "code": "REF-LH12",
+                  "lost": 0,
+                  "name": "Fictional custom lehenga",
+                  "unit": "pcs",
+                  "accepted": 1,
+                  "quantity": 1,
+                  "returned": 1,
+                  "productId": "20000000-0000-4000-8000-000000000021",
+                  "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                }
+              ],
+              "process": "Stitching",
+              "revision": 3,
+              "createdAt": "2026-11-25T06:19:33.499Z",
+              "issueDate": "2026-11-24",
+              "reference": "JI/C013662D70EF451C",
+              "references": [],
+              "completedAt": null,
+              "orderGroups": [
+                {
+                  "id": "89f216a2-fc19-4256-8b79-f44527a88851",
+                  "orderId": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+                  "snapshot": {
+                    "id": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+                    "due": "",
+                    "name": "Fictional two-customer batch",
+                    "items": [
+                      {
+                        "id": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                        "unit": "pcs",
+                        "quantity": 2,
+                        "description": "Fictional custom lehenga",
+                        "instructions": {
+                          "text": "Original customer 0 instructions",
+                          "version": 1,
+                          "sourceLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                          "attachmentIds": [],
+                          "sourceRevision": 1,
+                          "sourceSnapshot": {
+                            "id": "05763290-40fe-412b-8f1b-359715866fae",
+                            "code": "REF-LH12",
+                            "kind": "custom",
+                            "name": "Fictional custom lehenga",
+                            "size": "M",
+                            "unit": "pcs",
+                            "colour": "Maroon",
+                            "invoiced": 0,
+                            "quantity": 2,
+                            "cancelled": 0,
+                            "fulfilment": "Make",
+                            "attachments": [],
+                            "instructions": "Original customer 0 instructions",
+                            "estimatedRate": 1050,
+                            "sourceOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                            "sourceCustomer": {
+                              "id": "20000000-0000-4000-8000-000000000010",
+                              "name": "Fictional customer A",
+                              "phone": ""
+                            },
+                            "referenceAssets": [],
+                            "sourceReference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB",
+                            "instructionVersion": 1
+                          }
+                        }
+                      },
+                      {
+                        "id": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                        "unit": "pcs",
+                        "quantity": 3,
+                        "description": "Fictional custom lehenga",
+                        "instructions": {
+                          "text": "Original customer 1 instructions",
+                          "version": 1,
+                          "sourceLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                          "attachmentIds": [],
+                          "sourceRevision": 1,
+                          "sourceSnapshot": {
+                            "id": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                            "code": "REF-LH12",
+                            "kind": "custom",
+                            "name": "Fictional custom lehenga",
+                            "size": "M",
+                            "unit": "pcs",
+                            "colour": "Maroon",
+                            "invoiced": 0,
+                            "quantity": 3,
+                            "cancelled": 0,
+                            "fulfilment": "Make",
+                            "attachments": [],
+                            "instructions": "Original customer 1 instructions",
+                            "estimatedRate": 1050,
+                            "sourceOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                            "sourceCustomer": {
+                              "id": "20000000-0000-4000-8000-000000000011",
+                              "name": "Fictional customer B",
+                              "phone": ""
+                            },
+                            "referenceAssets": [],
+                            "sourceReference": "SO/764EAF8D58BF465180C689C6CAD8BC4C",
+                            "instructionVersion": 1
+                          }
+                        }
+                      }
+                    ],
+                    "entity": "20000000-0000-4000-8000-000000000004",
+                    "status": "planned",
+                    "contact": "Fictional Production contact",
+                    "revision": 3,
+                    "workType": "Stitching",
+                    "reference": "PRD/4F8DA85F6A5045B4B1431C3FCD6689FC",
+                    "internalNotes": "Source-linked unissued quantity review",
+                    "planningVersion": 2,
+                    "sourceAllocations": [
+                      {
+                        "itemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                        "lineId": "05763290-40fe-412b-8f1b-359715866fae",
+                        "orderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                        "customer": {
+                          "id": "20000000-0000-4000-8000-000000000010",
+                          "name": "Fictional customer A",
+                          "phone": ""
+                        },
+                        "quantity": 2,
+                        "revision": 1,
+                        "reference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB"
+                      },
+                      {
+                        "itemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                        "lineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                        "orderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                        "customer": {
+                          "id": "20000000-0000-4000-8000-000000000011",
+                          "name": "Fictional customer B",
+                          "phone": ""
+                        },
+                        "quantity": 3,
+                        "revision": 1,
+                        "reference": "SO/764EAF8D58BF465180C689C6CAD8BC4C"
+                      }
+                    ]
+                  },
+                  "orderRevision": 3
+                }
+              ],
+              "receiptMode": "grouped",
+              "instructions": "",
+              "receiptReconciliation": "incremental",
+              "receiptWorkflowVersion": 2
+            },
+            "event": {
+              "at": "2026-11-25T06:19:45.473Z",
+              "id": "44814908-5b24-4bac-b754-d725f0dddbc0",
+              "actor": "20000000-0000-4000-8000-000000000001",
+              "action": "receive",
+              "payload": {
+                "outputs": [
+                  {
+                    "id": "3f160f5a-adb0-4bc3-ba07-cdbf5e75b265",
+                    "name": "Fictional custom lehenga",
+                    "size": "M",
+                    "unit": "pcs",
+                    "stage": "finished",
+                    "colour": "Maroon",
+                    "quantity": 1,
+                    "productId": "20000000-0000-4000-8000-000000000021",
+                    "allocations": [
+                      {
+                        "location": "20000000-0000-4000-8000-000000000005",
+                        "quantity": 1
+                      }
+                    ],
+                    "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                    "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                  }
+                ],
+                "version": 2,
+                "location": "20000000-0000-4000-8000-000000000005",
+                "received": [
+                  {
+                    "kind": "consumed",
+                    "name": "Fictional cotton production input",
+                    "unit": "m",
+                    "inputId": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+                    "quantity": 1
+                  },
+                  {
+                    "id": "3f160f5a-adb0-4bc3-ba07-cdbf5e75b265",
+                    "code": "REF-LH12",
+                    "kind": "transformed",
+                    "name": "Fictional custom lehenga",
+                    "size": "M",
+                    "unit": "pcs",
+                    "stage": "finished",
+                    "colour": "Maroon",
+                    "quantity": 1,
+                    "productId": "20000000-0000-4000-8000-000000000021",
+                    "allocations": [
+                      {
+                        "location": "20000000-0000-4000-8000-000000000005",
+                        "quantity": 1
+                      }
+                    ],
+                    "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                    "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                  }
+                ],
+                "materials": [
+                  {
+                    "used": 1,
+                    "unused": 0,
+                    "inputId": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+                    "allocations": [
+                      {
+                        "location": "20000000-0000-4000-8000-000000000005",
+                        "quantity": 0
+                      }
+                    ]
+                  },
+                  {
+                    "used": 0,
+                    "unused": 0,
+                    "inputId": "17165833-b69e-418e-88e1-36de8b8ee701",
+                    "allocations": [
+                      {
+                        "location": "20000000-0000-4000-8000-000000000005",
+                        "quantity": 0
+                      }
+                    ]
+                  }
+                ],
+                "identityReview": {
+                  "hash": "14a858356c95f924612fab056b1b78a08bb4e5886d86f3b05d54e31d07c79dd3",
+                  "outputs": [
+                    {
+                      "pieces": [
+                        {
+                          "id": "b9535491-95d6-876c-b18d-40b0694e832d",
+                          "barcode": "UF-B953549195D6876CB18D40B0694E832D",
+                          "location": "20000000-0000-4000-8000-000000000005"
+                        }
+                      ],
+                      "outputId": "3f160f5a-adb0-4bc3-ba07-cdbf5e75b265"
+                    }
+                  ],
+                  "version": 1
+                },
+                "agreementBefore": {
+                  "due": "approval",
+                  "rate": null,
+                  "basis": "accepted",
+                  "status": "to_agree",
+                  "version": 1,
+                  "approved": 0
+                },
+                "recognisedAfter": null,
+                "recognisedBefore": null
+              }
+            },
+            "action": "receive",
+            "entity": "20000000-0000-4000-8000-000000000004",
+            "worker": null,
+            "receipt": {
+              "id": "b54432a0-c545-4ccf-ae94-1418775dc536",
+              "date": "2026-11-25",
+              "jobId": "c013662d-70ef-451c-abcb-28e1530789cf",
+              "reference": "JR/B54432A0C5454CCFAE941418775DC536"
+            },
+            "recordedAt": "2026-11-24T22:19:45.492373-08:00",
+            "movementIds": [
+              "d16f4df1-d097-4138-974f-d93cff5ca872",
+              "1a1bdf00-0da0-4132-959c-0b4ee31e5f01"
+            ],
+            "operationId": "44814908-5b24-4bac-b754-d725f0dddbc0"
+          }
+        ],
+        "version": 1,
+        "operation": "6eb5a351-f01e-44fb-a594-922000532676",
+        "requestHash": "6ca021221b6ec841a58939a7680058d0cae16eb79ada7c1f36ae45c5dc990b76"
+      }
+    },
+    {
+      "path": "/api/production/receive-batch/prepare",
+      "status": 200,
+      "body": {
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "operation": "0d7d3bf5-1215-403a-b1f4-998a18e2980d",
+        "commands": [
+          {
+            "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+            "revision": 3,
+            "operationId": "e3b04b59-4621-4e27-8eda-e75fa4257d33",
+            "action": "receive",
+            "payload": {
+              "version": 2,
+              "location": "20000000-0000-4000-8000-000000000005",
+              "materials": [
+                {
+                  "inputId": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+                  "used": 1,
+                  "unused": 0,
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 0
+                    }
+                  ]
+                },
+                {
+                  "inputId": "17165833-b69e-418e-88e1-36de8b8ee701",
+                  "used": 3,
+                  "unused": 0,
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 0
+                    }
+                  ]
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "c383b3fd-9dfd-4faa-ae34-620e68a9e9e0",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851",
+                  "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                  "name": "Fictional custom lehenga",
+                  "productId": "20000000-0000-4000-8000-000000000021",
+                  "unit": "pcs",
+                  "quantity": 1,
+                  "stage": "finished",
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 1
+                    }
+                  ],
+                  "colour": "Maroon",
+                  "size": "M"
+                },
+                {
+                  "id": "a2dacd0c-ef98-4c41-83aa-ed7d20291cb4",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851",
+                  "orderItemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                  "name": "Fictional custom lehenga",
+                  "productId": "20000000-0000-4000-8000-000000000021",
+                  "unit": "pcs",
+                  "quantity": 3,
+                  "stage": "finished",
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 3
+                    }
+                  ],
+                  "colour": "Maroon",
+                  "size": "M"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "result": {
+        "version": 1,
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "operation": "0d7d3bf5-1215-403a-b1f4-998a18e2980d",
+        "commands": [
+          {
+            "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+            "revision": 3,
+            "operationId": "e3b04b59-4621-4e27-8eda-e75fa4257d33",
+            "action": "receive",
+            "payload": {
+              "version": 2,
+              "location": "20000000-0000-4000-8000-000000000005",
+              "materials": [
+                {
+                  "inputId": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+                  "used": 1,
+                  "unused": 0,
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 0
+                    }
+                  ]
+                },
+                {
+                  "inputId": "17165833-b69e-418e-88e1-36de8b8ee701",
+                  "used": 3,
+                  "unused": 0,
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 0
+                    }
+                  ]
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "c383b3fd-9dfd-4faa-ae34-620e68a9e9e0",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851",
+                  "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                  "name": "Fictional custom lehenga",
+                  "productId": "20000000-0000-4000-8000-000000000021",
+                  "unit": "pcs",
+                  "quantity": 1,
+                  "stage": "finished",
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 1
+                    }
+                  ],
+                  "colour": "Maroon",
+                  "size": "M"
+                },
+                {
+                  "id": "a2dacd0c-ef98-4c41-83aa-ed7d20291cb4",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851",
+                  "orderItemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                  "name": "Fictional custom lehenga",
+                  "productId": "20000000-0000-4000-8000-000000000021",
+                  "unit": "pcs",
+                  "quantity": 3,
+                  "stage": "finished",
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 3
+                    }
+                  ],
+                  "colour": "Maroon",
+                  "size": "M"
+                }
+              ],
+              "identityReview": {
+                "version": 1,
+                "hash": "787b64ab574c9dc768afb441fb5f03345facd5dd25ea360d2e43ebbcebcaf0a7",
+                "outputs": [
+                  {
+                    "outputId": "c383b3fd-9dfd-4faa-ae34-620e68a9e9e0",
+                    "pieces": [
+                      {
+                        "id": "de1fe5e5-9c3e-8ebc-9f13-ae22970fcc31",
+                        "barcode": "UF-DE1FE5E59C3E8EBC9F13AE22970FCC31",
+                        "location": "20000000-0000-4000-8000-000000000005"
+                      }
+                    ]
+                  },
+                  {
+                    "outputId": "a2dacd0c-ef98-4c41-83aa-ed7d20291cb4",
+                    "pieces": [
+                      {
+                        "id": "1c9c5713-5303-832e-92a6-27329f94f4a0",
+                        "barcode": "UF-1C9C57135303832E92A627329F94F4A0",
+                        "location": "20000000-0000-4000-8000-000000000005"
+                      },
+                      {
+                        "id": "02d8c7b5-21a3-898d-9325-3a4ef04057a2",
+                        "barcode": "UF-02D8C7B521A3898D93253A4EF04057A2",
+                        "location": "20000000-0000-4000-8000-000000000005"
+                      },
+                      {
+                        "id": "951f9ca9-01ac-8e28-b765-16f6e9911ec1",
+                        "barcode": "UF-951F9CA901AC8E28B76516F6E9911EC1",
+                        "location": "20000000-0000-4000-8000-000000000005"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "/api/production/receive-batch",
+      "status": 200,
+      "body": {
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "operation": "0d7d3bf5-1215-403a-b1f4-998a18e2980d",
+        "commands": [
+          {
+            "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+            "revision": 3,
+            "operationId": "e3b04b59-4621-4e27-8eda-e75fa4257d33",
+            "action": "receive",
+            "payload": {
+              "version": 2,
+              "location": "20000000-0000-4000-8000-000000000005",
+              "materials": [
+                {
+                  "inputId": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+                  "used": 1,
+                  "unused": 0,
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 0
+                    }
+                  ]
+                },
+                {
+                  "inputId": "17165833-b69e-418e-88e1-36de8b8ee701",
+                  "used": 3,
+                  "unused": 0,
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 0
+                    }
+                  ]
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "c383b3fd-9dfd-4faa-ae34-620e68a9e9e0",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851",
+                  "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                  "name": "Fictional custom lehenga",
+                  "productId": "20000000-0000-4000-8000-000000000021",
+                  "unit": "pcs",
+                  "quantity": 1,
+                  "stage": "finished",
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 1
+                    }
+                  ],
+                  "colour": "Maroon",
+                  "size": "M"
+                },
+                {
+                  "id": "a2dacd0c-ef98-4c41-83aa-ed7d20291cb4",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851",
+                  "orderItemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                  "name": "Fictional custom lehenga",
+                  "productId": "20000000-0000-4000-8000-000000000021",
+                  "unit": "pcs",
+                  "quantity": 3,
+                  "stage": "finished",
+                  "allocations": [
+                    {
+                      "location": "20000000-0000-4000-8000-000000000005",
+                      "quantity": 3
+                    }
+                  ],
+                  "colour": "Maroon",
+                  "size": "M"
+                }
+              ],
+              "identityReview": {
+                "version": 1,
+                "hash": "787b64ab574c9dc768afb441fb5f03345facd5dd25ea360d2e43ebbcebcaf0a7",
+                "outputs": [
+                  {
+                    "outputId": "c383b3fd-9dfd-4faa-ae34-620e68a9e9e0",
+                    "pieces": [
+                      {
+                        "id": "de1fe5e5-9c3e-8ebc-9f13-ae22970fcc31",
+                        "barcode": "UF-DE1FE5E59C3E8EBC9F13AE22970FCC31",
+                        "location": "20000000-0000-4000-8000-000000000005"
+                      }
+                    ]
+                  },
+                  {
+                    "outputId": "a2dacd0c-ef98-4c41-83aa-ed7d20291cb4",
+                    "pieces": [
+                      {
+                        "id": "1c9c5713-5303-832e-92a6-27329f94f4a0",
+                        "barcode": "UF-1C9C57135303832E92A627329F94F4A0",
+                        "location": "20000000-0000-4000-8000-000000000005"
+                      },
+                      {
+                        "id": "02d8c7b5-21a3-898d-9325-3a4ef04057a2",
+                        "barcode": "UF-02D8C7B521A3898D93253A4EF04057A2",
+                        "location": "20000000-0000-4000-8000-000000000005"
+                      },
+                      {
+                        "id": "951f9ca9-01ac-8e28-b765-16f6e9911ec1",
+                        "barcode": "UF-951F9CA901AC8E28B76516F6E9911EC1",
+                        "location": "20000000-0000-4000-8000-000000000005"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "result": {
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "results": [
+          {
+            "job": {
+              "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+              "due": "",
+              "mode": "same",
+              "name": "Fictional two-customer batch",
+              "paid": 0,
+              "rate": {
+                "due": "approval",
+                "rate": null,
+                "basis": "accepted",
+                "status": "to_agree",
+                "version": 1,
+                "approved": 0
+              },
+              "notes": "",
+              "entity": "20000000-0000-4000-8000-000000000004",
+              "inputs": [
+                {
+                  "id": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+                  "code": "RAW-BRIDGE",
+                  "loss": 0,
+                  "name": "Fictional cotton production input",
+                  "unit": "m",
+                  "used": 2,
+                  "scrap": 0,
+                  "short": 0,
+                  "unused": 0,
+                  "stockId": "a54f875e-1b34-4014-845e-15bade6efb84",
+                  "quantity": 2,
+                  "productId": "20000000-0000-4000-8000-000000000020",
+                  "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                },
+                {
+                  "id": "17165833-b69e-418e-88e1-36de8b8ee701",
+                  "code": "RAW-BRIDGE",
+                  "loss": 0,
+                  "name": "Fictional cotton production input",
+                  "unit": "m",
+                  "used": 3,
+                  "scrap": 0,
+                  "short": 0,
+                  "unused": 0,
+                  "stockId": "fb29515c-17ad-4b57-941b-6c59e2198de7",
+                  "quantity": 3,
+                  "productId": "20000000-0000-4000-8000-000000000020",
+                  "orderItemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                }
+              ],
+              "source": "20000000-0000-4000-8000-000000000005",
+              "status": "completed",
+              "worker": "20000000-0000-4000-8000-000000000012",
+              "outputs": [
+                {
+                  "id": "3f160f5a-adb0-4bc3-ba07-cdbf5e75b265",
+                  "code": "REF-LH12",
+                  "lost": 0,
+                  "name": "Fictional custom lehenga",
+                  "unit": "pcs",
+                  "accepted": 1,
+                  "quantity": 1,
+                  "returned": 1,
+                  "productId": "20000000-0000-4000-8000-000000000021",
+                  "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                },
+                {
+                  "id": "c383b3fd-9dfd-4faa-ae34-620e68a9e9e0",
+                  "code": "REF-LH12",
+                  "lost": 0,
+                  "name": "Fictional custom lehenga",
+                  "unit": "pcs",
+                  "accepted": 1,
+                  "quantity": 1,
+                  "returned": 1,
+                  "productId": "20000000-0000-4000-8000-000000000021",
+                  "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                },
+                {
+                  "id": "a2dacd0c-ef98-4c41-83aa-ed7d20291cb4",
+                  "code": "REF-LH12",
+                  "lost": 0,
+                  "name": "Fictional custom lehenga",
+                  "unit": "pcs",
+                  "accepted": 3,
+                  "quantity": 3,
+                  "returned": 3,
+                  "productId": "20000000-0000-4000-8000-000000000021",
+                  "orderItemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                  "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                }
+              ],
+              "process": "Stitching",
+              "revision": 4,
+              "createdAt": "2026-11-25T06:19:33.499Z",
+              "issueDate": "2026-11-24",
+              "reference": "JI/C013662D70EF451C",
+              "references": [],
+              "completedAt": "2026-11-25T06:19:50.374Z",
+              "orderGroups": [
+                {
+                  "id": "89f216a2-fc19-4256-8b79-f44527a88851",
+                  "orderId": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+                  "snapshot": {
+                    "id": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+                    "due": "",
+                    "name": "Fictional two-customer batch",
+                    "items": [
+                      {
+                        "id": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                        "unit": "pcs",
+                        "quantity": 2,
+                        "description": "Fictional custom lehenga",
+                        "instructions": {
+                          "text": "Original customer 0 instructions",
+                          "version": 1,
+                          "sourceLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                          "attachmentIds": [],
+                          "sourceRevision": 1,
+                          "sourceSnapshot": {
+                            "id": "05763290-40fe-412b-8f1b-359715866fae",
+                            "code": "REF-LH12",
+                            "kind": "custom",
+                            "name": "Fictional custom lehenga",
+                            "size": "M",
+                            "unit": "pcs",
+                            "colour": "Maroon",
+                            "invoiced": 0,
+                            "quantity": 2,
+                            "cancelled": 0,
+                            "fulfilment": "Make",
+                            "attachments": [],
+                            "instructions": "Original customer 0 instructions",
+                            "estimatedRate": 1050,
+                            "sourceOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                            "sourceCustomer": {
+                              "id": "20000000-0000-4000-8000-000000000010",
+                              "name": "Fictional customer A",
+                              "phone": ""
+                            },
+                            "referenceAssets": [],
+                            "sourceReference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB",
+                            "instructionVersion": 1
+                          }
+                        }
+                      },
+                      {
+                        "id": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                        "unit": "pcs",
+                        "quantity": 3,
+                        "description": "Fictional custom lehenga",
+                        "instructions": {
+                          "text": "Original customer 1 instructions",
+                          "version": 1,
+                          "sourceLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                          "attachmentIds": [],
+                          "sourceRevision": 1,
+                          "sourceSnapshot": {
+                            "id": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                            "code": "REF-LH12",
+                            "kind": "custom",
+                            "name": "Fictional custom lehenga",
+                            "size": "M",
+                            "unit": "pcs",
+                            "colour": "Maroon",
+                            "invoiced": 0,
+                            "quantity": 3,
+                            "cancelled": 0,
+                            "fulfilment": "Make",
+                            "attachments": [],
+                            "instructions": "Original customer 1 instructions",
+                            "estimatedRate": 1050,
+                            "sourceOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                            "sourceCustomer": {
+                              "id": "20000000-0000-4000-8000-000000000011",
+                              "name": "Fictional customer B",
+                              "phone": ""
+                            },
+                            "referenceAssets": [],
+                            "sourceReference": "SO/764EAF8D58BF465180C689C6CAD8BC4C",
+                            "instructionVersion": 1
+                          }
+                        }
+                      }
+                    ],
+                    "entity": "20000000-0000-4000-8000-000000000004",
+                    "status": "planned",
+                    "contact": "Fictional Production contact",
+                    "revision": 3,
+                    "workType": "Stitching",
+                    "reference": "PRD/4F8DA85F6A5045B4B1431C3FCD6689FC",
+                    "internalNotes": "Source-linked unissued quantity review",
+                    "planningVersion": 2,
+                    "sourceAllocations": [
+                      {
+                        "itemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                        "lineId": "05763290-40fe-412b-8f1b-359715866fae",
+                        "orderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                        "customer": {
+                          "id": "20000000-0000-4000-8000-000000000010",
+                          "name": "Fictional customer A",
+                          "phone": ""
+                        },
+                        "quantity": 2,
+                        "revision": 1,
+                        "reference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB"
+                      },
+                      {
+                        "itemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                        "lineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                        "orderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                        "customer": {
+                          "id": "20000000-0000-4000-8000-000000000011",
+                          "name": "Fictional customer B",
+                          "phone": ""
+                        },
+                        "quantity": 3,
+                        "revision": 1,
+                        "reference": "SO/764EAF8D58BF465180C689C6CAD8BC4C"
+                      }
+                    ]
+                  },
+                  "orderRevision": 3
+                }
+              ],
+              "receiptMode": "grouped",
+              "instructions": "",
+              "receiptReconciliation": "incremental",
+              "receiptWorkflowVersion": 2
+            },
+            "event": {
+              "at": "2026-11-25T06:19:50.374Z",
+              "id": "e3b04b59-4621-4e27-8eda-e75fa4257d33",
+              "actor": "20000000-0000-4000-8000-000000000001",
+              "action": "receive",
+              "payload": {
+                "outputs": [
+                  {
+                    "id": "c383b3fd-9dfd-4faa-ae34-620e68a9e9e0",
+                    "name": "Fictional custom lehenga",
+                    "size": "M",
+                    "unit": "pcs",
+                    "stage": "finished",
+                    "colour": "Maroon",
+                    "quantity": 1,
+                    "productId": "20000000-0000-4000-8000-000000000021",
+                    "allocations": [
+                      {
+                        "location": "20000000-0000-4000-8000-000000000005",
+                        "quantity": 1
+                      }
+                    ],
+                    "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                    "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                  },
+                  {
+                    "id": "a2dacd0c-ef98-4c41-83aa-ed7d20291cb4",
+                    "name": "Fictional custom lehenga",
+                    "size": "M",
+                    "unit": "pcs",
+                    "stage": "finished",
+                    "colour": "Maroon",
+                    "quantity": 3,
+                    "productId": "20000000-0000-4000-8000-000000000021",
+                    "allocations": [
+                      {
+                        "location": "20000000-0000-4000-8000-000000000005",
+                        "quantity": 3
+                      }
+                    ],
+                    "orderItemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                    "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                  }
+                ],
+                "version": 2,
+                "location": "20000000-0000-4000-8000-000000000005",
+                "received": [
+                  {
+                    "kind": "consumed",
+                    "name": "Fictional cotton production input",
+                    "unit": "m",
+                    "inputId": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+                    "quantity": 1
+                  },
+                  {
+                    "kind": "consumed",
+                    "name": "Fictional cotton production input",
+                    "unit": "m",
+                    "inputId": "17165833-b69e-418e-88e1-36de8b8ee701",
+                    "quantity": 3
+                  },
+                  {
+                    "id": "c383b3fd-9dfd-4faa-ae34-620e68a9e9e0",
+                    "code": "REF-LH12",
+                    "kind": "transformed",
+                    "name": "Fictional custom lehenga",
+                    "size": "M",
+                    "unit": "pcs",
+                    "stage": "finished",
+                    "colour": "Maroon",
+                    "quantity": 1,
+                    "productId": "20000000-0000-4000-8000-000000000021",
+                    "allocations": [
+                      {
+                        "location": "20000000-0000-4000-8000-000000000005",
+                        "quantity": 1
+                      }
+                    ],
+                    "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+                    "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                  },
+                  {
+                    "id": "a2dacd0c-ef98-4c41-83aa-ed7d20291cb4",
+                    "code": "REF-LH12",
+                    "kind": "transformed",
+                    "name": "Fictional custom lehenga",
+                    "size": "M",
+                    "unit": "pcs",
+                    "stage": "finished",
+                    "colour": "Maroon",
+                    "quantity": 3,
+                    "productId": "20000000-0000-4000-8000-000000000021",
+                    "allocations": [
+                      {
+                        "location": "20000000-0000-4000-8000-000000000005",
+                        "quantity": 3
+                      }
+                    ],
+                    "orderItemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+                    "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851"
+                  }
+                ],
+                "materials": [
+                  {
+                    "used": 1,
+                    "unused": 0,
+                    "inputId": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+                    "allocations": [
+                      {
+                        "location": "20000000-0000-4000-8000-000000000005",
+                        "quantity": 0
+                      }
+                    ]
+                  },
+                  {
+                    "used": 3,
+                    "unused": 0,
+                    "inputId": "17165833-b69e-418e-88e1-36de8b8ee701",
+                    "allocations": [
+                      {
+                        "location": "20000000-0000-4000-8000-000000000005",
+                        "quantity": 0
+                      }
+                    ]
+                  }
+                ],
+                "identityReview": {
+                  "hash": "787b64ab574c9dc768afb441fb5f03345facd5dd25ea360d2e43ebbcebcaf0a7",
+                  "outputs": [
+                    {
+                      "pieces": [
+                        {
+                          "id": "de1fe5e5-9c3e-8ebc-9f13-ae22970fcc31",
+                          "barcode": "UF-DE1FE5E59C3E8EBC9F13AE22970FCC31",
+                          "location": "20000000-0000-4000-8000-000000000005"
+                        }
+                      ],
+                      "outputId": "c383b3fd-9dfd-4faa-ae34-620e68a9e9e0"
+                    },
+                    {
+                      "pieces": [
+                        {
+                          "id": "1c9c5713-5303-832e-92a6-27329f94f4a0",
+                          "barcode": "UF-1C9C57135303832E92A627329F94F4A0",
+                          "location": "20000000-0000-4000-8000-000000000005"
+                        },
+                        {
+                          "id": "02d8c7b5-21a3-898d-9325-3a4ef04057a2",
+                          "barcode": "UF-02D8C7B521A3898D93253A4EF04057A2",
+                          "location": "20000000-0000-4000-8000-000000000005"
+                        },
+                        {
+                          "id": "951f9ca9-01ac-8e28-b765-16f6e9911ec1",
+                          "barcode": "UF-951F9CA901AC8E28B76516F6E9911EC1",
+                          "location": "20000000-0000-4000-8000-000000000005"
+                        }
+                      ],
+                      "outputId": "a2dacd0c-ef98-4c41-83aa-ed7d20291cb4"
+                    }
+                  ],
+                  "version": 1
+                },
+                "agreementBefore": {
+                  "due": "approval",
+                  "rate": null,
+                  "basis": "accepted",
+                  "status": "to_agree",
+                  "version": 1,
+                  "approved": 0
+                },
+                "recognisedAfter": null,
+                "recognisedBefore": null
+              }
+            },
+            "action": "receive",
+            "entity": "20000000-0000-4000-8000-000000000004",
+            "worker": null,
+            "receipt": {
+              "id": "3ec7ec98-4bf0-4ef5-a76c-42906be1a69d",
+              "date": "2026-11-25",
+              "jobId": "c013662d-70ef-451c-abcb-28e1530789cf",
+              "reference": "JR/3EC7EC984BF04EF5A76C42906BE1A69D"
+            },
+            "recordedAt": "2026-11-24T22:19:50.387756-08:00",
+            "movementIds": [
+              "7767db80-320f-4d89-8d4d-35c0775fda42",
+              "5134036f-328c-40fc-be1a-933f6b0ba3ce",
+              "f27760a6-4cd5-4b15-8b6e-520b60cf3e32",
+              "0d11da72-d598-45df-a815-5320c99c3b97"
+            ],
+            "operationId": "e3b04b59-4621-4e27-8eda-e75fa4257d33"
+          }
+        ],
+        "version": 1,
+        "operation": "0d7d3bf5-1215-403a-b1f4-998a18e2980d",
+        "requestHash": "c99de212e88a859f166ac264161598359281fa37cbf92eeb77debc780ea85dee"
+      }
+    }
+  ],
+  "captures": [
+    "SO-0-before-save",
+    "SO-0-actual-saved",
+    "SO-1-before-save",
+    "SO-1-actual-saved",
+    "PRD-two-original-source-selections",
+    "PRD-batch-before-confirm",
+    "production-connected-failure",
+    "JI-two-explicit-source-allocations",
+    "JI-actual-worker-custody",
+    "JR-partial-original-materials",
+    "JR-partial-exact-future-identities",
+    "JR-partial-stock-with-custody-balance",
+    "JR-final-original-materials",
+    "JR-final-exact-future-identities",
+    "JR-lost-final-response-retained",
+    "JR-final-recovered-original-ack"
+  ],
+  "assertions": [
+    "Two actual browser-created SOs",
+    "Shared atomic PRD with two original source lines",
+    "No stock effect until issue",
+    "One JI and two distinct material allocations from the same lot",
+    "5m actual worker custody",
+    "Read-only output identity preparation",
+    "Partial receipt leaves4m at worker",
+    "Final receipt returns0m balance",
+    "Lost final response retries original command without duplicate receipt",
+    "Five permanent distinct original-order-bound physical identities",
+    "Original issued snapshots immutable"
+  ],
+  "planEdits": [
+    {
+      "request": {
+        "version": 1,
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "orderId": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+        "operationId": "386789d8-92e6-4cc0-a3e7-2ff84f95120f",
+        "revision": 1,
+        "action": "edit",
+        "due": "",
+        "contact": "Fictional Production contact",
+        "internalNotes": "Source-linked unissued quantity review",
+        "items": [
+          {
+            "id": "a6608370-07c9-4edb-b062-5675a9030b1f",
+            "description": "Fictional custom lehenga",
+            "instructions": "Original customer 0 instructions",
+            "quantity": 1
+          },
+          {
+            "id": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+            "description": "Fictional custom lehenga",
+            "instructions": "Original customer 1 instructions",
+            "quantity": 3
+          }
+        ]
+      },
+      "result": {
+        "order": {
+          "id": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+          "due": "",
+          "name": "Fictional two-customer batch",
+          "items": [
+            {
+              "id": "a6608370-07c9-4edb-b062-5675a9030b1f",
+              "unit": "pcs",
+              "quantity": 1,
+              "description": "Fictional custom lehenga",
+              "instructions": {
+                "text": "Original customer 0 instructions",
+                "version": 1,
+                "sourceLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "05763290-40fe-412b-8f1b-359715866fae",
+                  "code": "REF-LH12",
+                  "kind": "custom",
+                  "name": "Fictional custom lehenga",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Original customer 0 instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB",
+                  "instructionVersion": 1
+                }
+              }
+            },
+            {
+              "id": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+              "unit": "pcs",
+              "quantity": 3,
+              "description": "Fictional custom lehenga",
+              "instructions": {
+                "text": "Original customer 1 instructions",
+                "version": 1,
+                "sourceLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                  "code": "REF-LH12",
+                  "kind": "custom",
+                  "name": "Fictional custom lehenga",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 3,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Original customer 1 instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000011",
+                    "name": "Fictional customer B",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/764EAF8D58BF465180C689C6CAD8BC4C",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "entity": "20000000-0000-4000-8000-000000000004",
+          "status": "planned",
+          "contact": "Fictional Production contact",
+          "revision": 2,
+          "workType": "Stitching",
+          "reference": "PRD/4F8DA85F6A5045B4B1431C3FCD6689FC",
+          "internalNotes": "Source-linked unissued quantity review",
+          "planningVersion": 2,
+          "sourceAllocations": [
+            {
+              "itemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+              "lineId": "05763290-40fe-412b-8f1b-359715866fae",
+              "orderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 1,
+              "revision": 1,
+              "reference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB"
+            },
+            {
+              "itemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+              "lineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+              "orderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000011",
+                "name": "Fictional customer B",
+                "phone": ""
+              },
+              "quantity": 3,
+              "revision": 1,
+              "reference": "SO/764EAF8D58BF465180C689C6CAD8BC4C"
+            }
+          ]
+        },
+        "action": "edit",
+        "operationId": "386789d8-92e6-4cc0-a3e7-2ff84f95120f",
+        "version": 1,
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "orderId": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+        "requestHash": "87734b3f5169df15508a0e76b286cce0fa72559d56e4f36473956f4c8dbb4b03"
+      }
+    },
+    {
+      "request": {
+        "version": 1,
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "orderId": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+        "operationId": "9a4c5d8e-b5e4-432d-a926-ae070fa61723",
+        "revision": 2,
+        "action": "edit",
+        "due": "",
+        "contact": "Fictional Production contact",
+        "internalNotes": "Source-linked unissued quantity review",
+        "items": [
+          {
+            "id": "a6608370-07c9-4edb-b062-5675a9030b1f",
+            "description": "Fictional custom lehenga",
+            "instructions": "Original customer 0 instructions",
+            "quantity": 2
+          },
+          {
+            "id": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+            "description": "Fictional custom lehenga",
+            "instructions": "Original customer 1 instructions",
+            "quantity": 3
+          }
+        ]
+      },
+      "result": {
+        "order": {
+          "id": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+          "due": "",
+          "name": "Fictional two-customer batch",
+          "items": [
+            {
+              "id": "a6608370-07c9-4edb-b062-5675a9030b1f",
+              "unit": "pcs",
+              "quantity": 2,
+              "description": "Fictional custom lehenga",
+              "instructions": {
+                "text": "Original customer 0 instructions",
+                "version": 1,
+                "sourceLineId": "05763290-40fe-412b-8f1b-359715866fae",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "05763290-40fe-412b-8f1b-359715866fae",
+                  "code": "REF-LH12",
+                  "kind": "custom",
+                  "name": "Fictional custom lehenga",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Original customer 0 instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB",
+                  "instructionVersion": 1
+                }
+              }
+            },
+            {
+              "id": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+              "unit": "pcs",
+              "quantity": 3,
+              "description": "Fictional custom lehenga",
+              "instructions": {
+                "text": "Original customer 1 instructions",
+                "version": 1,
+                "sourceLineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+                  "code": "REF-LH12",
+                  "kind": "custom",
+                  "name": "Fictional custom lehenga",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 3,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Original customer 1 instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000011",
+                    "name": "Fictional customer B",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/764EAF8D58BF465180C689C6CAD8BC4C",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "entity": "20000000-0000-4000-8000-000000000004",
+          "status": "planned",
+          "contact": "Fictional Production contact",
+          "revision": 3,
+          "workType": "Stitching",
+          "reference": "PRD/4F8DA85F6A5045B4B1431C3FCD6689FC",
+          "internalNotes": "Source-linked unissued quantity review",
+          "planningVersion": 2,
+          "sourceAllocations": [
+            {
+              "itemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+              "lineId": "05763290-40fe-412b-8f1b-359715866fae",
+              "orderId": "ad2bee8d-df68-48e6-a72b-e4b4e974b4cb",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 2,
+              "revision": 1,
+              "reference": "SO/AD2BEE8DDF6848E6A72BE4B4E974B4CB"
+            },
+            {
+              "itemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+              "lineId": "bb3b67f7-ee2d-40b4-8dde-d9052e7595a5",
+              "orderId": "764eaf8d-58bf-4651-80c6-89c6cad8bc4c",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000011",
+                "name": "Fictional customer B",
+                "phone": ""
+              },
+              "quantity": 3,
+              "revision": 1,
+              "reference": "SO/764EAF8D58BF465180C689C6CAD8BC4C"
+            }
+          ]
+        },
+        "action": "edit",
+        "operationId": "9a4c5d8e-b5e4-432d-a926-ae070fa61723",
+        "version": 1,
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "orderId": "4f8da85f-6a50-45b4-b143-1c3fcd6689fc",
+        "requestHash": "3582129f47708730bec4defb1596de59efe976e6c9d83fbdd0c10c43edf515de"
+      }
+    }
+  ],
+  "interruptedOriginal": {
+    "entity": "20000000-0000-4000-8000-000000000004",
+    "operation": "0d7d3bf5-1215-403a-b1f4-998a18e2980d",
+    "commands": [
+      {
+        "id": "c013662d-70ef-451c-abcb-28e1530789cf",
+        "revision": 3,
+        "operationId": "e3b04b59-4621-4e27-8eda-e75fa4257d33",
+        "action": "receive",
+        "payload": {
+          "version": 2,
+          "location": "20000000-0000-4000-8000-000000000005",
+          "materials": [
+            {
+              "inputId": "29a9a3ac-0c67-4614-ae99-51e3445974ee",
+              "used": 1,
+              "unused": 0,
+              "allocations": [
+                {
+                  "location": "20000000-0000-4000-8000-000000000005",
+                  "quantity": 0
+                }
+              ]
+            },
+            {
+              "inputId": "17165833-b69e-418e-88e1-36de8b8ee701",
+              "used": 3,
+              "unused": 0,
+              "allocations": [
+                {
+                  "location": "20000000-0000-4000-8000-000000000005",
+                  "quantity": 0
+                }
+              ]
+            }
+          ],
+          "outputs": [
+            {
+              "id": "c383b3fd-9dfd-4faa-ae34-620e68a9e9e0",
+              "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851",
+              "orderItemId": "a6608370-07c9-4edb-b062-5675a9030b1f",
+              "name": "Fictional custom lehenga",
+              "productId": "20000000-0000-4000-8000-000000000021",
+              "unit": "pcs",
+              "quantity": 1,
+              "stage": "finished",
+              "allocations": [
+                {
+                  "location": "20000000-0000-4000-8000-000000000005",
+                  "quantity": 1
+                }
+              ],
+              "colour": "Maroon",
+              "size": "M"
+            },
+            {
+              "id": "a2dacd0c-ef98-4c41-83aa-ed7d20291cb4",
+              "orderGroupId": "89f216a2-fc19-4256-8b79-f44527a88851",
+              "orderItemId": "01a0ee41-2cbc-4d62-9613-55ffac606e73",
+              "name": "Fictional custom lehenga",
+              "productId": "20000000-0000-4000-8000-000000000021",
+              "unit": "pcs",
+              "quantity": 3,
+              "stage": "finished",
+              "allocations": [
+                {
+                  "location": "20000000-0000-4000-8000-000000000005",
+                  "quantity": 3
+                }
+              ],
+              "colour": "Maroon",
+              "size": "M"
+            }
+          ],
+          "identityReview": {
+            "version": 1,
+            "hash": "787b64ab574c9dc768afb441fb5f03345facd5dd25ea360d2e43ebbcebcaf0a7",
+            "outputs": [
+              {
+                "outputId": "c383b3fd-9dfd-4faa-ae34-620e68a9e9e0",
+                "pieces": [
+                  {
+                    "id": "de1fe5e5-9c3e-8ebc-9f13-ae22970fcc31",
+                    "barcode": "UF-DE1FE5E59C3E8EBC9F13AE22970FCC31",
+                    "location": "20000000-0000-4000-8000-000000000005"
+                  }
+                ]
+              },
+              {
+                "outputId": "a2dacd0c-ef98-4c41-83aa-ed7d20291cb4",
+                "pieces": [
+                  {
+                    "id": "1c9c5713-5303-832e-92a6-27329f94f4a0",
+                    "barcode": "UF-1C9C57135303832E92A627329F94F4A0",
+                    "location": "20000000-0000-4000-8000-000000000005"
+                  },
+                  {
+                    "id": "02d8c7b5-21a3-898d-9325-3a4ef04057a2",
+                    "barcode": "UF-02D8C7B521A3898D93253A4EF04057A2",
+                    "location": "20000000-0000-4000-8000-000000000005"
+                  },
+                  {
+                    "id": "951f9ca9-01ac-8e28-b765-16f6e9911ec1",
+                    "barcode": "UF-951F9CA901AC8E28B76516F6E9911EC1",
+                    "location": "20000000-0000-4000-8000-000000000005"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

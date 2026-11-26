@@ -1,0 +1,710 @@
+{
+  "suite": "acceptance-display-current-renderer",
+  "command": [
+    "npx",
+    "tsx",
+    "scripts/purchase-display-regression-tests.ts"
+  ],
+  "startUtc": "2026-11-25T03:45:33.459547+00:00",
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "1b7d31821e885c521e9d2d9546f9b2feedfb615d6bb249a79c71a345a04d638a",
+  "workingTreeCodeDiffSha256": "5ae64479e136bdbfc0ab7dc6bf3b377f7fe542faead1e8e3d64b0f8d5a3c1cfc",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Supplier article.*supplierCode/. Input:
+
+'import { calculate, number, type VoucherDocument } from "./voucher-config";\n' +
+  'import {\n' +
+  '  amountInWords,\n' +
+  '  hasPurchaseSource,\n' +
+  '  invoiceInterstate,\n' +
+  '  invoiceTaxSummary,\n' +
+  '} from "./purchase-invoice";\n' +
+  'import { receiptPartitions } from "./receipt-partitions";\n' +
+  '\n' +
+  '/** D01 / 2387:8409. The supplier original and product photos remain separate\n' +
+  ' * attachments. A4 coordinates are also the approved 595 × 842 document frame.\n' +
+  ' * Pagination repeats table headings; no tenant data or generated PDF is cached. */\n' +
+  'export async function purchaseEntryPdf(\n' +
+  '  doc: VoucherDocument,\n' +
+  '  manrope: ArrayBuffer,\n' +
+  '  indic: ArrayBuffer,\n' +
+  '  mediumBytes?: ArrayBuffer,\n' +
+  ') {\n' +
+  '  await import("regenerator-runtime");\n' +
+  '  const [{ PDFDocument, rgb }, { default: fontkit }] = await Promise.all([\n' +
+  '    import("pdf-lib"),\n' +
+  '    import("@pdf-lib/fontkit"),\n' +
+  '  ]);\n' +
+  '  const pdf = await PDFDocument.create();\n' +
+  '  pdf.registerFontkit(fontkit);\n' +
+  "  // Contextual alternates change a hyphen glyph's Unicode mapping in some PDF\n" +
+  '  // extractors. Disable them for literal supplier article/reference fidelity.\n' +
+  '  const options = { features: { calt: false, liga: false, clig: false } };\n' +
+  '  const normal = await pdf.embedFont(manrope, options),\n' +
+  '    fallback = await pdf.embedFont(indic),\n' +
+  '    medium = mediumBytes ? await pdf.embedFont(mediumBytes, options) : normal;\n' +
+  '  const ink = rgb(26 / 255, 26 / 255, 46 / 255),\n' +
+  '    muted = rgb(104 / 255, 95 / 255, 109 / 255),\n' +
+  '    soft = rgb(226 / 255, 231 / 255, 239 / 255);\n' +
+  '  const left = 35,\n' +
+  '    width = 527,\n' +
+  '    right = 562,\n' +
+  '    bottom = 794,\n' +
+  '    h = doc.h,\n' +
+  '    t = calculate(doc, invoiceInterstate(doc)),\n' +
+  '    inter = invoiceInterstate(doc);\n' +
+  '  let page = pdf.addPage([595, 842]),\n' +
+  '    y = 35;\n' +
+  '  const money = (v: number) =>\n' +
+  '    `₹${(Math.abs(v) < 0.005 ? 0 : v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;\n' +
+  '  const show = (key: string, defaultValue = "—") =>\n' +
+  '    String(h[key] || defaultValue);\n' +
+  '  const date = (value: string) =>\n' +
+  '    /^\\d{4}-\\d{2}-\\d{2}$/.test(value)\n' +
+  '      ? new Intl.DateTimeFormat("en-GB", {\n' +
+  '          day: "2-digit",\n' +
+  '          month: "short",\n' +
+  '          year: "numeric",\n' +
+  '          timeZone: "UTC",\n' +
+  '        }).format(new Date(value + "T00:00:00Z"))\n' +
+  '      : value;\n' +
+  '  const font = (v: string) => (/[\\u0900-\\u097f]/.test(v) ? fallback : normal);\n' +
+  '  function wrap(value: unknown, w: number, size: number) {\n' +
+  '    const valueText = String(value ?? "—"),\n' +
+  '      rows: string[] = [];\n' +
+  '    for (const paragraph of valueText.split(/\\r?\\n/)) {\n' +
+  '      let line = "";\n' +
+  '      for (const word of paragraph.split(/(\\s+)/)) {\n' +
+  '        if (\n' +
+  '          line &&\n' +
+  '          font(line + word).widthOfTextAtSize(line + word, size) > w\n' +
+  '        ) {\n' +
+  '          rows.push(line.trimEnd());\n' +
+  '          line = "";\n' +
+  '        }\n' +
+  '        for (const c of word) {\n' +
+  '          if (line && font(line + c).widthOfTextAtSize(line + c, size) > w) {\n' +
+  '            rows.push(line);\n' +
+  '            line = "";\n' +
+  '          }\n' +
+  '          line += c;\n' +
+  '        }\n' +
+  '      }\n' +
+  '      rows.push(line.trimEnd());\n' +
+  '    }\n' +
+  '    return rows;\n' +
+  '  }\n' +
+  '  function text(\n' +
+  '    value: unknown,\n' +
+  '    x: number,\n' +
+  '    top: number,\n' +
+  '    w: number,\n' +
+  '    size = 9,\n' +
+  '    leading = 13,\n' +
+  '    color = ink,\n' +
+  '    align: "left" | "right" = "left",\n' +
+  '  ) {\n' +
+  '    const rows = wrap(value, w, size);\n' +
+  '    rows.forEach((row, i) => {\n' +
+  '      const f = /[\\u0900-\\u097f]/.test(row)\n' +
+  '        ? fallback\n' +
+  '        : size >= 12\n' +
+  '          ? medium\n' +
+  '          : normal;\n' +
+  '      page.drawText(row, {\n' +
+  '        x: align === "right" ? x + w - f.widthOfTextAtSize(row, size) : x,\n' +
+  '        y: 842 - top - size - i * leading,\n' +
+  '        size,\n' +
+  '        font: f,\n' +
+  '        color,\n' +
+  '      });\n' +
+  '    });\n' +
+  '    return rows.length * leading;\n' +
+  '  }\n' +
+  '  function next() {\n' +
+  '    page = pdf.addPage([595, 842]);\n' +
+  '    y = 35;\n' +
+  '    text("Purchase entry · continued", left, y, width, 12, 17);\n' +
+  '    y += 29;\n' +
+  '  }\n' +
+  '  function ensure(height: number) {\n' +
+  '    if (y + height > bottom) next();\n' +
+  '  }\n' +
+  '  function label(value: string, x: number, top: number, w: number) {\n' +
+  '    return text(value, x, top, w, 8, 11, muted);\n' +
+  '  }\n' +
+  '  function band(top: number, height: number) {\n' +
+  '    page.drawRectangle({\n' +
+  '      x: left,\n' +
+  '      y: 842 - top - height,\n' +
+  '      width,\n' +
+  '      height,\n' +
+  '      color: soft,\n' +
+  '    });\n' +
+  '  }\n' +
+  '  text("threadflo", left, y, 280, 10, 14);\n' +
+  '  text("Purchase entry", left, y + 18, 280, 24, 34);\n' +
+  '  text(\n' +
+  '    `${show("vchr", doc.recordId || doc.id)} · Purchase entry`,\n' +
+  '    left,\n' +
+  '    y + 56,\n' +
+  '    280,\n' +
+  '    9,\n' +
+  '    13,\n' +
+  '    muted,\n' +
+  '  );\n' +
+  '  let by = y;\n' +
+  '  by +=\n' +
+  '    text("BILL TO / BUYING BUSINESS", 332, by, 230, 9, 13, muted, "right") + 3;\n' +
+  '  for (const value of [\n' +
+  '    h.buyer_name,\n' +
+  '    h.buyer_address,\n' +
+  '    [h.buyer_phone, h.buyer_gstin].filter(Boolean).join(" · "),\n' +
+  '  ].filter(Boolean))\n' +
+  '    by += text(value, 332, by, 230, 9, 13, muted, "right") + 3;\n' +
+  '  y = Math.max(y + 69, by) + 12;\n' +
+  '  const sy = y;\n' +
+  '  label("SUPPLIER", left, y, 252);\n' +
+  '  let supplierY = y + 14;\n' +
+  '  supplierY += text(show("supplier_name"), left, supplierY, 252, 12, 17) + 3;\n' +
+  '  for (const value of [\n' +
+  '    h.supplier_address,\n' +
+  '    h.supplier_phone ? `Phone: ${h.supplier_phone}` : "",\n' +
+  '    h.supplier_gstin ? `GSTIN: ${h.supplier_gstin}` : "",\n' +
+  '  ].filter(Boolean))\n' +
+  '    supplierY += text(value, left, supplierY, 252);\n' +
+  '  let refY = sy;\n' +
+  '  const references: Array<[string, string]> = [\n' +
+  '    ["Supplier invoice", show("bill_no")],\n' +
+  '    ["Invoice date", date(show("date"))],\n' +
+  '    ["Entry date", date(show("entry_date", show("date")))],\n' +
+  '    [\n' +
+  '      "Place of supply",\n' +
+  '      `${show("pos", show("buyer_state"))} · ${inter ? "IGST" : "CGST + SGST"}`,\n' +
+  '    ],\n' +
+  '    ["Reverse charge", h.reverse ? "Yes" : "No"],\n' +
+  '    ["Received at", show("received_at_name", "As allocated")],\n' +
+  '    ["Agent", show("agent")],\n' +
+  '    ["Payment terms", show("payment_terms")],\n' +
+  '  ];\n' +
+  '  for (const [key, value] of references) {\n' +
+  '    const height =\n' +
+  '      Math.max(wrap(key, 78, 9).length, wrap(value, 166, 9).length) * 13;\n' +
+  '    text(key, 310, refY, 78);\n' +
+  '    text(value, 396, refY, 166);\n' +
+  '    refY += height;\n' +
+  '  }\n' +
+  '  y = Math.max(refY, supplierY) + 12;\n' +
+  '  const widths = [183, 32, 40, 54, 38, 39, 93],\n' +
+  '    xs = widths.map(\n' +
+  '      (_, i) => left + widths.slice(0, i).reduce((a, b) => a + b, 0) + i * 8,\n' +
+  '    );\n' +
+  '  function tableHead() {\n' +
+  '    ensure(38);\n' +
+  '    band(y, 36);\n' +
+  '    [\n' +
+  '      "ITEM / VARIANTS",\n' +
+  '      "HSN",\n' +
+  '      "QTY",\n' +
+  '      "RATE",\n' +
+  '      "DISC",\n' +
+  '      "GST",\n' +
+  '      "AMOUNT\\nincl. GST",\n' +
+  '    ].forEach((v, i) =>\n' +
+  '      text(v, xs[i], y + 7, widths[i], 8, 11, muted, i > 1 ? "right" : "left"),\n' +
+  '    );\n' +
+  '    y += 36;\n' +
+  '  }\n' +
+  '  tableHead();\n' +
+  '  for (const line of t.lines) {\n' +
+  '    const parts = receiptPartitions(line).filter((p) => p.quantity > 0),\n' +
+  '      colours = [\n' +
+  '        ...new Set(\n' +
+  '          parts\n' +
+  '            .map((p) => [p.colour, p.size].filter(Boolean).join(" / "))\n' +
+  '            .filter(Boolean),\n' +
+  '        ),\n' +
+  '      ];\n' +
+  '    const first = [line.name, colours.join(", ")].filter(Boolean).join(" · ");\n' +
+  '    const detail = [\n' +
+  '      parts.length > 1\n' +
+  '        ? parts\n' +
+  '            .map(\n' +
+  '              (p) =>\n' +
+  '                `${p.size || p.colour || "Allocated"} ${p.quantity} ${line.unit || "pcs"}`,\n' +
+  '            )\n' +
+  '            .join(" · ")\n' +
+  '        : "",\n' +
+  '      line.supplierCode\n' +
+  '        ? `Supplier code ${line.supplierCode}`\n' +
+  '        : "Supplier code not recorded",\n' +
+  '    ]\n' +
+  '      .filter(Boolean)\n' +
+  '      .join(" · ");\n' +
+  '    const height =\n' +
+  '      Math.max(\n' +
+  '        (wrap(first, 183, 9).length + wrap(detail, 183, 9).length) * 13,\n' +
+  '        wrap(`${line.qty} ${line.unit || "pcs"}`, 40, 9).length * 13,\n' +
+  '        wrap(money(line.amount), 93, 9).length * 13,\n' +
+  '      ) + 14;\n' +
+  '    if (y + height > bottom) {\n' +
+  '      next();\n' +
+  '      tableHead();\n' +
+  '    }\n' +
+  '    const firstHeight = text(first, left, y + 7, 183);\n' +
+  '    text(detail, left, y + 7 + firstHeight, 183);\n' +
+  '    [\n' +
+  '      line.hsn || "—",\n' +
+  '      `${line.qty} ${line.unit || "pcs"}`,\n' +
+  '      money(number(line.rate)),\n' +
+  '      `${number(line.disc)}%`,\n' +
+  '      `${number(line.gst)}%`,\n' +
+  '      money(line.amount),\n' +
+  '    ].forEach((v, i) =>\n' +
+  '      text(\n' +
+  '        v,\n' +
+  '        xs[i + 1],\n' +
+  '        y + 7,\n' +
+  '        widths[i + 1],\n' +
+  '        9,\n' +
+  '        13,\n' +
+  '        ink,\n' +
+  '        i > 0 ? "right" : "left",\n' +
+  '      ),\n' +
+  '    );\n' +
+  '    y += height;\n' +
+  '  }\n' +
+  '  ensure(37);\n' +
+  '  band(y, 25);\n' +
+  '  label("TOTAL", left, y + 7, 183);\n' +
+  '  const quantities = new Map<string, number>();\n' +
+  '  doc.lines.forEach((l) =>\n' +
+  '    quantities.set(\n' +
+  '      String(l.unit || "pcs"),\n' +
+  '      (quantities.get(String(l.unit || "pcs")) || 0) + number(l.qty),\n' +
+  '    ),\n' +
+  '  );\n' +
+  '  const quantity = [...quantities].map(([u, q]) => `${q} ${u}`).join(", ");\n' +
+  '  text(quantity, xs[2] - 35, y + 7, 75, 8, 11, muted, "right");\n' +
+  '  text(\n' +
+  '    money(t.lines.reduce((sum, l) => sum + l.amount, 0)),\n' +
+  '    xs[6],\n' +
+  '    y + 7,\n' +
+  '    93,\n' +
+  '    8,\n' +
+  '    11,\n' +
+  '    muted,\n' +
+  '    "right",\n' +
+  '  );\n' +
+  '  y += 37;\n' +
+  '  const transport = [\n' +
+  '    `Transporter: ${show("transporter")}     LR no.: ${show("lr_no")}     LR date: ${show("lr_date")}     Vehicle: ${show("vehicle")}`,\n' +
+  '    `E-way bill: ${show("eway")}     Packages: ${show("parcels")}     Weight: ${show("weight")}`,\n' +
+  '  ];\n' +
+  '  ensure(60);\n' +
+  '  label("TRANSPORT · IF PROVIDED", left, y, width);\n' +
+  '  y += 15;\n' +
+  '  for (const value of transport) y += text(value, left, y, width);\n' +
+  '  y += 12;\n' +
+  "  // Keep the source's two-column financial block together where possible.\n" +
+  '  const groups = invoiceTaxSummary(doc),\n' +
+  '    leftHeight =\n' +
+  '      46 +\n' +
+  '      groups.length * 13 +\n' +
+  '      wrap(amountInWords(t.net), 270, 9).length * 13 +\n' +
+  '      100;\n' +
+  '  const amountRows: Array<[string, number]> = [\n' +
+  '    ["Gross value", t.gross],\n' +
+  '    ["Line discounts", -t.disc],\n' +
+  '    [\n' +
+  '      "Freight / packing / other",\n' +
+  '      number(h.freight) + number(h.packing) + number(h.other_ch),\n' +
+  '    ],\n' +
+  '    ["Overall discount", -t.overallDiscount],\n' +
+  '    ["Taxable value", t.taxable],\n' +
+  '    ...(inter\n' +
+  '      ? [["IGST", t.igst] as [string, number]]\n' +
+  '      : ([\n' +
+  '          ["CGST", t.cgst],\n' +
+  '          ["SGST", t.sgst],\n' +
+  '        ] as Array<[string, number]>)),\n' +
+  '    ["Round off", t.round],\n' +
+  '  ];\n' +
+  '  if (t.tcs) amountRows.push(["TCS", t.tcs]);\n' +
+  '  if (t.tds) amountRows.push(["TDS", -t.tds]);\n' +
+  '  ensure(Math.min(450, Math.max(leftHeight, amountRows.length * 13 + 100)));\n' +
+  '  const lowerY = y,\n' +
+  '    lowerPage = page;\n' +
+  '  label("HSN-WISE TAX SUMMARY", left, y, 270);\n' +
+  '  y += 16;\n' +
+  '  // D01 uses five compact columns, not a spare column between SGST'... 5098 more characters
+
+    at assert (/private/tmp/threadflo-purchase-figma/scripts/purchase-display-regression-tests.ts:12:8)
+    at Object.<anonymous> (/private/tmp/threadflo-purchase-figma/scripts/purchase-display-regression-tests.ts:21:117)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14)
+    at Object.transformer (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:3176)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Module._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at cjsLoader (node:internal/modules/esm/translators:309:5)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:202:7) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'import { calculate, number, type VoucherDocument } from "./voucher-config";\n' +
+    'import {\n' +
+    '  amountInWords,\n' +
+    '  hasPurchaseSource,\n' +
+    '  invoiceInterstate,\n' +
+    '  invoiceTaxSummary,\n' +
+    '} from "./purchase-invoice";\n' +
+    'import { receiptPartitions } from "./receipt-partitions";\n' +
+    '\n' +
+    '/** D01 / 2387:8409. The supplier original and product photos remain separate\n' +
+    ' * attachments. A4 coordinates are also the approved 595 × 842 document frame.\n' +
+    ' * Pagination repeats table headings; no tenant data or generated PDF is cached. */\n' +
+    'export async function purchaseEntryPdf(\n' +
+    '  doc: VoucherDocument,\n' +
+    '  manrope: ArrayBuffer,\n' +
+    '  indic: ArrayBuffer,\n' +
+    '  mediumBytes?: ArrayBuffer,\n' +
+    ') {\n' +
+    '  await import("regenerator-runtime");\n' +
+    '  const [{ PDFDocument, rgb }, { default: fontkit }] = await Promise.all([\n' +
+    '    import("pdf-lib"),\n' +
+    '    import("@pdf-lib/fontkit"),\n' +
+    '  ]);\n' +
+    '  const pdf = await PDFDocument.create();\n' +
+    '  pdf.registerFontkit(fontkit);\n' +
+    "  // Contextual alternates change a hyphen glyph's Unicode mapping in some PDF\n" +
+    '  // extractors. Disable them for literal supplier article/reference fidelity.\n' +
+    '  const options = { features: { calt: false, liga: false, clig: false } };\n' +
+    '  const normal = await pdf.embedFont(manrope, options),\n' +
+    '    fallback = await pdf.embedFont(indic),\n' +
+    '    medium = mediumBytes ? await pdf.embedFont(mediumBytes, options) : normal;\n' +
+    '  const ink = rgb(26 / 255, 26 / 255, 46 / 255),\n' +
+    '    muted = rgb(104 / 255, 95 / 255, 109 / 255),\n' +
+    '    soft = rgb(226 / 255, 231 / 255, 239 / 255);\n' +
+    '  const left = 35,\n' +
+    '    width = 527,\n' +
+    '    right = 562,\n' +
+    '    bottom = 794,\n' +
+    '    h = doc.h,\n' +
+    '    t = calculate(doc, invoiceInterstate(doc)),\n' +
+    '    inter = invoiceInterstate(doc);\n' +
+    '  let page = pdf.addPage([595, 842]),\n' +
+    '    y = 35;\n' +
+    '  const money = (v: number) =>\n' +
+    '    `₹${(Math.abs(v) < 0.005 ? 0 : v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;\n' +
+    '  const show = (key: string, defaultValue = "—") =>\n' +
+    '    String(h[key] || defaultValue);\n' +
+    '  const date = (value: string) =>\n' +
+    '    /^\\d{4}-\\d{2}-\\d{2}$/.test(value)\n' +
+    '      ? new Intl.DateTimeFormat("en-GB", {\n' +
+    '          day: "2-digit",\n' +
+    '          month: "short",\n' +
+    '          year: "numeric",\n' +
+    '          timeZone: "UTC",\n' +
+    '        }).format(new Date(value + "T00:00:00Z"))\n' +
+    '      : value;\n' +
+    '  const font = (v: string) => (/[\\u0900-\\u097f]/.test(v) ? fallback : normal);\n' +
+    '  function wrap(value: unknown, w: number, size: number) {\n' +
+    '    const valueText = String(value ?? "—"),\n' +
+    '      rows: string[] = [];\n' +
+    '    for (const paragraph of valueText.split(/\\r?\\n/)) {\n' +
+    '      let line = "";\n' +
+    '      for (const word of paragraph.split(/(\\s+)/)) {\n' +
+    '        if (\n' +
+    '          line &&\n' +
+    '          font(line + word).widthOfTextAtSize(line + word, size) > w\n' +
+    '        ) {\n' +
+    '          rows.push(line.trimEnd());\n' +
+    '          line = "";\n' +
+    '        }\n' +
+    '        for (const c of word) {\n' +
+    '          if (line && font(line + c).widthOfTextAtSize(line + c, size) > w) {\n' +
+    '            rows.push(line);\n' +
+    '            line = "";\n' +
+    '          }\n' +
+    '          line += c;\n' +
+    '        }\n' +
+    '      }\n' +
+    '      rows.push(line.trimEnd());\n' +
+    '    }\n' +
+    '    return rows;\n' +
+    '  }\n' +
+    '  function text(\n' +
+    '    value: unknown,\n' +
+    '    x: number,\n' +
+    '    top: number,\n' +
+    '    w: number,\n' +
+    '    size = 9,\n' +
+    '    leading = 13,\n' +
+    '    color = ink,\n' +
+    '    align: "left" | "right" = "left",\n' +
+    '  ) {\n' +
+    '    const rows = wrap(value, w, size);\n' +
+    '    rows.forEach((row, i) => {\n' +
+    '      const f = /[\\u0900-\\u097f]/.test(row)\n' +
+    '        ? fallback\n' +
+    '        : size >= 12\n' +
+    '          ? medium\n' +
+    '          : normal;\n' +
+    '      page.drawText(row, {\n' +
+    '        x: align === "right" ? x + w - f.widthOfTextAtSize(row, size) : x,\n' +
+    '        y: 842 - top - size - i * leading,\n' +
+    '        size,\n' +
+    '        font: f,\n' +
+    '        color,\n' +
+    '      });\n' +
+    '    });\n' +
+    '    return rows.length * leading;\n' +
+    '  }\n' +
+    '  function next() {\n' +
+    '    page = pdf.addPage([595, 842]);\n' +
+    '    y = 35;\n' +
+    '    text("Purchase entry · continued", left, y, width, 12, 17);\n' +
+    '    y += 29;\n' +
+    '  }\n' +
+    '  function ensure(height: number) {\n' +
+    '    if (y + height > bottom) next();\n' +
+    '  }\n' +
+    '  function label(value: string, x: number, top: number, w: number) {\n' +
+    '    return text(value, x, top, w, 8, 11, muted);\n' +
+    '  }\n' +
+    '  function band(top: number, height: number) {\n' +
+    '    page.drawRectangle({\n' +
+    '      x: left,\n' +
+    '      y: 842 - top - height,\n' +
+    '      width,\n' +
+    '      height,\n' +
+    '      color: soft,\n' +
+    '    });\n' +
+    '  }\n' +
+    '  text("threadflo", left, y, 280, 10, 14);\n' +
+    '  text("Purchase entry", left, y + 18, 280, 24, 34);\n' +
+    '  text(\n' +
+    '    `${show("vchr", doc.recordId || doc.id)} · Purchase entry`,\n' +
+    '    left,\n' +
+    '    y + 56,\n' +
+    '    280,\n' +
+    '    9,\n' +
+    '    13,\n' +
+    '    muted,\n' +
+    '  );\n' +
+    '  let by = y;\n' +
+    '  by +=\n' +
+    '    text("BILL TO / BUYING BUSINESS", 332, by, 230, 9, 13, muted, "right") + 3;\n' +
+    '  for (const value of [\n' +
+    '    h.buyer_name,\n' +
+    '    h.buyer_address,\n' +
+    '    [h.buyer_phone, h.buyer_gstin].filter(Boolean).join(" · "),\n' +
+    '  ].filter(Boolean))\n' +
+    '    by += text(value, 332, by, 230, 9, 13, muted, "right") + 3;\n' +
+    '  y = Math.max(y + 69, by) + 12;\n' +
+    '  const sy = y;\n' +
+    '  label("SUPPLIER", left, y, 252);\n' +
+    '  let supplierY = y + 14;\n' +
+    '  supplierY += text(show("supplier_name"), left, supplierY, 252, 12, 17) + 3;\n' +
+    '  for (const value of [\n' +
+    '    h.supplier_address,\n' +
+    '    h.supplier_phone ? `Phone: ${h.supplier_phone}` : "",\n' +
+    '    h.supplier_gstin ? `GSTIN: ${h.supplier_gstin}` : "",\n' +
+    '  ].filter(Boolean))\n' +
+    '    supplierY += text(value, left, supplierY, 252);\n' +
+    '  let refY = sy;\n' +
+    '  const references: Array<[string, string]> = [\n' +
+    '    ["Supplier invoice", show("bill_no")],\n' +
+    '    ["Invoice date", date(show("date"))],\n' +
+    '    ["Entry date", date(show("entry_date", show("date")))],\n' +
+    '    [\n' +
+    '      "Place of supply",\n' +
+    '      `${show("pos", show("buyer_state"))} · ${inter ? "IGST" : "CGST + SGST"}`,\n' +
+    '    ],\n' +
+    '    ["Reverse charge", h.reverse ? "Yes" : "No"],\n' +
+    '    ["Received at", show("received_at_name", "As allocated")],\n' +
+    '    ["Agent", show("agent")],\n' +
+    '    ["Payment terms", show("payment_terms")],\n' +
+    '  ];\n' +
+    '  for (const [key, value] of references) {\n' +
+    '    const height =\n' +
+    '      Math.max(wrap(key, 78, 9).length, wrap(value, 166, 9).length) * 13;\n' +
+    '    text(key, 310, refY, 78);\n' +
+    '    text(value, 396, refY, 166);\n' +
+    '    refY += height;\n' +
+    '  }\n' +
+    '  y = Math.max(refY, supplierY) + 12;\n' +
+    '  const widths = [183, 32, 40, 54, 38, 39, 93],\n' +
+    '    xs = widths.map(\n' +
+    '      (_, i) => left + widths.slice(0, i).reduce((a, b) => a + b, 0) + i * 8,\n' +
+    '    );\n' +
+    '  function tableHead() {\n' +
+    '    ensure(38);\n' +
+    '    band(y, 36);\n' +
+    '    [\n' +
+    '      "ITEM / VARIANTS",\n' +
+    '      "HSN",\n' +
+    '      "QTY",\n' +
+    '      "RATE",\n' +
+    '      "DISC",\n' +
+    '      "GST",\n' +
+    '      "AMOUNT\\nincl. GST",\n' +
+    '    ].forEach((v, i) =>\n' +
+    '      text(v, xs[i], y + 7, widths[i], 8, 11, muted, i > 1 ? "right" : "left"),\n' +
+    '    );\n' +
+    '    y += 36;\n' +
+    '  }\n' +
+    '  tableHead();\n' +
+    '  for (const line of t.lines) {\n' +
+    '    const parts = receiptPartitions(line).filter((p) => p.quantity > 0),\n' +
+    '      colours = [\n' +
+    '        ...new Set(\n' +
+    '          parts\n' +
+    '            .map((p) => [p.colour, p.size].filter(Boolean).join(" / "))\n' +
+    '            .filter(Boolean),\n' +
+    '        ),\n' +
+    '      ];\n' +
+    '    const first = [line.name, colours.join(", ")].filter(Boolean).join(" · ");\n' +
+    '    const detail = [\n' +
+    '      parts.length > 1\n' +
+    '        ? parts\n' +
+    '            .map(\n' +
+    '              (p) =>\n' +
+    '                `${p.size || p.colour || "Allocated"} ${p.quantity} ${line.unit || "pcs"}`,\n' +
+    '            )\n' +
+    '            .join(" · ")\n' +
+    '        : "",\n' +
+    '      line.supplierCode\n' +
+    '        ? `Supplier code ${line.supplierCode}`\n' +
+    '        : "Supplier code not recorded",\n' +
+    '    ]\n' +
+    '      .filter(Boolean)\n' +
+    '      .join(" · ");\n' +
+    '    const height =\n' +
+    '      Math.max(\n' +
+    '        (wrap(first, 183, 9).length + wrap(detail, 183, 9).length) * 13,\n' +
+    '        wrap(`${line.qty} ${line.unit || "pcs"}`, 40, 9).length * 13,\n' +
+    '        wrap(money(line.amount), 93, 9).length * 13,\n' +
+    '      ) + 14;\n' +
+    '    if (y + height > bottom) {\n' +
+    '      next();\n' +
+    '      tableHead();\n' +
+    '    }\n' +
+    '    const firstHeight = text(first, left, y + 7, 183);\n' +
+    '    text(detail, left, y + 7 + firstHeight, 183);\n' +
+    '    [\n' +
+    '      line.hsn || "—",\n' +
+    '      `${line.qty} ${line.unit || "pcs"}`,\n' +
+    '      money(number(line.rate)),\n' +
+    '      `${number(line.disc)}%`,\n' +
+    '      `${number(line.gst)}%`,\n' +
+    '      money(line.amount),\n' +
+    '    ].forEach((v, i) =>\n' +
+    '      text(\n' +
+    '        v,\n' +
+    '        xs[i + 1],\n' +
+    '        y + 7,\n' +
+    '        widths[i + 1],\n' +
+    '        9,\n' +
+    '        13,\n' +
+    '        ink,\n' +
+    '        i > 0 ? "right" : "left",\n' +
+    '      ),\n' +
+    '    );\n' +
+    '    y += height;\n' +
+    '  }\n' +
+    '  ensure(37);\n' +
+    '  band(y, 25);\n' +
+    '  label("TOTAL", left, y + 7, 183);\n' +
+    '  const quantities = new Map<string, number>();\n' +
+    '  doc.lines.forEach((l) =>\n' +
+    '    quantities.set(\n' +
+    '      String(l.unit || "pcs"),\n' +
+    '      (quantities.get(String(l.unit || "pcs")) || 0) + number(l.qty),\n' +
+    '    ),\n' +
+    '  );\n' +
+    '  const quantity = [...quantities].map(([u, q]) => `${q} ${u}`).join(", ");\n' +
+    '  text(quantity, xs[2] - 35, y + 7, 75, 8, 11, muted, "right");\n' +
+    '  text(\n' +
+    '    money(t.lines.reduce((sum, l) => sum + l.amount, 0)),\n' +
+    '    xs[6],\n' +
+    '    y + 7,\n' +
+    '    93,\n' +
+    '    8,\n' +
+    '    11,\n' +
+    '    muted,\n' +
+    '    "right",\n' +
+    '  );\n' +
+    '  y += 37;\n' +
+    '  const transport = [\n' +
+    '    `Transporter: ${show("transporter")}     LR no.: ${show("lr_no")}     LR date: ${show("lr_date")}     Vehicle: ${show("vehicle")}`,\n' +
+    '    `E-way bill: ${show("eway")}     Packages: ${show("parcels")}     Weight: ${show("weight")}`,\n' +
+    '  ];\n' +
+    '  ensure(60);\n' +
+    '  label("TRANSPORT · IF PROVIDED", left, y, width);\n' +
+    '  y += 15;\n' +
+    '  for (const value of transport) y += text(value, left, y, width);\n' +
+    '  y += 12;\n' +
+    "  // Keep the source's two-column financial block together where possible.\n" +
+    '  const groups = invoiceTaxSummary(doc),\n' +
+    '    leftHeight =\n' +
+    '      46 +\n' +
+    '      groups.length * 13 +\n' +
+    '      wrap(amountInWords(t.net), 270, 9).length * 13 +\n' +
+    '      100;\n' +
+    '  const amountRows: Array<[string, number]> = [\n' +
+    '    ["Gross value", t.gross],\n' +
+    '    ["Line discounts", -t.disc],\n' +
+    '    [\n' +
+    '      "Freight / packing / other",\n' +
+    '      number(h.freight) + number(h.packing) + number(h.other_ch),\n' +
+    '    ],\n' +
+    '    ["Overall discount", -t.overallDiscount],\n' +
+    '    ["Taxable value", t.taxable],\n' +
+    '    ...(inter\n' +
+    '      ? [["IGST", t.igst] as [string, number]]\n' +
+    '      : ([\n' +
+    '          ["CGST", t.cgst],\n' +
+    '          ["SGST", t.sgst],\n' +
+    '        ] as Array<[string, number]>)),\n' +
+    '    ["Round off", t.round],\n' +
+    '  ];\n' +
+    '  if (t.tcs) amountRows.push(["TCS", t.tcs]);\n' +
+    '  if (t.tds) amountRows.push(["TDS", -t.tds]);\n' +
+    '  ensure(Math.min(450, Math.max(leftHeight, amountRows.length * 13 + 100)));\n' +
+    '  const lowerY = y,\n' +
+    '    lowerPage = page;\n' +
+    '  label("HSN-WISE TAX SUMMARY", left, y, 270);\n' +
+    '  y += 16;\n' +
+    '  // D01 uses five compact columns, not a spare column between SGST'... 5098 more characters,
+  expected: /Supplier article.*supplierCode/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v22.22.0
+
+{
+  "suite": "acceptance-display-current-renderer",
+  "command": [
+    "npx",
+    "tsx",
+    "scripts/purchase-display-regression-tests.ts"
+  ],
+  "startUtc": "2026-11-25T03:45:33.459547+00:00",
+  "finishUtc": "2026-11-25T03:45:34.205165+00:00",
+  "seconds": 0.74,
+  "exitCode": 1,
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "1b7d31821e885c521e9d2d9546f9b2feedfb615d6bb249a79c71a345a04d638a",
+  "workingTreeCodeDiffSha256": "5ae64479e136bdbfc0ab7dc6bf3b377f7fe542faead1e8e3d64b0f8d5a3c1cfc",
+  "gitStatusAtStart": " M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-capture-recovery-e2e.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-display-regression-tests.ts\n M scripts/purchase-final-state-scenarios.cjs\n M scripts/purchase-home-tests.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-display-current-renderer.log"
+}

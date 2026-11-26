@@ -1,0 +1,8 @@
+PASS: read-only candidate metadata projection against private fictional PostgreSQL fixture.
+Matched candidate ID is preserved when business_group_id matches.
+A different business_group_id returns no rows for the same ID.
+No writes performed.
+
+Scoped ESLint: 0 errors, 1 existing no-img-element warning.
+TypeScript: PASS.
+Node syntax check for more-parity-states.cjs: PASS.

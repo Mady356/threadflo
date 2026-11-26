@@ -1,0 +1,21 @@
+{
+  "suite": "final-label-focused-lint",
+  "command": [
+    "npx",
+    "eslint",
+    "app/api/retail/purchase-labels/route.ts",
+    "components/threadflo/retail/PurchaseLabels.tsx",
+    "components/threadflo/retail/RecordedPurchase.tsx",
+    "scripts/purchase-twenty-piece-e2e.ts",
+    "scripts/retail-purchase-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-25T00:07:10.468501+00:00",
+  "finishUtc": "2026-11-25T00:07:11.822643+00:00",
+  "seconds": 1.35,
+  "exitCode": 0,
+  "codeRevision": "f79861642c8aeaa3148dc615b2770910f1a9ba58",
+  "sourceManifestSha256": "8ff2c0ce96af28278612614d3b3868f84cb41d51da960cfac5c72d0fee9a3d5d",
+  "workingTreeCodeDiffSha256": "83f6323600292b3a6d2bf36380e088f765876ca5c3cd99231a8a9c834abbe8a2",
+  "gitStatusAtStart": " M app/api/retail/purchase-labels/route.ts\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M next-env.d.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M scripts/retail-purchase-browser-tests.cjs\n M tsconfig.json\n M vercel.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-label-focused-lint.log"
+}

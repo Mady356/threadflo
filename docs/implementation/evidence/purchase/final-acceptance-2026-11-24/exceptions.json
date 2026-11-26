@@ -1,0 +1,182 @@
+[
+  {
+    "node": "2387:1047",
+    "visual": "PASS",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "Physical camera and complete actual-garment photo acceptance remain unverified. Browser lifecycle, synthetic retake and durable local recovery are separate passing checks.",
+    "nextAction": "On a target device verify permission grant/denial, focus, flash support, shutter, gallery input, interruption, retake, private upload and same-variant/draft reload.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:1405",
+    "visual": "PASS",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "Actual local ingestion/private-source retention and post-verification transport-loss recovery pass. A hosted OCR provider did not complete extraction.",
+    "nextAction": "Run separately authorized hosted OCR with actual test documents; retain provider outcomes and uncertain fields, and verify manual review/reload without fabricating values.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:2601",
+    "visual": "NOT VERIFIED",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "No target-device garment camera capture was executed for this exact variant. Browser stream/retake and synthetic preview are verified separately. Real private repository photograph fixtures are now verified in the three shared-photo states; physical camera acceptance remains NOT VERIFIED.",
+    "nextAction": "Run target-device capture/gallery, Use photo, retake and reopen for this exact garment variant. Verify orientation, private original bytes and source binding without inferring device acceptance from the browser simulation.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:2615",
+    "visual": "NOT VERIFIED",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "No target-device garment camera capture was executed for this exact variant. Browser stream/retake and synthetic preview are verified separately. Real private repository photograph fixtures are now verified in the three shared-photo states; physical camera acceptance remains NOT VERIFIED.",
+    "nextAction": "Run target-device capture/gallery, Use photo, retake and reopen for this exact garment variant. Verify orientation, private original bytes and source binding without inferring device acceptance from the browser simulation.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:2635",
+    "visual": "NOT VERIFIED",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "No target-device garment camera capture was executed for this exact variant. Browser stream/retake and synthetic preview are verified separately. Real private repository photograph fixtures are now verified in the three shared-photo states; physical camera acceptance remains NOT VERIFIED.",
+    "nextAction": "Run target-device capture/gallery, Use photo, retake and reopen for this exact garment variant. Verify orientation, private original bytes and source binding without inferring device acceptance from the browser simulation.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:2649",
+    "visual": "NOT VERIFIED",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "No target-device garment camera capture was executed for this exact variant. Browser stream/retake and synthetic preview are verified separately. Real private repository photograph fixtures are now verified in the three shared-photo states; physical camera acceptance remains NOT VERIFIED.",
+    "nextAction": "Run target-device capture/gallery, Use photo, retake and reopen for this exact garment variant. Verify orientation, private original bytes and source binding without inferring device acceptance from the browser simulation.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:2669",
+    "visual": "NOT VERIFIED",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "No target-device garment camera capture was executed for this exact variant. Browser stream/retake and synthetic preview are verified separately. Real private repository photograph fixtures are now verified in the three shared-photo states; physical camera acceptance remains NOT VERIFIED.",
+    "nextAction": "Run target-device capture/gallery, Use photo, retake and reopen for this exact garment variant. Verify orientation, private original bytes and source binding without inferring device acceptance from the browser simulation.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:2679",
+    "visual": "NOT VERIFIED",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "No target-device garment camera capture was executed for this exact variant. Browser stream/retake and synthetic preview are verified separately. Real private repository photograph fixtures are now verified in the three shared-photo states; physical camera acceptance remains NOT VERIFIED.",
+    "nextAction": "Run target-device capture/gallery, Use photo, retake and reopen for this exact garment variant. Verify orientation, private original bytes and source binding without inferring device acceptance from the browser simulation.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:6889",
+    "visual": "NOT VERIFIED",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "These are native operating-system share sheets. No native target-device share sheet was captured, and no browser imitation is supplied. Native share handoff, cancellation and destination bytes were not tested on the target operating system. Browser selection/preview/download checks are separate.",
+    "nextAction": "On an authorized target mobile device, share the selected actual generated/original files, cancel and choose a destination; verify destination bytes and no financial effects. Complete the target-device native share procedure, including cancellation, selected-file counts, destination byte hashes and unchanged stock/finance.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:6907",
+    "visual": "NOT VERIFIED",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "These are native operating-system share sheets. No native target-device share sheet was captured, and no browser imitation is supplied. Native share handoff, cancellation and destination bytes were not tested on the target operating system. Browser selection/preview/download checks are separate.",
+    "nextAction": "On an authorized target mobile device, share the selected actual generated/original files, cancel and choose a destination; verify destination bytes and no financial effects. Complete the target-device native share procedure, including cancellation, selected-file counts, destination byte hashes and unchanged stock/finance.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:7604",
+    "visual": "PASS",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "Real issued identity selection, full20/remaining18 quantities, local queue, exact replay, stale/foreign refusal and no stock/finance effects pass. Physical printer output and scan-back were not tested.",
+    "nextAction": "Load approved paper on the target printer; print the immutable controlled job once, inspect bounds and scan every barcode back to the original piece IDs; retain output evidence.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:7622",
+    "visual": "PASS",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "Real issued identity selection, full20/remaining18 quantities, local queue, exact replay, stale/foreign refusal and no stock/finance effects pass. Physical printer output and scan-back were not tested.",
+    "nextAction": "Load approved paper on the target printer; print the immutable controlled job once, inspect bounds and scan every barcode back to the original piece IDs; retain output evidence.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:7640",
+    "visual": "PASS",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "No observed local visual defect in the cited exact state. Physical print/scan remains unverified.",
+    "nextAction": "Perform the retained target-printer/physical scan-back procedure.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:8480",
+    "visual": "PASS",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "No observed local visual defect in the cited exact state. Physical print/scan remains unverified.",
+    "nextAction": "Perform the retained target-printer/physical scan-back procedure.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2389:6994",
+    "visual": "NOT VERIFIED",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "These are native operating-system share sheets. No native target-device share sheet was captured, and no browser imitation is supplied. Native share handoff, cancellation and destination bytes were not tested on the target operating system. Browser selection/preview/download checks are separate.",
+    "nextAction": "On an authorized target mobile device, share the selected actual generated/original files, cancel and choose a destination; verify destination bytes and no financial effects. Complete the target-device native share procedure, including cancellation, selected-file counts, destination byte hashes and unchanged stock/finance.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2389:7048",
+    "visual": "FAIL",
+    "functional": "PASS",
+    "classification": "shared dependency",
+    "why": "The linked shared Item Master uses the current shared master layout, not the retained Purchase-frame Item details hierarchy. Actual canonical item identity and navigation pass.",
+    "nextAction": "Coordinate the approved shared master layout with More PR#33 and the integration owner. Do not modify another branch or silently replace the shared Sales/Production master experience.",
+    "owner": "More/shared integration owner"
+  },
+  {
+    "node": "2389:7090",
+    "visual": "FAIL",
+    "functional": "PASS",
+    "classification": "shared dependency",
+    "why": "The linked shared Supplier page uses tabs, metrics and contact cards instead of the retained Purchase-frame Supplier details hierarchy. Actual authorized supplier identity and navigation pass.",
+    "nextAction": "Coordinate the approved shared master layout with More PR#33 and the integration owner. Do not modify another branch or silently replace the shared Sales/Production master experience.",
+    "owner": "More/shared integration owner"
+  },
+  {
+    "node": "2387:9970",
+    "visual": "PASS",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "Actual distinct-supplier context, disabled empty-match action and authenticated manual permanent-barcode lookup are tested. Physical optical barcode decoding was not tested.",
+    "nextAction": "Scan real permanent labels using a target camera/scanner; verify eligible original Purchase/variant/custody, ambiguous/foreign refusal and explicit Use matched item before selection.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:9981",
+    "visual": "PASS",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "Actual distinct-supplier context, disabled empty-match action and authenticated manual permanent-barcode lookup are tested. Physical optical barcode decoding was not tested.",
+    "nextAction": "Scan real permanent labels using a target camera/scanner; verify eligible original Purchase/variant/custody, ambiguous/foreign refusal and explicit Use matched item before selection.",
+    "owner": "Target-device/provider acceptance owner"
+  },
+  {
+    "node": "2387:9992",
+    "visual": "PASS",
+    "functional": "NOT VERIFIED",
+    "classification": "external test gate",
+    "why": "Actual distinct-supplier context, disabled empty-match action and authenticated manual permanent-barcode lookup are tested. Physical optical barcode decoding was not tested.",
+    "nextAction": "Scan real permanent labels using a target camera/scanner; verify eligible original Purchase/variant/custody, ambiguous/foreign refusal and explicit Use matched item before selection.",
+    "owner": "Target-device/provider acceptance owner"
+  }
+]

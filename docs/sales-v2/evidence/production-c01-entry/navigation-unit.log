@@ -1,0 +1,5 @@
+
+> satvaseekr-os@0.1.0 test:sales:v2:production-navigation
+> node --import tsx scripts/production-detail-navigation-tests.ts
+
+PASS C01 Back: source-bound Sales details/fulfilment only; foreign source/store, duplicate IDs, external/escaped redirects, hidden action/query and hash rejected.

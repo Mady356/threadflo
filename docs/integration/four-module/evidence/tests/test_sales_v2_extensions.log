@@ -1,0 +1,29 @@
+PASS O29 actual open work, exact PRD/issued source, 3-invoiced/2-open, closed/fully invoiced/no-plan, mixed units and no mutation
+PASS Sales worklist SQL: filtering before paging, 40/remaining pages, literal search, creation/due/customer order, date range, single-use inventory pools, exact variant/unit/QC/customer ownership, one godown versus explicit partial, scope/default-deny and no write-side effects.
+PASS private parked draft worklist: 25/7 pages, counts without documents, current/active/issued/other-employee exclusions, old-draft recovery, literal search, source-scoped retained status, customer-safe rename/replay/stale guard, discard/restore and no stock or receipts.
+PASS exact-variant checkout: size/unit mismatch atomic rollback, successful exact stock issue, immutable replay after metadata changes, no duplicate sale and private legacy boundary revoked.
+PASS PGlite invoice index: confirmed sources only, filters before 20-row pagination, global corrected-balance projection, literal search, legacy references separate, tenant/actor/default-deny, minimal DTO and no money/stock writes.
+PASS optional refund-reference capability: only numeric reviewed version1 accepted; missing/old/denied markers fail closed503 without submitting a write.
+Checkout recovery exact original subset, unchanged actual money/rates, known units, malformed/scope/duplicate and truncated-source identity guards PASS
+PASS preferred planning worker: scoped active real worker only, immutable saved ID/name, later archive/rename exact replay, changed-payload/role/foreign/supplier/archived rejection, legacy nine-argument compatibility, unchanged SO/allocations, zero Job Issue/stock effects, default-deny capability.
+PASS pending plan media exact original UUID/hash/metadata, store/source/revision isolation, corrupt-cache fail closed, stored-then-stage recovery and16 unique supported attachment cap; no upload or command executed.
+PASS PGlite execution media: Production role/exact active SO revision, immutable exact metadata/PRD-item claims, bounded16, cross-actor/line/entity/stale/replay rejection, unchanged SO/stock/accounting/jobs, no source inference, original media_assets IDs separate, RLS/default-deny INVOKER.
+PASS V2 same-lot selection: only distinct saved PRD items; repeat, one-item and historical groups preserve existing row; no inferred IDs or mutation.
+PASS exact linked plan history: real saved job IDs/references/status, bounded monotonic paging; malformed/failed source cannot infer no Job Issue.
+PASS fulfilment planning whole-source identity/revision/status, actual ready-made exclusion, bounded availability, malformed/foreign/stale/over-quantity fail closed.
+PASS V2 two-source batch shares one real material lot across distinct exact planned items; total conservation, same-item duplicate, aggregate overdraw, missing attribution, immutable issued replay and unchanged historical restriction.
+PASS PGlite actual master→V2 JR→persisted stock roundtrip: omitted/blank candidate cannot erase Maroon/M, no SO inference,wrong/stale/malformed variant fails closed,exact source/barcode lineage,replay once,stale rollback,no backfill.
+PASS strict actual Purchase-source identity and candidate paging: no generic-allocation provenance, foreign/malformed/duplicate/non-monotonic/zero-stock rows fail closed; immutable source unchanged.
+PASS PGlite forward36: actual received zero-stock comparisons20/20/5, exact beyond-page barcode, no duplicates/private fields/customer-owned rows; actor/entity/line/default-deny scope, no inventory/accounting/match writes.
+PASS worklist actual reserved0/2 projection in existing scoped batch, native truthful captions, old-schema unknown fallback, actor/entity/default-deny and zero read-side stock/money/reservation changes.
+PASS exact source credit navigation only for complete strict same-customer/entity genuine single-return SC/SR/grant and reconciled paise; paged, multi-source, malformed, foreign, unknown or changed balances retain generic account; no writes/receipts/references invented.
+PASS actual custody/order scope, no inferred customer property, malformed-source failure and empty-page continuation
+PASS strict F checkout projection: four real-source contexts, actual draft rates, no mutation, foreign/customer/revision/advance guards and complete-checkout fallback.
+PASS Sales V2 / Sales A parity: unit + whole-piece + lot-unit guards, remaining and duplicate-lot caps, no silent order detach, stale/second final invoice rejected, matches immutable, exact lot reserve beyond the 200-row read page.
+PASS canonical registry: historical396/386 preserved plus29 explicit owner-approved Manage advance frames =425total/415merchant; ten reviewer utilities excluded, no rejected V1. Historical/current statuses are traceability, not visual parity: {
+  unverified: 376,
+  'implemented-deviates': 39,
+  absent: 0,
+  blocked: 0,
+  verified: 10
+}

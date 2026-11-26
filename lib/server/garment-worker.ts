@@ -43,7 +43,12 @@ export async function runOwnedGarment(job:GarmentJob,work:(ctx:WorkerContext)=>P
   }
   if(!(e instanceof LostGarmentLease))console.error('[garment-worker]',{job:job.id,attempt:job.attempts,error:controller.signal.aborted?'deadline_or_ownership':'worker_failed'});
  }finally{clearInterval(timer);clearTimeout(watchdog);controller.abort();}
- if(completed)await noteWorkerPhase(job,'success');
+ if(completed){
+  // A worker can publish a bounded model failure and return normally. Report the stored outcome.
+  const final=await getGarmentJob(job.id).catch(()=>null);
+  if(final?.status==='failed')await noteWorkerPhase(job,'failure',final.error||'worker_failed');
+  else if(final?.status==='needs_review'||final?.status==='ready')await noteWorkerPhase(job,'success');
+ }
 }
 
 export async function analyseGarmentBytes(bytes:Buffer,file:{name:string;type:string;assetId?:string;source?:{originalSha256:string;preprocessing:string;normalizeMs:number;alphaComposited?:boolean};categoryContext?:{componentId:string;pin:{id:string;version:string}}},job:GarmentJob,ctx:WorkerContext,previous?:Decomposition,onPreview?:(r:Decomposition)=>Promise<void>){
@@ -114,5 +119,11 @@ export async function runVisualGarment(job:GarmentJob,ctx:WorkerContext){
 }
 export async function workOneGarment(worker=`${process.pid}:${randomUUID()}`,options:Parameters<typeof runOwnedGarment>[2]={},id:string|null=null,kind:'invoice'|'garment'='garment'){
  const job=kind==='invoice'?await claimCapture(worker,kind,options.leaseSeconds||60,id):await claimGarment(worker,options.leaseSeconds||60,id);if(!job)return false;
- await runOwnedGarment(job,async ctx=>{if(job.job_input.kind==='invoice'){const {runInvoice}=await import('./invoice-worker');await runInvoice(job,ctx);}else if(job.job_input.kind==='capture'){const {runCaptureGarment}=await import('./garment-capture');await runCaptureGarment(job,ctx);}else await runVisualGarment(job,ctx);},options);return true;
+ await runOwnedGarment(job,async ctx=>{
+  if(job.job_input.kind==='invoice'){const {runInvoice}=await import('./invoice-worker');await runInvoice(job,ctx);}
+  else if(job.job_input.kind==='capture'){const {runCaptureGarment}=await import('./garment-capture');await runCaptureGarment(job,ctx);}
+  else if(job.job_input.kind==='vision_capture_session'){const {visionCaptureProposal}=await import('@/lib/vision/capture-session');await ctx.publish(`${job.claim_token}:complete`,{status:'needs_review',stages:[],output:visionCaptureProposal(job.job_input)});}
+  else if(job.job_input.kind==='motif_feature'){const {runMotifFeatureJob}=await import('./motif-feature-job');await runMotifFeatureJob(job,ctx);}
+  else await runVisualGarment(job,ctx);
+ },options);return true;
 }

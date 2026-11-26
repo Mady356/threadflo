@@ -1,0 +1,9 @@
+  ✓ image format, orientation and size constraints
+  ✓ provider validation, mocked responses, abstention, box independence and cost limit
+  ✓ fixture holdout separates retrieval from verification and records no provider accuracy
+  ✓ design-family split and tenant isolation
+  ✓ human labels are stored before model predictions can be revealed
+  ✓ existing visual pipeline and operational records are outside this experiment
+
+6 Jev design-match checks passed
+{"holdoutPairs":2,"jevOverall":{"correct":1,"denominator":2,"rate":0.5},"jevAnswered":{"correct":1,"denominator":1,"rate":1},"jevDifferent":{"correct":0,"denominator":1,"rate":0},"hybridEndToEnd":{"correct":1,"denominator":2,"rate":0.5},"realPhotographs":0,"providerEvaluation":"blocked"}

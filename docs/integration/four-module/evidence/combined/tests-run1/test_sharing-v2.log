@@ -1,0 +1,11 @@
+  ✓ accounting status is Queued, Synced, Needs attention, or Not connected
+  ✓ an unconfirmed purchase is not a Tally voucher
+  ✓ 12 invoiced and 8 received stays 8 physical pieces on the same supplier bill
+  ✓ a two-page tax invoice is one PDF and two rasters of those exact pages
+  ✓ item master photos are named from the item code and saved role
+  ✓ photos and the original video stay separate files; invoice pages exclude them by default
+  ✓ a viewer cannot export another business's invoice or product media
+  ✓ cancelling the share sheet leaves the record unchanged, and an unsupported browser is told to download
+  ✓ ordinary purchases have no Send to Tally control, and Bridge keeps its two sections plus read-back before export
+
+9 sharing v2 checks passed

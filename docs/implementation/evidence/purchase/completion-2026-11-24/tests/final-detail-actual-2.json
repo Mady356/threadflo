@@ -1,0 +1,22 @@
+{
+  "suite": "final-detail-actual-2",
+  "command": [
+    "env",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "PURCHASE_LOCAL_E2E_URL=http://127.0.0.1:3195",
+    "PURCHASE_LOCAL_E2E_OUTPUT=/private/tmp/threadflo-purchase-final-completion/release-legacy-details-2",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-25T00:28:57.600997+00:00",
+  "finishUtc": "2026-11-25T00:29:42.155184+00:00",
+  "seconds": 44.55,
+  "exitCode": 1,
+  "codeRevision": "a8463715d5935d780b263688feddbcc2e1200fe4",
+  "sourceManifestSha256": "9ddea899b0f48908d6a220fffc719728a7217d86853490cb85f62a9b1c7cb2c5",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/final-detail-actual-2.log"
+}

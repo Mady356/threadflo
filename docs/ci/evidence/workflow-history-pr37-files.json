@@ -1,0 +1,415 @@
+{
+  "source": "https://api.github.com/repos/Mady356/threadflo/pulls/37/files?per_page=100",
+  "files": [
+    {
+      "filename": "docs/security/CI_STORAGE_CLOSEOUT.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/DISPOSABLE_CLOSEOUT_VERIFICATION.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/INDEPENDENT_SQL_CLOSEOUT_REVIEW.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/OWNER_AUTHORIZATION_CHECKLIST.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/P0_SECURITY_CLOSEOUT.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/PRODUCTION_CLOSEOUT_METADATA_REVIEW.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/PRODUCTION_SECURITY_OPERATOR_RUNBOOK.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/PRODUCTION_SECURITY_REMEDIATION_AUDIT.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/STAGING_PREPARATION_PLAN.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/ci-closeout/45351074862-isolated-acceptance-complete.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/ci-closeout/45351074862-isolated-acceptance-jobs.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/ci-closeout/45351075915-installer-complete.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/ci-closeout/45351075915-installer-final-jobs.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/ci-closeout/45351075915-installer-initial-jobs.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/ci-closeout/SHA256SUMS.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/ci-closeout/owner-artifact-inventory.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/ci-closeout/packages-access.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/ci-closeout/repository-ci-metadata.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/closeout-initial-pr-state.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/closeout-operational-boundaries.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/closeout-sha256.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/01-npm-run-test_security_stock-db.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/02-npm-run-test_ops-security.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/03-npm-run-test_inventory.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/04-npm-run-test_purchase-source.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/05-npm-run-test_production_planning.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/06-npm-run-test_sales_catalogue.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/07-npm-run-test_sales_legacy.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/08-npx-tsc---noEmit.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/09-npm-run-test_integration_operational.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/10-npm-run-test_production_contracts.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/11-npm-run-test_sales_v2.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/12-node---import-tsx-scripts_post-phase7-reconciliation.ts.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/13-pr37-operational-harness.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/14-pr37-no-security-control.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/artifact-sha256.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/migration-reconciliation-connected.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/migration-reconciliation-plan.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/migration-reconciliation.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/native-stock-security-results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/operational-child-results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/pr37-no-security-control-child-results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/pr37-no-security-control-harness.mts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/pr37-no-security-control-results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/pr37-operational-child-results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/pr37-operational-harness.mts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/pr37-operational-results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/staging-input-review.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/disposable-closeout/verification-runner.py",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/native-stock-security-results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/native-stock-security.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/production-closeout-catalog.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/production-closeout-drift-comparison.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/production-closeout-identity.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/production-closeout-operator-baseline.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/production-closeout-operator-identity.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/production-closeout-operator-response.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/production-closeout-response.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/production-final-readonly-security.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/production-stock-catalog.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/security-closeout-default-impact.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/security-closeout-operator-agent-results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/security-closeout-operator-first-attempt.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/security-closeout-operator-results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/security-closeout-operator.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/security-closeout-root-first-attempt-operator.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/security-closeout-root-first-attempt-typescript.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/security-closeout-root-first-attempt-verification.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/security-closeout-root-operator.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/security-closeout-root-typescript.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/security-closeout-root-verification.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/evidence/staging-closeout-identity.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/production-closeout-readonly.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/security/security-closeout-catalog.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "package.json",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/production-stock-security-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/security-closeout-operator-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/security-closeout-operator.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/security-pg17-harness.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/20261124064921_production_stock_security_remediation.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "vercel.json",
+      "status": "modified",
+      "previous_filename": null
+    }
+  ]
+}

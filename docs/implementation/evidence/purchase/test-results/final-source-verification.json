@@ -1,0 +1,49 @@
+{
+  "utc": "2026-11-24T09:55:48.126411+00:00",
+  "baseCommit": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+  "buildCodeRevision": "84fd8367282a044315b718e7ffed40d28b2cc895",
+  "currentCommittedRevision": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+  "applicationSourceManifestSha256": "143c1ff9446c2f1087698b681f0a151fe65457b59f6d3c85de5698a08024aa75",
+  "buildManifestMatchesCurrentApplication": true,
+  "e2eTestScriptMatchesExecutedVersion": true,
+  "finalE2eSourceManifestSha256": "b1ea55fdc01c835f1a4536320a89ec76e1a9480c2425ce3fb9d5c5ab9393f68f",
+  "finalE2eScriptSha256": "60fc272c4ec7b030f0f7cadcee254351112886de2763a49f5e84f1256a3f079b",
+  "finalBuild": "strict-owner-production-build",
+  "finalE2e": "strict-hydrated-local-e2e",
+  "untrackedApplicationFiles": [],
+  "applicationWorkingTreeChanges": [],
+  "committedApplicationContentEqualsExecutedBuild": true,
+  "applicationManifestFiles": 1437,
+  "executionRevisionInterpretation": "Commands actually executed from baseCommit plus the recorded source manifests. The current working-tree application/assets match the tested build. Committed equivalence is reported separately and remains false while application changes are uncommitted; no execution is retrospectively attributed to a later commit.",
+  "pdfImplementationAndTestMatchRecordedPassingRun": {
+    "record": "strict-parity-entry-pdf",
+    "matchingPaths": [
+      "lib/threadflo/purchase-entry-pdf.ts",
+      "scripts/purchase-entry-pdf-tests.ts"
+    ],
+    "interpretation": "Exact relevant implementation/test content matches its recorded passing execution; the command is not retrospectively attributed to the final commit."
+  },
+  "recordSummaryImplementationAndTestMatchRecordedPassingRun": {
+    "record": "strict-parity-record-summary",
+    "matchingPaths": [
+      "lib/server/purchase-records-summary.ts",
+      "lib/threadflo/purchase-worklist.ts",
+      "scripts/purchase-records-tests.ts"
+    ],
+    "interpretation": "Exact relevant implementation/test content matches its recorded passing execution; the command is not retrospectively attributed to the final commit."
+  },
+  "manualRequiredFieldsGuardMatchesBaseline": {
+    "source": "components/threadflo/retail/PurchasePreparation.tsx",
+    "sha256": "f469bf108622874457c8351681d71a1e0af0d0b30e9aa8138f4a240c174631ae",
+    "baselineRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+    "matchesCurrentApplication": true
+  },
+  "designFidelityAuditPreserved": {
+    "path": "scripts/design-fidelity-audit.cjs",
+    "baselineRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+    "baselineGitBlob": "22db6dcffc7abb0b7f59e99d901332dfd09ea01c",
+    "currentGitBlob": "22db6dcffc7abb0b7f59e99d901332dfd09ea01c",
+    "unchanged": true,
+    "passingCommandRecord": "strict-hydrated-design-fidelity"
+  }
+}

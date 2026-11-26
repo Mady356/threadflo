@@ -1,0 +1,83 @@
+{
+  "result": "PASS",
+  "evidenceClass": "engineering-fixture",
+  "browser": "Playwright; Browser plugin not available",
+  "auth": "Development cookie/local-store fixture, not signed-in Supabase acceptance",
+  "viewports": [
+    "1280x900",
+    "390x844"
+  ],
+  "checks": [
+    "Blind-only endpoint usage",
+    "No predecision identity/model suggestions in payload or view",
+    "Uncertain decision and human description recorded without caller independence flag",
+    "Successful save disables duplicate decision editing",
+    "Reviewer disagreement visible; explicit human adjudication roster and rationale saved",
+    "No horizontal overflow/framework overlay/page errors"
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "url": "/api/vision/motif-identities/reviews?entity=70000000-0000-4000-8000-000000000004",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "url": "/api/vision/motif-identities/reviews?entity=70000000-0000-4000-8000-000000000004",
+      "body": null
+    },
+    {
+      "method": "POST",
+      "url": "/api/vision/motif-identities/reviews",
+      "body": {
+        "action": "begin",
+        "entityId": "70000000-0000-4000-8000-000000000004",
+        "referenceId": "70000000-0000-4000-8000-000000000100",
+        "idempotencyKey": "aef02ccc-6e39-42cc-b7ab-20a0cadbd21c"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/vision/motif-identities/reviews",
+      "body": {
+        "action": "decide",
+        "entityId": "70000000-0000-4000-8000-000000000004",
+        "sessionId": "70000000-0000-4000-8000-000000009999",
+        "decision": "uncertain",
+        "identityName": "",
+        "description": "Engineering fixture: blurred motif; cannot identify confidently."
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/api/vision/motif-identities/reviews?entity=70000000-0000-4000-8000-000000000004&reference=70000000-0000-4000-8000-000000000100",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "url": "/api/vision/motif-identities/reviews?entity=70000000-0000-4000-8000-000000000004&reference=70000000-0000-4000-8000-000000000100",
+      "body": null
+    },
+    {
+      "method": "POST",
+      "url": "/api/vision/motif-identities/reviews",
+      "body": {
+        "action": "adjudicate",
+        "entityId": "70000000-0000-4000-8000-000000000004",
+        "referenceId": "70000000-0000-4000-8000-000000000100",
+        "selectedDecisionId": "fixture-a",
+        "decisionIds": [
+          "fixture-a",
+          "fixture-b"
+        ],
+        "rationale": "Different human resolves the fixture disagreement.",
+        "idempotencyKey": "db41258c-9eae-4bac-8b94-8d78e12b049d"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/api/vision/motif-identities/reviews?entity=70000000-0000-4000-8000-000000000004&reference=70000000-0000-4000-8000-000000000100",
+      "body": null
+    }
+  ]
+}

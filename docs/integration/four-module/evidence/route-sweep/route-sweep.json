@@ -1,0 +1,1399 @@
+[
+ {
+  "module": "Purchase",
+  "route": "/purchase",
+  "width": 390,
+  "status": 200,
+  "url": "/purchase",
+  "heading": null,
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [],
+  "http5xx": [],
+  "screenshot": "Purchase-_purchase-390.png"
+ },
+ {
+  "module": "Purchase",
+  "route": "/purchase/purchase-entry",
+  "width": 390,
+  "status": 200,
+  "url": "/purchase/purchase-entry",
+  "heading": "Loading…",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming",
+   "503 /api/purchase-invoices/worklist"
+  ],
+  "screenshot": "Purchase-_purchase_purchase_entry-390.png"
+ },
+ {
+  "module": "Purchase",
+  "route": "/purchase/purchase-returns",
+  "width": 390,
+  "status": 200,
+  "url": "/purchase?return=1",
+  "heading": "Purchase",
+  "overflowX": 0,
+  "alert": [
+   "Couldn’t load purchases.Retry"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming",
+   "503 /api/purchase-invoices/worklist"
+  ],
+  "screenshot": "Purchase-_purchase_purchase_returns-390.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production",
+  "width": 390,
+  "status": 200,
+  "url": "/production",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production-390.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production?section=orders",
+  "width": 390,
+  "status": 200,
+  "url": "/production?section=orders",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production_section_orders-390.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production?section=orders&order=0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "width": 390,
+  "status": 200,
+  "url": "/production?section=orders&order=0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production_section_orders_order_0b583f3a_aba9_4f21_beaf_ae5-390.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production?section=orders&order=0b583f3a-aba9-4f21-beaf-ae51c70f507a&returnTo=%2Fmore%2Fproduction%2Fsource%2Forder%2F0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "width": 390,
+  "status": 200,
+  "url": "/production?section=orders&order=0b583f3a-aba9-4f21-beaf-ae51c70f507a&returnTo=%2Fmore%2Fproduction%2Fsource%2Forder%2F0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production_section_orders_order_0b583f3a_aba9_4f21_beaf_ae5-390.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production?section=transfers",
+  "width": 390,
+  "status": 200,
+  "url": "/production?section=transfers",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production_section_transfers-390.png"
+ },
+ {
+  "module": "Sales",
+  "route": "/sales",
+  "width": 390,
+  "status": 200,
+  "url": "/sales",
+  "heading": null,
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [],
+  "http5xx": [],
+  "screenshot": "Sales-_sales-390.png"
+ },
+ {
+  "module": "Sales",
+  "route": "/sales/orders",
+  "width": 390,
+  "status": 200,
+  "url": "/sales/orders",
+  "heading": "Sales",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming",
+   "503 /api/sales/visits",
+   "503 /api/capture/profiles",
+   "503 /api/sales/drafts"
+  ],
+  "screenshot": "Sales-_sales_orders-390.png"
+ },
+ {
+  "module": "Sales",
+  "route": "/sales/history",
+  "width": 390,
+  "status": 200,
+  "url": "/sales/history",
+  "heading": "Invoices",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/sales/orders",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Sales-_sales_history-390.png"
+ },
+ {
+  "module": "Sales",
+  "route": "/sales/history?issued=1",
+  "width": 390,
+  "status": 200,
+  "url": "/sales/history?issued=1",
+  "heading": "Invoices",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming",
+   "503 /api/sales/home"
+  ],
+  "screenshot": "Sales-_sales_history_issued_1-390.png"
+ },
+ {
+  "module": "More",
+  "route": "/more",
+  "width": 390,
+  "status": 200,
+  "url": "/more",
+  "heading": "More",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/sales/home",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more-390.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/purchases",
+  "width": 390,
+  "status": 200,
+  "url": "/more/purchases",
+  "heading": "Purchase records",
+  "overflowX": 0,
+  "alert": [
+   "Couldn’t load purchases.Retry"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/purchase-invoices/worklist",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_purchases-390.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/production",
+  "width": 390,
+  "status": 200,
+  "url": "/more/production",
+  "heading": "Production records",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_production-390.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/production/source/order/0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "width": 390,
+  "status": 200,
+  "url": "/more/production/source/order/0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "heading": "PRD-AMENDMENT-TEST",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "http5xx": [
+   "500 /api/workspace/production-records"
+  ],
+  "screenshot": "More-_more_production_source_order_0b583f3a_aba9_4f21_beaf_ae51c7-390.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/products",
+  "width": 390,
+  "status": 200,
+  "url": "/more/products",
+  "heading": "Items",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_products-390.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/suppliers",
+  "width": 390,
+  "status": 200,
+  "url": "/more/suppliers",
+  "heading": null,
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-master"
+  ],
+  "screenshot": "More-_more_suppliers-390.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/customers",
+  "width": 390,
+  "status": 200,
+  "url": "/more/customers",
+  "heading": null,
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [],
+  "http5xx": [],
+  "screenshot": "More-_more_customers-390.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/staff",
+  "width": 390,
+  "status": 200,
+  "url": "/more/staff",
+  "heading": "Employees",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [],
+  "http5xx": [],
+  "screenshot": "More-_more_staff-390.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/karigars",
+  "width": 390,
+  "status": 200,
+  "url": "/more/karigars",
+  "heading": null,
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming",
+   "503 /api/workspace/employees"
+  ],
+  "screenshot": "More-_more_karigars-390.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/locations",
+  "width": 390,
+  "status": 200,
+  "url": "/more/locations",
+  "heading": "Godowns",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/workspace/contacts",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_locations-390.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/stock-movements",
+  "width": 390,
+  "status": 200,
+  "url": "/more/stock-movements",
+  "heading": "Stock movements",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming",
+   "503 /api/workspace/locations"
+  ],
+  "screenshot": "More-_more_stock_movements-390.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/settings",
+  "width": 390,
+  "status": 200,
+  "url": "/more/settings",
+  "heading": "Settings",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming",
+   "503 /api/workspace/stock"
+  ],
+  "screenshot": "More-_more_settings-390.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/integrations",
+  "width": 390,
+  "status": 200,
+  "url": "/more/integrations",
+  "heading": "Connections",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [],
+  "http5xx": [],
+  "screenshot": "More-_more_integrations-390.png"
+ },
+ {
+  "module": "Purchase",
+  "route": "/purchase",
+  "width": 320,
+  "status": 200,
+  "url": "/purchase",
+  "heading": null,
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [],
+  "http5xx": [],
+  "screenshot": "Purchase-_purchase-320.png"
+ },
+ {
+  "module": "Purchase",
+  "route": "/purchase/purchase-entry",
+  "width": 320,
+  "status": 200,
+  "url": "/purchase/purchase-entry",
+  "heading": null,
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Purchase-_purchase_purchase_entry-320.png"
+ },
+ {
+  "module": "Purchase",
+  "route": "/purchase/purchase-returns",
+  "width": 320,
+  "status": 200,
+  "url": "/purchase/purchase-returns",
+  "heading": null,
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [],
+  "http5xx": [],
+  "screenshot": "Purchase-_purchase_purchase_returns-320.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production",
+  "width": 320,
+  "status": 200,
+  "url": "/production",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production-320.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production?section=orders",
+  "width": 320,
+  "status": 200,
+  "url": "/production?section=orders",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production_section_orders-320.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production?section=orders&order=0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "width": 320,
+  "status": 200,
+  "url": "/production?section=orders&order=0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [],
+  "http5xx": [],
+  "screenshot": "Production-_production_section_orders_order_0b583f3a_aba9_4f21_beaf_ae5-320.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production?section=orders&order=0b583f3a-aba9-4f21-beaf-ae51c70f507a&returnTo=%2Fmore%2Fproduction%2Fsource%2Forder%2F0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "width": 320,
+  "status": 200,
+  "url": "/production?section=orders&order=0b583f3a-aba9-4f21-beaf-ae51c70f507a&returnTo=%2Fmore%2Fproduction%2Fsource%2Forder%2F0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production_section_orders_order_0b583f3a_aba9_4f21_beaf_ae5-320.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production?section=transfers",
+  "width": 320,
+  "status": 200,
+  "url": "/production?section=transfers",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production_section_transfers-320.png"
+ },
+ {
+  "module": "Sales",
+  "route": "/sales",
+  "width": 320,
+  "status": 200,
+  "url": "/sales?visit=5d3a8e14-feb4-4843-9762-3f8a8fa45c1a",
+  "heading": null,
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming",
+   "503 /api/capture/profiles",
+   "503 /api/sales/visits",
+   "503 /api/sales/drafts"
+  ],
+  "screenshot": "Sales-_sales-320.png"
+ },
+ {
+  "module": "Sales",
+  "route": "/sales/orders",
+  "width": 320,
+  "status": 200,
+  "url": "/sales/orders",
+  "heading": "Sales",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/capture/profiles",
+   "503 /api/sales/orders",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Sales-_sales_orders-320.png"
+ },
+ {
+  "module": "Sales",
+  "route": "/sales/history",
+  "width": 320,
+  "status": 200,
+  "url": "/sales/history",
+  "heading": "Invoices",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/sales/home",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Sales-_sales_history-320.png"
+ },
+ {
+  "module": "Sales",
+  "route": "/sales/history?issued=1",
+  "width": 320,
+  "status": 200,
+  "url": "/sales/history?issued=1",
+  "heading": "Invoices",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/sales/home",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Sales-_sales_history_issued_1-320.png"
+ },
+ {
+  "module": "More",
+  "route": "/more",
+  "width": 320,
+  "status": 200,
+  "url": "/more",
+  "heading": "More",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more-320.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/purchases",
+  "width": 320,
+  "status": 200,
+  "url": "/more/purchases",
+  "heading": "Purchase records",
+  "overflowX": 0,
+  "alert": [
+   "Couldn’t load purchases.Retry"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/purchase-invoices/worklist"
+  ],
+  "screenshot": "More-_more_purchases-320.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/production",
+  "width": 320,
+  "status": 200,
+  "url": "/more/production",
+  "heading": "Production records",
+  "overflowX": 0,
+  "alert": [
+   "Authentication failedRetry records"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "http5xx": [
+   "503 /api/purchase-invoices/worklist",
+   "503 /api/item-naming",
+   "500 /api/workspace/production-records"
+  ],
+  "screenshot": "More-_more_production-320.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/production/source/order/0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "width": 320,
+  "status": 200,
+  "url": "/more/production/source/order/0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "heading": "PRD-AMENDMENT-TEST",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_production_source_order_0b583f3a_aba9_4f21_beaf_ae51c7-320.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/products",
+  "width": 320,
+  "status": 200,
+  "url": "/more/products",
+  "heading": "Items",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming",
+   "503 /api/item-master"
+  ],
+  "screenshot": "More-_more_products-320.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/suppliers",
+  "width": 320,
+  "status": 200,
+  "url": "/more/suppliers",
+  "heading": "Suppliers",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry contacts"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/workspace/contacts",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_suppliers-320.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/customers",
+  "width": 320,
+  "status": 200,
+  "url": "/more/customers",
+  "heading": "Customers",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry customers"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/workspace/customers",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_customers-320.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/staff",
+  "width": 320,
+  "status": 200,
+  "url": "/more/staff",
+  "heading": "Employees",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/workspace/employees",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_staff-320.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/karigars",
+  "width": 320,
+  "status": 200,
+  "url": "/more/karigars",
+  "heading": "Job workers",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [],
+  "http5xx": [],
+  "screenshot": "More-_more_karigars-320.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/locations",
+  "width": 320,
+  "status": 200,
+  "url": "/more/locations",
+  "heading": "Godowns",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/workspace/contacts"
+  ],
+  "screenshot": "More-_more_locations-320.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/stock-movements",
+  "width": 320,
+  "status": 200,
+  "url": "/more/stock-movements",
+  "heading": "Stock movements",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry history"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/workspace/locations",
+   "503 /api/item-naming",
+   "503 /api/workspace/stock"
+  ],
+  "screenshot": "More-_more_stock_movements-320.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/settings",
+  "width": 320,
+  "status": 200,
+  "url": "/more/settings",
+  "heading": "Settings",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [],
+  "http5xx": [],
+  "screenshot": "More-_more_settings-320.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/integrations",
+  "width": 320,
+  "status": 200,
+  "url": "/more/integrations",
+  "heading": "Connections",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_integrations-320.png"
+ },
+ {
+  "module": "Purchase",
+  "route": "/purchase",
+  "width": 1280,
+  "status": 200,
+  "url": "/purchase",
+  "heading": "Purchase",
+  "overflowX": 0,
+  "alert": [
+   "Couldn’t load purchases.Retry"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/purchase-invoices/worklist",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Purchase-_purchase-1280.png"
+ },
+ {
+  "module": "Purchase",
+  "route": "/purchase/purchase-entry",
+  "width": 1280,
+  "status": 200,
+  "url": "/purchase/purchase-entry",
+  "heading": "Loading…",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Purchase-_purchase_purchase_entry-1280.png"
+ },
+ {
+  "module": "Purchase",
+  "route": "/purchase/purchase-returns",
+  "width": 1280,
+  "status": 200,
+  "url": "/purchase/purchase-returns",
+  "heading": "Return or adjust",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Purchase-_purchase_purchase_returns-1280.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production",
+  "width": 1280,
+  "status": 200,
+  "url": "/production",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production-1280.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production?section=orders",
+  "width": 1280,
+  "status": 200,
+  "url": "/production?section=orders",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production_section_orders-1280.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production?section=orders&order=0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "width": 1280,
+  "status": 200,
+  "url": "/production?section=orders&order=0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production_section_orders_order_0b583f3a_aba9_4f21_beaf_ae5-1280.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production?section=orders&order=0b583f3a-aba9-4f21-beaf-ae51c70f507a&returnTo=%2Fmore%2Fproduction%2Fsource%2Forder%2F0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "width": 1280,
+  "status": 200,
+  "url": "/production?section=orders&order=0b583f3a-aba9-4f21-beaf-ae51c70f507a&returnTo=%2Fmore%2Fproduction%2Fsource%2Forder%2F0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production_section_orders_order_0b583f3a_aba9_4f21_beaf_ae5-1280.png"
+ },
+ {
+  "module": "Production",
+  "route": "/production?section=transfers",
+  "width": 1280,
+  "status": 200,
+  "url": "/production?section=transfers",
+  "heading": "Production",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Production-_production_section_transfers-1280.png"
+ },
+ {
+  "module": "Sales",
+  "route": "/sales",
+  "width": 1280,
+  "status": 200,
+  "url": "/sales?visit=139f07ae-650e-414f-8728-fc27908f7d5e",
+  "heading": "Sales",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming",
+   "503 /api/capture/profiles",
+   "503 /api/sales/visits",
+   "503 /api/sales/drafts"
+  ],
+  "screenshot": "Sales-_sales-1280.png"
+ },
+ {
+  "module": "Sales",
+  "route": "/sales/orders",
+  "width": 1280,
+  "status": 200,
+  "url": "/sales/orders",
+  "heading": "Sales",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/capture/profiles",
+   "503 /api/sales/orders",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Sales-_sales_orders-1280.png"
+ },
+ {
+  "module": "Sales",
+  "route": "/sales/history",
+  "width": 1280,
+  "status": 200,
+  "url": "/sales/history",
+  "heading": "Invoices",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/sales/home",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Sales-_sales_history-1280.png"
+ },
+ {
+  "module": "Sales",
+  "route": "/sales/history?issued=1",
+  "width": 1280,
+  "status": 200,
+  "url": "/sales/history?issued=1",
+  "heading": "Invoices",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/sales/home",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "Sales-_sales_history_issued_1-1280.png"
+ },
+ {
+  "module": "More",
+  "route": "/more",
+  "width": 1280,
+  "status": 200,
+  "url": "/more",
+  "heading": "More",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more-1280.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/purchases",
+  "width": 1280,
+  "status": 200,
+  "url": "/more/purchases",
+  "heading": "Purchase records",
+  "overflowX": 0,
+  "alert": [
+   "Couldn’t load purchases.Retry"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/purchase-invoices/worklist",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_purchases-1280.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/production",
+  "width": 1280,
+  "status": 200,
+  "url": "/more/production",
+  "heading": "Production records",
+  "overflowX": 0,
+  "alert": [
+   "Authentication failedRetry records"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+   "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming",
+   "500 /api/workspace/production-records"
+  ],
+  "screenshot": "More-_more_production-1280.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/production/source/order/0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "width": 1280,
+  "status": 200,
+  "url": "/more/production/source/order/0b583f3a-aba9-4f21-beaf-ae51c70f507a",
+  "heading": "PRD-AMENDMENT-TEST",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_production_source_order_0b583f3a_aba9_4f21_beaf_ae51c7-1280.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/products",
+  "width": 1280,
+  "status": 200,
+  "url": "/more/products",
+  "heading": "Items",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming",
+   "503 /api/item-master"
+  ],
+  "screenshot": "More-_more_products-1280.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/suppliers",
+  "width": 1280,
+  "status": 200,
+  "url": "/more/suppliers",
+  "heading": "Suppliers",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry contacts"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming",
+   "503 /api/workspace/contacts"
+  ],
+  "screenshot": "More-_more_suppliers-1280.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/customers",
+  "width": 1280,
+  "status": 200,
+  "url": "/more/customers",
+  "heading": "Customers",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry customers"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/workspace/customers",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_customers-1280.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/staff",
+  "width": 1280,
+  "status": 200,
+  "url": "/more/staff",
+  "heading": "Employees",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/workspace/employees",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_staff-1280.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/karigars",
+  "width": 1280,
+  "status": 200,
+  "url": "/more/karigars",
+  "heading": "Job workers",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [],
+  "http5xx": [],
+  "screenshot": "More-_more_karigars-1280.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/locations",
+  "width": 1280,
+  "status": 200,
+  "url": "/more/locations",
+  "heading": "Godowns",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry godowns"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/workspace/contacts",
+   "503 /api/workspace/locations",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_locations-1280.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/stock-movements",
+  "width": 1280,
+  "status": 200,
+  "url": "/more/stock-movements",
+  "heading": "Stock movements",
+  "overflowX": 0,
+  "alert": [
+   "Operational backend is not configured.Retry history"
+  ],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/workspace/stock",
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_stock_movements-1280.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/settings",
+  "width": 1280,
+  "status": 200,
+  "url": "/more/settings",
+  "heading": "Settings",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_settings-1280.png"
+ },
+ {
+  "module": "More",
+  "route": "/more/integrations",
+  "width": 1280,
+  "status": 200,
+  "url": "/more/integrations",
+  "heading": "Connections",
+  "overflowX": 0,
+  "alert": [],
+  "notFound": false,
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "http5xx": [
+   "503 /api/item-naming"
+  ],
+  "screenshot": "More-_more_integrations-1280.png"
+ }
+]

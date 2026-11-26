@@ -1,0 +1,12 @@
+diff --git a/scripts/retail-purchase-browser-tests.cjs b/scripts/retail-purchase-browser-tests.cjs
+index 49848ff..57fe6cb 100644
+--- a/scripts/retail-purchase-browser-tests.cjs
++++ b/scripts/retail-purchase-browser-tests.cjs
+@@ -589,6 +589,7 @@ let browser;
+     drafts.set(key, { savedAt: Date.now(), doc: fixture });
+     await page.evaluate(({ key, fixture }) => localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), doc: fixture })), { key, fixture });
+     await page.goto(base + "/purchase/purchase-entry?draft=" + fixture.id, { waitUntil: "domcontentloaded" });
++    await page.locator(".retail-purchase").waitFor({ timeout: 20000 });
+     await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeEnabled();
+     return fixture;
+   }

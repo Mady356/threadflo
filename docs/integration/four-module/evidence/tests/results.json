@@ -1,0 +1,596 @@
+[
+ {
+  "suite": "test:accounting",
+  "exit": 0,
+  "seconds": 0,
+  "tail": " | All accounting integration tests passed."
+ },
+ {
+  "suite": "test:branding",
+  "exit": 0,
+  "seconds": 1,
+  "tail": "  \"assistant\": \"Ask threadflo\" | }"
+ },
+ {
+  "suite": "test:bridge",
+  "exit": 0,
+  "seconds": 9,
+  "tail": "Shop import SQL passed: immutable pages, replay, tenant/role/GUID fences, baseline approval and canonical master reuse without duplicates | Shop orchestration passed: actual SQL staging, complete two-pass scan, parent stock, replay recovery, source drift rejection, device scheduling isolation and ze"
+ },
+ {
+  "suite": "test:capture-v2",
+  "exit": 0,
+  "seconds": 4,
+  "tail": "Capture v2: canonical fixtures, 40/19 registry, authority boundaries, review CAS, retained declarations, retakes, source mappings, white paper, stable-frame suppression, document edge support, same-frame page change, overlay/still mapping, safe crops, OCR source provenance and bounded PDF parser pas"
+ },
+ {
+  "suite": "test:communications",
+  "exit": 1,
+  "seconds": 2,
+  "tail": "  stderr: null | }"
+ },
+ {
+  "suite": "test:demo-oracle",
+  "exit": 0,
+  "seconds": 0,
+  "tail": " | All primary Owner metrics match the oracle."
+ },
+ {
+  "suite": "test:demo-seed-meta",
+  "exit": 0,
+  "seconds": 0,
+  "tail": "⚡ Done in 16ms | {\"ok\":true,\"slug\":\"demo-palki-2026\",\"version\":\"1\",\"checksum\":\"648a463cb1e1\",\"products\":94,\"units\":141,\"sales\":93}"
+ },
+ {
+  "suite": "test:design-fidelity",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:design-review",
+  "exit": 0,
+  "seconds": 1,
+  "tail": "PASS each seed variant has one distinct valid shared EAN-13 barcode | 36 design-review domain checks passed."
+ },
+ {
+  "suite": "test:final-redesign",
+  "exit": 0,
+  "seconds": 7,
+  "tail": "PASS incremental receipts in real SQL: partial/all material-only returns, independent issue/plan closure, per-material/output locations, permanent new identities only for actual output, repeatable partial receipts, global cross-issue fulfilment bounds, immutable legacy contract, no partial effects o"
+ },
+ {
+  "suite": "test:garment-integration",
+  "exit": 1,
+  "seconds": 1,
+  "tail": "  diff: 'simple' | }"
+ },
+ {
+  "suite": "test:garment-leases",
+  "exit": 1,
+  "seconds": 1,
+  "tail": "    at Object.transformer (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:3176) |     at Module.load (node:internal/modules/cjs/loader:1441:32)"
+ },
+ {
+  "suite": "test:gst-compliance",
+  "exit": 0,
+  "seconds": 0,
+  "tail": "PASS: explicit GST classification, mixed tax rates, charges, discounts, thresholds, IRN and EWB review cases"
+ },
+ {
+  "suite": "test:implementation-package",
+  "exit": 0,
+  "seconds": 4,
+  "tail": "  partial_workflow: 2 | }"
+ },
+ {
+  "suite": "test:intelligence",
+  "exit": 0,
+  "seconds": 1,
+  "tail": "PASS intelligence: verified facts stay distinct, OCR holds block posting, Ask uses the correction, training refuses unverified labels."
+ },
+ {
+  "suite": "test:intelligence:explore",
+  "exit": 1,
+  "seconds": 1,
+  "tail": "  diff: 'simple' | }"
+ },
+ {
+  "suite": "test:intelligence:v4",
+  "exit": 0,
+  "seconds": 2,
+  "tail": "FIXTURE PLANNER: 34/34 cases matched expected intent and fields. | Fixture success is not evidence of live-model interpretation accuracy."
+ },
+ {
+  "suite": "test:intelligence:v4:db",
+  "exit": 1,
+  "seconds": 1,
+  "tail": "  diff: 'simple' | }"
+ },
+ {
+  "suite": "test:inventory",
+  "exit": 0,
+  "seconds": 0,
+  "tail": "⚡ Done in 8ms | {\"ok\":true,\"transferOwned\":15,\"saleOwned\":12,\"receiveOwned\":4,\"repurchaseOwned\":19,\"returnOwned\":9,\"restoredOwned\":5}"
+ },
+ {
+  "suite": "test:jev-design-match",
+  "exit": 0,
+  "seconds": 2,
+  "tail": "6 Jev design-match checks passed | {\"holdoutPairs\":2,\"jevOverall\":{\"correct\":1,\"denominator\":2,\"rate\":0.5},\"jevAnswered\":{\"correct\":1,\"denominator\":1,\"rate\":1},\"jevDifferent\":{\"correct\":0,\"denominator\":1,\"rate\":0},\"hybridEndToEnd\":{\"correct\":1,\"denominator\":2,\"rate\":0.5},\"realPhotographs\":0,\"provide"
+ },
+ {
+  "suite": "test:latency",
+  "exit": 0,
+  "seconds": 1,
+  "tail": "⚡ Done in 69ms | PASS latency: bounded parallelism, cache deduplication/isolation/eviction/expiry/retry, progressive suggestions preserve edits, hydration deduplication and retry"
+ },
+ {
+  "suite": "test:living-map",
+  "exit": 0,
+  "seconds": 1,
+  "tail": "ok - internal routes are operator-only | living map tests passed"
+ },
+ {
+  "suite": "test:living-map-db",
+  "exit": 0,
+  "seconds": 2,
+  "tail": "ok - assessments are removed with their business | living map db tests passed"
+ },
+ {
+  "suite": "test:more",
+  "exit": 0,
+  "seconds": 2,
+  "tail": "PASS More: GST tri-state and legacy unknowns; connection thresholds; atomic business details/CAS/replay/actor/branch fences; exact available stock; immutable movement sources; separate production-output branch; register search; no inventory mutation."
+ },
+ {
+  "suite": "test:more:catalogue",
+  "exit": 1,
+  "seconds": 1,
+  "tail": "  input: '' | }"
+ },
+ {
+  "suite": "test:more:schema",
+  "exit": 1,
+  "seconds": 1,
+  "tail": "  input: '' | }"
+ },
+ {
+  "suite": "test:observability",
+  "exit": 0,
+  "seconds": 1,
+  "tail": "local diagnostic build p50=0.0026ms p95=0.0061ms (CPU only, no database, 40 batches of 100) | observability tests passed"
+ },
+ {
+  "suite": "test:observability-db",
+  "exit": 0,
+  "seconds": 2,
+  "tail": "PASS observability database: tenant select, denied internal tables, denied status changes, suspected_shared without auto confirm, lock preserved, unresolved evidence kept, audit log kept."
+ },
+ {
+  "suite": "test:ops-security",
+  "exit": 0,
+  "seconds": 0,
+  "tail": "⚡ Done in 35ms | {\"ok\":true,\"hashStable\":true,\"roles\":true,\"orphansDropped\":true,\"keyBinding\":true,\"authOnboarding\":true}"
+ },
+ {
+  "suite": "test:owner",
+  "exit": 0,
+  "seconds": 0,
+  "tail": "  \"askRefs\": 2 | }"
+ },
+ {
+  "suite": "test:performance-fixes",
+  "exit": 0,
+  "seconds": 5,
+  "tail": "PASS: bounded catalogue batches; targeted refresh; stale response and disposed-scope isolation; cleared-value tombstones; three concurrent share downloads; stable photo order; MIME and size limits. | PASS client cache: account-scoped keys, reload persistence, expiry/corruption, bounded eviction, sig"
+ },
+ {
+  "suite": "test:production",
+  "exit": 1,
+  "seconds": 1,
+  "tail": "  diff: 'simple' | }"
+ },
+ {
+  "suite": "test:production:amendments:connected",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:production:amendments:sequential",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:production:completion-reads",
+  "exit": 0,
+  "seconds": 8,
+  "tail": "PASS bounded actual SQL source projection: literal search before paging; original IDs/quantities/instructions retained; customer prices and internal costs excluded; entity and private RPC fence. | PASS receipt PDF generated from immutable quantities, mixed units and exact destinations; no posting co"
+ },
+ {
+  "suite": "test:production:contracts",
+  "exit": 0,
+  "seconds": 5,
+  "tail": "PASS real SQL transfer lifecycle: draft no effects; dispatch unavailable at both locations; partial/final arrival; exact retry; no duplicate moves; original reservation/hold/barcode/cost retained; role fence; conserved quantities. | PASS immediate transfer: one atomic posting, original identities/st"
+ },
+ {
+  "suite": "test:production:planning",
+  "exit": 0,
+  "seconds": 4,
+  "tail": "PASS incremental receipts in real SQL: partial/all material-only returns, independent issue/plan closure, per-material/output locations, permanent new identities only for actual output, repeatable partial receipts, global cross-issue fulfilment bounds, immutable legacy contract, no partial effects o"
+ },
+ {
+  "suite": "test:production:workers",
+  "exit": 1,
+  "seconds": 1,
+  "tail": "  diff: 'simple' | }"
+ },
+ {
+  "suite": "test:purchase-source",
+  "exit": 0,
+  "seconds": 1,
+  "tail": "PASS purchase source: store and server sources match the pre-refactor expressions (GSTIN/name matching, supplier products incl. Item Master links, line defaults, fabric, code mapping with and without a supplier)"
+ },
+ {
+  "suite": "test:retail",
+  "exit": 0,
+  "seconds": 8,
+  "tail": "PASS retail SQL: paid walk-in, exact identity/replay, duplicate/competing allocation rejected, save does not reserve, staged colour committed once, sold alteration remains reserved/not collectable, held return keeps barcode/colour and blocks resale/repeat, customer code rate/attempt/expiry/replay/te"
+ },
+ {
+  "suite": "test:retail:concurrency",
+  "exit": 1,
+  "seconds": 1,
+  "tail": "  diff: 'simple' | }"
+ },
+ {
+  "suite": "test:reviewed-gst",
+  "exit": 0,
+  "seconds": 5,
+  "tail": "PASS migration 087 on isolated PostgreSQL WASM, atomic issue and retry, historical return, immutable tax and Bridge payload | PASS multi-page invoice, rasters, label formatting and selling-price permissions"
+ },
+ {
+  "suite": "test:sales-refunds",
+  "exit": 0,
+  "seconds": 3,
+  "tail": "PASS deferred physical refund obligations; no false payment on return; partial/split settlement and exact replay; stale/overpayment/date/role/entity fences; actual receipt methods; original invoice/stock/movements unchanged; legacy refunds retain their original paid state; account payable clears onl"
+ },
+ {
+  "suite": "test:sales:catalogue",
+  "exit": 1,
+  "seconds": 1,
+  "tail": "  diff: 'simple' | }"
+ },
+ {
+  "suite": "test:sales:connected",
+  "exit": 1,
+  "seconds": 1,
+  "tail": "  diff: 'simple' | }"
+ },
+ {
+  "suite": "test:sales:connected:native",
+  "exit": 0,
+  "seconds": 6,
+  "tail": "{\"entity\":\"20000000-0000-4000-8000-000000000004\",\"location\":\"20000000-0000-4000-8000-000000000005\",\"counter\":\"90275613-ed74-4e40-8b65-272c3685964f\",\"mixed\":\"e2b05db2-8843-46d2-b0c9-7b8936a366e5\",\"work\":\"b56e4222-c3a4-49dc-af3a-55859e6cd144\"} | {\"scope\":\"Native local SQL/service boundary, not actual "
+ },
+ {
+  "suite": "test:sales:legacy",
+  "exit": 0,
+  "seconds": 2,
+  "tail": "PASS: tax-inclusive fixture, cash change, independent reactions, duplicate pieces, explicit context, save/close without posting, atomic stock, receipts, fulfilment, alterations exactly once, stale revisions, return limits/condition, original values, exchange credit and role isolation."
+ },
+ {
+  "suite": "test:sales:v2",
+  "exit": 0,
+  "seconds": 107,
+  "tail": "PASS balance-first physical returns: kept-unit tax/value, due-first/excess, deferred and attested payout, credit, source scope, immutable SI/SR, replay and PGlite transaction rollback | PASS immutable customer-property JI identity/source/date/one-whole-garment guards, no quote/master/phone fallback,"
+ },
+ {
+  "suite": "test:sales:v2:advance-aftercare:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:advance-management:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:aftercare",
+  "exit": 0,
+  "seconds": 9,
+  "tail": "PASS custody display: scope, immutable source, request identity, UTC dates, real issued values and partial payment status | PASS custody issue receipt (PGlite): immutable actual source, canonical reference, cross-document collisions, historical no-backfill, atomic replay, role/scope, zero owned stoc"
+ },
+ {
+  "suite": "test:sales:v2:api",
+  "exit": 1,
+  "seconds": 0,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:attachments",
+  "exit": 0,
+  "seconds": 3,
+  "tail": "PASS private SO attachments: scoped stable reservation, original hash/type verification, unverified/tampered/foreign rejection, immutable saved bytes, one claim, version history, Production impact review, unchanged original PRD, no new SECURITY DEFINER."
+ },
+ {
+  "suite": "test:sales:v2:attachments:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:cancellation",
+  "exit": 0,
+  "seconds": 3,
+  "tail": "PASS cancellation: scoped coherent review, only open quantities cancelled, original PRD/invoiced counters/advance/stock/accounting retained, durable separate review event, exact replay and changed-payload denial, rollback and browser-role denial, mixed-unit labels."
+ },
+ {
+  "suite": "test:sales:v2:cancellation:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:collections",
+  "exit": 0,
+  "seconds": 8,
+  "tail": "PASS Sales V2 finance: immutable reviewed source, Meera 32000 - 100 - 12000 - 8000 - 11900 = 0; actual receipts 31900; exact replay, overcollection and permission guards; no physical stock effects. | PASS Sales V2 security: RLS/default-deny on every source table, no browser RPC bypass, private legac"
+ },
+ {
+  "suite": "test:sales:v2:completion",
+  "exit": 0,
+  "seconds": 16,
+  "tail": "PASS balance-first physical returns: kept-unit tax/value, due-first/excess, deferred and attested payout, credit, source scope, immutable SI/SR, replay and PGlite transaction rollback | PASS immutable customer-property JI identity/source/date/one-whole-garment guards, no quote/master/phone fallback,"
+ },
+ {
+  "suite": "test:sales:v2:custody-worker:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:demand-planning",
+  "exit": 0,
+  "seconds": 5,
+  "tail": "PASS selected/deselected compatible demand, partial quantities, reviewed plan wording separate from immutable customer evidence, two source allocations, unchanged SOs, no stock/job side effects, exact replay/payload guard and default-deny capability. | PASS preferred planning worker: scoped active r"
+ },
+ {
+  "suite": "test:sales:v2:extensions",
+  "exit": 0,
+  "seconds": 29,
+  "tail": "  verified: 10 | }"
+ },
+ {
+  "suite": "test:sales:v2:fulfilment",
+  "exit": 0,
+  "seconds": 16,
+  "tail": "PASS original advance ledger: empty sources explicit zero, 43 real scoped receipt operations page40+3 with immutable-source snapshot, actual unallocated liability retained, malformed/overlap/concurrent-page guards, unauthorized/invalid cursor denied, service-only INVOKER read, no invoice or inventor"
+ },
+ {
+  "suite": "test:sales:v2:fulfilment:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:initial-advance",
+  "exit": 0,
+  "seconds": 3,
+  "tail": "PASS initial order advance: explicit actual money, atomic demand/receipt rollback, one liability/no invoice or stock movement, immutable exact replay, changed payload/actor rejection, no retroactive money on a legacy operation, RLS and browser RPC denial."
+ },
+ {
+  "suite": "test:sales:v2:invoice-display",
+  "exit": 0,
+  "seconds": 3,
+  "tail": "PASS issued-invoice projection: real split cash only, separate advance/credit/refund, unknown methods never Cash, source event grouping, immutable receipts and authoritative corrected due. | PASS PGlite invoice index: confirmed sources only, filters before 20-row pagination, global corrected-balance"
+ },
+ {
+  "suite": "test:sales:v2:kept-corrections",
+  "exit": 0,
+  "seconds": 3,
+  "tail": "PASS kept-unit price corrections: return→correct→return→correct→final return and correction→return→correction→return, only retained quantities credited, exact retries, altered basis rejection, immutable original SI, single stock effects, every original tax/amount paise fully reconciled and scope/RPC"
+ },
+ {
+  "suite": "test:sales:v2:kept-corrections:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:order-impact:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:order-link-guards",
+  "exit": 0,
+  "seconds": 4,
+  "tail": "PASS Sales V2 / Sales A parity: unit + whole-piece + lot-unit guards, remaining and duplicate-lot caps, no silent order detach, stale/second final invoice rejected, matches immutable, exact lot reserve beyond the 200-row read page."
+ },
+ {
+  "suite": "test:sales:v2:order-overview",
+  "exit": 0,
+  "seconds": 3,
+  "tail": "PASS actual SO plan overview: unplanned 10, preserved partial6+remaining4, two immutable PRD references, only actual issued input marks its own plan, private worker details excluded, scope guard and zero inventory side effects."
+ },
+ {
+  "suite": "test:sales:v2:production-edits",
+  "exit": 0,
+  "seconds": 3,
+  "tail": "PASS source-linked protected edits reconcile actual quantities, preserve original snapshots and zero-quantity history; issued/unissued split retains original JI and source snapshot; replay, competing allocation bounds, stale/foreign/direct bypass and deletion guards; no source/stock/custody/money ch"
+ },
+ {
+  "suite": "test:sales:v2:production-navigation",
+  "exit": 0,
+  "seconds": 1,
+  "tail": "PASS C01 Back: source-bound Sales details/fulfilment only; foreign source/store, duplicate IDs, external/escaped redirects, hidden action/query and hash rejected."
+ },
+ {
+  "suite": "test:sales:v2:receipt-prices",
+  "exit": 0,
+  "seconds": 2,
+  "tail": "PASS receipt-specific prices, no master/cheapest substitution, oldest unpriced cohort retained, cart variant counter + checkout rate breakdown, exact piece and SO/agreed-rate preservation, price-race/permission atomic rollback, manager transaction-only rate and immutable retry. PGlite."
+ },
+ {
+  "suite": "test:sales:v2:receipt-prices:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:receipt-render",
+  "exit": 0,
+  "seconds": 0,
+  "tail": "PASS Poppler rendered bounds, original Indic ActualText, unchanged balances and pagination across 4 pages. Inspect the generated PNGs separately; bounds do not prove visual fidelity."
+ },
+ {
+  "suite": "test:sales:v2:records",
+  "exit": 0,
+  "seconds": 12,
+  "tail": "PASS identical-spec planning presentation: exact immutable identity/spec/media/execution equality only; 2+3 displays5 without merging allocations, quantities or sources; separate instructions remain separate. | PASS actual-money cents, overcollection/zero/precision/duplicate/reference guards, India "
+ },
+ {
+  "suite": "test:sales:v2:refund-reference:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:registry",
+  "exit": 0,
+  "seconds": 0,
+  "tail": "  verified: 10 | }"
+ },
+ {
+  "suite": "test:sales:v2:return-balance-first:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:source-lot:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:store-credit:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:sales:v2:worklist",
+  "exit": 0,
+  "seconds": 7,
+  "tail": "PASS private parked draft worklist: 25/7 pages, counts without documents, current/active/issued/other-employee exclusions, old-draft recovery, literal search, source-scoped retained status, customer-safe rename/replay/stale guard, discard/restore and no stock or receipts. | PASS exact-variant checko"
+ },
+ {
+  "suite": "test:sales:v2:worklist:api",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ },
+ {
+  "suite": "test:screen-performance",
+  "exit": 0,
+  "seconds": 1,
+  "tail": "Screen-specific performance checks passed: bounded Sales/Production home reads, exact Production detail, targeted command context, and POST-result cache patching."
+ },
+ {
+  "suite": "test:share",
+  "exit": 1,
+  "seconds": 2,
+  "tail": "  diff: 'simple' | }"
+ },
+ {
+  "suite": "test:sharing-v2",
+  "exit": 0,
+  "seconds": 8,
+  "tail": " | 9 sharing v2 checks passed"
+ },
+ {
+  "suite": "test:smart-capture",
+  "exit": 0,
+  "seconds": 3,
+  "tail": "PASS photo sequence skips saved and locally queued photos and ends after last invoice line. | PASS upload, queued, offline-worker, running, partial, completed, stopped and stale labels"
+ },
+ {
+  "suite": "test:smart-capture-migrations",
+  "exit": 0,
+  "seconds": 1,
+  "tail": "Migrations 022–025: first apply, data-preserving replay, revision conflicts, atomic increments and tenant permissions passed."
+ },
+ {
+  "suite": "test:surface",
+  "exit": 0,
+  "seconds": 18,
+  "tail": "{\"passed\":true,\"fixtures\":10,\"output\":\"/var/folders/r4/5m4wkpz95td3ntz26wdz07lc0000gn/T/threadflo-surface-tests-ORaDYk\",\"perf\":[{\"fixture\":\"single_clean_kurta\",\"legacyMs\":1278,\"surfaceMs\":1919},{\"fixture\":\"overlapping\",\"legacyMs\":833,\"surfaceMs\":602}],\"note\":\"Synthetic contracts/geometry tests and o"
+ },
+ {
+  "suite": "test:vision-foundation",
+  "exit": 0,
+  "seconds": 3,
+  "tail": "PASS original binding, retry scope, transparency, colour evidence, conflict review, fallback authorization, similarity and paired dataset evaluation. | Vision specialist readiness policy: all checks passed"
+ },
+ {
+  "suite": "test:vision-worker-stage",
+  "exit": 0,
+  "seconds": 4,
+  "tail": "PASS semantic stage finalization through actual worker: successful and invalid subprocess output, final published preview. | PASS persistent model protocol: ordered isolated responses, process reuse, abort kills/restarts, crash recovery, pre-aborted work never runs."
+ },
+ {
+  "suite": "test:visual-decomposition",
+  "exit": 0,
+  "seconds": 5,
+  "tail": "PASS visual decomposition: 133 kurta regions, 131 comparison regions, similarity 0.8350, version history preserved."
+ },
+ {
+  "suite": "test:visual-persistence",
+  "exit": 1,
+  "seconds": 1,
+  "tail": "  diff: 'simple' | }"
+ },
+ {
+  "suite": "test:voucher-calculation",
+  "exit": 0,
+  "seconds": 1,
+  "tail": "Voucher GST calculation tests passed"
+ },
+ {
+  "suite": "test:workflow-corrections",
+  "exit": 0,
+  "seconds": 6,
+  "tail": "PASS immediate transfer: one atomic posting, original identities/statuses retained, exact replay; discrepancy evidence has no stock effects, duplicate discrepancy rejected, later arrival remains possible. | PASS real SQL: editable code at zero-stock master creation; duplicate/current/alias namespace"
+ },
+ {
+  "suite": "test:workspace",
+  "exit": 0,
+  "seconds": 0,
+  "tail": "⚡ Done in 8ms | Workspace regression checks passed: CSV, validation, seven form adapters, partial receipt mapping."
+ },
+ {
+  "suite": "test:workspace-navigation",
+  "exit": 0,
+  "seconds": 1,
+  "tail": "Last screen: employee/business isolation, internal destinations and action/secret stripping passed. | Inline transfer engine: one multi-item batch, quantities/identity/reservations preserved, invalid and duplicate batches rejected."
+ },
+ {
+  "suite": "test:zoho",
+  "exit": 0,
+  "seconds": 1,
+  "tail": "PASS cloud transport: all seven posting kinds, financial read-back, replay, simultaneous attempts, lost create/status responses, crash fence, conflicting mappings, exact identity/tax/account checks and no blind repost | PASS canonical planning: saved inclusive/exclusive totals, exact approved master"
+ },
+ {
+  "suite": "test:zoho:db",
+  "exit": 1,
+  "seconds": 1,
+  "tail": " | Node.js v22.22.0"
+ }
+]

@@ -1,0 +1,77 @@
+ExpectError: expect(locator).toBeEnabled() failed
+
+Locator: getByRole('button', { name: 'Review purchase entry', exact: true })
+Expected: enabled
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeEnabled" getByRole('button', { name: 'Review purchase entry', exact: true }) with timeout 5000ms
+  - waiting for getByRole('button', { name: 'Review purchase entry', exact: true })
+
+    at captureRawStack (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright-core/lib/coreBundle.js:8588:17)
+    at callMatcherAsStep (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13310:57)
+    at Object.toBeEnabled (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13302:23)
+    at /private/tmp/threadflo-purchase-figma/scripts/retail-purchase-browser-tests.cjs:377:5 {
+  matcherResult: {
+    message: 'expect(locator).toBeEnabled() failed\n' +
+      '\n' +
+      "Locator: getByRole('button', { name: 'Review purchase entry', exact: true })\n" +
+      'Expected: enabled\n' +
+      'Timeout: 5000ms\n' +
+      'Error: element(s) not found\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toBeEnabled" getByRole('button', { name: 'Review purchase entry', exact: true }) with timeout 5000ms\n` +
+      "  - waiting for getByRole('button', { name: 'Review purchase entry', exact: true })\n",
+    pass: false,
+    actual: undefined,
+    name: 'toBeEnabled',
+    expected: 'enabled',
+    log: [
+      `  - Expect "toBeEnabled" getByRole('button', { name: 'Review purchase entry', exact: true }) with timeout 5000ms`,
+      "  - waiting for getByRole('button', { name: 'Review purchase entry', exact: true })"
+    ],
+    timeout: 5000,
+    ariaSnapshot: '- alert\n' +
+      '- button "Save draft and leave"\n' +
+      '- heading "Review purchase" [level=1]\n' +
+      '- text: Manual entry\n' +
+      '- textbox "Find or add invoice item"\n' +
+      '- button "Scan invoice item"\n' +
+      '- button "Edit supplier":\n' +
+      '  - strong: Fictional supplier\n' +
+      '- text: UI-FIXTURE-11 · 01 Oct 2026 · Counter\n' +
+      '- button "Received items 9 of 11 pcs received · Counter":\n' +
+      '  - strong: Received items\n' +
+      '  - text: 9 of 11 pcs received · Counter\n' +
+      '- strong: Items · 1\n' +
+      '- button "Add item"\n' +
+      '- article:\n' +
+      '  - button "Add photo for Corrected design": Photo\n' +
+      '  - button "Edit Corrected design" [expanded]:\n' +
+      '    - strong: Corrected design\n' +
+      '    - text: Supplier article R1-CORRECTED · 11 pcs\n' +
+      '  - text: Quantity · pcs\n' +
+      '  - spinbutton "Corrected design Quantity · pcs": "11"\n' +
+      '  - text: Rate · ₹/pcs\n' +
+      '  - spinbutton "Corrected design Rate · ₹/pcs": "100"\n' +
+      '  - text: HSN\n' +
+      '  - textbox "Corrected design HSN": "500790"\n' +
+      '  - text: Item discount %\n' +
+      '  - spinbutton "Corrected design Item discount %": "0"\n' +
+      '  - text: GST rate\n' +
+      '  - spinbutton "Corrected design GST rate %": "5"\n' +
+      '  - button "Colour not set 9 pcs"\n' +
+      '  - button "Add colour"\n' +
+      '  - button "HSN 500790 · GST 5%"\n' +
+      '  - button "+ Add note"\n' +
+      '  - button "Item details"\n' +
+      '- button "Discounts, charges & GST Edit ›"\n' +
+      '- text: CGST ₹27.5 · SGST ₹27.5 ₹1,155\n' +
+      '- group: Invoice and delivery details\n' +
+      '- strong: ₹1,155 · 11 pcs · 1 items\n' +
+      '- button "Apply item details"\n' +
+      '- button "Save draft"'
+  }
+}

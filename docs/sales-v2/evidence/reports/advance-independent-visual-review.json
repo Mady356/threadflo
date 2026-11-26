@@ -1,0 +1,72 @@
+{
+  "reviewer": "/root/browser_regression",
+  "status": "REVIEWED",
+  "reviewedAt": "2026-11-24T23:09:05Z",
+  "visualOutcome": "PASS",
+  "finalPacket": "/private/tmp/threadflo-sales-v2-qa/advance/results.json",
+  "finalLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-advance-management-browser-8.log",
+  "packetScope": "29 native plus15 supplemental actual-route fictional HTTP states; separate parent actual HTTP/native PostgreSQL proofs are not inferred from these screenshots",
+  "scope": "All 29 approved ADV native frames versus actual 390x844 application captures; independent visual triage, not capture-count inference",
+  "reviewedIds": ["ADV01", "ADV02", "ADV03", "ADV04", "ADV05", "ADV06", "ADV07", "ADV08", "ADV09", "ADV10", "ADV11", "ADV12", "ADV13", "ADV14", "ADV15", "ADV16", "ADV17", "ADV18", "ADV19", "ADV20", "ADV21", "ADV22", "ADV23", "ADV24", "ADV25", "ADV26", "ADV27", "ADV28", "ADV29"],
+  "sourceManifest": "/private/tmp/threadflo-sales-v2/docs/sales-v2/manage-advance-source.json",
+  "nativeDirectory": "/private/tmp/threadflo-sales-v2-qa/advance/native",
+  "applicationDirectory": "/private/tmp/threadflo-sales-v2-qa/advance",
+  "currentUnscaledPairManifest": "/private/tmp/threadflo-sales-v2-qa/advance/independent-pairs/sources.json",
+  "contactSheetsInspected": ["contact-1.png", "contact-2.png", "contact-3.png", "contact-4.png", "contact-5.png", "contact-6.png", "contact-7.png", "contact-8.png"],
+  "fullPairSuspectsInspected": ["ADV01", "ADV03", "ADV05", "ADV14", "ADV24", "ADV29"],
+  "findings": [
+    {
+      "id": "summary-intrinsic-height",
+      "finding": "Application summary intrinsic height106px exceeded native104px, shifting subsequent content2px",
+      "evidence": "ADV01 and ADV03 current screenshots plus CSS intrinsic-size arithmetic",
+      "state": "CLOSED_FINAL8_VISUALLY_AND_GEOMETRY_ASSERTION_VERIFIED"
+    },
+    {
+      "id": "legacy-last-line-alignment",
+      "finding": "Legacy tf-field text-align-last:right kept amount/reference values right-aligned despite text-align:left",
+      "evidence": "ADV03, ADV14, ADV17, ADV18, ADV23, ADV26, ADV27",
+      "state": "CLOSED_FINAL8_VISUALLY_AND_COMPUTED_ALIGNMENT_VERIFIED"
+    },
+    {
+      "id": "cash-payout-footer",
+      "finding": "ADV14 Cash footer must use approved 'Cash payment must already have occurred', while UPI/Bank retain 'Advance was already adjusted'",
+      "state": "CLOSED_FINAL8_EXACT_APPROVED_LITERAL_VERIFIED"
+    },
+    {
+      "id": "canonical-unfocused-capture",
+      "finding": "Canonical native inputs/search are unfocused; blur before screenshot, without removing real keyboard focus styling",
+      "evidence": "ADV14, ADV17, ADV18, ADV23, ADV24, ADV26, ADV27",
+      "state": "CLOSED_FINAL8_UNFOCUSED_NATIVE_CAPTURES_VERIFIED"
+    },
+    {
+      "id": "footer-native-normal-line-box",
+      "finding": "Footer strong/small used24px line-height, pushing glyphs below native normal leading inside fixed24px boxes",
+      "fix": "Native normal leading restored with explicit24px/flex:none boxes; action/header/footer geometry retained",
+      "evidence": "Final8 ADV01/ADV14 full unscaled pairs show matching footer baselines and native48px primary",
+      "state": "CLOSED_FINAL8_FULL_PAIR_VERIFIED"
+    }
+  ],
+  "verifiedDesignAnchors": {
+    "taskHeader": "Manrope18px600; native74px task header plus preview boundary; approved44px back target",
+    "source": "Manrope15px600",
+    "summaryAmount": "Manrope23px600",
+    "event": "83px card; title13px600; amount12px600 in80px slot; detail11px400; footnote10px400",
+    "field": "48px native input;12px500 label;14px400 value",
+    "reviewSheet": "430px;19px600 title;44px close;155px detail;72px warning;48px primary",
+    "manageAndTargetSheet": "322px;18px600 heading;44px close",
+    "primary": "48px approved canonical action,13px500 label",
+    "footer": "123px native task footer; source15px600; native48px primary",
+    "qualification": "All29 final8 current unscaled native/app pairs manually inspected. Browser additionally verifies actual Manrope/font sizes/weights,104/83/48/430/434/322 geometry, left last-line alignment, assets decoded, no unexpected console/runtime errors; no capture-count-only certification."
+  },
+  "truthfulDynamicDifferences": [
+    "Browser intentionally omits Figma's32px preview-only status strip; operational app header/content start32px above corresponding native top content. Bottom anchored sheets/footer remain viewport-anchored.",
+    "Actual eligible-order needed-by dates replace illustrative/example descriptions; no fake target order is created.",
+    "Actual supplied payout references replace example POS/UPI/UTR strings; real source reference is not invented or shortened.",
+    "Verified invoice quantities, units, and linked SI references remain actual history rather than generic illustrative 'First invoice' text.",
+    "Balance-changed state shows the actual newly linked allocation/SI when source supplies it rather than fabricating a reference-free synthetic ledger event.",
+    "Payout history may display the actual verified payment/reference rather than illustrative 'reference linked' text; financial amount and source identity are preserved."
+  ],
+  "remainingVisualControlDefects": [],
+  "separateFunctionalDesignGate": "/private/tmp/threadflo-sales-v2-qa/advance/additional-receipt-entry-gap.json",
+  "notClaimed": ["Pixel-identical customer/reference content irrespective of real data", "Merchant data verified", "Hosted migrations applied", "Production deployment", "Later additional-receipt UI entry designed", "Full-system parity outside this29-frame visual review"]
+}

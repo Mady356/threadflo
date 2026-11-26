@@ -23,19 +23,23 @@ export type Transfer = {
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+  discrepancies?: {id: string; actor: string; at: string; reason: string; lines: {id: string; quantity: number}[];attachmentIds?:string[]}[];
 };
+export type TransferAction = 'save' | 'dispatch' | 'arrive' | 'receive_now' | 'discrepancy';
+export type TransferDiscrepancy = {reason: string; lines: {id: string; quantity: number}[];attachmentIds?:string[]};
 export function transferEffects(
   current: Transfer | null,
   input: Transfer,
-  action: "save" | "dispatch" | "arrive",
+  action: TransferAction,
   arrivals: { id: string; quantity: number }[],
   stocks: Stock[],
   actor: string,
   operation: string,
   now: string,
   uuid: () => string,
+  discrepancy?: TransferDiscrepancy,
 ): { document: Transfer; effect: Effect } {
-  const document = structuredClone(action === "arrive" ? current! : input),
+  const document = structuredClone(action === "arrive" || action === 'discrepancy' ? current! : input),
     effect: Effect = {
       job: null,
       stocks: [],
@@ -48,8 +52,8 @@ export function transferEffects(
         payload: {
           transferId: input.id,
           transferAction: action,
-          from: document.from,
-          to: document.to,
+          from: document?.from,
+          to: document?.to,
         },
       },
     };
@@ -64,7 +68,7 @@ export function transferEffects(
   demand(
     !current ||
       (current.status === "draft" && current.createdBy === actor) ||
-      (action === "arrive" && current.status === "in_transit"),
+      (['arrive', 'discrepancy'].includes(action) && current.status === "in_transit"),
     "This transfer cannot be edited in its current state",
   );
   demand(
@@ -100,7 +104,27 @@ export function transferEffects(
       authorized_by: actor,
       created_by: actor,
     });
-  if (action === "arrive") {
+  if (action === 'discrepancy') {
+    demand(current?.status === 'in_transit', 'Choose a transfer in transit');
+    demand(discrepancy && typeof discrepancy.reason === 'string' && discrepancy.reason.trim().length > 0 && discrepancy.reason.length <= 2000, 'Describe the discrepancy');
+    demand(Array.isArray(discrepancy.lines) && discrepancy.lines.length > 0 && discrepancy.lines.length <= 100 && new Set(discrepancy.lines.map(line => line.id)).size === discrepancy.lines.length, 'Review discrepancy quantities');
+    let total = 0;
+    const lines = discrepancy.lines.map(report => {
+      const line = document.lines.find(line => line.id === report.id);
+      demand(line, 'Transfer line changed');
+      const n = quantity(report.quantity, line.unit, true);
+      const reported = (document.discrepancies || []).flatMap(record => record.lines).filter(row => row.id === line.id).reduce((sum, row) => sum + row.quantity, 0);
+      demand(n <= Math.max(0, line.quantity - line.received - reported), 'Discrepancy exceeds unreported outstanding quantity');
+      total += n;
+      return {id: line.id, quantity: n};
+    }).filter(line => line.quantity > 0);
+    demand(total > 0, 'Enter at least one discrepancy quantity');
+    demand(!discrepancy.attachmentIds||(Array.isArray(discrepancy.attachmentIds)&&discrepancy.attachmentIds.length<=10&&new Set(discrepancy.attachmentIds).size===discrepancy.attachmentIds.length),'Review discrepancy photos');
+    document.discrepancies = [...(document.discrepancies || []), {id: operation, actor, at: now, reason: discrepancy.reason.trim(), lines,...(discrepancy.attachmentIds?.length?{attachmentIds:[...discrepancy.attachmentIds]}:{})}];
+    // Evidence only: unverified goods remain in transit. Nothing is written off
+    // or made available at either location by reporting a discrepancy.
+    effect.event.payload.discrepancy = document.discrepancies.at(-1);
+  } else if (action === "arrive") {
     demand(current?.status === "in_transit", "Choose a transfer in transit");
     demand(
       arrivals.length > 0 &&
@@ -179,7 +203,7 @@ export function transferEffects(
         "A serialized piece cannot be split",
       );
       line.received = 0;
-      if (action === "dispatch") {
+      if (action === "dispatch" || action === 'receive_now') {
         const left = Math.round((stock.quantity - n) * 1000) / 1000,
           custodyId = uuid();
         line.custodyId = custodyId;
@@ -197,7 +221,8 @@ export function transferEffects(
             ...stock,
             id: custodyId,
             quantity: n,
-            status: "in_transit",
+            location_id: action === 'receive_now' ? document.to : stock.location_id,
+            status: action === 'receive_now' ? stock.status : "in_transit",
             metadata: {
               ...stock.metadata,
               originStockId: stock.metadata.originStockId || stock.id,
@@ -205,13 +230,15 @@ export function transferEffects(
               transferLineId: line.id,
               transferOriginalStatus: stock.status,
               transferDestination: document.to,
+              ...(action === 'receive_now' ? {transferArrivedAt: now} : {}),
             },
           },
         });
-        movement(line, n, "Dispatched · not yet arrived");
+        if (action === 'receive_now') line.received = n;
+        movement(line, n, action === 'receive_now' ? 'Verified immediate transfer receipt' : "Dispatched · not yet arrived");
       }
     }
-    document.status = action === "dispatch" ? "in_transit" : "draft";
+    document.status = action === 'receive_now' ? 'arrived' : action === "dispatch" ? "in_transit" : "draft";
     document.createdBy = current?.createdBy || actor;
     document.createdAt = current?.createdAt || now;
   }

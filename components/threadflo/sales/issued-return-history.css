@@ -1,0 +1,51 @@
+/* Native M07/08/M24–29 source-linked records. They are not actions and do not
+   open a mutable return form. Real-data wrapping may grow beyond the minima. */
+.tf-return-source-links {
+  display: grid;
+  gap: 12px;
+  margin-top: 25px;
+}
+.tf-app .tf-return-source-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 78px;
+  padding: 9px 12px 11px;
+  gap: 7px;
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  background: var(--tf-card);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-return-source-card-paid {
+  min-height: 94px;
+  padding-bottom: 7px;
+}
+.tf-app .tf-return-source-card > strong {
+  display: block;
+  min-height: 22px;
+  font: 600 13px/22px var(--tf-font);
+}
+.tf-app .tf-return-source-card > small {
+  display: block;
+  min-height: 23px;
+  font: 400 11px/23px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-return-source-card > p {
+  display: block;
+  min-height: 20px;
+  margin: -3px 0 0;
+  font: 400 10px/20px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-return-source-issue {
+  margin: 12px 0;
+  font: 400 11px/18px var(--tf-font);
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}
+.tf-return-source-issue > .tf-button {
+  display: flex;
+  width: 100%;
+  margin-top: 8px;
+}

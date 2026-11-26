@@ -1,0 +1,1 @@
+PASS atomic Purchase return batch: real installed source-stock committer, second-line rollback, unchanged original invoice, one whole-request replay, altered-request and role rejection, service-only event storage.

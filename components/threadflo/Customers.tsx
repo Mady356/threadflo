@@ -88,7 +88,7 @@ function ScopedCustomers({ entity }: { entity: string }) {
   return (
     <section
       className="wf-master-screen wf-people"
-      data-figma-node="2188:12347"
+      data-figma-node="2487:10261"
     >
       <TaskHeader
         title="Customers"
@@ -158,9 +158,6 @@ function ScopedCustomers({ entity }: { entity: string }) {
             Load more customers
           </Button>
         ) : null}
-        <Link className="wf-text-action" href="/more/customers/legacy">
-          Legacy contact records
-        </Link>
       </div>
       {adding ? (
         <CustomerEditor
@@ -168,6 +165,14 @@ function ScopedCustomers({ entity }: { entity: string }) {
           entity={entity}
           onClose={() => setAdding(false)}
           onSaved={(customer) => {
+            try {
+              sessionStorage.setItem(
+                `threadflo:customer-created:v1:${entity}:${customer.id}`,
+                "1",
+              );
+            } catch {
+              /* The saved contact remains available without a transient notice. */
+            }
             setAdding(false);
             router.push(
               `/more/customers/${customer.id}?return=${encodeURIComponent(returnPath)}`,
@@ -201,7 +206,19 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
     [attempt, setAttempt] = useState(0),
-    [editing, setEditing] = useState(false);
+    [editing, setEditing] = useState(false),
+    [created, setCreated] = useState(false);
+  useEffect(() => {
+    try {
+      const key = `threadflo:customer-created:v1:${entity}:${id}`;
+      if (sessionStorage.getItem(key) === "1") {
+        setCreated(true);
+        sessionStorage.removeItem(key);
+      }
+    } catch {
+      /* The persisted contact does not depend on the transient notice. */
+    }
+  }, [entity, id]);
   useEffect(() => {
     if (!entity) return;
     const controller = new AbortController();
@@ -238,6 +255,11 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
         ) : null}
       </header>
       <div className="wf-master-body wf-people-detail">
+        {created && customer ? (
+          <p className="more-save-confirmation" role="status">
+            Customer added
+          </p>
+        ) : null}
         {loading ? <p role="status">Loading customer…</p> : null}
         {error ? (
           <div role="alert">

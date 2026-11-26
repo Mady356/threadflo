@@ -1,0 +1,330 @@
+{
+  "schema": "threadflo.phase7.test-ledger.v1",
+  "testedEngineeringCommit": "17372ef04a97c90643db94f624f9136066b80d7a",
+  "branch": "codex/vision-phase7-real-garment-validation",
+  "evidenceClass": "engineering-fixture",
+  "localEnvironment": "Node22.22.0; disposable native PostgreSQL17.11 and separately named PGlite contract fixtures; real Next/Chrome browser via local development actor adapter, no hosted JWT claim",
+  "selection": [
+    {
+      "command": "npm run test:vision-phase4:concurrency",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 3,
+      "originalLog": "phase7-evidence/regression-01.log"
+    },
+    {
+      "command": "npm run test:vision-phase4",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 4,
+      "originalLog": "phase7-evidence/regression-00.log"
+    },
+    {
+      "command": "npm run test:vision-phase5",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 2,
+      "originalLog": "phase7-evidence/regression-02.log"
+    },
+    {
+      "command": "npm run test:vision-phase5b",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 3,
+      "originalLog": "phase7-evidence/regression-03.log",
+      "latestLog": "phase7-evidence/phase5b-rerun.log",
+      "note": "Missing worker and missing retrieval are separate refusal assertions; earlier failure retained."
+    },
+    {
+      "command": "npm run test:vision-phase3b",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 3,
+      "originalLog": "phase7-evidence/regression-04.log"
+    },
+    {
+      "command": "npm run test:vision-phase6",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 2,
+      "originalLog": "phase7-evidence/regression-05.log"
+    },
+    {
+      "command": "npm run test:vision-phase6b",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 4,
+      "originalLog": "phase7-evidence/regression-06.log"
+    },
+    {
+      "command": "npm run test:vision-flags",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 1,
+      "originalLog": "phase7-evidence/regression-08.log"
+    },
+    {
+      "command": "npm run test:vision-worker-stage",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 4,
+      "originalLog": "phase7-evidence/regression-09.log"
+    },
+    {
+      "command": "npm run test:vision-real-schema",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 10,
+      "originalLog": "phase7-evidence/regression-07.log"
+    },
+    {
+      "command": "npm run test:sales:v2:invoice-display",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 2,
+      "originalLog": "phase7-evidence/regression-11.log"
+    },
+    {
+      "command": "npm run test:sales:v2:collections",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 5,
+      "originalLog": "phase7-evidence/regression-12.log"
+    },
+    {
+      "command": "npm run test:production:contracts",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 5,
+      "originalLog": "phase7-evidence/regression-13.log"
+    },
+    {
+      "command": "npm run test:sales:v2",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 16,
+      "originalLog": "phase7-evidence/regression-10.log"
+    },
+    {
+      "command": "npm run test:ops-security",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 0,
+      "originalLog": "phase7-evidence/regression-15.log"
+    },
+    {
+      "command": "npm run test:design-fidelity",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 4,
+      "originalLog": "phase7-evidence/regression-16.log"
+    },
+    {
+      "command": "npm run test:inventory",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 0,
+      "originalLog": "phase7-evidence/regression-17.log"
+    },
+    {
+      "command": "npm run test:purchase-source",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 1,
+      "originalLog": "phase7-evidence/regression-18.log"
+    },
+    {
+      "command": "npm run test:bridge",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 7,
+      "originalLog": "phase7-evidence/regression-14.log"
+    },
+    {
+      "command": "npm run test:smart-capture",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 2,
+      "originalLog": "phase7-evidence/regression-20.log"
+    },
+    {
+      "command": "npm run test:capture-v2",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 3,
+      "originalLog": "phase7-evidence/regression-21.log"
+    },
+    {
+      "command": "node --import tsx scripts/passport-tests.ts",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 1,
+      "originalLog": "phase7-evidence/regression-22.log"
+    },
+    {
+      "command": "npm run test:retail",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 7,
+      "originalLog": "phase7-evidence/regression-19.log"
+    },
+    {
+      "command": "node --import tsx scripts/passport-stock-summary-tests.ts",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 1,
+      "originalLog": "phase7-evidence/regression-24.log"
+    },
+    {
+      "command": "node --import tsx scripts/passport-binding-tests.ts",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 2,
+      "originalLog": "phase7-evidence/regression-23.log"
+    },
+    {
+      "command": "node --import tsx scripts/passport-photo-performance-tests.ts",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 0,
+      "originalLog": "phase7-evidence/regression-25.log"
+    },
+    {
+      "command": "npm run test:sales:v2:parity",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 2,
+      "originalLog": "phase7-evidence/regression-26.log"
+    },
+    {
+      "command": "npm run test:vision-phase7-worker",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 1,
+      "originalLog": "phase7-evidence/regression-28.log"
+    },
+    {
+      "command": "npm run test:sales:v2:native-parity",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 4,
+      "originalLog": "phase7-evidence/regression-27.log"
+    },
+    {
+      "command": "npm run test:vision-phase7-worker-db",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 3,
+      "originalLog": "phase7-evidence/regression-29.log"
+    },
+    {
+      "command": "npm run test:vision-phase7:review-db",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 3,
+      "originalLog": "phase7-evidence/regression-30.log",
+      "latestLog": "phase7-evidence/independent-review.log",
+      "note": "Final native run includes complete-row hashes across96 commercial tables."
+    },
+    {
+      "command": "npm run test:vision-phase7:dataset",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 0,
+      "originalLog": "phase7-evidence/regression-31.log"
+    },
+    {
+      "command": "node --import tsx scripts/vision-phase7-api-flag-tests.ts",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 1,
+      "originalLog": "phase7-evidence/regression-32.log"
+    },
+    {
+      "command": "npm run test:integration:migrations",
+      "code": 0,
+      "status": "PASS",
+      "seconds": 5,
+      "originalLog": "phase7-evidence/regression-33.log",
+      "latestLog": "phase7-evidence/canonical-migrations.log",
+      "note": "Final witness proves every row across277 pre-existing tables unchanged."
+    },
+    {
+      "command": "npm run test:integration:operational",
+      "code": 1,
+      "status": "FAIL",
+      "seconds": 6,
+      "originalLog": "phase7-evidence/regression-34.log",
+      "latestLog": "phase7-evidence/operational-rerun.log",
+      "note": "Production child PASS; connected Sales customer_scope_denied FAIL also reproduced unchanged on PR29. Wrapper now propagates nonzero status."
+    }
+  ],
+  "selectionCounts": {
+    "PASS": 34,
+    "FAIL": 1
+  },
+  "finalStaticChecks": {
+    "lint": {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "errors": 0,
+      "warnings": 159,
+      "log": "phase7-evidence/lint-final.log"
+    },
+    "typescript": {
+      "command": "npx tsc --noEmit",
+      "exitCode": 0,
+      "log": "phase7-evidence/typescript-final.log",
+      "earlierFailure": "TS2352 partial GarmentJob test fixture; corrected with complete typed fixture, no doublecast/suppression."
+    },
+    "build": {
+      "command": "NEXT_TELEMETRY_DISABLED=1 npm run build",
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "phase7-evidence/build-final.log",
+      "compiledSeconds": 14.0,
+      "staticPages": 323
+    }
+  },
+  "additionalChecks": {
+    "salesAPI": {
+      "status": "PASS",
+      "log": "phase7-evidence/sales-api.log"
+    },
+    "salesBrowser": {
+      "status": "PASS",
+      "log": "phase7-evidence/sales-browser.log"
+    },
+    "barcodeBrowser": {
+      "status": "PASS",
+      "log": "phase7-evidence/barcode-browser.log",
+      "evidence": "../sales-v2/evidence/phase7-barcode/evidence.json"
+    },
+    "reviewBrowser": {
+      "status": "PASS",
+      "evidence": "phase7-review/evidence.json",
+      "boundary": "HTTP fixtures only; not native/Auth/camera"
+    },
+    "completeTypedWorkerFixture": {
+      "status": "PASS",
+      "log": "phase7-evidence/worker-fixture-final.log"
+    },
+    "garmentSemanticCompletion": {
+      "status": "FAIL",
+      "evidence": "phase7-garment-worker-evidence.json",
+      "reason": "Qwen180s timeout; green colour assertion failed; later assertions NOT RUN."
+    }
+  },
+  "empiricalEvaluation": "NOT_RUN",
+  "researchApproval": "NOT_EVALUATED \u2014 insufficient independently reviewed real-garment evidence",
+  "controlledPilot": "NO_GO",
+  "productionActivation": "NO_GO",
+  "hostedWrites": false,
+  "targetSecurity": {
+    "production": "FAIL_P0",
+    "staging": "BLOCKED",
+    "evidence": "phase7-target-security-evidence.json"
+  },
+  "logPackaging": "Terminal carriage returns, trailing whitespace and final blank lines normalized for Git; result/error content retained. Original terminal logs remain in the documented private/tmp paths.",
+  "draftPullRequest": "https://github.com/Mady356/threadflo/pull/36"
+}

@@ -1,0 +1,2 @@
+Capture v2: canonical fixtures, 40/19 registry, authority boundaries, review CAS, retained declarations, retakes, source mappings, white paper, stable-frame suppression, document edge support, same-frame page change, overlay/still mapping, safe crops, OCR source provenance and bounded PDF parser passed. Synthetic tests only; no model accuracy claim.
+Migration 030: replay, private tables, wrong-tenant CAS rejection, stale revision rejection, two-worker tenant limit and duplicate claim suppression passed.

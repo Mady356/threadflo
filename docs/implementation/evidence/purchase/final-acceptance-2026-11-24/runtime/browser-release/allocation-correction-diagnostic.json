@@ -1,0 +1,58 @@
+{
+  "body": "Review purchase\nInvoice read · check the details\nExample Textiles · QA fixture\nEX-1042-FIXTURE · 01 Oct 2026 · Main Godown\nReceived items\n20 of 20 pcs received · Main Godown\nItems · 2\nAdd item\nPhoto\nCotton kurta\nSupplier article CK18-NV-M\n12 pcs · ₹500/pc\n₹6,000\nNavy\nM 8 · L 4\nAdd colour\nHSN 6204 · GST 5%\n+ Add note\nPhoto\nKids shirt\nSupplier article KS07-WH-6Y\n8 pcs · ₹350/pc\n₹2,800\nWhite\n6Y 8\nAdd colour\nHSN 6205 · GST 5%\n+ Add note\nDiscounts, charges & GST\nEdit ›\nCGST ₹220 · SGST ₹220\n₹9,240\nInvoice and delivery details\n₹9,240 · 20 pcs · 2 items\nReview purchase entry\nSave draft",
+  "doc": {
+    "id": "87a6da71-50cf-4f7c-b138-9c839d0c16b8",
+    "form": "pe",
+    "h": {
+      "item_identity_version": 3,
+      "purchase_receiving_version": 1,
+      "company_entity_id": "955bcaa5-0550-4f0d-a8a5-8f58ef4c280e",
+      "godown": "3e43a294-f2bc-46ba-a6a5-379d29af029d",
+      "party": "90f2caad-de36-4bcc-a7ab-0ddba99bf167",
+      "supplier_name": "Example Textiles · QA fixture",
+      "purchase_supplier_state": "matched",
+      "bill_no": "EX-1042-FIXTURE",
+      "date": "2026-10-01",
+      "tax_treatment": "cgst_sgst",
+      "reverse": false,
+      "physical_receipt_confirmed": true,
+      "purchase_manual_entry": false,
+      "item_naming_rule": "{\"version\":2,\"fields\":[\"who\",\"product\",\"design\"],\"separator\":\"/\",\"supplierLabels\":{},\"productLabels\":{\"kurta\":\"Kurta\"},\"colourLabels\":{}}",
+      "purchase_stage": "draft"
+    },
+    "lines": [
+      {
+        "id": "190b21ac-824f-4f33-98f8-7a147efead11",
+        "pid": "7fbd7e9e-f17a-4f78-8a02-b2192a89ac6e",
+        "name": "Cotton kurta",
+        "code": "Fixture/CK18",
+        "supplierCode": "CK18-NV-M",
+        "qty": 12,
+        "receivedQty": 12,
+        "unit": "pcs",
+        "rate": 500,
+        "gst": 5,
+        "hsn": "6204",
+        "receiptPartitions": "[{\"id\":\"m\",\"colour\":\"Navy\",\"size\":\"M\",\"quantity\":8,\"location\":\"3e43a294-f2bc-46ba-a6a5-379d29af029d\"},{\"id\":\"l\",\"colour\":\"Navy\",\"size\":\"L\",\"quantity\":4,\"location\":\"3e43a294-f2bc-46ba-a6a5-379d29af029d\"}]"
+      },
+      {
+        "id": "380ea229-d281-411a-910b-f8f5e33467cf",
+        "pid": "d48a2991-6218-4f53-85df-0401404d4bb8",
+        "name": "Kids shirt",
+        "code": "Fixture/KS07",
+        "supplierCode": "KS07-WH-6Y",
+        "qty": 8,
+        "receivedQty": 8,
+        "unit": "pcs",
+        "rate": 350,
+        "gst": 5,
+        "hsn": "6205",
+        "receiptPartitions": "[{\"id\":\"white\",\"colour\":\"White\",\"size\":\"6Y\",\"quantity\":8,\"location\":\"3e43a294-f2bc-46ba-a6a5-379d29af029d\"}]"
+      }
+    ],
+    "conf": {},
+    "history": [],
+    "sourceTotal": 9240,
+    "confirmed": false
+  }
+}

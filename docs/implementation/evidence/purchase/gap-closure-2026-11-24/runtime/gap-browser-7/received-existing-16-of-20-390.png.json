@@ -1,0 +1,24 @@
+{
+  "file": "received-existing-16-of-20-390.png",
+  "state": "received-existing-16-of-20",
+  "figmaNode": "2387:4671",
+  "route": "/purchase/purchase-entry?draft=935ecc44-9c9e-4c4d-a61d-1be29249299d",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceFingerprint": "4bc090e3955364b5a069f035ed1b3d7ea50d6e6f05f94f16f88b6073124adb58",
+  "capturedAt": "2026-11-25T02:45:40.207Z",
+  "title": "threadflo",
+  "headings": [
+    "Purchase recorded",
+    "Received items"
+  ],
+  "nodeAnnotations": [
+    "2387:7291",
+    "2387:4277"
+  ],
+  "frameworkOverlay": false
+}

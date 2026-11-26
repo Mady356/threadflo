@@ -1,0 +1,19 @@
+{
+  "result": "PASS",
+  "states": 142,
+  "browserStates": 134,
+  "pdfStates": 1,
+  "sourceOnlyStates": 7,
+  "counts": {
+    "visual": {
+      "PASS": 108,
+      "NOT VERIFIED": 32,
+      "FAIL": 2
+    },
+    "functional": {
+      "PASS": 120,
+      "NOT VERIFIED": 22
+    }
+  },
+  "allHashesProofsAndGalleryLinksResolve": true
+}

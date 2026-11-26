@@ -1,0 +1,52 @@
+[
+ {
+  "name": "real Auth password sign-in",
+  "ok": true,
+  "detail": "ownerA, salesA (GoTrue access tokens)"
+ },
+ {
+  "name": "ownerA products: no business B rows",
+  "ok": true,
+  "detail": "1 rows visible"
+ },
+ {
+  "name": "ownerA customers: no business B rows",
+  "ok": true,
+  "detail": "1 rows visible"
+ },
+ {
+  "name": "ownerA external_parties: no business B rows",
+  "ok": true,
+  "detail": "2 rows visible"
+ },
+ {
+  "name": "ownerA inventory_units: no business B rows",
+  "ok": true,
+  "detail": "1 rows visible"
+ },
+ {
+  "name": "anon: no rows from products/customers/users/user_profiles/entity_access/business_settings",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "apply_stock_delta and both stock views refused for anon/authenticated through PostgREST",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "service role still reaches apply_stock_delta (zero-quantity guard)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "business B stock unchanged after refused client calls",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Vision/worker/Passport commands not client-executable",
+  "ok": true,
+  "detail": ""
+ }
+]

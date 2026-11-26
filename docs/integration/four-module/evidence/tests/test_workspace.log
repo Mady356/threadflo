@@ -1,0 +1,5 @@
+
+  scripts/.workspace-test.bundle.cjs  38.2kb
+
+⚡ Done in 8ms
+Workspace regression checks passed: CSV, validation, seven form adapters, partial receipt mapping.

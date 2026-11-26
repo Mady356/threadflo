@@ -1,0 +1,18 @@
+{
+  "scope": "Failed controlled diagnostic only; not acceptance. The inherited top-of-script no-interception comment describes the original canonical script, while c604-draft-race-provenance.json explicitly describes this diagnostic route hold.",
+  "transform": "Only credentials/default disposable passwords are redacted from retained diagnostic copies. Original and bundled byte hashes are reported separately.",
+  "artifacts": [
+    {
+      "path": "purchase-local-e2e-diagnostic.ts",
+      "originalRawSha256": "75b70ec276f1cad3df1f93139613ff2e0a971abe426b77fb102b64e32027b7cc",
+      "bundledSanitizedSha256": "6ea3badca78006120c0984bddc388cc53fa1159aa2b2d232ac9070aae6ac5ec5",
+      "executed": true
+    },
+    {
+      "path": "purchase-local-e2e-diagnostic-v2.ts",
+      "originalRawSha256": "3ddcd30430eb53f6d85a976038e629e09d6265a63ebd665f02944523ac4578cd",
+      "bundledSanitizedSha256": "12f7abc1ff91e22167dc0ee274dbdaae91c7572d0be92c906d88b8a811fe22ff",
+      "executed": false
+    }
+  ]
+}

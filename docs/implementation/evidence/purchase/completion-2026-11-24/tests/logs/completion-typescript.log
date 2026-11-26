@@ -1,0 +1,37 @@
+{
+  "suite": "completion-typescript",
+  "command": [
+    "npx",
+    "tsc",
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "startUtc": "2026-11-24T22:11:52.988922+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "30f51efe989b243cfc570a1ab1bfb4ab332c222a7cda3d486409ce157e8056d2",
+  "workingTreeCodeDiffSha256": "86394439ee6aa257b609a8a0ec0b1816d12bff62d7996a8eac351f97a02ff5c2",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+
+{
+  "suite": "completion-typescript",
+  "command": [
+    "npx",
+    "tsc",
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "startUtc": "2026-11-24T22:11:52.988922+00:00",
+  "finishUtc": "2026-11-24T22:11:56.047220+00:00",
+  "seconds": 3.06,
+  "exitCode": 0,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "30f51efe989b243cfc570a1ab1bfb4ab332c222a7cda3d486409ce157e8056d2",
+  "workingTreeCodeDiffSha256": "86394439ee6aa257b609a8a0ec0b1816d12bff62d7996a8eac351f97a02ff5c2",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx\n M components/threadflo/purchase-entry/PurchaseCamera.tsx\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchasePreparation.tsx\n M components/threadflo/retail/PurchaseReturn.tsx\n M components/threadflo/retail/PurchaseReview.tsx\n M components/threadflo/retail/PurchaseVariants.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/purchase-review.css\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n?? scripts/purchase-twenty-piece-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-typescript.log"
+}

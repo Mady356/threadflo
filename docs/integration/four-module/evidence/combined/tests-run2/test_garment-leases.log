@@ -1,0 +1,14 @@
+PASS healthy independent process, heartbeat beyond lease, read-only observations
+PASS independent simultaneous claims, one owner
+PASS expiry, single recovery, stale renewal/partial/final/error fenced, lost-response reconciliation
+[garment-worker] {
+  job: 'e750e18b-5848-499f-8e0c-ef6d1f8030a4',
+  attempt: 1,
+  error: 'deadline_or_ownership'
+}
+PASS hung deadline stops heartbeat and marks correct error
+PASS killed process recovery and partial output survives stage failure
+PASS two different jobs progress
+PASS browser RPC denied
+PASS cancellation is tenant-scoped and fences late writes
+PASS tenant capacity rejects excess claims without consuming retries

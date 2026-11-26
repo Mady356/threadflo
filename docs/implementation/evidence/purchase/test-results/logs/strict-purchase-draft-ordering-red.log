@@ -1,0 +1,12 @@
+AssertionError [ERR_ASSERTION]: Purchase POST must wait for the already-dispatched draft PUT acknowledgment
+
+1 !== 0
+
+    at /private/tmp/threadflo-purchase-figma/scripts/retail-purchase-browser-tests.cjs:607:12 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

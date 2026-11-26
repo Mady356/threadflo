@@ -1,0 +1,1 @@
+PASS PostgreSQL: transactional sale/purchase/financial capture, no backfill, replay, concurrent claim and identity fences, scope and role revocation, pause, crash uncertainty, immutable organization, one inbound receipt/accounting row, no echo and unchanged stock/codes/barcodes

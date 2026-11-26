@@ -1,0 +1,16 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'threadflo_sales_v2_test_catalogue_fm'
+- 'threadflo_sales_20261001'
+                   ^
+
+    at main (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/sales-catalogue-tests.ts:36:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'threadflo_sales_v2_test_catalogue_fm',
+  expected: 'threadflo_sales_20261001',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

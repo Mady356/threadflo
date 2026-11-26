@@ -1,0 +1,885 @@
+{
+  "schema": "threadflo.phase7.migration-inventory.v1",
+  "baseCommit": "d7ab9fb8c49d8166300717f6a8438544bedad3ca",
+  "upstreamSalesGuard": "5344381b8c976ce0765ae44dc52c4ae00e10fc2b",
+  "cherryPickCommit": "b04b7d5fa0dbf766fa16b0c6084f90ff0dffec1b",
+  "migrationCount": 142,
+  "numberedCount": 118,
+  "timestampedCount": 24,
+  "historicalFilesCompared": 137,
+  "historicalFilesUnchanged": true,
+  "supersededSalesAMigrationPresent": false,
+  "remoteInventoryUniqueFilenamesBeforeImplementation": 151,
+  "remoteInventory": [
+    "supabase/migrations/001_initial_schema.sql",
+    "supabase/migrations/002_product_os_erp_modules.sql",
+    "supabase/migrations/003_os_first_workflow.sql",
+    "supabase/migrations/004_backend_data_backbone.sql",
+    "supabase/migrations/005_business_native_documents.sql",
+    "supabase/migrations/006_person_passport.sql",
+    "supabase/migrations/007_auth_business_profiles.sql",
+    "supabase/migrations/008_accounting_integrations.sql",
+    "supabase/migrations/009_vision_review.sql",
+    "supabase/migrations/010_owner_decisions.sql",
+    "supabase/migrations/011_ai_conversations.sql",
+    "supabase/migrations/012_operational_cutover.sql",
+    "supabase/migrations/013_demo_seed_snapshots.sql",
+    "supabase/migrations/014_operational_schema_compat.sql",
+    "supabase/migrations/015_fix_stock_delta_move.sql",
+    "supabase/migrations/016_visual_decomposition.sql",
+    "supabase/migrations/017_accounting_outbox.sql",
+    "supabase/migrations/018_business_onboarding.sql",
+    "supabase/migrations/019_operational_commit.sql",
+    "supabase/migrations/020_product_knowledge.sql",
+    "supabase/migrations/021_repair_product_knowledge.sql",
+    "supabase/migrations/022_vision_document_assets.sql",
+    "supabase/migrations/023_draft_purchases.sql",
+    "supabase/migrations/024_vision_usage.sql",
+    "supabase/migrations/025_invoice_draft_review.sql",
+    "supabase/migrations/026_purchase_invoice_lifecycle.sql",
+    "supabase/migrations/027_sales_workspace.sql",
+    "supabase/migrations/028_voucher_drafts.sql",
+    "supabase/migrations/029_intelligence_workspace.sql",
+    "supabase/migrations/030_smart_capture_v2.sql",
+    "supabase/migrations/031_garment_worker_leases.sql",
+    "supabase/migrations/032_durable_invoice_scanning.sql",
+    "supabase/migrations/033_production_workspace.sql",
+    "supabase/migrations/034_sales_connected_visit.sql",
+    "supabase/migrations/035_intelligence_ask_reports.sql",
+    "supabase/migrations/036_screen_specific_performance.sql",
+    "supabase/migrations/037_purchase_share_post.sql",
+    "supabase/migrations/038_shared_product_passport.sql",
+    "supabase/migrations/039_passport_stock_summary.sql",
+    "supabase/migrations/040_product_photo_finalization.sql",
+    "supabase/migrations/041_product_worker_readiness.sql",
+    "supabase/migrations/042_purchase_draft_discard.sql",
+    "supabase/migrations/043_product_catalog_lifecycle.sql",
+    "supabase/migrations/044_removal_preview_performance.sql",
+    "supabase/migrations/045_draft_photo_cleanup.sql",
+    "supabase/migrations/046_purchase_return_safeguards.sql",
+    "supabase/migrations/047_nonblocking_purchase_photos.sql",
+    "supabase/migrations/048_production_committed_response.sql",
+    "supabase/migrations/049_purchase_worklist_summaries.sql",
+    "supabase/migrations/050_invoice_ingestion.sql",
+    "supabase/migrations/051_purchase_duplicate_resolution.sql",
+    "supabase/migrations/052_model_improvement_registry.sql",
+    "supabase/migrations/053_threadflo_bridge.sql",
+    "supabase/migrations/054_surface_visual_evidence.sql",
+    "supabase/migrations/055_communications.sql",
+    "supabase/migrations/056_item_master_catalogue.sql",
+    "supabase/migrations/057_bridge_receipt_review.sql",
+    "supabase/migrations/058_bridge_identity_baseline.sql",
+    "supabase/migrations/059_record_context_workflows.sql",
+    "supabase/migrations/060_intelligence_insights_actions.sql",
+    "supabase/migrations/061_colour_purchase_identity.sql",
+    "supabase/migrations/062_colour_inventory.sql",
+    "supabase/migrations/063_resolve_item_colours.sql",
+    "supabase/migrations/064_bridge_automation_documents.sql",
+    "supabase/migrations/065_sales_alterations_manual.sql",
+    "supabase/migrations/066_production_finalize_valuation.sql",
+    "supabase/migrations/067_purchase_receipt_valuation.sql",
+    "supabase/migrations/068_wholesale_payment_modes.sql",
+    "supabase/migrations/069_production_slip_extraction.sql",
+    "supabase/migrations/070_bridge_guided_setup.sql",
+    "supabase/migrations/071_bridge_purchase_automation.sql",
+    "supabase/migrations/072_observability_foundation.sql",
+    "supabase/migrations/073_observability_retention.sql",
+    "supabase/migrations/074_bridge_settlements_returns.sql",
+    "supabase/migrations/075_bridge_shop_import.sql",
+    "supabase/migrations/076_retail_purchase_identity.sql",
+    "supabase/migrations/077_retail_sale_allocations.sql",
+    "supabase/migrations/078_retail_customer_verification.sql",
+    "supabase/migrations/079_business_naming_configuration.sql",
+    "supabase/migrations/080_production_worker_directory.sql",
+    "supabase/migrations/081_bridge_zoho_books.sql",
+    "supabase/migrations/082_production_planning.sql",
+    "supabase/migrations/083_production_issue_order_snapshots.sql",
+    "supabase/migrations/084_purchase_receipt_partitions.sql",
+    "supabase/migrations/085_purchase_return_physical_identity.sql",
+    "supabase/migrations/086_production_received_outputs.sql",
+    "supabase/migrations/087_living_map_outcome_assessments.sql",
+    "supabase/migrations/087_reviewed_gst.sql",
+    "supabase/migrations/088_store_record_visibility.sql",
+    "supabase/migrations/089_living_map_outcome_assessments.sql",
+    "supabase/migrations/090_sales_return_owner_disposition.sql",
+    "supabase/migrations/091_sales_wip_custody_eligibility.sql",
+    "supabase/migrations/092_sales_order_demand.sql",
+    "supabase/migrations/093_sales_order_production_planning.sql",
+    "supabase/migrations/094_independent_employees_location_details.sql",
+    "supabase/migrations/095_sales_draft_management.sql",
+    "supabase/migrations/096_customer_profiles_notes.sql",
+    "supabase/migrations/097_godown_transfer_lifecycle.sql",
+    "supabase/migrations/098_master_business_code_creation.sql",
+    "supabase/migrations/099_group_code_rules.sql",
+    "supabase/migrations/100_receipt_size_allocations.sql",
+    "supabase/migrations/101_shared_customer_master.sql",
+    "supabase/migrations/102_source_linked_party_accounts.sql",
+    "supabase/migrations/103_deferred_sales_refunds.sql",
+    "supabase/migrations/104_production_receive_batch.sql",
+    "supabase/migrations/105_vision_capture_sessions.sql",
+    "supabase/migrations/106_vision_region_observations.sql",
+    "supabase/migrations/107_vision_region_specialist_evidence.sql",
+    "supabase/migrations/108_vision_motif_reference_gallery.sql",
+    "supabase/migrations/109_vision_motif_identities.sql",
+    "supabase/migrations/110_vision_evaluation_learning.sql",
+    "supabase/migrations/111_vision_product_motif_links.sql",
+    "supabase/migrations/112_vision_verified_evaluation.sql",
+    "supabase/migrations/113_vision_attribute_promotions.sql",
+    "supabase/migrations/114_vision_verified_evaluation_trust.sql",
+    "supabase/migrations/115_vision_function_grants.sql",
+    "supabase/migrations/116_vision_live_gallery_eligibility.sql",
+    "supabase/migrations/117_vision_promotion_search_path.sql",
+    "supabase/migrations/118_vision_snapshot_review_join.sql",
+    "supabase/migrations/20261119083811_sales_order_actual_items.sql",
+    "supabase/migrations/20261120194245_purchase_receiving_completion.sql",
+    "supabase/migrations/20261120195352_purchase_return_batches.sql",
+    "supabase/migrations/20261120202305_purchase_financial_adjustments.sql",
+    "supabase/migrations/20261120221005_purchase_supplier_design_grouping.sql",
+    "supabase/migrations/20261120222635_purchase_retained_unit_financial_basis.sql",
+    "supabase/migrations/20261120230039_purchase_amount_accounting_export.sql",
+    "supabase/migrations/20261120233720_purchase_item_details_and_colours.sql",
+    "supabase/migrations/20261122052428_production_incremental_receipts.sql",
+    "supabase/migrations/20261122052434_production_planning_allocations.sql",
+    "supabase/migrations/20261122053021_production_transfer_completion.sql",
+    "supabase/migrations/20261122053654_source_faithful_handover.sql",
+    "supabase/migrations/20261122054001_verified_opening_position.sql",
+    "supabase/migrations/20261122054240_historical_financial_events.sql",
+    "supabase/migrations/20261122055346_opening_continuations.sql",
+    "supabase/migrations/20261122060529_opening_advance_applications.sql",
+    "supabase/migrations/20261122062501_historical_source_corrections.sql",
+    "supabase/migrations/20261122064110_migration_read_checks_and_receipt_prices.sql",
+    "supabase/migrations/20261123084953_sales_v2_production_junction.sql",
+    "supabase/migrations/20261123085926_sales_v2_financial_events.sql",
+    "supabase/migrations/20261123085927_sales_v2_fulfilment_events.sql",
+    "supabase/migrations/20261123085928_sales_v2_customer_custody.sql",
+    "supabase/migrations/20261123085929_sales_v2_reference_versions.sql",
+    "supabase/migrations/20261123122428_sales_v2_purchase_candidate_paging.sql",
+    "supabase/migrations/20261123195359_sales_v2_invoice_index.sql",
+    "supabase/migrations/20261123203427_sales_v2_collection_documents.sql",
+    "supabase/migrations/20261123220000_sales_v2_order_link_guards.sql",
+    "supabase/migrations/20261123235900_security_client_role_baseline.sql",
+    "supabase/migrations/20261124023934_more_approved_business_details.sql",
+    "supabase/migrations/20261124024215_more_read_models.sql",
+    "supabase/migrations/20261124030026_more_contact_audit.sql",
+    "supabase/migrations/20261124033122_more_future_price_guard.sql"
+  ],
+  "canonicalSequence": [
+    {
+      "ordinal": 1,
+      "name": "001_initial_schema.sql",
+      "sha256": "28617be800150a9912d2520a0237a5881fe5a0f9728779619aa1d8d57d953fef"
+    },
+    {
+      "ordinal": 2,
+      "name": "002_product_os_erp_modules.sql",
+      "sha256": "843f3704a740946b6d47f1eba17f020ab50742848dd05be98b2329a4d2227c1b"
+    },
+    {
+      "ordinal": 3,
+      "name": "003_os_first_workflow.sql",
+      "sha256": "cae90f411581d83f59752adf29dd18ba82680b20f9a453efc484afed5f5726cd"
+    },
+    {
+      "ordinal": 4,
+      "name": "004_backend_data_backbone.sql",
+      "sha256": "f457660bbddc5358c531163548cee01e12bf51cbd0d869126a0a96afdf486dbb"
+    },
+    {
+      "ordinal": 5,
+      "name": "005_business_native_documents.sql",
+      "sha256": "319580cccdf50abc10bb287560b8c64fe6ee9e52e0f2681cbf05563fea1b9000"
+    },
+    {
+      "ordinal": 6,
+      "name": "006_person_passport.sql",
+      "sha256": "6415018638f4a0fe765aa67684224ec023ddc8beb36f1e55430a7e10c91efbb9"
+    },
+    {
+      "ordinal": 7,
+      "name": "007_auth_business_profiles.sql",
+      "sha256": "9e2ea61a1d58cc948a50252e51383d750c26df061a90316d8f9d61c8afbdb782"
+    },
+    {
+      "ordinal": 8,
+      "name": "008_accounting_integrations.sql",
+      "sha256": "a99b17ca194bf69c89a785f564977c3f335ca2cbeb22cd8eb0f2413a7fbf4677"
+    },
+    {
+      "ordinal": 9,
+      "name": "009_vision_review.sql",
+      "sha256": "34f1d96544a0f81ef5199c97196059c3ad898ba4a97affedfad3cb9840fc482a"
+    },
+    {
+      "ordinal": 10,
+      "name": "010_owner_decisions.sql",
+      "sha256": "3853dfbda7e68244e4c486c33c152c9afc3ea656a21cf2d1d5bb14a00a6def73"
+    },
+    {
+      "ordinal": 11,
+      "name": "011_ai_conversations.sql",
+      "sha256": "f9b09e98d90cb926788154be3e9ee58ccd588e4394ccf640c051dcae35c9e07b"
+    },
+    {
+      "ordinal": 12,
+      "name": "012_operational_cutover.sql",
+      "sha256": "66ce990d16cc85bc4bfd568b0696d1a0a414235f7c3a4b72168f034a1b5cf0fc"
+    },
+    {
+      "ordinal": 13,
+      "name": "013_demo_seed_snapshots.sql",
+      "sha256": "605f91325e31da799cfc03500023c50ba331982dd824abc59514ad185fe593c0"
+    },
+    {
+      "ordinal": 14,
+      "name": "014_operational_schema_compat.sql",
+      "sha256": "dde1604a8ab4e562c069a0908627c724ae11ef81836ed38a3a94892790c4cee9"
+    },
+    {
+      "ordinal": 15,
+      "name": "015_fix_stock_delta_move.sql",
+      "sha256": "cb402692f1065073ed299b8786f9ea12ce8887e3819ef11bf90590cf5ea04376"
+    },
+    {
+      "ordinal": 16,
+      "name": "016_visual_decomposition.sql",
+      "sha256": "7fc873515046317a0e297ce800cd110490b80facce376136d48cccf57157c86a"
+    },
+    {
+      "ordinal": 17,
+      "name": "017_accounting_outbox.sql",
+      "sha256": "8e5315c8e70aa683d41e5df9223b2f69ca6354aac62add8f737c454ee868924a"
+    },
+    {
+      "ordinal": 18,
+      "name": "018_business_onboarding.sql",
+      "sha256": "d212620927ac17ab318032c1fc7a10537ecf47c14635aea5dc8fd1a88a496850"
+    },
+    {
+      "ordinal": 19,
+      "name": "019_operational_commit.sql",
+      "sha256": "0e5458e57e12cadaa07ba0c3ee9d54b548188abcda7025cb91745339a4d5ffeb"
+    },
+    {
+      "ordinal": 20,
+      "name": "020_product_knowledge.sql",
+      "sha256": "8f76486e51817e8466a57a2adde4ebb34dee6c5b46f68691d0aad0390e8b4865"
+    },
+    {
+      "ordinal": 21,
+      "name": "021_repair_product_knowledge.sql",
+      "sha256": "572a78c92305b06f8574c225da58dc0790d16325ac903b25f45d0eeba69b4ab3"
+    },
+    {
+      "ordinal": 22,
+      "name": "022_vision_document_assets.sql",
+      "sha256": "2e4e4ed62c25b0bb0d41ea7933f061ed22d78707f48d399bde0ff8efab4acdf8"
+    },
+    {
+      "ordinal": 23,
+      "name": "023_draft_purchases.sql",
+      "sha256": "a87303e09aa6a176a263abbbeb43c74640199d0c12361f0c6c036286f9e467e4"
+    },
+    {
+      "ordinal": 24,
+      "name": "024_vision_usage.sql",
+      "sha256": "e9e80d352d96be1e67450f733d370a9830928739860aed5c5fbc746aebc11020"
+    },
+    {
+      "ordinal": 25,
+      "name": "025_invoice_draft_review.sql",
+      "sha256": "894026706c33a54b9be440ed51a25ca8c2fd5a2db29bbd3a53ac43aae1e64dae"
+    },
+    {
+      "ordinal": 26,
+      "name": "026_purchase_invoice_lifecycle.sql",
+      "sha256": "7afcb883e1e21ed71fbf1212f7f4c825823a852ad7e5a44fffa0d72465216808"
+    },
+    {
+      "ordinal": 27,
+      "name": "027_sales_workspace.sql",
+      "sha256": "1f38d2a16fd0a7ba69d580ea86e3cd632150ff3bf47a172e0687d24e17269a61"
+    },
+    {
+      "ordinal": 28,
+      "name": "028_voucher_drafts.sql",
+      "sha256": "e8f77096e9b6aafe635abad2d6d5be125a242b9ed504dcca5f9300cf70d1e0c9"
+    },
+    {
+      "ordinal": 29,
+      "name": "029_intelligence_workspace.sql",
+      "sha256": "51d41e5bfc5a059e6a4481998826cb194a088fdf2882c38dbc207fb5765ade0e"
+    },
+    {
+      "ordinal": 30,
+      "name": "030_smart_capture_v2.sql",
+      "sha256": "6f3a6a93c9a80eacb4ed01c899c0594f45f1bee97ea1f3ed9ed4edfd7e2dfc39"
+    },
+    {
+      "ordinal": 31,
+      "name": "031_garment_worker_leases.sql",
+      "sha256": "a97b84a66124390a11ae037cfc0bbf0f168095de20b09ccb61c7801a7965fad9"
+    },
+    {
+      "ordinal": 32,
+      "name": "032_durable_invoice_scanning.sql",
+      "sha256": "5dcbc4f64305bb0e15b41a7a13243fba519250aa822bc2cd2ea28249f1f2af05"
+    },
+    {
+      "ordinal": 33,
+      "name": "033_production_workspace.sql",
+      "sha256": "22b7d4c588f7dd0897dd0c52a91d286ac0da78e8ed68175708e74c8c6fd62d89"
+    },
+    {
+      "ordinal": 34,
+      "name": "034_sales_connected_visit.sql",
+      "sha256": "b5a25ea0dbb574c6345354d8110f14c73ff47609d1b0feb383ec9c797472075e"
+    },
+    {
+      "ordinal": 35,
+      "name": "035_intelligence_ask_reports.sql",
+      "sha256": "ce94d17484d70bcfb25aa3227f46dbff3ff235cdca970f0b5682c9f9a0fc989e"
+    },
+    {
+      "ordinal": 36,
+      "name": "036_screen_specific_performance.sql",
+      "sha256": "5442212c9cf68f6eaf51ac7d0f3b96f3f08c1753cc6f81945f2fd6746e714bc4"
+    },
+    {
+      "ordinal": 37,
+      "name": "037_purchase_share_post.sql",
+      "sha256": "29fe48e3e8895c1783891d95d46634f5da5c108315c4719152977b8fd4db2db4"
+    },
+    {
+      "ordinal": 38,
+      "name": "038_shared_product_passport.sql",
+      "sha256": "cf554a9c627d88be02ee1f77960992480bcc190101e9aa5bac379a19dc34fda7"
+    },
+    {
+      "ordinal": 39,
+      "name": "039_passport_stock_summary.sql",
+      "sha256": "a3f80851341b69d092a5d6960cd3b5021391258ae03731a7228ccf0873f705d3"
+    },
+    {
+      "ordinal": 40,
+      "name": "040_product_photo_finalization.sql",
+      "sha256": "c945ac5e3b4d0c501a3903133715e56c155b6adf750423787761e960a5ae3c0a"
+    },
+    {
+      "ordinal": 41,
+      "name": "041_product_worker_readiness.sql",
+      "sha256": "37cb1c722ec894a57a6a37568785686c606297ab85f8f4de53d4f25556fe56b7"
+    },
+    {
+      "ordinal": 42,
+      "name": "042_purchase_draft_discard.sql",
+      "sha256": "b0977f4f4b1c310d0ff30e25f4476adf88b94cb648075ed46c7406c4e734deaa"
+    },
+    {
+      "ordinal": 43,
+      "name": "043_product_catalog_lifecycle.sql",
+      "sha256": "5973d53cf7463b35f06e2caadc7b1fb1cd29166138781fe57939be737a47c8c6"
+    },
+    {
+      "ordinal": 44,
+      "name": "044_removal_preview_performance.sql",
+      "sha256": "66dca4a0ccec4220d9cb235ee1f5d2eef76a7b6413d1246b3ea639d0bea0b9d6"
+    },
+    {
+      "ordinal": 45,
+      "name": "045_draft_photo_cleanup.sql",
+      "sha256": "f6c1e72105ba950383d36aa011a6fae616322942440f25013a85d6459f2fdad7"
+    },
+    {
+      "ordinal": 46,
+      "name": "046_purchase_return_safeguards.sql",
+      "sha256": "494db2e75f33896e4839b6a66ce25d5d7cc7a40848445b609cac65c1b948bc74"
+    },
+    {
+      "ordinal": 47,
+      "name": "047_nonblocking_purchase_photos.sql",
+      "sha256": "7dbebffbaa64bf55416f00c650cbee00f10fbf90b5e36b73ad907b0a612c3b22"
+    },
+    {
+      "ordinal": 48,
+      "name": "048_production_committed_response.sql",
+      "sha256": "98801563a607c5bed6f666ae9b52db9462f59d33dc1518f7b780efedbbfb92a6"
+    },
+    {
+      "ordinal": 49,
+      "name": "049_purchase_worklist_summaries.sql",
+      "sha256": "cee3fd6986cc27a97ad8b713c67fbec91785958b2f66751c095dced1eaa84c2c"
+    },
+    {
+      "ordinal": 50,
+      "name": "050_invoice_ingestion.sql",
+      "sha256": "a233d9b487a68b1fb96b2bd0d4eaf7a2baccd835c8dadaec7fc2c4ec22a0afb4"
+    },
+    {
+      "ordinal": 51,
+      "name": "051_purchase_duplicate_resolution.sql",
+      "sha256": "9523fe1dcf2f1d53633f8fe0454cffdb3df10e01acac9010ff0dbe38476aeee8"
+    },
+    {
+      "ordinal": 52,
+      "name": "052_model_improvement_registry.sql",
+      "sha256": "1fa4591b049ac5099eb9408d48ba80a73aa9da6e11fe60259ef6942adad4f302"
+    },
+    {
+      "ordinal": 53,
+      "name": "053_threadflo_bridge.sql",
+      "sha256": "40d5bb368df050afc79a69f11432163182e36ff5abb51f0cbc70915ee0d1120a"
+    },
+    {
+      "ordinal": 54,
+      "name": "054_surface_visual_evidence.sql",
+      "sha256": "b783820ca79386a7839338f42950d3bb3a7e301f4079b4dd02bbc9324b338656"
+    },
+    {
+      "ordinal": 55,
+      "name": "055_communications.sql",
+      "sha256": "6ec5aae4447fafae91064e602223d00fa0e30c79527563852b16d7122322ac66"
+    },
+    {
+      "ordinal": 56,
+      "name": "056_item_master_catalogue.sql",
+      "sha256": "f5b02a361e60b0bca2b12159bc42af8b73a37f79fa88490a0bf6372a6d5b9806"
+    },
+    {
+      "ordinal": 57,
+      "name": "057_bridge_receipt_review.sql",
+      "sha256": "1bade26e483f5be22549ddf9d4e37418ea237b7afcdb6166d0ee518499e5f4d7"
+    },
+    {
+      "ordinal": 58,
+      "name": "058_bridge_identity_baseline.sql",
+      "sha256": "09eb50ab199a33f37b8c0efdcdf7fc76abb054306f32dfd95dfc729414319747"
+    },
+    {
+      "ordinal": 59,
+      "name": "059_record_context_workflows.sql",
+      "sha256": "2edcd26d2de095c2feb4f09e155e04636910cf25a05380d5cecdfbadae475d9e"
+    },
+    {
+      "ordinal": 60,
+      "name": "060_intelligence_insights_actions.sql",
+      "sha256": "4c48ee4c0bf57bac58f37426087d0ad15bafdb5787df79c90fb159d5f704a822"
+    },
+    {
+      "ordinal": 61,
+      "name": "061_colour_purchase_identity.sql",
+      "sha256": "d1c7ef0f0d4e66b9eee216e3a4b28408546d58f12b05cb06cee8bf48b8c44aba"
+    },
+    {
+      "ordinal": 62,
+      "name": "062_colour_inventory.sql",
+      "sha256": "20ac7ac4ba1e7cd673eac8eb8add6851d2f9ac3176b74ba8dcd1d8ed52a2f6fc"
+    },
+    {
+      "ordinal": 63,
+      "name": "063_resolve_item_colours.sql",
+      "sha256": "d9007eeb99c4cf3bcd056a9d1e14f7eed4001557548a5ddbb97184abe1fc944e"
+    },
+    {
+      "ordinal": 64,
+      "name": "064_bridge_automation_documents.sql",
+      "sha256": "fa04e756384cb2d223bb5f9eea7b5291e092e957eb4f2eac8b2432d8963185a5"
+    },
+    {
+      "ordinal": 65,
+      "name": "065_sales_alterations_manual.sql",
+      "sha256": "f16ea91722a9e8a5747ced7bee88e28ce12b67fdac3253185df446b176524e6f"
+    },
+    {
+      "ordinal": 66,
+      "name": "066_production_finalize_valuation.sql",
+      "sha256": "887a07a99a05cb66a0cd2472e6467534aa55117400e5e27d7780c8e8948c045a"
+    },
+    {
+      "ordinal": 67,
+      "name": "067_purchase_receipt_valuation.sql",
+      "sha256": "79507fa1b96b964851d447d156d0f555a984e4d2ed1f4b4d24b0113346d779e5"
+    },
+    {
+      "ordinal": 68,
+      "name": "068_wholesale_payment_modes.sql",
+      "sha256": "11778240ec647df73088758142c60eb7a22476d8a563489c0444068aaa8114e1"
+    },
+    {
+      "ordinal": 69,
+      "name": "069_production_slip_extraction.sql",
+      "sha256": "104f3fd0117c7196963aa1d4aad0df3da25f12bdd1b93d17c4b6fcd629d931e9"
+    },
+    {
+      "ordinal": 70,
+      "name": "070_bridge_guided_setup.sql",
+      "sha256": "052eb35bef900d68713115b0f40df0cc0dda7a3efba6825f29b8e9ffe9cf42b9"
+    },
+    {
+      "ordinal": 71,
+      "name": "071_bridge_purchase_automation.sql",
+      "sha256": "a61324c8cb108c3c50972900d191ba945ef9e55a00e80d6a8e98c53df94a2e99"
+    },
+    {
+      "ordinal": 72,
+      "name": "072_observability_foundation.sql",
+      "sha256": "6f9d8a1db83984a29a59a77e0908c753a20a9bd11518bf5d3a7b81aae418019f"
+    },
+    {
+      "ordinal": 73,
+      "name": "073_observability_retention.sql",
+      "sha256": "54dac43419fae7b054b53dddf3976e7852b43e5c55bc3407d39d0487d59c62d4"
+    },
+    {
+      "ordinal": 74,
+      "name": "074_bridge_settlements_returns.sql",
+      "sha256": "313b64d8b1b751484c1b7dc4910a645797586638b8fd968b112b807f7bda2670"
+    },
+    {
+      "ordinal": 75,
+      "name": "075_bridge_shop_import.sql",
+      "sha256": "dba3fbdd390f22ae39ecde3e4fb54b1c2670c122170c25f66ee74d9abb98a1b0"
+    },
+    {
+      "ordinal": 76,
+      "name": "076_retail_purchase_identity.sql",
+      "sha256": "beed1fb60d073d0fd2a1b730ec27ed4278b1197c7a8696ee6d77039470b62843"
+    },
+    {
+      "ordinal": 77,
+      "name": "077_retail_sale_allocations.sql",
+      "sha256": "0fc5d70b77326d4b1dd23794a0000d9977a7d5554c54719c28a06571690b918d"
+    },
+    {
+      "ordinal": 78,
+      "name": "078_retail_customer_verification.sql",
+      "sha256": "533edeede26e384a3ca507534b9036b016daf84b9d3b991dbae4013a87af416f"
+    },
+    {
+      "ordinal": 79,
+      "name": "079_business_naming_configuration.sql",
+      "sha256": "c6e845f131d03da6c94dcc9f19c7d1f849b96ab9647e9fa8c1158720215203e7"
+    },
+    {
+      "ordinal": 80,
+      "name": "080_production_worker_directory.sql",
+      "sha256": "8eccb6c51047314c7f46dd571b2bdccf39be9c96278abfa31b2b414ac9fa9f73"
+    },
+    {
+      "ordinal": 81,
+      "name": "081_bridge_zoho_books.sql",
+      "sha256": "7709d7a305a705db5e56fe48735277825773db5c8f628ea29e335a7306ed4dc7"
+    },
+    {
+      "ordinal": 82,
+      "name": "082_production_planning.sql",
+      "sha256": "2cedfbf2bc3127edbfb8a9caf3e305d53e9be38e19809c1cba03cf9afa61ec81"
+    },
+    {
+      "ordinal": 83,
+      "name": "083_production_issue_order_snapshots.sql",
+      "sha256": "4e67fe35466ddb89e10d40466b52796be08c6a289c9f4125e62724e5554efe78"
+    },
+    {
+      "ordinal": 84,
+      "name": "084_purchase_receipt_partitions.sql",
+      "sha256": "ecca9c90c508762751929d29c0caac3ff3cb58a444528ba9bab20b8c7552e8ac"
+    },
+    {
+      "ordinal": 85,
+      "name": "085_purchase_return_physical_identity.sql",
+      "sha256": "f50e4040134ae573de4d159d37a5c16a941a3f21ae1c2fe51c315b945c68b50d"
+    },
+    {
+      "ordinal": 86,
+      "name": "086_production_received_outputs.sql",
+      "sha256": "673f05b4d3358134927539a41c73094293bf3f57fd4b4637ea9cdd7377d21080"
+    },
+    {
+      "ordinal": 87,
+      "name": "087_reviewed_gst.sql",
+      "sha256": "f9f453492a148d2b6c8ed4cf07c68307f5f810d2e36997cadcddb1f4f96791b2"
+    },
+    {
+      "ordinal": 88,
+      "name": "088_store_record_visibility.sql",
+      "sha256": "1eb0211547012eba62798fd1530d5f6623261d4c30821fdfed8b7b181b8a169e"
+    },
+    {
+      "ordinal": 89,
+      "name": "089_living_map_outcome_assessments.sql",
+      "sha256": "61e0ee112485eb9bb6e011d4dc1b4785fe4a0f2ed576b108c03989939f022471"
+    },
+    {
+      "ordinal": 90,
+      "name": "090_sales_return_owner_disposition.sql",
+      "sha256": "ead4f470f07e86d48c55af8322758f7167a7832c62d7397921032a07a3bdf8aa"
+    },
+    {
+      "ordinal": 91,
+      "name": "091_sales_wip_custody_eligibility.sql",
+      "sha256": "5c2918f462c91c2b371d1dfb6fdbf4fb0d1a794bdaebd29463629e5e5e6808ac"
+    },
+    {
+      "ordinal": 92,
+      "name": "092_sales_order_demand.sql",
+      "sha256": "14f41b2b7e56074ea1a0becdcd841a36bd7d2bfea20c9c431c1055eff4673a2b"
+    },
+    {
+      "ordinal": 93,
+      "name": "093_sales_order_production_planning.sql",
+      "sha256": "dc58b30ff7ece85b6252bfa54d434192a216be01fdf13b8dd3d8dba2adcae086"
+    },
+    {
+      "ordinal": 94,
+      "name": "094_independent_employees_location_details.sql",
+      "sha256": "2cfca2fe8750bcf0d7fee105718af09f259a6a7b2f296a1a31b3b1f8cd85f3c3"
+    },
+    {
+      "ordinal": 95,
+      "name": "095_sales_draft_management.sql",
+      "sha256": "c344df61ab14dcdf27a353af27841ddce8882c89b9aa7ab8e65c39ca03270ea9"
+    },
+    {
+      "ordinal": 96,
+      "name": "096_customer_profiles_notes.sql",
+      "sha256": "ac79d49bbaeb894d80b6b8f3a10972b115baacd6f1ee90b3788de1cac45481bf"
+    },
+    {
+      "ordinal": 97,
+      "name": "097_godown_transfer_lifecycle.sql",
+      "sha256": "e677c240708dbcd21d6a50b39b83b73fa40b859d3fa554e29e68be2a046d7884"
+    },
+    {
+      "ordinal": 98,
+      "name": "098_master_business_code_creation.sql",
+      "sha256": "7601d53a20734410c9889f580c30e0abbe2ff431d7112001f2062f26b3c1181e"
+    },
+    {
+      "ordinal": 99,
+      "name": "099_group_code_rules.sql",
+      "sha256": "bbeb7a1a4155bb1c662f1adefce138add418761afb4b5f74b4c6e435e2795e88"
+    },
+    {
+      "ordinal": 100,
+      "name": "100_receipt_size_allocations.sql",
+      "sha256": "57b915370fc73caf8c8c78e4c6ca68e33792a00344a59d3bab4bbf694739ae11"
+    },
+    {
+      "ordinal": 101,
+      "name": "101_shared_customer_master.sql",
+      "sha256": "143099ec64e107d8f92f0ff2f3fe4242643188a4e6d16608efc4ce13139e1831"
+    },
+    {
+      "ordinal": 102,
+      "name": "102_source_linked_party_accounts.sql",
+      "sha256": "a6256c37cef5fd33f0c4fd8ce2c074442873bb1731a496a65c87ec19dcd7e68d"
+    },
+    {
+      "ordinal": 103,
+      "name": "103_deferred_sales_refunds.sql",
+      "sha256": "80903be84f19f9c2467c8f744f52d5b524bd43f1a8c66f0e8cd68b9be1ee150f"
+    },
+    {
+      "ordinal": 104,
+      "name": "104_production_receive_batch.sql",
+      "sha256": "ce12f83d7b6da7695d0798711e90757a44baa5736a27141a6355a9144f424988"
+    },
+    {
+      "ordinal": 105,
+      "name": "105_vision_capture_sessions.sql",
+      "sha256": "32ac4c5ca789c50845a2ae397695fd3a28eaacad870d86df9248107ec22bb608"
+    },
+    {
+      "ordinal": 106,
+      "name": "106_vision_region_observations.sql",
+      "sha256": "2a7cd2db8b6755b3272a37413b4e1d9984dc493683aa2ea89b2ba46e6632af78"
+    },
+    {
+      "ordinal": 107,
+      "name": "107_vision_region_specialist_evidence.sql",
+      "sha256": "a9103bb5815bce3069283909129d518b210cfbbd1c8dabcefd10e66de643dce2"
+    },
+    {
+      "ordinal": 108,
+      "name": "108_vision_motif_reference_gallery.sql",
+      "sha256": "53dd9a7933b9158bdbd908c1b09c4c1ad0710a1161f9e540255484fd997aad42"
+    },
+    {
+      "ordinal": 109,
+      "name": "109_vision_motif_identities.sql",
+      "sha256": "9aecf11d130ae0fcb96ae598edaa484c4e793adac218959339e3a92000d72aac"
+    },
+    {
+      "ordinal": 110,
+      "name": "110_vision_evaluation_learning.sql",
+      "sha256": "691bfcacec72ed2c9c98bb49d63a6acc226ab22c7649565049750ca15860da86"
+    },
+    {
+      "ordinal": 111,
+      "name": "111_vision_product_motif_links.sql",
+      "sha256": "54028cb1ceee0da11e0c81ede72395602fb139b7597d185ee6fbcf86dffe46f5"
+    },
+    {
+      "ordinal": 112,
+      "name": "112_vision_verified_evaluation.sql",
+      "sha256": "e1765b92590fb0fdac7ee460da21a337ef88da85503d7d7d464d264955b02621"
+    },
+    {
+      "ordinal": 113,
+      "name": "113_vision_attribute_promotions.sql",
+      "sha256": "a1e880facc0bf731c277d283659eff7b40a22088f74a6609cfce6ec8e40436e1"
+    },
+    {
+      "ordinal": 114,
+      "name": "114_vision_verified_evaluation_trust.sql",
+      "sha256": "6e46944c448c7bd140bfa6f0d92ef93988b9e28d239816b40ad8eac7ac7854eb"
+    },
+    {
+      "ordinal": 115,
+      "name": "115_vision_function_grants.sql",
+      "sha256": "1914620b6351935a32544939531668b7730fcd41100f582ef8c34904c04f6fd4"
+    },
+    {
+      "ordinal": 116,
+      "name": "116_vision_live_gallery_eligibility.sql",
+      "sha256": "993abe5f72c9b0763ccdb04629e58e1e49ab19e8e942c2487550cb065a9de55b"
+    },
+    {
+      "ordinal": 117,
+      "name": "117_vision_promotion_search_path.sql",
+      "sha256": "14c0fd3b4a04437272f6c25286ec13271babedbccee81a00a71523a24a043953"
+    },
+    {
+      "ordinal": 118,
+      "name": "118_vision_snapshot_review_join.sql",
+      "sha256": "343de66a67cba6697c8ea86f1061da492e1d80bd9f84a585affcfa0cc090f441"
+    },
+    {
+      "ordinal": 119,
+      "name": "20261120194245_purchase_receiving_completion.sql",
+      "sha256": "fae78645547338fcf9a6bbc1430697e392086d544f3c97a1b6faab7c39849d05"
+    },
+    {
+      "ordinal": 120,
+      "name": "20261120195352_purchase_return_batches.sql",
+      "sha256": "470aa0731fb602c9f04c524067650ebd23224b6acf9f87bf8d15b7cb4a5b57bb"
+    },
+    {
+      "ordinal": 121,
+      "name": "20261120202305_purchase_financial_adjustments.sql",
+      "sha256": "0b87beb96ef655ac3ad14c60ca3af1804eaf07615c32a90ae9595a5d3310c449"
+    },
+    {
+      "ordinal": 122,
+      "name": "20261120221005_purchase_supplier_design_grouping.sql",
+      "sha256": "b29aea1b93b89bd5e213ad34f69c87bdf037b638175cbeedcb89df6e25fea2ec"
+    },
+    {
+      "ordinal": 123,
+      "name": "20261120222635_purchase_retained_unit_financial_basis.sql",
+      "sha256": "7d287a59bbe52bd53ae86f543c36227489350e444107927f1da2c66497d4c12a"
+    },
+    {
+      "ordinal": 124,
+      "name": "20261120230039_purchase_amount_accounting_export.sql",
+      "sha256": "2b02e32cd3c425c19058e44a9b03ab5c2a68a9ca0df9adf12aea44adf6bfcf1b"
+    },
+    {
+      "ordinal": 125,
+      "name": "20261120233720_purchase_item_details_and_colours.sql",
+      "sha256": "dc40e488651780dde3c753951c1ffb15dcad1445571ee0ccca8563247b95b736"
+    },
+    {
+      "ordinal": 126,
+      "name": "20261122052428_production_incremental_receipts.sql",
+      "sha256": "7f7778ceb8c6a5afe3ae6dedb57b84646b2f2b4bb8f3e29f9908f48c34fe4baa"
+    },
+    {
+      "ordinal": 127,
+      "name": "20261122052434_production_planning_allocations.sql",
+      "sha256": "f0177716de1ac8d57f161686db4e61d6378c75e3bc052dabf1128c419d7a7601"
+    },
+    {
+      "ordinal": 128,
+      "name": "20261122053021_production_transfer_completion.sql",
+      "sha256": "dbd0d18e3e5b26ebfb4d70d768107ffac64c43dccd6f2db0cfbf965c89d37088"
+    },
+    {
+      "ordinal": 129,
+      "name": "20261123084953_sales_v2_production_junction.sql",
+      "sha256": "85532cf4dbb563eca2221cddec547be914792526ce845d2fd145a8357287d245"
+    },
+    {
+      "ordinal": 130,
+      "name": "20261123085926_sales_v2_financial_events.sql",
+      "sha256": "0d5e444980269654d2b20c79e10d61b0181a0fa19b9a61438aed545b2cab0c68"
+    },
+    {
+      "ordinal": 131,
+      "name": "20261123085927_sales_v2_fulfilment_events.sql",
+      "sha256": "b6437aec9a79cfb0187b64c999153e385d5e8247890a6bdcda4412cc1f896906"
+    },
+    {
+      "ordinal": 132,
+      "name": "20261123085928_sales_v2_customer_custody.sql",
+      "sha256": "0436f6712ca34c6ac0a089a0ee14fcc71aa232b6b8005807fabf63504306e7a5"
+    },
+    {
+      "ordinal": 133,
+      "name": "20261123085929_sales_v2_reference_versions.sql",
+      "sha256": "1968ba6264db0a8f663039cc36d9e48fb542d92ea94cbd9ca300e573368ba2ee"
+    },
+    {
+      "ordinal": 134,
+      "name": "20261123122428_sales_v2_purchase_candidate_paging.sql",
+      "sha256": "472121d60671c16d9669a2e62652e0172293db22262c4b51455fa247286dab54"
+    },
+    {
+      "ordinal": 135,
+      "name": "20261123195359_sales_v2_invoice_index.sql",
+      "sha256": "b42f93187ab15d485361a389d74da5cb4728e9581bf3bd42c61cbec2444dd726"
+    },
+    {
+      "ordinal": 136,
+      "name": "20261123203427_sales_v2_collection_documents.sql",
+      "sha256": "4ab9f4016bca9e94a241451e3cffa808a86154bc9c0c7e957381a19b57e5226d"
+    },
+    {
+      "ordinal": 137,
+      "name": "20261123220000_sales_v2_order_link_guards.sql",
+      "sha256": "8970f565338c03b2cb4a3ab37202f1ce195641e62a6d773182d07f538b593d73"
+    },
+    {
+      "ordinal": 138,
+      "name": "20261123221000_sales_v2_unit_vocabulary.sql",
+      "sha256": "0e88e03fabf83b4a6b0c24e035de180f44d4b37fa8ad21b755ccda33209c7d5b"
+    },
+    {
+      "ordinal": 139,
+      "name": "20261123222000_sales_v2_ready_barcode_lookup.sql",
+      "sha256": "8747bc0c23b6f9e2b6ead526a7d7c06c23620823f12e976df5bae452fcb49c35"
+    },
+    {
+      "ordinal": 140,
+      "name": "20261123223000_vision_independent_review_dataset.sql",
+      "sha256": "ba45bc1cc8d8cf826b6b4af248912e9ac91ce44ae6c88621c50ce4348582b563"
+    },
+    {
+      "ordinal": 141,
+      "name": "20261123224000_vision_worker_execution_evidence.sql",
+      "sha256": "1bf851c3e88dd660f5ed888474830c3f76e0d1a0f45a7cd0d1c71257298d66bf"
+    },
+    {
+      "ordinal": 142,
+      "name": "20261123235900_security_client_role_baseline.sql",
+      "sha256": "c32e99f3c8174851b2b944034c6de891aff01b2dc7160830c3797831dca2cfdd"
+    }
+  ],
+  "nativeEnvironment": "disposable PostgreSQL17.11; local pgvector compatibility domain documented",
+  "status": "PASS",
+  "preservationWitness": {
+    "preexistingTablesCompleteRowHashesUnchanged": 277,
+    "includesPopulatedOrderStockReservationInvoiceAllocationReceipt": true
+  },
+  "hostedApplied": false
+}

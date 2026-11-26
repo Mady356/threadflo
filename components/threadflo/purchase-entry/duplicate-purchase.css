@@ -1,0 +1,48 @@
+/* The decision must occupy the native top layer above the document preview. */
+.tf-app.tf-approved dialog.purchase-duplicate-dialog[open] {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  font: inherit;
+}
+.purchase-duplicate-dialog::backdrop {
+  background: transparent;
+}
+.tf-app .purchase-duplicate-original {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  min-height: 66px;
+  gap: 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-card);
+  text-align: left;
+}
+.purchase-duplicate-original > span {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.purchase-duplicate-original small {
+  color: var(--tf-muted);
+  font: 400 12px/17px var(--tf-font);
+}
+.purchase-duplicate-dialog .tf-sheet-head .tf-icon-action {
+  background: var(--tf-primary-soft);
+  border-radius: 14px;
+}
+.tf-app.tf-approved .purchase-duplicate-dialog .tf-sheet.tf-sheet-compact {
+  gap: 18px;
+  padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+}
+.purchase-duplicate-dialog .tf-sheet > .tf-button:last-child { margin-top: -10px; }

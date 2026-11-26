@@ -1,0 +1,16 @@
+{
+  "result": "PASS",
+  "states": 142,
+  "browserCaptures": 137,
+  "A4Renders": 1,
+  "sourceOnly": 4,
+  "checks": [
+    "Every raw source/runtime SHA256",
+    "Every provenance/test/comparison link",
+    "Every state proof exits0",
+    "Native390x844 browser viewports",
+    "Matrix/manifest parity statuses",
+    "No JWT/service-key literals in published textual artifacts"
+  ],
+  "credentialMatches": []
+}

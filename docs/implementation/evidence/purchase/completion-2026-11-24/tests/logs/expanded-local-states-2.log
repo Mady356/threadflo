@@ -1,0 +1,77 @@
+{
+  "suite": "expanded-local-states-2",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T21:41:37.383233+00:00",
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "1c33a27d0afff99af7c161c1c574a63b0ad77d8b52a72ccc2493ebfc443707d2",
+  "workingTreeCodeDiffSha256": "1e998f17d26b10a51778d260df072f6edea87b0892aaf551cfe21cb7a14ac84d",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+ExpectError: expect(locator).toBeEnabled() failed
+
+Locator: getByRole('button', { name: 'Confirm return · 1 pc', exact: true })
+Expected: enabled
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeEnabled" getByRole('button', { name: 'Confirm return · 1 pc', exact: true }) with timeout 5000ms
+  - waiting for getByRole('button', { name: 'Confirm return · 1 pc', exact: true })
+
+    at captureRawStack (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright-core/lib/coreBundle.js:8588:17)
+    at callMatcherAsStep (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13310:57)
+    at Object.toBeEnabled (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/playwright/lib/matchers/expect.js:13302:23)
+    at exports.returnDraftStates (/private/tmp/threadflo-purchase-figma/scripts/purchase-final-state-scenarios.cjs:50:90)
+    at async /private/tmp/threadflo-purchase-figma/scripts/purchase-consolidated-browser-tests.cjs:541:5 {
+  matcherResult: {
+    message: 'expect(locator).toBeEnabled() failed\n' +
+      '\n' +
+      "Locator: getByRole('button', { name: 'Confirm return · 1 pc', exact: true })\n" +
+      'Expected: enabled\n' +
+      'Timeout: 5000ms\n' +
+      'Error: element(s) not found\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toBeEnabled" getByRole('button', { name: 'Confirm return · 1 pc', exact: true }) with timeout 5000ms\n` +
+      "  - waiting for getByRole('button', { name: 'Confirm return · 1 pc', exact: true })\n",
+    pass: false,
+    actual: undefined,
+    name: 'toBeEnabled',
+    expected: 'enabled',
+    log: [
+      `  - Expect "toBeEnabled" getByRole('button', { name: 'Confirm return · 1 pc', exact: true }) with timeout 5000ms`,
+      "  - waiting for getByRole('button', { name: 'Confirm return · 1 pc', exact: true })"
+    ],
+    timeout: 5000,
+    ariaSnapshot: '- alert\n' +
+      '- button "Back to Purchase"\n' +
+      '- heading "Confirm return?" [level=1]\n' +
+      '- text: EX-1042-FIXTURE · original invoice stays unchanged\n' +
+      '- strong: 1 items · 1 pcs\n' +
+      '- text: Kids shirt · White / 6Y · 1 pcs · Main Godown 1 Base value ₹350 CGST ₹8.75 SGST ₹8.75 Return value ₹367.50\n' +
+      '- paragraph: The original invoice remains unchanged. Supplier credit note is tracked separately.\n' +
+      '- button "Confirm return · 1 pcs"'
+  }
+}
+
+{
+  "suite": "expanded-local-states-2",
+  "command": [
+    "node",
+    "scripts/purchase-consolidated-browser-tests.cjs"
+  ],
+  "startUtc": "2026-11-24T21:41:37.383233+00:00",
+  "finishUtc": "2026-11-24T21:41:48.675438+00:00",
+  "seconds": 11.29,
+  "exitCode": 1,
+  "codeRevision": "c11c09757f019dfbd67b5700b88734ca7039977a",
+  "sourceManifestSha256": "1c33a27d0afff99af7c161c1c574a63b0ad77d8b52a72ccc2493ebfc443707d2",
+  "workingTreeCodeDiffSha256": "1e998f17d26b10a51778d260df072f6edea87b0892aaf551cfe21cb7a14ac84d",
+  "gitStatusAtStart": " M components/threadflo/approved.css\n M components/threadflo/retail/PurchasePreparation.tsx\n M next-env.d.ts\n M scripts/purchase-browser-evidence.cjs\n M scripts/purchase-consolidated-browser-tests.cjs\n M tsconfig.json\n?? scripts/purchase-final-state-scenarios.cjs\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/expanded-local-states-2.log"
+}

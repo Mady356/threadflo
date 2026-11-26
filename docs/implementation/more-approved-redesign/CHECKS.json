@@ -1,0 +1,160 @@
+{
+  "scope": "Strict Figma correction; isolated HTTP fixtures and private loopback PostgreSQL/PGlite only",
+  "checks": [
+    {
+      "command": "npm run test:more",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-unit.log"
+    },
+    {
+      "command": "npm run test:more:schema",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-schema.log"
+    },
+    {
+      "command": "npm run test:more:catalogue",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-catalogue-projection.log"
+    },
+    {
+      "command": "npm run test:more:browser",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-browser.log"
+    },
+    {
+      "command": "npm run test:customer-accounts:browser",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-customer-browser.log"
+    },
+    {
+      "command": "npm run test:workspace-navigation",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-navigation.log"
+    },
+    {
+      "command": "npm run test:workflow-corrections",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-workflows.log"
+    },
+    {
+      "command": "npm run test:inventory",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-inventory.log"
+    },
+    {
+      "command": "npm run test:bridge",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-bridge.log"
+    },
+    {
+      "command": "npm run test:purchase-source",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-purchase.log"
+    },
+    {
+      "command": "npm run test:production",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-production.log"
+    },
+    {
+      "command": "npm run test:production:planning",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-production-planning.log"
+    },
+    {
+      "command": "npm run test:production:workers",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-workers.log"
+    },
+    {
+      "command": "npm run test:sales:legacy",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-sales-legacy.log"
+    },
+    {
+      "command": "npm run test:sales-refunds",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-sales-refunds.log"
+    },
+    {
+      "command": "npm run test:sales:connected",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-sales-connected.log"
+    },
+    {
+      "command": "npm run test:retail",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-retail.log"
+    },
+    {
+      "command": "npm run build",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-build.log"
+    },
+    {
+      "command": "npx tsc --noEmit --pretty false",
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "checks/parity-tsc.log"
+    },
+    {
+      "command": "Changed-source ESLint",
+      "status": "PASS",
+      "exitCode": 0,
+      "warnings": 19,
+      "newWarnings": 0,
+      "log": "checks/parity-scoped-lint.log"
+    },
+    {
+      "command": "npm run lint",
+      "status": "FAIL \u2014 unchanged baseline",
+      "exitCode": 1,
+      "errors": 2,
+      "warnings": 135,
+      "log": "checks/parity-lint.log"
+    },
+    {
+      "command": "npm run test:sales:catalogue",
+      "status": "FAIL \u2014 reproduced on clean base",
+      "exitCode": 1,
+      "log": "checks/parity-sales-catalogue.log",
+      "baselineLog": "checks/parity-baseline-sales-catalogue.log"
+    }
+  ],
+  "visualAudit": {
+    "approvedStates": 124,
+    "runtimeCaptures": 162,
+    "visualPASS": 123,
+    "visualFAIL": 1,
+    "functionalPASS": 120,
+    "functionalFAIL": 4,
+    "coverage": "parity/coverage.json"
+  },
+  "notVerified": [
+    "Hosted authenticated merchant sessions",
+    "Live provider synchronization",
+    "Physical printer output",
+    "Real-device software keyboard behavior",
+    "Unavailable Notion HQ requirements"
+  ],
+  "noProductionDatabaseWrites": true,
+  "noMergeOrDeploymentCommand": true
+}

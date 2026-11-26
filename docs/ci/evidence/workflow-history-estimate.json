@@ -1,0 +1,153 @@
+{
+  "observed_at": "2026-11-24 08:25:34 UTC",
+  "source": "workflow-history-sample.json",
+  "scope": "Bounded first100-run snapshot; workflow duration is elapsed run metadata, excludes incomplete runs and is not a billing/runner-minute measurement.",
+  "bridge": {
+    "returned_count": 29,
+    "completed_count": 28,
+    "completed_elapsed_minutes": 466.99999999999994,
+    "median_completed_elapsed_minutes": 21.3
+  },
+  "security_pr37": {
+    "returned_count": 5,
+    "completed_count": 4,
+    "completed_elapsed_minutes": 91.38333333333333,
+    "completed_runs": [
+      {
+        "id": 45351075915,
+        "head_sha": "c8078ee0f60afc73ada66d843009653688c5ab99",
+        "elapsed_minutes": 22
+      },
+      {
+        "id": 45350646905,
+        "head_sha": "eb6fcc83f450d7c580120595cdb94bc2b31885fb",
+        "elapsed_minutes": 22.466666666666665
+      },
+      {
+        "id": 45348616227,
+        "head_sha": "f14aadf5262cddb455cd4666ff45f1b5061ee963",
+        "elapsed_minutes": 24.133333333333333
+      },
+      {
+        "id": 45345400827,
+        "head_sha": "afea2f42864a78241d5ba37a12ad79fed84c62ed",
+        "elapsed_minutes": 22.783333333333335
+      }
+    ],
+    "incomplete_at_snapshot": [
+      45354911512
+    ]
+  },
+  "same_branch_pr_overlaps": [
+    {
+      "older_run": 45350646905,
+      "newer_run": 45351075915,
+      "branch": "codex/production-stock-security-remediation",
+      "overlap_minutes": 19.133333333333333
+    },
+    {
+      "older_run": 45348616227,
+      "newer_run": 45351075915,
+      "branch": "codex/production-stock-security-remediation",
+      "overlap_minutes": 5.116666666666666
+    },
+    {
+      "older_run": 45348616227,
+      "newer_run": 45350646905,
+      "branch": "codex/production-stock-security-remediation",
+      "overlap_minutes": 8.45
+    },
+    {
+      "older_run": 44694783106,
+      "newer_run": 44696342209,
+      "branch": "codex/vision-phase1-backend",
+      "overlap_minutes": 10.233333333333333
+    },
+    {
+      "older_run": 44693847074,
+      "newer_run": 44694783106,
+      "branch": "codex/vision-phase1-backend",
+      "overlap_minutes": 12.183333333333334
+    },
+    {
+      "older_run": 44691744578,
+      "newer_run": 44693847074,
+      "branch": "codex/vision-phase1-backend",
+      "overlap_minutes": 5.666666666666667
+    },
+    {
+      "older_run": 43979045390,
+      "newer_run": 43979315991,
+      "branch": "feat/gst-compliance-and-document-eligibility-20261116",
+      "overlap_minutes": 1.2166666666666666
+    },
+    {
+      "older_run": 43979018269,
+      "newer_run": 43979315991,
+      "branch": "feat/gst-compliance-and-document-eligibility-20261116",
+      "overlap_minutes": 0.5666666666666667
+    },
+    {
+      "older_run": 43979018269,
+      "newer_run": 43979045390,
+      "branch": "feat/gst-compliance-and-document-eligibility-20261116",
+      "overlap_minutes": 2.433333333333333
+    },
+    {
+      "older_run": 43978838826,
+      "newer_run": 43979045390,
+      "branch": "feat/gst-compliance-and-document-eligibility-20261116",
+      "overlap_minutes": 1.4666666666666666
+    },
+    {
+      "older_run": 43978838826,
+      "newer_run": 43979018269,
+      "branch": "feat/gst-compliance-and-document-eligibility-20261116",
+      "overlap_minutes": 1.65
+    },
+    {
+      "older_run": 43978758118,
+      "newer_run": 43979045390,
+      "branch": "feat/gst-compliance-and-document-eligibility-20261116",
+      "overlap_minutes": 0.6
+    },
+    {
+      "older_run": 43978758118,
+      "newer_run": 43979018269,
+      "branch": "feat/gst-compliance-and-document-eligibility-20261116",
+      "overlap_minutes": 0.7833333333333333
+    },
+    {
+      "older_run": 43978758118,
+      "newer_run": 43978838826,
+      "branch": "feat/gst-compliance-and-document-eligibility-20261116",
+      "overlap_minutes": 2.033333333333333
+    },
+    {
+      "older_run": 43978591610,
+      "newer_run": 43978838826,
+      "branch": "feat/gst-compliance-and-document-eligibility-20261116",
+      "overlap_minutes": 1.1833333333333333
+    },
+    {
+      "older_run": 43978591610,
+      "newer_run": 43978758118,
+      "branch": "feat/gst-compliance-and-document-eligibility-20261116",
+      "overlap_minutes": 1.7333333333333334
+    },
+    {
+      "older_run": 43978452497,
+      "newer_run": 43978758118,
+      "branch": "feat/gst-compliance-and-document-eligibility-20261116",
+      "overlap_minutes": 0.25
+    },
+    {
+      "older_run": 43978452497,
+      "newer_run": 43978591610,
+      "branch": "feat/gst-compliance-and-document-eligibility-20261116",
+      "overlap_minutes": 1.4
+    }
+  ],
+  "avoid_double_counting": "Overlap pairs are evidence of superseded work only. Do not sum pairwise overlap minutes: triple overlaps would be double counted; cancellation dispatch latency remains unknown.",
+  "projection": "Each truly unrelated PR update avoids the Windows workload (~22 minutes in selected current jobs, historical median below); replace with short Ubuntu classification/status jobs. Full classification tests establish exact eligible scenarios. Retention14→7 halves steady-state development artifact byte-days for equal artifact production, but does not free or delete existing artifacts or resolve accrued quota."
+}

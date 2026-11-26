@@ -1,0 +1,4 @@
+> satvaseekr-os@0.1.0 test:retail:concurrency
+> node --import tsx scripts/retail-concurrency-tests.ts
+
+PASS real PostgreSQL: simultaneous receipt replay, one winner for exact piece, same sale operation replay, revision race, customer-switch isolation and authenticated-role denial.

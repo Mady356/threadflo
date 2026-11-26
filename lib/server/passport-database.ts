@@ -16,6 +16,14 @@ export async function passportActor(request:Request):Promise<OperationalActor>{
  const role=request.headers.get('x-passport-test-role')==='sales'?'sales':'owner';
  return {userId:'40000000-0000-4000-8000-000000000001',businessId:'40000000-0000-4000-8000-000000000002',businessGroupId:'40000000-0000-4000-8000-000000000003',role,isDemo:true};
 }
+// Positional parameters for each server command the local adapter may call, matching the SQL signatures.
+const COMMANDS:Record<string,string[]>={
+ save_clothing_profile:['p_business','p_id','p_revision','p_document'],
+ passport_stock_summary:['p_group','p_product','p_entity'],
+ request_motif_attribute_promotion:['p_business','p_group','p_actor','p_role','p_entity','p_key','p_input'],
+ decide_motif_attribute_promotion:['p_business','p_group','p_actor','p_role','p_entity','p_key','p_input'],
+ read_motif_attribute_promotions:['p_business','p_group','p_actor','p_role','p_entity','p_product','p_promotion'],
+};
 /** Real PostgreSQL fixture adapter, disabled in production. No simulated saves. */
 export function passportDatabase():ReturnType<typeof captureDB>{
  const local=passportLocalDB();if(!local)return captureDB();
@@ -25,6 +33,6 @@ export function passportDatabase():ReturnType<typeof captureDB>{
   from(table:string){if(!tables.has(table))throw Error('Unsupported passport table');let columns='*',one=false,limit=10001,order='';const filters:string[]=[],values:unknown[]=[];
    const q:any={select(s='*'){columns=s==='*'?'*':s.split(',').map(identifier).join(',');return q;},eq(k:string,v:unknown){values.push(v);filters.push(`${identifier(k)}=$${values.length}`);return q;},limit(n:number){limit=Math.min(10001,Math.max(1,n));return q;},order(k:string){order=` order by ${identifier(k)}`;return q;},maybeSingle(){one=true;return q;},async then(resolve:(r:unknown)=>unknown,reject:(e:unknown)=>unknown){try{const r=await local.query(`select ${columns} from ${identifier(table)}${filters.length?' where '+filters.join(' and '):''}${order} limit ${limit}`,values);return resolve({data:one?r.rows[0]||null:r.rows,error:null});}catch(e){return resolve({data:null,error:e});}}};return q;
   },
-  async rpc(name:string,args:Record<string,unknown>){if(name!=='save_clothing_profile'&&name!=='passport_stock_summary')throw Error('Unsupported passport command');try{const r=name==='passport_stock_summary'?await local.query('select passport_stock_summary($1,$2,$3) as saved',[args.p_group,args.p_product,args.p_entity]):await local.query('select save_clothing_profile($1,$2,$3,$4) as saved',[args.p_business,args.p_id,args.p_revision,args.p_document]);return {data:r.rows[0].saved,error:null};}catch(error){return {data:null,error};}},
+  async rpc(name:string,args:Record<string,unknown>){const params=COMMANDS[name];if(!params)throw Error('Unsupported passport command');try{const r=await local.query(`select ${name}(${params.map((_,i)=>`$${i+1}`).join(',')}) as saved`,params.map(p=>args[p]??null));return {data:r.rows[0].saved,error:null};}catch(error){return {data:null,error};}},
  } as unknown as ReturnType<typeof captureDB>;
 }

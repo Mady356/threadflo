@@ -1,7 +1,7 @@
 import {shopRequest,shopPlan,parseShopReply,validateShopPage,shopHash} from "@/lib/bridge/erp/tally-shop";
 import {reconcileShop,ledgerRole,nativeNumber,expectedShopVoucher,voucherFacts} from "@/lib/bridge/shop-reconciliation";
-import {pumpFinancial} from "@/lib/bridge/financial-automation";
-import {returnVoucher} from "@/lib/bridge/financial-vouchers";
+import {financialPlan,pumpFinancial} from "@/lib/bridge/financial-automation";
+import {returnVoucher,purchaseAmountVoucher} from "@/lib/bridge/financial-vouchers";
 /**
  * Threadflo Bridge service tests (memory store). Run: npm run test:bridge
  * Covers pairing/auth, tenant scoping, print queue claiming and fencing,
@@ -10,10 +10,10 @@ import {returnVoucher} from "@/lib/bridge/financial-vouchers";
 import assert from "node:assert/strict";
 import { MemoryBridgeStore, setBridgeStore, TenantScopeError } from "@/lib/bridge/store";
 import * as svc from "@/lib/bridge/service";
-import { buildSettlementXml, buildVoucherXml, parseImportResponse, TallyConnector, classifyTallyError } from "@/lib/bridge/erp/tally";
+import { buildAdjustmentXml, buildSettlementXml, buildVoucherXml, parseImportResponse, TallyConnector, classifyTallyError } from "@/lib/bridge/erp/tally";
 import { SuccessConnector } from "@/lib/bridge/erp/success";
 import { ErpCapabilityError } from "@/lib/bridge/erp/connector";
-import { ean13Modules, sanitizeLayout, STARTER_TEMPLATES, templateFields } from "@/lib/bridge/labels";
+import { ean13Modules, sanitizeLayout, STARTER_TEMPLATES, templateFields, productLabelV1 } from "@/lib/bridge/labels";
 import { isPrivateHost, normalizePairingCode, verifyAccessToken, issueAccessToken } from "@/lib/bridge/security";
 import { mergeSettings } from "@/lib/bridge/settings";
 import { friendlyError } from "@/lib/bridge/messages";
@@ -455,6 +455,24 @@ test("print job: default printer, idempotency, hold threshold, permissions", asy
   await assert.rejects(svc.createPrintJob(staff, { labels: label(20001) }), /10,000|20,000/);
 });
 
+test("purchase label preview: paper changes reject before queueing, exact layout is frozen", async () => {
+  fresh();
+  const {device}=await pair(ctxA);await withPrinter(ctxA,device);
+  const reviewed=productLabelV1("50x30");
+  await svc.saveSettings(ctxA,{productLabelPaper:"50x25"});
+  await assert.rejects(svc.createPrintJob(ctxA,{labels:label(2),expectedLayout:reviewed,idempotencyKey:"reviewed-layout"}),/changed after preview/);
+  assert.equal((await store.select("print_jobs",{business_id:ctxA.businessId})).length,0);
+  const actual=productLabelV1("50x25"), result=await svc.createPrintJob(ctxA,{labels:label(2),expectedLayout:actual,idempotencyKey:"reviewed-layout"});
+  assert.equal(result.job.template_snapshot?.height_mm,25);
+  const longBarcode='UF-00000000-0000-4000-8000-000000000001';
+  await assert.rejects(svc.createPrintJob(ctxA,{labels:[{copies:1,fields:{barcode:longBarcode}}],expectedLayout:actual}),/too narrow/);
+  const wide=await svc.createPrintJob(ctxA,{labels:[{copies:1,fields:{barcode:longBarcode}}],productLabelPaper:'100x50',expectedLayout:productLabelV1('100x50')});
+  assert.equal(wide.job.template_snapshot?.width_mm,100);
+  await svc.saveSettings(ctxA,{productLabelPaper:"100x50"});
+  const replay=await svc.createPrintJob(ctxA,{labels:label(2),expectedLayout:actual,idempotencyKey:"reviewed-layout"});
+  assert.equal(replay.job.id,result.job.id,"acknowledgement retry does not create another print");
+});
+
 test("agent claims, fencing tokens and completion", async () => {
   fresh();
   const { device } = await pair(ctxA);
@@ -843,6 +861,26 @@ test("posted purchase export uses canonical rows, fresh identity proof and one d
   assert.equal(await store.count("sync_jobs",{business_id:ctxA.businessId}),beforeStatus,"reading the posted status never starts jobs");
   await assert.rejects(purchaseExportStatus({...ctxA,canManage:false},id,db),/owner or admin/);
   await assert.rejects(purchaseExportStatus(ctxB,id,db),/verify the purchase business/);
+
+  // Retained-unit corrections are an independent, stock-free financial event.
+  // They wait for the original invoice and use the same read/uncertain-write
+  // fencing as settlements, without re-exporting that invoice or its stock.
+  const correction={id:"10000000-0000-4000-8000-000000000201",business_id:ctxA.businessId,purchase_id:id,target:'line:line',total_delta:-21,tax_snapshot:{base:-20,cgst:-.5,sgst:-.5,igst:0,other:0,total:-21},accounting_date:'2026-10-02',reason:'Only units kept',source_document:doc};
+  tables.purchase_amount_adjustments=[correction];
+  const amountOut=(await store.insert<any>('bridge_financial_outbox',{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,kind:'purchase_adjustment',record_id:correction.id,status:'pending',check_job_id:null,snapshot:{record:structuredClone(correction),date:correction.accounting_date}}))[0];
+  await assert.rejects(financialPlan(ctxA,c,amountOut,db),/Waiting for the original/);
+  await store.update('sync_jobs',{business_id:ctxA.businessId,id:writes[0].id},{status:'completed',completed_at:new Date().toISOString()});
+  correction.total_delta=-22;await assert.rejects(financialPlan(ctxA,c,amountOut,db),/changed after capture/);correction.total_delta=-21;
+  await Promise.all([pumpFinancial(ctxA,c,db),pumpFinancial(ctxA,c,db)]);
+  const [amountCheck]=await store.select<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,entity_id:amountOut.id,operation:'get_voucher'});assert.ok(amountCheck);
+  assert.equal(await store.count('sync_jobs',{business_id:ctxA.businessId,entity_id:amountOut.id}),1,'Concurrent drains share the financial identity check');
+  await store.update('sync_jobs',{business_id:ctxA.businessId,id:amountCheck.id},{status:'completed',completed_at:new Date().toISOString(),result:{data:{matches:[],matchCount:0}}});
+  await Promise.all([pumpFinancial(ctxA,c,db),pumpFinancial(ctxA,c,db)]);
+  const amountWrites=await store.select<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,entity_id:amountOut.id,operation:'create_return'});assert.equal(amountWrites.length,1);assert.equal(amountWrites[0].max_attempts,1);
+  const amountXml=(amountWrites[0].request as {body:string}).body;assert.match(amountXml,/Accounting Voucher View/);assert.match(amountXml,/<VOUCHERTYPENAME>Debit Note<\/VOUCHERTYPENAME>/);assert.doesNotMatch(amountXml,/ALLINVENTORYENTRIES|ACTUALQTY|BILLEDQTY/);
+  await store.update('sync_jobs',{business_id:ctxA.businessId,id:amountWrites[0].id},{status:'failed',error_code:'write_uncertain',attempt_count:1});await store.update('bridge_financial_outbox',{business_id:ctxA.businessId,id:amountOut.id},{status:'pending'});await pumpFinancial(ctxA,c,db);
+  assert.equal(await store.count('sync_jobs',{business_id:ctxA.businessId,entity_id:amountOut.id,operation:'create_return'}),1,'An uncertain amount write is never blindly re-sent');
+  assert.equal(purchase.total,210);assert.equal(lines[0].quantity,2);
 });
 
 test("internal preview requires explicit enablement and a named internal user", () => {
@@ -1031,6 +1069,17 @@ test("return allocation preserves issued prices, GST and original bill identity"
  const xml=new TallyConnector({mode:'bridge_local_http',config:{company:'Fixture',companyGuid:'guid'},mappings:{}}).createReturn(credit).instruction;
  assert.ok('body' in xml);assert.match(xml.body as string,/<BILLTYPE>Agst Ref<\/BILLTYPE>/);assert.match(xml.body as string,/<NAME>SAL-1<\/NAME>/);
  assert.throws(()=>returnVoucher(original,original.lines[0],3,315,'return-2','2026-10-01',true),/quantity/);assert.throws(()=>returnVoucher(original,original.lines[0],1,106,'return-2','2026-10-01',false),/credit/);
+});
+test('Purchase price adjustments use signed ledger-only notes, never a stock return',()=>{
+ const original={localId:'purchase',number:'PUR-1',date:'2026-10-01',party:{name:'Supplier & Co'},lines:[],cgst:5,sgst:5,igst:0,roundOff:0,total:210};
+ const options={company:'Fixture',partyLedger:'Supplier & Co',itemLedger:'Purchases',taxLedgers:{cgst:'Input CGST',sgst:'Input SGST',igst:'Input IGST'},roundOffLedger:'Round Off'};
+ for(const sign of [-1,1]){
+  const note=purchaseAmountVoucher(original,{id:'amount-fixture',accounting_date:'2026-10-01',reason:'Kept units only',total_delta:21*sign,tax_snapshot:{base:20*sign,cgst:0.5*sign,sgst:0.5*sign,igst:0,other:0,total:21*sign}}),xml=buildAdjustmentXml(note,options);
+  assert.match(xml,/OBJVIEW="Accounting Voucher View"/);assert.match(xml,/<ISINVOICE>No<\/ISINVOICE>/);assert.doesNotMatch(xml,/ALLINVENTORYENTRIES|STOCKITEMNAME|ACTUALQTY|BILLEDQTY|<RATE>/);assert.match(xml,/<NAME>PUR-1<\/NAME>/);assert.match(xml,/Supplier &amp; Co/);assert.match(xml,sign<0?/<VOUCHERTYPENAME>Debit Note/:/<VOUCHERTYPENAME>Credit Note/);
+  const values=[...xml.matchAll(/<ALLLEDGERENTRIES.LIST>[\s\S]*?<AMOUNT>(-?[\d.]+)<\/AMOUNT>/g)].map(m=>Number(m[1]));assert.equal(values.reduce((a,b)=>a+b,0),0);assert.equal(values[0],21*sign);
+  assert.throws(()=>buildAdjustmentXml({...note,base:19*sign},options),/Review/);assert.throws(()=>buildAdjustmentXml(note,{...options,itemLedger:options.partyLedger}),/Review/);
+  assert.throws(()=>new SuccessConnector({mode:'bridge_local_http',config:{},mappings:{}}).createAdjustment(note),ErpCapabilityError);
+ }
 });
 test("automatic customer receipt uses canonical data, one read and one write across overlapping polls",async()=>{
  fresh();const{device}=await pair(ctxA);const c=await svc.createErpConnection(ctxA,{provider:'tally',deviceId:device.id,config:{company:'Fixture',companyGuid:'finance-guid'}}),scope=connectionScope(c);

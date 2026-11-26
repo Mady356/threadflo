@@ -1,6 +1,11 @@
 name: Zoho Books integration
 on:
   workflow_dispatch:
+    inputs:
+      upload_diagnostics:
+        description: Upload Playwright/server diagnostics as a short-lived artifact
+        type: boolean
+        default: false
   push:
     branches: [main, codex/zoho-books-bridge]
     paths:
@@ -19,6 +24,11 @@ on:
     branches: [main]
 permissions:
   contents: read
+# Only a newer commit on the same PR supersedes a run. Main/feature pushes and
+# manual runs receive unique groups, so they cannot cancel a release or each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   isolated-acceptance:
     runs-on: ubuntu-latest
@@ -91,7 +101,8 @@ jobs:
           exit 1
       - run: npm run test:zoho:e2e -- --retries=0
       - uses: actions/upload-artifact@v4
-        if: always()
+        # Diagnostics only for explicit investigations, not every PR/push (#17).
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.upload_diagnostics }}
         with:
           name: Zoho-isolated-acceptance
           path: |
@@ -99,4 +110,4 @@ jobs:
             /tmp/zoho-dev.log
             test-results
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 3

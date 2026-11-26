@@ -1,0 +1,27 @@
+[
+  {
+    "suite": "receiving-concurrency",
+    "exitCode": 0,
+    "target": "new task-owned cluster 127.0.0.1:55496/threadflo_purchase_isolated_20261120"
+  },
+  {
+    "suite": "financial-concurrency",
+    "exitCode": 0,
+    "target": "new task-owned cluster 127.0.0.1:55496/threadflo_purchase_finance_isolated_20261120"
+  },
+  {
+    "suite": "identity-concurrency",
+    "exitCode": 0,
+    "target": "new task-owned cluster 127.0.0.1:55496/threadflo_purchase_identity_isolated_20261120"
+  },
+  {
+    "suite": "supplier-concurrency",
+    "exitCode": 0,
+    "target": "new task-owned cluster 127.0.0.1:55496/threadflo_purchase_supplier_isolated_20261124"
+  },
+  {
+    "suite": "retail-concurrency",
+    "exitCode": 0,
+    "target": "new task-owned cluster 127.0.0.1:55496/threadflo_retail_20261024"
+  }
+]

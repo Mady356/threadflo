@@ -1,0 +1,21 @@
+{
+  "suite": "completion-actual-legacy-fullstack",
+  "command": [
+    "env",
+    "PURCHASE_LOCAL_E2E_OUTPUT=/private/tmp/threadflo-purchase-final-completion/actual-legacy-optimized",
+    "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-local-e2e.ts"
+  ],
+  "startUtc": "2026-11-24T23:26:06.552248+00:00",
+  "finishUtc": "2026-11-24T23:26:14.307628+00:00",
+  "seconds": 7.76,
+  "exitCode": 1,
+  "codeRevision": "cee15947d10107d09399bb8920c11b4bed09066c",
+  "sourceManifestSha256": "71dc0cbd3bcbc4acf3e0222653a8dae49dc7954d84596e870846e89f0c26ece0",
+  "workingTreeCodeDiffSha256": "3a403749bd7039095aa909686eb46bbdda0970a7ac46ffd2f16613204cf986fa",
+  "gitStatusAtStart": " M next-env.d.ts\n M scripts/purchase-local-e2e.ts\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n?? scripts/purchase-capture-recovery-e2e.ts\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/completion-actual-legacy-fullstack.log"
+}

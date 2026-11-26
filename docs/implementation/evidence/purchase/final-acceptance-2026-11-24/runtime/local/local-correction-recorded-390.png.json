@@ -1,0 +1,22 @@
+{
+  "file": "local-correction-recorded-390.png",
+  "state": "local-correction-recorded",
+  "figmaNode": null,
+  "route": "/purchase/purchase-returns?purchase=639c27d9-e745-429d-bbbe-efad863844ff&mode=correction&event=251ca58b-c2b0-4970-a721-d991858d6c31&creditNote=8d719472-69ec-4881-8b46-601a749f4463",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "Actual isolated local Auth/Postgres/private Storage with fictional data; no substituted API responses",
+  "baseCommit": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceFingerprint": "b0abfaf75a5dc33b3ca38a15415890e07ef1165e40f4333eb6ed271fa1720746",
+  "capturedAt": "2026-11-25T03:53:23.700Z",
+  "title": "threadflo",
+  "headings": [
+    "Amount correction recorded"
+  ],
+  "nodeAnnotations": [
+    "2387:10041"
+  ],
+  "frameworkOverlay": false
+}

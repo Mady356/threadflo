@@ -1,0 +1,1 @@
+PASS fresh unique draft IDs, isolated non-mutating resume list, PDF/photos-only share payload, bounded/deduplicated background queue and retry after failure.

@@ -1,0 +1,5 @@
+PASS native PG17 blinded payload, independent judgment, caller flag ignored, suggestion exposure, history/catalogue exposure, reviewer disagreement, separate adjudication, idempotency and scoped roles
+PASS source revocation/region correction and identity merge/split invalidate eligibility without deleting decisions/adjudications
+PASS unchanged complete-row hashes across 121 commercial tables (products/item_masters, sales/sale, purchase, production, inventory, accounting, Tally and bridge)
+PASS 191 integrated migrations + security baseline; fixture authorization, source removal accounting, immutable roster and source pins, novel provenance, business/branch isolation, append-only evidence, client role denial, no operational writes
+NOT RUN real-garment empirical evaluation; fixtures only. Controlled pilot remains BLOCKED.

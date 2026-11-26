@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { captureBoard, coverageBoard, failedSave, foldRequest, recordShot, samePurchase, sareeSessionKey, sareeSessionRequest, sourcePhotoUrl } from "../lib/vision/guided-flow";
+import { guidedCaptureEnabled } from "../lib/vision/guided-capture";
+import { geometryError, moveVertex, pointerToNormalized, resizeRectangle, translateGeometry, uprightSize } from "../lib/vision/region-geometry";
+import { saveRegion } from "../lib/server/vision-regions";
+import type { SessionAsset } from "../lib/vision/capture-session";
+
+assert.equal(guidedCaptureEnabled(), false);
+const small = pointerToNormalized({ x: 25, y: 50 }, { left: 0, top: 0, width: 100, height: 200 });
+const large = pointerToNormalized({ x: 100, y: 400 }, { left: 0, top: 0, width: 400, height: 800 });
+assert.deepEqual(small, { x: 0.25, y: 0.25 });
+assert.deepEqual(large, { x: 0.25, y: 0.5 });
+assert.equal(pointerToNormalized({ x: 1, y: 1 }, { left: 0, top: 0, width: 0, height: 10 }), null);
+const rectangle = { kind: "rectangle" as const, x: 0.1, y: 0.1, width: 0.2, height: 0.3 };
+assert.equal(geometryError(rectangle), null);
+assert.equal(geometryError({ ...rectangle, width: 0.95 }), "invalid_geometry");
+assert.equal(geometryError({ kind: "polygon", points: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0.2, y: 0.8 }] }), null);
+assert.equal(geometryError({ kind: "polygon", points: [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }] }), "invalid_geometry");
+assert.equal(translateGeometry(rectangle, 0.9, 0), null);
+assert.deepEqual(uprightSize(800, 1200, 6), { width: 1200, height: 800 });
+assert.deepEqual(uprightSize(800, 1200, 8), { width: 1200, height: 800 });
+assert.equal(uprightSize(800, 1200, 1)?.width, 800);
+assert.equal(uprightSize(0, 1200, 1), null);
+const resized = resizeRectangle(rectangle, "se", { x: 0.5, y: 0.6 });
+assert.equal(resized && resized.width > rectangle.width && resized.height > rectangle.height, true);
+assert.equal(resizeRectangle(rectangle, "se", { x: rectangle.x, y: rectangle.y }), null);
+const polygon = { kind: "polygon" as const, points: [{ x: 0.1, y: 0.1 }, { x: 0.4, y: 0.1 }, { x: 0.2, y: 0.5 }] };
+const moved = moveVertex(polygon, 1, { x: 0.45, y: 0.12 });
+assert.equal(moved?.points[1].x, 0.45);
+assert.equal(moved?.points[0].x, 0.1);
+assert.equal(sareeSessionKey({ draftId: "draft-1", lineId: "line-1", entityId: "entity-1" }), sareeSessionKey({ draftId: "draft-1", lineId: "line-1", entityId: "entity-1" }));
+assert.notEqual(sareeSessionKey({ draftId: "draft-1", lineId: "line-1", entityId: "entity-1" }), sareeSessionKey({ draftId: "draft-2", lineId: "line-1", entityId: "entity-1" }));
+assert.equal(sourcePhotoUrl("asset-1"), "/api/capture/assets/asset-1?view=oriented_source");
+// Integration audit P1-3: the Passport opens a product-scoped session; the Purchase screen keeps its draft session and key.
+const sameId = { draftId: "00000000-0000-4000-8000-000000000001", lineId: "main", entityId: "entity-1" };
+assert.equal(sareeSessionRequest(sameId, "draft").targetType, "draft");
+assert.equal(sareeSessionRequest(sameId, "draft").idempotencyKey, sareeSessionKey(sameId));
+assert.deepEqual({ ...sareeSessionRequest(sameId, "product"), idempotencyKey: undefined }, { entity: "entity-1", mode: "product", targetType: "product", targetId: sameId.draftId, lineId: "main", idempotencyKey: undefined });
+assert.notEqual(sareeSessionRequest(sameId, "product").idempotencyKey, sareeSessionRequest(sameId, "draft").idempotencyKey);
+assert.match(sareeSessionRequest(sameId, "product").idempotencyKey, /^saree-[A-Za-z0-9]{1,40}$/);
+
+const shot = (view: SessionAsset["view"], generation = 1): SessionAsset => ({ assetId: view, view, stored: true, active: true, originalSha256: `sha-${view}`, generation, version: 1 });
+const required = (["overview", "body_detail", "border_detail", "pallu_detail"] as const).map(view => shot(view));
+let assets = required;
+const board = captureBoard(assets);
+assert.deepEqual(board.missing, []);
+assert.equal(board.wholeLayoutVerified, false);
+assert.equal(board.canSubmit, true);
+assert.equal(board.taskStatuses.motif_similarity, "not_applicable");
+assert.equal(board.taskStatuses.whole_layout, "not_assessed");
+assets = recordShot(assets, shot("overview", 2));
+assert.equal(assets.filter(asset => asset.view === "overview" && !asset.active).length, 1);
+assert.equal(assets.find(asset => asset.view === "overview" && asset.active)?.generation, 2);
+const withMotif = captureBoard([...required, shot("motif_detail")]);
+assert.equal(withMotif.taskStatuses.motif_similarity, "not_assessed");
+assert.equal(withMotif.wholeLayoutVerified, false);
+assert.equal(foldRequest(0).action, "prompt");
+assert.equal(foldRequest(1).action, "review");
+assert.equal(failedSave("overview.jpg").stored, false);
+assert.equal(samePurchase({ draftId: "draft", lineId: "line", entityId: "entity" }, { draftId: "draft", lineId: "line", entityId: "entity" }), true);
+const covered = coverageBoard(required, []);
+assert.equal(covered.attributesAccepted, false);
+assert.equal(covered.wholeLayoutVerified, false);
+assert.equal(covered.requiredViews, "satisfied");
+
+async function main() {
+  const prior = process.env.THREADFLO_GUIDED_CAPTURE;
+  delete process.env.THREADFLO_GUIDED_CAPTURE;
+  await assert.rejects(saveRegion({ businessId: "b", userId: "u", role: "purchase" } as never, "session", {
+    assetId: "asset", generation: 1, version: 1, sha256: "sha", regionType: "body", geometry: rectangle, width: 800, height: 1200, orientation: 1, idempotencyKey: "region-key-1",
+  }), /not enabled/);
+  if (prior === undefined) delete process.env.THREADFLO_GUIDED_CAPTURE; else process.env.THREADFLO_GUIDED_CAPTURE = prior;
+  const purchase = readFileSync("components/threadflo/purchase-entry/PurchaseEntry.tsx", "utf8");
+  const retailCamera = readFileSync("components/threadflo/purchase-entry/PurchaseCamera.tsx", "utf8");
+  const camera = readFileSync("components/vision/GuidedProductCamera.tsx", "utf8").replace(/\s+/g, "");
+  const screen = readFileSync("components/vision/saree-capture/SareeCapture.tsx", "utf8");
+  // P1-5 (signed-in browser): the shared .gpc-view img rule is absolute; the annotator photo must stay in flow so the region overlay has height.
+  const annotatorCss = readFileSync("components/vision/saree-capture/saree-capture.css", "utf8").replace(/\s+/g, " ");
+  assert.match(annotatorCss, /\.gpc-stage img \{[^}]*position: static;[^}]*height: auto;/, "the annotator photo sizes its stage");
+  const previewPage = readFileSync("app/purchase/saree-capture/page.tsx", "utf8");
+  assert.doesNotMatch(previewPage, /onClose=/);
+  assert.match(purchase, /specialistOn/);
+  assert.match(purchase, /primaryAssetId=\{typeof line\.visualImageId==='string'\?line\.visualImageId:null\}/);
+  assert.match(purchase, /onOverviewReady/);
+  assert.match(purchase, /specialist=\{camera\.index!==undefined&&specialistOn/);
+  assert.match(retailCamera, /specialist\?: ReactNode/);
+  assert.match(purchase, /Return to purchase|SareeCapture/);
+  assert.match(screen, /Return to purchase/);
+  assert.match(screen, /Retry save/);
+  const productPage = readFileSync("app/products/[id]/saree-capture/ProductSareeCapture.tsx", "utf8");
+  assert.match(productPage, /targetType="product"/);
+  assert.match(productPage, /canEdit/);
+  assert.match(readFileSync("app/products/[id]/passport/page.tsx", "utf8"), /guidedCaptureEnabled\(\)\?<a href=\{`\/products\/\$\{product\}\/saree-capture`\}/);
+  assert.match(screen, /captureJSON\("\/api\/vision\/sessions", sareeSessionRequest\(/);
+  assert.match(screen, /targetType, targetId: draftId, lineId \}/);
+  assert.match(screen, /reviewBeforeRetain/);
+  assert.match(screen, /sourcePhotoUrl/);
+  assert.match(screen, /Use purchase photo as overview/);
+  assert.doesNotMatch(screen, /createObjectURL/);
+  assert.match(screen, /attributesAccepted: false/);
+  assert(camera.includes("getTracks()") && camera.includes("t.stop()"));
+  assert(!camera.includes("captureJSON"));
+  console.log("PASS guided capture policy, geometry, flag, and purchase return");
+}
+main().catch(error => { console.error(error); process.exit(1); });

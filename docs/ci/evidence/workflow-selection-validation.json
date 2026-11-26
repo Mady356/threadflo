@@ -1,0 +1,379 @@
+{
+  "verifiedAt": "2026-11-24T08:39:57.324Z",
+  "base": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+  "method": "Read-only full Git tree/diff replay; no GitHub dispatch or application/native builds. Historical PR files use their real merge base. Synthetic rows isolate one changed path.",
+  "classifierSha256": "51d0a6779d1a9c889f4ed0baf9d38d259f8ef4217d259dbc0ed0c2ac74ee1677",
+  "workflowSha256": "31335bac490a66b1dbe80582ee20a18fc1fe73dd497155ae1898da5a51180328",
+  "dependencyInputs": 146,
+  "unresolved": [],
+  "auditedMissing": [],
+  "windowsWorkloadUnchanged": true,
+  "matrix": [
+    {
+      "changed": [
+        "components/threadflo/purchase-entry/PurchaseEntry.tsx"
+      ],
+      "oldWindows": true,
+      "windows": false,
+      "types": true,
+      "reasons": [],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "components/threadflo/purchase-entry/PurchaseListActions.tsx"
+      ],
+      "oldWindows": true,
+      "windows": false,
+      "types": true,
+      "reasons": [],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "components/threadflo/sales/SalesWorkspace.tsx"
+      ],
+      "oldWindows": true,
+      "windows": false,
+      "types": true,
+      "reasons": [],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "components/threadflo/sales/SalesReturns.tsx"
+      ],
+      "oldWindows": true,
+      "windows": false,
+      "types": true,
+      "reasons": [],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "lib/server/operational/mutations.ts"
+      ],
+      "oldWindows": true,
+      "windows": false,
+      "types": true,
+      "reasons": [],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "lib/server/sales-workspace.ts"
+      ],
+      "oldWindows": true,
+      "windows": false,
+      "types": true,
+      "reasons": [],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "components/threadflo/purchase-entry/PurchaseTallyExport.tsx"
+      ],
+      "oldWindows": true,
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "transitive source/fixture dependency: components/threadflo/purchase-entry/PurchaseTallyExport.tsx"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "components/threadflo/purchase-entry/SupplierPayments.tsx"
+      ],
+      "oldWindows": true,
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "transitive source/fixture dependency: components/threadflo/purchase-entry/SupplierPayments.tsx"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "components/threadflo/sales/TallyFinancialStatus.tsx"
+      ],
+      "oldWindows": true,
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "transitive source/fixture dependency: components/threadflo/sales/TallyFinancialStatus.tsx"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "components/threadflo/threadflo.css"
+      ],
+      "oldWindows": false,
+      "windows": true,
+      "types": false,
+      "reasons": [
+        "transitive source/fixture dependency: components/threadflo/threadflo.css"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "components/design-review/tokens.css"
+      ],
+      "oldWindows": false,
+      "windows": true,
+      "types": false,
+      "reasons": [
+        "transitive source/fixture dependency: components/design-review/tokens.css"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "lib/tax/gst.ts"
+      ],
+      "oldWindows": false,
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "transitive source/fixture dependency: lib/tax/gst.ts"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "lib/bridge/security.ts"
+      ],
+      "oldWindows": true,
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "installer/Bridge/config input: lib/bridge/security.ts"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "bridge-agent/src-tauri/src/main.rs"
+      ],
+      "oldWindows": true,
+      "windows": true,
+      "types": false,
+      "reasons": [
+        "installer/Bridge/config input: bridge-agent/src-tauri/src/main.rs"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "bridge-desktop/verify-windows-engine.cjs"
+      ],
+      "oldWindows": true,
+      "windows": true,
+      "types": false,
+      "reasons": [
+        "installer/Bridge/config input: bridge-desktop/verify-windows-engine.cjs"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "bridge-desktop/electron-builder.signed.cjs"
+      ],
+      "oldWindows": true,
+      "windows": true,
+      "types": false,
+      "reasons": [
+        "installer/Bridge/config input: bridge-desktop/electron-builder.signed.cjs"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "scripts/sales-workspace-tests.ts"
+      ],
+      "oldWindows": false,
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "transitive source/fixture dependency: scripts/sales-workspace-tests.ts"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "supabase/migrations/015_fix_stock_delta_move.sql"
+      ],
+      "oldWindows": false,
+      "windows": true,
+      "types": false,
+      "reasons": [
+        "transitive source/fixture dependency: supabase/migrations/015_fix_stock_delta_move.sql"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "supabase/migrations/046_purchase_return_safeguards.sql"
+      ],
+      "oldWindows": false,
+      "windows": true,
+      "types": false,
+      "reasons": [
+        "transitive source/fixture dependency: supabase/migrations/046_purchase_return_safeguards.sql"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "supabase/migrations/20261124064921_production_stock_security_remediation.sql"
+      ],
+      "oldWindows": false,
+      "windows": false,
+      "types": false,
+      "reasons": [],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "package-lock.json"
+      ],
+      "oldWindows": true,
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "installer/Bridge/config input: package-lock.json"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        "rust-toolchain.toml"
+      ],
+      "oldWindows": false,
+      "windows": true,
+      "types": false,
+      "reasons": [
+        "installer/Bridge/config input: rust-toolchain.toml"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "changed": [
+        ".github/workflows/bridge-windows.yml"
+      ],
+      "oldWindows": true,
+      "windows": false,
+      "types": false,
+      "reasons": [],
+      "dependencyInputs": 146,
+      "unresolved": []
+    }
+  ],
+  "history": [
+    {
+      "pr": 37,
+      "base": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+      "head": "0859733c4f32a3e49ba71104039f45e561d1e4cf",
+      "changedPaths": 82,
+      "oldWindows": true,
+      "windows": false,
+      "types": true,
+      "reasons": [],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "pr": 21,
+      "base": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+      "head": "6a85a1105e02bb4f9e7238085565b34e60b52ff1",
+      "changedPaths": 578,
+      "oldWindows": true,
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "transitive source/fixture dependency: components/threadflo/foundation.tsx",
+        "transitive source/fixture dependency: components/threadflo/ui.tsx",
+        "installer/Bridge/config input: lib/bridge/erp/connector.ts",
+        "installer/Bridge/config input: lib/bridge/erp/tally.ts",
+        "installer/Bridge/config input: lib/bridge/financial-automation.ts",
+        "installer/Bridge/config input: lib/bridge/financial-vouchers.ts",
+        "installer/Bridge/config input: lib/bridge/labels.ts",
+        "installer/Bridge/config input: lib/bridge/service.ts",
+        "installer/Bridge/config input: lib/bridge/supplier-payments.ts",
+        "transitive source/fixture dependency: lib/threadflo/purchase-invoice.ts",
+        "installer/Bridge/config input: scripts/bridge-financial-db-cases.mjs",
+        "installer/Bridge/config input: scripts/bridge-tests.ts",
+        "transitive source/fixture dependency: supabase/migrations/20261120230039_purchase_amount_accounting_export.sql"
+      ],
+      "dependencyInputs": 147,
+      "unresolved": []
+    },
+    {
+      "pr": 14,
+      "base": "b620d0fcb6971db0ded65dc2ee040ddb1882990b",
+      "head": "5ebfd36dc9b2611a495b343c0227406c228b926f",
+      "changedPaths": 218,
+      "oldWindows": true,
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "installer/Bridge/config input: app/api/bridge/status/route.ts",
+        "transitive source/fixture dependency: lib/os-types.ts",
+        "transitive source/fixture dependency: lib/threadflo/catalogue-filters.ts",
+        "transitive source/fixture dependency: lib/threadflo/sales-visit.ts"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "pr": 15,
+      "base": "92e45fb80ae5aeeb88ba11bee993c146b717b69c",
+      "head": "406899a0fec3ead2953e13282ce40eec1a18b27f",
+      "changedPaths": 99,
+      "oldWindows": true,
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "installer/Bridge/config input: components/bridge/zoho.css",
+        "transitive source/fixture dependency: components/threadflo/purchase-entry/purchase-entry.css",
+        "transitive source/fixture dependency: components/threadflo/purchase-entry/purchase-journey.css",
+        "transitive source/fixture dependency: components/threadflo/threadflo.css",
+        "transitive source/fixture dependency: components/threadflo/ui.tsx"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    }
+  ],
+  "optimizationBranch": {
+    "changedPaths": 27,
+    "windows": false,
+    "types": false,
+    "reasons": [],
+    "dependencyInputs": 146,
+    "unresolved": []
+  }
+}

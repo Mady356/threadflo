@@ -121,8 +121,9 @@ async function main() {
     assert.deepEqual(errors.rows.map((row) => row.fingerprint), [fingerprint]);
     assert.equal(Number((await db.query<{ n: number }>("select count(*)::int as n from public.activity_log")).rows[0]?.n), 1);
     assert.equal(Number((await db.query<{ n: number }>("select count(*)::int as n from public.support_issues")).rows[0]?.n), 2);
-    const run = await db.query<{ outcome: string }>("select outcome from public.ops_maintenance_runs order by created_at desc limit 1");
-    assert.equal(run.rows[0]?.outcome, "success");
+    // Both calls can share one now(); compare the full run log instead of the "latest" row.
+    const runs = await db.query<{ outcome: string; reason: string | null }>("select outcome, detail->>'reason' reason from public.ops_maintenance_runs where job = 'ops_prune_telemetry' order by outcome");
+    assert.deepEqual(runs.rows, [{ outcome: "failed", reason: "retention_too_short" }, { outcome: "success", reason: null }]);
 
     await db.exec("set role authenticated");
     await assert.rejects(db.query("select id from public.ops_maintenance_runs"), /permission denied/i);

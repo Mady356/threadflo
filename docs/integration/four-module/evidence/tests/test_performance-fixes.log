@@ -1,0 +1,6 @@
+PASS persistent model protocol: ordered isolated responses, process reuse, abort kills/restarts, crash recovery, pre-aborted work never runs.
+PASS isolated production response: committed stock rows, timestamps, exact idempotent replay, changed-payload rejection, stale-stock rejection, service-only RPC.
+PASS isolated purchase summaries: pagination, full-line exclusion, tenant/user isolation, posted/discarded local reconciliation, RPC privileges.
+PASS local originals shared without a cloud request; exact line/scope isolation; missing device bytes reported; photo-free invoice supported.
+PASS: bounded catalogue batches; targeted refresh; stale response and disposed-scope isolation; cleared-value tombstones; three concurrent share downloads; stable photo order; MIME and size limits.
+PASS client cache: account-scoped keys, reload persistence, expiry/corruption, bounded eviction, sign-out clearing, quota fallback

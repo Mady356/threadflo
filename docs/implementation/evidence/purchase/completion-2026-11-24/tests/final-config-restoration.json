@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-25T00:36:06.129153+00:00",
+  "stoppedOwnedFixturePid": 63517,
+  "cwdVerified": true,
+  "restoredFromHead": [
+    "tsconfig.json",
+    "next-env.d.ts"
+  ],
+  "reason": "Generated dev-server includes are not application changes; canonical checks use committed configuration"
+}

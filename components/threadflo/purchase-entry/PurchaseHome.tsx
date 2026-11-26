@@ -1,27 +1,23 @@
 "use client";
 import { useStoreRecordRefresh } from "@/lib/use-store-record-refresh";
-import {useCallback,useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {Camera,Search,MoreVertical,ChevronRight,LoaderCircle} from 'lucide-react';
-import {PrototypeIcon} from '../PrototypeIcon';
+import {LoaderCircle} from 'lucide-react';
 import {useWorkspaceBootstrap} from '@/lib/workspace-bootstrap';
 import {getFunctionsForUser} from '@/lib/function-access';
 import {useAuth} from '@/lib/auth';
 import {newPurchaseHref,savedPurchases} from '@/lib/threadflo/purchase-drafts';
 import {mergePurchaseRecords,type PurchaseRecord} from '@/lib/threadflo/purchase-worklist';
 import {invoiceProgressLabel,type InvoiceProgress} from '@/lib/threadflo/purchase-home';
-import {DiscardDraft} from './DiscardDraft';
 import {captureJSON} from '@/lib/smart-capture/client';
 import {readCache,writeCache} from '@/lib/client-cache';
-import {Button,money,Sheet,TaskHeader} from '../ui';
+import {Button,IconButton,SearchInput,money,TaskHeader} from '../ui';
 import {HomeHeader,RecordList,PrimaryActionBar} from '../foundation';
-import {ApprovedIcon} from '../ApprovedIcon';
 import './purchase-entry.css';
 import './purchase-home.css';
 import './purchase-journey.css';
-const ReversePurchaseDialog=dynamic(()=>import('./PurchaseListActions').then(m=>m.ReversePurchaseDialog));
-const ProductCodeScannerDialog=dynamic(()=>import('@/components/os/ProductCodeScannerDialog').then(m=>m.ProductCodeScannerDialog));
 type Stage='draft'|'received'|'posted';
 export function PurchaseHome({recordsOnly=false}:{recordsOnly?:boolean}){
  const auth=useAuth(),bootstrap=useWorkspaceBootstrap();
@@ -31,45 +27,43 @@ export function PurchaseHome({recordsOnly=false}:{recordsOnly?:boolean}){
 }
 function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
  const auth=useAuth(),bootstrap=useWorkspaceBootstrap(),router=useRouter(),workspace=bootstrap.data!;
- const entity=workspace.activeEntityId,scope=`${workspace.business.id}:${workspace.user.id}:${entity}`,base=`threadflo:draft:v1:${scope}:pe`,uiKey=`threadflo:purchase-home:${scope}`;
- const [filter,setFilter]=useState<Stage>('draft'),[offset,setOffset]=useState(0),[next,setNext]=useState<number|null>(null),[records,setRecords]=useState<PurchaseRecord[]>([]),[counts,setCounts]=useState<Partial<Record<Stage,number>>>({});
- const [loading,setLoading]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0),[menu,setMenu]=useState<string|null>(null),[discard,setDiscard]=useState<PurchaseRecord|null>(null);
+ const entity=workspace.activeEntityId,scope=`${workspace.business.id}:${workspace.user.id}:${entity}`,base=`threadflo:draft:v1:${scope}:pe`,uiKey=`threadflo:purchase-home:${scope}${recordsOnly?':records':''}`;
+ const [offset,setOffset]=useState(0),[next,setNext]=useState<number|null>(null),[records,setRecords]=useState<PurchaseRecord[]>([]);
+ const [loading,setLoading]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0);
  const [ready,setReady]=useState(false);
- const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[returnPicker,setReturnPicker]=useState(false);
- const [scan,setScan]=useState(false);
+ const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[returnPicker,setReturnPicker]=useState(false),[returnId,setReturnId]=useState('');
+ useEffect(()=>{if(!recordsOnly&&new URLSearchParams(window.location.search).get('return')==='1')setReturnPicker(true);},[recordsOnly]);
  useEffect(()=>{if(!recordsOnly&&new URLSearchParams(window.location.search).get('view')==='recorded')router.replace('/more/purchases');},[recordsOnly,router]);
  useEffect(()=>{const timer=setTimeout(()=>{setQuery(search.trim());setOffset(0);},250);return()=>clearTimeout(timer);},[search]);
- const [cleanup,setCleanup]=useState<{draft_id:string;key:string;status:string}[]>([]),[cleanupBusy,setCleanupBusy]=useState(false),[deletePending,setDeletePending]=useState(false);
- const [reversing,setReversing]=useState<string|null>(null),[notice,setNotice]=useState(''),[runs,setRuns]=useState<Record<string,InvoiceProgress>>({});
- const removed=useRef(new Set<string>()),navigating=useRef(false),scroll=useRef(0),restoreScroll=useRef(false),container=useRef<HTMLElement>(null);
+ const [cleanup,setCleanup]=useState<{draft_id:string;key:string;status:string}[]>([]),[cleanupBusy,setCleanupBusy]=useState(false);
+ const [notice,setNotice]=useState(''),[runs,setRuns]=useState<Record<string,InvoiceProgress>>({});
+ const navigating=useRef(false),scroll=useRef(0),restoreScroll=useRef(false),container=useRef<HTMLElement>(null);
  const canWrite=getFunctionsForUser(auth.user?.role).includes('purchase_entry');
  const [opening,setOpening]=useState('');
- useEffect(()=>{try{const state=JSON.parse(sessionStorage.getItem(uiKey)||'null');if(state){if(['draft','received','posted'].includes(state.filter))setFilter(state.filter);scroll.current=Number(state.scroll)||0;restoreScroll.current=true;}}catch{/* An invalid view preference must not block purchases. */}setReady(true);},[uiKey]);
- useEffect(()=>{if(!ready)return;try{sessionStorage.setItem(uiKey,JSON.stringify({filter,scroll:scroll.current}));}catch{/* Preferences are optional. */}},[uiKey,filter,ready]);
- function navigate(href:string){if(navigating.current)return;navigating.current=true;setOpening(href.includes('source=photo')?'Opening camera…':href.includes('source=document')?'Opening upload…':'Opening purchase…');const pane=container.current?.closest('.tf-main') as HTMLElement|null;try{sessionStorage.setItem(uiKey,JSON.stringify({filter,scroll:pane?.scrollTop||window.scrollY}));}catch{}router.push(href);}
+ useEffect(()=>{if(recordsOnly)setSearch(new URLSearchParams(window.location.search).get('q')||'');try{const state=JSON.parse(sessionStorage.getItem(uiKey)||'null');if(state){if(!recordsOnly)setSearch(String(state.search||''));scroll.current=Number(state.scroll)||0;restoreScroll.current=true;}}catch{/* An invalid view preference must not block purchases. */}setReady(true);},[uiKey,recordsOnly]);
+ useEffect(()=>{if(!ready)return;try{sessionStorage.setItem(uiKey,JSON.stringify({search,scroll:scroll.current}));}catch{/* Preferences are optional. */}},[uiKey,search,ready]);
+ function navigate(href:string){if(navigating.current)return;navigating.current=true;setOpening(href.includes('source=photo')?'Opening camera…':href.includes('source=document')?'Opening upload…':'Opening purchase…');const pane=container.current?.querySelector('.purchase-home-content');try{sessionStorage.setItem(uiKey,JSON.stringify({search,scroll:pane?.scrollTop||0}));}catch{}router.push(href);}
  useEffect(()=>{if(!opening)return;const timer=setTimeout(()=>{navigating.current=false;setOpening('');setNotice('Still on Purchase. Tap again to retry opening.');},12000);return()=>clearTimeout(timer);},[opening]);
- useStoreRecordRefresh(ready&&!offset&&!returnPicker,()=>{if(!loading&&!navigating.current&&!deletePending&&!reversing)setRefresh(n=>n+1);});
- const removeRecord=useCallback((id:string)=>{removed.current.add(id);setRecords(rows=>rows.filter(r=>r.id!==id));setCounts(values=>({...values,draft:undefined}));},[]);
+ useStoreRecordRefresh(ready&&!offset&&!returnPicker,()=>{if(!loading&&!navigating.current)setRefresh(n=>n+1);});
  useEffect(()=>{if(!ready)return;let active=true;const controller=new AbortController();setLoading(true);setError('');let local:PurchaseRecord[]=[];
-  try{local=savedPurchases(localStorage,base).map(d=>({id:d.doc.id,key:d.key,doc:d.doc,stage:'draft' as const,savedAt:d.savedAt,href:d.href,local:true})).filter(r=>!removed.current.has(r.id));if(!offset)setRecords(local);}catch{setError('Device drafts unavailable.');}
+  try{local=recordsOnly?[]:savedPurchases(localStorage,base).map(d=>({id:d.doc.id,key:d.key,doc:d.doc,stage:'draft' as const,savedAt:d.savedAt,href:d.href,local:true}));if(!offset)setRecords(local);}catch{setError('Device drafts unavailable.');}
   // First page: show the last result for this branch at once, then refresh.
-  const cacheKey=!offset?`purchase-home:v9:${scope}:${recordsOnly?'records':'unfinished'}:${query}`:'';
+  const cacheKey=!offset?`purchase-home:${recordsOnly?'v11':'v10'}:${scope}:${recordsOnly?'records':returnPicker?'returns':'unfinished'}:${query}`:'';
   const applyBody=(b:any)=>{
-   const remote:PurchaseRecord[]=[...b.drafts.map((d:any)=>({id:d.document.id,key:d.draft_key,doc:d.document,stage:'draft',savedAt:Number(d.saved_at),itemCount:d.item_count,href:`/purchase/purchase-entry?draft=${encodeURIComponent(d.document.id)}`})),...b.receipts.map((r:any)=>({id:r.draft_id,doc:r.document,stage:r.stage,savedAt:Date.parse(r.received_at),itemCount:r.item_count,href:`/r/${r.purchase_id}`}))];
-   const hidden=[...Array.from(removed.current),...b.discarded,...(b.resolved||[]).filter((id:string)=>!remote.some(r=>r.id===id))];
+   const remote:PurchaseRecord[]=[...b.drafts.map((d:any)=>({id:d.document.id,key:d.draft_key,doc:d.document,stage:'draft',savedAt:Number(d.saved_at),itemCount:d.item_count,href:`/purchase/purchase-entry?draft=${encodeURIComponent(d.document.id)}`})),...b.receipts.map((r:any)=>({id:r.draft_id,doc:r.document,stage:r.stage,savedAt:Date.parse(r.received_at),itemCount:r.item_count,summary:r.summary,href:`/r/${r.purchase_id}`}))];
+   const hidden=[...b.discarded,...(b.resolved||[]).filter((id:string)=>!remote.some(r=>r.id===id))];
    const locals=local;
    setRecords(previous=>mergePurchaseRecords(offset?previous:locals,remote,hidden));setNext(b.next??null);setCleanup(b.cleanup||[]);
-   if(!offset)setCounts(values=>({...values,[filter]:b.next==null?mergePurchaseRecords(locals,remote,hidden).filter(r=>r.stage===filter).length:undefined}));
   };
   const cached=readCache<any>(cacheKey);
   if(cached){applyBody(cached);setLoading(false);}
-  void Promise.all((returnPicker?[filter]:recordsOnly?['received','posted']:['draft']).map(async stage=>{const response=await fetch('/api/purchase-invoices/worklist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entity,stage,offset,localIds:local.map(r=>r.id),search:query}),cache:'no-store',signal:controller.signal});const b=await response.json();if(!response.ok){if(active&&(response.status===401||response.status===403))setRecords([]);throw Error(b.error||'Couldn’t load purchases.');}return b;})).then(pages=>{const b={drafts:pages.flatMap(p=>p.drafts||[]),receipts:pages.flatMap(p=>p.receipts||[]),discarded:pages.flatMap(p=>p.discarded||[]),resolved:pages.flatMap(p=>p.resolved||[]),cleanup:pages.flatMap(p=>p.cleanup||[]),next:pages.some(p=>p.next!=null)?offset+25:null};if(!active)return;
+  void Promise.all((returnPicker||recordsOnly?['received','posted']:['draft']).map(async stage=>{const response=await fetch('/api/purchase-invoices/worklist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entity,stage,offset,localIds:local.map(r=>r.id),search:query,returnsOnly:returnPicker,...recordsOnly?{recordsOnly:true}:{}}),cache:'no-store',signal:controller.signal});const b=await response.json();if(!response.ok){if(active&&(response.status===401||response.status===403))setRecords([]);throw Error(b.error||'Couldn’t load purchases.');}return b;})).then(pages=>{const b={drafts:pages.flatMap(p=>p.drafts||[]),receipts:pages.flatMap(p=>p.receipts||[]),discarded:pages.flatMap(p=>p.discarded||[]),resolved:pages.flatMap(p=>p.resolved||[]),cleanup:pages.flatMap(p=>p.cleanup||[]),next:pages.some(p=>p.next!=null)?offset+25:null};if(!active)return;
    writeCache(cacheKey,b);applyBody(b);
    for(const row of local)if(b.discarded.includes(row.id)&&row.key)localStorage.removeItem(row.key);
-  }).catch(e=>{if(active){setError(e.message);setCounts(values=>({...values,[filter]:undefined}));}}).finally(()=>{if(active)setLoading(false);});
+  }).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});
   return()=>{active=false;controller.abort();};
- },[base,entity,refresh,offset,filter,ready,scope,query,returnPicker,recordsOnly]);
- useEffect(()=>{if(loading||!restoreScroll.current)return;restoreScroll.current=false;const pane=container.current?.closest('.tf-main') as HTMLElement|null;if(pane)pane.scrollTop=scroll.current;else window.scrollTo(0,scroll.current);},[loading]);
+ },[base,entity,refresh,offset,ready,scope,query,returnPicker,recordsOnly]);
+ useEffect(()=>{if(loading||!restoreScroll.current)return;restoreScroll.current=false;const pane=container.current?.querySelector('.purchase-home-content');if(pane)pane.scrollTop=scroll.current;},[loading]);
  const runIds=records.filter(r=>r.doc.h.capture_run&&r.doc.h.capture_run!==r.doc.h.capture_applied_run).map(r=>String(r.doc.h.capture_run)).sort().join(',');
  useEffect(()=>{if(!runIds)return;let active=true;const controller=new AbortController(),states:Record<string,InvoiceProgress>={};let timer:ReturnType<typeof setTimeout>;
   async function poll(){if(document.visibilityState==='visible'){
@@ -78,30 +72,36 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
   }if(active)timer=setTimeout(()=>void poll(),15000);}
   void poll();return()=>{active=false;controller.abort();clearTimeout(timer);};
  },[runIds,refresh]);
- const done=useCallback(()=>{if(discard)removeRecord(discard.id);setDiscard(null);setMenu(null);},[discard,removeRecord]);
- const rows=records.filter(r=>(recordsOnly?r.stage!=='draft':r.stage==='draft')&&(!query||[r.doc.h.supplier_name,r.doc.h.bill_no,r.doc.h.vchr,r.id,...r.doc.lines.flatMap(l=>[l.name,l.code,l.supplierCode])].join(' ').toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>b.savedAt-a.savedAt);
- return <section ref={container} className="pe-home pe-design ph-home final-purchase">
-  <TaskHeader title={recordsOnly?'Purchase records':'Purchases'} back="/more" />
-  <label className="final-purchase-search"><span>Search purchases</span><input aria-label="Search purchase records" placeholder="Supplier, invoice or code" value={search} maxLength={100} onChange={e=>setSearch(e.target.value)}/></label>
-  {recordsOnly&&canWrite?<button className="wf-text-action final-return" onClick={()=>navigate('/purchase/purchase-returns')}>Return goods</button>:null}
+ const rows=records.filter(r=>(recordsOnly||returnPicker?r.stage!=='draft':r.stage==='draft')&&(!query||[r.doc.h.supplier_name,r.doc.h.bill_no,r.doc.h.vchr,r.id,...r.doc.lines.flatMap(l=>[l.name,l.code,l.supplierCode])].join(' ').toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>b.savedAt-a.savedAt);
+ function returnMode(value:boolean){setReturnPicker(value);setReturnId('');setSearch('');setQuery('');setOffset(0);setRecords([]);}
+ return <section ref={container} className={`purchase-workspace${recordsOnly?' purchase-records-workspace':''}`} data-figma-node={returnPicker?'2387:596':recordsOnly?'2387:8335':'2387:557'}>
+  {recordsOnly?<TaskHeader title="Purchase records" back="/more"/>:<HomeHeader title="Purchase"/>}
+  <div className="purchase-home-content">
+  <SearchInput value={search} onChange={value=>{setSearch(value);if(recordsOnly){const url=new URL(window.location.href);if(value)url.searchParams.set("q",value);else url.searchParams.delete("q");window.history.replaceState(window.history.state,"",url.pathname+url.search);}}} placeholder={recordsOnly?"Search purchases":"Search supplier or invoice"}/>
+  {!recordsOnly&&canWrite?<div className="purchase-return-mode" data-selecting={returnPicker}>{returnPicker?<><span>Purchase return</span><IconButton icon="return-close" label="Exit purchase return" onClick={()=>returnMode(false)}/></>:<Button variant="secondary" onClick={()=>returnMode(true)}>Purchase return</Button>}</div>:null}
   {opening?<div className="ph-opening" role="status"><LoaderCircle className="pe-spin"/>{opening}</div>:null}
   {error?<div className="ph-empty" role="alert">Couldn’t load purchases.<button className="pe-link" onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>:null}
   {notice?<p role="status" className="pe-notice">{notice}</p>:null}
-  {cleanup.length?<p className="pe-notice" role="status">Photo cleanup pending for {cleanup.length} deleted draft(s).<button disabled={cleanupBusy} onClick={()=>{setCleanupBusy(true);void Promise.all(cleanup.filter(r=>r.key).map(async r=>{const result=await captureJSON('/api/purchase-invoices/discard',{id:r.draft_id,key:r.key,deletePhotos:true});if((result.cleanup as {status?:string})?.status==='completed')setCleanup(rows=>rows.filter(x=>x.draft_id!==r.draft_id));})).catch(e=>setError(e.message)).finally(()=>setCleanupBusy(false));}}>Check / retry cleanup</button></p>:null}
+  {!recordsOnly&&cleanup.length?<p className="pe-notice" role="status">Photo cleanup pending for {cleanup.length} deleted draft(s).<button disabled={cleanupBusy} onClick={()=>{setCleanupBusy(true);void Promise.all(cleanup.filter(r=>r.key).map(async r=>{const result=await captureJSON('/api/purchase-invoices/discard',{id:r.draft_id,key:r.key,deletePhotos:true});if((result.cleanup as {status?:string})?.status==='completed')setCleanup(rows=>rows.filter(x=>x.draft_id!==r.draft_id));})).catch(e=>setError(e.message)).finally(()=>setCleanupBusy(false));}}>Check / retry cleanup</button></p>:null}
   {loading?<p className="ph-loading" role="status">Loading purchases…</p>:null}
-  {deletePending?<p className="pe-notice" role="status">Deleting draft…</p>:null}
-  {!loading&&!error&&!rows.length?<div className="ph-empty">{query?'No matching purchases.':returnPicker?'No purchases available for return.':'No purchases yet.'}</div>:null}
-  <RecordList label="Purchases" className="pe-records">{rows.map(r=>{const h=r.doc.h,processing=r.stage==='draft'&&h.capture_run&&h.capture_run!==h.capture_applied_run,run=runs[String(h.capture_run)],progress=invoiceProgressLabel(run),checks=r.doc.reviewHolds?.length||0;return <article role="listitem" className={`pe-record ${processing?'ph-processing':''}`} key={r.id}>
+  {!loading&&!error&&!rows.length?<div className="ph-empty-state" role="status"><strong>{recordsOnly?'No recorded purchases yet':returnPicker?'No recorded purchases found':query?'No purchases found':'No purchases yet'}</strong><p>{recordsOnly?'Recorded purchases will appear here.':query?'Try another supplier or invoice reference.':returnPicker?'Only eligible received purchases appear here.':'Add a purchase to get started.'}</p></div>:null}
+  {recordsOnly?<RecordList label="Purchase records" className="purchase-records-list">{rows.map(record=>{
+   const header=record.doc.h,summary=record.summary,reference=String(summary?.reference||(!summary&&header.vchr!=='Auto on confirmation'?header.vchr:'')||record.href.split('/').pop()||record.href.split('/').pop()||record.id),
+    count=record.itemCount??record.doc.lines.length,
+    quantity=summary?.quantities.length?summary.quantities.map(row=>`${Math.round(row.quantity*1000)/1000} ${row.unit||'units'}`).join(' / '):`${count} ${count===1?'item':'items'}`,
+    total=summary?summary.total:record.doc.sourceTotal,
+    details=[String(summary?.invoice||header.bill_no||'Invoice not added'),quantity,typeof total==='number'&&Number.isFinite(total)?money(total):'Amount unavailable'];
+   return <article role="listitem" key={record.id}><Link className="purchase-record-link" href={`/more/purchases/${encodeURIComponent(record.href.split('/').pop()||record.id)}`} onClick={event=>{if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();navigate(`/more/purchases/${encodeURIComponent(record.href.split('/').pop()||record.id)}`);}}}><span><strong>{reference} · {String(header.supplier_name||'Supplier not recorded')}</strong><small>{details.join(' · ')}</small></span><img src="/approved/icons/people-chevron.svg" width="20" height="20" alt=""/></Link></article>;
+  })}</RecordList>:<RecordList label={returnPicker?'Choose original purchase':'Purchases'} className={`purchase-home-records${returnPicker?' purchase-home-return-records':''}`}>{rows.map(r=>{const h=r.doc.h,processing=r.stage==='draft'&&h.capture_run&&h.capture_run!==h.capture_applied_run,run=runs[String(h.capture_run)],progress=invoiceProgressLabel(run);return <article role="listitem" key={r.id}>
+   <button className="tf-navigation-row" aria-pressed={returnPicker?returnId===r.id:undefined} onClick={()=>returnPicker?setReturnId(returnId===r.id?'':r.id):navigate(r.href)}>
+   {returnPicker?<span className="ph-return-selection" aria-hidden="true"><img src="/approved/icons/selection-circle.svg" width="24" height="24" alt=""/>{returnId===r.id?<span>✓</span>:null}</span>:null}
    {processing&&progress.busy?<LoaderCircle aria-label="Invoice processing" className="ph-spinner" size={24}/>:null}
-   <button disabled={deletePending&&discard?.id===r.id} className="pe-record-main" onClick={()=>navigate(r.href)}><strong>{processing?progress.label:String(h.supplier_name||'Supplier not selected')}</strong><small>{processing?<>{run?.asset_ids?.length?`${run.asset_ids.length} source${run.asset_ids.length===1?'':'s'} · `:''}{run?.started_at?`Started ${new Date(run.started_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`:'Invoice photo added'}</>:<>{String(h.bill_no||(r.doc.sourceUrl?'Invoice photo added':'Invoice not added'))}{r.doc.lines.length?` · ${r.itemCount??r.doc.lines.length} items`:''} · {recordsOnly?'received':'edited'} {new Date(r.savedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</>}</small></button>
-   <button className="ph-open" aria-label={`Open ${h.bill_no||'purchase'}`} onClick={()=>navigate(r.href)}><ChevronRight size={18}/></button>{canWrite?<button disabled={deletePending} className="ph-row-actions" aria-label="Purchase actions" onClick={()=>setMenu(menu===r.id?null:r.id)}><MoreVertical size={16}/></button>:null}
-   {menu===r.id&&!deletePending?<div className="pe-record-menu"><button onClick={()=>navigate(r.href)}>Open purchase</button>{r.doc.sourceUrl?<a href={r.doc.sourceUrl} target="_blank" rel="noreferrer">View invoice</a>:null}{r.stage==='draft'&&r.key&&canWrite?<button className="pe-destructive" onClick={()=>setDiscard(r)}>Delete draft</button>:r.stage!=='draft'&&canWrite?<button className="pe-destructive" onClick={()=>{setReversing(String(r.doc.recordId||h.purchase_id||r.href.split('/').pop()||r.id));setMenu(null);}}>Cancel / reverse invoice</button>:null}</div>:null}
-  </article>;})}</RecordList>
+   <span><strong>{processing?progress.label:String(h.supplier_name||'Supplier not selected')}</strong><small>{returnPicker?<>{String(h.bill_no||'Invoice not added')} · {h.date&&/^\d{4}-\d{2}-\d{2}$/.test(String(h.date))?new Date(`${h.date}T12:00:00`).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Invoice date not added'} · {typeof r.doc.sourceTotal==='number'&&Number.isFinite(r.doc.sourceTotal)?money(r.doc.sourceTotal):'Amount unavailable'}</>:processing?<>{run?.asset_ids?.length?`${run.asset_ids.length} source${run.asset_ids.length===1?'':'s'} · `:''}{run?.started_at?`Started ${new Date(run.started_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`:'Invoice photo added'}</>:<>{String(h.bill_no||(r.doc.sourceUrl?'Invoice photo added':'Invoice not added'))}{r.doc.lines.length?` · ${r.itemCount??r.doc.lines.length} items`:''} · {recordsOnly?'received':'edited'} {new Date(r.savedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</>}</small></span>
+   {!returnPicker?<img src="/approved/icons/filter-chevron.svg" width="16" height="16" alt=""/>:null}
+   </button>
+  </article>;})}</RecordList>}
   {next!==null?<button className="pe-link" disabled={loading} onClick={()=>setOffset(next)}>Load more purchases</button>:null}
-  {!recordsOnly?<PrimaryActionBar className="ph-new-purchase"><Button variant="primary" disabled={!canWrite||Boolean(opening)} onClick={()=>navigate(newPurchaseHref('photo'))}>New purchase</Button></PrimaryActionBar>:null}
-  {scan?<ProductCodeScannerDialog open title="Scan purchase item" onClose={()=>setScan(false)} onScanValue={async value=>{setSearch(value);setScan(false);return true;}}/>:null}
-  {returnPicker?<Sheet title="Choose original purchase" onClose={()=>setReturnPicker(false)}><p>Select the original receipt. A shared item barcode alone cannot identify its invoice.</p><input aria-label="Find original supplier or invoice" placeholder="Supplier or invoice" value={search} onChange={e=>setSearch(e.target.value)}/><div className="pe-tabs">{(['received','posted'] as const).map(stage=><button key={stage} aria-pressed={filter===stage} onClick={()=>{setFilter(stage);setOffset(0);}}>{stage==='received'?'Received':'Accounting posted'}</button>)}</div>{loading?<p role="status">Loading purchases…</p>:null}{error?<p role="alert">{error}</p>:null}{rows.filter(r=>r.stage!=='draft').map(r=><button className="retail-row" key={r.id} onClick={()=>navigate(r.href)}><span><strong>{String(r.doc.h.supplier_name||'Supplier')}</strong><small>{String(r.doc.h.bill_no||'Unnumbered invoice')}</small></span><ChevronRight/></button>)}{next!==null?<button disabled={loading} onClick={()=>setOffset(next)}>Load more purchases</button>:null}</Sheet>:null}
-  {discard?.key?<DiscardDraft draftKey={discard.key} id={discard.id} label={String(discard.doc.h.bill_no||'Unnumbered invoice')} onClose={()=>setDiscard(null)} onDone={done} onPendingChange={setDeletePending}/>:null}
-  {reversing?<ReversePurchaseDialog purchaseId={reversing} onClose={()=>setReversing(null)} onDone={()=>setNotice('Invoice reversed. Original invoice and payments remain in purchase history.')}/>:null}
+  </div>
+  {!recordsOnly?<PrimaryActionBar flow>{returnPicker?<Button className="ph-continue-return" variant="primary" disabled={!rows.some(row=>row.id===returnId)||loading||Boolean(opening)} onClick={()=>{const record=rows.find(r=>r.id===returnId);if(record)navigate(`/purchase/purchase-returns?mode=return&purchase=${encodeURIComponent(record.doc.recordId||String(record.doc.h.purchase_id||record.href.split('/').pop()||''))}`);}}>Continue return</Button>:<Button variant="primary" disabled={!canWrite||Boolean(opening)} onClick={()=>navigate(newPurchaseHref('photo'))}>New purchase</Button>}</PrimaryActionBar>:null}
  </section>;
 }

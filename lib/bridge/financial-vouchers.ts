@@ -1,4 +1,9 @@
-import type { ErpLine, ErpReturn, ErpVoucher } from "./erp/connector";
+import type { ErpLine, ErpReturn, ErpVoucher, ErpAdjustment } from "./erp/connector";
+export function purchaseAmountVoucher(original: ErpVoucher, record: { id:string; accounting_date:string; total_delta:number; reason:string; tax_snapshot:Record<string,any> }):ErpAdjustment {
+  const t=record.tax_snapshot,delta=Number(record.total_delta);
+  if(!Number.isFinite(delta)||!delta||delta!==Number(t.total)||Math.abs(delta-Number(t.base)-Number(t.cgst)-Number(t.sgst)-Number(t.igst)-Number(t.other))>0.001)throw Error('The saved correction components need reconciliation.');
+  return {localId:record.id,number:`PA-${record.id}`,date:record.accounting_date,party:original.party,againstNumber:original.number,delta,base:Number(t.base),cgst:Number(t.cgst),sgst:Number(t.sgst),igst:Number(t.igst),roundOff:Number(t.other),narration:`Threadflo amount-only correction against ${original.number}: ${record.reason}. No goods moved.`};
+}
 export type RecordedCreditTax = {
   amount: number; taxable: number; cgst: number; sgst: number; igst: number; utgst: number; roundOff: number; rate: number; hsn: string;
 };
@@ -31,9 +36,9 @@ export function returnVoucher(
     throw Error("The return tax snapshot needs review.");
   const taxable = issued ? issued.taxable / 100 : money((line.taxable * quantity) / line.quantity),
     tax = money((taxable * line.gstPercent) / 100);
-  const igst = original.igst ? tax : 0,
-    cgst = igst ? 0 : money(tax / 2),
-    sgst = igst ? 0 : money(tax - cgst);
+  const igst = issued ? issued.igst / 100 : original.igst ? tax : 0,
+    cgst = issued ? issued.cgst / 100 : igst ? 0 : money(tax / 2),
+    sgst = issued ? issued.sgst / 100 : igst ? 0 : money(tax - cgst);
   if (!issued && Math.abs(total - taxable - tax) > 0.01)
     throw Error(
       "The saved return credit does not match the issued line and GST.",

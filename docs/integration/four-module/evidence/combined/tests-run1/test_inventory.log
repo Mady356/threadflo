@@ -1,0 +1,5 @@
+
+  scripts/.inventory-test.bundle.cjs  18.4kb
+
+⚡ Done in 6ms
+{"ok":true,"transferOwned":15,"saleOwned":12,"receiveOwned":4,"repurchaseOwned":19,"returnOwned":9,"restoredOwned":5}

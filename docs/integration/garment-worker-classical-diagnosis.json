@@ -1,0 +1,70 @@
+{
+  "measuredAt": "2026-11-24T06:46:49.441Z",
+  "commit": "4367e0cff402768e4b8448490491e7b14fff107e",
+  "evidenceClass": "engineering-fixture",
+  "photograph": "fixtures/visual-decomposition/kurta_front.png",
+  "photographSha256": "0e74c52bf11b48e36858b3f8bcb028c517414006b0bc3e4aad7aebd5934d65f8",
+  "classicalMs": 794.8589579999999,
+  "surfaceVersion": "surface-v1",
+  "paletteFamilies": [
+    "brown",
+    "beige",
+    "black",
+    "green"
+  ],
+  "palettes": [
+    {
+      "regionId": "region:surface:0:0e74c52b",
+      "family": "brown",
+      "representativeHex": "#482e18",
+      "candidateCoverage": 0.48397646414887796
+    },
+    {
+      "regionId": "region:surface:1:0e74c52b",
+      "family": "beige",
+      "representativeHex": "#a2907a",
+      "candidateCoverage": 0.2141351943076081
+    },
+    {
+      "regionId": "region:surface:2:0e74c52b",
+      "family": "black",
+      "representativeHex": "#281806",
+      "candidateCoverage": 0.05931171319102354
+    },
+    {
+      "regionId": "region:surface:3:0e74c52b",
+      "family": "green",
+      "representativeHex": "#7a804f",
+      "candidateCoverage": 0.22137383689107826
+    }
+  ],
+  "mappedAttributesWithoutSemantic": [
+    {
+      "field": "colour.secondary",
+      "value": [
+        "brown",
+        "beige",
+        "black",
+        "green"
+      ]
+    },
+    {
+      "field": "motif.layout",
+      "value": [
+        "scattered"
+      ]
+    }
+  ],
+  "originalGreenAssertionSatisfiedWithoutSemantic": false,
+  "semanticVocabulary": [
+    "category",
+    "motif_family",
+    "arrangement",
+    "neutral_region",
+    "role",
+    "relationship"
+  ],
+  "semanticTargetCount": 12,
+  "semanticRequestPath": "/private/tmp/threadflo-garment-semantic-request.json",
+  "note": "Actual classical decomposition and unchanged canonical mapping of the checked-in image. No model predictions, human labels, accepted values or merchant data are fabricated. The semantic request contains no colour attribute."
+}

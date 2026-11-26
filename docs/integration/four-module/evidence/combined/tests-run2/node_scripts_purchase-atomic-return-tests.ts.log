@@ -1,0 +1,2 @@
+RED reproduced: second allocation rejects own first change; complete rollback confirmed
+PASS native atomic two-location return: both commits, exact replay, invalid-second rollback, stale revision refusal, original liability and invoker/service-only grants preserved

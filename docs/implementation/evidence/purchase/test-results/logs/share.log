@@ -1,0 +1,21 @@
+> satvaseekr-os@0.1.0 test:share
+> node --import tsx scripts/share-tests.ts
+
+Error: Command failed: /opt/homebrew/opt/postgresql@17/bin/pg_ctl -D /private/tmp/threadflo-purchase-figma/.threadflo-local/pg -l /private/tmp/threadflo-purchase-figma/.threadflo-local/pg.log -w start -o -p 55432 -k /var/folders/r4/5m4wkpz95td3ntz26wdz07lc0000gn/T/tfpg-3014a6612153 -c listen_addresses=127.0.0.1
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at ensureCluster (/private/tmp/threadflo-purchase-figma/scripts/comms-local-db.mjs:42:5)
+    at createDatabase (/private/tmp/threadflo-purchase-figma/scripts/comms-local-db.mjs:65:9)
+    at main (/private/tmp/threadflo-purchase-figma/scripts/share-tests.ts:23:25)
+    at assert (/private/tmp/threadflo-purchase-figma/scripts/share-tests.ts:181:1)
+    at Object.<anonymous> (/private/tmp/threadflo-purchase-figma/scripts/share-tests.ts:185:2)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 94473,
+  stdout: null,
+  stderr: null
+}

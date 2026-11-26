@@ -1,0 +1,5 @@
+
+> satvaseekr-os@0.1.0 test:purchase-source
+> node --import tsx scripts/purchase-source-tests.ts
+
+PASS purchase source: store and server sources match the pre-refactor expressions (GSTIN/name matching, supplier products incl. Item Master links, line defaults, fabric, code mapping with and without a supplier)

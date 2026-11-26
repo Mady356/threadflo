@@ -1,0 +1,1 @@
+PASS Sales V2 / Sales A parity: unit + whole-piece + lot-unit guards, remaining and duplicate-lot caps, no silent order detach, stale/second final invoice rejected, matches immutable, exact lot reserve beyond the 200-row read page.

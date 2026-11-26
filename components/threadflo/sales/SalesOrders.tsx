@@ -10,24 +10,26 @@ import {
   validateSalesOrderLine,
   type SalesOrder,
   type SalesOrderLine,
+  type OrderProductionImpact,
 } from "@/lib/threadflo/sales-order";
 import type { CatalogueItem } from "@/lib/server/sales-catalogue";
-import { Button, Sheet, money } from "../ui";
+import { Button, Sheet, TaskHeader, money } from "../ui";
+import { OrderCustomItemSheet } from "./OrderCustomItemSheet";
+import {
+  SalesOrderDetails,
+  SalesOrderActions,
+  type OrderOverview,
+} from "./SalesOrderDetails";
 import { SalesCustomer } from "./SalesCustomer";
-import {HomeHeader} from '../foundation';
-import {SalesNavigator} from './SalesNavigator';
-import {ApprovedIcon} from '../ApprovedIcon';
+import { SalesOrderWorklist } from "./SalesOrderWorklist";
+import { ApprovedIcon } from "../ApprovedIcon";
+import { salesOrderFromCart } from "@/lib/threadflo/sales-order-from-cart";
+import { InitialOrderAdvance } from "./InitialOrderAdvance";
+import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
+import { SalesOrderRevisionFlow } from "./SalesOrderRevisionFlow";
+import { SalesOrderCancellation } from "./SalesOrderCancellation";
+import "./sales-v2.css";
 
-function Header({ title }: { title: string }) {
-  return (
-    <header className="so-header">
-      <Link href="/sales/orders" aria-label="Back">
-        <img src="/approved/icons/back.svg" width="21" height="21" alt="" />
-      </Link>
-      <h1>{title}</h1>
-    </header>
-  );
-}
 async function readJSON(url: string, signal: AbortSignal) {
   const response = await fetch(url, { signal, cache: "no-store" }),
     body = await response.json();
@@ -50,114 +52,7 @@ export function SalesOrders() {
       id={id}
     />
   ) : (
-    <SalesOrderList key={scope} entity={entity} />
-  );
-}
-function SalesOrderList({ entity }: { entity: string }) {
-  const router=useRouter();
-  const params=useSearchParams(),from=params.get('fromVisit')||'',sellHref=/^[0-9a-f-]{36}$/i.test(from)?`/sales?visit=${from}`:'/sales';
-  const [orders, setOrders] = useState<SalesOrder[]>([]),
-    [query, setQuery] = useState(""),
-    [offset, setOffset] = useState(0),
-    [next, setNext] = useState<number | null>(null),
-    [loading, setLoading] = useState(false),
-    [error, setError] = useState(""),
-    [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (!entity) return;
-    const controller = new AbortController();
-    setLoading(true);
-    setError("");
-    const timer = setTimeout(
-      () =>
-        void readJSON(
-          `/api/sales/orders?${new URLSearchParams({ entity, q: query, offset: String(offset) })}`,
-          controller.signal,
-        )
-          .then((body) => {
-            if (controller.signal.aborted) return;
-            setOrders((old) =>
-              offset
-                ? [
-                    ...old,
-                    ...body.orders.filter(
-                      (o: SalesOrder) =>
-                        !old.some((prior) => prior.id === o.id),
-                    ),
-                  ]
-                : body.orders,
-            );
-            setNext(body.next);
-          })
-          .catch((e) => {
-            if (!controller.signal.aborted) setError(e.message);
-          })
-          .finally(() => {
-            if (!controller.signal.aborted) setLoading(false);
-          }),
-      query ? 200 : 0,
-    );
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [entity, query, offset, attempt]);
-  return (
-    <section className="so-screen final-sales-orders">
-      <HomeHeader title="Sales" action={<button className="tf-button final-new-sale" onClick={()=>router.push(`/sales?visit=${crypto.randomUUID()}`)}>New sale</button>}/>
-      <SalesNavigator active="orders" sellHref={sellHref}/>
-      <div className="so-body so-worklist">
-        <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input
-          className="so-search"
-          aria-label="Search order or customer"
-          placeholder="Search order or customer"
-          value={query}
-          onChange={(e) => {
-            setOrders([]);
-            setQuery(e.target.value);
-            setOffset(0);
-          }}
-        /></div>
-        {error ? (
-          <div role="alert">
-            {error}
-            <Button onClick={() => setAttempt((n) => n + 1)}>Retry</Button>
-          </div>
-        ) : null}
-        {orders.map((order) => {
-          const quantities = orderQuantities(order);
-          return (
-            <Link
-              className="so-order-row"
-              href={`/sales/orders?id=${order.id}`}
-              key={order.id}
-            >
-              <strong>
-                {order.reference} · {order.customer.name}
-              </strong>
-              <small>
-                {quantities.ordered} ordered · {quantities.invoiced} invoiced ·{" "}
-                {quantities.remaining} remaining
-              </small>
-              <span>View order ›</span>
-            </Link>
-          );
-        })}
-        {loading ? (
-          <p role="status">Loading Sales Orders…</p>
-        ) : !error && !orders.length ? (
-          <p>No open Sales Orders.</p>
-        ) : null}
-        {next !== null ? (
-          <Button disabled={loading} onClick={() => setOffset(next)}>
-            Load more orders
-          </Button>
-        ) : null}
-        <Link className="tf-button tf-primary" href="/sales/orders?new=1">
-          New Sales Order
-        </Link>
-      </div>
-    </section>
+    <SalesOrderWorklist key={scope} entity={entity} scope={scope} />
   );
 }
 type Operation = {
@@ -176,15 +71,18 @@ function SalesOrderEditor({
   id: string;
 }) {
   const router = useRouter(),
-    boot = useWorkspaceBootstrap();
-  const key = `threadflo:sales-order:v1:${scope}:${id || "new"}`;
+    boot = useWorkspaceBootstrap(),
+    params = useSearchParams();
+  const fromVisit = params.get("fromVisit") || "";
+  const key = `threadflo:sales-order:v1:${scope}:${id || (fromVisit ? `cart:${fromVisit}` : "new")}`;
   const [editing, setEditing] = useState(!id);
+  const [overview, setOverview] = useState<OrderOverview | null>(null);
   const [order, setOrder] = useState<SalesOrder | null>(null),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [pending, setPending] = useState<Operation | null>(null),
-    [sheet, setSheet] = useState<"customer" | "catalogue" | "cancel" | null>(
+    [sheet, setSheet] = useState<"customer" | "catalogue" | "advance" | null>(
       null,
     ),
     [line, setLine] = useState<SalesOrderLine | null>(null),
@@ -192,8 +90,45 @@ function SalesOrderEditor({
       { revision: number; action: string; document: SalesOrder }[]
     >([]),
     [attempt, setAttempt] = useState(0);
+  const [readyExpanded, setReadyExpanded] = useState(false);
+  const [revisionSource, setRevisionSource] = useState<SalesOrder | null>(null);
+  const [revisionStage, setRevisionStage] = useState<
+    "edit" | "review" | "saved"
+  >("edit");
   const lock = useRef(false),
     alive = useRef(true);
+  const [productionImpacts, setProductionImpacts] = useState<
+      OrderProductionImpact[]
+    >([]),
+    [reviewImpact, setReviewImpact] = useState(false);
+  const openedCustom = useRef(false);
+  useEffect(() => {
+    if (
+      ready &&
+      order &&
+      params.get("custom") === "1" &&
+      !openedCustom.current
+    ) {
+      openedCustom.current = true;
+      setLine({
+        id: crypto.randomUUID(),
+        kind: "custom",
+        name: "",
+        code: "",
+        colour: "",
+        size: "",
+        referenceAssets: [],
+        quantity: 1,
+        unit: "pcs",
+        estimatedRate: 0,
+        fulfilment: "Later",
+        instructions: "",
+        instructionVersion: 1,
+        invoiced: 0,
+        cancelled: 0,
+      });
+    }
+  }, [ready, order, params]);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -203,6 +138,7 @@ function SalesOrderEditor({
   useEffect(() => {
     if (!entity) return;
     setReady(false);
+    setOverview(null);
     const controller = new AbortController();
     let cached: { draft?: SalesOrder; pending?: Operation } | null = null;
     try {
@@ -225,6 +161,25 @@ function SalesOrderEditor({
       }
       if (cached?.draft) setOrder(cached.draft);
       if (!id) {
+        if (!cached?.draft && /^[0-9a-f-]{36}$/i.test(fromVisit)) {
+          void readJSON(`/api/sales/visits?id=${fromVisit}`, controller.signal)
+            .then((body) => {
+              if (controller.signal.aborted) return;
+              const seeded = salesOrderFromCart(
+                { ...body.document, status: body.status },
+                entity,
+              );
+              setOrder(seeded);
+              setReady(true);
+            })
+            .catch((e) => {
+              if (!controller.signal.aborted) {
+                setError(e.message);
+                setReady(true);
+              }
+            });
+          return;
+        }
         setOrder(
           cached?.draft || {
             id: crypto.randomUUID(),
@@ -254,13 +209,14 @@ function SalesOrderEditor({
         if (controller.signal.aborted) return;
         if (!cached?.pending) setOrder(body.order);
         setHistory(body.revisions);
+        setOverview(body.overview || null);
         setReady(true);
       })
       .catch((e) => {
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
-  }, [entity, id, key, attempt]);
+  }, [entity, id, key, attempt, fromVisit]);
   function change(fn: (draft: SalesOrder) => void) {
     if (!order || pending || busy || order.status !== "open") return;
     const draft = structuredClone(order);
@@ -274,7 +230,10 @@ function SalesOrderEditor({
       );
     }
   }
-  async function submit(action: "save" | "cancel") {
+  async function submit(
+    action: "save" | "cancel",
+    impactReview?: SalesOrder["productionImpactReview"],
+  ) {
     if (lock.current || !order || !ready) return;
     let request = pending;
     if (!request) {
@@ -284,7 +243,45 @@ function SalesOrderEditor({
         setError((e as Error).message);
         return;
       }
-      request = { entity, operation: crypto.randomUUID(), action, order };
+      if (action === "save" && order.revision > 0 && !impactReview) {
+        lock.current = true;
+        setBusy(true);
+        setError("");
+        try {
+          const response = await fetch("/api/sales/orders", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                entity,
+                operation: crypto.randomUUID(),
+                action: "preview",
+                order,
+              }),
+            }),
+            body = await response.json();
+          if (!response.ok) throw Error(body.error);
+          if (body.impacts?.length) {
+            setProductionImpacts(body.impacts);
+            setReviewImpact(true);
+            return;
+          }
+        } catch (e) {
+          setError((e as Error).message);
+          return;
+        } finally {
+          lock.current = false;
+          setBusy(false);
+        }
+      }
+      request = {
+        entity,
+        operation: crypto.randomUUID(),
+        action,
+        order: {
+          ...order,
+          ...(impactReview ? { productionImpactReview: impactReview } : {}),
+        },
+      };
     }
     try {
       localStorage.setItem(
@@ -309,9 +306,12 @@ function SalesOrderEditor({
         }),
         body = await response.json();
       if (!response.ok) {
+        // A later validation/permission failure cannot disprove an older
+        // ambiguous receipt. Keep its exact operation identity on recovery.
         if (
-          body.outcome === "not_applied" ||
-          [400, 401, 403].includes(response.status)
+          !pending &&
+          (body.outcome === "not_applied" ||
+            [400, 401, 403].includes(response.status))
         ) {
           localStorage.setItem(key, JSON.stringify({ draft: request.order }));
           if (alive.current) setPending(null);
@@ -322,10 +322,20 @@ function SalesOrderEditor({
       if (!alive.current) return;
       setPending(null);
       setOrder(body.order);
+      if (revisionSource && productionImpacts.length) setRevisionStage("saved");
+      else if (revisionSource) {
+        setRevisionSource(null);
+        router.replace(`/sales/orders?id=${body.order.id}`);
+      }
       setEditing(false);
+      setReviewImpact(false);
       setSheet(null);
-      if (!id) router.replace(`/sales/orders?id=${body.order.id}`);
-      else setAttempt((n) => n + 1);
+      if (request.action === "cancel")
+        router.replace(`/sales/orders?id=${body.order.id}&cancel=1`);
+      if (!id) {
+        setReady(false);
+        router.replace(`/sales/orders?id=${body.order.id}&saved=1`);
+      } else setAttempt((n) => n + 1);
     } catch (e) {
       if (alive.current)
         setError(e instanceof Error ? e.message : "Save not confirmed.");
@@ -334,7 +344,8 @@ function SalesOrderEditor({
       if (alive.current) setBusy(false);
     }
   }
-  const locked = busy || Boolean(pending) || !ready || order?.status !== "open" || !editing;
+  const locked =
+    busy || Boolean(pending) || !ready || order?.status !== "open" || !editing;
   const quantities = order ? orderQuantities(order) : null,
     total =
       order?.lines.reduce(
@@ -343,162 +354,416 @@ function SalesOrderEditor({
       ) || 0;
   const location =
     boot.data?.locations.find((l) => l.company_entity_id === entity)?.id || "";
+  const readyLines = order?.lines.filter((l) => l.kind === "ready") || [],
+    readyQuantity = readyLines.reduce((n, l) => n + l.quantity, 0);
+  async function reviewRevision() {
+    if (!order || lock.current || pending) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      validateSalesOrder(order);
+      const response = await fetch("/api/sales/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          entity,
+          operation: crypto.randomUUID(),
+          action: "preview",
+          order,
+        }),
+      });
+      const body = await response.json();
+      if (!response.ok || !Array.isArray(body.impacts))
+        throw Error(
+          body.error || "Could not verify linked work. Nothing saved.",
+        );
+      setProductionImpacts(body.impacts);
+      setRevisionStage("review");
+    } catch (e) {
+      if (alive.current) setError((e as Error).message);
+    } finally {
+      lock.current = false;
+      if (alive.current) setBusy(false);
+    }
+  }
+  if (order && (params.get("cancel") === "1" || pending?.action === "cancel"))
+    return (
+      <SalesOrderCancellation
+        order={order}
+        ready={ready}
+        pending={Boolean(pending)}
+        busy={busy}
+        error={error}
+        confirm={() => void submit("cancel")}
+        recover={() => void submit("cancel")}
+        back={() => {
+          setError("");
+          router.replace(`/sales/orders?id=${order.id}`);
+        }}
+      />
+    );
+  if (revisionSource && order)
+    return (
+      <>
+        <SalesOrderRevisionFlow
+          source={revisionSource}
+          order={order}
+          stage={revisionStage}
+          impacts={productionImpacts}
+          busy={busy}
+          pending={Boolean(pending)}
+          error={error}
+          update={(id, instructions) =>
+            change((d) => {
+              const item = d.lines.find((l) => l.id === id);
+              if (item) item.instructions = instructions;
+            })
+          }
+          media={(line) => setLine(structuredClone(line))}
+          review={() => void reviewRevision()}
+          confirm={() =>
+            void submit("save", {
+              revision: order.revision,
+              allocationIds: productionImpacts.map((i) => i.allocationId),
+            })
+          }
+          recover={() => void submit(pending?.action || "save")}
+          back={() => {
+            if (revisionStage === "review") setRevisionStage("edit");
+            else if (revisionStage === "saved") {
+              setRevisionSource(null);
+              router.replace(`/sales/orders?id=${order.id}`);
+            } else {
+              setOrder(structuredClone(revisionSource));
+              localStorage.removeItem(key);
+              setEditing(false);
+              setRevisionSource(null);
+              setError("");
+            }
+          }}
+          discard={() => {
+            setOrder(structuredClone(revisionSource));
+            localStorage.removeItem(key);
+            setEditing(false);
+            setRevisionSource(null);
+            setError("");
+          }}
+        />
+        {line ? (
+          <OrderCustomItemSheet
+            entity={entity}
+            order={order.id}
+            line={line}
+            setLine={setLine}
+            onClose={() => setLine(null)}
+            onSave={() => {
+              change((d) => {
+                const i = d.lines.findIndex((l) => l.id === line.id);
+                if (i >= 0) d.lines[i] = line;
+              });
+              setLine(null);
+            }}
+          />
+        ) : null}
+      </>
+    );
   return (
-    <section className="so-screen">
-      <Header title="Sales order" />
-      <div className="so-body">
-        {error ? (
-          <div role="alert">
-            {error}
-            <Button disabled={busy} onClick={() => setAttempt((n) => n + 1)}>
-              Reload saved order
-            </Button>
-          </div>
-        ) : null}
-        {!ready && !error ? <p role="status">Opening Sales Order…</p> : null}
-        {pending ? (
-          <div role="status">
-            <p>
-              Save status is uncertain. Check the original request before
-              editing.
-            </p>
-            <Button disabled={busy} onClick={() => void submit(pending.action)}>
-              Check original order save
-            </Button>
-          </div>
-        ) : null}
-        {order ? (
-          <>
-            {order.revision > 0 ? (
-              <p className="so-caption">
-                {order.reference} · revision {order.revision} · {order.status}
-              </p>
-            ) : null}
-            {order.revision > 0 && !editing ? <div className="wf-order-actions">
-              {order.status === "open" && order.lines.some(line => line.kind === "custom" && line.fulfilment === "Make" && line.quantity > line.invoiced + line.cancelled) ? <Link className="tf-button tf-primary" href={`/production?section=orders&sourceOrder=${order.id}&entity=${entity}`}>Start production</Link> : null}
-              <Button disabled={busy || Boolean(pending) || order.status !== "open"} onClick={() => setEditing(true)}>Edit sales order</Button>
-            </div> : null}
-            <div className="so-customer">
-              <div>
-                <small>CUSTOMER</small>
-                <strong>{order.customer.name || "Choose customer"}</strong>
-                <span>
-                  {order.customer.phone
-                    ? `•••• ${order.customer.phone.slice(-4)}`
-                    : "Phone optional"}
-                </span>
-              </div>
-              <button disabled={locked} onClick={() => setSheet("customer")}>
-                Change ›
-              </button>
-            </div>
-            <label className="so-date">
-              <span>NEEDED BY</span>
-              <input
-                type="date"
-                aria-label="Needed by"
-                disabled={locked}
-                value={order.neededBy}
-                onChange={(e) =>
-                  change((d) => {
-                    d.neededBy = e.target.value;
-                  })
-                }
-              />
-            </label>
-            <div className="so-section-heading">
-              <h2>Items</h2>
-              <span>{quantities?.ordered || 0} pieces</span>
-            </div>
-            {order.lines.map((item) => (
-              <button
-                className="so-line"
-                key={item.id}
-                disabled={locked}
-                onClick={() => setLine(structuredClone(item))}
-              >
-                <span className="so-neutral-preview">
-                  {item.kind === "ready" ? item.quantity : "REF"}
-                </span>
-                <span className="so-line-description">
-                  <strong>{item.name}</strong>
-                  <small>
-                    {item.colour ? `${item.colour} · ` : ""}
-                    {item.quantity} {item.unit}
-                  </small>
-                  <small>
-                    {item.fulfilment}
-                    {item.code ? ` · ${item.code}` : ""}
-                  </small>
-                </span>
-                <span>
-                  <strong>{money(item.quantity * item.estimatedRate)}</strong>
-                  <small>{editing ? "Edit ›" : `${item.invoiced} invoiced · ${item.quantity-item.invoiced-item.cancelled} remaining`}</small>
-                </span>
-              </button>
-            ))}
-            {editing ? <div className="so-add-row">
-              <button
-                disabled={locked || !location}
-                onClick={() => setSheet("catalogue")}
-              >
-                ＋ From catalogue
-              </button>
-              <button
-                disabled={locked}
-                onClick={() =>
-                  setLine({
-                    id: crypto.randomUUID(),
-                    kind: "custom",
-                    name: "",
-                    code: "",
-                    colour: "",
-                    quantity: 1,
-                    unit: "pcs",
-                    estimatedRate: 0,
-                    fulfilment: "Later",
-                    instructions: "",
-                    instructionVersion: 1,
-                    invoiced: 0,
-                    cancelled: 0,
-                  })
-                }
-              >
-                ＋ Custom item
-              </button>
-            </div> : null}
-            <p className="so-caption">
-              Saving demand does not reserve stock. Estimated amounts are not an
-              issued invoice.
-            </p>
-            {order.revision > 0 && order.status === "open" ? (
-              <Button
-                variant="danger"
-                disabled={busy || Boolean(pending) || !ready}
-                onClick={() => setSheet("cancel")}
-              >
-                Cancel remaining demand
+    <section
+      className="so-screen sales-v2-order-editor"
+      data-figma-node={fromVisit ? "2464:13787" : "2464:13734"}
+    >
+      <TaskHeader
+        title={
+          order?.revision && !editing
+            ? "Order details"
+            : fromVisit && !id
+              ? "New Sales Order"
+              : "Sales order"
+        }
+        backIcon="invoice"
+        back={
+          params.get("actions") === "1"
+            ? `/sales/orders?id=${id}`
+            : "/sales/orders"
+        }
+      />
+      {order && ready && !editing && !pending && !error ? (
+        params.get("actions") === "1" ? (
+          <SalesOrderActions
+            order={order}
+            overview={overview}
+            onEdit={() => {
+              setRevisionSource(structuredClone(order));
+              setRevisionStage("edit");
+              setProductionImpacts([]);
+              setEditing(true);
+            }}
+            onCancel={() =>
+              router.replace(`/sales/orders?id=${order.id}&cancel=1`)
+            }
+          />
+        ) : (
+          <SalesOrderDetails
+            order={order}
+            overview={overview}
+            justSaved={params.get("saved") === "1"}
+          />
+        )
+      ) : (
+        <div className="so-body">
+          {error ? (
+            <div role="alert">
+              {error}
+              <Button disabled={busy} onClick={() => setAttempt((n) => n + 1)}>
+                Reload saved order
               </Button>
-            ) : null}
-            {history.length ? (
-              <details>
-                <summary>Order revision history</summary>
-                {history.map((revision) => (
-                  <p key={revision.revision}>
-                    Revision {revision.revision} · {revision.action} ·{" "}
-                    {revision.document.lines
-                      .map(
-                        (item) =>
-                          `${item.name}: instructions v${item.instructionVersion}`,
-                      )
-                      .join("; ")}
-                  </p>
+            </div>
+          ) : null}
+          {!ready && !error ? <p role="status">Opening Sales Order…</p> : null}
+          {pending ? (
+            <div role="status">
+              <p>
+                Save status is uncertain. Check the original request before
+                editing.
+              </p>
+              <Button
+                disabled={busy}
+                onClick={() => void submit(pending.action)}
+              >
+                Check original order save
+              </Button>
+            </div>
+          ) : null}
+          {order ? (
+            <>
+              {order.revision > 0 ? (
+                <p className="so-caption">
+                  {order.reference} · revision {order.revision} · {order.status}
+                </p>
+              ) : null}
+              {order.revision > 0 && !editing ? (
+                <div className="wf-order-actions">
+                  <Link
+                    className="tf-button tf-primary"
+                    href={`/sales/orders/fulfilment?id=${order.id}&entity=${entity}`}
+                  >
+                    Order fulfillment
+                  </Link>
+                  {order.status === "open" &&
+                  order.lines.some(
+                    (line) =>
+                      line.kind === "custom" &&
+                      line.fulfilment === "Make" &&
+                      line.quantity > line.invoiced + line.cancelled,
+                  ) ? (
+                    <Link
+                      className="tf-button tf-primary"
+                      href={`/production?section=orders&sourceOrder=${order.id}&entity=${entity}`}
+                    >
+                      Start production
+                    </Link>
+                  ) : null}
+                  <Button
+                    disabled={
+                      busy || Boolean(pending) || order.status !== "open"
+                    }
+                    onClick={() => setEditing(true)}
+                  >
+                    Edit sales order
+                  </Button>
+                </div>
+              ) : null}
+              <div className="so-customer">
+                <div>
+                  <small>CUSTOMER</small>
+                  <strong>
+                    {order.customer.name ||
+                      (fromVisit ? "Walk-in" : "Choose customer")}
+                  </strong>
+                  <span>
+                    {order.customer.phone
+                      ? `${fromVisit ? "Phone · " : ""}•••• ${order.customer.phone.slice(-4)}`
+                      : fromVisit && !order.customer.id
+                        ? "No customer selected"
+                        : "Phone optional"}
+                  </span>
+                </div>
+                <button disabled={locked} onClick={() => setSheet("customer")}>
+                  Change ›
+                </button>
+              </div>
+              <label className="so-date">
+                <span>NEEDED BY</span>
+                <span className="so-date-value">
+                  {invoiceDate(order.neededBy) || "Choose date"}
+                </span>
+                <input
+                  type="date"
+                  aria-label="Needed by"
+                  disabled={locked}
+                  value={order.neededBy}
+                  onChange={(e) =>
+                    change((d) => {
+                      d.neededBy = e.target.value;
+                    })
+                  }
+                />
+              </label>
+              <div className="so-section-heading">
+                <h2>Items</h2>
+                <span>{quantities?.ordered || 0} pieces</span>
+              </div>
+              {readyLines.length ? (
+                <button
+                  className="so-line so-ready-group"
+                  disabled={locked}
+                  aria-expanded={readyExpanded}
+                  onClick={() => setReadyExpanded(!readyExpanded)}
+                >
+                  <span className="so-neutral-preview">{readyQuantity}</span>
+                  <span className="so-line-description">
+                    <strong>Ready-made</strong>
+                    <small>
+                      {new Set(readyLines.map((l) => l.productId)).size}{" "}
+                      {new Set(readyLines.map((l) => l.productId)).size === 1
+                        ? "design"
+                        : "designs"}{" "}
+                      · {readyQuantity} pieces
+                    </small>
+                  </span>
+                  <span>
+                    <strong>
+                      {money(
+                        readyLines.reduce(
+                          (n, l) => n + l.quantity * l.estimatedRate,
+                          0,
+                        ),
+                      )}
+                    </strong>
+                    <small>{readyExpanded ? "Done" : "Edit ›"}</small>
+                  </span>
+                </button>
+              ) : null}
+              {order.lines
+                .filter((item) => item.kind !== "ready" || readyExpanded)
+                .map((item) => (
+                  <button
+                    className="so-line"
+                    key={item.id}
+                    disabled={locked}
+                    onClick={() => setLine(structuredClone(item))}
+                  >
+                    <span className="so-neutral-preview">
+                      {item.kind === "ready" ? item.quantity : "REF"}
+                    </span>
+                    <span className="so-line-description">
+                      <strong>{item.name}</strong>
+                      <small>
+                        {item.colour ? `${item.colour} · ` : ""}
+                        {item.quantity}{" "}
+                        {["pcs", "pc", "piece", "pieces"].includes(
+                          item.unit.toLowerCase(),
+                        )
+                          ? item.quantity === 1
+                            ? "piece"
+                            : "pieces"
+                          : item.unit}
+                      </small>
+                      <small>
+                        {item.fulfilment}
+                        {item.code ? ` · ${item.code}` : ""}
+                      </small>
+                    </span>
+                    <span>
+                      <strong>
+                        {money(item.quantity * item.estimatedRate)}
+                      </strong>
+                      <small>
+                        {editing
+                          ? "Edit ›"
+                          : `${item.invoiced} invoiced · ${item.quantity - item.invoiced - item.cancelled} remaining`}
+                      </small>
+                    </span>
+                  </button>
                 ))}
-              </details>
-            ) : null}
-          </>
-        ) : null}
-      </div>
+              {editing ? (
+                <div className="so-add-row">
+                  <button
+                    disabled={locked || !location}
+                    onClick={() => setSheet("catalogue")}
+                  >
+                    ＋ From catalogue
+                  </button>
+                  <button
+                    disabled={locked}
+                    onClick={() =>
+                      setLine({
+                        id: crypto.randomUUID(),
+                        kind: "custom",
+                        name: "",
+                        code: "",
+                        colour: "",
+                        quantity: 1,
+                        unit: "pcs",
+                        estimatedRate: 0,
+                        fulfilment: "Later",
+                        instructions: "",
+                        instructionVersion: 1,
+                        invoiced: 0,
+                        cancelled: 0,
+                      })
+                    }
+                  >
+                    ＋ Custom item
+                  </button>
+                </div>
+              ) : null}
+              {order.revision === 0 ? (
+                <button
+                  className="so-advance-row"
+                  disabled={locked}
+                  onClick={() => setSheet("advance")}
+                >
+                  <span>Advance</span>
+                  <span>
+                    {order.initialAdvance
+                      ? `${money(order.initialAdvance.amount)} · ${order.initialAdvance.method}`
+                      : "None · Add ›"}
+                  </span>
+                </button>
+              ) : null}
+              {order.revision > 0 && order.status === "open" ? (
+                <Button
+                  variant="danger"
+                  disabled={busy || Boolean(pending) || !ready}
+                  onClick={() =>
+                    router.replace(`/sales/orders?id=${order.id}&cancel=1`)
+                  }
+                >
+                  Cancel remaining demand
+                </Button>
+              ) : null}
+              {history.length ? (
+                <details>
+                  <summary>Order revision history</summary>
+                  {history.map((revision) => (
+                    <p key={revision.revision}>
+                      Revision {revision.revision} · {revision.action} ·{" "}
+                      {revision.document.lines
+                        .map(
+                          (item) =>
+                            `${item.name}: instructions v${item.instructionVersion}`,
+                        )
+                        .join("; ")}
+                    </p>
+                  ))}
+                </details>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+      )}
       {order?.status === "open" && editing ? (
         <footer className="so-footer">
           <strong>
@@ -507,25 +772,54 @@ function SalesOrderEditor({
           <Button
             variant="primary"
             disabled={locked}
-            onClick={() => void submit("save")}
+            onClick={() =>
+              order.customer.id ? void submit("save") : setSheet("customer")
+            }
           >
-            {busy ? "Saving…" : "Save sales order"}
+            {busy
+              ? "Saving…"
+              : order.customer.id
+                ? "Save sales order"
+                : "Choose customer"}
           </Button>
-          <small>Demand only · no stock reservation or invoice</small>
+          <small>
+            {!order.customer.id
+              ? "Choose a customer before saving a committed Sales Order."
+              : order.lines.some((line) => line.fulfilment === "Source")
+                ? "Supplier purchase is separate; stock enters on receipt"
+                : order.initialAdvance
+                  ? `Saves demand and one verified ${money(order.initialAdvance.amount)} advance; no inventory is sold`
+                  : fromVisit
+                    ? "Saving confirms customer demand; no inventory is sold yet"
+                    : "Production can be started from the saved order"}
+          </small>
         </footer>
       ) : null}
+      {sheet === "advance" && order ? (
+        <InitialOrderAdvance
+          value={order.initialAdvance}
+          busy={busy}
+          close={() => setSheet(null)}
+          stage={(value) =>
+            change((d) => {
+              if (value) d.initialAdvance = value;
+              else delete d.initialAdvance;
+            })
+          }
+        />
+      ) : null}
       {sheet === "customer" ? (
-        <Sheet title="Choose customer" onClose={() => setSheet(null)}>
-          <SalesCustomer
-            entity={entity}
-            select={(customer) => {
-              change((d) => {
-                d.customer = customer;
-              });
-              setSheet(null);
-            }}
-          />
-        </Sheet>
+        <SalesCustomer
+          entity={entity}
+          current={order?.customer.id}
+          close={() => setSheet(null)}
+          select={(customer) => {
+            change((d) => {
+              d.customer = customer;
+            });
+            setSheet(null);
+          }}
+        />
       ) : null}
       {sheet === "catalogue" ? (
         <Sheet title="From catalogue" onClose={() => setSheet(null)}>
@@ -556,7 +850,23 @@ function SalesOrderEditor({
           />
         </Sheet>
       ) : null}
-      {line ? (
+      {line?.kind === "custom" && order ? (
+        <OrderCustomItemSheet
+          entity={entity}
+          order={order.id}
+          line={line}
+          setLine={setLine}
+          onClose={() => setLine(null)}
+          onSave={() => {
+            change((d) => {
+              const index = d.lines.findIndex((item) => item.id === line.id);
+              if (index < 0) d.lines.push(line);
+              else d.lines[index] = line;
+            });
+            setLine(null);
+          }}
+        />
+      ) : line ? (
         <Sheet
           title={line.kind === "custom" ? "Custom item" : "Ready-made item"}
           onClose={() => setLine(null)}
@@ -668,24 +978,42 @@ function SalesOrderEditor({
           </div>
         </Sheet>
       ) : null}
-      {sheet === "cancel" ? (
+      {reviewImpact && order ? (
         <Sheet
-          title="Cancel remaining demand?"
-          onClose={() => {
-            if (!busy) setSheet(null);
-          }}
+          title="Review Production impact"
           paused={busy}
+          onClose={() => setReviewImpact(false)}
         >
           <p>
-            Only unbilled quantities are cancelled. Original order revisions and
-            invoices are retained. This does not refund or move stock.
+            These saved Production allocations keep their original instructions.
+            Existing Job Issues will not be changed. Production must review the
+            new customer request separately.
           </p>
+          {productionImpacts.map((impact) => (
+            <div key={impact.allocationId}>
+              <strong>
+                {order.lines.find((l) => l.id === impact.lineId)?.name}
+              </strong>
+              <small>Production plan {impact.productionOrderId}</small>
+              <p>
+                Original: {impact.original.instructions || "No text recorded"}
+              </p>
+              <p>
+                Requested: {impact.requested.instructions || "No text recorded"}
+              </p>
+            </div>
+          ))}
           <Button
-            variant="danger"
+            variant="primary"
             disabled={busy || Boolean(pending)}
-            onClick={() => void submit("cancel")}
+            onClick={() =>
+              void submit("save", {
+                revision: order.revision,
+                allocationIds: productionImpacts.map((i) => i.allocationId),
+              })
+            }
           >
-            Confirm cancellation
+            Save revision for Production review
           </Button>
         </Sheet>
       ) : null}

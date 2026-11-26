@@ -11,11 +11,19 @@ import {recoverInvoiceIngestions} from '../lib/server/invoice-ingestion';
 let stopped=false;process.on('SIGTERM',()=>{stopped=true;});process.on('SIGINT',()=>{stopped=true;});
 async function main(){
  const kind=process.env.THREADFLO_WORKER_KIND||'garment';if(kind!=='garment'&&kind!=='invoice')throw Error('THREADFLO_WORKER_KIND must be invoice or garment');
+ const localAcceptance=process.env.POST_PHASE7_AUTH_ACCEPTANCE==='1';
+ if(localAcceptance){
+  const target=new URL(process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL||'');
+  if(target.protocol!=='http:'||!['127.0.0.1','localhost'].includes(target.hostname)||target.port!=='55561'||target.pathname!=='/'||target.username||target.password||target.search||target.hash)throw Error('Local acceptance requires Supabase on loopback port 55561 only.');
+  const database=new URL(process.env.DATABASE_URL||'');
+  if(!['postgres:','postgresql:'].includes(database.protocol)||!['127.0.0.1','localhost'].includes(database.hostname)||database.port!=='55562'||database.pathname!=='/postgres'||database.username!=='postgres'||database.search||database.hash)throw Error('Local acceptance requires PostgreSQL on loopback port 55562/postgres only.');
+  if(process.env.THREADFLO_GARMENT_DATABASE_URL)throw Error('Local Supabase acceptance must use the real Supabase worker RPCs, not the local queue fixture.');
+ }
  const workerId=randomUUID();
  let stopHeartbeat:ReturnType<typeof setInterval>|undefined;
  if(!process.env.THREADFLO_GARMENT_DATABASE_URL){
   const expected=process.env.THREADFLO_EXPECTED_SUPABASE_REF,url=process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL;
-  if(!expected||!url||new URL(url).hostname!==`${expected}.supabase.co`)throw Error('Explicit worker project binding required; refusing to claim jobs.');
+  if(!localAcceptance&&(!expected||!url||new URL(url).hostname!==`${expected}.supabase.co`))throw Error('Explicit worker project binding required; refusing to claim jobs.');
   const capabilities=kind==='invoice'?null:JSON.parse((await promisify(execFile)(process.env.THREADFLO_VISION_PYTHON||'.venv-vision/bin/python',['scripts/garment-readiness.py'],{timeout:30000,maxBuffer:100000})).stdout);
   let publishing=false;
   const heartbeat=async()=>{if(publishing)return;publishing=true;try{const r=await createSupabaseAdminClient().from('product_worker_heartbeats').upsert({worker_id:workerId,version:'product-photo-integration-v1',capabilities,last_seen:new Date().toISOString()});if(r.error)console.error('[worker-readiness]',{status:'unavailable'});}finally{publishing=false;}};

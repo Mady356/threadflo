@@ -1,0 +1,517 @@
+   ▲ Next.js 15.5.19
+
+   Creating an optimized production build ...
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (102kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (250kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+ ⚠ Compiled with warnings in 1651ms
+
+./node_modules/@supabase/supabase-js/dist/index.mjs
+A Node.js API is used (process.version at line: 27) which is not supported in the Edge Runtime.
+Learn more: https://nextjs.org/docs/api-reference/edge-runtime
+
+Import trace for requested module:
+./node_modules/@supabase/supabase-js/dist/index.mjs
+./node_modules/@supabase/ssr/dist/module/createBrowserClient.js
+./node_modules/@supabase/ssr/dist/module/index.js
+./lib/supabase/middleware.ts
+
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ Compiled successfully in 59s
+   Linting and checking validity of types ...
+
+   We detected TypeScript in your project and reconfigured your tsconfig.json file for you.
+   The following suggested values were added to your tsconfig.json. These values can be changed to fit your project's needs:
+
+   	- include was updated to add '.next-integration/types/**/*.ts'
+
+ ⨯ ESLint: Plugin "@next/next" was conflicted between ".eslintrc.json » eslint-config-next/core-web-vitals » plugin:@next/next/core-web-vitals" and "../../../.eslintrc.json » eslint-config-next/core-web-vitals » plugin:@next/next/core-web-vitals".
+   Collecting page data ...
+   Generating static pages (0/327) ...
+   Generating static pages (81/327) 
+   Generating static pages (163/327) 
+   Generating static pages (245/327) 
+ ✓ Generating static pages (327/327)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                                     Size  First Load JS
+┌ ƒ /                                                        2.69 kB         177 kB
+├ ƒ /_not-found                                              1.01 kB         105 kB
+├ ƒ /accounting                                              3.44 kB         269 kB
+├ ƒ /add                                                     7.04 kB         270 kB
+├ ƒ /alterations                                               193 B         275 kB
+├ ƒ /api/auth/activate                                         954 B         105 kB
+├ ƒ /api/auth/me                                               954 B         105 kB
+├ ƒ /api/auth/provision                                        954 B         105 kB
+├ ƒ /api/auth/register                                         954 B         105 kB
+├ ƒ /api/auth/resend                                           954 B         105 kB
+├ ƒ /api/auth/signout                                          954 B         105 kB
+├ ƒ /api/bridge/agent/heartbeat                                954 B         105 kB
+├ ƒ /api/bridge/agent/logs                                     954 B         105 kB
+├ ƒ /api/bridge/agent/pair                                     954 B         105 kB
+├ ƒ /api/bridge/agent/poll                                     954 B         105 kB
+├ ƒ /api/bridge/agent/print-jobs/[id]                          954 B         105 kB
+├ ƒ /api/bridge/agent/sync-jobs/[id]                           954 B         105 kB
+├ ƒ /api/bridge/agent/token                                    954 B         105 kB
+├ ƒ /api/bridge/agent/workspace                                954 B         105 kB
+├ ƒ /api/bridge/cloud/worker                                   954 B         105 kB
+├ ƒ /api/bridge/devices/[id]                                   954 B         105 kB
+├ ƒ /api/bridge/devices/pairing-codes                          954 B         105 kB
+├ ƒ /api/bridge/diagnostics                                    954 B         105 kB
+├ ƒ /api/bridge/documents                                      954 B         105 kB
+├ ƒ /api/bridge/erp                                            954 B         105 kB
+├ ƒ /api/bridge/erp/[id]                                       954 B         105 kB
+├ ƒ /api/bridge/erp/[id]/identities                            954 B         105 kB
+├ ƒ /api/bridge/erp/[id]/receipts                              954 B         105 kB
+├ ƒ /api/bridge/erp/[id]/shop                                  954 B         105 kB
+├ ƒ /api/bridge/erp/financial-status                           954 B         105 kB
+├ ƒ /api/bridge/erp/post                                       954 B         105 kB
+├ ƒ /api/bridge/erp/purchases                                  954 B         105 kB
+├ ƒ /api/bridge/erp/supplier-payments                          954 B         105 kB
+├ ƒ /api/bridge/identities/search                              954 B         105 kB
+├ ƒ /api/bridge/jobs/[source]/[id]                             954 B         105 kB
+├ ƒ /api/bridge/onboarding                                     954 B         105 kB
+├ ƒ /api/bridge/preview                                        954 B         105 kB
+├ ƒ /api/bridge/print-jobs                                     954 B         105 kB
+├ ƒ /api/bridge/print-jobs/[id]                                954 B         105 kB
+├ ƒ /api/bridge/printers                                       954 B         105 kB
+├ ƒ /api/bridge/printers/[id]                                  954 B         105 kB
+├ ƒ /api/bridge/receipt-evidence/[id]                          954 B         105 kB
+├ ƒ /api/bridge/settings                                       954 B         105 kB
+├ ƒ /api/bridge/status                                         954 B         105 kB
+├ ƒ /api/bridge/sync                                           954 B         105 kB
+├ ƒ /api/bridge/sync-jobs/[id]                                 954 B         105 kB
+├ ƒ /api/bridge/templates                                      954 B         105 kB
+├ ƒ /api/bridge/templates/[id]                                 954 B         105 kB
+├ ƒ /api/bridge/zoho                                           954 B         105 kB
+├ ƒ /api/capture/assets                                        954 B         105 kB
+├ ƒ /api/capture/assets/[id]                                   954 B         105 kB
+├ ƒ /api/capture/assets/[id]/finalize                          954 B         105 kB
+├ ƒ /api/capture/assets/[id]/perspective                       954 B         105 kB
+├ ƒ /api/capture/invoices/start                                954 B         105 kB
+├ ƒ /api/capture/profiles                                      954 B         105 kB
+├ ƒ /api/capture/profiles/[id]                                 954 B         105 kB
+├ ƒ /api/capture/profiles/[id]/category                        954 B         105 kB
+├ ƒ /api/capture/profiles/[id]/visual-labels                   954 B         105 kB
+├ ƒ /api/capture/runs                                          954 B         105 kB
+├ ƒ /api/capture/runs/[id]                                     954 B         105 kB
+├ ƒ /api/capture/runs/[id]/breakdown                           954 B         105 kB
+├ ƒ /api/capture/selection                                     954 B         105 kB
+├ ƒ /api/colour-inventory                                      954 B         105 kB
+├ ƒ /api/colour-inventory/[id]/colour                          954 B         105 kB
+├ ƒ /api/communications/automations                            954 B         105 kB
+├ ƒ /api/communications/connection                             954 B         105 kB
+├ ƒ /api/communications/contacts                               954 B         105 kB
+├ ƒ /api/communications/contacts/[id]                          954 B         105 kB
+├ ƒ /api/communications/contacts/connect                       954 B         105 kB
+├ ƒ /api/communications/contacts/link                          954 B         105 kB
+├ ƒ /api/communications/conversations/[id]                     954 B         105 kB
+├ ƒ /api/communications/conversations/[id]/reply               954 B         105 kB
+├ ƒ /api/communications/conversations/[id]/seen                954 B         105 kB
+├ ƒ /api/communications/dev/simulate                           954 B         105 kB
+├ ƒ /api/communications/inbox                                  954 B         105 kB
+├ ƒ /api/communications/outbox/[id]                            954 B         105 kB
+├ ƒ /api/communications/production/jobs/[id]                   954 B         105 kB
+├ ƒ /api/communications/production/summary                     954 B         105 kB
+├ ƒ /api/communications/status                                 954 B         105 kB
+├ ƒ /api/communications/webhooks/whatsapp                      954 B         105 kB
+├ ƒ /api/demo/seed                                             954 B         105 kB
+├ ƒ /api/dev/local-session                                     954 B         105 kB
+├ ƒ /api/integrations/accounting/enqueue                       954 B         105 kB
+├ ƒ /api/integrations/zoho/callback                            954 B         105 kB
+├ ƒ /api/integrations/zoho/connect                             954 B         105 kB
+├ ƒ /api/integrations/zoho/disconnect                          954 B         105 kB
+├ ƒ /api/integrations/zoho/organizations                       954 B         105 kB
+├ ƒ /api/integrations/zoho/select-organization                 954 B         105 kB
+├ ƒ /api/integrations/zoho/status                              954 B         105 kB
+├ ƒ /api/integrations/zoho/test                                954 B         105 kB
+├ ƒ /api/intelligence/ask                                      954 B         105 kB
+├ ƒ /api/intelligence/evaluate                                 954 B         105 kB
+├ ƒ /api/intelligence/explore                                  954 B         105 kB
+├ ƒ /api/intelligence/improvement                              954 B         105 kB
+├ ƒ /api/intelligence/invoice                                  954 B         105 kB
+├ ƒ /api/intelligence/knowledge                                954 B         105 kB
+├ ƒ /api/intelligence/predictions                              954 B         105 kB
+├ ƒ /api/intelligence/workspace                                954 B         105 kB
+├ ƒ /api/internal/living-map/assessments                       954 B         105 kB
+├ ƒ /api/internal/living-map/graph                             954 B         105 kB
+├ ƒ /api/internal/living-map/nodes/[id]                        954 B         105 kB
+├ ƒ /api/internal/living-map/nodes/[id]/agent-context          954 B         105 kB
+├ ƒ /api/internal/living-map/nodes/[id]/metrics                954 B         105 kB
+├ ƒ /api/internal/living-map/overview                          954 B         105 kB
+├ ƒ /api/internal/ops/issues/[id]                              954 B         105 kB
+├ ƒ /api/internal/ops/prune                                    954 B         105 kB
+├ ƒ /api/internal/ops/signals                                  954 B         105 kB
+├ ƒ /api/internal/product-analysis                             954 B         105 kB
+├ ƒ /api/internal/product-capture-readiness                    954 B         105 kB
+├ ƒ /api/invoices/confirm                                      954 B         105 kB
+├ ƒ /api/invoices/drafts                                       954 B         105 kB
+├ ƒ /api/invoices/read                                         954 B         105 kB
+├ ƒ /api/item-code-lookup                                      954 B         105 kB
+├ ƒ /api/item-master                                           954 B         105 kB
+├ ƒ /api/item-naming                                           954 B         105 kB
+├ ƒ /api/observability/client-error                            954 B         105 kB
+├ ƒ /api/ocr                                                   954 B         105 kB
+├ ƒ /api/ocr/document                                          954 B         105 kB
+├ ƒ /api/ocr/invoice                                           954 B         105 kB
+├ ƒ /api/ocr/product-photo                                     954 B         105 kB
+├ ƒ /api/ocr/status                                            954 B         105 kB
+├ ƒ /api/onboarding/business                                   954 B         105 kB
+├ ƒ /api/onboarding/invitations                                954 B         105 kB
+├ ƒ /api/onboarding/invitations/[token]                        954 B         105 kB
+├ ƒ /api/onboarding/invitations/[token]/accept                 954 B         105 kB
+├ ƒ /api/onboarding/otp/send                                   954 B         105 kB
+├ ƒ /api/operational/migrate-local                             954 B         105 kB
+├ ƒ /api/operational/mutate                                    954 B         105 kB
+├ ƒ /api/operational/query                                     954 B         105 kB
+├ ƒ /api/production/home                                       954 B         105 kB
+├ ƒ /api/production/jobs/[id]                                  954 B         105 kB
+├ ƒ /api/production/media                                      954 B         105 kB
+├ ƒ /api/production/orders                                     954 B         105 kB
+├ ƒ /api/production/orders/amendments                          954 B         105 kB
+├ ƒ /api/production/orders/history                             954 B         105 kB
+├ ƒ /api/production/orders/media                               954 B         105 kB
+├ ƒ /api/production/products/search                            954 B         105 kB
+├ ƒ /api/production/receive-batch                              954 B         105 kB
+├ ƒ /api/production/receive-batch/prepare                      954 B         105 kB
+├ ƒ /api/production/slip                                       954 B         105 kB
+├ ƒ /api/production/stock/search                               954 B         105 kB
+├ ƒ /api/production/transfers                                  954 B         105 kB
+├ ƒ /api/production/transfers/media                            954 B         105 kB
+├ ƒ /api/production/workers/search                             954 B         105 kB
+├ ƒ /api/production/workspace                                  954 B         105 kB
+├ ƒ /api/products/[id]/catalog-lifecycle                       954 B         105 kB
+├ ƒ /api/products/[id]/passport                                954 B         105 kB
+├ ƒ /api/products/[id]/passport/legacy-photo/[media]           954 B         105 kB
+├ ƒ /api/products/[id]/passport/photo/[asset]                  954 B         105 kB
+├ ƒ /api/products/[id]/tax-profile                             954 B         105 kB
+├ ƒ /api/purchase-invoices/adjustments                         954 B         105 kB
+├ ƒ /api/purchase-invoices/credit-file                         954 B         105 kB
+├ ƒ /api/purchase-invoices/discard                             954 B         105 kB
+├ ƒ /api/purchase-invoices/identity                            954 B         105 kB
+├ ƒ /api/purchase-invoices/items                               954 B         105 kB
+├ ƒ /api/purchase-invoices/lifecycle                           954 B         105 kB
+├ ƒ /api/purchase-invoices/linked-records                      954 B         105 kB
+├ ƒ /api/purchase-invoices/masters                             954 B         105 kB
+├ ƒ /api/purchase-invoices/match                               954 B         105 kB
+├ ƒ /api/purchase-invoices/receiving                           954 B         105 kB
+├ ƒ /api/purchase-invoices/return-batch                        954 B         105 kB
+├ ƒ /api/purchase-invoices/return-origins                      954 B         105 kB
+├ ƒ /api/purchase-invoices/reversal                            954 B         105 kB
+├ ƒ /api/purchase-invoices/share-post                          954 B         105 kB
+├ ƒ /api/purchase-invoices/source                              954 B         105 kB
+├ ƒ /api/purchase-invoices/supplier-credit                     954 B         105 kB
+├ ƒ /api/purchase-invoices/tax-review                          954 B         105 kB
+├ ƒ /api/purchase-invoices/worklist                            954 B         105 kB
+├ ƒ /api/retail/colours                                        954 B         105 kB
+├ ƒ /api/retail/purchase-labels                                954 B         105 kB
+├ ƒ /api/sales/advance-aftercare                               954 B         105 kB
+├ ƒ /api/sales/amount-corrections                              954 B         105 kB
+├ ƒ /api/sales/catalogue                                       954 B         105 kB
+├ ƒ /api/sales/credit-history                                  954 B         105 kB
+├ ƒ /api/sales/credits                                         954 B         105 kB
+├ ƒ /api/sales/custody                                         954 B         105 kB
+├ ƒ /api/sales/custody/[id]/worker-receipt                     954 B         105 kB
+├ ƒ /api/sales/customer-balance                                954 B         105 kB
+├ ƒ /api/sales/customer-permission                             954 B         105 kB
+├ ƒ /api/sales/customer-profile                                954 B         105 kB
+├ ƒ /api/sales/customer-verification                           954 B         105 kB
+├ ƒ /api/sales/customers                                       954 B         105 kB
+├ ƒ /api/sales/drafts                                          954 B         105 kB
+├ ƒ /api/sales/exchange-links                                  954 B         105 kB
+├ ƒ /api/sales/fulfilment                                      954 B         105 kB
+├ ƒ /api/sales/home                                            954 B         105 kB
+├ ƒ /api/sales/invoices                                        954 B         105 kB
+├ ƒ /api/sales/media                                           954 B         105 kB
+├ ƒ /api/sales/order-attachments                               954 B         105 kB
+├ ƒ /api/sales/order-media                                     954 B         105 kB
+├ ƒ /api/sales/orders                                          954 B         105 kB
+├ ƒ /api/sales/pieces                                          954 B         105 kB
+├ ƒ /api/sales/refunds                                         954 B         105 kB
+├ ƒ /api/sales/return-disposition                              954 B         105 kB
+├ ƒ /api/sales/return-documents                                954 B         105 kB
+├ ƒ /api/sales/visits                                          954 B         105 kB
+├ ƒ /api/sales/visits/[id]/eway                                954 B         105 kB
+├ ƒ /api/sales/visits/[id]/invoice                             954 B         105 kB
+├ ƒ /api/sales/visits/[id]/invoice/pages                       954 B         105 kB
+├ ƒ /api/sales/visits/[id]/receipts/[event]                    954 B         105 kB
+├ ƒ /api/share/authorize                                       954 B         105 kB
+├ ƒ /api/share/production/jobs/[id]/receipt                    954 B         105 kB
+├ ƒ /api/share/production/jobs/[id]/slip                       954 B         105 kB
+├ ƒ /api/share/products                                        954 B         105 kB
+├ ƒ /api/support/issues                                        954 B         105 kB
+├ ƒ /api/team                                                  954 B         105 kB
+├ ƒ /api/team/active                                           954 B         105 kB
+├ ƒ /api/team/invitations/[id]                                 954 B         105 kB
+├ ƒ /api/team/members/[userId]                                 954 B         105 kB
+├ ƒ /api/uploads                                               954 B         105 kB
+├ ƒ /api/uploads/file/[businessId]/[id]                        954 B         105 kB
+├ ƒ /api/vision/documents                                      954 B         105 kB
+├ ƒ /api/vision/documents/[id]                                 954 B         105 kB
+├ ƒ /api/vision/documents/cleanup                              954 B         105 kB
+├ ƒ /api/vision/documents/extract                              954 B         105 kB
+├ ƒ /api/vision/documents/reserve                              954 B         105 kB
+├ ƒ /api/vision/extractions/[id]                               954 B         105 kB
+├ ƒ /api/vision/ingestions/[id]                                954 B         105 kB
+├ ƒ /api/vision/products/analyze                               954 B         105 kB
+├ ƒ /api/vision/products/confirm                               954 B         105 kB
+├ ƒ /api/visual-decomposition/catalog                          954 B         105 kB
+├ ƒ /api/visual-decomposition/corrections                      954 B         105 kB
+├ ƒ /api/visual-decomposition/draft                            954 B         105 kB
+├ ƒ /api/visual-decomposition/fixtures/[id]/annotations        954 B         105 kB
+├ ƒ /api/visual-decomposition/jobs                             954 B         105 kB
+├ ƒ /api/visual-decomposition/jobs/[id]                        954 B         105 kB
+├ ƒ /api/visual-decomposition/photos                           954 B         105 kB
+├ ƒ /api/visual-decomposition/photos/[businessId]/[imageId]    954 B         105 kB
+├ ƒ /api/visual-decomposition/photos/associate                 954 B         105 kB
+├ ƒ /api/visual-decomposition/photos/reconcile                 954 B         105 kB
+├ ƒ /api/visual-decomposition/refine                           954 B         105 kB
+├ ƒ /api/visual-decomposition/session                          954 B         105 kB
+├ ƒ /api/visual-decomposition/similarity                       954 B         105 kB
+├ ƒ /api/webhooks/zoho                                         954 B         105 kB
+├ ƒ /api/workspace/bootstrap                                   954 B         105 kB
+├ ƒ /api/workspace/business-details                            954 B         105 kB
+├ ƒ /api/workspace/contacts                                    954 B         105 kB
+├ ƒ /api/workspace/customers                                   954 B         105 kB
+├ ƒ /api/workspace/employees                                   954 B         105 kB
+├ ƒ /api/workspace/employees/history                           954 B         105 kB
+├ ƒ /api/workspace/locations                                   954 B         105 kB
+├ ƒ /api/workspace/party-account                               954 B         105 kB
+├ ƒ /api/workspace/production-records                          954 B         105 kB
+├ ƒ /api/workspace/stock                                       954 B         105 kB
+├ ƒ /api/workspace/worker-records                              954 B         105 kB
+├ ƒ /approvals                                                 198 B         275 kB
+├ ƒ /auth/callback                                             954 B         105 kB
+├ ƒ /auth/recovery                                             998 B         190 kB
+├ ƒ /auth/reset-password                                     1.29 kB         190 kB
+├ ƒ /boards                                                    954 B         105 kB
+├ ƒ /bridge                                                    145 B         122 kB
+├ ƒ /bridge/activity                                           954 B         105 kB
+├ ƒ /bridge/devices                                            954 B         105 kB
+├ ƒ /bridge/download                                           927 B         111 kB
+├ ƒ /bridge/erp                                                144 B         122 kB
+├ ƒ /bridge/erp/[id]                                         9.02 kB         127 kB
+├ ƒ /bridge/erp/[id]/identities                              3.62 kB         114 kB
+├ ƒ /bridge/erp/[id]/receipts                                 2.4 kB         113 kB
+├ ƒ /bridge/erp/[id]/shop                                      175 B         109 kB
+├ ƒ /bridge/erp/add                                            954 B         105 kB
+├ ƒ /bridge/print-requests/[id]                              1.32 kB         119 kB
+├ ƒ /bridge/printers                                           144 B         122 kB
+├ ƒ /bridge/printers/add                                       954 B         105 kB
+├ ƒ /bridge/printers/templates/[id]                            954 B         105 kB
+├ ƒ /bridge/settings                                           954 B         105 kB
+├ ƒ /bridge/setup                                              954 B         105 kB
+├ ƒ /catalogue                                                 954 B         105 kB
+├ ƒ /customer/login                                          1.42 kB         264 kB
+├ ƒ /customer/me                                               615 B         108 kB
+├ ƒ /customers                                                 197 B         275 kB
+├ ƒ /design-review                                           54.6 kB         159 kB
+├ ƒ /discover                                                  954 B         105 kB
+├ ƒ /exports                                                   954 B         105 kB
+├ ƒ /finance                                                   954 B         105 kB
+├ ƒ /flow                                                    6.42 kB         282 kB
+├ ƒ /gst                                                       194 B         275 kB
+├ ○ /icon.svg                                                    0 B            0 B
+├ ƒ /insights                                                  954 B         105 kB
+├ ƒ /intelligence                                            25.1 kB         221 kB
+├ ƒ /intelligence/evaluate                                   4.42 kB         193 kB
+├ ƒ /intelligence/insights/[id]                                218 B         299 kB
+├ ƒ /intelligence/reports/[id]                                 218 B         299 kB
+├ ƒ /internal/ops                                            2.24 kB         191 kB
+├ ƒ /inventory                                                 231 B         222 kB
+├ ƒ /inventory/items/[id]                                    7.68 kB         273 kB
+├ ƒ /inventory/movements                                       328 B         306 kB
+├ ƒ /inventory/overview                                        324 B         306 kB
+├ ƒ /inventory/product-passport                                325 B         306 kB
+├ ƒ /inventory/stock                                           324 B         306 kB
+├ ƒ /inventory/wip                                             323 B         306 kB
+├ ƒ /inward                                                    954 B         105 kB
+├ ƒ /issue                                                     196 B         275 kB
+├ ƒ /jobwork                                                   954 B         105 kB
+├ ƒ /join/[token]                                            2.38 kB         191 kB
+├ ƒ /legacy                                                    954 B         105 kB
+├ ƒ /login                                                     152 B         192 kB
+├ ƒ /logout                                                  1.21 kB         175 kB
+├ ƒ /marketing-preview                                       1.96 kB         106 kB
+├ ƒ /master                                                  16.9 kB         276 kB
+├ ƒ /materials                                                 197 B         275 kB
+├ ƒ /messages                                                4.15 kB         264 kB
+├ ƒ /more                                                    3.31 kB         278 kB
+├ ƒ /more/audit                                                233 B         301 kB
+├ ƒ /more/communications                                       954 B         105 kB
+├ ƒ /more/communications/automations                           954 B         105 kB
+├ ƒ /more/communications/c/[id]                                954 B         105 kB
+├ ƒ /more/communications/contacts                              954 B         105 kB
+├ ƒ /more/communications/settings                              954 B         105 kB
+├ ƒ /more/customers                                           6.3 kB         198 kB
+├ ƒ /more/customers/[id]                                      6.3 kB         198 kB
+├ ƒ /more/customers/[id]/account                               162 B         211 kB
+├ ƒ /more/customers/legacy                                   1.21 kB         298 kB
+├ ƒ /more/import-export                                        233 B         301 kB
+├ ƒ /more/integrations                                       2.83 kB         191 kB
+├ ƒ /more/integrations/[id]                                   3.7 kB         192 kB
+├ ƒ /more/integrations/tally                                   231 B         301 kB
+├ ƒ /more/integrations/whatsapp                                231 B         301 kB
+├ ƒ /more/integrations/zoho                                    954 B         105 kB
+├ ƒ /more/items/[id]                                           250 B         330 kB
+├ ƒ /more/items/[id]/edit                                      250 B         330 kB
+├ ƒ /more/karigars                                             257 B         330 kB
+├ ƒ /more/locations                                            158 B         197 kB
+├ ƒ /more/locations/[id]                                       158 B         197 kB
+├ ƒ /more/naming-logic                                         197 B         198 kB
+├ ƒ /more/naming-logic/labels                                2.18 kB         200 kB
+├ ƒ /more/parties/[id]                                         247 B         330 kB
+├ ƒ /more/parties/[id]/account                                 163 B         211 kB
+├ ƒ /more/product-analysis                                   4.82 kB         179 kB
+├ ƒ /more/production                                         3.22 kB         192 kB
+├ ƒ /more/production/source/[kind]/[id]                      3.45 kB         192 kB
+├ ƒ /more/products                                             257 B         330 kB
+├ ƒ /more/products/[id]                                        250 B         330 kB
+├ ƒ /more/products/[id]/journey                              7.35 kB         196 kB
+├ ƒ /more/products/new                                         250 B         330 kB
+├ ƒ /more/products/stock-move                                1.96 kB         200 kB
+├ ƒ /more/purchases                                            165 B         208 kB
+├ ƒ /more/purchases/[id]                                     4.46 kB         200 kB
+├ ƒ /more/return-approvals                                    2.4 kB         191 kB
+├ ƒ /more/settings                                           2.01 kB         191 kB
+├ ƒ /more/settings/bridge                                    1.74 kB         190 kB
+├ ƒ /more/settings/bridge/shop                               1.76 kB         195 kB
+├ ƒ /more/settings/bridge/zoho                               5.64 kB         194 kB
+├ ƒ /more/settings/business                                   7.6 kB         196 kB
+├ ƒ /more/settings/documents                                   231 B         301 kB
+├ ƒ /more/smart-capture-test                                 3.34 kB         381 kB
+├ ƒ /more/staff                                                257 B         330 kB
+├ ƒ /more/stock-movements                                    4.43 kB         193 kB
+├ ƒ /more/suppliers                                            257 B         330 kB
+├ ƒ /more/team                                               1.77 kB         277 kB
+├ ƒ /more/unavailable                                          421 B         189 kB
+├ ƒ /more/users                                                233 B         301 kB
+├ ƒ /more/users/[id]                                           233 B         301 kB
+├ ƒ /more/vision-lab                                         8.56 kB         189 kB
+├ ƒ /my-work                                                   59 kB         324 kB
+├ ƒ /onboarding                                                954 B         105 kB
+├ ƒ /orders                                                    954 B         105 kB
+├ ƒ /os                                                        954 B         105 kB
+├ ƒ /owner                                                   1.48 kB         283 kB
+├ ƒ /owner/ask                                               4.14 kB         281 kB
+├ ƒ /owner/customers                                           296 B         286 kB
+├ ƒ /owner/decisions                                         2.23 kB         274 kB
+├ ƒ /owner/insights/[id]                                      4.5 kB         283 kB
+├ ƒ /owner/inventory                                         1.26 kB         283 kB
+├ ƒ /owner/inventory/ageing                                  4.32 kB         283 kB
+├ ƒ /owner/inventory/items                                   1.86 kB         284 kB
+├ ƒ /owner/inventory/items/[id]                              5.46 kB         284 kB
+├ ƒ /owner/more                                              2.22 kB         274 kB
+├ ƒ /owner/production                                          295 B         286 kB
+├ ƒ /owner/reports/[key]                                     1.83 kB         284 kB
+├ ƒ /owner/sales                                               294 B         286 kB
+├ ƒ /owner/suppliers                                           294 B         286 kB
+├ ƒ /payments                                                  194 B         275 kB
+├ ƒ /print/alteration-request/[id]                           1.31 kB         261 kB
+├ ƒ /print/barcode-labels/[id]                               2.22 kB         266 kB
+├ ƒ /print/barcode/[id]                                      2.23 kB         266 kB
+├ ƒ /print/barcodes                                           1.2 kB         265 kB
+├ ƒ /print/credit-note/[id]                                  1.39 kB         261 kB
+├ ƒ /print/debit-note/[id]                                   2.22 kB         265 kB
+├ ƒ /print/godown-transfer/[id]                               1.7 kB         261 kB
+├ ƒ /print/job-issue/[id]                                    2.27 kB         262 kB
+├ ƒ /print/job-receive/[id]                                  2.14 kB         262 kB
+├ ƒ /print/person-id/[id]                                    2.07 kB         262 kB
+├ ƒ /print/production/[id]                                    2.8 kB         191 kB
+├ ƒ /print/purchase-entry/[id]                               6.01 kB         292 kB
+├ ƒ /print/purchase-return/[id]                              2.18 kB         265 kB
+├ ƒ /print/sale-invoice/[id]                                 2.28 kB         265 kB
+├ ƒ /print/sales-return/[id]                                 1.62 kB         261 kB
+├ ƒ /print/sales-visit/[id]                                    995 B         105 kB
+├ ƒ /production                                                191 B         284 kB
+├ ƒ /production/analysis                                       954 B         105 kB
+├ ƒ /production/finished-goods-tagging                         954 B         105 kB
+├ ƒ /production/godown-transfer                                191 B         284 kB
+├ ƒ /production/job-issue                                      191 B         284 kB
+├ ƒ /production/job-receive                                    191 B         284 kB
+├ ƒ /production/jobs/[id]                                    1.49 kB         288 kB
+├ ƒ /production/passport/[id]                                15.4 kB         289 kB
+├ ƒ /production/qc-correction                                  954 B         105 kB
+├ ƒ /production/timeline                                       954 B         105 kB
+├ ƒ /production/wip                                            954 B         105 kB
+├ ƒ /products                                                6.49 kB         274 kB
+├ ƒ /products/[id]                                             34 kB         297 kB
+├ ƒ /products/[id]/passport                                  35.8 kB         241 kB
+├ ƒ /products/new                                              954 B         105 kB
+├ ƒ /profiles                                                  284 B         274 kB
+├ ƒ /profiles/[id]                                           8.12 kB         278 kB
+├ ƒ /profiles/customers                                        296 B         274 kB
+├ ƒ /profiles/dyers                                            294 B         274 kB
+├ ƒ /profiles/finishers                                        294 B         274 kB
+├ ƒ /profiles/karigars                                         296 B         274 kB
+├ ƒ /profiles/manufacturers                                    298 B         274 kB
+├ ƒ /profiles/staff                                            292 B         274 kB
+├ ƒ /profiles/suppliers                                        296 B         274 kB
+├ ƒ /profiles/tailors                                          295 B         274 kB
+├ ƒ /purchase                                                  165 B         208 kB
+├ ƒ /purchase/analysis                                         954 B         105 kB
+├ ƒ /purchase/credit-notes                                     954 B         105 kB
+├ ƒ /purchase/debit-notes                                      954 B         105 kB
+├ ƒ /purchase/inventory-master                                 231 B         222 kB
+├ ƒ /purchase/inventory-master/[id]                            227 B         222 kB
+├ ƒ /purchase/inventory-master/add                             226 B         222 kB
+├ ƒ /purchase/purchase-entry                                   477 B         435 kB
+├ ƒ /purchase/purchase-returns                               19.5 kB         227 kB
+├ ƒ /purchase/purchases                                        954 B         105 kB
+├ ƒ /purchase/reverse                                          265 B         434 kB
+├ ƒ /purchases                                                 197 B         275 kB
+├ ƒ /r/[id]                                                    265 B         434 kB
+├ ƒ /rates                                                     193 B         275 kB
+├ ƒ /receive                                                   196 B         275 kB
+├ ƒ /reports                                                   197 B         275 kB
+├ ƒ /requests                                                  196 B         275 kB
+├ ƒ /retail                                                    954 B         105 kB
+├ ƒ /sales                                                     220 B         318 kB
+├ ƒ /sales/alterations                                         954 B         105 kB
+├ ƒ /sales/analysis                                            954 B         105 kB
+├ ƒ /sales/catalogue                                           954 B         105 kB
+├ ƒ /sales/corrections                                       14.5 kB         203 kB
+├ ƒ /sales/customer-account                                   8.6 kB         197 kB
+├ ƒ /sales/customer-feedback                                   954 B         105 kB
+├ ƒ /sales/customers/[id]                                    5.23 kB         268 kB
+├ ƒ /sales/discount-approval                                   954 B         105 kB
+├ ƒ /sales/drafts                                            6.13 kB         202 kB
+├ ƒ /sales/history                                           7.45 kB         203 kB
+├ ƒ /sales/orders                                            23.5 kB         229 kB
+├ ƒ /sales/orders/fulfilment                                 30.4 kB         245 kB
+├ ƒ /sales/record-sale                                         219 B         318 kB
+├ ƒ /sales/refunds                                           8.23 kB         200 kB
+├ ƒ /sales/sales-returns                                     16.8 kB         325 kB
+├ ƒ /sales/services                                          12.2 kB         210 kB
+├ ƒ /scan                                                    3.53 kB         278 kB
+├ ƒ /search                                                  5.04 kB         292 kB
+├ ƒ /sell                                                      954 B         105 kB
+├ ƒ /settings                                                  33 kB         299 kB
+├ ƒ /settings/bridge                                           954 B         105 kB
+├ ƒ /settings/integrations                                     954 B         105 kB
+├ ƒ /settings/phase-readiness                                2.11 kB         114 kB
+├ ƒ /setup                                                   1.47 kB         190 kB
+├ ƒ /signup                                                    153 B         192 kB
+├ ƒ /stock                                                     954 B         105 kB
+├ ƒ /supplier-products                                         196 B         275 kB
+├ ƒ /transfer                                                  197 B         275 kB
+├ ƒ /vocabulary                                                954 B         105 kB
+├ ƒ /welcome                                                   954 B         105 kB
+└ ƒ /work                                                      954 B         105 kB
++ First Load JS shared by all                                 104 kB
+  ├ chunks/31255-a5e2329efa4925e2.js                           46 kB
+  ├ chunks/4bd1b696-bad92808725a934a.js                      54.2 kB
+  └ other shared chunks (total)                              4.03 kB
+
+
+ƒ Middleware                                                 93.2 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+EXIT 0

@@ -1,0 +1,9 @@
+ok - migration 089 applies and replays
+ok - identical assessment is stored once
+ok - constraints refuse unverified execution, causal claims and bad references
+ok - assessments are immutable
+ok - store users and anon cannot read or write assessments or events
+ok - engagement events reuse ops_events idempotency per business
+ok - existing retention runs unchanged and leaves assessments alone
+ok - assessments are removed with their business
+living map db tests passed

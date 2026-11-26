@@ -1,0 +1,1870 @@
+diff --git a/app/api/purchase-invoices/worklist/route.ts b/app/api/purchase-invoices/worklist/route.ts
+index 032d285..7dfd593 100644
+--- a/app/api/purchase-invoices/worklist/route.ts
++++ b/app/api/purchase-invoices/worklist/route.ts
+@@ -9,19 +9,22 @@ import { AuthError, authErrorResponse } from "@/lib/server/auth";
+ import { assertCaptureAccess } from "@/lib/server/capture-access";
+ import {boundedBody} from '@/lib/server/vision-storage';
+ import {searchPurchaseWorklist} from '@/lib/server/purchase-home-search';
++import {enrichPurchaseRecords} from '@/lib/server/purchase-records-summary';
+ /** Read-only paginated worklist. POST keeps local IDs out of URL/logs. */
+ export async function POST(request: Request) {
+   try {
+     const actor = await requireOperationalActor();
+     assertOperationRole(actor.role, 'purchase_inward');
+-    const {entity, stage, offset = 0, localIds = [], search = '', returnsOnly=false} = await (await boundedBody(request, 65536)).json();
++    const {entity, stage, offset = 0, localIds = [], search = '', returnsOnly=false, recordsOnly=false} = await (await boundedBody(request, 65536)).json();
+     if(typeof returnsOnly!=='boolean'||returnsOnly&&stage==='draft')throw new AuthError('Invalid return list.',400);
++    if(typeof recordsOnly!=='boolean'||recordsOnly&&(stage==='draft'||returnsOnly))throw new AuthError('Invalid Purchase records list.',400);
+     if(typeof search!=='string'||search.length>100)throw new AuthError('Invalid purchase search.',400);
+     if (typeof entity !== 'string' || !UUID.test(entity) || !['draft','received','posted'].includes(stage) || !Number.isInteger(offset) || offset < 0 || offset > 100000 || !Array.isArray(localIds) || localIds.length > 500 || localIds.some(id => typeof id !== 'string' || id.length > 100)) throw new AuthError('Invalid worklist page.', 400);
+     const db = createSupabaseAdminClient();
+     await assertCaptureAccess(db, actor, entity, 'invoice');
+     const result = search.trim()?{data:await searchPurchaseWorklist(db,actor,entity,stage,search,offset),error:null}:await db.rpc('purchase_worklist_page', {p_business: actor.businessId, p_actor: actor.userId, p_entity: entity, p_stage: stage, p_offset: offset, p_local_ids: localIds});
+     if (result.error) throw new AuthError('Purchase summaries unavailable. Apply migration 049 and retry. Device drafts are retained.', 503);
++    if(recordsOnly)return NextResponse.json({...result.data,receipts:await enrichPurchaseRecords(db,actor,entity,result.data.receipts||[])},{headers:{'Cache-Control':'private, no-store'}});
+     if(returnsOnly){
+       const receipts=result.data.receipts||[],eligible=receipts.length?await db.rpc('purchase_return_eligible_ids',{p_business:actor.businessId,p_group:actor.businessGroupId,p_actor:actor.userId,p_ids:receipts.map((receipt:any)=>receipt.purchase_id)}):{data:[],error:null};if(eligible.error)throw new AuthError('Eligible return purchases unavailable. Install the reviewed Purchase return migration.',503);
+       const rows=receipts.filter((receipt:any)=>(eligible.data||[]).includes(receipt.purchase_id));
+diff --git a/components/threadflo/PurchaseInvoiceDocument.tsx b/components/threadflo/PurchaseInvoiceDocument.tsx
+index e0550b9..6beac91 100644
+--- a/components/threadflo/PurchaseInvoiceDocument.tsx
++++ b/components/threadflo/PurchaseInvoiceDocument.tsx
+@@ -24,6 +24,8 @@ export type InvoiceParty = {
+ type Props = {
+   doc: VoucherDocument;
+   preview?: boolean;
++  compactPreview?: boolean;
++  singlePagePreview?: boolean;
+   supplier?: InvoiceParty;
+   buyer?: InvoiceParty;
+   location?: string;
+@@ -38,6 +40,8 @@ type Props = {
+ export function PurchaseInvoiceDocument({
+   doc,
+   preview = false,
++  compactPreview = false,
++  singlePagePreview = false,
+   supplier,
+   buyer,
+   location,
+@@ -51,7 +55,25 @@ export function PurchaseInvoiceDocument({
+     inter = invoiceInterstate(doc),
+     h = doc.h,
+     stage = purchaseStage(doc);
+-  const show = (key: string, fallback = "—") => String(h[key] || fallback);
++  const show = (key: string, fallback = "—") => String(compactPreview
++    ? h[key] == null || h[key] === '' ? fallback : h[key]
++    : h[key] || fallback);
++  const date = (value: string) => {
++    const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : null;
++    return parsed && Number.isFinite(parsed.getTime())
++      ? parsed.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric', timeZone:'UTC' })
++      : value;
++  };
++  const summaryMoney = (value: number) => `₹${value.toLocaleString('en-IN', {
++    minimumFractionDigits: Number.isInteger(Math.round(value * 100) / 100) ? 0 : 2,
++    maximumFractionDigits: 2,
++  })}`;
++  const quantities = new Map<string, number>();
++  if (compactPreview) for (const line of doc.lines) {
++    const unit = String(line.unit || 'units');
++    quantities.set(unit, (quantities.get(unit) || 0) + number(line.qty));
++  }
++  const compactQuantity = [...quantities].map(([unit, quantity]) => `${Math.round(quantity * 1000) / 1000} ${unit}`).join(' / ');
+   const region = (key: string, label: string, children: ReactNode) => (
+     <section
+       key={key}
+@@ -90,7 +112,7 @@ export function PurchaseInvoiceDocument({
+   const charge = (label: string, value: number) => (
+     <div className="pi-charge" key={label}>
+       <span>{label}</span>
+-      <span>{taxMoney(value)}</span>
++      <span>{taxMoney(compactPreview && Math.abs(value) < .005 ? 0 : value)}</span>
+     </div>
+   );
+   const variants = (id: string) => {
+@@ -125,7 +147,7 @@ export function PurchaseInvoiceDocument({
+           </div>
+           <h1>{preview ? "Purchase entry" : "Purchase invoice"}</h1>
+           <div className="pi-document-stage">
+-            <span>{show("vchr", "Draft")}</span>
++            <span>{compactPreview ? h.vchr && h.vchr !== 'Auto on confirmation' ? String(h.vchr) : String(h.bill_no || '') : show("vchr", "Draft")}</span>
+             {!preview ? (
+               <small>
+                 {stage === "draft"
+@@ -140,12 +162,13 @@ export function PurchaseInvoiceDocument({
+           </div>
+         </div>
+         <div className="pi-buyer">
+-          <label>Bill to · receiver</label>
+-          <strong>{buyer?.name || "Your business"}</strong>
+-          <p>{buyer?.address || "Address not recorded"}</p>
++          <label>{compactPreview ? 'BILL TO / BUYING BUSINESS' : 'Bill to · receiver'}</label>
++          <strong>{buyer?.name || (compactPreview ? String(h.buyer_name || '') : '') || "Your business"}</strong>
++          <p>{buyer?.address || (compactPreview ? String(h.buyer_address || '') : '') || "Address not recorded"}</p>
+           <p>
+-            {buyer?.location || ""} · GSTIN{" "}
+-            <b>{show("buyer_gstin", buyer?.gstin || "—")}</b>
++            {compactPreview
++              ? [String(h.buyer_phone || buyer?.phone || ''), `GSTIN ${show('buyer_gstin', buyer?.gstin || '—')}`].filter(Boolean).join(' · ')
++              : <>{buyer?.location || ""} · GSTIN <b>{show("buyer_gstin", buyer?.gstin || "—")}</b></>}
+           </p>
+         </div>
+       </header>
+@@ -194,10 +217,10 @@ export function PurchaseInvoiceDocument({
+             <label>Invoice details</label>
+             <dl className="pi-meta">
+               {[
+-                ["Supplier invoice no.", show("bill_no")],
+-                ["Invoice date", show("date")],
++                [compactPreview ? "Supplier invoice" : "Supplier invoice no.", show("bill_no")],
++                ["Invoice date", compactPreview ? date(show("date")) : show("date")],
+                 ...(preview
+-                  ? [["Entry date", show("entry_date", show("date"))]]
++                  ? [["Entry date", compactPreview ? date(show("entry_date", show("date"))) : show("entry_date", show("date"))]]
+                   : []),
+                 [
+                   "Place of supply",
+@@ -290,12 +313,12 @@ export function PurchaseInvoiceDocument({
+                 {number(line.qty)}
+                 <small>{line.unit || "pcs"}</small>
+               </span>
+-              <span>{number(line.rate).toLocaleString("en-IN")}</span>
++              <span>{compactPreview ? taxMoney(number(line.rate)) : number(line.rate).toLocaleString("en-IN")}</span>
+               <span>
+                 {preview ? `${number(line.disc)}%` : line.taxable.toFixed(2)}
+               </span>
+               <span>{number(line.gst)}%</span>
+-              <b>{line.amount.toFixed(2)}</b>
++              <b>{compactPreview ? taxMoney(line.amount) : line.amount.toFixed(2)}</b>
+             </div>,
+           ),
+         )}
+@@ -313,14 +336,12 @@ export function PurchaseInvoiceDocument({
+           <span />
+           <b>Total</b>
+           <span />
+-          <b>{t.qty}</b>
++          <b>{compactPreview ? compactQuantity : t.qty}</b>
+           <span />
+-          <b>{t.goodsTaxable.toFixed(2)}</b>
++          <b>{compactPreview ? '' : t.goodsTaxable.toFixed(2)}</b>
+           <span />
+           <b>
+-            {(t.goodsTaxable + t.lines.reduce((n, l) => n + l.tax, 0)).toFixed(
+-              2,
+-            )}
++            {compactPreview ? taxMoney(t.goodsTaxable + t.lines.reduce((n, l) => n + l.tax, 0)) : (t.goodsTaxable + t.lines.reduce((n, l) => n + l.tax, 0)).toFixed(2)}
+           </b>
+         </div>
+       </div>
+@@ -328,8 +349,11 @@ export function PurchaseInvoiceDocument({
+         "transport",
+         "transport",
+         <>
+-          <label>Transport</label>
+-          <div className="pi-transport">
++          <label>{compactPreview ? 'Transport · if provided' : 'Transport'}</label>
++          {compactPreview ? <div className="pi-preview-transport">
++            <p>{`Transporter: ${show('transporter')}     LR no.: ${show('lr_no')}     LR date: ${date(show('lr_date'))}     Vehicle: ${show('vehicle')}`}</p>
++            <p>{`E-way bill: ${show('eway')}     Packages: ${show('parcels')}     Weight: ${show('weight')}${h.weight ? ' kg' : ''}`}</p>
++          </div> : <div className="pi-transport">
+             {[
+               ["transporter", "Transporter"],
+               ["lr_no", "LR no."],
+@@ -344,7 +368,7 @@ export function PurchaseInvoiceDocument({
+                 <b>{show(key)}</b>
+               </div>
+             ))}
+-          </div>
++          </div>}
+         </>,
+       )}
+       <div className="pi-lower">
+@@ -382,42 +406,42 @@ export function PurchaseInvoiceDocument({
+                   {invoiceTaxSummary(doc).map((row) => (
+                     <tr key={`${row.hsn}:${row.rate}`}>
+                       <td>{row.hsn}</td>
+-                      <td>{row.taxable.toFixed(2)}</td>
++                      <td>{compactPreview ? summaryMoney(row.taxable) : row.taxable.toFixed(2)}</td>
+                       {!preview ? <td>{row.rate}%</td> : null}
+                       {!preview || inter ? (
+-                        <td>{(inter ? row.tax : 0).toFixed(2)}</td>
++                        <td>{compactPreview ? summaryMoney(inter ? row.tax : 0) : (inter ? row.tax : 0).toFixed(2)}</td>
+                       ) : null}
+                       {!preview || !inter ? (
+                         <>
+-                          <td>{(inter ? 0 : row.tax / 2).toFixed(2)}</td>
+-                          <td>{(inter ? 0 : row.tax / 2).toFixed(2)}</td>
++                          <td>{compactPreview ? summaryMoney(inter ? 0 : row.tax / 2) : (inter ? 0 : row.tax / 2).toFixed(2)}</td>
++                          <td>{compactPreview ? summaryMoney(inter ? 0 : row.tax / 2) : (inter ? 0 : row.tax / 2).toFixed(2)}</td>
+                         </>
+                       ) : null}
+-                      <td>{row.tax.toFixed(2)}</td>
++                      <td>{compactPreview ? summaryMoney(row.tax) : row.tax.toFixed(2)}</td>
+                     </tr>
+                   ))}
+                   <tr>
+                     <th>Total</th>
+-                    <td>{t.taxable.toFixed(2)}</td>
++                    <td>{compactPreview ? summaryMoney(t.taxable) : t.taxable.toFixed(2)}</td>
+                     {!preview ? <td /> : null}
+-                    {!preview || inter ? <td>{t.igst.toFixed(2)}</td> : null}
++                    {!preview || inter ? <td>{compactPreview ? summaryMoney(t.igst) : t.igst.toFixed(2)}</td> : null}
+                     {!preview || !inter ? (
+                       <>
+-                        <td>{t.cgst.toFixed(2)}</td>
+-                        <td>{t.sgst.toFixed(2)}</td>
++                        <td>{compactPreview ? summaryMoney(t.cgst) : t.cgst.toFixed(2)}</td>
++                        <td>{compactPreview ? summaryMoney(t.sgst) : t.sgst.toFixed(2)}</td>
+                       </>
+                     ) : null}
+-                    <td>{(t.igst + t.cgst + t.sgst).toFixed(2)}</td>
++                    <td>{compactPreview ? summaryMoney(t.igst + t.cgst + t.sgst) : (t.igst + t.cgst + t.sgst).toFixed(2)}</td>
+                   </tr>
+                 </tbody>
+               </table>
+-              <small>
++              {!compactPreview ? <small>
+                 {h.reverse
+                   ? "Reverse charge · tax payable by recipient"
+                   : inter
+                     ? "Inter-state supply · IGST applies"
+                     : "Intra-state supply · CGST + SGST applies"}
+-              </small>
++              </small> : null}
+             </>,
+           )}
+           <section className="pi-region">
+@@ -425,7 +449,7 @@ export function PurchaseInvoiceDocument({
+             <p>{amountInWords(t.net)}</p>
+           </section>
+           {preview ? (
+-            <section className="pi-region">
++            <section className={`pi-region${compactPreview ? ' pi-preview-remarks' : ''}`}>
+               <label>Remarks</label>
+               <p>{show("remarks")}</p>
+             </section>
+@@ -437,7 +461,7 @@ export function PurchaseInvoiceDocument({
+                 ? "Original supplier invoice saved separately"
+                 : "No invoice attached"}
+             </p>
+-            {preview ? <p>Added product photographs · separate files</p> : null}
++            {preview ? <p>{!compactPreview || doc.lines.some(line => line.photo || line.photoUploadId) ? 'Added product photographs · separate files' : 'No product photographs attached'}</p> : null}
+           </section>
+         </div>
+         <div>
+@@ -473,6 +497,8 @@ export function PurchaseInvoiceDocument({
+                 </>
+               )}
+               {charge("Round off", t.round)}
++              {compactPreview && t.tcs ? charge('TCS', t.tcs) : null}
++              {compactPreview && t.tds ? charge('TDS', -t.tds) : null}
+             </>,
+           )}
+           {region(
+@@ -515,7 +541,7 @@ export function PurchaseInvoiceDocument({
+             </>,
+           )}
+           <p className="pi-due">
+-            Payment due · {show("due_date", show("payment_terms", "Immediate"))}
++            Payment due · {compactPreview ? date(show("due_date", show("payment_terms", "Immediate"))) : show("due_date", show("payment_terms", "Immediate"))}
+           </p>
+         </div>
+       </div>
+@@ -527,12 +553,14 @@ export function PurchaseInvoiceDocument({
+             <div>Approved by: {String(h.approved_by_name || "—")}</div>
+           </div>
+         ) : null}
+-        <div className="pi-footer-line">
++        {compactPreview ? <p className="pi-footer-line pi-preview-footer-line">
++          Threadflo-generated purchase entry summary. {hasPurchaseSource(doc) ? 'The original supplier invoice is preserved separately.' : 'No supplier invoice attached.'} {singlePagePreview ? 'Page 1 of 1.' : 'Full document preview.'}
++        </p> : <div className="pi-footer-line">
+           <span>
+             Generated by threadflo · Purchase record against supplier invoice
+           </span>
+           <span>Page 1{doc.lines.length < 9 ? " of 1" : ""}</span>
+-        </div>
++        </div>}
+       </footer>
+     </article>
+   );
+diff --git a/components/threadflo/VoucherForm.tsx b/components/threadflo/VoucherForm.tsx
+index f94f4a5..db5d0ee 100644
+--- a/components/threadflo/VoucherForm.tsx
++++ b/components/threadflo/VoucherForm.tsx
+@@ -159,7 +159,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
+   if(!draftReady){setSaveStatus(local?"On device":"Saving…");return;}
+   const timer=setTimeout(()=>{
+    saveQueue.current=saveQueue.current.catch(()=>undefined).then(async()=>{
+-    if(cancelled||!keepDraft.current||latestDraftAt.current!==payload.savedAt)return;
++    if(cancelled||!keepDraft.current||latestDraftAt.current!==payload.savedAt||(doc.form==='pe'&&saving.current))return;
+     try{await syncDraft(draftKey,src.businessId,payload);if(!cancelled){setSaveStatus("Saved");setDraftError("");}}
+     catch(e){if(!cancelled){setSaveStatus(local?"On device":"Save failed");setDraftError(`${local?"Saved on this device only. ":"Not saved yet. "}${draftSyncMessage(e)}`);}}
+    });
+@@ -263,6 +263,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
+  async function transitionInvoice(action:"receive"|"post"){
+   if(!doc||saving.current)return;saving.current=true;setBusy(true);setError("");
+   try{
++    await saveQueue.current.catch(()=>undefined);
+     const response=await fetch("/api/purchase-invoices/lifecycle",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,document:{...stripTransientPhotos(doc,src.businessId),h:{...doc.h,company_entity_id:doc.h.company_entity_id||src.activeEntityId,prepared_by:doc.h.prepared_by||src.userName}}})});
+     const result=await response.json();if(!response.ok||!result.document)throw Error(result.error||"Could not save invoice");
+     setDoc(result.document);if(result.stage==="posted"){keepDraft.current=false;await saveQueue.current.catch(()=>undefined);clearDraft();}
+@@ -275,6 +276,9 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
+   if(doc.confirmed)return doc;
+   saving.current=true;setBusy(true);setError('');
+   try{
++   // Finish an in-flight draft save before posting updates its source snapshot.
++   // Queued Purchase autosaves stay paused under the same posting lock.
++   await saveQueue.current.catch(()=>undefined);
+    // Persist the same identity before any business write; unknown outcomes are
+    // reconciled by lifecycle on reopen and by the transactional RPC on retry.
+    const outgoing=stripTransientPhotos(doc,src.businessId);
+diff --git a/components/threadflo/approved.css b/components/threadflo/approved.css
+index 3c6f23e..41e38d7 100644
+--- a/components/threadflo/approved.css
++++ b/components/threadflo/approved.css
+@@ -213,3 +213,19 @@ body:has(.tf-approved){background:#f6f4f2}
+ .tf-camera-shutter:disabled { opacity:.55; }
+ .tf-inline-add-action {display:inline-flex;align-items:center;gap:7px;min-height:44px;max-width:100%;padding:0 4px;border:0;background:transparent;color:var(--tf-primary);font:500 13px/18px var(--tf-font);text-align:left;cursor:pointer;}
+ .tf-inline-add-action:disabled {opacity:.5;cursor:default;}
++
++/* Purchase state-specific action appearance stays with the canonical owner. */
++.tf-app .purchase-captured-page > div > .tf-button {
++  height: 44px;
++  min-height: 44px;
++  border-radius: 16px;
++}
++.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-primary-action-bar > .tf-button {
++  height: 44px;
++  min-height: 44px;
++  border-radius: 16px;
++}
++.tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled { background:var(--tf-background); color:var(--tf-muted); border:1px solid var(--tf-border); opacity:1; }
++.tf-app.tf-approved .purchase-return-workspace[data-figma-node="2387:9277"]:not(:has(.purchase-receipt-card)) > .tf-primary-action-bar .tf-primary:disabled {
++  opacity: .4;
++}
+diff --git a/components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx b/components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx
+index ad40a75..44c8ec2 100644
+--- a/components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx
++++ b/components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx
+@@ -101,6 +101,7 @@ export function InvoiceCaptureLayout({
+     <section
+       className="purchase-invoice-camera"
+       data-figma-node={pages.length ? "2387:1117" : "2387:1047"}
++      data-page-count={pages.length}
+     >
+       <TaskHeader
+         title="Scan invoice"
+@@ -136,6 +137,7 @@ export function InvoiceCaptureLayout({
+         </Button>
+         <small>
+           {pages.length} {pages.length === 1 ? "page" : "pages"} captured
++          {pages.length > 2 ? " · swipe for more" : ""}
+         </small>
+         {error ? <p role="alert">{error}</p> : null}
+         {hint ? (
+diff --git a/components/threadflo/purchase-entry/PurchaseEntry.tsx b/components/threadflo/purchase-entry/PurchaseEntry.tsx
+index 7602cac..b94d4af 100644
+--- a/components/threadflo/purchase-entry/PurchaseEntry.tsx
++++ b/components/threadflo/purchase-entry/PurchaseEntry.tsx
+@@ -404,7 +404,7 @@ export function PurchaseEntry(p: Props) {
+       cancelled = true;
+     };
+   }, [matchKey, matchAttempt]);
+-  const identityInput=retailFlow&&!locked?purchaseMatchingKey(doc):colourFlow&&!locked?JSON.stringify([doc.h.company_entity_id,doc.h.party,doc.h.supplier_name,doc.h.supplier_gstin,
++  const identityInput=retailFlow&&!locked?(doc.lines.length?purchaseMatchingKey(doc):''):colourFlow&&!locked?JSON.stringify([doc.h.company_entity_id,doc.h.party,doc.h.supplier_name,doc.h.supplier_gstin,
+     doc.lines.map(l=>[l.id,l.supplierCode,l.category,l.name,l.photoUploadId,l.visualImageId])]):'';
+   useEffect(()=>{
+     if(!identityInput||offline)return;
+@@ -412,6 +412,7 @@ export function PurchaseEntry(p: Props) {
+     const refresh=async()=>{
+       try{
+         const current=latest.current.doc;
++        if(retailFlow&&!current.lines.length)return;
+         const result=await captureJSON('/api/purchase-invoices/identity',{document:{...current,extractedInvoice:undefined,history:[]}});
+         if(cancelled)return;
+         const resolved=result.document as VoucherDocument;
+diff --git a/components/threadflo/purchase-entry/PurchaseHome.tsx b/components/threadflo/purchase-entry/PurchaseHome.tsx
+index 0c932f9..6d86406 100644
+--- a/components/threadflo/purchase-entry/PurchaseHome.tsx
++++ b/components/threadflo/purchase-entry/PurchaseHome.tsx
+@@ -2,6 +2,7 @@
+ import { useStoreRecordRefresh } from "@/lib/use-store-record-refresh";
+ import {useEffect,useRef,useState} from 'react';
+ import dynamic from 'next/dynamic';
++import Link from 'next/link';
+ import {useRouter} from 'next/navigation';
+ import {LoaderCircle} from 'lucide-react';
+ import {useWorkspaceBootstrap} from '@/lib/workspace-bootstrap';
+@@ -26,12 +27,12 @@ export function PurchaseHome({recordsOnly=false}:{recordsOnly?:boolean}){
+ }
+ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
+  const auth=useAuth(),bootstrap=useWorkspaceBootstrap(),router=useRouter(),workspace=bootstrap.data!;
+- const entity=workspace.activeEntityId,scope=`${workspace.business.id}:${workspace.user.id}:${entity}`,base=`threadflo:draft:v1:${scope}:pe`,uiKey=`threadflo:purchase-home:${scope}`;
++ const entity=workspace.activeEntityId,scope=`${workspace.business.id}:${workspace.user.id}:${entity}`,base=`threadflo:draft:v1:${scope}:pe`,uiKey=`threadflo:purchase-home:${scope}${recordsOnly?':records':''}`;
+  const [offset,setOffset]=useState(0),[next,setNext]=useState<number|null>(null),[records,setRecords]=useState<PurchaseRecord[]>([]);
+  const [loading,setLoading]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0);
+  const [ready,setReady]=useState(false);
+  const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[returnPicker,setReturnPicker]=useState(false),[returnId,setReturnId]=useState('');
+- useEffect(()=>{if(new URLSearchParams(window.location.search).get('return')==='1')setReturnPicker(true);},[]);
++ useEffect(()=>{if(!recordsOnly&&new URLSearchParams(window.location.search).get('return')==='1')setReturnPicker(true);},[recordsOnly]);
+  useEffect(()=>{if(!recordsOnly&&new URLSearchParams(window.location.search).get('view')==='recorded')router.replace('/more/purchases');},[recordsOnly,router]);
+  useEffect(()=>{const timer=setTimeout(()=>{setQuery(search.trim());setOffset(0);},250);return()=>clearTimeout(timer);},[search]);
+  const [cleanup,setCleanup]=useState<{draft_id:string;key:string;status:string}[]>([]),[cleanupBusy,setCleanupBusy]=useState(false);
+@@ -39,24 +40,24 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
+  const navigating=useRef(false),scroll=useRef(0),restoreScroll=useRef(false),container=useRef<HTMLElement>(null);
+  const canWrite=getFunctionsForUser(auth.user?.role).includes('purchase_entry');
+  const [opening,setOpening]=useState('');
+- useEffect(()=>{try{const state=JSON.parse(sessionStorage.getItem(uiKey)||'null');if(state){setSearch(String(state.search||''));scroll.current=Number(state.scroll)||0;restoreScroll.current=true;}}catch{/* An invalid view preference must not block purchases. */}setReady(true);},[uiKey]);
++ useEffect(()=>{try{const state=JSON.parse(sessionStorage.getItem(uiKey)||'null');if(state){if(!recordsOnly)setSearch(String(state.search||''));scroll.current=Number(state.scroll)||0;restoreScroll.current=true;}}catch{/* An invalid view preference must not block purchases. */}setReady(true);},[uiKey,recordsOnly]);
+  useEffect(()=>{if(!ready)return;try{sessionStorage.setItem(uiKey,JSON.stringify({search,scroll:scroll.current}));}catch{/* Preferences are optional. */}},[uiKey,search,ready]);
+  function navigate(href:string){if(navigating.current)return;navigating.current=true;setOpening(href.includes('source=photo')?'Opening camera…':href.includes('source=document')?'Opening upload…':'Opening purchase…');const pane=container.current?.querySelector('.purchase-home-content');try{sessionStorage.setItem(uiKey,JSON.stringify({search,scroll:pane?.scrollTop||0}));}catch{}router.push(href);}
+  useEffect(()=>{if(!opening)return;const timer=setTimeout(()=>{navigating.current=false;setOpening('');setNotice('Still on Purchase. Tap again to retry opening.');},12000);return()=>clearTimeout(timer);},[opening]);
+  useStoreRecordRefresh(ready&&!offset&&!returnPicker,()=>{if(!loading&&!navigating.current)setRefresh(n=>n+1);});
+  useEffect(()=>{if(!ready)return;let active=true;const controller=new AbortController();setLoading(true);setError('');let local:PurchaseRecord[]=[];
+-  try{local=savedPurchases(localStorage,base).map(d=>({id:d.doc.id,key:d.key,doc:d.doc,stage:'draft' as const,savedAt:d.savedAt,href:d.href,local:true}));if(!offset)setRecords(local);}catch{setError('Device drafts unavailable.');}
++  try{local=recordsOnly?[]:savedPurchases(localStorage,base).map(d=>({id:d.doc.id,key:d.key,doc:d.doc,stage:'draft' as const,savedAt:d.savedAt,href:d.href,local:true}));if(!offset)setRecords(local);}catch{setError('Device drafts unavailable.');}
+   // First page: show the last result for this branch at once, then refresh.
+-  const cacheKey=!offset?`purchase-home:v10:${scope}:${recordsOnly?'records':returnPicker?'returns':'unfinished'}:${query}`:'';
++  const cacheKey=!offset?`purchase-home:${recordsOnly?'v11':'v10'}:${scope}:${recordsOnly?'records':returnPicker?'returns':'unfinished'}:${query}`:'';
+   const applyBody=(b:any)=>{
+-   const remote:PurchaseRecord[]=[...b.drafts.map((d:any)=>({id:d.document.id,key:d.draft_key,doc:d.document,stage:'draft',savedAt:Number(d.saved_at),itemCount:d.item_count,href:`/purchase/purchase-entry?draft=${encodeURIComponent(d.document.id)}`})),...b.receipts.map((r:any)=>({id:r.draft_id,doc:r.document,stage:r.stage,savedAt:Date.parse(r.received_at),itemCount:r.item_count,href:`/r/${r.purchase_id}`}))];
++   const remote:PurchaseRecord[]=[...b.drafts.map((d:any)=>({id:d.document.id,key:d.draft_key,doc:d.document,stage:'draft',savedAt:Number(d.saved_at),itemCount:d.item_count,href:`/purchase/purchase-entry?draft=${encodeURIComponent(d.document.id)}`})),...b.receipts.map((r:any)=>({id:r.draft_id,doc:r.document,stage:r.stage,savedAt:Date.parse(r.received_at),itemCount:r.item_count,summary:r.summary,href:`/r/${r.purchase_id}`}))];
+    const hidden=[...b.discarded,...(b.resolved||[]).filter((id:string)=>!remote.some(r=>r.id===id))];
+    const locals=local;
+    setRecords(previous=>mergePurchaseRecords(offset?previous:locals,remote,hidden));setNext(b.next??null);setCleanup(b.cleanup||[]);
+   };
+   const cached=readCache<any>(cacheKey);
+   if(cached){applyBody(cached);setLoading(false);}
+-  void Promise.all((returnPicker||recordsOnly?['received','posted']:['draft']).map(async stage=>{const response=await fetch('/api/purchase-invoices/worklist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entity,stage,offset,localIds:local.map(r=>r.id),search:query,returnsOnly:returnPicker}),cache:'no-store',signal:controller.signal});const b=await response.json();if(!response.ok){if(active&&(response.status===401||response.status===403))setRecords([]);throw Error(b.error||'Couldn’t load purchases.');}return b;})).then(pages=>{const b={drafts:pages.flatMap(p=>p.drafts||[]),receipts:pages.flatMap(p=>p.receipts||[]),discarded:pages.flatMap(p=>p.discarded||[]),resolved:pages.flatMap(p=>p.resolved||[]),cleanup:pages.flatMap(p=>p.cleanup||[]),next:pages.some(p=>p.next!=null)?offset+25:null};if(!active)return;
++  void Promise.all((returnPicker||recordsOnly?['received','posted']:['draft']).map(async stage=>{const response=await fetch('/api/purchase-invoices/worklist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entity,stage,offset,localIds:local.map(r=>r.id),search:query,returnsOnly:returnPicker,...recordsOnly?{recordsOnly:true}:{}}),cache:'no-store',signal:controller.signal});const b=await response.json();if(!response.ok){if(active&&(response.status===401||response.status===403))setRecords([]);throw Error(b.error||'Couldn’t load purchases.');}return b;})).then(pages=>{const b={drafts:pages.flatMap(p=>p.drafts||[]),receipts:pages.flatMap(p=>p.receipts||[]),discarded:pages.flatMap(p=>p.discarded||[]),resolved:pages.flatMap(p=>p.resolved||[]),cleanup:pages.flatMap(p=>p.cleanup||[]),next:pages.some(p=>p.next!=null)?offset+25:null};if(!active)return;
+    writeCache(cacheKey,b);applyBody(b);
+    for(const row of local)if(b.discarded.includes(row.id)&&row.key)localStorage.removeItem(row.key);
+   }).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});
+@@ -73,25 +74,32 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
+  },[runIds,refresh]);
+  const rows=records.filter(r=>(recordsOnly||returnPicker?r.stage!=='draft':r.stage==='draft')&&(!query||[r.doc.h.supplier_name,r.doc.h.bill_no,r.doc.h.vchr,r.id,...r.doc.lines.flatMap(l=>[l.name,l.code,l.supplierCode])].join(' ').toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>b.savedAt-a.savedAt);
+  function returnMode(value:boolean){setReturnPicker(value);setReturnId('');setSearch('');setQuery('');setOffset(0);setRecords([]);}
+- return <section ref={container} className="purchase-workspace" data-figma-node={returnPicker?'2387:596':recordsOnly?'2387:8335':'2387:557'}>
++ return <section ref={container} className={`purchase-workspace${recordsOnly?' purchase-records-workspace':''}`} data-figma-node={returnPicker?'2387:596':recordsOnly?'2387:8335':'2387:557'}>
+   {recordsOnly?<TaskHeader title="Purchase records" back="/more"/>:<HomeHeader title="Purchase"/>}
+   <div className="purchase-home-content">
+-  <SearchInput value={search} onChange={setSearch} placeholder="Search supplier or invoice"/>
++  {!recordsOnly?<SearchInput value={search} onChange={setSearch} placeholder="Search supplier or invoice"/>:null}
+   {!recordsOnly&&canWrite?<div className="purchase-return-mode" data-selecting={returnPicker}>{returnPicker?<><span>Purchase return</span><IconButton icon="return-close" label="Exit purchase return" onClick={()=>returnMode(false)}/></>:<Button variant="secondary" onClick={()=>returnMode(true)}>Purchase return</Button>}</div>:null}
+   {opening?<div className="ph-opening" role="status"><LoaderCircle className="pe-spin"/>{opening}</div>:null}
+   {error?<div className="ph-empty" role="alert">Couldn’t load purchases.<button className="pe-link" onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>:null}
+   {notice?<p role="status" className="pe-notice">{notice}</p>:null}
+-  {cleanup.length?<p className="pe-notice" role="status">Photo cleanup pending for {cleanup.length} deleted draft(s).<button disabled={cleanupBusy} onClick={()=>{setCleanupBusy(true);void Promise.all(cleanup.filter(r=>r.key).map(async r=>{const result=await captureJSON('/api/purchase-invoices/discard',{id:r.draft_id,key:r.key,deletePhotos:true});if((result.cleanup as {status?:string})?.status==='completed')setCleanup(rows=>rows.filter(x=>x.draft_id!==r.draft_id));})).catch(e=>setError(e.message)).finally(()=>setCleanupBusy(false));}}>Check / retry cleanup</button></p>:null}
++  {!recordsOnly&&cleanup.length?<p className="pe-notice" role="status">Photo cleanup pending for {cleanup.length} deleted draft(s).<button disabled={cleanupBusy} onClick={()=>{setCleanupBusy(true);void Promise.all(cleanup.filter(r=>r.key).map(async r=>{const result=await captureJSON('/api/purchase-invoices/discard',{id:r.draft_id,key:r.key,deletePhotos:true});if((result.cleanup as {status?:string})?.status==='completed')setCleanup(rows=>rows.filter(x=>x.draft_id!==r.draft_id));})).catch(e=>setError(e.message)).finally(()=>setCleanupBusy(false));}}>Check / retry cleanup</button></p>:null}
+   {loading?<p className="ph-loading" role="status">Loading purchases…</p>:null}
+-  {!loading&&!error&&!rows.length?<div className="ph-empty-state" role="status"><strong>{returnPicker?'No recorded purchases found':query?'No purchases found':'No purchases yet'}</strong><p>{query?'Try another supplier or invoice reference.':returnPicker?'Only eligible received purchases appear here.':'Add a purchase to get started.'}</p></div>:null}
+-  <RecordList label={returnPicker?'Choose original purchase':'Purchases'} className={`purchase-home-records${returnPicker?' purchase-home-return-records':''}`}>{rows.map(r=>{const h=r.doc.h,processing=r.stage==='draft'&&h.capture_run&&h.capture_run!==h.capture_applied_run,run=runs[String(h.capture_run)],progress=invoiceProgressLabel(run);return <article role="listitem" key={r.id}>
++  {!loading&&!error&&!rows.length?<div className="ph-empty-state" role="status"><strong>{recordsOnly?'No recorded purchases yet':returnPicker?'No recorded purchases found':query?'No purchases found':'No purchases yet'}</strong><p>{recordsOnly?'Recorded purchases will appear here.':query?'Try another supplier or invoice reference.':returnPicker?'Only eligible received purchases appear here.':'Add a purchase to get started.'}</p></div>:null}
++  {recordsOnly?<RecordList label="Purchase records" className="purchase-records-list">{rows.map(record=>{
++   const header=record.doc.h,summary=record.summary,reference=String(summary?.reference||(!summary&&header.vchr!=='Auto on confirmation'?header.vchr:'')||record.href.split('/').pop()||record.doc.recordId||record.id),
++    count=record.itemCount??record.doc.lines.length,
++    quantity=summary?.quantities.length?summary.quantities.map(row=>`${Math.round(row.quantity*1000)/1000} ${row.unit||'units'}`).join(' / '):`${count} ${count===1?'item':'items'}`,
++    total=summary?summary.total:record.doc.sourceTotal,
++    details=[String(summary?.invoice||header.bill_no||'Invoice not added'),quantity,typeof total==='number'&&Number.isFinite(total)?money(total):'Amount unavailable'];
++   return <article role="listitem" key={record.id}><Link className="purchase-record-link" href={record.href} onClick={event=>{if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();navigate(record.href);}}}><span><strong>{reference} · {String(header.supplier_name||'Supplier not recorded')}</strong><small>{details.join(' · ')}</small></span><img src="/approved/icons/people-chevron.svg" width="20" height="20" alt=""/></Link></article>;
++  })}</RecordList>:<RecordList label={returnPicker?'Choose original purchase':'Purchases'} className={`purchase-home-records${returnPicker?' purchase-home-return-records':''}`}>{rows.map(r=>{const h=r.doc.h,processing=r.stage==='draft'&&h.capture_run&&h.capture_run!==h.capture_applied_run,run=runs[String(h.capture_run)],progress=invoiceProgressLabel(run);return <article role="listitem" key={r.id}>
+    <button className="tf-navigation-row" aria-pressed={returnPicker?returnId===r.id:undefined} onClick={()=>returnPicker?setReturnId(returnId===r.id?'':r.id):navigate(r.href)}>
+    {returnPicker?<span className="ph-return-selection" aria-hidden="true"><img src="/approved/icons/selection-circle.svg" width="24" height="24" alt=""/>{returnId===r.id?<span>✓</span>:null}</span>:null}
+    {processing&&progress.busy?<LoaderCircle aria-label="Invoice processing" className="ph-spinner" size={24}/>:null}
+    <span><strong>{processing?progress.label:String(h.supplier_name||'Supplier not selected')}</strong><small>{returnPicker?<>{String(h.bill_no||'Invoice not added')} · {h.date&&/^\d{4}-\d{2}-\d{2}$/.test(String(h.date))?new Date(`${h.date}T12:00:00`).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Invoice date not added'} · {typeof r.doc.sourceTotal==='number'&&Number.isFinite(r.doc.sourceTotal)?money(r.doc.sourceTotal):'Amount unavailable'}</>:processing?<>{run?.asset_ids?.length?`${run.asset_ids.length} source${run.asset_ids.length===1?'':'s'} · `:''}{run?.started_at?`Started ${new Date(run.started_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`:'Invoice photo added'}</>:<>{String(h.bill_no||(r.doc.sourceUrl?'Invoice photo added':'Invoice not added'))}{r.doc.lines.length?` · ${r.itemCount??r.doc.lines.length} items`:''} · {recordsOnly?'received':'edited'} {new Date(r.savedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</>}</small></span>
+    {!returnPicker?<img src="/approved/icons/filter-chevron.svg" width="16" height="16" alt=""/>:null}
+    </button>
+-  </article>;})}</RecordList>
++  </article>;})}</RecordList>}
+   {next!==null?<button className="pe-link" disabled={loading} onClick={()=>setOffset(next)}>Load more purchases</button>:null}
+   </div>
+   {!recordsOnly?<PrimaryActionBar flow>{returnPicker?<Button className="ph-continue-return" variant="primary" disabled={!rows.some(row=>row.id===returnId)||loading||Boolean(opening)} onClick={()=>{const record=rows.find(r=>r.id===returnId);if(record)navigate(`/purchase/purchase-returns?mode=return&purchase=${encodeURIComponent(record.doc.recordId||String(record.doc.h.purchase_id||record.href.split('/').pop()||''))}`);}}>Continue return</Button>:<Button variant="primary" disabled={!canWrite||Boolean(opening)} onClick={()=>navigate(newPurchaseHref('photo'))}>New purchase</Button>}</PrimaryActionBar>:null}
+diff --git a/components/threadflo/purchase-entry/invoice-capture.css b/components/threadflo/purchase-entry/invoice-capture.css
+index 42bd779..e450d5c 100644
+--- a/components/threadflo/purchase-entry/invoice-capture.css
++++ b/components/threadflo/purchase-entry/invoice-capture.css
+@@ -6,6 +6,39 @@
+   flex-direction: column;
+   background: var(--tf-background);
+ }
++/* Captured-page scans 2387:1117/1251 use the source's compact header.
++   Keep the shared Back control's full 44px target inside this instance. */
++.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-task-header {
++  position: relative;
++  height: 52px;
++  min-height: 52px;
++  padding: 4px 16px 4px 48px;
++  gap: 8px;
++}
++.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-task-header > .tf-back {
++  position: absolute;
++  left: 4px;
++  top: 4px;
++  background: transparent;
++  border-radius: 0;
++}
++.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"][data-page-count="1"] > .tf-task-header {
++  padding-left: 70px;
++}
++.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"][data-page-count="1"] > .tf-task-header > .tf-back {
++  left: 16px;
++}
++.purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-task-header > .tf-back > img {
++  display: none;
++}
++.purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-task-header > .tf-back::before {
++  content: "‹";
++  color: var(--tf-ink);
++  font: 600 20px/28px var(--tf-font);
++}
++.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-task-header > .tf-action-navigation {
++  font: 400 12px/17px var(--tf-font);
++}
+ .purchase-invoice-camera-content {
+   min-height: 0;
+   flex: 1;
+@@ -104,17 +137,19 @@
+ }
+ .purchase-captured-pages {
+   display: flex;
+-  gap: 8px;
++  gap: 10px;
+   overflow: auto;
+   min-height: 112px;
++  height: 112px;
++  overflow-y: hidden;
+   flex: none;
+ }
+ .purchase-captured-page {
+   width: 170px;
+   flex: none;
+   border: 1px solid var(--tf-border);
+-  border-radius: 12px;
+-  padding: 6px;
++  border-radius: 10px;
++  padding: 5px;
+   background: var(--tf-card);
+   display: flex;
+   flex-direction: column;
+@@ -157,6 +192,17 @@
+   gap: 10px;
+   padding: 8px 16px max(12px, env(safe-area-inset-bottom));
+ }
++.tf-app.tf-approved .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-primary-action-bar {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 170px));
++  padding: 8px 16px max(16px, env(safe-area-inset-bottom));
++  gap: 10px;
++}
++@media (max-width: 383px) {
++  .tf-app.tf-approved .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-primary-action-bar {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++  }
++}
+ .purchase-capture-recovery {
+   display: grid;
+   gap: 8px;
+diff --git a/components/threadflo/purchase-entry/purchase-home.css b/components/threadflo/purchase-entry/purchase-home.css
+index 167c00d..56ee721 100644
+--- a/components/threadflo/purchase-entry/purchase-home.css
++++ b/components/threadflo/purchase-entry/purchase-home.css
+@@ -27,3 +27,15 @@
+ .ph-empty,.ph-loading { color:var(--tf-muted); font-size:12px; }
+ @keyframes ph-spin { to { transform:rotate(360deg); } }
+ @media(prefers-reduced-motion:reduce) { .ph-spinner { animation:none; } }
++/* More → Purchase records 2387:8335: flat read-only links, separate from Home. */
++.purchase-records-workspace { background:var(--tf-card); }
++.tf-app .purchase-records-workspace > .tf-task-header { min-height:82px; }
++.purchase-records-workspace > .purchase-home-content { padding:18px 16px 24px; gap:8px; background:var(--tf-card); }
++.purchase-records-list { display:flex; flex-direction:column; gap:8px; }
++.purchase-records-list > article { min-width:0; }
++.purchase-record-link { display:flex; align-items:center; gap:12px; min-height:72px; width:100%; padding:14px 0; border-bottom:1px solid var(--tf-border); background:var(--tf-card); color:var(--tf-ink); text-decoration:none; }
++.purchase-record-link > span { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; overflow-wrap:anywhere; }
++.purchase-record-link strong { font:500 14px/21px var(--tf-font); }
++.purchase-record-link small { color:var(--tf-muted); font:400 12px/17px var(--tf-font); }
++.purchase-record-link > img { flex:none; }
++.purchase-records-workspace .ph-empty-state { border:0; border-radius:0; padding:14px 0; }
+diff --git a/components/threadflo/retail/PurchaseEntryPreview.tsx b/components/threadflo/retail/PurchaseEntryPreview.tsx
+index eaf7f75..888280b 100644
+--- a/components/threadflo/retail/PurchaseEntryPreview.tsx
++++ b/components/threadflo/retail/PurchaseEntryPreview.tsx
+@@ -8,6 +8,7 @@ import { invoiceInterstate } from "@/lib/threadflo/purchase-invoice";
+ import {
+   receivingAllocations,
+   receiptSummary,
++  receiptProgressSummary,
+ } from "@/lib/threadflo/purchase-receiving";
+ import { PurchaseInvoiceDocument } from "../PurchaseInvoiceDocument";
+ import { Button, TaskHeader } from "../ui";
+@@ -34,6 +35,7 @@ export function PurchaseEntryPreview({
+   readOnly?: boolean;
+ }) {
+   const [expanded, setExpanded] = useState(false),
++    [singlePage, setSinglePage] = useState(false),
+     totals = calculate(doc, invoiceInterstate(doc));
+   const bootstrap = useWorkspaceBootstrap(),
+     buyer = bootstrap.data?.entities.find(
+@@ -51,16 +53,23 @@ export function PurchaseEntryPreview({
+   );
+   const content = useRef<HTMLDivElement>(null);
+   useEffect(() => {
+-    const element = content.current;
+-    if (!element) return;
+-    const resize = () =>
+-      element.style.setProperty(
+-        "--wf-document-scale",
+-        String(Math.min(1, (element.clientWidth - 40) / 595)),
+-      );
++    const element = content.current,
++      paper = element?.querySelector<HTMLElement>(".pi-preview-paper");
++    if (!element || !paper) return;
++    const resize = () => {
++      const style = getComputedStyle(element),
++        available = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
++        scale = Math.min(1, Math.max(0, available) / 595);
++      element.style.setProperty("--wf-document-scale", String(scale));
++      // The fit frame follows the complete live document, including long
++      // descriptions/remarks. It never clips content into a pretend A4 page.
++      element.style.setProperty("--wf-document-height", `${Math.max(842, paper.offsetHeight) * scale}px`);
++      setSinglePage(paper.offsetHeight <= 842);
++    };
+     resize();
+     const observer = new ResizeObserver(resize);
+     observer.observe(element);
++    observer.observe(paper);
+     return () => observer.disconnect();
+   }, []);
+   return (
+@@ -76,10 +85,10 @@ export function PurchaseEntryPreview({
+         }
+         backDisabled={busy}
+       />
+-      <div className="wf-document-preview" ref={content}>
++      <div className="wf-document-preview purchase-entry-document-preview" ref={content}>
+         {partial || receivingPlaces > 1 ? (
+           <p className="purchase-preview-receiving-summary">
+-            {receiptSummary(doc)} ·{" "}
++            {partial ? receiptProgressSummary(doc) : receiptSummary(doc)} ·{" "}
+             {partial
+               ? "invoice unchanged"
+               : `${receivingPlaces} receiving locations`}
+@@ -100,10 +109,13 @@ export function PurchaseEntryPreview({
+                   : location
+             }
+             preview
++            compactPreview
++            singlePagePreview={singlePage}
+           />
+         </div>
+         <button
+           className="wf-text-action"
++          aria-expanded={expanded}
+           onClick={() => setExpanded((value) => !value)}
+         >
+           {expanded
+diff --git a/components/threadflo/retail/PurchasePreparation.tsx b/components/threadflo/retail/PurchasePreparation.tsx
+index 9aaa28e..004436e 100644
+--- a/components/threadflo/retail/PurchasePreparation.tsx
++++ b/components/threadflo/retail/PurchasePreparation.tsx
+@@ -267,7 +267,7 @@ export function PurchaseSupplier({
+     >
+       <TaskHeader
+         title={adding ? "New supplier" : "Supplier"}
+-        context={adding ? "Review the invoice’s supplier details" : undefined}
++        context={adding ? (doc.h.purchase_manual_entry ? "Manual purchase · create supplier" : "Review the invoice’s supplier details") : undefined}
+         onBack={() => (adding && !busy ? setAdding(false) : onClose())}
+       />
+       <div
+@@ -296,6 +296,7 @@ export function PurchaseSupplier({
+               <EditableField label={label} key={key}>
+                 <input
+                   aria-label={label}
++                  placeholder={key === "supplier_gstin" ? "Add GSTIN" : undefined}
+                   value={String(doc.h[key] || "")}
+                   disabled={
+                     busy || Boolean(doc.h.purchase_supplier_create_request)
+@@ -312,8 +313,9 @@ export function PurchaseSupplier({
+               </EditableField>
+             ))}
+             <small>
+-              Adds this supplier to the same Supplier Master and selects it for
+-              the purchase. No purchase is recorded.
++              {doc.h.purchase_manual_entry
++                ? "Creates a supplier record and selects it for this draft. This does not record the purchase or add stock."
++                : "Adds this supplier to the same Supplier Master and selects it for the purchase. No purchase is recorded."}
+             </small>
+           </>
+         ) : (
+diff --git a/components/threadflo/retail/PurchaseReturn.tsx b/components/threadflo/retail/PurchaseReturn.tsx
+index 1a7a096..c0c4427 100644
+--- a/components/threadflo/retail/PurchaseReturn.tsx
++++ b/components/threadflo/retail/PurchaseReturn.tsx
+@@ -497,6 +497,27 @@ function PurchaseReturnFlow() {
+           .reduce((sum, line) => sum + line.quantity, 0),
+     validationIssue = !intent && quantity > 0 ? validate() : "",
+     recorded = mode === "recorded";
++  const selectedItems = (plan?.items || []).filter((item) =>
++      intent
++        ? intent.lines.some((line) => line.itemId === item.id && line.quantity > 0)
++        : (allocations[item.id] || []).some((row) => row.quantity > 0),
++    ),
++    selectedUnitTotals = selectedItems.reduce<Record<string, number>>((totals, item) => {
++      const count = intent
++        ? intent.lines.filter((line) => line.itemId === item.id).reduce((sum, line) => sum + line.quantity, 0)
++        : (allocations[item.id] || []).reduce((sum, row) => sum + row.quantity, 0),
++        unit = item.unit || "units";
++      totals[unit] = (totals[unit] || 0) + count;
++      return totals;
++    }, {}),
++    selectedUnitSummary = Object.entries(selectedUnitTotals)
++      .map(([unit, count]) => `${rounded(count)} ${unit}`)
++      .join(" / "),
++    selectedFooterSummary = !selectedItems.length
++      ? `No items selected · source ${plan?.reference || plan?.invoice || ""}`
++      : selectedItems.length === 1
++        ? `${selectedUnitSummary} selected · source ${plan?.reference || plan?.invoice || ""}`
++        : `${selectedUnitSummary} · ${selectedItems.length} items · original ${plan?.reference || plan?.invoice || ""}`;
+   const context = plan
+     ? `${plan.invoice} · ${mode === "review" ? "original invoice stays unchanged" : plan.supplier}`
+     : "Original purchase";
+@@ -893,7 +914,7 @@ function PurchaseReturnFlow() {
+                     </div>
+                   </article>
+                 ) : (
+-                  <section className="purchase-return-source" key={item.id}>
++                  <section className="purchase-return-source purchase-return-unselected" key={item.id}>
+                     <div>
+                       <span>
+                         {item.name} ·{" "}
+@@ -909,7 +930,7 @@ function PurchaseReturnFlow() {
+                     </div>
+                     <small>
+                       {item.supplierCode || item.code} · {item.quantity}{" "}
+-                      {item.unit} eligible
++                      {item.unit} eligible in {plan.reference || plan.invoice}
+                     </small>
+                   </section>
+                 );
+@@ -921,8 +942,9 @@ function PurchaseReturnFlow() {
+               </p>
+             ) : null}
+             <small>
+-              Only items on the original Purchase can be returned. Review
+-              quantities before confirming.
++              {!selectedItems.length && plan.items.length
++                ? "Select an original-purchase item to return."
++                : "Only items on the original Purchase can be returned. Review quantities before confirming."}
+             </small>
+             {validationIssue ? <p role="alert">{validationIssue}</p> : null}
+           </>
+@@ -1095,7 +1117,7 @@ function PurchaseReturnFlow() {
+       {mode === "return" ? (
+         <PrimaryActionBar flow>
+           <strong>
+-            {validationIssue ? 'Check return quantity' : `${quantity} selected · source ${plan?.invoice || ''}`}
++            {validationIssue ? 'Check return quantity' : selectedFooterSummary}
+           </strong>
+           <Button
+             variant="primary"
+@@ -1104,7 +1126,7 @@ function PurchaseReturnFlow() {
+           >
+             Review return
+           </Button>
+-          <small>{validationIssue || 'Only original-purchase pieces can be returned.'}</small>
++          <small>{validationIssue || (!selectedItems.length ? 'Select items and quantities before recording.' : 'Only original-purchase pieces can be returned.')}</small>
+         </PrimaryActionBar>
+       ) : mode === "review" ? (
+         <PrimaryActionBar flow>
+@@ -1116,7 +1138,7 @@ function PurchaseReturnFlow() {
+           >
+             {intent
+               ? "Check / retry saved return"
+-              : `Confirm return · ${quantity} ${plan?.items.find((item) => item.id === lines[0]?.itemId)?.unit || "pcs"}`}
++              : `Confirm return · ${selectedUnitSummary}`}
+           </Button>
+         </PrimaryActionBar>
+       ) : null}
+diff --git a/components/threadflo/retail/PurchaseReview.tsx b/components/threadflo/retail/PurchaseReview.tsx
+index 7641292..f96fe66 100644
+--- a/components/threadflo/retail/PurchaseReview.tsx
++++ b/components/threadflo/retail/PurchaseReview.tsx
+@@ -215,7 +215,7 @@ export function RetailPurchaseReview({
+                   height="18"
+                   alt=""
+                 />
+-                View invoice{" "}
++                <span>View invoice</span>
+                 <img
+                   src="/approved/icons/filter-chevron.svg"
+                   width="16"
+@@ -303,6 +303,7 @@ export function RetailPurchaseReview({
+                   <small>
+                     Supplier article{" "}
+                     {String(item.supplierCode || item.code || "Not set")}
++                    {expanded === item.id ? ` · ${number(item.qty)} ${item.unit || "units"}` : ""}
+                   </small>
+                 </button>
+               </div>
+@@ -316,7 +317,6 @@ export function RetailPurchaseReview({
+                     ["rate", `Rate · ₹/${item.unit || "pcs"}`],
+                     ["hsn", "HSN"],
+                     ["disc", "Item discount %"],
+-                    ["gst", "GST rate %"],
+                   ].map(([key, label]) => (
+                     <EditableField key={key} label={label}>
+                       <input
+@@ -346,20 +346,31 @@ export function RetailPurchaseReview({
+                 </div>
+               ) : null}
+               {expanded === item.id ? (
+-                <Button
+-                  variant="navigation"
+-                  onClick={() => edit(`new-item:${item.id}`)}
+-                >
+-                  Item details
+-                </Button>
++                <label className="purchase-expanded-gst">
++                  <span>GST rate</span>
++                  <span>
++                    <input
++                      aria-label={`${item.name} GST rate %`}
++                      type="number"
++                      min="0"
++                      step="any"
++                      value={String(item.gst ?? "")}
++                      onChange={(event) => update((value) => {
++                        const row = value.lines.find((line) => line.id === item.id);
++                        if (row) row.gst = event.target.value;
++                      })}
++                    />
++                    <span aria-hidden="true">%</span>
++                  </span>
++                </label>
+               ) : null}
+-              <div className="purchase-product-value">
++              {expanded !== item.id ? <div className="purchase-product-value">
+                 <small>
+                   {number(item.qty)} {String(item.unit || "pcs")} ·{" "}
+                   {money(number(item.rate))}/{item.unit === 'pcs' || !item.unit ? 'pc' : String(item.unit)}
+                 </small>
+                 <strong>{money(t.lines[index].taxable)}</strong>
+-              </div>
++              </div> : null}
+               {groups.length ? (
+                 <div className="purchase-product-variants">
+                   {[...new Set(groups.map(row => row.colour))].map((colour) => (
+@@ -383,6 +394,7 @@ export function RetailPurchaseReview({
+                   ))}
+                 </div>
+               ) : null}
++              {expanded === item.id && groups.some((row) => row.colour) ? <small className="purchase-expanded-colour-help">Tap {[...new Set(groups.map((row) => row.colour).filter(Boolean))].join(" / ")} to edit sizes and quantities.</small> : null}
+               <TertiaryAction
+                 onClick={() => {
+                   setAddingColour(true);
+@@ -416,6 +428,11 @@ export function RetailPurchaseReview({
+                   {item.note ? "Edit note" : "+ Add note"}
+                 </Button>
+               </div>
++              {expanded === item.id ? (
++                <Button variant="navigation" onClick={() => edit(`new-item:${item.id}`)}>
++                  Item details
++                </Button>
++              ) : null}
+               {item.purchaseMatch === "ambiguous" ? (
+                 <Button
+                   variant="navigation"
+@@ -497,10 +514,10 @@ export function RetailPurchaseReview({
+         </strong>
+         <Button
+           variant="primary"
+-          disabled={busy || errors.length > 0}
+-          onClick={() => setPreview(true)}
++          disabled={busy || (!expanded && errors.length > 0)}
++          onClick={() => expanded ? setExpanded(null) : setPreview(true)}
+         >
+-          Review purchase entry
++          {expanded ? "Apply item details" : "Review purchase entry"}
+         </Button>
+         <Button disabled={busy} onClick={leave}>
+           Save draft
+diff --git a/components/threadflo/retail/SupplierCreditNote.tsx b/components/threadflo/retail/SupplierCreditNote.tsx
+index dfb4f95..3d88d5f 100644
+--- a/components/threadflo/retail/SupplierCreditNote.tsx
++++ b/components/threadflo/retail/SupplierCreditNote.tsx
+@@ -148,6 +148,7 @@ export function SupplierCreditNote({
+     }
+   }
+   return (
++    <div className="purchase-supplier-credit-overlay">
+     <Sheet compact title="Supplier credit note" onClose={onClose} paused={busy}>
+       <div className="purchase-credit-note-form" data-figma-node="2387:10137">
+         <small>
+@@ -205,6 +206,7 @@ export function SupplierCreditNote({
+           }}
+         />
+         <NavigationAction
++          className="purchase-credit-attachment"
+           disabled={Boolean(pending) || busy}
+           onClick={() => input.current?.click()}
+         >
+@@ -242,5 +244,6 @@ export function SupplierCreditNote({
+         </NavigationAction>
+       </div>
+     </Sheet>
++    </div>
+   );
+ }
+diff --git a/components/threadflo/retail/purchase-return.css b/components/threadflo/retail/purchase-return.css
+index 20c5156..24aa2cb 100644
+--- a/components/threadflo/retail/purchase-return.css
++++ b/components/threadflo/retail/purchase-return.css
+@@ -19,6 +19,20 @@
+   min-height: 0;
+   overflow: auto;
+ }
++.purchase-return-workspace[data-figma-node="2387:9277"] > .purchase-return-content {
++  background: #f9f7fa;
++}
++.purchase-return-workspace[data-figma-node="2387:9277"] > .purchase-return-content > small {
++  font: 400 11px/15px var(--tf-font);
++}
++.tf-app .purchase-return-workspace[data-figma-node="2387:9810"] > .purchase-return-content > .tf-action-navigation > span:first-child,
++.tf-app .purchase-return-workspace[data-figma-node="2387:9810"] > .purchase-return-content > .tf-action-row > span:first-child {
++  font: 400 14px/20px var(--tf-font);
++}
++.tf-app .purchase-return-workspace[data-figma-node="2387:9810"] > .purchase-return-content > .tf-action-navigation > span:last-child,
++.tf-app .purchase-return-workspace[data-figma-node="2387:9810"] > .purchase-return-content > .tf-action-row > span:last-child {
++  font: 500 13px/18px var(--tf-font);
++}
+ .purchase-return-focused {
+   padding: 20px;
+   background: var(--tf-card);
+@@ -37,26 +51,86 @@
+ }
+ .tf-app.tf-approved .purchase-return-note-overlay .tf-sheet {
+   height: min(314px, calc(100dvh - 16px));
+-  padding-top: 14px;
++  padding-top: 20px;
++  gap: 10px;
++}
++.tf-app.tf-approved .purchase-return-note-overlay > .tf-overlay {
++  background: transparent;
++}
++.purchase-return-workspace:has(> .purchase-return-note-overlay)::after,
++.purchase-return-workspace:has(.purchase-supplier-credit-overlay)::after {
++  content: "";
++  position: fixed;
++  inset: 0;
++  background: #1a1a2e38;
++  pointer-events: none;
++  z-index: 98;
++}
++.purchase-return-workspace:has(> .purchase-return-note-overlay) > .tf-task-header,
++.purchase-return-workspace:has(.purchase-supplier-credit-overlay) > .tf-task-header {
++  position: relative;
++  z-index: 99;
++  pointer-events: none;
++}
++.tf-app.tf-approved .purchase-return-note-overlay .tf-sheet-compact .tf-sheet-head {
++  position: relative;
++  height: 29px;
++  min-height: 29px;
++}
++.purchase-return-note-overlay .tf-sheet-head > .tf-icon-action {
++  position: absolute;
++  top: 50%;
++  right: 0;
++  transform: translateY(-50%);
++}
++.purchase-return-note-overlay .tf-sheet-head > .tf-icon-action > img {
++  display: none;
++}
++.purchase-return-note-overlay .tf-sheet-head > .tf-icon-action::before {
++  content: "×";
++  color: var(--tf-muted);
++  font: 400 21px/29px var(--tf-font);
+ }
+ .purchase-return-note-overlay .tf-sheet > small {
+   color: var(--tf-muted);
+-  font: 400 11px/17px var(--tf-font);
++  font: 400 11px/15px var(--tf-font);
++}
++.tf-app.tf-approved .purchase-return-note-overlay .tf-sheet-compact .tf-sheet-head h2 {
++  font-size: 18px;
++  font-weight: 600;
++  line-height: 25px;
++}
++.tf-app .purchase-return-note-overlay .tf-editable-field {
++  min-height: 58px;
++  padding: 10px;
++  gap: 4px;
++}
++.tf-app .purchase-return-note-overlay .tf-editable-field > span {
++  font-size: 11px;
++  font-weight: 400;
++  line-height: 15px;
+ }
+ .tf-app .purchase-return-note-overlay .tf-editable-field > textarea {
+   width: 100%;
+   min-width: 0;
+-  min-height: 24px;
++  min-height: 18px;
+   padding: 0;
+   border: 0;
+   background: transparent;
+   color: var(--tf-ink);
+-  font: 400 14px/20px var(--tf-font);
++  font: 500 13px/18px var(--tf-font);
+   resize: none;
+ }
+ .tf-app .purchase-return-note-overlay .tf-sheet > .tf-action-navigation {
+   justify-content: flex-start;
+   text-align: left;
++  color: var(--tf-muted);
++  font-size: 11px;
++  font-weight: 500;
++  line-height: 15px;
++  align-items: flex-start;
++  padding: 0;
++  border: 0;
+ }
+ .purchase-return-summary {
+   display: flex;
+@@ -104,17 +178,46 @@
+ .purchase-return-source small {
+   font-size: 11px;
+ }
++.purchase-return-workspace[data-figma-node="2387:9277"] .purchase-return-source {
++  position: relative;
++}
++.purchase-return-workspace[data-figma-node="2387:9277"] .purchase-return-source > div {
++  padding-right: 108px;
++}
++.purchase-return-workspace[data-figma-node="2387:9277"] .purchase-return-source > div > span {
++  font: 400 12px/16px var(--tf-font);
++  color: #272537;
++}
++.purchase-return-workspace[data-figma-node="2387:9277"] .purchase-return-source > small {
++  font: 400 11px/15px var(--tf-font);
++}
++.tf-app .purchase-return-workspace[data-figma-node="2387:9277"] .purchase-return-source > div > .tf-action-navigation {
++  position: absolute;
++  top: 12px;
++  right: 12px;
++  width: 100px;
++  height: 44px;
++  padding: 0;
++  justify-content: flex-start;
++  align-items: flex-start;
++  color: var(--tf-muted);
++  font: 500 12px/17px var(--tf-font);
++}
+ .purchase-return-reason > span {
+-  font-size: 11px;
++  font: 400 11px/15px var(--tf-font);
+   color: var(--tf-muted);
+ }
+ .tf-app .purchase-return-reason select {
+   padding: 0;
+-  min-height: 24px;
+-  width: 100%;
++  min-height: 20px;
++  width: auto;
++  field-sizing: content;
++  align-self: flex-start;
++  max-width: 100%;
+   border: 0;
+   background: transparent;
+   font: 500 14px/20px var(--tf-font);
++  color: #272537;
+ }
+ .purchase-financial-row {
+   min-height: 20px;
+@@ -128,11 +231,73 @@
+ .purchase-return-item-actions {
+   min-height: 28px;
+ }
++.tf-app .purchase-return-item-actions > .tf-action-navigation {
++  color: var(--tf-muted);
++  font: 400 12px/17px var(--tf-font);
++}
++.purchase-return-workspace[data-figma-node="2387:9277"] .purchase-receipt-locations {
++  padding: 4px 9px 3px;
++  gap: 0;
++}
++.tf-app .purchase-return-workspace[data-figma-node="2387:9277"] .purchase-receipt-locations > .tf-inline-add-action {
++  align-items: flex-start;
++  padding-top: 10px;
++}
++.purchase-return-workspace[data-figma-node="2387:9277"] .purchase-location-row {
++  position: relative;
++  min-height: 44px;
++  isolation: isolate;
++  background: transparent;
++}
++.purchase-return-workspace[data-figma-node="2387:9277"] .purchase-location-row::before {
++  content: "";
++  position: absolute;
++  inset: 4px 0;
++  z-index: -1;
++  border-radius: inherit;
++  background: var(--tf-primary-soft);
++}
++.tf-app .purchase-return-workspace[data-figma-node="2387:9277"] .purchase-location-row select,
++.tf-app .purchase-return-workspace[data-figma-node="2387:9277"] .purchase-location-row input {
++  min-height: 44px;
++}
++.purchase-return-workspace[data-figma-node="2387:9277"] .purchase-return-item-actions {
++  position: relative;
++  height: 30px;
++  min-height: 30px;
++}
++.tf-app .purchase-return-workspace[data-figma-node="2387:9277"] .purchase-return-item-actions > .tf-action-navigation {
++  position: absolute;
++  top: -4px;
++  height: 44px;
++  min-height: 44px;
++  padding: 12px 4px 0;
++  align-items: flex-start;
++}
++.purchase-return-workspace[data-figma-node="2387:9277"] .purchase-return-item-actions > .tf-action-navigation:first-child {
++  left: 0;
++}
++.purchase-return-workspace[data-figma-node="2387:9277"] .purchase-return-item-actions > .tf-action-navigation:last-child {
++  right: 0;
++}
+ .purchase-return-workspace > .tf-primary-action-bar {
+   padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+   display: grid;
+   gap: 7px;
+ }
++.tf-app.tf-approved .purchase-return-workspace[data-figma-node="2387:9277"] > .tf-primary-action-bar {
++  min-height: 144px;
++  padding: 12px 20px max(8px, env(safe-area-inset-bottom));
++  display: flex;
++  flex-direction: column;
++  gap: 7px;
++}
++.tf-app.tf-approved .purchase-return-workspace[data-figma-node="2387:9277"] > .tf-primary-action-bar > strong {
++  font: 600 12px/17px var(--tf-font);
++}
++.tf-app.tf-approved .purchase-return-workspace[data-figma-node="2387:9277"] > .tf-primary-action-bar > small {
++  font: 400 11px/15px var(--tf-font);
++}
+ .purchase-return-workspace > .tf-primary-action-bar > strong {
+   font-size: 12px;
+ }
+@@ -153,6 +318,60 @@
+   color: var(--tf-muted);
+   font: 400 12px/17px var(--tf-font);
+ }
++.tf-app.tf-approved .purchase-return-workspace .purchase-supplier-credit-overlay > .tf-overlay {
++  background: transparent;
++}
++.tf-app.tf-approved .purchase-supplier-credit-overlay .tf-sheet {
++  height: min(496px, calc(100dvh - 16px));
++  padding: 20px;
++  border-radius: 16px 16px 0 0;
++  gap: 10px;
++}
++.tf-app.tf-approved .purchase-supplier-credit-overlay .tf-sheet-compact .tf-sheet-head {
++  position: relative;
++  height: 29px;
++  min-height: 29px;
++}
++.tf-app.tf-approved .purchase-supplier-credit-overlay .tf-sheet-compact .tf-sheet-head h2 {
++  font: 600 18px/25px var(--tf-font);
++}
++.purchase-supplier-credit-overlay .tf-sheet-head > .tf-icon-action {
++  position: absolute;
++  top: 50%;
++  right: 0;
++  transform: translateY(-50%);
++}
++.purchase-supplier-credit-overlay .tf-sheet-head > .tf-icon-action > img {
++  display: none;
++}
++.purchase-supplier-credit-overlay .tf-sheet-head > .tf-icon-action::before {
++  content: "×";
++  color: var(--tf-muted);
++  font: 400 21px/29px var(--tf-font);
++}
++.purchase-supplier-credit-overlay .purchase-credit-note-form > small {
++  font: 400 12px/16px var(--tf-font);
++}
++.tf-app .purchase-supplier-credit-overlay .purchase-credit-attachment {
++  height: 44px;
++  min-height: 44px;
++  margin-top: -28px;
++  padding: 28px 0 0;
++  border: 0;
++  align-items: flex-start;
++  justify-content: flex-start;
++  font: 400 12px/16px var(--tf-font);
++}
++.tf-app .purchase-supplier-credit-overlay .purchase-credit-note-form > .tf-action-navigation:last-child {
++  height: 44px;
++  min-height: 44px;
++  padding: 0;
++  border: 0;
++  color: var(--tf-muted);
++  align-items: flex-start;
++  justify-content: flex-start;
++  font: 400 12px/16px var(--tf-font);
++}
+ .purchase-preparation-fields {
+   display: grid;
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+@@ -177,4 +396,9 @@
+ .tf-app .purchase-manual-item-content .tf-editable-field { min-height:54px; padding:6px 12px; }
+ .tf-app .purchase-manual-item-content .tf-editable-field > input { min-height:20px; }
+ .purchase-preparation-required { color:var(--tf-warning); font:400 12px/17px var(--tf-font); }
+-.tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled { background:var(--tf-background); color:var(--tf-muted); border:1px solid var(--tf-border); opacity:1; }
++.tf-app .purchase-return-content[data-figma-node="2387:5612"] input::placeholder,
++.tf-app .purchase-return-focused[data-figma-node="2387:2153"] input[aria-label="GSTIN · if available"]::placeholder {
++  color: var(--tf-ink);
++  font-weight: 400;
++  opacity: 1;
++}
+diff --git a/components/threadflo/retail/purchase-review.css b/components/threadflo/retail/purchase-review.css
+index 9c7142d..4a16853 100644
+--- a/components/threadflo/retail/purchase-review.css
++++ b/components/threadflo/retail/purchase-review.css
+@@ -28,6 +28,10 @@
+   justify-content: space-between;
+   gap: 8px;
+ }
++.purchase-source-card > div > strong {
++  min-width: 0;
++  overflow-wrap: anywhere;
++}
+ .purchase-source-card {
+   display: grid;
+   gap: 5px;
+@@ -36,6 +40,25 @@
+   font-size: 11px;
+   color: var(--tf-muted);
+ }
++.tf-app .purchase-source-card > div > .tf-action-navigation {
++  width: 165px;
++  flex: none;
++  padding: 8px;
++  gap: 9px;
++  color: var(--tf-muted);
++  font: 500 13px/18px var(--tf-font);
++}
++.purchase-source-card > div > .tf-action-navigation > span {
++  width: 145px;
++  flex: none;
++  text-align: left;
++}
++.purchase-source-card > div > .tf-action-navigation > img {
++  flex: none;
++}
++.purchase-source-card > div {
++  overflow: hidden;
++}
+ .purchase-identity-action {
+   border: 0;
+   padding: 0;
+@@ -63,6 +86,7 @@
+   align-items: center;
+   justify-content: space-between;
+   min-height: 44px;
++  background: var(--tf-card);
+ }
+ .purchase-items-heading > strong {
+   font-size: 14px;
+@@ -73,6 +97,7 @@
+ }
+ .purchase-items-heading .tf-tertiary-action > span {
+   width: 100%;
++  background: var(--tf-card);
+ }
+ .purchase-product-card {
+   display: flex;
+@@ -80,6 +105,70 @@
+   gap: 9px;
+   padding: 13px;
+ }
++.purchase-product-card:has(> .purchase-preparation-fields) {
++  gap: 8px;
++}
++.purchase-product-card > .purchase-preparation-fields {
++  gap: 9px;
++}
++.tf-app .purchase-product-card > .purchase-preparation-fields > .tf-editable-field {
++  min-height: 56px;
++  padding: 9px;
++  gap: 4px;
++}
++.tf-app .purchase-product-card > .purchase-preparation-fields > .tf-editable-field > span {
++  font: 400 10px/14px var(--tf-font);
++}
++.tf-app .purchase-product-card > .purchase-preparation-fields > .tf-editable-field > input {
++  min-height: 18px;
++  font: 500 13px/18px var(--tf-font);
++}
++.purchase-expanded-gst {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  min-height: 20px;
++  font: 400 12px/17px var(--tf-font);
++}
++.purchase-expanded-gst > span:last-child {
++  width: 106px;
++  display: flex;
++  align-items: center;
++  color: var(--tf-muted);
++  font-weight: 500;
++}
++.tf-app .purchase-expanded-gst input {
++  width: 4ch;
++  text-align: left;
++  appearance: textfield;
++  min-height: 20px;
++  padding: 0;
++  border: 0;
++  border-radius: 0;
++  background: transparent;
++  color: var(--tf-muted);
++  font: 500 12px/17px var(--tf-font);
++}
++.purchase-expanded-gst input::-webkit-inner-spin-button,
++.purchase-expanded-gst input::-webkit-outer-spin-button {
++  appearance: none;
++  margin: 0;
++}
++@supports (field-sizing: content) {
++  .tf-app .purchase-expanded-gst input {
++    field-sizing: content;
++    width: auto;
++    min-width: 1ch;
++    max-width: 90px;
++  }
++}
++.purchase-product-card > .purchase-expanded-colour-help {
++  color: var(--tf-muted);
++  font: 400 10px/14px var(--tf-font);
++}
++.purchase-product-card:has(> .purchase-preparation-fields) .purchase-product-variants > button > small {
++  font-weight: 500;
++}
+ .purchase-product-identity {
+   display: flex;
+   align-items: center;
+@@ -168,7 +257,20 @@
+   border-top: 1px solid var(--tf-border);
+ }
+ .tf-app .purchase-product-tax > button {
+-  font: 400 12px/17px var(--tf-font);
++  font: 400 11px/17px var(--tf-font);
++}
++.tf-app .purchase-product-tax > .tf-action-navigation {
++  width: 111px;
++  flex: none;
++  justify-content: flex-start;
++  color: var(--tf-muted);
++}
++.tf-app .purchase-product-card:has(> .purchase-preparation-fields) > .purchase-product-tax > button {
++  font-size: 12px;
++}
++.purchase-product-card > .purchase-product-identity .purchase-identity-action > small,
++.purchase-product-card > .purchase-product-value > small {
++  font-size: 11px;
+ }
+ .purchase-charge-card {
+   font-size: 12px;
+@@ -190,6 +292,10 @@
+   padding: 10px 20px;
+   gap: 8px;
+ }
++.tf-app.tf-approved .tf-primary-action-bar.purchase-review-footer {
++  padding: 10px 20px;
++  gap: 8px;
++}
+ .purchase-review-footer > strong {
+   font: 600 12px/18px var(--tf-font);
+ }
+@@ -277,14 +383,176 @@
+   font: 400 13px/18px var(--tf-font);
+ }
+ .purchase-preview-receiving-summary {font:400 14px/20px var(--tf-font);margin:0 0 12px;}
++/* 2387:3283 uses the real HTML document at native A4 density. The fit frame
++   follows its measured height, so longer source values remain scrollable. */
++.purchase-entry-document-preview {
++  display: flex;
++  flex-direction: column;
++  align-items: flex-start;
++  gap: 12px;
++  border-radius: 24px 24px 0 0;
++}
++.purchase-entry-document-preview > * { flex: none; }
++.purchase-entry-document-preview > .purchase-preview-receiving-summary { margin: 0; }
++.purchase-entry-document-preview > .wf-document-fit {
++  position: relative;
++  width: 100%;
++  height: var(--wf-document-height, calc(842px * var(--wf-document-scale, .588235)));
++  border: 0;
++  overflow: visible;
++}
++.purchase-entry-document-preview > .wf-document-fit > .pi-preview-paper {
++  position: absolute;
++  top: 0;
++  left: 0;
++  zoom: 1;
++  transform: scale(var(--wf-document-scale, .588235));
++  transform-origin: top left;
++}
++.purchase-entry-document-preview > .wf-document-full { width: 595px; }
++.purchase-entry-document-preview .pi-preview-paper {
++  width: 595px;
++  min-height: 842px;
++  padding: 35px 33px 34px 35px;
++  gap: 12px;
++  border: 0;
++  background: var(--tf-card);
++  box-shadow: inset 0 0 0 1px var(--tf-border);
++  font: 400 9px/13px var(--tf-font);
++}
++.purchase-entry-document-preview .pi-preview-paper label:not(.pi-field) { color: var(--tf-muted); }
++.purchase-entry-document-preview .pi-region { padding: 0; border-radius: 0; }
++.purchase-entry-document-preview .pi-document-header { gap: 17px; }
++.purchase-entry-document-preview .pi-document-header > div:first-child {
++  width: 280px;
++  display: flex;
++  flex-direction: column;
++  gap: 4px;
++}
++.purchase-entry-document-preview .pi-wordmark { margin: 0; }
++.purchase-entry-document-preview .pi-wordmark > span { color: inherit; }
++.purchase-entry-document-preview .pi-preview-paper h1 { margin: 0 !important; }
++.purchase-entry-document-preview .pi-document-stage { gap: 4px; color: var(--tf-muted); }
++.purchase-entry-document-preview .pi-document-stage > span,
++.purchase-entry-document-preview .pi-document-stage > small { font: 400 9px/13px var(--tf-font); color: var(--tf-muted); }
++.purchase-entry-document-preview .pi-buyer {
++  flex: none;
++  width: 230px;
++  max-width: 230px;
++  display: flex;
++  flex-direction: column;
++  gap: 3px;
++  color: var(--tf-muted);
++  font: 400 9px/13px var(--tf-font);
++}
++.purchase-entry-document-preview .pi-buyer > label,
++.purchase-entry-document-preview .pi-buyer > strong { margin: 0; font: 400 9px/13px var(--tf-font); }
++.purchase-entry-document-preview .pi-buyer > strong { font-weight: 500; }
++.purchase-entry-document-preview .pi-read-view > label,
++.purchase-entry-document-preview .pi-region > label,
++.purchase-entry-document-preview .pi-attachments > label { margin-bottom: 5px; font-weight: 500; }
++.purchase-entry-document-preview [data-invoice-region="meta"] .pi-read-view > label { display: none; }
++.purchase-entry-document-preview .pi-meta dt,
++.purchase-entry-document-preview .pi-meta dd { color: var(--tf-ink); font-weight: 400; }
++.purchase-entry-document-preview .pi-table-row { line-height: 13px; }
++.purchase-entry-document-preview .pi-table-head { min-height: 36px; line-height: 11px; letter-spacing: 0; border-radius: 0; }
++.purchase-entry-document-preview .pi-table-total { border-radius: 0; font: 400 8px/11px var(--tf-font); }
++.purchase-entry-document-preview .pi-items > .pi-region { border: 0; }
++.purchase-entry-document-preview .pi-table-row b { font-weight: 400; }
++.purchase-entry-document-preview .pi-table-row > span > small { display: inline; margin-left: 3px; font: inherit; color: inherit; }
++.purchase-entry-document-preview .pi-table-head > span > small { display: block; margin: 0; }
++.purchase-entry-document-preview .pi-item-name small { margin: 0; font: 400 9px/13px var(--tf-font); }
++.purchase-entry-document-preview .pi-item-name small:empty { display: none; }
++.purchase-entry-document-preview .pi-transport { font: 400 9px/13px var(--tf-font); }
++.purchase-entry-document-preview .pi-transport small { font: inherit; }
++.purchase-entry-document-preview .pi-transport b { margin: 0; font-weight: 400; }
++.purchase-entry-document-preview [data-invoice-region="transport"] .pi-read-view > label { margin-bottom: 4px; }
++.purchase-entry-document-preview .pi-preview-transport { white-space: pre-wrap; overflow-wrap: anywhere; font: 400 9px/13px var(--tf-font); }
++.purchase-entry-document-preview .pi-lower-left { gap: 5px; }
++.purchase-entry-document-preview .pi-tax-table { margin: 0; font: 400 9px/13px var(--tf-font); }
++.purchase-entry-document-preview .pi-tax-table thead { background: transparent; font: 400 8px/11px var(--tf-font); }
++.purchase-entry-document-preview .pi-tax-table th,
++.purchase-entry-document-preview .pi-tax-table td { padding: 0 6px 0 0; border: 0; font-weight: 400; }
++.purchase-entry-document-preview .pi-tax-table th:last-child,
++.purchase-entry-document-preview .pi-tax-table td:last-child { padding-right: 0; }
++.purchase-entry-document-preview .pi-tax-table thead th { padding-bottom: 5px; text-transform: uppercase; }
++.purchase-entry-document-preview .pi-tax-table + small { font: 400 8px/11px var(--tf-font); }
++.purchase-entry-document-preview .pi-preview-remarks > label,
++.purchase-entry-document-preview .pi-attachments > label { margin-bottom: 0; font: 400 9px/13px var(--tf-font); }
++.purchase-entry-document-preview .pi-attachments { margin-top: 8px; font: 400 9px/13px var(--tf-font); }
++.purchase-entry-document-preview .pi-lower > div:last-child { display: flex; flex-direction: column; gap: 4px; }
++.purchase-entry-document-preview .pi-paper hr { display: none; }
++.purchase-entry-document-preview .pi-due { padding: 0; font: 400 9px/13px var(--tf-font); }
++.purchase-entry-document-preview .pi-signatures { grid-template-columns: repeat(3, 94px); gap: 7px; }
++.purchase-entry-document-preview .pi-signatures > div { font: 400 9px/13px var(--tf-font); }
++.purchase-entry-document-preview .pi-footer-line { margin-top: 8px; font: 400 8px/11px var(--tf-font); }
++.purchase-entry-document-preview .pi-preview-footer-line { display: block; }
++.purchase-entry-document-preview > .wf-text-action { width: 100%; min-height: 44px; padding: 0; display: flex; align-items: flex-start; font: 400 12px/17px var(--tf-font); }
+ .tf-app.tf-approved .purchase-item-note-overlay .tf-sheet {
+   height: min(586px, calc(100dvh - 16px));
+-  padding-top: 14px;
++  padding-top: 20px;
++  gap: 10px;
++}
++.tf-app.tf-approved .purchase-item-note-overlay > .tf-overlay {
++  background: transparent;
++}
++.tf-app.tf-approved .purchase-item-note-overlay .tf-sheet-compact .tf-sheet-head {
++  position: relative;
++  height: 29px;
++  min-height: 29px;
++}
++.purchase-item-note-overlay .tf-sheet-head > .tf-icon-action {
++  position: absolute;
++  top: 50%;
++  right: 0;
++  transform: translateY(-50%);
++}
++.purchase-item-note-overlay .tf-sheet-head > .tf-icon-action > img {
++  display: none;
++}
++.purchase-item-note-overlay .tf-sheet-head > .tf-icon-action::before {
++  content: "×";
++  color: var(--tf-muted);
++  font: 400 21px/29px var(--tf-font);
+ }
+ .purchase-item-note-overlay .tf-sheet > .tf-action-navigation {
+   justify-content: flex-start;
+   text-align: left;
+ }
++.tf-app.tf-approved .purchase-item-note-overlay .tf-sheet-compact .tf-sheet-head h2 {
++  font-size: 18px;
++  font-weight: 600;
++  line-height: 25px;
++}
++.purchase-item-note-overlay .tf-sheet > small {
++  color: var(--tf-muted);
++  font: 400 11px/15px var(--tf-font);
++}
++.tf-app .purchase-item-note-overlay .tf-editable-field {
++  min-height: 58px;
++  padding: 10px;
++  gap: 4px;
++}
++.tf-app .purchase-item-note-overlay .tf-editable-field > span {
++  font-size: 11px;
++  font-weight: 400;
++  line-height: 15px;
++}
++.tf-app .purchase-item-note-overlay .tf-editable-field > input {
++  font-size: 13px;
++  font-weight: 500;
++  line-height: 18px;
++  min-height: 18px;
++}
++.tf-app .purchase-item-note-overlay .tf-sheet > .tf-action-navigation {
++  color: var(--tf-muted);
++  font-size: 11px;
++  font-weight: 500;
++  line-height: 15px;
++  align-items: flex-start;
++  padding: 0;
++  border: 0;
++}
+ .purchase-item-match-context > :last-child {
+   flex: 0 1 60%;
+   min-width: 0;
+diff --git a/lib/server/purchase-records-summary.ts b/lib/server/purchase-records-summary.ts
+new file mode 100644
+index 0000000..daa578f
+--- /dev/null
++++ b/lib/server/purchase-records-summary.ts
+@@ -0,0 +1,53 @@
++import { AuthError } from './auth';
++import type { OperationalActor } from './operational/authz';
++import type { createSupabaseAdminClient } from '@/lib/supabase/admin';
++import type { PurchaseRecordSummary } from '@/lib/threadflo/purchase-worklist';
++
++/** Enrich only the already-authorized recorded page. No draft or financial writes. */
++export async function enrichPurchaseRecords(
++  db: ReturnType<typeof createSupabaseAdminClient>,
++  actor: OperationalActor,
++  entity: string,
++  receipts: Array<{ purchase_id: string; [key: string]: unknown }>,
++) {
++  const ids = [...new Set(receipts.map((receipt) => receipt.purchase_id))];
++  if (!ids.length) return receipts;
++  const [purchases, originals] = await Promise.all([
++    db.from('purchase_entries')
++      .select('id,invoice_number,total,purchase_line_items(quantity,unit)')
++      .eq('business_group_id', actor.businessGroupId)
++      .eq('company_entity_id', entity)
++      .in('id', ids),
++    db.from('purchase_invoice_receipts')
++      .select('purchase_id,header:document->h')
++      .eq('business_id', actor.businessId)
++      .eq('document->h->>company_entity_id', entity)
++      .in('purchase_id', ids),
++  ]);
++  if (purchases.error || originals.error)
++    throw new AuthError('Recorded purchase details unavailable. Retry loading Purchase records.', 503);
++  const byId = new Map((purchases.data || []).map((purchase) => [purchase.id, purchase])),
++    headers = new Map((originals.data || []).map((original) => [original.purchase_id, original.header]));
++  return receipts.map((receipt) => {
++    const purchase = byId.get(receipt.purchase_id);
++    if (!purchase) return receipt;
++    const header = headers.get(receipt.purchase_id) as { vchr?: unknown } | undefined,
++      reference = typeof header?.vchr === 'string' && header.vchr.trim() && header.vchr !== 'Auto on confirmation'
++        ? header.vchr : null,
++      totals = new Map<string | null, number>();
++    for (const line of purchase.purchase_line_items || []) {
++      const quantity = line.quantity == null ? NaN : Number(line.quantity),
++        unit = typeof line.unit === 'string' && line.unit ? line.unit : null;
++      if (Number.isFinite(quantity) && quantity >= 0)
++        totals.set(unit, (totals.get(unit) || 0) + quantity);
++    }
++    const value = purchase.total == null ? NaN : Number(purchase.total),
++      summary: PurchaseRecordSummary = {
++        reference,
++        invoice: purchase.invoice_number,
++        quantities: [...totals].map(([unit, quantity]) => ({ unit, quantity })),
++        total: Number.isFinite(value) ? value : null,
++      };
++    return { ...receipt, summary };
++  });
++}
+diff --git a/lib/threadflo/purchase-entry-pdf.ts b/lib/threadflo/purchase-entry-pdf.ts
+index 285d54a..13c59bb 100644
+--- a/lib/threadflo/purchase-entry-pdf.ts
++++ b/lib/threadflo/purchase-entry-pdf.ts
+@@ -32,15 +32,15 @@ export async function purchaseEntryPdf(
+   const ink = rgb(26 / 255, 26 / 255, 46 / 255),
+     muted = rgb(104 / 255, 95 / 255, 109 / 255),
+     soft = rgb(226 / 255, 231 / 255, 239 / 255);
+-  const left = 34,
++  const left = 35,
+     width = 527,
+-    right = 561,
++    right = 562,
+     bottom = 794,
+     h = doc.h,
+     t = calculate(doc, invoiceInterstate(doc)),
+     inter = invoiceInterstate(doc);
+   let page = pdf.addPage([595, 842]),
+-    y = 34;
++    y = 35;
+   const money = (v: number) =>
+     `₹${(Math.abs(v) < 0.005 ? 0 : v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+   const show = (key: string, defaultValue = "—") =>
+@@ -109,7 +109,7 @@ export async function purchaseEntryPdf(
+   }
+   function next() {
+     page = pdf.addPage([595, 842]);
+-    y = 34;
++    y = 35;
+     text("Purchase entry · continued", left, y, width, 12, 17);
+     y += 29;
+   }
+@@ -141,13 +141,13 @@ export async function purchaseEntryPdf(
+   );
+   let by = y;
+   by +=
+-    text("BILL TO / BUYING BUSINESS", 331, by, 230, 9, 13, muted, "right") + 3;
++    text("BILL TO / BUYING BUSINESS", 332, by, 230, 9, 13, muted, "right") + 3;
+   for (const value of [
+     h.buyer_name,
+     h.buyer_address,
+     [h.buyer_phone, h.buyer_gstin].filter(Boolean).join(" · "),
+   ].filter(Boolean))
+-    by += text(value, 331, by, 230, 9, 13, muted, "right") + 3;
++    by += text(value, 332, by, 230, 9, 13, muted, "right") + 3;
+   y = Math.max(y + 69, by) + 12;
+   const sy = y;
+   label("SUPPLIER", left, y, 252);
+@@ -176,8 +176,8 @@ export async function purchaseEntryPdf(
+   for (const [key, value] of references) {
+     const height =
+       Math.max(wrap(key, 78, 9).length, wrap(value, 166, 9).length) * 13;
+-    text(key, 309, refY, 78);
+-    text(value, 395, refY, 166);
++    text(key, 310, refY, 78);
++    text(value, 396, refY, 166);
+     refY += height;
+   }
+   y = Math.max(refY, supplierY) + 12;
+@@ -199,7 +199,7 @@ export async function purchaseEntryPdf(
+     ].forEach((v, i) =>
+       text(v, xs[i], y + 7, widths[i], 8, 11, muted, i > 1 ? "right" : "left"),
+     );
+-    y += 43;
++    y += 36;
+   }
+   tableHead();
+   for (const line of t.lines) {
+@@ -237,8 +237,8 @@ export async function purchaseEntryPdf(
+       next();
+       tableHead();
+     }
+-    const firstHeight = text(first, left, y, 183);
+-    text(detail, left, y + firstHeight, 183);
++    const firstHeight = text(first, left, y + 7, 183);
++    text(detail, left, y + 7 + firstHeight, 183);
+     [
+       line.hsn || "—",
+       `${line.qty} ${line.unit || "pcs"}`,
+@@ -250,7 +250,7 @@ export async function purchaseEntryPdf(
+       text(
+         v,
+         xs[i + 1],
+-        y,
++        y + 7,
+         widths[i + 1],
+         9,
+         13,
+@@ -373,7 +373,7 @@ export async function purchaseEntryPdf(
+   headers.forEach((value, i) =>
+     text(value, tx[i], y, tw[i], 8, 11, muted, i ? "right" : "left"),
+   );
+-  y += Math.max(...headers.map((value, i) => wrap(value, tw[i], 8).length)) * 11 + 3;
++  y += Math.max(...headers.map((value, i) => wrap(value, tw[i], 8).length)) * 11 + 5;
+   for (const values of [...summaryRows, summaryTotal]) {
+     const height =
+       Math.max(...values.map((value, i) => wrap(value, tw[i], 9).length)) * 13;
+@@ -383,17 +383,17 @@ export async function purchaseEntryPdf(
+     );
+     y += height;
+   }
+-  y += 7;
++  y += 5;
+   ensure(75);
+   label("AMOUNT IN WORDS", left, y, 270);
+-  y += 15;
+-  y += text(amountInWords(t.net), left, y, 270) + 10;
+-  label("REMARKS", left, y, 270);
+-  y += 15;
+-  y += text(show("remarks"), left, y, 270) + 10;
+-  ensure(55);
+-  label("ATTACHMENTS", left, y, 270);
+-  y += 15;
++  y += 16;
++  y += text(amountInWords(t.net), left, y, 270) + 5;
++  text("REMARKS", left, y, 270, 9, 13, muted);
++  y += 13;
++  y += text(show("remarks"), left, y, 270) + 13;
++  ensure(39);
++  text("ATTACHMENTS", left, y, 270, 9, 13, muted);
++  y += 13;
+   y += text(
+     hasPurchaseSource(doc)
+       ? "Original supplier invoice · saved separately"
+@@ -406,7 +406,9 @@ export async function purchaseEntryPdf(
+     muted,
+   );
+   y += text(
+-    "Added product photographs · separate files",
++    doc.lines.some((line) => line.photo || line.photoUploadId)
++      ? "Added product photographs · separate files"
++      : "No product photographs attached",
+     left,
+     y,
+     270,
+@@ -423,50 +425,56 @@ export async function purchaseEntryPdf(
+     ay = y;
+   }
+   for (const [key, value] of amountRows) {
+-    text(key, 327, ay, 139);
+-    text(money(value), 470, ay, 91, 9, 13, ink, "right");
++    text(key, 328, ay, 139);
++    text(money(value), 471, ay, 91, 9, 13, ink, "right");
+     ay += 13;
+   }
+-  ay += 8;
++  ay += 4;
+   const boxY = 842 - ay - 63;
+-  page.drawRectangle({ x: 333, y: boxY, width: 222, height: 63, color: soft });
++  page.drawRectangle({ x: 334, y: boxY, width: 222, height: 63, color: soft });
+   page.drawRectangle({
+-    x: 327,
++    x: 328,
+     y: boxY + 6,
+     width: 234,
+     height: 51,
+     color: soft,
+   });
+-  for (const x of [333, 555])
++  for (const x of [334, 556])
+     for (const by of [boxY + 6, boxY + 57])
+       page.drawCircle({ x, y: by, size: 6, color: soft });
+-  label("NET AMOUNT · INCLUDING GST", 337, ay + 10, 214);
+-  text(money(t.net), 337, ay + 26, 214, 21, 29, ink, "right");
+-  ay += 72;
+-  text("Payment due", 327, ay, 95, 8, 12);
+-  text(date(show("due_date")), 426, ay, 135, 8, 12);
+-  ay += 24;
++  label("NET AMOUNT · INCLUDING GST", 338, ay + 10, 214);
++  text(money(t.net), 338, ay + 24, 214, 21, 29, ink, "right");
++  ay += 67;
++  text("Payment due", 328, ay, 95, 9, 13);
++  text(date(show("due_date")), 427, ay, 135, 9, 13);
++  ay += 13;
+   y = Math.max(leftEnd, ay) + 12;
+-  ensure(45);
+-  [
++  const signoffs = [
+     ["Prepared by", h.prepared_by],
+     ["Received by", h.received_by_name],
+     ["Approved by", h.approved_by_name],
+-  ].forEach(([key, value], i) =>
+-    text(`${key}: ${value || "—"}`, left + i * 176, y, 166, 8, 12, muted),
+-  );
+-  y += 22;
+-  text(
+-    "Threadflo-generated purchase entry summary. The original supplier invoice is preserved separately.",
+-    left,
+-    y,
+-    width,
+-    8,
+-    12,
+-    muted,
++  ].map(([key, value]) => `${key}: ${value || "—"}`),
++    signoffHeight = Math.max(...signoffs.map((value) => wrap(value, 94, 9).length)) * 13;
++  ensure(signoffHeight + 30);
++  signoffs.forEach((value, i) =>
++    text(value, left + i * 101, y, 94, 9, 13, muted),
+   );
++  y += signoffHeight + 8;
++  const pageNumberTop = y;
+   const pages = pdf.getPages();
+   pages.forEach((p, i) => {
++    if (i === pages.length - 1) {
++      text(
++        `Threadflo-generated purchase entry summary. The original supplier invoice is preserved separately. Page ${i + 1} of ${pages.length}.`,
++        left,
++        pageNumberTop,
++        width,
++        8,
++        11,
++        muted,
++      );
++      return;
++    }
+     p.drawText(`Page ${i + 1} of ${pages.length}`, {
+       x: right - 55,
+       y: 22,
+diff --git a/lib/threadflo/purchase-worklist.ts b/lib/threadflo/purchase-worklist.ts
+index 91fb212..da4aae3 100644
+--- a/lib/threadflo/purchase-worklist.ts
++++ b/lib/threadflo/purchase-worklist.ts
+@@ -1,4 +1,10 @@
+ import type { VoucherDocument } from "./voucher-config";
++export type PurchaseRecordSummary = {
++  reference: string | null;
++  invoice: string | null;
++  quantities: Array<{ unit: string | null; quantity: number }>;
++  total: number | null;
++};
+ export type PurchaseRecord = {
+   id: string;
+   key?: string;
+@@ -8,6 +14,7 @@ export type PurchaseRecord = {
+   href: string;
+   local?: boolean;
+   itemCount?: number;
++  summary?: PurchaseRecordSummary;
+ };
+ export function mergePurchaseRecords(
+   local: PurchaseRecord[],

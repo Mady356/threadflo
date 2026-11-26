@@ -1,0 +1,12 @@
+
+> satvaseekr-os@0.1.0 test:reviewed-gst
+> node --import tsx scripts/reviewed-gst-tests.ts
+
+PASS classification, historical and current thresholds, inclusive boundaries, allocations, GST components, Purchase comparison and compliance eligibility
+PASS migration 087 on isolated PostgreSQL WASM, atomic issue and retry, historical return, immutable tax and Bridge payload
+PASS multi-page invoice, rasters, label formatting and selling-price permissions
+
+> satvaseekr-os@0.1.0 test:gst-compliance
+> node --import tsx scripts/gst-compliance-tests.ts
+
+PASS: explicit GST classification, mixed tax rates, charges, discounts, thresholds, IRN and EWB review cases

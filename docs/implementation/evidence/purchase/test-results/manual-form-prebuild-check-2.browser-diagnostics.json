@@ -1,0 +1,21 @@
+{
+  "errors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 409 (Conflict)",
+    "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "failedResponses": [
+    {
+      "method": "POST",
+      "path": "/api/purchase-invoices/identity",
+      "status": 409,
+      "stage": "manual new-supplier form, selected identity and durable draft"
+    },
+    {
+      "method": "POST",
+      "path": "/api/purchase-invoices/identity",
+      "status": 409,
+      "stage": "manual new-supplier form, selected identity and durable draft"
+    }
+  ]
+}

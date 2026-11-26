@@ -1,0 +1,89 @@
+{
+  "at": "2026-11-24T07:22:40.589Z",
+  "commit": "fc775370e4dd9b3c8cb5797f7a7237cb5d1a6305",
+  "sourceSha256": "7fae74599f1ed871e8dc637168b0cf4c8b8bccbc9d6a7cd2293704118515eca9",
+  "base": "http://localhost:3209",
+  "browserPlugin": "not available; Playwright fallback",
+  "noMocks": true,
+  "realAuthCookies": true,
+  "fixtureOnly": true,
+  "cameraHardware": "BLOCKED — no actual device",
+  "empiricalTesting": "NOT_RUN",
+  "sareeAccuracy": "NOT_EVALUATED",
+  "checks": [
+    {
+      "id": "BROWSER-1",
+      "result": "PASS",
+      "flow": "Real manager login → catalogue → select F crop/private image → leave unassigned",
+      "desktop": [
+        1280,
+        900
+      ],
+      "mobile": [
+        390,
+        844
+      ]
+    },
+    {
+      "id": "BROWSER-2",
+      "result": "PASS",
+      "freshAuthUser": "d826534e-9f72-4d91-b990-a889d7bf72fa",
+      "reference": "36a7172e-191a-481f-b24c-b914e75c11da",
+      "decision": "8a7dba4a-bddd-4724-b4bd-982dd97818c5",
+      "flow": "Fresh real Auth login → actual blinded roster GET → begin/current private photo → uncertain judgment saved independent",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/vision/motif-identities/reviews",
+          "query": "?entity=a910fcf0-d098-4268-a901-8f14697519b9"
+        },
+        {
+          "method": "GET",
+          "path": "/api/vision/motif-identities/reviews",
+          "query": "?entity=a910fcf0-d098-4268-a901-8f14697519b9"
+        },
+        {
+          "method": "POST",
+          "path": "/api/vision/motif-identities/reviews",
+          "query": ""
+        },
+        {
+          "method": "POST",
+          "path": "/api/vision/motif-identities/reviews",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "path": "/api/vision/motif-identities/reviews",
+          "status": 200
+        },
+        {
+          "path": "/api/vision/motif-identities/reviews",
+          "status": 200
+        },
+        {
+          "path": "/api/vision/motif-identities/reviews",
+          "status": 200
+        }
+      ],
+      "mobileOverflow": false,
+      "scriptedEngineeringJudgment": true
+    },
+    {
+      "id": "BROWSER-3",
+      "result": "PASS",
+      "flow": "Real sales login/cookie → blinded roster API",
+      "status": 403
+    }
+  ],
+  "screenshots": [
+    "/private/tmp/threadflo-authenticated-vision-browser/catalogue-desktop.png",
+    "/private/tmp/threadflo-authenticated-vision-browser/catalogue-mobile.png",
+    "/private/tmp/threadflo-authenticated-vision-browser/blind-desktop.png",
+    "/private/tmp/threadflo-authenticated-vision-browser/blind-saved-mobile.png"
+  ],
+  "console": [],
+  "pageErrors": [],
+  "result": "PASS"
+}

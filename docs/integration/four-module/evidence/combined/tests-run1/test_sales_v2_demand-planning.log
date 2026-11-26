@@ -1,0 +1,2 @@
+PASS selected/deselected compatible demand, partial quantities, reviewed plan wording separate from immutable customer evidence, two source allocations, unchanged SOs, no stock/job side effects, exact replay/payload guard and default-deny capability.
+PASS preferred planning worker: scoped active real worker only, immutable saved ID/name, later archive/rename exact replay, changed-payload/role/foreign/supplier/archived rejection, legacy nine-argument compatibility, unchanged SO/allocations, zero Job Issue/stock effects, default-deny capability.

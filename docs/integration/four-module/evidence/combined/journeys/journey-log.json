@@ -1,0 +1,2749 @@
+{
+  "orders": {
+    "o43": {
+      "id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+      "reference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+      "lines": [
+        {
+          "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+          "code": "REF-LH12",
+          "quantity": 2,
+          "fulfilment": "Make"
+        }
+      ]
+    },
+    "batchSource": {
+      "id": "44c8fddc-9241-4775-80ed-26956af6d942",
+      "reference": "SO/44C8FDDC9241477580ED26956AF6D942",
+      "lines": [
+        {
+          "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+          "code": "REF-KT20",
+          "quantity": 2,
+          "fulfilment": "Make"
+        }
+      ]
+    },
+    "batchOrigin": {
+      "id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+      "reference": "SO/A24871C0741143A280255C0DC57FDF21",
+      "lines": [
+        {
+          "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+          "code": "REF-KT20",
+          "quantity": 1,
+          "fulfilment": "Make"
+        },
+        {
+          "id": "87a46398-3074-47db-a62e-7c2b00d82199",
+          "code": "REF-DP05",
+          "quantity": 1,
+          "fulfilment": "Make"
+        }
+      ]
+    }
+  },
+  "ordersSnapshot": {
+    "salesOrders": [
+      {
+        "id": "44c8fddc-9241-4775-80ed-26956af6d942",
+        "reference": "SO/44C8FDDC9241477580ED26956AF6D942",
+        "revision": 1,
+        "status": "open",
+        "document_md5": "3b60a6befc63c535658c292fc329c54c",
+        "lines": [
+          {
+            "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+            "code": "REF-KT20",
+            "kind": "custom",
+            "name": "Fictional batch kurta",
+            "size": "M",
+            "unit": "pcs",
+            "colour": "Maroon",
+            "invoiced": 0,
+            "quantity": 2,
+            "cancelled": 0,
+            "productId": null,
+            "fulfilment": "Make",
+            "attachments": [],
+            "instructions": "Shared kurta instructions",
+            "estimatedRate": 1050,
+            "referenceAssets": [],
+            "instructionVersion": 1
+          }
+        ]
+      },
+      {
+        "id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+        "reference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+        "revision": 1,
+        "status": "open",
+        "document_md5": "f8455378cdbf023cdcb8bed4f8f11e1e",
+        "lines": [
+          {
+            "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+            "code": "REF-LH12",
+            "kind": "custom",
+            "name": "Fictional custom lehenga",
+            "size": "M",
+            "unit": "pcs",
+            "colour": "Maroon",
+            "invoiced": 0,
+            "quantity": 2,
+            "cancelled": 0,
+            "productId": null,
+            "fulfilment": "Make",
+            "attachments": [],
+            "instructions": "Single-order lehenga instructions",
+            "estimatedRate": 1050,
+            "referenceAssets": [],
+            "instructionVersion": 1
+          }
+        ]
+      },
+      {
+        "id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+        "reference": "SO/A24871C0741143A280255C0DC57FDF21",
+        "revision": 1,
+        "status": "open",
+        "document_md5": "479c76fe5e35ab710e2f5b7095706056",
+        "lines": [
+          {
+            "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+            "code": "REF-KT20",
+            "kind": "custom",
+            "name": "Fictional batch kurta",
+            "size": "M",
+            "unit": "pcs",
+            "colour": "Maroon",
+            "invoiced": 0,
+            "quantity": 1,
+            "cancelled": 0,
+            "productId": null,
+            "fulfilment": "Make",
+            "attachments": [],
+            "instructions": "Shared kurta instructions",
+            "estimatedRate": 1050,
+            "referenceAssets": [],
+            "instructionVersion": 1
+          },
+          {
+            "id": "87a46398-3074-47db-a62e-7c2b00d82199",
+            "code": "REF-DP05",
+            "kind": "custom",
+            "name": "Fictional custom dupatta",
+            "size": "M",
+            "unit": "pcs",
+            "colour": "Maroon",
+            "invoiced": 0,
+            "quantity": 1,
+            "cancelled": 0,
+            "productId": null,
+            "fulfilment": "Make",
+            "attachments": [],
+            "instructions": "Separate dupatta work",
+            "estimatedRate": 1050,
+            "referenceAssets": [],
+            "instructionVersion": 1
+          }
+        ]
+      }
+    ],
+    "salesOrderRevisions": 3,
+    "productionOrders": [],
+    "productionOrderRevisions": [],
+    "planAllocations": [],
+    "inventoryUnitsMd5": "d41d8cd98f00b204e9800998ecf8427e",
+    "stockMovements": 0,
+    "jobIssues": 0,
+    "productionJobs": 0
+  },
+  "o43": {
+    "origin": "SO/738F5A90C1374EA9A2641BC6688561E9",
+    "metrics": {
+      "edit": {
+        "text": "Edit ›",
+        "x": 254,
+        "y": 239,
+        "w": 103,
+        "h": 44,
+        "font": "400 11px/16px",
+        "color": "rgb(104, 95, 109)",
+        "justify": "flow-start"
+      },
+      "editText": {
+        "x": 255,
+        "w": 29
+      },
+      "quantity": {
+        "text": "2 pcs · REF-LH12",
+        "x": 33,
+        "y": 253,
+        "w": 88,
+        "h": 16,
+        "font": "400 12px/16px",
+        "color": "rgb(26, 26, 46)",
+        "justify": "normal"
+      },
+      "prdReference": {
+        "text": "PRD/24130A0B879F40BFAEBED776F6897EEB",
+        "x": 254,
+        "y": 104,
+        "w": 103,
+        "h": 48,
+        "font": "400 11px/16px",
+        "color": "rgb(104, 95, 109)",
+        "justify": "normal"
+      }
+    },
+    "plan": {
+      "id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+      "reference": "PRD/24130A0B879F40BFAEBED776F6897EEB"
+    },
+    "before": {
+      "salesOrders": [
+        {
+          "id": "44c8fddc-9241-4775-80ed-26956af6d942",
+          "reference": "SO/44C8FDDC9241477580ED26956AF6D942",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "3b60a6befc63c535658c292fc329c54c",
+          "lines": [
+            {
+              "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "reference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "f8455378cdbf023cdcb8bed4f8f11e1e",
+          "lines": [
+            {
+              "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "code": "REF-LH12",
+              "kind": "custom",
+              "name": "Fictional custom lehenga",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Single-order lehenga instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+          "reference": "SO/A24871C0741143A280255C0DC57FDF21",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "479c76fe5e35ab710e2f5b7095706056",
+          "lines": [
+            {
+              "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            },
+            {
+              "id": "87a46398-3074-47db-a62e-7c2b00d82199",
+              "code": "REF-DP05",
+              "kind": "custom",
+              "name": "Fictional custom dupatta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Separate dupatta work",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        }
+      ],
+      "salesOrderRevisions": 3,
+      "productionOrders": [
+        {
+          "id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "reference": "PRD/24130A0B879F40BFAEBED776F6897EEB",
+          "revision": 1,
+          "items": [
+            {
+              "id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "unit": "pcs",
+              "quantity": 2,
+              "description": "Fictional custom lehenga",
+              "instructions": {
+                "text": "Single-order lehenga instructions",
+                "version": 1,
+                "sourceLineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                  "code": "REF-LH12",
+                  "kind": "custom",
+                  "name": "Fictional custom lehenga",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Single-order lehenga instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "allocations": [
+            {
+              "itemId": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "lineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "orderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 2,
+              "revision": 1,
+              "reference": "SO/738F5A90C1374EA9A2641BC6688561E9"
+            }
+          ],
+          "notes": null,
+          "contact": null
+        }
+      ],
+      "productionOrderRevisions": [],
+      "planAllocations": [
+        {
+          "production_order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "production_item_id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+          "sales_order_id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "sales_order_line_id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+          "quantity": "2.000"
+        }
+      ],
+      "inventoryUnitsMd5": "d41d8cd98f00b204e9800998ecf8427e",
+      "stockMovements": 0,
+      "jobIssues": 0,
+      "productionJobs": 0
+    },
+    "editFocus": {
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(139, 158, 196)",
+      "boxShadow": "none",
+      "focusVisible": true
+    },
+    "c01Url": "/production?section=orders&entity=20000000-0000-4000-8000-000000000004&order=24130a0b-879f-40bf-aebe-d776f6897eeb&returnTo=%2Fsales%2Forders%3Fid%3D738f5a90-c137-4ea9-a264-1bc6688561e9",
+    "saveStatus": 200,
+    "after": {
+      "salesOrders": [
+        {
+          "id": "44c8fddc-9241-4775-80ed-26956af6d942",
+          "reference": "SO/44C8FDDC9241477580ED26956AF6D942",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "3b60a6befc63c535658c292fc329c54c",
+          "lines": [
+            {
+              "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "reference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "f8455378cdbf023cdcb8bed4f8f11e1e",
+          "lines": [
+            {
+              "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "code": "REF-LH12",
+              "kind": "custom",
+              "name": "Fictional custom lehenga",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Single-order lehenga instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+          "reference": "SO/A24871C0741143A280255C0DC57FDF21",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "479c76fe5e35ab710e2f5b7095706056",
+          "lines": [
+            {
+              "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            },
+            {
+              "id": "87a46398-3074-47db-a62e-7c2b00d82199",
+              "code": "REF-DP05",
+              "kind": "custom",
+              "name": "Fictional custom dupatta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Separate dupatta work",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        }
+      ],
+      "salesOrderRevisions": 3,
+      "productionOrders": [
+        {
+          "id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "reference": "PRD/24130A0B879F40BFAEBED776F6897EEB",
+          "revision": 2,
+          "items": [
+            {
+              "id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "unit": "pcs",
+              "quantity": 2,
+              "description": "Fictional custom lehenga",
+              "instructions": {
+                "text": "Single-order lehenga instructions",
+                "version": 1,
+                "sourceLineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                  "code": "REF-LH12",
+                  "kind": "custom",
+                  "name": "Fictional custom lehenga",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Single-order lehenga instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "allocations": [
+            {
+              "itemId": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "lineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "orderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 2,
+              "revision": 1,
+              "reference": "SO/738F5A90C1374EA9A2641BC6688561E9"
+            }
+          ],
+          "notes": "O43 internal note saved through C02",
+          "contact": ""
+        }
+      ],
+      "productionOrderRevisions": [
+        {
+          "order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "revision": 2
+        }
+      ],
+      "planAllocations": [
+        {
+          "production_order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "production_item_id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+          "sales_order_id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "sales_order_line_id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+          "quantity": "2.000"
+        }
+      ],
+      "inventoryUnitsMd5": "d41d8cd98f00b204e9800998ecf8427e",
+      "stockMovements": 0,
+      "jobIssues": 0,
+      "productionJobs": 0
+    },
+    "backUrl": "/sales/orders?id=738f5a90-c137-4ea9-a264-1bc6688561e9"
+  },
+  "a11y": {
+    "O43": [
+      "  - textbox \"Production orders\":",
+      "  - textbox \"Promised delivery\"",
+      "  - textbox \"Customer contact\"",
+      "  - textbox \"Internal notes\""
+    ],
+    "O43-chrome": [
+      {
+        "name": "Customer contact",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      },
+      {
+        "name": "Internal notes",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      }
+    ],
+    "O43-reload": [
+      "  - textbox \"Production orders\":",
+      "  - textbox \"Promised delivery\"",
+      "  - textbox \"Customer contact\"",
+      "  - textbox \"Internal notes\": O43 internal note saved through C02"
+    ],
+    "O43-reload-chrome": [
+      {
+        "name": "Customer contact",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      },
+      {
+        "name": "Internal notes",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      }
+    ],
+    "O28-increase": [
+      "  - textbox \"Production orders\":",
+      "  - textbox \"Promised delivery\"",
+      "  - textbox \"Customer contact\"",
+      "  - textbox \"Internal notes\""
+    ],
+    "O28-increase-chrome": [
+      {
+        "name": "Customer contact",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      },
+      {
+        "name": "Internal notes",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      }
+    ],
+    "O28-decrease": [
+      "  - textbox \"Production orders\":",
+      "  - textbox \"Promised delivery\"",
+      "  - textbox \"Customer contact\"",
+      "  - textbox \"Internal notes\""
+    ],
+    "O28-decrease-chrome": [
+      {
+        "name": "Customer contact",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      },
+      {
+        "name": "Internal notes",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      }
+    ],
+    "O28-reload": [
+      "  - textbox \"Production orders\":",
+      "  - textbox \"Promised delivery\"",
+      "  - textbox \"Customer contact\"",
+      "  - textbox \"Internal notes\""
+    ],
+    "O28-reload-chrome": [
+      {
+        "name": "Customer contact",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      },
+      {
+        "name": "Internal notes",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      }
+    ],
+    "PROD": [
+      "  - textbox \"Production orders\":",
+      "  - textbox \"Promised delivery\"",
+      "  - textbox \"Customer contact\"",
+      "  - textbox \"Internal notes\": O43 internal note saved through C02"
+    ],
+    "PROD-chrome": [
+      {
+        "name": "Customer contact",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      },
+      {
+        "name": "Internal notes",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      }
+    ],
+    "PROD-reload": [
+      "  - textbox \"Production orders\":",
+      "  - textbox \"Promised delivery\"",
+      "  - textbox \"Customer contact\": Production-origin contact",
+      "  - textbox \"Internal notes\": O43 internal note saved through C02"
+    ],
+    "PROD-reload-chrome": [
+      {
+        "name": "Customer contact",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      },
+      {
+        "name": "Internal notes",
+        "sources": [
+          "relatedElement:labelwrapped"
+        ]
+      }
+    ]
+  },
+  "o28": {
+    "origin": "SO/A24871C0741143A280255C0DC57FDF21",
+    "sources": [
+      "SO/44C8FDDC9241477580ED26956AF6D942",
+      "SO/A24871C0741143A280255C0DC57FDF21"
+    ],
+    "metrics": {
+      "edit": {
+        "text": "Edit ›",
+        "x": 254,
+        "y": 255,
+        "w": 103,
+        "h": 44,
+        "font": "400 11px/16px",
+        "color": "rgb(104, 95, 109)",
+        "justify": "flow-start"
+      },
+      "editText": {
+        "x": 255,
+        "w": 29
+      },
+      "quantity": {
+        "text": "3 pcs · REF-KT20",
+        "x": 33,
+        "y": 269,
+        "w": 91,
+        "h": 16,
+        "font": "400 12px/16px",
+        "color": "rgb(26, 26, 46)",
+        "justify": "normal"
+      },
+      "prdReference": {
+        "text": "PRD/91B73038DC69420F9B4EC1351E2B4317",
+        "x": 254,
+        "y": 104,
+        "w": 103,
+        "h": 48,
+        "font": "400 11px/16px",
+        "color": "rgb(104, 95, 109)",
+        "justify": "normal"
+      }
+    },
+    "plan": {
+      "id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+      "reference": "PRD/91B73038DC69420F9B4EC1351E2B4317",
+      "items": [
+        {
+          "id": "3113282e-5766-4f2e-a11a-1459820993e3",
+          "quantity": 2,
+          "sourceOrderId": "44c8fddc-9241-4775-80ed-26956af6d942"
+        },
+        {
+          "id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+          "quantity": 1,
+          "sourceOrderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21"
+        }
+      ]
+    },
+    "before": {
+      "salesOrders": [
+        {
+          "id": "44c8fddc-9241-4775-80ed-26956af6d942",
+          "reference": "SO/44C8FDDC9241477580ED26956AF6D942",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "3b60a6befc63c535658c292fc329c54c",
+          "lines": [
+            {
+              "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "reference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "f8455378cdbf023cdcb8bed4f8f11e1e",
+          "lines": [
+            {
+              "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "code": "REF-LH12",
+              "kind": "custom",
+              "name": "Fictional custom lehenga",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Single-order lehenga instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+          "reference": "SO/A24871C0741143A280255C0DC57FDF21",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "479c76fe5e35ab710e2f5b7095706056",
+          "lines": [
+            {
+              "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            },
+            {
+              "id": "87a46398-3074-47db-a62e-7c2b00d82199",
+              "code": "REF-DP05",
+              "kind": "custom",
+              "name": "Fictional custom dupatta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Separate dupatta work",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        }
+      ],
+      "salesOrderRevisions": 3,
+      "productionOrders": [
+        {
+          "id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "reference": "PRD/24130A0B879F40BFAEBED776F6897EEB",
+          "revision": 2,
+          "items": [
+            {
+              "id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "unit": "pcs",
+              "quantity": 2,
+              "description": "Fictional custom lehenga",
+              "instructions": {
+                "text": "Single-order lehenga instructions",
+                "version": 1,
+                "sourceLineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                  "code": "REF-LH12",
+                  "kind": "custom",
+                  "name": "Fictional custom lehenga",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Single-order lehenga instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "allocations": [
+            {
+              "itemId": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "lineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "orderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 2,
+              "revision": 1,
+              "reference": "SO/738F5A90C1374EA9A2641BC6688561E9"
+            }
+          ],
+          "notes": "O43 internal note saved through C02",
+          "contact": ""
+        },
+        {
+          "id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "reference": "PRD/91B73038DC69420F9B4EC1351E2B4317",
+          "revision": 1,
+          "items": [
+            {
+              "id": "3113282e-5766-4f2e-a11a-1459820993e3",
+              "unit": "pcs",
+              "quantity": 2,
+              "description": "Fictional batch kurta",
+              "instructions": {
+                "text": "Shared kurta instructions",
+                "version": 1,
+                "sourceLineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                  "code": "REF-KT20",
+                  "kind": "custom",
+                  "name": "Fictional batch kurta",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Shared kurta instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000011",
+                    "name": "Fictional customer B",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/44C8FDDC9241477580ED26956AF6D942",
+                  "instructionVersion": 1
+                }
+              }
+            },
+            {
+              "id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+              "unit": "pcs",
+              "quantity": 1,
+              "description": "Fictional batch kurta",
+              "instructions": {
+                "text": "Shared kurta instructions",
+                "version": 1,
+                "sourceLineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                  "code": "REF-KT20",
+                  "kind": "custom",
+                  "name": "Fictional batch kurta",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 1,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Shared kurta instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/A24871C0741143A280255C0DC57FDF21",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "allocations": [
+            {
+              "itemId": "3113282e-5766-4f2e-a11a-1459820993e3",
+              "lineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+              "orderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000011",
+                "name": "Fictional customer B",
+                "phone": ""
+              },
+              "quantity": 2,
+              "revision": 1,
+              "reference": "SO/44C8FDDC9241477580ED26956AF6D942"
+            },
+            {
+              "itemId": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+              "lineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+              "orderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 1,
+              "revision": 1,
+              "reference": "SO/A24871C0741143A280255C0DC57FDF21"
+            }
+          ],
+          "notes": null,
+          "contact": null
+        }
+      ],
+      "productionOrderRevisions": [
+        {
+          "order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "revision": 2
+        }
+      ],
+      "planAllocations": [
+        {
+          "production_order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "production_item_id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+          "sales_order_id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "sales_order_line_id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+          "quantity": "2.000"
+        },
+        {
+          "production_order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "production_item_id": "3113282e-5766-4f2e-a11a-1459820993e3",
+          "sales_order_id": "44c8fddc-9241-4775-80ed-26956af6d942",
+          "sales_order_line_id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+          "quantity": "2.000"
+        },
+        {
+          "production_order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "production_item_id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+          "sales_order_id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+          "sales_order_line_id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+          "quantity": "1.000"
+        }
+      ],
+      "inventoryUnitsMd5": "d41d8cd98f00b204e9800998ecf8427e",
+      "stockMovements": 0,
+      "jobIssues": 0,
+      "productionJobs": 0
+    },
+    "editFocus": {
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(139, 158, 196)",
+      "boxShadow": "none",
+      "focusVisible": true
+    },
+    "c01Url": "/production?section=orders&entity=20000000-0000-4000-8000-000000000004&order=91b73038-dc69-420f-9b4e-c1351e2b4317&returnTo=%2Fsales%2Forders%3Fid%3Da24871c0-7411-43a2-8025-5c0dc57fdf21",
+    "increase": {
+      "status": 409,
+      "body": {
+        "error": "This quantity is more than the Sales Order still needs. Keep it at or below the quantity left to plan for that Sales Order line, or change the Sales Order first. Nothing changed.",
+        "code": "amendment_not_committed"
+      }
+    },
+    "afterRefusal": {
+      "salesOrders": [
+        {
+          "id": "44c8fddc-9241-4775-80ed-26956af6d942",
+          "reference": "SO/44C8FDDC9241477580ED26956AF6D942",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "3b60a6befc63c535658c292fc329c54c",
+          "lines": [
+            {
+              "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "reference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "f8455378cdbf023cdcb8bed4f8f11e1e",
+          "lines": [
+            {
+              "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "code": "REF-LH12",
+              "kind": "custom",
+              "name": "Fictional custom lehenga",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Single-order lehenga instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+          "reference": "SO/A24871C0741143A280255C0DC57FDF21",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "479c76fe5e35ab710e2f5b7095706056",
+          "lines": [
+            {
+              "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            },
+            {
+              "id": "87a46398-3074-47db-a62e-7c2b00d82199",
+              "code": "REF-DP05",
+              "kind": "custom",
+              "name": "Fictional custom dupatta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Separate dupatta work",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        }
+      ],
+      "salesOrderRevisions": 3,
+      "productionOrders": [
+        {
+          "id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "reference": "PRD/24130A0B879F40BFAEBED776F6897EEB",
+          "revision": 2,
+          "items": [
+            {
+              "id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "unit": "pcs",
+              "quantity": 2,
+              "description": "Fictional custom lehenga",
+              "instructions": {
+                "text": "Single-order lehenga instructions",
+                "version": 1,
+                "sourceLineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                  "code": "REF-LH12",
+                  "kind": "custom",
+                  "name": "Fictional custom lehenga",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Single-order lehenga instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "allocations": [
+            {
+              "itemId": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "lineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "orderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 2,
+              "revision": 1,
+              "reference": "SO/738F5A90C1374EA9A2641BC6688561E9"
+            }
+          ],
+          "notes": "O43 internal note saved through C02",
+          "contact": ""
+        },
+        {
+          "id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "reference": "PRD/91B73038DC69420F9B4EC1351E2B4317",
+          "revision": 1,
+          "items": [
+            {
+              "id": "3113282e-5766-4f2e-a11a-1459820993e3",
+              "unit": "pcs",
+              "quantity": 2,
+              "description": "Fictional batch kurta",
+              "instructions": {
+                "text": "Shared kurta instructions",
+                "version": 1,
+                "sourceLineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                  "code": "REF-KT20",
+                  "kind": "custom",
+                  "name": "Fictional batch kurta",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Shared kurta instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000011",
+                    "name": "Fictional customer B",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/44C8FDDC9241477580ED26956AF6D942",
+                  "instructionVersion": 1
+                }
+              }
+            },
+            {
+              "id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+              "unit": "pcs",
+              "quantity": 1,
+              "description": "Fictional batch kurta",
+              "instructions": {
+                "text": "Shared kurta instructions",
+                "version": 1,
+                "sourceLineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                  "code": "REF-KT20",
+                  "kind": "custom",
+                  "name": "Fictional batch kurta",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 1,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Shared kurta instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/A24871C0741143A280255C0DC57FDF21",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "allocations": [
+            {
+              "itemId": "3113282e-5766-4f2e-a11a-1459820993e3",
+              "lineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+              "orderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000011",
+                "name": "Fictional customer B",
+                "phone": ""
+              },
+              "quantity": 2,
+              "revision": 1,
+              "reference": "SO/44C8FDDC9241477580ED26956AF6D942"
+            },
+            {
+              "itemId": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+              "lineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+              "orderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 1,
+              "revision": 1,
+              "reference": "SO/A24871C0741143A280255C0DC57FDF21"
+            }
+          ],
+          "notes": null,
+          "contact": null
+        }
+      ],
+      "productionOrderRevisions": [
+        {
+          "order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "revision": 2
+        }
+      ],
+      "planAllocations": [
+        {
+          "production_order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "production_item_id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+          "sales_order_id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "sales_order_line_id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+          "quantity": "2.000"
+        },
+        {
+          "production_order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "production_item_id": "3113282e-5766-4f2e-a11a-1459820993e3",
+          "sales_order_id": "44c8fddc-9241-4775-80ed-26956af6d942",
+          "sales_order_line_id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+          "quantity": "2.000"
+        },
+        {
+          "production_order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "production_item_id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+          "sales_order_id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+          "sales_order_line_id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+          "quantity": "1.000"
+        }
+      ],
+      "inventoryUnitsMd5": "d41d8cd98f00b204e9800998ecf8427e",
+      "stockMovements": 0,
+      "jobIssues": 0,
+      "productionJobs": 0
+    },
+    "decrease": {
+      "status": 200,
+      "body": {
+        "order": {
+          "id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "due": "",
+          "name": "Batch · Fictional batch kurta",
+          "items": [
+            {
+              "id": "3113282e-5766-4f2e-a11a-1459820993e3",
+              "unit": "pcs",
+              "quantity": 1,
+              "description": "Fictional batch kurta",
+              "instructions": {
+                "text": "Shared kurta instructions",
+                "version": 1,
+                "sourceLineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                  "code": "REF-KT20",
+                  "kind": "custom",
+                  "name": "Fictional batch kurta",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Shared kurta instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000011",
+                    "name": "Fictional customer B",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/44C8FDDC9241477580ED26956AF6D942",
+                  "instructionVersion": 1
+                }
+              }
+            },
+            {
+              "id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+              "unit": "pcs",
+              "quantity": 1,
+              "description": "Fictional batch kurta",
+              "instructions": {
+                "text": "Shared kurta instructions",
+                "version": 1,
+                "sourceLineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                  "code": "REF-KT20",
+                  "kind": "custom",
+                  "name": "Fictional batch kurta",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 1,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Shared kurta instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/A24871C0741143A280255C0DC57FDF21",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "entity": "20000000-0000-4000-8000-000000000004",
+          "status": "planned",
+          "contact": "",
+          "revision": 2,
+          "workType": "Stitching",
+          "reference": "PRD/91B73038DC69420F9B4EC1351E2B4317",
+          "internalNotes": "",
+          "planningVersion": 2,
+          "sourceAllocations": [
+            {
+              "itemId": "3113282e-5766-4f2e-a11a-1459820993e3",
+              "lineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+              "orderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000011",
+                "name": "Fictional customer B",
+                "phone": ""
+              },
+              "quantity": 1,
+              "revision": 1,
+              "reference": "SO/44C8FDDC9241477580ED26956AF6D942"
+            },
+            {
+              "itemId": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+              "lineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+              "orderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 1,
+              "revision": 1,
+              "reference": "SO/A24871C0741143A280255C0DC57FDF21"
+            }
+          ]
+        },
+        "action": "edit",
+        "operationId": "fe9f763d-9ac8-4e8c-82b2-4f642c0bd43e",
+        "version": 1,
+        "entity": "20000000-0000-4000-8000-000000000004",
+        "orderId": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+        "requestHash": "f4e1b24250739c9bd23e40e61703a51f281b615de8c6372bc290dd0ef5b278a1"
+      }
+    },
+    "after": {
+      "salesOrders": [
+        {
+          "id": "44c8fddc-9241-4775-80ed-26956af6d942",
+          "reference": "SO/44C8FDDC9241477580ED26956AF6D942",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "3b60a6befc63c535658c292fc329c54c",
+          "lines": [
+            {
+              "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "reference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "f8455378cdbf023cdcb8bed4f8f11e1e",
+          "lines": [
+            {
+              "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "code": "REF-LH12",
+              "kind": "custom",
+              "name": "Fictional custom lehenga",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Single-order lehenga instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+          "reference": "SO/A24871C0741143A280255C0DC57FDF21",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "479c76fe5e35ab710e2f5b7095706056",
+          "lines": [
+            {
+              "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            },
+            {
+              "id": "87a46398-3074-47db-a62e-7c2b00d82199",
+              "code": "REF-DP05",
+              "kind": "custom",
+              "name": "Fictional custom dupatta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Separate dupatta work",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        }
+      ],
+      "salesOrderRevisions": 3,
+      "productionOrders": [
+        {
+          "id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "reference": "PRD/24130A0B879F40BFAEBED776F6897EEB",
+          "revision": 2,
+          "items": [
+            {
+              "id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "unit": "pcs",
+              "quantity": 2,
+              "description": "Fictional custom lehenga",
+              "instructions": {
+                "text": "Single-order lehenga instructions",
+                "version": 1,
+                "sourceLineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                  "code": "REF-LH12",
+                  "kind": "custom",
+                  "name": "Fictional custom lehenga",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Single-order lehenga instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "allocations": [
+            {
+              "itemId": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "lineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "orderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 2,
+              "revision": 1,
+              "reference": "SO/738F5A90C1374EA9A2641BC6688561E9"
+            }
+          ],
+          "notes": "O43 internal note saved through C02",
+          "contact": ""
+        },
+        {
+          "id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "reference": "PRD/91B73038DC69420F9B4EC1351E2B4317",
+          "revision": 2,
+          "items": [
+            {
+              "id": "3113282e-5766-4f2e-a11a-1459820993e3",
+              "unit": "pcs",
+              "quantity": 1,
+              "description": "Fictional batch kurta",
+              "instructions": {
+                "text": "Shared kurta instructions",
+                "version": 1,
+                "sourceLineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                  "code": "REF-KT20",
+                  "kind": "custom",
+                  "name": "Fictional batch kurta",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Shared kurta instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000011",
+                    "name": "Fictional customer B",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/44C8FDDC9241477580ED26956AF6D942",
+                  "instructionVersion": 1
+                }
+              }
+            },
+            {
+              "id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+              "unit": "pcs",
+              "quantity": 1,
+              "description": "Fictional batch kurta",
+              "instructions": {
+                "text": "Shared kurta instructions",
+                "version": 1,
+                "sourceLineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                  "code": "REF-KT20",
+                  "kind": "custom",
+                  "name": "Fictional batch kurta",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 1,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Shared kurta instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/A24871C0741143A280255C0DC57FDF21",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "allocations": [
+            {
+              "itemId": "3113282e-5766-4f2e-a11a-1459820993e3",
+              "lineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+              "orderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000011",
+                "name": "Fictional customer B",
+                "phone": ""
+              },
+              "quantity": 1,
+              "revision": 1,
+              "reference": "SO/44C8FDDC9241477580ED26956AF6D942"
+            },
+            {
+              "itemId": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+              "lineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+              "orderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 1,
+              "revision": 1,
+              "reference": "SO/A24871C0741143A280255C0DC57FDF21"
+            }
+          ],
+          "notes": "",
+          "contact": ""
+        }
+      ],
+      "productionOrderRevisions": [
+        {
+          "order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "revision": 2
+        },
+        {
+          "order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "revision": 2
+        }
+      ],
+      "planAllocations": [
+        {
+          "production_order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "production_item_id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+          "sales_order_id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "sales_order_line_id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+          "quantity": "2.000"
+        },
+        {
+          "production_order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "production_item_id": "3113282e-5766-4f2e-a11a-1459820993e3",
+          "sales_order_id": "44c8fddc-9241-4775-80ed-26956af6d942",
+          "sales_order_line_id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+          "quantity": "1.000"
+        },
+        {
+          "production_order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "production_item_id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+          "sales_order_id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+          "sales_order_line_id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+          "quantity": "1.000"
+        }
+      ],
+      "inventoryUnitsMd5": "d41d8cd98f00b204e9800998ecf8427e",
+      "stockMovements": 0,
+      "jobIssues": 0,
+      "productionJobs": 0
+    },
+    "backUrl": "/sales/orders?id=a24871c0-7411-43a2-8025-5c0dc57fdf21"
+  },
+  "production": {
+    "plan": "PRD/24130A0B879F40BFAEBED776F6897EEB",
+    "salesSources": [
+      "SO/738F5A90C1374EA9A2641BC6688561E9"
+    ],
+    "before": {
+      "salesOrders": [
+        {
+          "id": "44c8fddc-9241-4775-80ed-26956af6d942",
+          "reference": "SO/44C8FDDC9241477580ED26956AF6D942",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "3b60a6befc63c535658c292fc329c54c",
+          "lines": [
+            {
+              "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "reference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "f8455378cdbf023cdcb8bed4f8f11e1e",
+          "lines": [
+            {
+              "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "code": "REF-LH12",
+              "kind": "custom",
+              "name": "Fictional custom lehenga",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Single-order lehenga instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+          "reference": "SO/A24871C0741143A280255C0DC57FDF21",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "479c76fe5e35ab710e2f5b7095706056",
+          "lines": [
+            {
+              "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            },
+            {
+              "id": "87a46398-3074-47db-a62e-7c2b00d82199",
+              "code": "REF-DP05",
+              "kind": "custom",
+              "name": "Fictional custom dupatta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Separate dupatta work",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        }
+      ],
+      "salesOrderRevisions": 3,
+      "productionOrders": [
+        {
+          "id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "reference": "PRD/24130A0B879F40BFAEBED776F6897EEB",
+          "revision": 2,
+          "items": [
+            {
+              "id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "unit": "pcs",
+              "quantity": 2,
+              "description": "Fictional custom lehenga",
+              "instructions": {
+                "text": "Single-order lehenga instructions",
+                "version": 1,
+                "sourceLineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                  "code": "REF-LH12",
+                  "kind": "custom",
+                  "name": "Fictional custom lehenga",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Single-order lehenga instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "allocations": [
+            {
+              "itemId": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "lineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "orderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 2,
+              "revision": 1,
+              "reference": "SO/738F5A90C1374EA9A2641BC6688561E9"
+            }
+          ],
+          "notes": "O43 internal note saved through C02",
+          "contact": ""
+        },
+        {
+          "id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "reference": "PRD/91B73038DC69420F9B4EC1351E2B4317",
+          "revision": 2,
+          "items": [
+            {
+              "id": "3113282e-5766-4f2e-a11a-1459820993e3",
+              "unit": "pcs",
+              "quantity": 1,
+              "description": "Fictional batch kurta",
+              "instructions": {
+                "text": "Shared kurta instructions",
+                "version": 1,
+                "sourceLineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                  "code": "REF-KT20",
+                  "kind": "custom",
+                  "name": "Fictional batch kurta",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Shared kurta instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000011",
+                    "name": "Fictional customer B",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/44C8FDDC9241477580ED26956AF6D942",
+                  "instructionVersion": 1
+                }
+              }
+            },
+            {
+              "id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+              "unit": "pcs",
+              "quantity": 1,
+              "description": "Fictional batch kurta",
+              "instructions": {
+                "text": "Shared kurta instructions",
+                "version": 1,
+                "sourceLineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                  "code": "REF-KT20",
+                  "kind": "custom",
+                  "name": "Fictional batch kurta",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 1,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Shared kurta instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/A24871C0741143A280255C0DC57FDF21",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "allocations": [
+            {
+              "itemId": "3113282e-5766-4f2e-a11a-1459820993e3",
+              "lineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+              "orderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000011",
+                "name": "Fictional customer B",
+                "phone": ""
+              },
+              "quantity": 1,
+              "revision": 1,
+              "reference": "SO/44C8FDDC9241477580ED26956AF6D942"
+            },
+            {
+              "itemId": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+              "lineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+              "orderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 1,
+              "revision": 1,
+              "reference": "SO/A24871C0741143A280255C0DC57FDF21"
+            }
+          ],
+          "notes": "",
+          "contact": ""
+        }
+      ],
+      "productionOrderRevisions": [
+        {
+          "order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "revision": 2
+        },
+        {
+          "order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "revision": 2
+        }
+      ],
+      "planAllocations": [
+        {
+          "production_order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "production_item_id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+          "sales_order_id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "sales_order_line_id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+          "quantity": "2.000"
+        },
+        {
+          "production_order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "production_item_id": "3113282e-5766-4f2e-a11a-1459820993e3",
+          "sales_order_id": "44c8fddc-9241-4775-80ed-26956af6d942",
+          "sales_order_line_id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+          "quantity": "1.000"
+        },
+        {
+          "production_order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "production_item_id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+          "sales_order_id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+          "sales_order_line_id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+          "quantity": "1.000"
+        }
+      ],
+      "inventoryUnitsMd5": "d41d8cd98f00b204e9800998ecf8427e",
+      "stockMovements": 0,
+      "jobIssues": 0,
+      "productionJobs": 0
+    },
+    "c01Url": "/production?section=orders&entity=20000000-0000-4000-8000-000000000004",
+    "contactFocus": {
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(139, 158, 196)",
+      "boxShadow": "none",
+      "focusVisible": true
+    },
+    "notesFocus": {
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(139, 158, 196)",
+      "boxShadow": "none",
+      "focusVisible": true
+    },
+    "saveStatus": 200,
+    "after": {
+      "salesOrders": [
+        {
+          "id": "44c8fddc-9241-4775-80ed-26956af6d942",
+          "reference": "SO/44C8FDDC9241477580ED26956AF6D942",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "3b60a6befc63c535658c292fc329c54c",
+          "lines": [
+            {
+              "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "reference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "f8455378cdbf023cdcb8bed4f8f11e1e",
+          "lines": [
+            {
+              "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "code": "REF-LH12",
+              "kind": "custom",
+              "name": "Fictional custom lehenga",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 2,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Single-order lehenga instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+          "reference": "SO/A24871C0741143A280255C0DC57FDF21",
+          "revision": 1,
+          "status": "open",
+          "document_md5": "479c76fe5e35ab710e2f5b7095706056",
+          "lines": [
+            {
+              "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+              "code": "REF-KT20",
+              "kind": "custom",
+              "name": "Fictional batch kurta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Shared kurta instructions",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            },
+            {
+              "id": "87a46398-3074-47db-a62e-7c2b00d82199",
+              "code": "REF-DP05",
+              "kind": "custom",
+              "name": "Fictional custom dupatta",
+              "size": "M",
+              "unit": "pcs",
+              "colour": "Maroon",
+              "invoiced": 0,
+              "quantity": 1,
+              "cancelled": 0,
+              "productId": null,
+              "fulfilment": "Make",
+              "attachments": [],
+              "instructions": "Separate dupatta work",
+              "estimatedRate": 1050,
+              "referenceAssets": [],
+              "instructionVersion": 1
+            }
+          ]
+        }
+      ],
+      "salesOrderRevisions": 3,
+      "productionOrders": [
+        {
+          "id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "reference": "PRD/24130A0B879F40BFAEBED776F6897EEB",
+          "revision": 3,
+          "items": [
+            {
+              "id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "unit": "pcs",
+              "quantity": 2,
+              "description": "Fictional custom lehenga",
+              "instructions": {
+                "text": "Single-order lehenga instructions",
+                "version": 1,
+                "sourceLineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+                  "code": "REF-LH12",
+                  "kind": "custom",
+                  "name": "Fictional custom lehenga",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Single-order lehenga instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/738F5A90C1374EA9A2641BC6688561E9",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "allocations": [
+            {
+              "itemId": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+              "lineId": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+              "orderId": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 2,
+              "revision": 1,
+              "reference": "SO/738F5A90C1374EA9A2641BC6688561E9"
+            }
+          ],
+          "notes": "O43 internal note saved through C02",
+          "contact": "Production-origin contact"
+        },
+        {
+          "id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "reference": "PRD/91B73038DC69420F9B4EC1351E2B4317",
+          "revision": 2,
+          "items": [
+            {
+              "id": "3113282e-5766-4f2e-a11a-1459820993e3",
+              "unit": "pcs",
+              "quantity": 1,
+              "description": "Fictional batch kurta",
+              "instructions": {
+                "text": "Shared kurta instructions",
+                "version": 1,
+                "sourceLineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                  "code": "REF-KT20",
+                  "kind": "custom",
+                  "name": "Fictional batch kurta",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 2,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Shared kurta instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000011",
+                    "name": "Fictional customer B",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/44C8FDDC9241477580ED26956AF6D942",
+                  "instructionVersion": 1
+                }
+              }
+            },
+            {
+              "id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+              "unit": "pcs",
+              "quantity": 1,
+              "description": "Fictional batch kurta",
+              "instructions": {
+                "text": "Shared kurta instructions",
+                "version": 1,
+                "sourceLineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                "attachmentIds": [],
+                "sourceRevision": 1,
+                "sourceSnapshot": {
+                  "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                  "code": "REF-KT20",
+                  "kind": "custom",
+                  "name": "Fictional batch kurta",
+                  "size": "M",
+                  "unit": "pcs",
+                  "colour": "Maroon",
+                  "invoiced": 0,
+                  "quantity": 1,
+                  "cancelled": 0,
+                  "fulfilment": "Make",
+                  "attachments": [],
+                  "instructions": "Shared kurta instructions",
+                  "estimatedRate": 1050,
+                  "sourceOrderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+                  "sourceCustomer": {
+                    "id": "20000000-0000-4000-8000-000000000010",
+                    "name": "Fictional customer A",
+                    "phone": ""
+                  },
+                  "referenceAssets": [],
+                  "sourceReference": "SO/A24871C0741143A280255C0DC57FDF21",
+                  "instructionVersion": 1
+                }
+              }
+            }
+          ],
+          "allocations": [
+            {
+              "itemId": "3113282e-5766-4f2e-a11a-1459820993e3",
+              "lineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+              "orderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000011",
+                "name": "Fictional customer B",
+                "phone": ""
+              },
+              "quantity": 1,
+              "revision": 1,
+              "reference": "SO/44C8FDDC9241477580ED26956AF6D942"
+            },
+            {
+              "itemId": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+              "lineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+              "orderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+              "customer": {
+                "id": "20000000-0000-4000-8000-000000000010",
+                "name": "Fictional customer A",
+                "phone": ""
+              },
+              "quantity": 1,
+              "revision": 1,
+              "reference": "SO/A24871C0741143A280255C0DC57FDF21"
+            }
+          ],
+          "notes": "",
+          "contact": ""
+        }
+      ],
+      "productionOrderRevisions": [
+        {
+          "order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "revision": 2
+        },
+        {
+          "order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "revision": 3
+        },
+        {
+          "order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "revision": 2
+        }
+      ],
+      "planAllocations": [
+        {
+          "production_order_id": "24130a0b-879f-40bf-aebe-d776f6897eeb",
+          "production_item_id": "840a2813-74ef-4f4b-812e-df7e1f359c6f",
+          "sales_order_id": "738f5a90-c137-4ea9-a264-1bc6688561e9",
+          "sales_order_line_id": "619a99ed-31d6-47f1-8d46-cfacfb386681",
+          "quantity": "2.000"
+        },
+        {
+          "production_order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "production_item_id": "3113282e-5766-4f2e-a11a-1459820993e3",
+          "sales_order_id": "44c8fddc-9241-4775-80ed-26956af6d942",
+          "sales_order_line_id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+          "quantity": "1.000"
+        },
+        {
+          "production_order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "production_item_id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+          "sales_order_id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+          "sales_order_line_id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+          "quantity": "1.000"
+        }
+      ],
+      "inventoryUnitsMd5": "d41d8cd98f00b204e9800998ecf8427e",
+      "stockMovements": 0,
+      "jobIssues": 0,
+      "productionJobs": 0
+    },
+    "backUrl": "/production?section=orders&entity=20000000-0000-4000-8000-000000000004",
+    "nonSourceReturnBackUrl": "/production?section=orders&entity=20000000-0000-4000-8000-000000000004"
+  },
+  "fixes": {
+    "back": {
+      "direct-no-returnTo": {
+        "afterBack": "/production?section=orders&entity=20000000-0000-4000-8000-000000000004",
+        "reopenedAfterReload": false
+      },
+      "non-source-returnTo": {
+        "afterBack": "/production?section=orders&entity=20000000-0000-4000-8000-000000000004",
+        "reopenedAfterReload": false
+      },
+      "with-list-filter": {
+        "afterBack": "/production?section=orders&entity=20000000-0000-4000-8000-000000000004&sourceOrderFilter=738f5a90-c137-4ea9-a264-1bc6688561e9",
+        "reopenedAfterReload": false
+      },
+      "validSalesOrigin": "/sales/orders?id=738f5a90-c137-4ea9-a264-1bc6688561e9"
+    },
+    "overDemand": {
+      "startQuantity": 1,
+      "revision": 2,
+      "refused": {
+        "status": 409,
+        "body": {
+          "error": "This quantity is more than the Sales Order still needs. Keep it at or below the quantity left to plan for that Sales Order line, or change the Sales Order first. Nothing changed.",
+          "code": "amendment_not_committed"
+        }
+      },
+      "corrected": {
+        "status": 200,
+        "body": {
+          "order": {
+            "id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+            "due": "",
+            "name": "Batch · Fictional batch kurta",
+            "items": [
+              {
+                "id": "3113282e-5766-4f2e-a11a-1459820993e3",
+                "unit": "pcs",
+                "quantity": 2,
+                "description": "Fictional batch kurta",
+                "instructions": {
+                  "text": "Shared kurta instructions",
+                  "version": 1,
+                  "sourceLineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                  "attachmentIds": [],
+                  "sourceRevision": 1,
+                  "sourceSnapshot": {
+                    "id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                    "code": "REF-KT20",
+                    "kind": "custom",
+                    "name": "Fictional batch kurta",
+                    "size": "M",
+                    "unit": "pcs",
+                    "colour": "Maroon",
+                    "invoiced": 0,
+                    "quantity": 2,
+                    "cancelled": 0,
+                    "fulfilment": "Make",
+                    "attachments": [],
+                    "instructions": "Shared kurta instructions",
+                    "estimatedRate": 1050,
+                    "sourceOrderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+                    "sourceCustomer": {
+                      "id": "20000000-0000-4000-8000-000000000011",
+                      "name": "Fictional customer B",
+                      "phone": ""
+                    },
+                    "referenceAssets": [],
+                    "sourceReference": "SO/44C8FDDC9241477580ED26956AF6D942",
+                    "instructionVersion": 1
+                  }
+                }
+              },
+              {
+                "id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+                "unit": "pcs",
+                "quantity": 1,
+                "description": "Fictional batch kurta",
+                "instructions": {
+                  "text": "Shared kurta instructions",
+                  "version": 1,
+                  "sourceLineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                  "attachmentIds": [],
+                  "sourceRevision": 1,
+                  "sourceSnapshot": {
+                    "id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                    "code": "REF-KT20",
+                    "kind": "custom",
+                    "name": "Fictional batch kurta",
+                    "size": "M",
+                    "unit": "pcs",
+                    "colour": "Maroon",
+                    "invoiced": 0,
+                    "quantity": 1,
+                    "cancelled": 0,
+                    "fulfilment": "Make",
+                    "attachments": [],
+                    "instructions": "Shared kurta instructions",
+                    "estimatedRate": 1050,
+                    "sourceOrderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+                    "sourceCustomer": {
+                      "id": "20000000-0000-4000-8000-000000000010",
+                      "name": "Fictional customer A",
+                      "phone": ""
+                    },
+                    "referenceAssets": [],
+                    "sourceReference": "SO/A24871C0741143A280255C0DC57FDF21",
+                    "instructionVersion": 1
+                  }
+                }
+              }
+            ],
+            "entity": "20000000-0000-4000-8000-000000000004",
+            "status": "planned",
+            "contact": "",
+            "revision": 3,
+            "workType": "Stitching",
+            "reference": "PRD/91B73038DC69420F9B4EC1351E2B4317",
+            "internalNotes": "",
+            "planningVersion": 2,
+            "sourceAllocations": [
+              {
+                "itemId": "3113282e-5766-4f2e-a11a-1459820993e3",
+                "lineId": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+                "orderId": "44c8fddc-9241-4775-80ed-26956af6d942",
+                "customer": {
+                  "id": "20000000-0000-4000-8000-000000000011",
+                  "name": "Fictional customer B",
+                  "phone": ""
+                },
+                "quantity": 2,
+                "revision": 1,
+                "reference": "SO/44C8FDDC9241477580ED26956AF6D942"
+              },
+              {
+                "itemId": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+                "lineId": "b94b9852-5746-4228-94ba-72bf3af1de94",
+                "orderId": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+                "customer": {
+                  "id": "20000000-0000-4000-8000-000000000010",
+                  "name": "Fictional customer A",
+                  "phone": ""
+                },
+                "quantity": 1,
+                "revision": 1,
+                "reference": "SO/A24871C0741143A280255C0DC57FDF21"
+              }
+            ]
+          },
+          "action": "edit",
+          "operationId": "25903be2-f6fa-4c15-a00c-e1d6aa7f3b2b",
+          "version": 1,
+          "entity": "20000000-0000-4000-8000-000000000004",
+          "orderId": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+          "requestHash": "50420a44a331371c3b9639a270941b9926b9ec4d746f7749b5f579b48a1802be"
+        }
+      },
+      "after": {
+        "revision": 3,
+        "items": [
+          2,
+          1
+        ],
+        "allocations": [
+          {
+            "production_order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+            "production_item_id": "3113282e-5766-4f2e-a11a-1459820993e3",
+            "sales_order_id": "44c8fddc-9241-4775-80ed-26956af6d942",
+            "sales_order_line_id": "c8d2785c-2157-4a2e-9f2c-49c0af716d09",
+            "quantity": "2.000"
+          },
+          {
+            "production_order_id": "91b73038-dc69-420f-9b4e-c1351e2b4317",
+            "production_item_id": "6dfb9af6-6224-4d4b-bc3f-29ba9c731cab",
+            "sales_order_id": "a24871c0-7411-43a2-8025-5c0dc57fdf21",
+            "sales_order_line_id": "b94b9852-5746-4228-94ba-72bf3af1de94",
+            "quantity": "1.000"
+          }
+        ]
+      }
+    }
+  }
+}

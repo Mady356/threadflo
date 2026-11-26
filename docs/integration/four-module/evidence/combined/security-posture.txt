@@ -1,0 +1,37 @@
+Output format is unaligned.
+== client roles with any privilege on a public table lacking RLS
+relname|rolname|string_agg
+(0 rows)
+== views readable by client roles without security_invoker
+relname|rolname
+(0 rows)
+== SECURITY DEFINER functions executable by client roles
+oid|rolname
+vision_business_id()|anon
+vision_business_id()|authenticated
+current_auth_business_ids()|anon
+current_auth_business_ids()|authenticated
+current_business_group_ids()|anon
+current_business_group_ids()|authenticated
+user_can_access_business_group(uuid)|anon
+user_can_access_business_group(uuid)|authenticated
+accounting_outbox_from_transaction()|anon
+accounting_outbox_from_transaction()|authenticated
+bridge_is_member(uuid)|anon
+bridge_is_member(uuid)|authenticated
+(12 rows)
+== #37 guarantees
+?column?|has_function_privilege|has_function_privilege|has_function_privilege
+apply_stock_delta anon/auth/service|f|f|t
+(1 row)
+v|anon|anon_col|auth|invoker
+stock_by_location_view|f|f|f|true
+product_current_status_view|f|f|f|true
+(2 rows)
+== default privileges for future public objects
+owner|defaclobjtype|defaclacl
+postgres|S|{service_role=rwU/postgres}
+postgres|f|{postgres=X/postgres}
+postgres|f|{service_role=X/postgres}
+postgres|r|{service_role=arwdDxtm/postgres}
+(4 rows)

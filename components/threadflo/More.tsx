@@ -1,19 +1,24 @@
 "use client";
+import { useState } from "react";
 import { HomeHeader } from "./foundation";
-import { Row } from "./ui";
+import { Row, Sheet } from "./ui";
 import { useOSAccess } from "@/components/os/useOSAccess";
 import { canReadMaster } from "@/lib/threadflo/access";
+import { HelpReport } from "@/components/observability/HelpReport";
+import { InlineConnections } from "./MoreConnections";
+import "./more.css";
 
 /** Masters and task pickers use the same operational records. */
 export function More() {
-  const access = useOSAccess();
+  const access = useOSAccess(),
+    [account, setAccount] = useState(false);
   const groups = [
     {
       title: "Records",
       rows: [
-        ["Sales invoices", "/sales/history"],
+        ["Sales invoices", "/sales/history?issued=1"],
         ["Purchase records", "/more/purchases"],
-        ["Production records", "/production?records=1"],
+        ["Production records", "/more/production"],
       ],
     },
     {
@@ -33,45 +38,22 @@ export function More() {
         ["Stock movements", "/more/stock-movements", "products"],
       ],
     },
-    {
-      title: "Settings & connections",
-      rows: [
-        ["Connections", "/more/integrations"],
-        ["Settings", "/more/settings"],
-      ],
-    },
-    // Settings 2268:229 is intentionally minimal. Keep the existing authorised
-    // administration destinations reachable from More instead of deleting them.
-    ...(access.functionAccess.includes("manage_permissions")
-      ? [
-          {
-            title: "Administration",
-            rows: [
-              ["Users and permissions", "/more/users"],
-              ["Team invitations", "/more/team"],
-              ["Audit log", "/more/audit"],
-            ],
-          },
-        ]
-      : []),
-    {
-      title: "Tools",
-      rows: [
-        ["Documents and numbering", "/more/settings/documents"],
-        ["Intelligence", "/intelligence"],
-        ...(["owner", "admin"].includes(access.role)
-          ? [["Threadflo Bridge", "/more/settings/bridge"]]
-          : []),
-        ...(access.role === "owner"
-          ? [["Return approvals", "/more/return-approvals"]]
-          : []),
-      ],
-    },
-    { title: "Account", rows: [["Log out", "/logout"]] },
   ];
   return (
-    <section className="tf-more-home" data-figma-node="2188:12248">
-      <HomeHeader title="More" />
+    <section className="tf-more-home more-home" data-figma-node="2567:5372">
+      <HomeHeader
+        title="More"
+        action={
+          <button
+            type="button"
+            className="more-account"
+            aria-label="Account and administration"
+            onClick={() => setAccount(true)}
+          >
+            ···
+          </button>
+        }
+      />
       <div className="tf-more-groups">
         {groups.map((group) => (
           <section
@@ -81,6 +63,7 @@ export function More() {
           >
             <h2>{group.title}</h2>
             <div className="tf-list">
+              {/* Integration: keep master-level read access from main (#15/#29). */}
               {group.rows
                 .filter((row) => !row[2] || canReadMaster(access, row[2]))
                 .map(([title, href]) => (
@@ -89,7 +72,41 @@ export function More() {
             </div>
           </section>
         ))}
+        <section className="tf-more-group" aria-label="Settings & connections">
+          <h2>Settings &amp; connections</h2>
+          <div className="tf-list">
+            <InlineConnections />
+            <Row title="Settings" href="/more/settings" />
+          </div>
+        </section>
       </div>
+      {account ? (
+        <Sheet title="Account" onClose={() => setAccount(false)}>
+          <div className="tf-list">
+            {access.functionAccess.includes("manage_permissions") ? (
+              <>
+                <Row title="Users and permissions" href="/more/users" />
+                <Row title="Team invitations" href="/more/team" />
+                <Row title="Audit log" href="/more/audit" />
+              </>
+            ) : null}
+            {access.role === "owner" ? (
+              <Row title="Return approvals" href="/more/return-approvals" />
+            ) : null}
+            {["owner", "admin", "manager"].includes(access.role) ? (
+              <Row
+                title="Documents and numbering"
+                href="/more/settings/documents"
+              />
+            ) : null}
+            {["owner", "admin"].includes(access.role) ? (
+              <Row title="Threadflo Bridge" href="/more/settings/bridge" />
+            ) : null}
+            <HelpReport presentation="row" />
+            <Row title="Log out" href="/logout" />
+          </div>
+        </Sheet>
+      ) : null}
     </section>
   );
 }

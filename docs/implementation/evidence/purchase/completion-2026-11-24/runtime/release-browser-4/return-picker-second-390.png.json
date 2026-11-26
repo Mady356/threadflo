@@ -1,0 +1,22 @@
+{
+  "file": "return-picker-second-390.png",
+  "state": "return-picker-second",
+  "figmaNode": "2387:622",
+  "route": "/purchase",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "a8463715d5935d780b263688feddbcc2e1200fe4",
+  "sourceFingerprint": "7fca2a9a46f269f64801a1f060198f4dcb1189b2187fb5b3d9dab1618420b6cc",
+  "capturedAt": "2026-11-25T00:28:33.494Z",
+  "title": "threadflo",
+  "headings": [
+    "Purchase"
+  ],
+  "nodeAnnotations": [
+    "2387:596"
+  ],
+  "frameworkOverlay": false
+}

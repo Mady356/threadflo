@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-11-25T02:59:08.331704+00:00",
+  "baseCommit": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "counts": {
+    "visualParity": {
+      "PASS": 126,
+      "NOT VERIFIED": 14,
+      "FAIL": 2
+    },
+    "functionalParity": {
+      "PASS": 123,
+      "NOT VERIFIED": 19
+    }
+  },
+  "states": 142,
+  "browserStates": 137,
+  "documentStates": 1,
+  "sourceOnlyNodes": [
+    "2387:2785",
+    "2387:6889",
+    "2387:6907",
+    "2389:6994"
+  ],
+  "executions": 62,
+  "passes": 55,
+  "failedOrRefused": 7,
+  "archiveSha256": "9724de499f796bf7b796d5d6478db3b8dd43cf937a26ffdb1ea97793be094ed2",
+  "allRuntimeCurrentClosure": true
+}

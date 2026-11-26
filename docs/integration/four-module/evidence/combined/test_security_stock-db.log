@@ -1,0 +1,4 @@
+PASS BEFORE: exact captured production function permits fixture-only anonymous/authenticated cross-business debit; owner-rights views reveal foreign/denied branches; every proof rolled back
+PASS AFTER: anonymous/authenticated direct stock/view access denied; scoped service reads and actual server branch authorization preserved; all existing rows, function bodies, RLS policies and unrelated ACLs unchanged
+PASS legitimate service stock, real Purchase/Production/Sales SQL, atomic invalid multi-line rollback, exact Production idempotency replay and changed-payload refusal
+PASS native PostgreSQL17 security remediation: 118 main migrations, 252 complete public-table row hashes, 78 unchanged policies, 295 unchanged function definitions; three guard-removal checks detect regressions. Hosted remediation NOT RUN.

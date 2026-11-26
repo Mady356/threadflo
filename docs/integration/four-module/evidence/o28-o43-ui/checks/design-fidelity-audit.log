@@ -1,0 +1,844 @@
+{
+  "cssFiles": 81,
+  "tsxFiles": 647,
+  "literalColours": 255,
+  "fontDeclarations": 1418,
+  "importantDeclarations": 200,
+  "actionRules": 571,
+  "nativeButtonsToReview": 1442,
+  "inlineVisualsToReview": 19,
+  "spacingValues": 774,
+  "actionOwnerFailures": [
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".tf-approved .more-task-header > .tf-button",
+      "property": "min-height",
+      "line": 565
+    },
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".tf-approved .more-task-header > .tf-button",
+      "property": "border",
+      "line": 566
+    },
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".tf-approved .more-task-header > .tf-button",
+      "property": "border-radius",
+      "line": 567
+    },
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".tf-approved .more-task-header > .tf-button",
+      "property": "background",
+      "line": 568
+    },
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".tf-approved .more-task-header > .tf-button",
+      "property": "font-size",
+      "line": 569
+    },
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".tf-approved .more-task-header > .tf-button.tf-primary",
+      "property": "background",
+      "line": 572
+    },
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".tf-app.tf-approved .more-footer .tf-button",
+      "property": "min-height",
+      "line": 811
+    },
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".tf-app.tf-approved .more-print-labels > span,\n.tf-app.tf-approved .more-print-labels .tf-button,\n.tf-app.tf-approved .more-price-editor .tf-button",
+      "property": "min-height",
+      "line": 1097
+    },
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".tf-app.tf-approved .more-screen:is([data-figma-node=\"2714:9016\"], [data-figma-node=\"2713:8767\"]) .more-disclosure-content > .tf-primary,\n.tf-app.tf-approved .more-code-review > .tf-primary",
+      "property": "min-height",
+      "line": 1130
+    },
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".more-contact-choice-sheet > .tf-primary",
+      "property": "min-height",
+      "line": 1161
+    },
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".tf-app.tf-approved .wf-action-bar > a.tf-primary",
+      "property": "min-height",
+      "line": 1176
+    },
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".tf-app.tf-approved .more-contact-footer .tf-primary:disabled",
+      "property": "background",
+      "line": 1185
+    },
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".tf-app.tf-approved .more-contact-footer .tf-primary:disabled",
+      "property": "border-color",
+      "line": 1185
+    },
+    {
+      "file": "components/threadflo/more.css",
+      "selector": ".tf-app.tf-approved .more-contact-footer .tf-primary:disabled",
+      "property": "color",
+      "line": 1185
+    },
+    {
+      "file": "components/threadflo/production/production-amendments.css",
+      "selector": ".production-amendment-task .production-task-dock > .tf-button",
+      "property": "height",
+      "line": 147
+    },
+    {
+      "file": "components/threadflo/production/production-amendments.css",
+      "selector": ".production-amendment-task .production-task-dock > .tf-button",
+      "property": "min-height",
+      "line": 148
+    },
+    {
+      "file": "components/threadflo/production/production-amendments.css",
+      "selector": ".production-amendment-task .production-task-dock > .tf-button",
+      "property": "border-radius",
+      "line": 149
+    },
+    {
+      "file": "components/threadflo/production/production-amendments.css",
+      "selector": ".production-amendment-task .production-task-dock > .tf-button",
+      "property": "font",
+      "line": 150
+    },
+    {
+      "file": "components/threadflo/production/production-home.css",
+      "selector": ".production-receive-entry > .tf-button",
+      "property": "height",
+      "line": 74
+    },
+    {
+      "file": "components/threadflo/production/production-home.css",
+      "selector": ".production-receive-entry > .tf-button",
+      "property": "min-height",
+      "line": 75
+    },
+    {
+      "file": "components/threadflo/production/production-home.css",
+      "selector": ".production-home-dock > .tf-button",
+      "property": "min-height",
+      "line": 222
+    },
+    {
+      "file": "components/threadflo/production/production-home.css",
+      "selector": ".production-home-dock > .tf-button",
+      "property": "height",
+      "line": 223
+    },
+    {
+      "file": "components/threadflo/production/production-home.css",
+      "selector": ".tf-app .production-home-dock > .tf-button:disabled",
+      "property": "opacity",
+      "line": 226
+    },
+    {
+      "file": "components/threadflo/production/production-home.css",
+      "selector": ".tf-app .production-home-dock > .tf-button:disabled",
+      "property": "background",
+      "line": 227
+    },
+    {
+      "file": "components/threadflo/production/production-home.css",
+      "selector": ".tf-app .production-home-dock > .tf-button:disabled",
+      "property": "border-color",
+      "line": 228
+    },
+    {
+      "file": "components/threadflo/production/production-home.css",
+      "selector": ".tf-app .production-home-dock > .tf-button:disabled",
+      "property": "color",
+      "line": 229
+    },
+    {
+      "file": "components/threadflo/production/production-issue.css",
+      "selector": ".production-issue-task > .production-task-dock > .tf-button",
+      "property": "height",
+      "line": 208
+    },
+    {
+      "file": "components/threadflo/production/production-issue.css",
+      "selector": ".production-issue-task > .production-task-dock > .tf-button",
+      "property": "min-height",
+      "line": 209
+    },
+    {
+      "file": "components/threadflo/production/production-issue.css",
+      "selector": ".production-issue-task > .production-task-dock > .tf-button",
+      "property": "border-radius",
+      "line": 210
+    },
+    {
+      "file": "components/threadflo/production/production-issue.css",
+      "selector": ".production-issue-task > .production-task-dock > .tf-button",
+      "property": "font",
+      "line": 211
+    },
+    {
+      "file": "components/threadflo/production/production-issue.css",
+      "selector": ".production-issue-task > .production-task-dock > .tf-primary:disabled",
+      "property": "opacity",
+      "line": 214
+    },
+    {
+      "file": "components/threadflo/production/production-issue.css",
+      "selector": ".production-issue-task > .production-task-dock > .tf-primary:disabled",
+      "property": "background",
+      "line": 215
+    },
+    {
+      "file": "components/threadflo/production/production-issue.css",
+      "selector": ".production-issue-task > .production-task-dock > .tf-primary:disabled",
+      "property": "border",
+      "line": 216
+    },
+    {
+      "file": "components/threadflo/production/production-issue.css",
+      "selector": ".production-issue-task > .production-task-dock > .tf-primary:disabled",
+      "property": "color",
+      "line": 217
+    },
+    {
+      "file": "components/threadflo/production/production-orders.css",
+      "selector": ".production-plan-task > .production-task-dock > .tf-button",
+      "property": "height",
+      "line": 294
+    },
+    {
+      "file": "components/threadflo/production/production-orders.css",
+      "selector": ".production-plan-task > .production-task-dock > .tf-button",
+      "property": "min-height",
+      "line": 295
+    },
+    {
+      "file": "components/threadflo/production/production-orders.css",
+      "selector": ".production-plan-task > .production-task-dock > .tf-button",
+      "property": "border-radius",
+      "line": 296
+    },
+    {
+      "file": "components/threadflo/production/production-orders.css",
+      "selector": ".production-plan-task > .production-task-dock > .tf-button",
+      "property": "font",
+      "line": 297
+    },
+    {
+      "file": "components/threadflo/production/production-transfer.css",
+      "selector": ".production-transfer-task > .production-task-dock > .tf-button",
+      "property": "min-height",
+      "line": 284
+    },
+    {
+      "file": "components/threadflo/production/production-transfer.css",
+      "selector": ".production-transfer-task > .production-task-dock > .tf-button",
+      "property": "height",
+      "line": 285
+    },
+    {
+      "file": "components/threadflo/production/production-transfer.css",
+      "selector": ".production-transfer-task > .production-task-dock > .tf-button",
+      "property": "border-radius",
+      "line": 286
+    },
+    {
+      "file": "components/threadflo/production/production-transfer.css",
+      "selector": ".production-transfer-task > .production-task-dock > .tf-button",
+      "property": "font",
+      "line": 287
+    },
+    {
+      "file": "components/threadflo/production/production-transfer.css",
+      "selector": ".production-transfer-review > .production-task-dock > .tf-button",
+      "property": "min-height",
+      "line": 293
+    },
+    {
+      "file": "components/threadflo/production/production-transfer.css",
+      "selector": ".production-transfer-review > .production-task-dock > .tf-button",
+      "property": "height",
+      "line": 294
+    }
+  ],
+  "legacyFontFailures": [],
+  "supersededFailures": [],
+  "variantFailures": []
+}
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Action appearance has one stylesheet owner
++ actual - expected
+
++ [
++   {
++     file: 'components/threadflo/more.css',
++     line: 565,
++     property: 'min-height',
++     selector: '.tf-approved .more-task-header > .tf-button'
++   },
++   {
++     file: 'components/threadflo/more.css',
++     line: 566,
++     property: 'border',
++     selector: '.tf-approved .more-task-header > .tf-button'
++   },
++   {
++     file: 'components/threadflo/more.css',
++     line: 567,
++     property: 'border-radius',
++     selector: '.tf-approved .more-task-header > .tf-button'
++   },
++   {
++     file: 'components/threadflo/more.css',
++     line: 568,
++     property: 'background',
++     selector: '.tf-approved .more-task-header > .tf-button'
++   },
++   {
++     file: 'components/threadflo/more.css',
++     line: 569,
++     property: 'font-size',
++     selector: '.tf-approved .more-task-header > .tf-button'
++   },
++   {
++     file: 'components/threadflo/more.css',
++     line: 572,
++     property: 'background',
++     selector: '.tf-approved .more-task-header > .tf-button.tf-primary'
++   },
++   {
++     file: 'components/threadflo/more.css',
++     line: 811,
++     property: 'min-height',
++     selector: '.tf-app.tf-approved .more-footer .tf-button'
++   },
++   {
++     file: 'components/threadflo/more.css',
++     line: 1097,
++     property: 'min-height',
++     selector: '.tf-app.tf-approved .more-print-labels > span,\n' +
++       '.tf-app.tf-approved .more-print-labels .tf-button,\n' +
++       '.tf-app.tf-approved .more-price-editor .tf-button'
++   },
++   {
++     file: 'components/threadflo/more.css',
++     line: 1130,
++     property: 'min-height',
++     selector: '.tf-app.tf-approved .more-screen:is([data-figma-node="2714:9016"], [data-figma-node="2713:8767"]) .more-disclosure-content > .tf-primary,\n' +
++       '.tf-app.tf-approved .more-code-review > .tf-primary'
++   },
++   {
++     file: 'components/threadflo/more.css',
++     line: 1161,
++     property: 'min-height',
++     selector: '.more-contact-choice-sheet > .tf-primary'
++   },
++   {
++     file: 'components/threadflo/more.css',
++     line: 1176,
++     property: 'min-height',
++     selector: '.tf-app.tf-approved .wf-action-bar > a.tf-primary'
++   },
++   {
++     file: 'components/threadflo/more.css',
++     line: 1185,
++     property: 'background',
++     selector: '.tf-app.tf-approved .more-contact-footer .tf-primary:disabled'
++   },
++   {
++     file: 'components/threadflo/more.css',
++     line: 1185,
++     property: 'border-color',
++     selector: '.tf-app.tf-approved .more-contact-footer .tf-primary:disabled'
++   },
++   {
++     file: 'components/threadflo/more.css',
++     line: 1185,
++     property: 'color',
++     selector: '.tf-app.tf-approved .more-contact-footer .tf-primary:disabled'
++   },
++   {
++     file: 'components/threadflo/production/production-amendments.css',
++     line: 147,
++     property: 'height',
++     selector: '.production-amendment-task .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-amendments.css',
++     line: 148,
++     property: 'min-height',
++     selector: '.production-amendment-task .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-amendments.css',
++     line: 149,
++     property: 'border-radius',
++     selector: '.production-amendment-task .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-amendments.css',
++     line: 150,
++     property: 'font',
++     selector: '.production-amendment-task .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-home.css',
++     line: 74,
++     property: 'height',
++     selector: '.production-receive-entry > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-home.css',
++     line: 75,
++     property: 'min-height',
++     selector: '.production-receive-entry > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-home.css',
++     line: 222,
++     property: 'min-height',
++     selector: '.production-home-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-home.css',
++     line: 223,
++     property: 'height',
++     selector: '.production-home-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-home.css',
++     line: 226,
++     property: 'opacity',
++     selector: '.tf-app .production-home-dock > .tf-button:disabled'
++   },
++   {
++     file: 'components/threadflo/production/production-home.css',
++     line: 227,
++     property: 'background',
++     selector: '.tf-app .production-home-dock > .tf-button:disabled'
++   },
++   {
++     file: 'components/threadflo/production/production-home.css',
++     line: 228,
++     property: 'border-color',
++     selector: '.tf-app .production-home-dock > .tf-button:disabled'
++   },
++   {
++     file: 'components/threadflo/production/production-home.css',
++     line: 229,
++     property: 'color',
++     selector: '.tf-app .production-home-dock > .tf-button:disabled'
++   },
++   {
++     file: 'components/threadflo/production/production-issue.css',
++     line: 208,
++     property: 'height',
++     selector: '.production-issue-task > .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-issue.css',
++     line: 209,
++     property: 'min-height',
++     selector: '.production-issue-task > .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-issue.css',
++     line: 210,
++     property: 'border-radius',
++     selector: '.production-issue-task > .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-issue.css',
++     line: 211,
++     property: 'font',
++     selector: '.production-issue-task > .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-issue.css',
++     line: 214,
++     property: 'opacity',
++     selector: '.production-issue-task > .production-task-dock > .tf-primary:disabled'
++   },
++   {
++     file: 'components/threadflo/production/production-issue.css',
++     line: 215,
++     property: 'background',
++     selector: '.production-issue-task > .production-task-dock > .tf-primary:disabled'
++   },
++   {
++     file: 'components/threadflo/production/production-issue.css',
++     line: 216,
++     property: 'border',
++     selector: '.production-issue-task > .production-task-dock > .tf-primary:disabled'
++   },
++   {
++     file: 'components/threadflo/production/production-issue.css',
++     line: 217,
++     property: 'color',
++     selector: '.production-issue-task > .production-task-dock > .tf-primary:disabled'
++   },
++   {
++     file: 'components/threadflo/production/production-orders.css',
++     line: 294,
++     property: 'height',
++     selector: '.production-plan-task > .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-orders.css',
++     line: 295,
++     property: 'min-height',
++     selector: '.production-plan-task > .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-orders.css',
++     line: 296,
++     property: 'border-radius',
++     selector: '.production-plan-task > .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-orders.css',
++     line: 297,
++     property: 'font',
++     selector: '.production-plan-task > .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-transfer.css',
++     line: 284,
++     property: 'min-height',
++     selector: '.production-transfer-task > .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-transfer.css',
++     line: 285,
++     property: 'height',
++     selector: '.production-transfer-task > .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-transfer.css',
++     line: 286,
++     property: 'border-radius',
++     selector: '.production-transfer-task > .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-transfer.css',
++     line: 287,
++     property: 'font',
++     selector: '.production-transfer-task > .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-transfer.css',
++     line: 293,
++     property: 'min-height',
++     selector: '.production-transfer-review > .production-task-dock > .tf-button'
++   },
++   {
++     file: 'components/threadflo/production/production-transfer.css',
++     line: 294,
++     property: 'height',
++     selector: '.production-transfer-review > .production-task-dock > .tf-button'
++   }
++ ]
+- []
+
+    at Object.<anonymous> (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/design-fidelity-audit.cjs:163:8)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1839:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Module._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.tf-approved .more-task-header > .tf-button',
+      property: 'min-height',
+      line: 565
+    },
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.tf-approved .more-task-header > .tf-button',
+      property: 'border',
+      line: 566
+    },
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.tf-approved .more-task-header > .tf-button',
+      property: 'border-radius',
+      line: 567
+    },
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.tf-approved .more-task-header > .tf-button',
+      property: 'background',
+      line: 568
+    },
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.tf-approved .more-task-header > .tf-button',
+      property: 'font-size',
+      line: 569
+    },
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.tf-approved .more-task-header > .tf-button.tf-primary',
+      property: 'background',
+      line: 572
+    },
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.tf-app.tf-approved .more-footer .tf-button',
+      property: 'min-height',
+      line: 811
+    },
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.tf-app.tf-approved .more-print-labels > span,\n' +
+        '.tf-app.tf-approved .more-print-labels .tf-button,\n' +
+        '.tf-app.tf-approved .more-price-editor .tf-button',
+      property: 'min-height',
+      line: 1097
+    },
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.tf-app.tf-approved .more-screen:is([data-figma-node="2714:9016"], [data-figma-node="2713:8767"]) .more-disclosure-content > .tf-primary,\n' +
+        '.tf-app.tf-approved .more-code-review > .tf-primary',
+      property: 'min-height',
+      line: 1130
+    },
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.more-contact-choice-sheet > .tf-primary',
+      property: 'min-height',
+      line: 1161
+    },
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.tf-app.tf-approved .wf-action-bar > a.tf-primary',
+      property: 'min-height',
+      line: 1176
+    },
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.tf-app.tf-approved .more-contact-footer .tf-primary:disabled',
+      property: 'background',
+      line: 1185
+    },
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.tf-app.tf-approved .more-contact-footer .tf-primary:disabled',
+      property: 'border-color',
+      line: 1185
+    },
+    {
+      file: 'components/threadflo/more.css',
+      selector: '.tf-app.tf-approved .more-contact-footer .tf-primary:disabled',
+      property: 'color',
+      line: 1185
+    },
+    {
+      file: 'components/threadflo/production/production-amendments.css',
+      selector: '.production-amendment-task .production-task-dock > .tf-button',
+      property: 'height',
+      line: 147
+    },
+    {
+      file: 'components/threadflo/production/production-amendments.css',
+      selector: '.production-amendment-task .production-task-dock > .tf-button',
+      property: 'min-height',
+      line: 148
+    },
+    {
+      file: 'components/threadflo/production/production-amendments.css',
+      selector: '.production-amendment-task .production-task-dock > .tf-button',
+      property: 'border-radius',
+      line: 149
+    },
+    {
+      file: 'components/threadflo/production/production-amendments.css',
+      selector: '.production-amendment-task .production-task-dock > .tf-button',
+      property: 'font',
+      line: 150
+    },
+    {
+      file: 'components/threadflo/production/production-home.css',
+      selector: '.production-receive-entry > .tf-button',
+      property: 'height',
+      line: 74
+    },
+    {
+      file: 'components/threadflo/production/production-home.css',
+      selector: '.production-receive-entry > .tf-button',
+      property: 'min-height',
+      line: 75
+    },
+    {
+      file: 'components/threadflo/production/production-home.css',
+      selector: '.production-home-dock > .tf-button',
+      property: 'min-height',
+      line: 222
+    },
+    {
+      file: 'components/threadflo/production/production-home.css',
+      selector: '.production-home-dock > .tf-button',
+      property: 'height',
+      line: 223
+    },
+    {
+      file: 'components/threadflo/production/production-home.css',
+      selector: '.tf-app .production-home-dock > .tf-button:disabled',
+      property: 'opacity',
+      line: 226
+    },
+    {
+      file: 'components/threadflo/production/production-home.css',
+      selector: '.tf-app .production-home-dock > .tf-button:disabled',
+      property: 'background',
+      line: 227
+    },
+    {
+      file: 'components/threadflo/production/production-home.css',
+      selector: '.tf-app .production-home-dock > .tf-button:disabled',
+      property: 'border-color',
+      line: 228
+    },
+    {
+      file: 'components/threadflo/production/production-home.css',
+      selector: '.tf-app .production-home-dock > .tf-button:disabled',
+      property: 'color',
+      line: 229
+    },
+    {
+      file: 'components/threadflo/production/production-issue.css',
+      selector: '.production-issue-task > .production-task-dock > .tf-button',
+      property: 'height',
+      line: 208
+    },
+    {
+      file: 'components/threadflo/production/production-issue.css',
+      selector: '.production-issue-task > .production-task-dock > .tf-button',
+      property: 'min-height',
+      line: 209
+    },
+    {
+      file: 'components/threadflo/production/production-issue.css',
+      selector: '.production-issue-task > .production-task-dock > .tf-button',
+      property: 'border-radius',
+      line: 210
+    },
+    {
+      file: 'components/threadflo/production/production-issue.css',
+      selector: '.production-issue-task > .production-task-dock > .tf-button',
+      property: 'font',
+      line: 211
+    },
+    {
+      file: 'components/threadflo/production/production-issue.css',
+      selector: '.production-issue-task > .production-task-dock > .tf-primary:disabled',
+      property: 'opacity',
+      line: 214
+    },
+    {
+      file: 'components/threadflo/production/production-issue.css',
+      selector: '.production-issue-task > .production-task-dock > .tf-primary:disabled',
+      property: 'background',
+      line: 215
+    },
+    {
+      file: 'components/threadflo/production/production-issue.css',
+      selector: '.production-issue-task > .production-task-dock > .tf-primary:disabled',
+      property: 'border',
+      line: 216
+    },
+    {
+      file: 'components/threadflo/production/production-issue.css',
+      selector: '.production-issue-task > .production-task-dock > .tf-primary:disabled',
+      property: 'color',
+      line: 217
+    },
+    {
+      file: 'components/threadflo/production/production-orders.css',
+      selector: '.production-plan-task > .production-task-dock > .tf-button',
+      property: 'height',
+      line: 294
+    },
+    {
+      file: 'components/threadflo/production/production-orders.css',
+      selector: '.production-plan-task > .production-task-dock > .tf-button',
+      property: 'min-height',
+      line: 295
+    },
+    {
+      file: 'components/threadflo/production/production-orders.css',
+      selector: '.production-plan-task > .production-task-dock > .tf-button',
+      property: 'border-radius',
+      line: 296
+    },
+    {
+      file: 'components/threadflo/production/production-orders.css',
+      selector: '.production-plan-task > .production-task-dock > .tf-button',
+      property: 'font',
+      line: 297
+    },
+    {
+      file: 'components/threadflo/production/production-transfer.css',
+      selector: '.production-transfer-task > .production-task-dock > .tf-button',
+      property: 'min-height',
+      line: 284
+    },
+    {
+      file: 'components/threadflo/production/production-transfer.css',
+      selector: '.production-transfer-task > .production-task-dock > .tf-button',
+      property: 'height',
+      line: 285
+    },
+    {
+      file: 'components/threadflo/production/production-transfer.css',
+      selector: '.production-transfer-task > .production-task-dock > .tf-button',
+      property: 'border-radius',
+      line: 286
+    },
+    {
+      file: 'components/threadflo/production/production-transfer.css',
+      selector: '.production-transfer-task > .production-task-dock > .tf-button',
+      property: 'font',
+      line: 287
+    },
+    {
+      file: 'components/threadflo/production/production-transfer.css',
+      selector: '.production-transfer-review > .production-task-dock > .tf-button',
+      property: 'min-height',
+      line: 293
+    },
+    {
+      file: 'components/threadflo/production/production-transfer.css',
+      selector: '.production-transfer-review > .production-task-dock > .tf-button',
+      property: 'height',
+      line: 294
+    }
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.0

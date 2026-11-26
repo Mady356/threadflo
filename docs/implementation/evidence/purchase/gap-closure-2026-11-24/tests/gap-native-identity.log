@@ -1,0 +1,40 @@
+{
+  "suite": "gap-native-identity",
+  "command": [
+    "env",
+    "THREADFLO_PURCHASE_IDENTITY_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_purchase_identity_isolated_20261120",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-design-identity-concurrency-tests.ts"
+  ],
+  "startUtc": "2026-11-25T02:35:28.864965+00:00",
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "d328e15f4200bc5573becab3a2c365a01b4be01a74b39c8c93ec3232b8d4d61a",
+  "workingTreeCodeDiffSha256": "c6807e8e9a33669e341a9b840e1a6e727c1fde1f8fbed573c3d32fab15fb093a",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+PASS native PostgreSQL: simultaneous colour receipts share one supplier/design item, distinct Blue/Red quantities, immutable invoice rows and replay without duplicate stock or accounting.
+
+{
+  "suite": "gap-native-identity",
+  "command": [
+    "env",
+    "THREADFLO_PURCHASE_IDENTITY_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55496/threadflo_purchase_identity_isolated_20261120",
+    "node",
+    "--import",
+    "tsx",
+    "scripts/purchase-design-identity-concurrency-tests.ts"
+  ],
+  "startUtc": "2026-11-25T02:35:28.864965+00:00",
+  "finishUtc": "2026-11-25T02:35:29.496611+00:00",
+  "seconds": 0.63,
+  "exitCode": 0,
+  "codeRevision": "8d70a343aaf5c5a71544724d339bd1d95a7d964a",
+  "sourceManifestSha256": "d328e15f4200bc5573becab3a2c365a01b4be01a74b39c8c93ec3232b8d4d61a",
+  "workingTreeCodeDiffSha256": "c6807e8e9a33669e341a9b840e1a6e727c1fde1f8fbed573c3d32fab15fb093a",
+  "gitStatusAtStart": " M app/api/purchase-invoices/linked-records/route.ts\n M components/threadflo/VoucherForm.tsx\n M components/threadflo/corrections.css\n M components/threadflo/purchase-entry/DuplicatePurchase.tsx\n M components/threadflo/purchase-entry/InvoiceSource.tsx\n M components/threadflo/purchase-entry/PurchaseEntry.tsx\n M components/threadflo/purchase-entry/duplicate-purchase.css\n M components/threadflo/retail/PurchaseEntryPreview.tsx\n M components/threadflo/retail/PurchaseLabels.tsx\n M components/threadflo/retail/PurchaseLinkedHistory.tsx\n M components/threadflo/retail/PurchaseShareFiles.tsx\n M components/threadflo/retail/ReceiptAllocations.tsx\n M components/threadflo/retail/RecordedPurchase.tsx\n M components/threadflo/retail/purchase-labels.css\n M components/threadflo/retail/purchase-receiving.css\n M components/threadflo/retail/purchase-share.css\n M next-env.d.ts\n M scripts/purchase-consolidated-browser-tests.cjs\n M scripts/purchase-twenty-piece-e2e.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/gap-native-identity.log"
+}

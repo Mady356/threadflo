@@ -1,0 +1,51 @@
+{
+  "suite": "acceptance-baseline-home-source",
+  "command": [
+    "npx",
+    "tsx",
+    "scripts/purchase-home-tests.ts"
+  ],
+  "startUtc": "2026-11-25T03:39:03.632817+00:00",
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "f895b75c0ec0ba1e783a14b50f5e698bcb72faa6e575f1f57be542f87d5fae17",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "environment": "NODE_ENV=test; ACCOUNTING_USE_MEMORY=1; inherited Supabase/database/ERP/provider credentials removed"
+}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(home.indexOf('<PurchaseItemSearch')<home.indexOf('<div className="ph-start-actions"'))
+
+    at main (/private/tmp/threadflo-purchase-figma/scripts/purchase-home-tests.ts:14:2) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.22.0
+
+{
+  "suite": "acceptance-baseline-home-source",
+  "command": [
+    "npx",
+    "tsx",
+    "scripts/purchase-home-tests.ts"
+  ],
+  "startUtc": "2026-11-25T03:39:03.632817+00:00",
+  "finishUtc": "2026-11-25T03:39:04.364281+00:00",
+  "seconds": 0.73,
+  "exitCode": 1,
+  "codeRevision": "4d5970016140dc8ad871ed0403f8ef6d19f92f86",
+  "sourceManifestSha256": "f895b75c0ec0ba1e783a14b50f5e698bcb72faa6e575f1f57be542f87d5fae17",
+  "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gitStatusAtStart": " M next-env.d.ts\n M tsconfig.json\n",
+  "log": "/private/tmp/threadflo-purchase-final-completion/tests/acceptance-baseline-home-source.log"
+}

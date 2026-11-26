@@ -1,0 +1,2116 @@
+{
+  "2567:5372": {
+    "capture": "more-collapsed",
+    "visual": {
+      "status": "PASS",
+      "note": "The four titled groups, twelve divider entries, collapsed Connections and selected More tab match the reference hierarchy."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The browser asserts More and exercises collapsed/expanded Connections without adding navigation entries."
+    },
+    "difference": "The quiet Account ellipsis is the documented access-preservation exception; the web app has no illustrative OS strip.",
+    "resolution": "Keep Account access and compare after normalizing the reference-only 32px OS strip.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2572:8959": {
+    "capture": "purchase-records",
+    "visual": {
+      "status": "PASS",
+      "note": "The recaptured screen now has a white register, icon search and a compact PUR-1042/supplier divider row with no rounded record card."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The searched PUR-1042 record retains supplier identity and its original source route; browser navigation opens that purchase."
+    },
+    "difference": "The search is filtered to one actual fixture purchase; source reference, supplier and recorded receipt metadata differ from the sample register.",
+    "resolution": "Keep the corrected divider register and exact source navigation; do not manufacture sample purchases.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2574:5427": {
+    "capture": "production-orders",
+    "visual": {
+      "status": "PASS",
+      "note": "Search, three one-line tabs, selected Orders tab and compact reference row align with the reference."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Orders is the initial selected tab; PO-501 opens its original record and Back returns to the register."
+    },
+    "difference": "One actual fixture order replaces three illustrative records; recorded status wording is retained.",
+    "resolution": "Keep the compact register and exact source identity; do not invent extra orders or quantities.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2578:5450": {
+    "capture": "production-issues",
+    "visual": {
+      "status": "PASS",
+      "note": "Issues & receipts remains centered in the same three-tab row and renders compact divider records without cards."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Switching tabs renders the asserted JI-501 issue from the original source collection."
+    },
+    "difference": "The fixture has one issue rather than the four sample issue/receipt rows, with recorded dates and status.",
+    "resolution": "Retain actual source content and use the common compact register layout.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2578:5458": {
+    "capture": "production-transfers",
+    "visual": {
+      "status": "PASS",
+      "note": "The Transfers tab fits on one line with the other tabs; its reference and secondary metadata use the same quiet divider layout."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Selecting Transfers displays asserted GT-501 with its original transfer identity."
+    },
+    "difference": "The fixture contains one recorded transfer rather than the two Figma examples.",
+    "resolution": "Preserve original transfer IDs and actual state labels.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2580:5505": {
+    "capture": "items",
+    "visual": {
+      "status": "PASS",
+      "note": "The recaptured Items screen contains only the approved photo/name/code directory and New item action; the extra primary sharing row is gone."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The Cotton kurta entry opens its exact parent item; the extra entry reaches the existing inventory-sharing workflow."
+    },
+    "difference": "The genuine green garment and single returned item replace the illustrative four-item directory.",
+    "resolution": "Keep full inventory/photo-sharing access inside secondary Item options while retaining the approved primary directory.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2582:5514": {
+    "capture": "item-details",
+    "visual": {
+      "status": "PASS",
+      "note": "The large image/name/code block precedes Variants, About, Pricing & tax, Stock & movements and Activity in the approved order."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The two explicit variant IDs and their recorded availability are shown; each routes to the matching variant detail."
+    },
+    "difference": "The persisted green garment replaces the illustrative navy photo; known Colour is rendered below About and adds one fact row.",
+    "resolution": "Keep real media and known attributes rather than replacing records with Figma sample content.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2585:5522": {
+    "capture": "figma-2585-5522",
+    "visual": {
+      "status": "FAIL",
+      "note": "Known Colour, Motif, Border width and Fabric are shown as text below About, while the reference composes a dupatta image with adjacent visual-attribute crop cards."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The known-attribute state renders only provided attribute values and retains the real item/variant identities."
+    },
+    "difference": "This capture uses the existing Cotton kurta and genuine media; the approved annotated-image composition is not implemented or evidenced.",
+    "resolution": "Keep the truthful metadata, and implement the visual-attribute composition only when canonical crop/media sources exist; do not claim full S05B visual parity.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2588:5538": {
+    "capture": "variant-details",
+    "visual": {
+      "status": "PASS",
+      "note": "The horizontal thumbnail/text identity, Pricing & identity facts, inventory summary, barcodes and activity sections follow the approved hierarchy."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The exact Navy/M variant, recorded selling price and aggregate availability are shown, with canonical stock, label and movement routes."
+    },
+    "difference": "The real photo replaces the sample image; pcs wording and secondary Known attributes/Item options controls differ slightly.",
+    "resolution": "Retain actual media, units and secondary canonical capabilities.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2592:5546": {
+    "capture": "item-barcodes",
+    "visual": {
+      "status": "PASS",
+      "note": "The initial screen is a read-only barcode directory with compact identity, four divider rows and one bottom Print labels action."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The directory uses the four existing barcode IDs; no selection controls or new-identity creation appear before printing is requested."
+    },
+    "difference": "Rows truthfully say In stock because per-identity hold/reservation availability is unavailable; aggregate availability is separate.",
+    "resolution": "Keep the documented status distinction and never infer Available for every individual identity.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2594:5571": {
+    "capture": "label-selection",
+    "visual": {
+      "status": "PASS",
+      "note": "The full PNG shows a settled bottom sheet with four checked rows, printer chooser, reprint explanation and the complete Send 4 labels button inside 844px."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The browser asserts four selected existing IDs, a label-purpose printer, selected-count send and repeated-send Bridge deduplication."
+    },
+    "difference": "A collapsed Copies per piece control is retained below the action; apparent footer offset comes from the reference OS strip and usable web height.",
+    "resolution": "Keep advanced copies secondary and retain existing IDs; physical printer output remains NOT VERIFIED.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2598:5617": {
+    "capture": "figma-2598-5617",
+    "visual": {
+      "status": "PASS",
+      "note": "The parent identity, compact linked variant/default-price rows, Tax classification and Price history match the approved section structure."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Rows project persisted product defaults, not current piece overrides; each exact linked variant can be selected for eligible editing."
+    },
+    "difference": "Safety copy explains the existing-stock guard instead of promising unsupported future-only edits for all stock.",
+    "resolution": "Retain the guard: future-only default editing with existing stock is NOT FULLY IMPLEMENTED pending a safe receipt-price model.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2598:5711": {
+    "capture": "figma-2598-5711",
+    "visual": {
+      "status": "PASS",
+      "note": "The recaptured Navy/M bottom sheet now has a rupee affix, numeric entry without native stepper, current-default helper and full-width Save action in the approved hierarchy."
+    },
+    "functional": {
+      "status": "FAIL",
+      "note": "NOT FULLY IMPLEMENTED for existing stock that inherits its rate: future-receipt-only changes require a separately reviewed receipt-price/model change. The captured eligible no-stock edit/save passes; the existing-stock rejection and unchanged historical prices are verified."
+    },
+    "difference": "The focused numeric input still has a stronger nested focus ring and an ungrouped numeric value. More importantly, this uses an eligible no-stock fixture; Figma illustrates four existing pieces. Existing-stock future-only default editing remains NOT FULLY IMPLEMENTED. The Figma future-only promise cannot be provided for legacy pieces inheriting the default; the protective guard remains.",
+    "resolution": "Keep the existing-stock guard. Review an immutable receipt-price/model change before allowing this behavior with such stock. Eligible no-stock save/replay and protected-stock rejection are tested.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../screenshots/price-existing-stock-protected.png",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2598:5782": {
+    "capture": "figma-2598-5782",
+    "visual": {
+      "status": "PASS",
+      "note": "The sheet closes to the compact parent price directory with Navy/M updated to \u20b91,100 and Tax/History rows retained."
+    },
+    "functional": {
+      "status": "FAIL",
+      "note": "NOT FULLY IMPLEMENTED for existing stock that inherits its rate: future-receipt-only changes require a separately reviewed receipt-price/model change. The captured eligible no-stock edit/save passes; the existing-stock rejection and unchanged historical prices are verified."
+    },
+    "difference": "The successful save is for an eligible no-stock fixture, unlike the Figma existing-stock example; safety text remains explicit. The Figma future-only promise cannot be provided for legacy pieces inheriting the default; the protective guard remains.",
+    "resolution": "Keep the existing-stock guard. Review an immutable receipt-price/model change before allowing this behavior with such stock. Eligible no-stock save/replay and protected-stock rejection are tested.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../screenshots/price-existing-stock-protected.png",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2598:5841": {
+    "capture": "figma-2598-5841",
+    "visual": {
+      "status": "PASS",
+      "note": "The recaptured Navy/L bottom sheet now has a rupee affix, numeric entry without native stepper, current-default helper and full-width Save action in the approved hierarchy."
+    },
+    "functional": {
+      "status": "FAIL",
+      "note": "NOT FULLY IMPLEMENTED for existing stock that inherits its rate: future-receipt-only changes require a separately reviewed receipt-price/model change. The captured eligible no-stock edit/save passes; the existing-stock rejection and unchanged historical prices are verified."
+    },
+    "difference": "The focused numeric input still has a stronger nested focus ring and an ungrouped numeric value. More importantly, this uses an eligible no-stock fixture; Figma illustrates four existing pieces. Existing-stock future-only default editing remains NOT FULLY IMPLEMENTED. The Figma future-only promise cannot be provided for legacy pieces inheriting the default; the protective guard remains.",
+    "resolution": "Keep the existing-stock guard. Review an immutable receipt-price/model change before allowing this behavior with such stock. Eligible no-stock save/replay and protected-stock rejection are tested.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../screenshots/price-existing-stock-protected.png",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2598:5889": {
+    "capture": "figma-2598-5889",
+    "visual": {
+      "status": "PASS",
+      "note": "The saved parent directory shows the Navy/L \u20b91,200 result in the correct divider row, with Tax and History below."
+    },
+    "functional": {
+      "status": "FAIL",
+      "note": "NOT FULLY IMPLEMENTED for existing stock that inherits its rate: future-receipt-only changes require a separately reviewed receipt-price/model change. The captured eligible no-stock edit/save passes; the existing-stock rejection and unchanged historical prices are verified."
+    },
+    "difference": "Navy/M remains at the previously saved \u20b91,100, while this Figma example resets it to \u20b91,050; this is retained test state, not invented application data. The Figma future-only promise cannot be provided for legacy pieces inheriting the default; the protective guard remains.",
+    "resolution": "Keep the existing-stock guard. Review an immutable receipt-price/model change before allowing this behavior with such stock. Eligible no-stock save/replay and protected-stock rejection are tested.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../screenshots/price-existing-stock-protected.png",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2603:5729": {
+    "capture": "item-stock",
+    "visual": {
+      "status": "PASS",
+      "note": "The horizontal identity, available total, two location rows and recent source movements match the compact stock-detail structure."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The exact Navy/M ID shows known four available units, Main/North location totals and actual recorded movement references."
+    },
+    "difference": "No active job-worker custody row exists in this fixture; completed production consumption is represented in the journey rather than falsely shown as current worker stock.",
+    "resolution": "Show custody only from current canonical custody data; do not add the illustrative six-piece active balance.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2605:5759": {
+    "capture": "journey",
+    "visual": {
+      "status": "PASS",
+      "note": "The compact identity and vertical timeline expose purchase, work issue, linked output, sale and current position with distinct source rows."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The browser asserts six consumed \u2192 six output units, a separate two-unit sale and four currently available units; exact source IDs remain linked."
+    },
+    "difference": "A source-less recorded Correction replaces the illustrative Opening stock event; the actual garment photo replaces initials.",
+    "resolution": "Retain honest provenance and separate output from sale; never relabel a correction as an opening balance.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2611:5789": {
+    "capture": "figma-2611-5789",
+    "visual": {
+      "status": "PASS",
+      "note": "The parent identity, By variant divider rows and compact recent movements follow the approved all-variant layout."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Only the two explicitly linked child IDs are listed; movement history uses their exact family rather than a broad branch query."
+    },
+    "difference": "The fixture has no current worker-custody balance and includes an actual recorded issue among recent movements.",
+    "resolution": "Retain actual custody and chronological source events; do not fabricate the Figma worker balance.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2613:5819": {
+    "capture": "figma-2613-5819",
+    "visual": {
+      "status": "PASS",
+      "note": "Navy/L identity, Main/North location rows and the movement section remain compact and correctly scoped to the variant."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The browser opens the exact second variant and shows its known location stock; a successful empty movement result is explicitly stated."
+    },
+    "difference": "Runtime adds the available total and has no recorded movement for this child, while Figma shows an illustrative purchase.",
+    "resolution": "Do not assign the sibling or parent purchase to Navy/L merely to fill the example row.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2616:5869": {
+    "capture": "customers",
+    "visual": {
+      "status": "PASS",
+      "note": "The New button, icon search and compact avatar/name/code customer rows follow the directory pattern."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Selecting the returned customer opens its exact record; existing legacy contact access is retained separately."
+    },
+    "difference": "There is one actual fixture customer instead of three examples, plus a quiet Legacy contact records entry needed for historical access.",
+    "resolution": "Preserve historical-record access and genuine directory results; sample people are not inserted.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2619:5876": {
+    "capture": "customer-details",
+    "visual": {
+      "status": "PASS",
+      "note": "Identity, phone facts, Transactions and Customer account remain clear divider sections below the header action."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The existing customer record and transaction/account links retain the canonical customer identity."
+    },
+    "difference": "Known customer type and note are shown, while missing phone remains Not added; the Figma sample includes a masked known phone.",
+    "resolution": "Show known facts and truthful missing values; keep account and transaction routes intact.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2619:5919": {
+    "capture": "figma-2619-5919",
+    "visual": {
+      "status": "PASS",
+      "note": "The account uses quiet labeled amounts and divider navigation instead of a large balance card."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The account fixture and Sales/refund regression suites preserve refund due, return credit, paid refunds and spendable-credit distinctions."
+    },
+    "difference": "Runtime retains actual reconciled financial buckets and source context rather than the reference single illustrative payable and activity list.",
+    "resolution": "Keep the documented ledger distinctions; do not hide or combine amounts to imitate the sample account.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2623:5910": {
+    "capture": "figma-2623-5910",
+    "visual": {
+      "status": "PASS",
+      "note": "Name, optional phone, customer type, address, optional tax disclosure and the bottom Save customer action follow the approved core form."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The browser fills the new-customer draft and later creates it under a new exact customer ID; blank optional values remain blank."
+    },
+    "difference": "Native select/focus styling differs slightly; actual address remains blank instead of copying the illustrative Not added text into a value.",
+    "resolution": "Retain native accessible control behavior and truthful optional values.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2623:5922": {
+    "capture": "figma-2623-5922",
+    "visual": {
+      "status": "PASS",
+      "note": "The matching-customer banner, matching phone warning, existing-customer row and Change phone number footer reproduce the collision-review state."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The normalized-phone preflight exposes the existing authorized customer and prevents the normal create action until the number is changed."
+    },
+    "difference": "The existing customer name/code comes from the fixture rather than the illustrative Meera Shah record.",
+    "resolution": "Keep the canonical server duplicate guard in addition to this read-only preflight.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2623:5934": {
+    "capture": "figma-2623-5934",
+    "visual": {
+      "status": "PASS",
+      "note": "The recaptured exact new-customer detail now displays the Customer added confirmation above the identity, matching the required creation-feedback state."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The create operation transitions to the acknowledged newly created customer ID rather than a directory or unrelated record."
+    },
+    "difference": "The success strip is green rather than the illustrative blue-gray; actual type/note/account facts and the fixture identity are retained.",
+    "resolution": "Keep the confirmation tied to the actual create acknowledgement and preserve the acknowledged customer ID.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2624:5988": {
+    "capture": "figma-2624-5988",
+    "visual": {
+      "status": "PASS",
+      "note": "Expanded tax details expose GSTIN and State inline beneath the core fields while the Save customer action remains visible."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The tax disclosure expands without navigation and preserves optional unknown GSTIN/state instead of inventing registration."
+    },
+    "difference": "The fixture State is Not added rather than illustrative Maharashtra; native select and disclosure chevron styling differ slightly.",
+    "resolution": "Keep only recorded tax facts and optional form semantics.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2625:6022": {
+    "capture": "figma-2625-6022",
+    "visual": {
+      "status": "PASS",
+      "note": "The edit screen has the existing identity above name, phone, customer type and contact note, with a bottom Save changes action."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The exact new customer ID is reopened for editing and its draft note is saved through the existing update flow."
+    },
+    "difference": "The real fixture identity replaces the sample person; native customer-type select styling is slightly different.",
+    "resolution": "Retain canonical revision/update behavior and real record identity.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2625:6089": {
+    "capture": "figma-2625-6089",
+    "visual": {
+      "status": "PASS",
+      "note": "Saved details return to the identity/fact/divider layout, with the newly recorded contact note visible."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The browser verifies the saved contact note on the same customer after the edit acknowledgement."
+    },
+    "difference": "The reference illustrates a shorter fact list; runtime exposes known customer type/note and retained account navigation. The real Customer added session notice remains visible after the follow-up edit; it is a retained acknowledgement rather than a new create event.",
+    "resolution": "Preserve useful saved facts and the canonical account entry rather than hiding recorded data.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2629:6107": {
+    "capture": "employees",
+    "visual": {
+      "status": "PASS",
+      "note": "The employee directory uses the approved New button, icon search and compact avatar/name/role rows."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The authorized fixture employee opens its own dedicated detail route; operational employee identity stays separate from login identity."
+    },
+    "difference": "There is one recorded employee instead of three sample staff members, with a real branch/work role.",
+    "resolution": "Do not manufacture staff or login links to match sample counts.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2632:6107": {
+    "capture": "employee-details",
+    "visual": {
+      "status": "PASS",
+      "note": "The employee identity is followed by work profile, status, phone, App login and a Work history navigation row in the correct order."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The employee remains an operational person with App login Not linked; the history action opens that employee\u2019s actual source events."
+    },
+    "difference": "The role/branch values and slightly tinted detail background differ from the sample; no login UUID is presented as a person name.",
+    "resolution": "Retain the operational/login separation and known facts.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2635:6135": {
+    "capture": "employee-history",
+    "visual": {
+      "status": "PASS",
+      "note": "A dedicated Work history header and compact employee identity precede divider source events, with no generic detail form."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The actual PUR-1042 event includes its resolved posting actor name and exact source; no raw actor UUID is promoted as identity."
+    },
+    "difference": "The fixture contains one posted purchase rather than three illustrative assignments; source quantity and description are not fabricated.",
+    "resolution": "Preserve source event semantics and manager authorization; hosted permission checks remain NOT VERIFIED.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2639:6162": {
+    "capture": "figma-2639-6162",
+    "visual": {
+      "status": "PASS",
+      "note": "The new-employee form presents Name, Work role, Location, Status and optional Phone with one bottom Save employee action."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The browser fills the form and creates the employee under an acknowledged new ID in the active authorized branch."
+    },
+    "difference": "Location is the actual branch and is retained read-only; the native status selector/focus outline differs slightly from the reference.",
+    "resolution": "Keep canonical branch assignment and real optional phone behavior.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2639:6175": {
+    "capture": "figma-2639-6175",
+    "visual": {
+      "status": "PASS",
+      "note": "The existing employee identity appears above the five edit fields and the bottom Save changes action; all controls fit at 390\u00d7844."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The same employee ID is updated with the new phone and returned to its details after acknowledgement."
+    },
+    "difference": "The runtime avatar is 48px versus the illustrative 56px, and Name starts about 21px higher after OS normalization; field hierarchy and footer access remain intact.",
+    "resolution": "Treat the tighter identity/form spacing as a remaining minor visual difference; preserve real branch and login state.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2639:6189": {
+    "capture": "figma-2639-6189",
+    "visual": {
+      "status": "PASS",
+      "note": "The newly saved employee detail exposes identity, work profile, status, optional phone, App login and Work history in the approved order."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The acknowledged new employee is shown with its generated operational code and no invented login linkage."
+    },
+    "difference": "The fixture name/code/branch differ from Arjun Shah\u2019s example; optional phone correctly remains Not added.",
+    "resolution": "Retain the created operational identity and actual missing values.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2639:6201": {
+    "capture": "figma-2639-6201",
+    "visual": {
+      "status": "PASS",
+      "note": "Updated employee details keep the same quiet facts and work-history row, with the saved phone displayed."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The browser asserts the updated phone on the original employee after Save changes."
+    },
+    "difference": "The authorized UI displays the recorded full phone while Figma masks its example; the actual role/branch and tinted background also differ.",
+    "resolution": "Keep actual saved contact data and access controls; do not change identity to match the illustration.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2639:6341": {
+    "capture": "figma-2639-6341",
+    "visual": {
+      "status": "PASS",
+      "note": "The newly created employee can be reopened in the same identity-plus-form edit layout with a reachable Save changes footer."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The form is bound to the new employee\u2019s exact ID and starts from its saved work role and missing-phone state."
+    },
+    "difference": "Avatar and form-top spacing are tighter than the reference; native status control and actual branch wording differ.",
+    "resolution": "Retain the bound identity and current data; record the minor spacing difference without claiming pixel identity.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2639:6399": {
+    "capture": "figma-2639-6399",
+    "visual": {
+      "status": "PASS",
+      "note": "The directory returns with the new employee as an additional compact avatar/name/code row below the original employee."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The browser asserts the newly created employee is present in the returned authorized directory."
+    },
+    "difference": "Two fixture employees replace the four illustrative staff; their actual operational codes remain visible.",
+    "resolution": "Keep real returned directory contents rather than adding sample staff.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2642:6365": {
+    "capture": "workers",
+    "visual": {
+      "status": "PASS",
+      "note": "The job-worker directory uses the same compact search/New/avatar-row structure as the approved master directory."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Selecting Ramesh opens the dedicated worker detail; the suite separately asserts directory/detail headings and unequal image hashes."
+    },
+    "difference": "The fixture has one worker and its secondary line shows actual Individual/Embroidery data rather than the sample work types and code.",
+    "resolution": "Preserve actual worker IDs and known work classifications; no sample workers are invented.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2645:6400": {
+    "capture": "worker-details",
+    "visual": {
+      "status": "PASS",
+      "note": "The worker identity, phone, Type, Work types, Work history and Charges & payments are ordered as compact divider facts and navigation."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The exact worker detail is distinct from the directory and exposes its canonical code and actual source-history/account actions."
+    },
+    "difference": "Phone is Not set and work type Embroidery rather than the illustrative masked phone and Stitching & finishing; canonical phone remains optional.",
+    "resolution": "Keep truthful missing phone and actual recorded work types.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2645:6413": {
+    "capture": "worker-history",
+    "visual": {
+      "status": "PASS",
+      "note": "The dedicated Work history view shows compact issue/receipt source rows beneath the worker identity and has no Edit action."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The browser asserts JI-501 Issue and Work receipt Receipt with their real six-unit descriptions; exact source identities are retained."
+    },
+    "difference": "The fixture work is six Cotton kurtas received as six Embroidered kurtas, rather than the sample mixed garments.",
+    "resolution": "Keep real quantities, descriptions and source events; never substitute sample work totals.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2645:6423": {
+    "capture": "worker-account",
+    "visual": {
+      "status": "PASS",
+      "note": "The recaptured account keeps quiet recognized charges, payments and amount-due facts, followed by the ledger action and a list-specific empty message."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The displayed recognized charges minus recorded payments reconciles to \u20b9700 due. No linked job entries listed describes this account list and no longer falsely claims empty operational history."
+    },
+    "difference": "The fixture shows \u20b91,200 recognized charges, \u20b9500 payments and \u20b9700 due, with no pending approval or linked account-job entries; operational work history is still separately populated.",
+    "resolution": "Retain the list-specific wording and real totals; never turn an empty account-entry page into a claim of no worker history.",
+    "evidence": [
+      "../../../../scripts/more-redesign-browser-tests.cjs",
+      "../../../../scripts/more-parity-states.cjs",
+      "../README.md#discrepancies-and-release-limits",
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2649:6482": {
+    "capture": "figma-2649-6482",
+    "visual": {
+      "status": "PASS",
+      "note": "New-worker heading, stacked name/phone/type/work-type controls and bottom Save worker follow the approved compact form."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The browser selects Workshop and Embroidery, saves through the existing contacts endpoint, and opens the exact acknowledged ID."
+    },
+    "difference": "Fictional name/code differ; the canonical phone remains optional. Native select arrows and the OS-only 32px offset differ.",
+    "resolution": "Retain the optional-phone contact contract and actual field values.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2649:6494": {
+    "capture": "figma-2649-6494",
+    "visual": {
+      "status": "PASS",
+      "note": "The dimmed new-worker form, bottom work-type sheet, four checkbox options and Apply action are visible in the approved order."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Embroidery is selected in the sheet, applied to the draft, and read back in the created worker."
+    },
+    "difference": "Sheet top/padding and native checkbox appearance differ slightly; the fixture name differs.",
+    "resolution": "Existing real/custom work types remain supported; no worker or account is inferred.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2649:6506": {
+    "capture": "figma-2649-6506",
+    "visual": {
+      "status": "PASS",
+      "note": "Direct reinspection confirms the approved matching notice, compact existing-worker identity, masked phone, known Work types fact and bottom Open worker action."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The rendered duplicate flow blocks an unreviewed create and links to the exact existing contact. The scoped read projection now enriches only authorized candidate IDs with recorded metadata."
+    },
+    "difference": "A secondary Creating a different contact? disclosure preserves the canonical explicit-review path; actual fixture identity/code differ.",
+    "resolution": "Known work types now come from the same authorized contact metadata; no submitted-draft metadata is used to describe a match.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2649:6518": {
+    "capture": "figma-2649-6518",
+    "visual": {
+      "status": "PASS",
+      "note": "Created-worker details show compact initials/name/code followed by phone, type and work types, without empty history/payment navigation."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The create acknowledgement ID is validated, the exact new detail is opened, and verified empty work/account projections produce No work recorded yet."
+    },
+    "difference": "The fixture name/code and full phone differ; an explicit truthful empty-work caption is retained.",
+    "resolution": "Keep the recorded contact identity and only suppress links after confirmed empty projections.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2649:6529": {
+    "capture": "figma-2649-6529",
+    "visual": {
+      "status": "PASS",
+      "note": "The edit form follows the approved name, phone, type, work types, contact note and bottom Save changes sequence."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Stitching and Finishing replace the prior work-type selection; saving persists the note and returns to the same worker detail."
+    },
+    "difference": "Fixture phone is absent rather than invented; phone remains optional under the canonical contract.",
+    "resolution": "Preserve missing phone and explicit existing worker ID.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2649:6542": {
+    "capture": "figma-2649-6542",
+    "visual": {
+      "status": "PASS",
+      "note": "Updated-worker details preserve the approved identity/facts hierarchy, contact note, Work history and Charges & payments rows."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The saved contact note is asserted on the original worker detail; history and account rows retain canonical sources."
+    },
+    "difference": "Fixture phone is Not set; history/account subtitles describe linked sources rather than an unverified completed-job count.",
+    "resolution": "Do not infer phone or history counts from illustrative data.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2649:6555": {
+    "capture": "figma-2649-6555",
+    "visual": {
+      "status": "PASS",
+      "note": "The directory has the approved header/New action, search and compact divider rows with initials and worker descriptions."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The newly acknowledged Saira record is present in the worker directory after create."
+    },
+    "difference": "The fictional fixture has fewer workers and a different sort order/name/code.",
+    "resolution": "Keep actual directory ordering and known contact metadata.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2649:6568": {
+    "capture": "figma-2649-6568",
+    "visual": {
+      "status": "PASS",
+      "note": "The approved edit-worker work-type sheet shows Stitching and Finishing selected and the remaining two options clear, with Apply below."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The script explicitly clears Embroidery, selects Stitching/Finishing, applies the draft and saves those work types."
+    },
+    "difference": "Native checkbox styling and sheet vertical spacing differ slightly.",
+    "resolution": "Retain the existing custom work-type options and apply-only draft behavior.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2649:6581": {
+    "capture": "figma-2649-6581",
+    "visual": {
+      "status": "PASS",
+      "note": "The duplicate-entry form matches the approved new-worker hierarchy with Workshop, Embroidery and Save worker."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Submitting the matching name/phone reaches the existing-worker review rather than inserting a duplicate."
+    },
+    "difference": "Fictional name/code and optional phone labelling differ.",
+    "resolution": "Preserve canonical duplicate checking and the form draft while reviewing the match.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2650:6760": {
+    "capture": "figma-2650-6760",
+    "visual": {
+      "status": "PASS",
+      "note": "The new worker edit screen has name, phone, Workshop, Embroidery, contact note and bottom Save changes in the approved order."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The form is opened from the exact newly acknowledged Saira ID and returns to that record without a write on Back."
+    },
+    "difference": "Name/code differ; note is empty rather than placeholder data.",
+    "resolution": "Retain actual new-contact values and optional phone.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2655:6811": {
+    "capture": "suppliers",
+    "visual": {
+      "status": "PASS",
+      "note": "The supplier directory matches the compact header/New/search/initials-and-code divider-row hierarchy."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The scoped suppliers endpoint supplies the directory; selecting the fixture opens its exact contact ID."
+    },
+    "difference": "The fixture has one initial supplier rather than the three illustrative records.",
+    "resolution": "Do not fabricate suppliers to fill the reference list.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2658:6846": {
+    "capture": "supplier-details",
+    "visual": {
+      "status": "PASS",
+      "note": "Supplier details show the approved compact identity, phone/state facts and Purchases, Supplier account and Tax details navigation."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The detail displays the reconciled amount due and routes to original purchases, the canonical ledger, and tax details."
+    },
+    "difference": "Phone is genuinely unset, state/name differ, and actual due is \u20b9600 rather than the illustrative \u20b99,240.",
+    "resolution": "Keep the ledger-derived amount and unknown phone semantics.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2658:6859": {
+    "capture": "figma-2658-6859",
+    "visual": {
+      "status": "PASS",
+      "note": "The supplier Purchases screen retains the compact contact identity and single divider row linking the recorded purchase."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The exact supplier purchase reference is asserted and the existing source record remains authoritative."
+    },
+    "difference": "Fixture amount/date/reference differ; the reference amount is not repeated in the primary row.",
+    "resolution": "Use actual purchase projection fields without inventing supplier invoice references or quantities.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2658:6867": {
+    "capture": "supplier-account",
+    "visual": {
+      "status": "PASS",
+      "note": "Supplier account uses quiet amount-due, due-date, payments, credits and invoice facts with no oversized balance card."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The browser asserts \u20b9600 and the account uses the reconciled ledger: \u20b91,000 purchases less \u20b9300 payments and \u20b9100 credits."
+    },
+    "difference": "Real fixture values and the invoice due subtitle differ from the illustrative zero-payment account.",
+    "resolution": "Retain reconciled net amounts and original invoice links; unknown values are not converted to zero.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2658:6879": {
+    "capture": "supplier-registered-unverified",
+    "visual": {
+      "status": "PASS",
+      "note": "The dedicated Tax details screen retains compact identity and a vertical state/GST/verification fact layout."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The existing test changes the contact to Registered, rejects a missing GSTIN, preserves original unknown GST text on an unrelated save, and asserts Not verified."
+    },
+    "difference": "The reviewed capture includes explicit GST status and the actual known GSTIN rather than the illustrative On file summary.",
+    "resolution": "Select supplier-registered-unverified evidence; retain actual reviewed status and do not claim GSTIN verification.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2658:6889": {
+    "capture": "figma-2658-6889",
+    "visual": {
+      "status": "PASS",
+      "note": "The zero-purchase supplier detail has compact identity, state/GST facts and the approved No purchases recorded caption."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The fixture is an explicit separate supplier ID with Unregistered metadata and a verified empty account projection."
+    },
+    "difference": "The fixture includes genuinely recorded inherited note/unknown-phone facts, and its name/state/code differ.",
+    "resolution": "Display recorded fields and confirmed empty data; do not invent ledger navigation or a zero balance.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2658:6899": {
+    "capture": "figma-2658-6899",
+    "visual": {
+      "status": "PASS",
+      "note": "The second zero-purchase supplier detail retains compact identity, known state and Not set GST registration with an empty-purchase caption."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "A distinct supplier ID with absent GST metadata is read and Not set is asserted."
+    },
+    "difference": "The fixture contains an inherited contact note and unset phone, absent from the illustrative sparse supplier.",
+    "resolution": "Preserve actual data and unknown GST rather than labelling it unregistered.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2663:6976": {
+    "capture": "figma-2663-6976",
+    "visual": {
+      "status": "PASS",
+      "note": "The base supplier form matches the name, optional phone, state, GST registration row and bottom Save supplier hierarchy."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "A valid draft is entered through the existing contact form and proceeds through explicit GST choice and canonical save."
+    },
+    "difference": "The fictional name/state differ; native state select and optional-phone label reflect the existing contract.",
+    "resolution": "Retain the actual draft and optional phone.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2663:6988": {
+    "capture": "figma-2663-6988",
+    "visual": {
+      "status": "PASS",
+      "note": "The GST bottom sheet shows the approved Not set, Registered and Unregistered choices over the dimmed supplier form."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Registered is chosen from the explicit enum; the sheet closes and the GSTIN field is shown."
+    },
+    "difference": "Sheet top is lower and option separators/padding differ slightly; no status is selected automatically.",
+    "resolution": "Keep the three-state GST contract and truthful descriptions.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2663:7000": {
+    "capture": "figma-2663-7000",
+    "visual": {
+      "status": "PASS",
+      "note": "Registered supplier form shows GST status followed by the required GSTIN field and bottom Save supplier."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The entered GSTIN is saved through the existing contact command and read back as Registered and Not verified."
+    },
+    "difference": "The explicit GSTIN entered \u00b7 Not verified safety caption is additional; fixture state/GSTIN differ.",
+    "resolution": "Keep the validation and avoid implying external verification.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2663:7012": {
+    "capture": "figma-2663-7012",
+    "visual": {
+      "status": "PASS",
+      "note": "The newly created Not set supplier has compact identity, phone, state, GST registration and No purchases recorded in the approved order."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "A separate supplier is created with absent GST registration, its acknowledgement ID is validated, and Not set is asserted on its exact detail."
+    },
+    "difference": "The fictional name/phone/code differ from the Registered supplier used in other states.",
+    "resolution": "Keep this separate actual Not set fixture so the state is not reused from Registered evidence.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2663:7023": {
+    "capture": "figma-2663-7023",
+    "visual": {
+      "status": "PASS",
+      "note": "The updated supplier directory retains search, compact initials and divider rows with supplier codes."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Both newly saved supplier IDs are present after returning to the directory."
+    },
+    "difference": "The fixture contains additional real test-created suppliers and a different alphabetical order.",
+    "resolution": "Do not truncate or reorder actual records to mimic illustrative rows.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2663:7036": {
+    "capture": "figma-2663-7036",
+    "visual": {
+      "status": "PASS",
+      "note": "Direct reinspection confirms the approved name/phone/state/note/GST sequence and Replace GSTIN (optional) input with Leave existing GSTIN unchanged placeholder and bottom Save changes."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "An existing structurally valid Registered GSTIN is retained when replacement is blank; the actual existing value is kept in the canonical save request. New or unreviewed Registered contacts still require GSTIN and existing validation remains active."
+    },
+    "difference": "A compact readonly Current GSTIN fact and truthful Not verified caption are retained; phone is optional under the canonical contract.",
+    "resolution": "The optional replacement presentation now preserves the original value without changing the writer, audit, CAS, or recovery contract.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2663:7048": {
+    "capture": "figma-2663-7048",
+    "visual": {
+      "status": "PASS",
+      "note": "Updated supplier details place Contact note after state and before the three compact navigation rows, as approved."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The saved note Call before dispatch is asserted on the same supplier detail after the contact save."
+    },
+    "difference": "Actual phone/state/due and purchase subtitles differ from illustrative data.",
+    "resolution": "Retain existing identity and reconciled source values.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2663:7062": {
+    "capture": "figma-2663-7062",
+    "visual": {
+      "status": "PASS",
+      "note": "The duplicate supplier entry uses the approved compact base form and Unregistered status before Save supplier."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Submitting the matching name/phone reaches the existing-supplier review without an unreviewed duplicate write."
+    },
+    "difference": "The entry draft leaves state unknown rather than copying state from another contact.",
+    "resolution": "Keep the input draft separate from matched candidate metadata.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2663:7074": {
+    "capture": "figma-2663-7074",
+    "visual": {
+      "status": "PASS",
+      "note": "Direct reinspection confirms the approved matching notice, compact existing-supplier identity, masked phone, known State fact and bottom Open supplier action."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The candidate ID is preserved and its state comes from a same-business-group metadata projection. Distinct-contact creation still requires the existing explicit duplicate review."
+    },
+    "difference": "The actual matched state is Maharashtra rather than illustrative Rajasthan; the secondary distinct-contact disclosure is retained.",
+    "resolution": "Only recorded candidate metadata is displayed; state is never copied from the unsaved duplicate draft.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2663:7086": {
+    "capture": "figma-2663-7086",
+    "visual": {
+      "status": "PASS",
+      "note": "The required-name state visibly shows Enter a business name beneath the empty name field while phone/state remain entered and Save supplier is disabled."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The script focuses/blurs the empty name and asserts the disabled save; the client also guards an empty-name save before submission."
+    },
+    "difference": "Phone remains optional and the fixture state differs; no missing name is filled automatically.",
+    "resolution": "Keep accessible inline feedback and canonical server validation.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2663:7098": {
+    "capture": "figma-2663-7098",
+    "visual": {
+      "status": "PASS",
+      "note": "Registered supplier saved details show compact identity, phone/state, Registered, GSTIN and No purchases recorded."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The Registered create is acknowledged by its exact ID, and GSTIN verification: Not verified is asserted."
+    },
+    "difference": "The actual fictional GSTIN is displayed rather than On file; verification remains explicitly unknown.",
+    "resolution": "Preserve known values and never label the GSTIN verified without evidence.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2663:7109": {
+    "capture": "figma-2663-7109",
+    "visual": {
+      "status": "PASS",
+      "note": "The Not set supplier edit has name, phone, state, contact note and GST registration in the approved order."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The form is opened from the distinct Not set supplier ID; Back returns without mutating the record."
+    },
+    "difference": "Fictional identity/phone/state differ, and GST status is a secondary chooser row rather than a drawn field.",
+    "resolution": "Keep the actual Not set record distinct from Registered evidence.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2664:7306": {
+    "capture": "figma-2664-7306",
+    "visual": {
+      "status": "PASS",
+      "note": "The new supplier form shows Unregistered in the approved compact GST registration position and the bottom save action."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Unregistered is chosen explicitly in the GST sheet and retained while duplicate review is invoked."
+    },
+    "difference": "State remains unknown in this particular draft; native select and chooser affordance differ.",
+    "resolution": "Do not copy state or registration from a matched supplier into the unsaved draft.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2664:7318": {
+    "capture": "figma-2664-7318",
+    "visual": {
+      "status": "PASS",
+      "note": "The saved Unregistered supplier has compact identity, known state, Unregistered and the empty-purchase caption."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Changing the existing Registered fixture to Unregistered saves to the same contact ID and is read back on detail."
+    },
+    "difference": "Actual fictional name/state/phone/code differ.",
+    "resolution": "Preserve the same supplier identity and canonical audited GST change.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2667:7480": {
+    "capture": "figma-2667-7480",
+    "visual": {
+      "status": "PASS",
+      "note": "The existing Registered edit screen retains approved name/phone/state/note/GST hierarchy and bottom Save changes, using an optional replacement control for an already-known valid GSTIN."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "A blank replacement retains the current persisted valid GSTIN; choosing Unregistered then saves and reads back on the exact same supplier ID through the existing audited command."
+    },
+    "difference": "Compared with the illustrative direct GSTIN field, a readonly Current GSTIN fact plus optional replacement makes retention explicit; Not verified is retained.",
+    "resolution": "Preserve existing GSTIN until an explicit replacement or registration change; new or invalid legacy Registered values continue to use required GSTIN* validation.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2667:7493": {
+    "capture": "figma-2667-7493",
+    "visual": {
+      "status": "PASS",
+      "note": "The Unregistered edit form retains the approved name/phone/state/note/status hierarchy without a GSTIN input."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Explicit Unregistered selection removes the GSTIN draft field and is saved/read back through the existing audited contact command."
+    },
+    "difference": "Native state and GST chooser presentation differ from the drawn field; actual contact data differs.",
+    "resolution": "Keep tri-state registration semantics and no inferred GSTIN.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2673:7473": {
+    "capture": "godowns",
+    "visual": {
+      "status": "PASS",
+      "note": "The Godowns screen has the approved inline location selector, search, compact item identity and two variant quantity rows."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Selecting Main Godown shows both explicitly linked variants and actual 4 pcs each; the URL scope changes without a stock/location write."
+    },
+    "difference": "The actual product photo differs, and a Back navigation target is retained in the header.",
+    "resolution": "Keep real media and the existing navigation path; quantities come from the scoped stock projection.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2677:7552": {
+    "capture": "figma-2677-7552",
+    "visual": {
+      "status": "PASS",
+      "note": "The selected North Godown state retains the same inline selector/search view and a truthful empty-stock message."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The script changes location in place, asserts empty stock, and verifies the route does not move to a separate detail workflow."
+    },
+    "difference": "The location is named North Godown and the empty caption is more prominent than the illustrative text.",
+    "resolution": "Keep the actual location name and distinguish confirmed empty from unavailable stock.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2677:7570": {
+    "capture": "figma-2677-7570",
+    "visual": {
+      "status": "PASS",
+      "note": "Direct reinspection confirms the expanded Main Godown inline selector with search and the two actual variant stock rows still visible underneath."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The regression test selects the current Main Godown option and waits for its real variant rows before opening the chooser. Reselecting the current option no longer clears loaded rows."
+    },
+    "difference": "A secondary Edit godown details action and Back target preserve existing metadata/navigation access; actual photo and North Godown name differ.",
+    "resolution": "MoreSelect now follows native-select behavior and invokes onChange only for a different value. The expanded nonempty state is recaptured after the strengthened assertions pass.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2677:7659": {
+    "capture": "figma-2677-7659",
+    "visual": {
+      "status": "PASS",
+      "note": "The expanded North chooser shows actual location options and the selected empty-stock state beneath search."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "North remains explicitly selected while the inline chooser opens; existing godown metadata editing remains a secondary action."
+    },
+    "difference": "A secondary Edit godown details action and Back are retained; reference uses North Store naming.",
+    "resolution": "Keep metadata editing reachable without introducing stock adjustments.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2682:7601": {
+    "capture": "movements",
+    "visual": {
+      "status": "PASS",
+      "note": "The all-location movement register matches the compact filter/search and chronological divider-row hierarchy."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The actual source-linked sale, issue, purchase and recorded correction are read through the existing movement projection."
+    },
+    "difference": "The fixture includes an additional actual Correction row rather than inventing an Opening movement.",
+    "resolution": "Retain canonical signed quantities and source identities; do not relabel corrections.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2682:7715": {
+    "capture": "figma-2682-7715",
+    "visual": {
+      "status": "PASS",
+      "note": "Main Godown filtered movements retain the compact inline filter/search/list structure and source rows."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Selecting Main Godown scopes the existing movement API and preserves actual sale/issue/purchase/correction records."
+    },
+    "difference": "The fixture includes an additional recorded correction and actual dates/quantities.",
+    "resolution": "Preserve the real movement history and location fence.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2682:7727": {
+    "capture": "figma-2682-7727",
+    "visual": {
+      "status": "PASS",
+      "note": "North filtered movement register shows the approved filter/search structure and a confirmed empty-state caption."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "North is selected explicitly and No matching stock movements is asserted after the scoped response."
+    },
+    "difference": "The location name and wording differ from North Store; no zero movements are manufactured for failed reads.",
+    "resolution": "Retain confirmed empty versus unavailable semantics.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2682:7739": {
+    "capture": "figma-2682-7739",
+    "visual": {
+      "status": "PASS",
+      "note": "Direct reinspection confirms All locations selected in the expanded inline chooser, with search and actual chronological movement rows retained below."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The regression explicitly reselects All locations, waits for the source-linked sale row, and opens the chooser without clearing the loaded result."
+    },
+    "difference": "The fixture includes its actual recorded Correction row, absent from the illustrative three-row history.",
+    "resolution": "The current-option reselection regression is fixed; existing signed quantities and source identities remain unchanged.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2682:7751": {
+    "capture": "figma-2682-7751",
+    "visual": {
+      "status": "PASS",
+      "note": "Direct reinspection confirms Main Godown selected in the expanded inline chooser, with search and its actual scoped movement rows retained below."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Selecting or reselecting Main Godown keeps the scoped sale/issue/purchase/correction response; the strengthened browser assertion requires the actual sale row before capture."
+    },
+    "difference": "The fixture contains an additional original Correction record and different actual dates/quantities.",
+    "resolution": "Rerendering the current selection no longer clears results without a reload; the settled expanded state is now recorded.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2682:7763": {
+    "capture": "figma-2682-7763",
+    "visual": {
+      "status": "PASS",
+      "note": "Inline location list remains above search, with North selected and compact divider rows; the empty result is visible below the filter."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Expanded chooser and selected North scope are reached through the rendered control."
+    },
+    "difference": "Fixture location is North Godown rather than North Store; the empty-result wording differs.",
+    "resolution": "Retain real location names and exact scope.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2691:29082": {
+    "capture": "connections-four",
+    "visual": {
+      "status": "PASS",
+      "note": "Connections remains a compact divider-separated directory; all four configured fixture connections fit without overflow."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The four-connection threshold opens the separate directory and exact connection links."
+    },
+    "difference": "The illustrative reference shows one sample row; the fixture has four actual configured rows. Management and refresh controls remain below the list.",
+    "resolution": "Keep all configured connections and integration management access; the auxiliary controls are a documented deviation.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2691:29094": {
+    "capture": "connection-detail",
+    "visual": {
+      "status": "PASS",
+      "note": "Reinspected the corrected pair: Company, Connection and Paired device now lead into the compact Invoice accounting row. Management/status/full facts and recovery are behind the closed secondary Connection options disclosure."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The exact connection read renders genuine config.company/device/mode facts, and Invoice accounting targets the selected connection in the existing Bridge application. Live Bridge-host/provider completion remains separately NOT VERIFIED."
+    },
+    "difference": "Actual fixture company/device names differ. The UI says Threadflo Bridge because the read model does not prove Windows OS, and the subtitle avoids inventing the illustrative queued invoice. A closed secondary options row preserves existing management/recovery access.",
+    "resolution": "Primary hierarchy corrected and directly recaptured; retain truthful integration facts and existing recovery capabilities.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2694:7938": {
+    "capture": "more-expanded",
+    "visual": {
+      "status": "PASS",
+      "note": "The four navigation groups and twelve entries retain their compact stacked hierarchy, with Connections expanded inline above bottom navigation."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The one-to-three connection mode expands inline and navigates to the real connection detail."
+    },
+    "difference": "The small Account ellipsis remains; the integration subtitle reflects actual company/status data.",
+    "resolution": "Retain required account access and existing connection facts; the minimal Account deviation is explicitly accepted by the correction request.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2698:7966": {
+    "capture": "settings",
+    "visual": {
+      "status": "PASS",
+      "note": "Settings presents the two approved divider rows under the compact header, with matching two-line label hierarchy."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Business details and Codes & names navigate to their respective screens."
+    },
+    "difference": "No material layout deviation found.",
+    "resolution": "Keep the existing two destinations and their authorized workflows.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2701:7989": {
+    "capture": "business-details",
+    "visual": {
+      "status": "PASS",
+      "note": "Business name, default godown and collapsed Legal & tax disclosure follow the approved quiet fact hierarchy with header Edit."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The stored profile is loaded and Edit opens the same-page editor."
+    },
+    "difference": "Business name is Fixture Studio rather than the illustrative Example Studio.",
+    "resolution": "Render the stored business identity.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2701:8002": {
+    "capture": "figma-2701-8002",
+    "visual": {
+      "status": "PASS",
+      "note": "The editor uses header Cancel, business-name/default-godown fields and a bottom Save changes action; Legal & tax remains collapsed."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The unchanged edit state exposes Cancel and retains the draft without an unsafe save."
+    },
+    "difference": "Save is disabled for an unchanged draft, while the source draws an enabled button; this preserves the existing dirty-save guard.",
+    "resolution": "Retain the guard; changing a field enables Save.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2701:8015": {
+    "capture": "figma-2701-8015",
+    "visual": {
+      "status": "PASS",
+      "note": "The default-godown chooser expands inline beneath its field and before the legal disclosure; the save action remains in the footer."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The combobox opens its real branch locations and the current Main option is selected."
+    },
+    "difference": "A Not set option is preserved for a genuinely unset default; unchanged Save remains disabled.",
+    "resolution": "Keep the canonical unset state and branch-filtered choices.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2701:8028": {
+    "capture": "figma-2701-8028",
+    "visual": {
+      "status": "PASS",
+      "note": "Reinspected the corrected changed-North draft: North is selected in the compact default field, header Cancel remains visible, and the footer Save changes is now enabled."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The fixture is seeded at Main, then North is selected through the rendered combobox; the harness explicitly asserts enabled Save before capture. Shared save/CAS/replay checks cover persistence."
+    },
+    "difference": "The fixture location is named North Godown instead of North Store. Footer vertical comparison includes the documented 32px reference-only OS strip.",
+    "resolution": "The intended dirty draft is now reached through the UI and recaptured; the unchanged-draft guard remains intact.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2701:8041": {
+    "capture": "figma-2701-8041",
+    "visual": {
+      "status": "PASS",
+      "note": "The saved North profile returns to compact read-only facts and header Edit, with the legal section collapsed."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The stored North selection is rendered; the shared save/CAS checks cover profile persistence and replay independently."
+    },
+    "difference": "The fixture location is named North Godown.",
+    "resolution": "Keep canonical location identity and stored selection.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2702:8108": {
+    "capture": "figma-2702-8108",
+    "visual": {
+      "status": "PASS",
+      "note": "Reinspected the corrected North-options state: the inline chooser shows North checked in a real changed draft, and enabled Save stays visible in the footer."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Starting at persisted Main, the harness selects North through the UI, asserts Save enabled, then reopens the default-godown options for this capture."
+    },
+    "difference": "A truthful Not set option remains above real branch locations, and the fixture location is North Godown.",
+    "resolution": "The changed-selection evidence setup is corrected without relaxing profile save protection.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8156": {
+    "capture": "figma-2706-8156",
+    "visual": {
+      "status": "PASS",
+      "note": "Expanded read-only legal details follow Legal business name, GST registration, State and Billing address with compact facts."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The legal disclosure opens in place without entering Edit."
+    },
+    "difference": "The fixture has recorded legal name, state and address where the source example is unset.",
+    "resolution": "Preserve real known values; do not replace them with illustrative empty fields.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8237": {
+    "capture": "figma-2706-8237",
+    "visual": {
+      "status": "PASS",
+      "note": "Expanded legal editing remains on the same page beneath business/default fields, with Cancel in the header and footer Save."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The expanded legal fields and same-page Cancel/Save controls are present; shared profile validation/CAS tests pass."
+    },
+    "difference": "Known fixture values are populated, and unchanged Save is disabled. The footer difference includes the documented OS-strip normalization.",
+    "resolution": "Keep populated persisted fields and the dirty guard; actual device keyboard behavior remains separately unverified.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8250": {
+    "capture": "figma-2706-8250",
+    "visual": {
+      "status": "PASS",
+      "note": "The GST choice opens inline between Legal business name and State, with Not set selected and the approved three status choices."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The GST combobox opens in the same form and exposes Not set, Registered and Unregistered."
+    },
+    "difference": "Known fixture legal values are populated; unchanged Save is disabled.",
+    "resolution": "Retain the tri-state contract and existing field values.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8263": {
+    "capture": "figma-2706-8263",
+    "visual": {
+      "status": "PASS",
+      "note": "Registered editing inserts the GSTIN input after registration and before State, retaining the compact inline form."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Registered status and a GSTIN field are rendered; canonical GST validation and profile CAS checks pass."
+    },
+    "difference": "The fixture GSTIN/state are different; a short entered-GSTIN verification note remains truthful.",
+    "resolution": "Preserve actual GSTIN and explicitly unverified status.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8276": {
+    "capture": "figma-2706-8276",
+    "visual": {
+      "status": "PASS",
+      "note": "Unregistered editing omits GSTIN and retains legal name, registration, State and Billing address beneath the same header."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Unregistered status hides the registered-only GSTIN control without removing the legal form."
+    },
+    "difference": "Known state/address remain populated, and unchanged Save is disabled.",
+    "resolution": "Keep persisted values and the dirty-save guard.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8289": {
+    "capture": "figma-2706-8289",
+    "visual": {
+      "status": "PASS",
+      "note": "Reinspected the corrected Registered read-only state: Legal business name, GST registration, GSTIN/verification, State and Billing address now appear in the approved order."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The stored Registered status and actual GSTIN remain visible, and verification stays explicitly unverified; no registration or data write is implied."
+    },
+    "difference": "The fixture has known legal name/state/address and a different GSTIN instead of the illustrative unset legal fields.",
+    "resolution": "Readonly GSTIN order corrected and directly recaptured; preserve actual recorded values.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8305": {
+    "capture": "figma-2706-8305",
+    "visual": {
+      "status": "PASS",
+      "note": "Saved North plus expanded legal details preserves the compact read-only identity/default/legal structure."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The stored North selection and expanded legal facts are rendered in place."
+    },
+    "difference": "The fixture has known legal name, state and address instead of unset sample fields.",
+    "resolution": "Preserve known data and canonical North location identity.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8611": {
+    "capture": "figma-2706-8611",
+    "visual": {
+      "status": "PASS",
+      "note": "Saved Unregistered legal details show no GSTIN section and keep the approved fact ordering under the expanded disclosure."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Stored Unregistered status is rendered without implying a verified GST registration."
+    },
+    "difference": "Known legal name, state and address replace the empty illustrative values.",
+    "resolution": "Retain actual recorded values.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8666": {
+    "capture": "figma-2706-8666",
+    "visual": {
+      "status": "PASS",
+      "note": "Reinspected North plus expanded legal editing: the changed North draft and populated inline legal fields retain Cancel and an enabled footer Save action."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The harness now changes Main to North through the real selector before expanding legal editing and asserts that Save is enabled."
+    },
+    "difference": "Known legal name, state and address are populated instead of the sample empty fields. Actual device software-keyboard behavior remains separately NOT VERIFIED.",
+    "resolution": "Keep the real changed draft, canonical values, and the viewport-aware existing footer.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8730": {
+    "capture": "figma-2706-8730",
+    "visual": {
+      "status": "PASS",
+      "note": "Registered collapsed legal disclosure presents its status/verification subtitle below the business/default facts, with header Edit."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The saved Registered state is summarized without expanding or changing it."
+    },
+    "difference": "The fixture business name differs from the illustrative sample.",
+    "resolution": "Retain actual business identity and explicit unverified GST status.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8747": {
+    "capture": "figma-2706-8747",
+    "visual": {
+      "status": "PASS",
+      "note": "Unregistered collapsed legal details remain a quiet disclosure under the business/default facts."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The saved Unregistered state is summarized in the collapsed subtitle."
+    },
+    "difference": "The fixture business name differs from the sample.",
+    "resolution": "Render the stored status without inventing GSTIN details.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8762": {
+    "capture": "figma-2706-8762",
+    "visual": {
+      "status": "PASS",
+      "note": "Registered GST choices expand inline with Registered checked, above the registered-only GSTIN field."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The chooser preserves Registered as the selected actual status and exposes the three supported options."
+    },
+    "difference": "Populated legal values and disabled unchanged Save differ from the illustrative empty dirty form.",
+    "resolution": "Keep the tri-state choices and existing draft protection.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8783": {
+    "capture": "figma-2706-8783",
+    "visual": {
+      "status": "PASS",
+      "note": "Unregistered choices expand inline with the selected checkmark and State continuing below the options."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The chooser retains Unregistered selection while exposing Registered and Not set."
+    },
+    "difference": "Known legal values and disabled unchanged Save differ from the empty source form.",
+    "resolution": "Retain canonical values and the dirty-save guard.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8986": {
+    "capture": "figma-2706-8986",
+    "visual": {
+      "status": "PASS",
+      "note": "Editing with Registered legal details collapsed preserves the compact business/default fields, status subtitle, Cancel and footer Save."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The registered summary remains visible while the parent business form is editable."
+    },
+    "difference": "Save remains disabled until a field actually changes; the source draws an enabled action.",
+    "resolution": "Preserve the existing dirty-save rule and explicitly unverified GST status.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2706:8999": {
+    "capture": "figma-2706-8999",
+    "visual": {
+      "status": "PASS",
+      "note": "Editing with Unregistered legal details collapsed preserves the business/default fields and footer action without exposing extra fields."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The collapsed Unregistered subtitle remains visible in the same-page editor."
+    },
+    "difference": "Save is disabled for the unchanged fixture draft.",
+    "resolution": "Keep the guard; edits enable the existing Save workflow.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2713:8717": {
+    "capture": "codes-overview",
+    "visual": {
+      "status": "PASS",
+      "note": "The three collapsed naming sections and compact explanatory copy retain the approved overview hierarchy."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Finished goods, Purchased materials and Find by code are independently reachable disclosures."
+    },
+    "difference": "Example generated codes reflect the fixture naming configuration.",
+    "resolution": "Keep the actual configured format and retained-alias lookup.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2713:8727": {
+    "capture": "figma-2713-8727",
+    "visual": {
+      "status": "PASS",
+      "note": "Reinspected the corrected Finished goods expansion: code blocks, separator and sample retain the approved compact hierarchy, and Edit rule is now a compact outlined control."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Finished-goods expansion exposes the actual saved format; Edit rule opens the same inline editor and unchanged drafts cannot create a version."
+    },
+    "difference": "Current/example codes use the fixture naming configuration; the separator fact shows its actual symbol.",
+    "resolution": "Compact Edit rule styling corrected and recaptured; retain the real configured format.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2713:8737": {
+    "capture": "figma-2713-8737",
+    "visual": {
+      "status": "PASS",
+      "note": "Reinspected Purchased materials expansion: the one-block format, None separator and sample follow the approved hierarchy, with compact outlined Edit rule."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Purchased-materials expansion exposes its saved one-block/None format and opens its own inline editor."
+    },
+    "difference": "The fixture sample is CL01 rather than the source CL-01 illustration; a one-part format has no separator to insert.",
+    "resolution": "Compact control styling and illustrative fixture configuration are corrected; do not fabricate a separator in the actual generated output.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2713:8747": {
+    "capture": "figma-2713-8747",
+    "visual": {
+      "status": "PASS",
+      "note": "The finished-goods editor matches the Part 1/2/3, Separator, preview and Review hierarchy with header Cancel; the unchanged Review action is disabled."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "An unchanged draft disables Review; Part selectors and Cancel remain available."
+    },
+    "difference": "Current and sample codes differ with the real fixture configuration; controls show standard select chevrons.",
+    "resolution": "Keep actual code parts and prevent an unchanged version save.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2713:8757": {
+    "capture": "figma-2713-8757",
+    "visual": {
+      "status": "PASS",
+      "note": "Reinspected the corrected finished-goods separator menu: only Hyphen and Slash occupy the primary inline chooser, leaving the preview and Review action visible as in the source."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Hyphen is checked in the open chooser; choosing Slash subsequently enables Review for a genuine changed draft. Other supported canonical separators remain in secondary configuration."
+    },
+    "difference": "Actual generated example codes reflect the fixture configuration; unchanged Review uses the existing disabled appearance.",
+    "resolution": "Primary chooser density corrected and directly recaptured while preserving the broader canonical format capability.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2713:8767": {
+    "capture": "figma-2713-8767",
+    "visual": {
+      "status": "PASS",
+      "note": "Review remains inline under Finished goods with code blocks, separator, new example, unchanged-code statement and Save new version action."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The changed Slash draft reaches Review and Save; subsequent browser assertions verify the saved version."
+    },
+    "difference": "Fixture existing/sample codes differ, and the runtime shows the unchanged statement as a compact fact.",
+    "resolution": "Preserve recorded-code immutability and the existing stable-operation/CAS save.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2713:8777": {
+    "capture": "figma-2713-8777",
+    "visual": {
+      "status": "PASS",
+      "note": "Reinspected the saved version: its code blocks/separator/sample and unchanged-code facts retain the compact expanded hierarchy, and Edit rule is now the approved compact outline control."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The rendered Save acknowledgement is followed by the persisted Slash version and an available Edit rule action; stable-operation/CAS/replay checks protect version saves."
+    },
+    "difference": "A brief successful-save acknowledgement remains. The canonical business-wide revision also labels unchanged Purchased materials v2, whereas Figma illustrates v1 for that group.",
+    "resolution": "Compact control styling corrected and recaptured; preserve truthful shared revision semantics rather than inventing an independent per-group revision.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2713:8787": {
+    "capture": "figma-2713-8787",
+    "visual": {
+      "status": "PASS",
+      "note": "Find by code expands to a single compact search field beneath the two naming groups, with no unrelated form controls."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The exact-code/alias search input is reached through the disclosure; ambiguity behavior is verified in the next state."
+    },
+    "difference": "Placeholder wording is more explicit, and group examples use the saved fixture version.",
+    "resolution": "Keep exact-code and retained-alias lookup semantics.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2713:8797": {
+    "capture": "code-ambiguous",
+    "visual": {
+      "status": "PASS",
+      "note": "The lookup state presents two compact ambiguous matches with identity/code metadata and chevrons, matching the approved choose-the-exact-item hierarchy."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "An exact retained alias produces multiple real fixture identities and requires the user to select the correct one."
+    },
+    "difference": "The fixture alias OLD-CK and its two named products differ from illustrative CK18 variant examples.",
+    "resolution": "Preserve exact IDs and ambiguity; never auto-select or merge matches.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2713:8807": {
+    "capture": "figma-2713-8807",
+    "visual": {
+      "status": "PASS",
+      "note": "Reinspected Purchased materials editing: its one Part selector, None separator, preview and disabled unchanged Review now match the compact approved inline layout."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The material format opens with its saved None separator; Cancel and unchanged-version protection preserve the current format."
+    },
+    "difference": "The actual one-part preview is CL01 rather than the illustrative CL-02. Advanced configuration stays secondary beneath the other disclosures.",
+    "resolution": "Render the real single-part output, retain supported advanced configurations, and avoid changing physical identities.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2714:9016": {
+    "capture": "figma-2714-9016",
+    "visual": {
+      "status": "PASS",
+      "note": "The changed Slash draft retains three Part fields, controlled separator, preview and an enabled Review action with header Cancel."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Selecting Slash through the inline chooser enables Review for a real changed draft."
+    },
+    "difference": "Sample/current codes reflect the actual fixture configuration.",
+    "resolution": "Keep the changed-draft gate and immutable previously issued codes.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2715:30338": {
+    "capture": "figma-2715-30338",
+    "visual": {
+      "status": "PASS",
+      "note": "Version 2 returns to the three collapsed sections and compact description, matching the saved collapsed hierarchy."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "Collapsing the saved finished-goods format preserves the acknowledged new version."
+    },
+    "difference": "The canonical revision is shared across groups, so Purchased materials also shows v2 instead of the illustrative independent v1.",
+    "resolution": "Document shared version storage; do not invent a separate group revision.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2715:30348": {
+    "capture": "figma-2715-30348",
+    "visual": {
+      "status": "PASS",
+      "note": "Editing active version 2 retains the three Part fields, Slash separator, preview and disabled Review until a change occurs."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The saved Slash configuration reopens as the current format, and an unchanged new draft cannot create another version."
+    },
+    "difference": "Preview codes differ from the sample because actual fixture parts are retained.",
+    "resolution": "Keep actual stored format and the unchanged-version guard.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  },
+  "2715:30368": {
+    "capture": "figma-2715-30368",
+    "visual": {
+      "status": "PASS",
+      "note": "Reinspected the corrected active-Slash options: the compact Hyphen/Slash chooser shows Slash checked, with preview and Review visible within the captured viewport."
+    },
+    "functional": {
+      "status": "PASS",
+      "note": "The active Slash selection is retained; Escape/Cancel preserve the saved version and Review stays disabled while the reopened draft is unchanged."
+    },
+    "difference": "The source draws an enabled Review action while the runtime correctly disables an unchanged draft; actual example codes and shared revision labels differ.",
+    "resolution": "Primary menu density corrected and recaptured; preserve unchanged-version protection and canonical shared revision semantics.",
+    "evidence": [
+      "../checks/parity-browser.log"
+    ]
+  }
+}

@@ -43,7 +43,7 @@ const doc = {
   sourceTotal: 420,
 };
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, executablePath:process.env.CHROMIUM_PATH });
   try {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },

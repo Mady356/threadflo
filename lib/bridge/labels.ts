@@ -55,6 +55,12 @@ export type LineElement = { id: string; type: "line"; x: number; y: number; w: n
 export type LabelElement = BarcodeElement | QrElement | TextElement | LineElement;
 
 export type LabelLayout = { widthMm: number; heightMm: number; gapMm: number; elements: LabelElement[] };
+/** Match the existing agent's Code128-B encoding. Never queue a barcode that
+ * must be clipped even at one printer dot per module; reserve quiet zones too.
+ * Passing this fit check is not a physical print/scan quality certification. */
+export function labelIdentityFits(layout:LabelLayout,barcode:string,dpi:number){
+ return layout.elements.every(element=>element.type!=='barcode'||element.field!=='barcode'||element.symbology!=='code128'||Math.floor(element.w*dpi/25.4)>=11*(barcode.length+2)+13+20);
+}
 
 export const LABEL_FIELDS: { key: LabelFieldKey; label: string; sample: string }[] = [
   { key: "barcode", label: "Barcode number", sample: "8901234567890" },

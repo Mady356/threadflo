@@ -1,0 +1,10 @@
+PASS exact candidate SHA and only pinned outer BEGIN/COMMIT extraction
+PASS single transaction commits exact security body + exact source history; metadata/policies/wrappers/default service grants/synthetic rows preserved
+PASS recorded version collision/replay refused without metadata/history changes
+PASS postgres global PUBLIC function default removed across schemas; explicit storage defaults and service public defaults remain
+PASS forced precommit failure rolls back ALL ACL/view/default DDL and history insert; exact before snapshot and rows restored
+PASS effective inherited EXECUTE causes candidate postcondition abort; no partial DDL or history row
+PASS effective inherited column SELECT causes candidate abort; no partial DDL or history row
+PASS history INSERT failure after security DDL rolls back security and history together
+PASS changed approved metadata baseline aborts before security DDL
+PASS unresolved backup/operator/tool/owner decision, wrong project, expired window, and missing authorization all fail closed (synthetic manifests only)

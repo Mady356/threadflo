@@ -1,0 +1,235 @@
+{
+  "result": "PASS",
+  "at": "2026-11-24T07:28:41.771Z",
+  "auth": "Actual local Supabase Auth password sessions/JWTs and SSR browser cookies; no development actor adapter",
+  "hostedMutation": false,
+  "merchantData": false,
+  "browserPlugin": "Not available; existing Playwright with system Chrome",
+  "checks": [
+    {
+      "id": "AUTH-1",
+      "result": "PASS",
+      "entry": "Admin provisioning + actual Auth password sign-in + getUser + Next order/fulfilment",
+      "observed": "Nine distinct real Auth identities with authoritative user_profiles; Sales JWT saved demand; exact target absent from initial bounded page"
+    },
+    {
+      "id": "AUTH-2",
+      "result": "PASS",
+      "entry": "Actual JWT GET exact barcode and unauthorized POST reservation",
+      "roles": [
+        {
+          "actor": "owner",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "admin",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "manager",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "sales",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "noItem",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "purchase",
+          "expected": 403,
+          "actual": 403
+        },
+        {
+          "actor": "inventory",
+          "expected": 403,
+          "actual": 403
+        },
+        {
+          "actor": "branchDenied",
+          "expected": 403,
+          "actual": 403
+        },
+        {
+          "actor": "crossBusiness",
+          "expected": 403,
+          "actual": 403
+        },
+        {
+          "actor": "signedOut",
+          "expected": 401,
+          "actual": 401
+        }
+      ],
+      "observed": "Scoped unique lookup, wrong-line ineligibility, foreign barcode indistinguishable from unknown; zero scoped public-table changes including all stock/reservation/audit rows"
+    },
+    {
+      "id": "AUTH-3",
+      "result": "PASS",
+      "entry": "/login \u2192 real GoTrue password sign-in \u2192 SSR cookies \u2192 actual /api/auth/me and /api/workspace/bootstrap",
+      "observed": "Sales identity and supabase source verified; no local actor storage/cookie; meaningful fulfilment page/title"
+    },
+    {
+      "id": "AUTH-4",
+      "result": "PASS",
+      "entry": "Actual cookie-authenticated barcode selection \u2192 intervening synthetic piece revision \u2192 Confirm reservation",
+      "observed": "409 stale exact-piece refusal; every scoped public table unchanged by rejected command"
+    },
+    {
+      "id": "AUTH-5",
+      "result": "PASS",
+      "entry": "Correct second line reserve \u2192 partial-delivery choice \u2192 real catalogue/tax checkout \u2192 UPI \u2192 invoice commit \u2192 response lost \u2192 Check saved result \u2192 exact original operation replay",
+      "observed": "One SI/receipt/confirm event/allocation and one unit deducted; correct line1 remaining; other line untouched; original invoice recovered",
+      "trace": {
+        "visit": "411aac4b-f786-40cc-877f-696c649b6154",
+        "sale": "0ebc1db2-f35e-4ca4-81e8-a9f840314642",
+        "operation": "d131a595-1eee-40e8-a0dd-bf1b793a308b",
+        "allocationLine": "ae8e4c0c-05f2-48ab-bfed-3290da087d37",
+        "consequences": {
+          "stock": 0,
+          "invoices": 1,
+          "receipts": 1,
+          "events": 1,
+          "allocations": [
+            {
+              "line": "ae8e4c0c-05f2-48ab-bfed-3290da087d37",
+              "quantity": 1
+            }
+          ]
+        },
+        "correctLineRemaining": 1,
+        "totalRemaining": 2
+      }
+    },
+    {
+      "id": "AUTH-6",
+      "result": "PASS",
+      "entry": "Desktop/mobile rendered workflow and browser diagnostics",
+      "observed": "Meaningful page identity; no framework overlay/page errors; only expected pre-login401, new-draft404, stale409 and intentionally lost response console errors",
+      "expectedHttpFailures": [
+        {
+          "path": "/api/sales/fulfilment",
+          "status": 409
+        },
+        {
+          "path": "/api/sales/visits",
+          "status": 404
+        },
+        {
+          "path": "/api/sales/visits",
+          "status": 404
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 409 (Conflict)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: net::ERR_CONNECTION_RESET"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "actual-jwt-exact-barcode-390",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/d1b28a7c/actual-jwt-exact-barcode-390.png",
+      "sha256": "be018eafc28fadd3605eb00b824e0d151973d027a2b86880d5dd74fb14a88b23",
+      "repositoryCopy": "docs/integration/evidence/authenticated-sales-screenshots/actual-jwt-exact-barcode-390.png",
+      "relativePath": "authenticated-sales-screenshots/actual-jwt-exact-barcode-390.png"
+    },
+    {
+      "name": "actual-jwt-stale-reserve-390",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/d1b28a7c/actual-jwt-stale-reserve-390.png",
+      "sha256": "b514b0d16b5fccac8197b31f0518d6ead04ce77e95df5065a52329479df0bcb8",
+      "repositoryCopy": "docs/integration/evidence/authenticated-sales-screenshots/actual-jwt-stale-reserve-390.png",
+      "relativePath": "authenticated-sales-screenshots/actual-jwt-stale-reserve-390.png"
+    },
+    {
+      "name": "actual-jwt-reviewed-checkout-390",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/d1b28a7c/actual-jwt-reviewed-checkout-390.png",
+      "sha256": "78a5bd465ecbefdb01b547fba15c0d2ec45e51941fb079b2ab0302bb5aff64a4",
+      "repositoryCopy": "docs/integration/evidence/authenticated-sales-screenshots/actual-jwt-reviewed-checkout-390.png",
+      "relativePath": "authenticated-sales-screenshots/actual-jwt-reviewed-checkout-390.png"
+    },
+    {
+      "name": "actual-jwt-lost-committed-response-390",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/d1b28a7c/actual-jwt-lost-committed-response-390.png",
+      "sha256": "c29b559cd14ade543a628e83adc023c4aa21e99885218628a4b4e1f7052e4c6b",
+      "repositoryCopy": "docs/integration/evidence/authenticated-sales-screenshots/actual-jwt-lost-committed-response-390.png",
+      "relativePath": "authenticated-sales-screenshots/actual-jwt-lost-committed-response-390.png"
+    },
+    {
+      "name": "actual-jwt-original-invoice-recovered-390",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/d1b28a7c/actual-jwt-original-invoice-recovered-390.png",
+      "sha256": "0a40f8578611794f780f58d3aa620bdc76b1e9606d4cf62570ffe521e3048938",
+      "repositoryCopy": "docs/integration/evidence/authenticated-sales-screenshots/actual-jwt-original-invoice-recovered-390.png",
+      "relativePath": "authenticated-sales-screenshots/actual-jwt-original-invoice-recovered-390.png"
+    },
+    {
+      "name": "actual-jwt-fulfilment-1280",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/d1b28a7c/actual-jwt-fulfilment-1280.png",
+      "sha256": "3f67ebd88f9f4c85534257f806af5b29cfaeff403ce39dc13e1d995555d6fce4",
+      "repositoryCopy": "docs/integration/evidence/authenticated-sales-screenshots/actual-jwt-fulfilment-1280.png",
+      "relativePath": "authenticated-sales-screenshots/actual-jwt-fulfilment-1280.png"
+    }
+  ],
+  "phase": "complete",
+  "base": "http://localhost:3209",
+  "supabase": "http://127.0.0.1:55561",
+  "run": "d1b28a7c",
+  "screenshotDirectory": "/private/tmp/threadflo-sales-auth-acceptance/d1b28a7c",
+  "commit": "58fe93be7ba4e051cc526cf937fd62fff4a06018",
+  "viewports": [
+    "390x844",
+    "1280x900"
+  ],
+  "fixture": {
+    "business": "f37e0f65-eba7-460d-aed0-e7d8c1deae4e",
+    "group": "f37e0f65-eba7-460d-aed0-e7d8c1deae4e",
+    "entity": "904a8629-6a0d-4c57-80d2-e11e4042d24a",
+    "otherEntity": "1eb0df51-e357-4fad-b539-e7dc28f69dfb",
+    "foreignEntity": "87f8eabb-e7e1-468c-ad3e-5cb2f3537254",
+    "product": "31f49c13-d92b-4c67-9e6a-a3fea050e052",
+    "order": "e512dca1-c5a9-4fb9-8870-2d1a2a2a1c8f",
+    "correctLine": "ae8e4c0c-05f2-48ab-bfed-3290da087d37",
+    "otherLine": "e810deaf-0dae-4fb7-accd-f2a5ccc6cb8a",
+    "targetStock": "fe6c345f-1602-4815-816f-224409c22eae",
+    "syntheticReadyPieces": 205
+  },
+  "completedAt": "2026-11-24T07:29:10.742Z",
+  "runnerSha256": "92978ce3ea550e50f34bee6b4c500f45bb55f4ba786634e35902570cf700ac28",
+  "command": "CHROMIUM_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node --env-file=.env.auth-acceptance.local scripts/sales-authenticated-acceptance.cjs",
+  "independentlyRerun": true,
+  "attemptHistory": [
+    {
+      "attempt": 1,
+      "result": "FAIL",
+      "cause": "Harness mixed text/UUID scope comparison",
+      "evidence": "authenticated-sales-attempt1.json"
+    },
+    {
+      "attempt": 2,
+      "result": "FAIL",
+      "cause": "Harness PostgreSQL name[] string parsing selected partial column names",
+      "evidence": "authenticated-sales-attempt2.json"
+    },
+    {
+      "attempt": 3,
+      "result": "FAIL",
+      "cause": "Isolated Next missing NEXT_PUBLIC_OPERATIONAL_BACKEND; checkout entered client local workspace",
+      "evidence": "authenticated-sales-attempt3.json"
+    },
+    {
+      "attempt": 4,
+      "result": "PASS",
+      "cause": "Final frozen source and corrected real-Supabase client configuration",
+      "commit": "58fe93be7ba4e051cc526cf937fd62fff4a06018"
+    }
+  ]
+}

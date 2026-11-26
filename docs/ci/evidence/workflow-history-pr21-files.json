@@ -1,0 +1,2895 @@
+{
+  "source": "https://api.github.com/repos/Mady356/threadflo/pulls/21/files?per_page=100",
+  "files": [
+    {
+      "filename": "app/api/purchase-invoices/adjustments/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/purchase-invoices/credit-file/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/purchase-invoices/linked-records/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/purchase-invoices/masters/route.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/purchase-invoices/receiving/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/purchase-invoices/return-batch/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/purchase-invoices/reversal/route.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/purchase-invoices/share-post/route.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/purchase-invoices/supplier-credit/route.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/purchase-invoices/worklist/route.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/api/retail/purchase-labels/route.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "app/print/purchase-entry/[id]/page.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/AccountingStatus.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/PurchaseInvoiceDocument.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/Shell.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/VoucherForm.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/approved.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/corrections.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/design-system/component-map.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/foundation.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/foundation.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/prototype-fidelity.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/DuplicatePurchase.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/InvoiceReading.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/InvoiceSource.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/PurchaseCamera.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/PurchaseEntry.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/PurchaseHome.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/invoice-capture.css",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/purchase-entry/purchase-home.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/AmountCorrection.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchaseCreditEvidence.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchaseEntryPreview.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchaseItemMatch.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchaseLabels.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchaseLinkedHistory.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchaseLinkedShare.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchasePreparation.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchaseReturn.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchaseReview.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchaseTaxDetails.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/PurchaseVariants.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/ReceiptAllocations.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/ReceiveRemaining.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/ReceivedItems.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/RecordedPurchase.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/SupplierCreditNote.tsx",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/purchase-history.css",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/purchase-labels.css",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/purchase-receiving.css",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/purchase-return.css",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/purchase-review.css",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/retail/retail.css",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "components/threadflo/ui.tsx",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparison-manifest.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/amount-correction.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/camera.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/correction-recorded.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/home.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/item-first-review.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/label-preview.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/label-quantities.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/manual-details.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/optional-item-details.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/purchase-entry-A4.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/reading-paused.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/received-items.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/recorded-purchase.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/return-items.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/return-recorded.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/review-return.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/add-colour-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/amount-correction-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/camera-empty-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/camera-one-page-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/camera-three-pages-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/correction-recorded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/correction-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/home-no-matches-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/home-populated-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/home-search-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/item-note-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/item-photo-camera-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/item-photo-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/manual-details-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/manual-new-item-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/manual-new-item-empty-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/manual-retained-invoice-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/manual-supplier-search-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/more-item-details-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/original-invoice-viewer-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/purchase-home-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/purchase-label-preview-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/purchase-label-quantities-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/purchase-labels-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/purchase-linked-history-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/purchase-recorded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/purchase-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/purchase-short-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/reading-original-retained-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/reading-paused-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/received-existing-16-of-20-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/received-existing-20-of-20-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/received-extra-location-explicit-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/received-full-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/received-partial-explicit-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/recorded-partial-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/return-invalid-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/return-item-note-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/return-multiple-items-locations-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/return-no-items-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/return-one-item-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/return-picker-empty-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/return-picker-none-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/return-picker-second-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/return-picker-selected-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/return-picker-third-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/return-recorded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/return-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/review-collapsed-items-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/review-expanded-item-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/review-photo-expanded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/review-photo-items-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/same-design-colours-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/same-design-match-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/same-record-received-complete-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/share-adjustment-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/share-return-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/strict-2026-11-23/supplier-credit-note-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/comparisons/supplier-credit.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma-inventory-2026-11-24.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-10003-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-10003.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-10027-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-10041-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-10041.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-10074-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-10101-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-10137-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-10137.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-1047.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-1117-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-1251-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-1550-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-1550.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-1557-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-1557.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-1838-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-2047-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-2047.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-2115-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-2230-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-2230.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-2305-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-2326-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-2410-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-2484-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-2601-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-2615-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-2691-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-4277-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-4277.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-4286-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-4295-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-4671-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-4680-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-4680.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-4689-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-4739-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-4739.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-557-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-557.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-5612-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-5612.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-5665-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-569-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-581-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-5845-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-5909-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-596-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-5973-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-609-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-622-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-635-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-648-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-7291-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-7291.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-7604-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-7604.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-7640-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-7640.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-8161-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-8239-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-8254-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-8409-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-8409.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-9277-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-9277.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-9327-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-9352-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-9352.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-9398-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-9427-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-9714.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-9762-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-9762.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-9810.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-9882-2026-11-24.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/figma/2387-9882.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/independent-final-review.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/independent-review-findings.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/independent-review-targets.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/add-colour-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/amount-correction-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/camera-empty-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/camera-one-page-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/correction-recorded-1440.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/correction-recorded-320.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/correction-recorded-360.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/correction-recorded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/correction-recorded-430.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/correction-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/home-no-matches-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/home-populated-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/item-note-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/item-photo-camera-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/item-photo-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-correction-credit-evidence-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-correction-credit-evidence-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-correction-recorded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-correction-recorded-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-original-credit-evidence-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-original-credit-evidence-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-preview-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-preview-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-received-partial-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-received-partial-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-recorded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-recorded-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-reopened-record-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-reopened-record-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/local-review-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/manual-details-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/manual-new-item-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/more-item-details-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-entry-D01.pdf",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-entry-D01.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-entry-pagination.pdf",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-home-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-label-preview-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-label-quantities-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-labels-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-naming-unavailable.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-preview-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-recorded-1440.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-recorded-360.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-recorded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-recorded-412.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/purchase-short-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/reading-original-retained-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/reading-paused-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/received-existing-16-of-20-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/received-existing-20-of-20-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/return-invalid-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/return-multiple-items-locations-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/return-picker-none-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/return-picker-selected-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/return-recorded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/return-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/review-collapsed-items-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/review-expanded-item-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/same-design-colours-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/same-design-match-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/same-record-received-complete-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/saved-item-picker-empty-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/share-return-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/add-colour-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/add-colour-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/amount-correction-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/amount-correction-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/before-home-no-matches-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/before-purchase-entry-D01.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/before-return-picker-none-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/before-return-picker-selected-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/camera-empty-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/camera-empty-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/camera-one-page-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/camera-one-page-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/camera-pages-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/camera-pages-review-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/camera-three-pages-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/camera-three-pages-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/correction-recorded-1440.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/correction-recorded-1440.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/correction-recorded-320.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/correction-recorded-320.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/correction-recorded-360.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/correction-recorded-360.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/correction-recorded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/correction-recorded-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/correction-recorded-430.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/correction-recorded-430.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/correction-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/correction-review-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/home-no-matches-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/home-no-matches-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/home-populated-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/home-populated-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/home-search-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/home-search-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/item-note-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/item-note-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/item-photo-camera-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/item-photo-camera-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/item-photo-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/item-photo-review-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/manual-details-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/manual-details-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/manual-new-item-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/manual-new-item-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/manual-new-item-empty-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/manual-new-item-empty-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/manual-retained-invoice-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/manual-retained-invoice-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/manual-supplier-search-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/manual-supplier-search-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/manual-supplier-selected-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/manual-supplier-selected-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/more-item-details-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/more-item-details-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/original-invoice-viewer-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/original-invoice-viewer-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-home-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-home-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-label-preview-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-label-preview-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-label-quantities-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-label-quantities-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-labels-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-labels-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-linked-history-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-linked-history-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-naming-unavailable.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-naming-unavailable.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-preview-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-preview-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-recorded-1440.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-recorded-1440.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-recorded-360.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-recorded-360.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-recorded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-recorded-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-recorded-412.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-recorded-412.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-review-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-short-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/purchase-short-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/reading-original-retained-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/reading-original-retained-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/reading-paused-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/reading-paused-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/received-existing-16-of-20-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/received-existing-16-of-20-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/received-existing-20-of-20-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/received-existing-20-of-20-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/received-extra-location-explicit-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/received-extra-location-explicit-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/received-full-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/received-full-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/received-partial-explicit-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/received-partial-explicit-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/recorded-partial-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/recorded-partial-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-invalid-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-invalid-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-item-note-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-item-note-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-multiple-items-locations-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-multiple-items-locations-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-no-items-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-no-items-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-one-item-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-one-item-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-picker-empty-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-picker-empty-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-picker-none-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-picker-none-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-picker-second-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-picker-second-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-picker-selected-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-picker-selected-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-picker-third-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-picker-third-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-recorded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-recorded-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-review-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/return-review-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/review-collapsed-items-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/review-collapsed-items-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/review-expanded-item-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/review-expanded-item-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/review-photo-expanded-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/review-photo-expanded-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/review-photo-items-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/review-photo-items-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/same-design-colours-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/same-design-colours-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/same-design-match-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/same-design-match-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/same-record-received-complete-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/same-record-received-complete-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/saved-item-picker-empty-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/saved-item-picker-empty-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/share-adjustment-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/share-adjustment-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/share-return-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/share-return-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/supplier-credit-note-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/supplier-credit-note-390.png.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/runtime/supplier-credit-note-390.png",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/README.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/archived-lint-source-proof.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/baseline-helper-failures-source-proof.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/coordinator-results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/environment-interruption.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/execution-index.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/final-application-source-manifest.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/final-execution-source-manifest.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/final-local-fixture-results.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/final-local-security-metadata.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/final-source-verification.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/accounting.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/bridge.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/coordinator-consolidated-browser-final.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/coordinator-retail-purchase-browser-final.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/coordinator-threadflo-purchase-focused-lint-final.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/coordinator-threadflo-purchase-strict-lint-final.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/coordinator-threadflo-purchase-strict-tsc-final.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/coordinator-threadflo-purchase-strict-tsc-restored.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/design-fidelity.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/entry-pdf.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/extra-branch.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/extra-display-regression.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/extra-duplicate.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/extra-flow.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/extra-home.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/extra-invoice-upload.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/extra-journey.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/extra-partition.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/extra-record-lifecycle.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/extra-return-safety.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/extra-reversal-plan.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/extra-worklist-summary.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-acceptance-build.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-accounting.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-bridge.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-browser-form-local-e2e.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-closed-local-e2e.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-closed-production-build.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-copy-production-build.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-density-production-build.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-design-fidelity-assets.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-design-fidelity.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-entry-pdf.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-finance-concurrency.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-financial-adjustment.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-identity-concurrency.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-inventory.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-local-build.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-local-security-metadata.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-purchase-concurrency.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-purchase-source.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-receiving.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-retail-concurrency.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-retail.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-return-batch.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-reviewed-local-e2e.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-reviewed-production-build.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-share.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-smart-capture.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/final-stable-build.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/finance-concurrency.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/financial-adjustment.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/identity-concurrency.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/inventory.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/purchase-concurrency.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/purchase-source.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/receiving.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/retail-browser-aggregate-final.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/retail-concurrency.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/retail.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/retained-display-source-assertion.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/retained-home-source-assertion.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/return-batch.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/reviewed-credit-evidence-targets.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/reviewed-supplier-creation.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/share-escalated.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/share.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/smart-capture.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/supplier-concurrency-wait.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/supplier-concurrency.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/supplier-test-lint-wait.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/logs/supplier-test-lint.log",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/evidence/purchase/test-results/migration-provenance.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/purchase-completion-review.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/purchase-delivery.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/purchase-figma-parity.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/purchase-open-discrepancies.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/purchase-state-matrix.json",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "docs/implementation/purchase-test-report.md",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/bridge/erp/connector.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/bridge/erp/tally.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/bridge/financial-automation.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/bridge/financial-vouchers.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/bridge/labels.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/bridge/service.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/bridge/supplier-payments.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/server/purchase-credit-evidence.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/server/retail-purchase.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/purchase-adjustment.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/purchase-entry-pdf.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/purchase-entry.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/purchase-financial-basis.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/purchase-invoice.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/purchase-linked-history.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/purchase-linked-pdf.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/purchase-post-errors.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/purchase-receiving.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/purchase-return-basis.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/purchase-share.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "lib/threadflo/retail-workflow.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/add-location.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/camera.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/location-pin.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/purchase-document.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/purchase-navy-colour.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/approved/icons/purchase-white-colour.svg",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/fonts/threadflo/Manrope-PDF-Medium.ttf",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "public/fonts/threadflo/Manrope-PDF-Regular.ttf",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/bridge-financial-db-cases.mjs",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/bridge-tests.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-browser-evidence.cjs",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-consolidated-browser-tests.cjs",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-consolidated-concurrency-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-credit-evidence-target-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-design-identity-concurrency-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-entry-pdf-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-financial-adjustment-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-financial-concurrency-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-financial-fixture.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-local-e2e.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-local-review.mjs",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-naming-audit-tests.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-partition-tests.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-receiving-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-return-batch-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-supplier-concurrency-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-supplier-creation-tests.ts",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/purchase-visual-evidence.mjs",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/retail-purchase-browser-tests.cjs",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "scripts/retail-purchase-tests.ts",
+      "status": "modified",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/.gitignore",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/config.toml",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/20261120194245_purchase_receiving_completion.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/20261120195352_purchase_return_batches.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/20261120202305_purchase_financial_adjustments.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/20261120221005_purchase_supplier_design_grouping.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/20261120222635_purchase_retained_unit_financial_basis.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/20261120230039_purchase_amount_accounting_export.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/20261120233720_purchase_item_details_and_colours.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/20261124072348_purchase_supplier_creation.sql",
+      "status": "added",
+      "previous_filename": null
+    },
+    {
+      "filename": "supabase/migrations/20261124073226_purchase_credit_evidence_targets.sql",
+      "status": "added",
+      "previous_filename": null
+    }
+  ]
+}

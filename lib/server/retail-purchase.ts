@@ -4,6 +4,7 @@ import { assertOperationRole, type OperationalActor } from './operational/authz'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { purchaseProduct, type ItemNamingRule } from '@/lib/threadflo/item-naming';
 import type { VoucherDocument } from '@/lib/threadflo/voucher-config';
+import { purchasePostFailure } from '@/lib/threadflo/purchase-post-errors';
 
 /** Exact design matching only; model colour suggestions never classify received stock. */
 export async function resolveRetailPurchase(actor: OperationalActor, doc: VoucherDocument) {
@@ -20,7 +21,10 @@ export async function resolveRetailPurchase(actor: OperationalActor, doc: Vouche
     if (result.data?.[0]) Object.assign(doc.h,{party:result.data[0].id,supplier_name:result.data[0].name,purchase_supplier_state:'matched'});
   }
   const preview = await db.rpc('preview_retail_purchase',{p_business:actor.businessId,p_group:actor.businessGroupId,p_document:doc});
-  if (preview.error) throw new AuthError('Could not verify invoice designs. Your draft is retained; retry matching.',409);
+  if (preview.error) {
+    const failure = purchasePostFailure(preview.error, 3);
+    throw new AuthError(failure.code === 'same_article_selection_conflict' ? failure.message : 'Could not verify invoice designs. Your draft is retained; retry matching.',409);
+  }
   doc.h.item_naming_rule=JSON.stringify(preview.data.rule);
   doc.lines=preview.data.lines;
   let inferred=false;

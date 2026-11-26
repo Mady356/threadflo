@@ -1,0 +1,8 @@
+PASS: single transformation receipt, pending availability, shortage retained for review, exact-row cost finalization and replay without duplicate records
+PASS A: 20 sent, partial receipts, held acceptance, charges, separate allocated payment
+PASS B: different-worker rework, stale accept rejection, no duplicated output/charge
+PASS C: mixed units, 9 accepted/1 held, explicit reservation, cumulative reconciliation, no duplicate delta
+PASS D/E: move, concurrent stock lock, duplicate replay, changed-payload rejection, lost-response status recovery
+PASS E: restricted user branch access, payment denial, cross-tenant denial
+PASS E+: worker deduplication, concurrent receipt and hold decisions, loss review without write-off, moved hold location, additional issue
+{"entity":"00000000-0000-4000-8000-000000000004","job":"e109439f-79dd-4db1-bed6-bfc3aaf2a1cb","transformation":"5138fb4e-f739-4fac-bf74-750ea3a85eaf","heldOnly":"3339acf6-f1b2-42d4-b9b4-66b6704563d8","issued":"c254c01b-898d-47da-a204-f436065d1eb1","location":"c5f38be1-cb78-4bcb-8730-e93e7a036598","destination":"d85b69e1-492b-4789-be7c-a43b979998f1"}

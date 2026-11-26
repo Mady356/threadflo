@@ -1,0 +1,24 @@
+{
+  "file": "received-extra-location-explicit-390.png",
+  "state": "received-extra-location-explicit",
+  "figmaNode": "2387:4295",
+  "route": "/purchase/purchase-entry?draft=6808b7c4-27ea-49ad-bc69-cc0e1a8090eb",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+  "sourceFingerprint": "1614093b4102792c6ccb807b2ead1c875fb5c6cb3b4ce2e45670278bb9ac9ba6",
+  "capturedAt": "2026-11-24T09:51:11.966Z",
+  "title": "threadflo",
+  "headings": [
+    "Review purchase",
+    "Received items"
+  ],
+  "nodeAnnotations": [
+    "2387:2047",
+    "2387:4277"
+  ],
+  "frameworkOverlay": false
+}

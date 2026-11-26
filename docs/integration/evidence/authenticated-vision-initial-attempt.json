@@ -1,0 +1,11 @@
+{
+  "project": "post-phase7-local-auth",
+  "result": "INCOMPLETE_INFRASTRUCTURE_FAILURE",
+  "passedBeforeFailure": ["SEED-1: 13 real Auth sessions", "SEC-1: direct PostgREST permissions and RLS", "SEC-2: signed-out and forged JWT 401; cross-origin 403", "FLAG-1: actual guided capture flags"],
+  "baselineCaptured": true,
+  "failure": "PostgreSQL checksum client emitted an unhandled error: Connection terminated unexpectedly",
+  "processExitCode": 1,
+  "lastBoundary": "D1 capture was in progress; no D1 or ISO-1 pass recorded",
+  "subsequentInfrastructureFinding": {"reportedBy": "root stack owner", "engineShutdownAt": "2026-11-24T07:07:28Z", "causeObservedInEngineLog": "disk I/O errors followed by global Docker engine shutdown", "health": "Docker socket ping times out; PostgreSQL 127.0.0.1:55562 refuses connections", "recovery": "Awaiting user confirmation before restarting shared Docker Desktop; no retry performed"},
+  "interpretation": "Earlier attempt retained separately. Later runs must independently reach the original assertions; this is not an acceptance pass. Error handler added to preserve structured partial evidence if an idle connection fails again."
+}
