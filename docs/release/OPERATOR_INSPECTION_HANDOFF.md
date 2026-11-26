@@ -13,7 +13,7 @@
 | Region | `ap-southeast-1` | ☐ |
 | Database host | `db.hedaspnaeqwekzdeuukd.supabase.co` | ☐ |
 | Postgres | 17.6 (managed release `17.6.1.127`) | ☐ (a newer patch is fine; record it) |
-| Is it the database production uses? | Vercel project `satvaseekr-os`, Production environment, `NEXT_PUBLIC_SUPABASE_URL` | ☐ **Still needs confirmation.** The variable is encrypted in Vercel and was not read. Check that its host is `hedaspnaeqwekzdeuukd.supabase.co`, and report only yes/no |
+| Is it the database production uses? | Vercel `satvaseekr-os` Production → `hedaspnaeqwekzdeuukd.supabase.co` | **Confirmed 2026-11-26 from the live build's public JS** (`evidence/target-confirmation-20261126.json`; no credentials used). ☐ Operator: confirm the project you open is this one |
 
 Stop and report if any item differs. Do not run the queries against a different project.
 
@@ -41,11 +41,6 @@ No separate history query is needed; history is already in both.
 
 ## 4. What happens next (no hosted access)
 
-The returned files are analyzed locally against the exact merged source:
-
-```bash
-THREADFLO_PRODUCTION_TEST_DATABASE_URL=postgres://postgres@127.0.0.1:<port>/threadflo_production_isolated_target_analysis \
-node --import tsx scripts/release/target-migration-analysis.ts production-catalog-YYYYMMDD.json docs/release/target-analysis-YYYYMMDD.json production-closeout-YYYYMMDD.json
-```
-
-The new analysis is compared with `docs/release/target-analysis-baseline-20261124.json`. Any drift, such as a new history row, a changed function body, or #37 already applied, updates the plan and manifest before anything is authorized.
+1. `target-migration-analysis.ts` on the returned catalog → `target-analysis-YYYYMMDD.json`, compared with `historical/target-analysis-20261124.json`.
+2. `build-manifest.ts --catalog=… --closeout=… --ref=hedaspnaeqwekzdeuukd --exclude=007_auth_business_profiles.sql,017_accounting_outbox.sql,021_repair_product_knowledge.sql --out=docs/release/rollout-manifest.json`. It refuses on any partially applied file or already-recorded version.
+3. Plan and manifest updated from the fresh state. The runner refuses a baseline older than 24 h, so the queries are re-run shortly before any authorized execution.

@@ -1,0 +1,7802 @@
+{
+ "format": 2,
+ "sourceCommit": "6fd4d5f93ceb118363ff5dde42a156dd21eb5c90",
+ "migrationsDir": "supabase/migrations",
+ "target": {
+  "loopbackDatabase": "reconciliation_target"
+ },
+ "baseline": {
+  "catalog": "docs/release/evidence/local-rehearsal/baseline-catalog.json",
+  "catalogSha256": "66df8f835cb618e76bf2336d1250de15abbbd158b8a58d8c819bca436c33320d",
+  "closeout": "docs/release/evidence/local-rehearsal/baseline-closeout.json",
+  "closeoutSha256": "7651157729f8777cbeba8c6c2dba04e0b28d37b87be55273a3893edf2f051442",
+  "at": "2026-11-26T02:13:06.9989-08:00",
+  "history": [
+   {
+    "version": "20261119065257",
+    "name": "090_sales_return_owner_disposition",
+    "statementsMd5": "ddc278271579371c112da022240c0f69"
+   },
+   {
+    "version": "20261119065303",
+    "name": "091_sales_wip_custody_eligibility",
+    "statementsMd5": "08c44689896d8d111a0416c7f889f0f4"
+   },
+   {
+    "version": "20261119065311",
+    "name": "092_sales_order_demand",
+    "statementsMd5": "82d7973c3b8e65ead4f22e19608a0f58"
+   },
+   {
+    "version": "20261119065317",
+    "name": "093_sales_order_production_planning",
+    "statementsMd5": "f3af9817053bf49b1fcdc0fc77446a20"
+   },
+   {
+    "version": "20261119065324",
+    "name": "094_independent_employees_location_details",
+    "statementsMd5": "79ae160bd06d0f97f6714391d7793a9a"
+   },
+   {
+    "version": "20261119065343",
+    "name": "095_sales_draft_management",
+    "statementsMd5": "476b2ed9cc5faea9619f6c50358d6a33"
+   },
+   {
+    "version": "20261119065350",
+    "name": "096_customer_profiles_notes",
+    "statementsMd5": "ef02bd0e1a19f7d83826534f767c2a53"
+   },
+   {
+    "version": "20261119065356",
+    "name": "097_godown_transfer_lifecycle",
+    "statementsMd5": "cd36be735043c9965ed2af31bec3c898"
+   },
+   {
+    "version": "20261119065403",
+    "name": "098_master_business_code_creation",
+    "statementsMd5": "56e97fcbd698c9b8abfd4f24baf46138"
+   },
+   {
+    "version": "20261119065410",
+    "name": "099_group_code_rules",
+    "statementsMd5": "fb9ea2063113411594eb1e21f647ed1f"
+   },
+   {
+    "version": "20261119065423",
+    "name": "100_receipt_size_allocations",
+    "statementsMd5": "380f725c49c7a00701420fada98d0d85"
+   },
+   {
+    "version": "20261119065430",
+    "name": "101_shared_customer_master",
+    "statementsMd5": "1b637246004ddc70d1c6295d05259291"
+   },
+   {
+    "version": "20261119065436",
+    "name": "102_source_linked_party_accounts",
+    "statementsMd5": "5ca8c6b2ef8a4df8ddd11440111f7ac9"
+   },
+   {
+    "version": "20261119065442",
+    "name": "103_deferred_sales_refunds",
+    "statementsMd5": "2fb66b857bf2833480378e3a416b8b99"
+   },
+   {
+    "version": "20261119065449",
+    "name": "104_production_receive_batch",
+    "statementsMd5": "9425274e18ab4382d8260bcf67404f8d"
+   },
+   {
+    "version": "20261119065544",
+    "name": "021_repair_product_knowledge",
+    "statementsMd5": "7fead69ac946339d445deb998d26b2f6"
+   }
+  ]
+ },
+ "envelope": {
+  "lock": "5s",
+  "statement": "60s"
+ },
+ "excluded": [
+  "007_auth_business_profiles.sql",
+  "017_accounting_outbox.sql",
+  "021_repair_product_knowledge.sql"
+ ],
+ "statusCounts": {
+  "APPLIED_THEN_SUPERSEDED": 50,
+  "APPLIED": 51,
+  "PARTIAL_OR_DRIFT": 1,
+  "MISSING": 59,
+  "NO_CATALOG_SIGNAL": 4,
+  "NOT_APPLIED_REPLACES_EXISTING": 26
+ },
+ "entries": [
+  {
+   "order": 1,
+   "phase": "security",
+   "file": "20261124064921_production_stock_security_remediation.sql",
+   "version": "20261124064921",
+   "name": "production_stock_security_remediation",
+   "sha256": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930",
+   "recordedSha256": "039da1f53cebe381d49df801ebbb0ca6046ba679df8dabeda65d30f3213b1ccc",
+   "baselineStatus": "NO_CATALOG_SIGNAL",
+   "items": []
+  },
+  {
+   "order": 2,
+   "phase": "forward",
+   "file": "105_vision_capture_sessions.sql",
+   "version": "105",
+   "name": "vision_capture_sessions",
+   "sha256": "32ac4c5ca789c50845a2ae397695fd3a28eaacad870d86df9248107ec22bb608",
+   "recordedSha256": "23db991bfecd918418ae196c1b6549ac0bc72baaf2ae7281cf85b4282b544e69",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "vision_capture_session_assets",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_capture_sessions",
+     "r"
+    ],
+    [
+     "column",
+     "vision_capture_session_assets.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_capture_session_assets.session_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_capture_session_assets.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_capture_session_assets.asset_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_capture_session_assets.view_role",
+     "text"
+    ],
+    [
+     "column",
+     "vision_capture_session_assets.generation",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_capture_session_assets.active",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_capture_session_assets.original_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_capture_session_assets.asset_version",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_capture_session_assets.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.user_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.target_type",
+     "text"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.target_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.line_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.profile_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.workflow",
+     "text"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.protocol",
+     "text"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.review",
+     "text"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.revision",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.idempotency_key",
+     "text"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.exception",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.corrections",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.proposals",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.reviewed",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.review_history",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.source_manifest",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.pipeline_run_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_capture_sessions.updated_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "abandon_vision_capture(uuid,uuid,uuid,integer)",
+     "ea6b2415841ba537566124d5ede003d4|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "attach_vision_capture_asset(uuid,uuid,uuid,integer,uuid,text)",
+     "57439479e8eb255c1de12a2ff0e09979|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "bind_vision_capture_job(uuid,uuid,uuid)",
+     "9037c8528c1a8f2a26187b73f9b46e7d|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "correct_vision_capture(uuid,uuid,uuid,integer,jsonb)",
+     "50c91495f5bb62736e0354563b86245d|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "enqueue_garment_job(uuid,uuid,uuid,uuid,text,jsonb)",
+     "76a26b96ca020588aa79bff645beee61|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "enqueue_garment_previous(uuid,uuid,uuid,uuid,text,jsonb)",
+     "a3e6f8903a940194dd7f696c51a1e5da|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "except_vision_capture(uuid,uuid,text,uuid,integer,text)",
+     "c577a1f2c17124920b324216b2ebe5b3|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "open_vision_capture_session(uuid,uuid,uuid,uuid,text,text,text,uuid,text)",
+     "06b876090bfc8c2dd5e723d443597f4e|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "protect_vision_capture_session()",
+     "3ebca9b90907843b8ae62b86914f7875|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "publish_garment_job(uuid,uuid,text,text,text,jsonb,jsonb,text,integer,jsonb)",
+     "483993b7ac78f5e080895d076d1667ff|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "publish_garment_previous(uuid,uuid,text,text,text,jsonb,jsonb,text,integer,jsonb)",
+     "378fe1aee5671546fe10ebd60e7c26b2|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "review_vision_capture(uuid,uuid,text,uuid,integer,text,jsonb)",
+     "15cf659cda8263327724527b12d4003a|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "submit_vision_capture(uuid,uuid,uuid,integer)",
+     "e407795013450f901b963be305bec15c|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 3,
+   "phase": "forward",
+   "file": "106_vision_region_observations.sql",
+   "version": "106",
+   "name": "vision_region_observations",
+   "sha256": "2a7cd2db8b6755b3272a37413b4e1d9984dc493683aa2ea89b2ba46e6632af78",
+   "recordedSha256": "8a834a35d03b713a38c8c3d856b00fe9e0635dc03c63d89a76a382c3b45537b3",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "vision_region_observations",
+     "r"
+    ],
+    [
+     "column",
+     "vision_region_observations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_region_observations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_region_observations.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_region_observations.target_type",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_observations.target_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_observations.line_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_observations.session_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_region_observations.asset_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_region_observations.generation",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_region_observations.asset_version",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_region_observations.original_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_observations.region_type",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_observations.geometry",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_region_observations.image_width",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_region_observations.image_height",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_region_observations.orientation",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_region_observations.coordinate_space",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_observations.annotation_source",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_observations.review_status",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_observations.revision",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_region_observations.label",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_observations.supersedes_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_region_observations.idempotency_key",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_observations.attributes_accepted",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_region_observations.motif_identity_accepted",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_region_observations.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_region_observations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_region_observations.updated_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "list_vision_regions(uuid,uuid,text,uuid)",
+     "47abd0f9182c058149b35dd3fd9d84f8|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "protect_vision_region_observation()",
+     "7a15be68faa169bfaab3f9791818d0d0|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "remove_vision_region(uuid,uuid,text,uuid,uuid,integer)",
+     "df769610bf047b5c7dfe7216f1366c33|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "save_vision_region(uuid,uuid,uuid,text,uuid,uuid,integer,integer,text,text,jsonb,integer,integer,integer,text,uuid,integer,text)",
+     "a5d4684e276ef4213e22af3e24ec05a3|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "supersede_regions_for_inactive_view()",
+     "fc4575169ed83e7c07b896a119092e80|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "vision_region_geometry_ok(jsonb)",
+     "66e1dd1ed0dc3b6cb2681cbb660a15fc|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 4,
+   "phase": "forward",
+   "file": "107_vision_region_specialist_evidence.sql",
+   "version": "107",
+   "name": "vision_region_specialist_evidence",
+   "sha256": "a9103bb5815bce3069283909129d518b210cfbbd1c8dabcefd10e66de643dce2",
+   "recordedSha256": "79769242461d36ce4650c0e3fdada3855d34098c589f54c59df1f28203bf05d8",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "vision_region_specialist_evidence",
+     "r"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.session_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.observation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.revision",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.asset_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.generation",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.asset_version",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.original_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.region_type",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.model_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.model_version",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.gallery_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.gallery_version",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.evidence_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.evidence",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.attributes_accepted",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.motif_identity_accepted",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.idempotency_key",
+     "text"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_region_specialist_evidence.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "list_vision_region_specialists(uuid,uuid,text,uuid)",
+     "7eb8813a5e07c2435a10f942e6bb34c5|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "protect_vision_region_specialist_evidence()",
+     "5ef30aec88883ae23ec6eb16e18bfe71|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "save_vision_region_specialist(uuid,uuid,uuid,text,uuid,uuid,integer,text,text,text,text,text,text,jsonb)",
+     "0f3f9e676e5b3bce02aa7f4821281a14|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 5,
+   "phase": "forward",
+   "file": "108_vision_motif_reference_gallery.sql",
+   "version": "108",
+   "name": "vision_motif_reference_gallery",
+   "sha256": "53dd9a7933b9158bdbd908c1b09c4c1ad0710a1161f9e540255484fd997aad42",
+   "recordedSha256": "984b3747331338e224c50686545986e810a0990e2b07f35be0bf2835a7f75ab4",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "vision_motif_gallery_snapshots",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_motif_references",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_motif_review_events",
+     "r"
+    ],
+    [
+     "column",
+     "vision_motif_gallery_snapshots.id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_gallery_snapshots.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_gallery_snapshots.checksum",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_gallery_snapshots.document",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_motif_gallery_snapshots.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_gallery_snapshots.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_references.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_references.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_references.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_references.owner_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_references.session_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_references.target_type",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_references.observation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_references.revision",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_motif_references.asset_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_references.generation",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_motif_references.asset_version",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_motif_references.original_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_references.geometry",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_motif_references.coordinate_space",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_references.crop_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_references.vector",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_motif_references.vector_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_references.model_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_references.model_version",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_references.preprocessing",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_references.recipe",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_references.dimension",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_motif_references.source",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_references.checkpoint_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_references.checkpoint_verified",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_motif_references.description",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_references.removed_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_references.idempotency_key",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_references.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_references.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_review_events.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_events.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_events.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_events.reference_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_events.kind",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_review_events.decision",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_review_events.other_reference_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_events.group_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_review_events.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "append_motif_review(uuid,uuid,uuid,text,uuid,text,text,uuid,text)",
+     "56933fcb4bf4531616cedf95bda2eded|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "enqueue_motif_feature_job(uuid,uuid,uuid,text,jsonb)",
+     "be19c8c155ec377c38ea890a46bf5df0|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "list_motif_gallery(uuid,uuid,text,uuid)",
+     "5c3b25bc6936aae48cb49bd474583bcb|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "publish_motif_gallery_snapshot(uuid,uuid,text,uuid)",
+     "7df86e35c0ea00f76c0f02598efab7a8|false|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "retrieve_motif_snapshot(uuid,uuid,text,uuid,text,uuid,uuid)",
+     "67270c8614c70624ccd09600e8247cbf|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "revoke_motif_reference(uuid,uuid,text,uuid)",
+     "8d84998ef71b683c3845554ce57922cd|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "save_motif_reference(uuid,uuid,uuid,text,uuid,text,uuid,text)",
+     "29ab171825720bb9c37321c72aaa1ee7|false|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "vision_motif_reference_guard()",
+     "314848a9f0ac2c227c29a3a5ab5ffe6d|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "vision_motif_review_guard()",
+     "37d98fd5a0cdde21dbb6e3e5fbf9ae18|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "vision_motif_snapshot_guard()",
+     "068acf309826b572faeeabd450c3c667|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 6,
+   "phase": "forward",
+   "file": "109_vision_motif_identities.sql",
+   "version": "109",
+   "name": "vision_motif_identities",
+   "sha256": "9aecf11d130ae0fcb96ae598edaa484c4e793adac218959339e3a92000d72aac",
+   "recordedSha256": "cf5c65c893988e89d4fc6e415c584a7c1487e76c3218bcd298055ede206a0928",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "vision_motif_identities",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_motif_identity_aliases",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_motif_identity_associations",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_motif_identity_events",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_motif_identity_relations",
+     "r"
+    ],
+    [
+     "column",
+     "vision_motif_identities.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identities.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identities.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identities.working_name",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identities.description",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identities.status",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identities.canonical_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identities.origin",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identities.seed_reference_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identities.revision",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_motif_identities.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identities.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_identities.confirmed_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identities.confirmed_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_identities.updated_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_identity_aliases.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_aliases.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_aliases.identity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_aliases.alias",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identity_aliases.event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_aliases.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_aliases.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.identity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.reference_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.reference_revision",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.vector_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.state",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.rationale",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.decided_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.decided_role",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.decided_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.previous_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.superseded_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_identity_associations.superseded_by_event",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.actor_role",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.kind",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.identity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.related_identity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.reference_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.association_ids",
+     "uuid[]"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.superseded_association_ids",
+     "uuid[]"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.before",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.after",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.rationale",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.reverses_event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.idempotency_key",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.request_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identity_events.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_identity_relations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_relations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_relations.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_relations.from_identity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_relations.to_identity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_relations.kind",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_identity_relations.event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_relations.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_identity_relations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_identity_relations.retracted_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_identity_relations.retracted_event",
+     "uuid"
+    ],
+    [
+     "function",
+     "decide_motif_identity(uuid,uuid,text,uuid,text,text,jsonb)",
+     "00b6fd6de4d557d40487a3d99f430e9a|false|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "motif_identity_evidence_eligible(uuid,uuid,uuid)",
+     "465d5bc55427eb624e749d9acbc8c2b5|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "motif_identity_lock_evidence(uuid,uuid)",
+     "5ac962588fd35d70c0b5c7da114c9024|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "motif_identity_write_association(uuid,uuid,uuid,uuid,text,text,uuid,text,uuid,uuid)",
+     "abd7926c9d8c0eccf8250c85090139cb|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "read_motif_identities(uuid,uuid,text,uuid)",
+     "f5a42bed8d2b12c7d4ca44143085ec8f|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "vision_motif_append_only_guard()",
+     "d241067c700f71f369c6b4df4bf5ba9c|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "vision_motif_identity_evidence_revoked()",
+     "71f7a44023856022b122026cbd6a5c2c|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "vision_motif_identity_guard()",
+     "620af3ea39130627049a6995666515e2|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "vision_motif_supersede_guard()",
+     "708a5d222959cbaaa63bbf50c6b71d0b|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 7,
+   "phase": "forward",
+   "file": "110_vision_evaluation_learning.sql",
+   "version": "110",
+   "name": "vision_evaluation_learning",
+   "sha256": "691bfcacec72ed2c9c98bb49d63a6acc226ab22c7649565049750ca15860da86",
+   "recordedSha256": "f976edf64eff6ef59ee2184a35baecd2a28a2fed1402b81200a2f4b2186d388d",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "vision_eval_manifests",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_model_cards",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_promotion_events",
+     "r"
+    ],
+    [
+     "column",
+     "vision_eval_manifests.id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_manifests.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_manifests.evidence_class",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_manifests.checksum",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_manifests.document",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_eval_manifests.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_manifests.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_model_cards.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_model_cards.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_model_cards.role",
+     "text"
+    ],
+    [
+     "column",
+     "vision_model_cards.model_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_model_cards.model_version",
+     "text"
+    ],
+    [
+     "column",
+     "vision_model_cards.checkpoint_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_model_cards.checkpoint_verified",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_model_cards.preprocessing",
+     "text"
+    ],
+    [
+     "column",
+     "vision_model_cards.recipe",
+     "text"
+    ],
+    [
+     "column",
+     "vision_model_cards.dimension",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_model_cards.dataset_checksum",
+     "text"
+    ],
+    [
+     "column",
+     "vision_model_cards.gallery_snapshot_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_model_cards.gallery_checksum",
+     "text"
+    ],
+    [
+     "column",
+     "vision_model_cards.threshold",
+     "text"
+    ],
+    [
+     "column",
+     "vision_model_cards.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_model_cards.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_promotion_events.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_promotion_events.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_promotion_events.manifest_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_promotion_events.candidate_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_promotion_events.baseline_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_promotion_events.decision",
+     "text"
+    ],
+    [
+     "column",
+     "vision_promotion_events.reasons",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_promotion_events.rollback_model_card_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_promotion_events.research_only",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_promotion_events.activates_production",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_promotion_events.attributes_accepted",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_promotion_events.motif_identity_accepted",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_promotion_events.saree_accuracy",
+     "text"
+    ],
+    [
+     "column",
+     "vision_promotion_events.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_promotion_events.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "record_promotion(uuid,uuid,uuid,text,text,uuid,uuid,uuid,uuid)",
+     "0e84bacd2b4a7e8d97c48e1010bc5e3f|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "register_model_card(uuid,uuid,uuid,text,jsonb)",
+     "8e14342d9532053fad1df6ad643e6be1|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "save_eval_manifest(uuid,uuid,text,jsonb)",
+     "2b54e50abb95581f3e61b868452c7451|false|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "vision_eval_immutable()",
+     "33b0402814bd5d385781abc87cd17a12|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 8,
+   "phase": "forward",
+   "file": "111_vision_product_motif_links.sql",
+   "version": "111",
+   "name": "vision_product_motif_links",
+   "sha256": "54028cb1ceee0da11e0c81ede72395602fb139b7597d185ee6fbcf86dffe46f5",
+   "recordedSha256": "b0bb4e7bd84f604618569fae950295b3f22175c54097f1d30d4d889a2983dcd7",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "vision_product_motif_decisions",
+     "r"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.product_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.product_version_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.attribute_type",
+     "text"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.identity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.proposed_value",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.evidence_association_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.reference_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.evidence",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.state",
+     "text"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.rationale",
+     "text"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.decided_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.decided_role",
+     "text"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.approval_authority",
+     "text"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.decided_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.previous_ids",
+     "uuid[]"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.superseded_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.superseded_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.operational_write",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.idempotency_key",
+     "text"
+    ],
+    [
+     "column",
+     "vision_product_motif_decisions.request_sha256",
+     "text"
+    ],
+    [
+     "function",
+     "decide_product_motif_link(uuid,uuid,uuid,text,uuid,text,jsonb)",
+     "733cc5ee467ac479df81c8c2874e1904|false|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "motif_identity_canonical(uuid,uuid)",
+     "6236880cd8c44d9f6f76401804b6355c|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "motif_identity_chain(uuid,uuid)",
+     "03bc6b9d4dc6e2c02017448edf8c70a2|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "read_product_motif_links(uuid,uuid,uuid,text,uuid)",
+     "98b5af46bd98d1a589215d2d58d2395b|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 9,
+   "phase": "forward",
+   "file": "112_vision_verified_evaluation.sql",
+   "version": "112",
+   "name": "vision_verified_evaluation",
+   "sha256": "e1765b92590fb0fdac7ee460da21a337ef88da85503d7d7d464d264955b02621",
+   "recordedSha256": "11b20efd5e20ae79f6aa78e4bcb41482d77868b5f03743c8665d12f7f5781a72",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "vision_eval_reports",
+     "r"
+    ],
+    [
+     "column",
+     "vision_eval_reports.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_reports.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_reports.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_reports.manifest_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_reports.checksum",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_reports.document",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_eval_reports.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_reports.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "load_verified_registry(uuid,text)",
+     "b76c1b0564220aa0e6a539369dfdb484|false|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "publish_verified_manifest(uuid,uuid,uuid,text,text,jsonb)",
+     "85ec308f900e6d37a942e683e3a3ab06|false|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "record_eval_report(uuid,uuid,uuid,uuid,text,text,jsonb)",
+     "a6e194d7aa2a1d24ff27a8e1d6aa8d31|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 10,
+   "phase": "forward",
+   "file": "113_vision_attribute_promotions.sql",
+   "version": "113",
+   "name": "vision_attribute_promotions",
+   "sha256": "a1e880facc0bf731c277d283659eff7b40a22088f74a6609cfce6ec8e40436e1",
+   "recordedSha256": "7c6c6464c16767d5291eae4f778d63b28c8fdf386118757e156b765c051f4eb1",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "vision_attribute_promotion_events",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_attribute_promotions",
+     "r"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.promotion_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.sequence",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.state",
+     "text"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.reason",
+     "text"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.actor_role",
+     "text"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.profile_revision_before",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.profile_revision_after",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.passport_operation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.observation_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.idempotency_key",
+     "text"
+    ],
+    [
+     "column",
+     "vision_attribute_promotion_events.request_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.product_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.profile_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.link_decision_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.identity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.association_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.reference_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.evidence",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.target_component_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.target_region_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.attribute_key",
+     "text"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.proposed_value",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.prior_observation_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.prior_value",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.profile_revision",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.requested_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.requested_role",
+     "text"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.rationale",
+     "text"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.requested_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.idempotency_key",
+     "text"
+    ],
+    [
+     "column",
+     "vision_attribute_promotions.request_sha256",
+     "text"
+    ],
+    [
+     "function",
+     "decide_motif_attribute_promotion(uuid,uuid,uuid,text,uuid,text,jsonb)",
+     "37f34d5df638285682596dc913c5fa5a|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "motif_promotion_appended(jsonb,jsonb,integer)",
+     "fc3bee74bc4ada0e3a385afad9540896|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "motif_promotion_link_check(uuid,uuid,uuid,uuid,uuid,uuid)",
+     "8bc59baddfc3a2686851ccba2ea64486|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "motif_promotion_lock(uuid,uuid)",
+     "328b14f0ea43930fd6c7d6cea0de39fd|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "motif_promotion_view(uuid)",
+     "cd2355063e3247985bec202693cb3b2b|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "read_motif_attribute_promotions(uuid,uuid,uuid,text,uuid,uuid,uuid)",
+     "c1240a72b87b38245427d16ea7ba0d74|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "request_motif_attribute_promotion(uuid,uuid,uuid,text,uuid,text,jsonb)",
+     "2532af7127b00a541e2376dab5df6e1a|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 11,
+   "phase": "forward",
+   "file": "114_vision_verified_evaluation_trust.sql",
+   "version": "114",
+   "name": "vision_verified_evaluation_trust",
+   "sha256": "6e46944c448c7bd140bfa6f0d92ef93988b9e28d239816b40ad8eac7ac7854eb",
+   "recordedSha256": "4f75413d894113095a4248e200c4ac9fd62b66457f1442d90d289ca0fcbc980b",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "vision_eval_publications",
+     "r"
+    ],
+    [
+     "column",
+     "vision_eval_publications.manifest_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_publications.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_publications.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_publications.registry_checksum",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_publications.snapshot_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_publications.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_publications.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "load_reference_evidence(uuid,uuid,uuid)",
+     "2eb88f5776a24570a2e1d64b8ef560ea|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "load_verified_evaluation(uuid,uuid,uuid,text,text)",
+     "24304d2faf2b74878755db447d910edb|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "load_verified_registry(uuid,text)",
+     "091bc903a0adb026dcef3658f719b938|false|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "publish_verified_manifest(uuid,uuid,uuid,text,text,jsonb)",
+     "3a536f1704f77b32acd1bedef6d19fa7|true|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "record_eval_report(uuid,uuid,uuid,uuid,text,text,jsonb)",
+     "1d6de267e289e52beab76e2bce2cc31e|true|[\"search_path=public, extensions\"]"
+    ]
+   ]
+  },
+  {
+   "order": 12,
+   "phase": "forward",
+   "file": "115_vision_function_grants.sql",
+   "version": "115",
+   "name": "vision_function_grants",
+   "sha256": "1914620b6351935a32544939531668b7730fcd41100f582ef8c34904c04f6fd4",
+   "recordedSha256": "07f64d8914c0730bb0a949f3901ec9ead387231c92c799a107f4e0a60b76d6a7",
+   "baselineStatus": "NO_CATALOG_SIGNAL",
+   "items": []
+  },
+  {
+   "order": 13,
+   "phase": "forward",
+   "file": "116_vision_live_gallery_eligibility.sql",
+   "version": "116",
+   "name": "vision_live_gallery_eligibility",
+   "sha256": "993abe5f72c9b0763ccdb04629e58e1e49ab19e8e942c2487550cb065a9de55b",
+   "recordedSha256": "496071a0afa98d06b80bdd3681af8c25fb546be0da81e0aee11bd9742ae166b4",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "publish_motif_gallery_snapshot(uuid,uuid,text,uuid)",
+     "41bfadd0e2d7c46dcd9295e8c2f4bdab|false|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "retrieve_motif_snapshot(uuid,uuid,text,uuid,text,uuid,uuid)",
+     "9567d67174e4bbcb3850985de1e6c8f1|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 14,
+   "phase": "forward",
+   "file": "117_vision_promotion_search_path.sql",
+   "version": "117",
+   "name": "vision_promotion_search_path",
+   "sha256": "14c0fd3b4a04437272f6c25286ec13271babedbccee81a00a71523a24a043953",
+   "recordedSha256": "7628644c7487d3b457d72dd9cf08f9656a486844c4399036f65b7fd58d809c10",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "decide_motif_attribute_promotion(uuid,uuid,uuid,text,uuid,text,jsonb)",
+     "37f34d5df638285682596dc913c5fa5a|false|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "request_motif_attribute_promotion(uuid,uuid,uuid,text,uuid,text,jsonb)",
+     "2532af7127b00a541e2376dab5df6e1a|false|[\"search_path=public, extensions\"]"
+    ]
+   ]
+  },
+  {
+   "order": 15,
+   "phase": "forward",
+   "file": "118_vision_snapshot_review_join.sql",
+   "version": "118",
+   "name": "vision_snapshot_review_join",
+   "sha256": "343de66a67cba6697c8ea86f1061da492e1d80bd9f84a585affcfa0cc090f441",
+   "recordedSha256": "74ab95ce78cce6c9e010a7951d2a0f88a7743d312e6b11585955709d58bed458",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "publish_motif_gallery_snapshot(uuid,uuid,text,uuid)",
+     "630c326303b23f74bbd584a4c19c2e2c|false|[\"search_path=public, extensions\"]"
+    ]
+   ]
+  },
+  {
+   "order": 16,
+   "phase": "forward",
+   "file": "20261120194245_purchase_receiving_completion.sql",
+   "version": "20261120194245",
+   "name": "purchase_receiving_completion",
+   "sha256": "fae78645547338fcf9a6bbc1430697e392086d544f3c97a1b6faab7c39849d05",
+   "recordedSha256": "46e71c8f744213f8ee8548ec25294bb590631d0172866454f3ad6dc7a9863726",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "purchase_receiving_cancellations",
+     "r"
+    ],
+    [
+     "relation",
+     "purchase_receiving_events",
+     "r"
+    ],
+    [
+     "column",
+     "purchase_receiving_cancellations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_receiving_cancellations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_receiving_cancellations.purchase_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_receiving_cancellations.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_receiving_cancellations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "purchase_receiving_events.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_receiving_events.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_receiving_events.purchase_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_receiving_events.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_receiving_events.revision",
+     "integer"
+    ],
+    [
+     "column",
+     "purchase_receiving_events.request",
+     "jsonb"
+    ],
+    [
+     "column",
+     "purchase_receiving_events.response",
+     "jsonb"
+    ],
+    [
+     "column",
+     "purchase_receiving_events.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "purchase_receive_remaining(uuid,uuid,uuid,uuid,uuid,integer,jsonb)",
+     "4825e2e6a90a4f781450cb817ce6ea1d|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_receiving_completion_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_receiving_resolve(uuid,uuid,uuid,uuid,uuid)",
+     "f0446f5418bc3330a0d702915ab46a7d|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_receiving_validate_variants(jsonb,jsonb)",
+     "c9f9e1e66cca640fea676faf1e4e28c2|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "share_post_purchase_before_consolidated_receiving(uuid,uuid,uuid,jsonb,jsonb,boolean)",
+     "2179a2395444e02bc4a42cff9aa7fa12|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "share_post_purchase_legacy(uuid,uuid,uuid,jsonb,jsonb,boolean)",
+     "2a2aecde6a31eb9077b350f3ad45ba5d|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "share_post_purchase(uuid,uuid,uuid,jsonb,jsonb,boolean)",
+     "5248a496a4232ceb67f0bdf41544742f|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "transition_purchase_invoice(uuid,uuid,uuid,uuid,text,jsonb,jsonb,boolean)",
+     "24f9c3ecdf05b840102fecffecf6c62b|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 17,
+   "phase": "forward",
+   "file": "20261120195352_purchase_return_batches.sql",
+   "version": "20261120195352",
+   "name": "purchase_return_batches",
+   "sha256": "470aa0731fb602c9f04c524067650ebd23224b6acf9f87bf8d15b7cb4a5b57bb",
+   "recordedSha256": "20d4577db5480125f26bbb41c5e7c0cbbd1ca7f5d45b3212406a55a8254f1f2a",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "purchase_return_batches",
+     "r"
+    ],
+    [
+     "relation",
+     "purchase_return_cancellations",
+     "r"
+    ],
+    [
+     "column",
+     "purchase_return_batches.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_return_batches.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_return_batches.purchase_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_return_batches.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_return_batches.request",
+     "jsonb"
+    ],
+    [
+     "column",
+     "purchase_return_batches.response",
+     "jsonb"
+    ],
+    [
+     "column",
+     "purchase_return_batches.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "purchase_return_cancellations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_return_cancellations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_return_cancellations.purchase_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_return_cancellations.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_return_cancellations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "purchase_returns.metadata",
+     "jsonb"
+    ],
+    [
+     "column",
+     "purchase_returns.tax_snapshot",
+     "jsonb"
+    ],
+    [
+     "function",
+     "commit_safe_purchase_return(uuid,uuid,uuid,uuid,uuid,numeric,uuid,uuid,text,numeric,boolean)",
+     "38728b1be4676ad1bbc5e9c8672240c4|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_return_availability(uuid,uuid,uuid,uuid)",
+     "644d012789749281c7e30b1fe524c976|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_return_batch(uuid,uuid,uuid,uuid,uuid,date,text,jsonb,boolean,jsonb)",
+     "12349e1a51dd170bc46c67e143b3d795|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_return_eligible_ids(uuid,uuid,uuid,uuid[])",
+     "93890e077aa417dae3b8f882f6eb3fa2|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_return_resolve(uuid,uuid,uuid,uuid,uuid)",
+     "1df5b50958116280d6bccc513bd8aa61|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 18,
+   "phase": "forward",
+   "file": "20261120202305_purchase_financial_adjustments.sql",
+   "version": "20261120202305",
+   "name": "purchase_financial_adjustments",
+   "sha256": "0b87beb96ef655ac3ad14c60ca3af1804eaf07615c32a90ae9595a5d3310c449",
+   "recordedSha256": "552a3417296ab29eb4f9bc545046e6c4f56a5933097ae4230de7a507a5cf0576",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "purchase_amount_adjustments",
+     "r"
+    ],
+    [
+     "relation",
+     "purchase_financial_cancellations",
+     "r"
+    ],
+    [
+     "relation",
+     "purchase_supplier_credit_files",
+     "r"
+    ],
+    [
+     "relation",
+     "purchase_supplier_credit_notes",
+     "r"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.purchase_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.revision",
+     "integer"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.target",
+     "text"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.original_value",
+     "numeric"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.corrected_value",
+     "numeric"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.total_delta",
+     "numeric(16,2)"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.tax_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.reason",
+     "text"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.accounting_date",
+     "date"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.source_document",
+     "jsonb"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.request",
+     "jsonb"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.accounting_status",
+     "text"
+    ],
+    [
+     "column",
+     "purchase_amount_adjustments.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "purchase_financial_cancellations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_financial_cancellations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_financial_cancellations.purchase_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_financial_cancellations.kind",
+     "text"
+    ],
+    [
+     "column",
+     "purchase_financial_cancellations.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_financial_cancellations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_files.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_files.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_files.purchase_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_files.return_batch_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_files.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_files.object_path",
+     "text"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_files.sha256",
+     "text"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_files.mime",
+     "text"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_files.bytes",
+     "integer"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_files.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_notes.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_notes.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_notes.purchase_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_notes.return_batch_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_notes.supplier_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_notes.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_notes.reference",
+     "text"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_notes.accounting_date",
+     "date"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_notes.amount",
+     "numeric(16,2)"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_notes.attachment_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_notes.request",
+     "jsonb"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_notes.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "bridge_record_supplier_payment(uuid,uuid,uuid,uuid,numeric,text,date)",
+     "de65037ea7805d7d21940782f3afe5d7|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "party_account_before_refund_payables(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "bf4d1f05e79e74081a8a3abbfe4ef199|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_amount_correct(uuid,uuid,uuid,uuid,uuid,integer,jsonb,jsonb,jsonb)",
+     "408ce2421d3f6f2b42c97ea70e34bf87|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_financial_resolve(uuid,uuid,uuid,uuid,uuid,text,uuid)",
+     "bbb1273eef666871d96c47203e01eef2|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_return_availability(uuid,uuid,uuid,uuid)",
+     "7a8a8a0ed8b9532e079a7a550e15f292|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_return_batch(uuid,uuid,uuid,uuid,uuid,date,text,jsonb,boolean,jsonb)",
+     "edaa3aef41fe4f6aefc1a24e9f95162d|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_supplier_credit_link(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "123a67bd73b5e4ef9c6a4ee2fffa6ab7|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 19,
+   "phase": "forward",
+   "file": "20261120221005_purchase_supplier_design_grouping.sql",
+   "version": "20261120221005",
+   "name": "purchase_supplier_design_grouping",
+   "sha256": "b29aea1b93b89bd5e213ad34f69c87bdf037b638175cbeedcb89df6e25fea2ec",
+   "recordedSha256": "5b40b565abef8e6d747174513c1d60bc4b3a41d285b335d166c4dff2d12cd216",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "function",
+     "preview_retail_purchase_before_article_grouping(uuid,uuid,jsonb)",
+     "f2ab39ce23bcd195edeb7aebe19ba326|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "preview_retail_purchase(uuid,uuid,jsonb)",
+     "e68be87eb68d5b4eae433534f6fcd425|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 20,
+   "phase": "forward",
+   "file": "20261120222635_purchase_retained_unit_financial_basis.sql",
+   "version": "20261120222635",
+   "name": "purchase_retained_unit_financial_basis",
+   "sha256": "7d287a59bbe52bd53ae86f543c36227489350e444107927f1da2c66497d4c12a",
+   "recordedSha256": "1a3ae94f67a6be89eef9405c232e935f2938668be3cc4531c63a7a990faadba4",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "purchase_amount_correct(uuid,uuid,uuid,uuid,uuid,integer,jsonb,jsonb,jsonb)",
+     "339e2a5527b6dfe5b3b097b491f4dced|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_financial_state(uuid,uuid,uuid,uuid)",
+     "1a4f786283c50d0f2de8e77c5f438d91|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_return_availability(uuid,uuid,uuid,uuid)",
+     "644d012789749281c7e30b1fe524c976|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_return_batch(uuid,uuid,uuid,uuid,uuid,date,text,jsonb,boolean,jsonb)",
+     "a96d8b1f13d1be1d3229ab894440ee7d|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 21,
+   "phase": "forward",
+   "file": "20261120230039_purchase_amount_accounting_export.sql",
+   "version": "20261120230039",
+   "name": "purchase_amount_accounting_export",
+   "sha256": "2b02e32cd3c425c19058e44a9b03ab5c2a68a9ca0df9adf12aea44adf6bfcf1b",
+   "recordedSha256": "c3acba8b6b76baaca7d33874965b67ab68f954c1eec8461c271eb0cb1ae7ba0e",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "bridge_capture_purchase_adjustment()",
+     "62c4609228ce2412ed8baac7d0c3276d|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "purchase_amount_accounting_states(uuid,uuid,uuid,uuid)",
+     "05b1fdc6b7ceb731d3ab7db35eca090c|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 22,
+   "phase": "forward",
+   "file": "20261120233720_purchase_item_details_and_colours.sql",
+   "version": "20261120233720",
+   "name": "purchase_item_details_and_colours",
+   "sha256": "dc40e488651780dde3c753951c1ffb15dcad1445571ee0ccca8563247b95b736",
+   "recordedSha256": "33ff20910be0c305975d557c439d467e93d36598435b2ab3156a89f4c353a269",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "function",
+     "purchase_item_colours(uuid,uuid,uuid,uuid,uuid)",
+     "463dd06aa3a0d227c9ed05aea500df00|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "share_post_purchase_legacy(uuid,uuid,uuid,jsonb,jsonb,boolean)",
+     "b942dce1edbfbea8724a4e5c5ddb56c2|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 23,
+   "phase": "forward",
+   "file": "20261122052428_production_incremental_receipts.sql",
+   "version": "20261122052428",
+   "name": "production_incremental_receipts",
+   "sha256": "7f7778ceb8c6a5afe3ae6dedb57b84646b2f2b4bb8f3e29f9908f48c34fe4baa",
+   "recordedSha256": "2db815130cb99b1817e1496a19a7640624b3af766945f82f619c934fedbd7d10",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "function",
+     "commit_production_receive_batch(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+     "ca7ac3f58da0a6a86c2240428e253779|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "commit_production_workspace_pre_incremental(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb)",
+     "8e5e870542c07310624961e848502d7c|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "commit_production_workspace(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb)",
+     "1b5396fdf85eb9a4986576d25b71e40d|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "production_incremental_receive_version()",
+     "8222fbf4485048374b8751d04bb6c90a|false|null"
+    ]
+   ]
+  },
+  {
+   "order": 24,
+   "phase": "forward",
+   "file": "20261122052434_production_planning_allocations.sql",
+   "version": "20261122052434",
+   "name": "production_planning_allocations",
+   "sha256": "f0177716de1ac8d57f161686db4e61d6378c75e3bc052dabf1128c419d7a7601",
+   "recordedSha256": "f84d5b0c5dc3509df4059fa8f0d01ae7a9c51b9e5662469b1cfe9e25070f972f",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "function",
+     "plan_production_lines(uuid,uuid,uuid,uuid,uuid,text,text,text,jsonb)",
+     "18a7dabe6f1770ee78d185d0d8d99d38|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "plan_sales_order(uuid,uuid,uuid,uuid,uuid,uuid,integer,text)",
+     "733fc1b48108bbfae08b353e5dee5e16|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "production_line_planning_version()",
+     "8222fbf4485048374b8751d04bb6c90a|false|null"
+    ],
+    [
+     "function",
+     "production_planned_quantity(uuid,uuid,uuid,uuid)",
+     "24f6272a21aa61dcdcabeeb9378b4229|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "production_unplanned_demand(uuid,uuid,uuid)",
+     "8762e491413fadf5f3bc37691ee07073|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "production_unplanned_quantity(uuid,uuid,uuid,jsonb)",
+     "1978b7e42f38b5c17142f30c2f30252a|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 25,
+   "phase": "forward",
+   "file": "20261122053021_production_transfer_completion.sql",
+   "version": "20261122053021",
+   "name": "production_transfer_completion",
+   "sha256": "dbd0d18e3e5b26ebfb4d70d768107ffac64c43dccd6f2db0cfbf965c89d37088",
+   "recordedSha256": "8eaaf8d31063989bbf2c3648616936cfb24fc475731c0871b91f22f47c0b103f",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "function",
+     "commit_godown_transfer(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb)",
+     "193f539267b0317439d6e26e8aab728b|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "production_transfer_completion_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|null"
+    ]
+   ]
+  },
+  {
+   "order": 26,
+   "phase": "forward",
+   "file": "20261123084953_sales_v2_production_junction.sql",
+   "version": "20261123084953",
+   "name": "sales_v2_production_junction",
+   "sha256": "85532cf4dbb563eca2221cddec547be914792526ce845d2fd145a8357287d245",
+   "recordedSha256": "c8fee21c731829f1cd6144f6cdd3dad92973ab833bcd13628e6f78082a28ad35",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "production_plan_allocations",
+     "r"
+    ],
+    [
+     "column",
+     "production_plan_allocations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_plan_allocations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_plan_allocations.business_group_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_plan_allocations.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_plan_allocations.production_order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_plan_allocations.production_item_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_plan_allocations.sales_order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_plan_allocations.sales_order_line_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_plan_allocations.source_revision",
+     "integer"
+    ],
+    [
+     "column",
+     "production_plan_allocations.quantity",
+     "numeric(18,3)"
+    ],
+    [
+     "column",
+     "production_plan_allocations.invoiced_baseline",
+     "numeric(18,3)"
+    ],
+    [
+     "column",
+     "production_plan_allocations.source_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "production_plan_allocations.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_plan_allocations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "production_plan_allocation_guard()",
+     "d11671d300a24d64d0a4e13554fbd1ee|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "production_planned_quantity(uuid,uuid,uuid,uuid)",
+     "af2919473900416d70901710fc69f89e|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "production_unplanned_quantity(uuid,uuid,uuid,jsonb)",
+     "2e09a1e66263ee17ab2295926c18b417|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_lineage_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|null"
+    ]
+   ]
+  },
+  {
+   "order": 27,
+   "phase": "forward",
+   "file": "20261123085926_sales_v2_financial_events.sql",
+   "version": "20261123085926",
+   "name": "sales_v2_financial_events",
+   "sha256": "0d5e444980269654d2b20c79e10d61b0181a0fa19b9a61438aed545b2cab0c68",
+   "recordedSha256": "bd7fb1e7098be7a569a7a4a92f0681a028e8091ea2fdea06c51887fbf8a3348a",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "sales_adjustment_credit_allocations",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_adjustment_credit_grants",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_amount_adjustments",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_v2_document_sequences",
+     "r"
+    ],
+    [
+     "column",
+     "sales_adjustment_credit_allocations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_adjustment_credit_allocations.grant_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_adjustment_credit_allocations.visit_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_adjustment_credit_allocations.event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_adjustment_credit_allocations.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_adjustment_credit_allocations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_adjustment_credit_grants.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_adjustment_credit_grants.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_adjustment_credit_grants.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_adjustment_credit_grants.customer_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_adjustment_credit_grants.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_adjustment_credit_grants.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.business_group_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.visit_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.source_revision",
+     "integer"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.customer_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.balance_reduction",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.reference",
+     "text"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.accounting_date",
+     "date"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.reason",
+     "text"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.settlement",
+     "text"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_amount_adjustments.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_v2_document_sequences.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_v2_document_sequences.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_v2_document_sequences.kind",
+     "text"
+    ],
+    [
+     "column",
+     "sales_v2_document_sequences.fiscal_year",
+     "integer"
+    ],
+    [
+     "column",
+     "sales_v2_document_sequences.last_number",
+     "integer"
+    ],
+    [
+     "function",
+     "party_account_before_v2_finance(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "af8959a74c9cb270d7a101e8d6c32c51|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "party_account_read(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "104a2d6d9a3702171ed2305330a0ff33|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_customer_balance(uuid,uuid,uuid,uuid)",
+     "487a9e6f30eef26eb149aff2a26dcd7d|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_home_page_for_actor(uuid,uuid,uuid,uuid,text,text,integer,integer)",
+     "2ef8066039f26a7a16a551f9364d31df|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_home_page(uuid,uuid,uuid,text,text,integer,integer)",
+     "ea24cad3edd97d5f3d28d9c926a91aba|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_adjust_amount(uuid,uuid,uuid,uuid,uuid,uuid,jsonb,jsonb)",
+     "903cc7985158ea67d604315473eccb73|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_adjusted_amount(uuid)",
+     "2758db7f87d07819ced4872ebe91c039|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_customer_credits(uuid,uuid,uuid,uuid,uuid)",
+     "98e116c286529d84d5f3db77d7bbb1a3|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_due(uuid)",
+     "c072ac8d13101e9e10050c260eed3f00|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_finance_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|null"
+    ],
+    [
+     "function",
+     "sales_v2_financial_state(uuid,uuid,uuid,uuid,uuid)",
+     "f8e9be8709d766425d9fff84407979a9|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_finance(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "a35d5691fc06188c514b830a8ffc56f2|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "8aee9cd137661922c1bce16f96e3043c|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 28,
+   "phase": "forward",
+   "file": "20261123085927_sales_v2_fulfilment_events.sql",
+   "version": "20261123085927",
+   "name": "sales_v2_fulfilment_events",
+   "sha256": "b6437aec9a79cfb0187b64c999153e385d5e8247890a6bdcda4412cc1f896906",
+   "recordedSha256": "b7556280fc62c0765963b84ba15b9fc392c986a0d559ca99dfb2e543e47ee3fb",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "sales_order_advance_allocations",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_order_advances",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_order_fulfilment_operations",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_order_invoice_allocations",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_order_reservations",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_order_source_matches",
+     "r"
+    ],
+    [
+     "column",
+     "sales_order_advance_allocations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_advance_allocations.advance_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_advance_allocations.visit_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_advance_allocations.event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_advance_allocations.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_order_advance_allocations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_order_advances.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_advances.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_advances.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_advances.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_advances.customer_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_advances.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_order_advances.method",
+     "text"
+    ],
+    [
+     "column",
+     "sales_order_advances.payment_reference",
+     "text"
+    ],
+    [
+     "column",
+     "sales_order_advances.accounting_date",
+     "date"
+    ],
+    [
+     "column",
+     "sales_order_advances.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_advances.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_order_fulfilment_operations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_fulfilment_operations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_fulfilment_operations.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_fulfilment_operations.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_fulfilment_operations.request",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_order_fulfilment_operations.result",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_order_fulfilment_operations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_order_invoice_allocations.invoice_line_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_invoice_allocations.event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_invoice_allocations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_invoice_allocations.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_invoice_allocations.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_invoice_allocations.line_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_invoice_allocations.order_revision",
+     "integer"
+    ],
+    [
+     "column",
+     "sales_order_invoice_allocations.visit_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_invoice_allocations.quantity",
+     "numeric"
+    ],
+    [
+     "column",
+     "sales_order_invoice_allocations.source_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_order_invoice_allocations.actual_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_order_invoice_allocations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_order_reservations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_reservations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_reservations.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_reservations.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_reservations.line_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_reservations.stock_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_reservations.quantity",
+     "numeric"
+    ],
+    [
+     "column",
+     "sales_order_reservations.source_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_order_reservations.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_reservations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_order_reservations.status",
+     "text"
+    ],
+    [
+     "column",
+     "sales_order_reservations.settled_event",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_matches.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_matches.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_matches.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_matches.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_matches.line_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_matches.order_revision",
+     "integer"
+    ],
+    [
+     "column",
+     "sales_order_source_matches.stock_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_matches.purchase_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_matches.purchase_line_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_matches.source_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_order_source_matches.actual_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_order_source_matches.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_matches.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_orders.delivery_preference",
+     "text"
+    ],
+    [
+     "column",
+     "sales_orders.fulfilment_revision",
+     "integer"
+    ],
+    [
+     "function",
+     "party_account_before_refund_payables(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "07d41938c772c66db168338454db2ee0|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "party_account_before_v2_advances(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "104a2d6d9a3702171ed2305330a0ff33|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "party_account_read(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "b31966af9b5bcf0a15d8a25be3a23b9c|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_order_before_v2_fulfilment(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+     "f5b1cfc76a4e3f21b60e25301cad1abd|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_order_command(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+     "333fe72817afa9cdb790b83476819788|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "1a1e8838a0c9bf3be8600bf9c3f32f05|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_fulfilment_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|null"
+    ],
+    [
+     "function",
+     "sales_v2_order_fulfilment(uuid,uuid,uuid,uuid,uuid)",
+     "add36666af362e8c849c8409085ffc94|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_purchase_candidates(uuid,uuid,uuid,uuid,uuid,uuid)",
+     "57760d10be75aa2e708322b2bcb5bb3e|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_finance(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "f90c8fb92ec4fc04256a7975a1db2148|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_fulfilment(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "8aee9cd137661922c1bce16f96e3043c|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "dda2b5bdd139c79b64cb0feaa3f39352|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 29,
+   "phase": "forward",
+   "file": "20261123085928_sales_v2_customer_custody.sql",
+   "version": "20261123085928",
+   "name": "sales_v2_customer_custody",
+   "sha256": "0436f6712ca34c6ac0a089a0ee14fcc71aa232b6b8005807fabf63504306e7a5",
+   "recordedSha256": "cd041dc0139f9baefce05838c8604793c039503942af1c0aa06ecc71dfcf79aa",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "sales_customer_custody",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_customer_custody_events",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_customer_service_invoices",
+     "r"
+    ],
+    [
+     "column",
+     "sales_customer_custody.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody.business_group_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody.service_line_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody.customer_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody.location_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody.garment",
+     "text"
+    ],
+    [
+     "column",
+     "sales_customer_custody.instructions",
+     "text"
+    ],
+    [
+     "column",
+     "sales_customer_custody.quote",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_customer_custody.ownership",
+     "text"
+    ],
+    [
+     "column",
+     "sales_customer_custody.stage",
+     "text"
+    ],
+    [
+     "column",
+     "sales_customer_custody.karigar_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody.revision",
+     "integer"
+    ],
+    [
+     "column",
+     "sales_customer_custody.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_customer_custody.updated_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_customer_custody_events.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody_events.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody_events.custody_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody_events.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody_events.action",
+     "text"
+    ],
+    [
+     "column",
+     "sales_customer_custody_events.request",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_customer_custody_events.result",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_customer_custody_events.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_customer_service_invoices.custody_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_service_invoices.visit_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_service_invoices.invoice_line_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_service_invoices.event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_service_invoices.source_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_customer_service_invoices.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "sales_v2_custody_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "d85cd7cdd2a1921927b693e4be582ef8|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_custody_read(uuid,uuid,uuid,uuid,uuid)",
+     "e695c0976b8b0d40841b294f1db0f5ee|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_service_items(uuid,uuid,uuid,uuid,date)",
+     "00d1f1824ed682061682c612462a1758|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_custody(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "dda2b5bdd139c79b64cb0feaa3f39352|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_finance(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "a600a03fd7a6a852963b6a2ec22a3b27|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "9b2e3a8e8742ccb1e5ded976977d475e|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 30,
+   "phase": "forward",
+   "file": "20261123085929_sales_v2_reference_versions.sql",
+   "version": "20261123085929",
+   "name": "sales_v2_reference_versions",
+   "sha256": "1968ba6264db0a8f663039cc36d9e48fb542d92ea94cbd9ca300e573368ba2ee",
+   "recordedSha256": "c08ee863294b1cb617e7fafb989cdf52381346354ff7b1eef755711f246b470f",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "sales_order_production_impacts",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_order_reference_assets",
+     "r"
+    ],
+    [
+     "column",
+     "sales_order_production_impacts.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_production_impacts.operation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_production_impacts.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_production_impacts.line_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_production_impacts.allocation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_production_impacts.production_order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_production_impacts.source_revision",
+     "integer"
+    ],
+    [
+     "column",
+     "sales_order_production_impacts.new_revision",
+     "integer"
+    ],
+    [
+     "column",
+     "sales_order_production_impacts.original_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_order_production_impacts.requested_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_order_production_impacts.status",
+     "text"
+    ],
+    [
+     "column",
+     "sales_order_production_impacts.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_production_impacts.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_order_reference_assets.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_reference_assets.line_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_reference_assets.asset_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_reference_assets.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_reference_assets.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_reference_assets.first_revision",
+     "integer"
+    ],
+    [
+     "column",
+     "sales_order_reference_assets.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_reference_assets.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "keep_sales_reference_original()",
+     "e707e081fe9730755ef668f1b86a0b9a|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_order_before_v2_fulfilment(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+     "57077d159cac42382f4d3fac90cc6621|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_order_before_v2_references(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+     "333fe72817afa9cdb790b83476819788|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_order_command(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+     "9142cddc702259ba4f0ce42103d7e1af|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_impact(uuid,uuid,uuid,uuid,jsonb)",
+     "79029fd740eeed0c0d5a3d6d8690e696|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_overview(uuid,uuid,uuid,uuid,uuid)",
+     "e97b9326454cf0ac8b9e3b4156d2abb0|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_reference_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|null"
+    ]
+   ]
+  },
+  {
+   "order": 31,
+   "phase": "forward",
+   "file": "20261123122428_sales_v2_purchase_candidate_paging.sql",
+   "version": "20261123122428",
+   "name": "sales_v2_purchase_candidate_paging",
+   "sha256": "472121d60671c16d9669a2e62652e0172293db22262c4b51455fa247286dab54",
+   "recordedSha256": "21919548ca371be9d5421d5b18539cdf8cf2a01551373f0d3f148f5ccd671948",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_purchase_candidates_page(uuid,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+     "5e820d8e88314357bd412acf9e3f8753|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 32,
+   "phase": "forward",
+   "file": "20261123195359_sales_v2_invoice_index.sql",
+   "version": "20261123195359",
+   "name": "sales_v2_invoice_index",
+   "sha256": "b42f93187ab15d485361a389d74da5cb4728e9581bf3bd42c61cbec2444dd726",
+   "recordedSha256": "f53fe5e2196fda7221ae0fe525d925a01a9c2018a7bb9feeb15c9943f554d738",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_invoice_index(uuid,uuid,uuid,uuid,text,text,integer,integer)",
+     "2bc7fed8a38facddb8d2d1b779eef50a|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 33,
+   "phase": "forward",
+   "file": "20261123203427_sales_v2_collection_documents.sql",
+   "version": "20261123203427",
+   "name": "sales_v2_collection_documents",
+   "sha256": "4ab9f4016bca9e94a241451e3cffa808a86154bc9c0c7e957381a19b57e5226d",
+   "recordedSha256": "0c25d9e3ad830063444ff13ca03d4ce73ecb0d50f0c9e79a281fec0f557b517b",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "sales_collection_documents",
+     "r"
+    ],
+    [
+     "column",
+     "sales_collection_documents.event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_collection_documents.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_collection_documents.business_group_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_collection_documents.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_collection_documents.visit_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_collection_documents.reference",
+     "text"
+    ],
+    [
+     "column",
+     "sales_collection_documents.accounting_date",
+     "date"
+    ],
+    [
+     "column",
+     "sales_collection_documents.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_collection_documents.due_before",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_collection_documents.due_after",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_collection_documents.actual_received_total",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_collection_documents.snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_collection_documents.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_collection_documents.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "sales_collection_reject_mutation()",
+     "c836df7a918e7662cf19ccab2c6bbc64|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_collections(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "9b2e3a8e8742ccb1e5ded976977d475e|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "557d8fc00029a376175b7d52477f4e5a|true|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 34,
+   "phase": "forward",
+   "file": "20261123215819_sales_v2_order_worklist.sql",
+   "version": "20261123215819",
+   "name": "sales_v2_order_worklist",
+   "sha256": "26ba589f7e49db7c8f3d109c2e69943b24cdc8adbb4402ecf5ce5e34090a1b93",
+   "recordedSha256": "0ce058b1e4895449c8d82083f636391cedf86488727a5cb4d40c7caff43902af",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_draft_worklist(uuid,uuid,uuid,uuid,text,integer,boolean,uuid,boolean,jsonb)",
+     "899f4bd1a945e7e3d1751ede2aff9867|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_work_state(uuid,uuid,uuid,uuid,uuid)",
+     "f7faec98d1036aed2301e6cc23c28193|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_worklist(uuid,uuid,uuid,uuid,text,jsonb,integer)",
+     "adf907b2acca2d79621825d1786cad17|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 35,
+   "phase": "forward",
+   "file": "20261123223000_vision_independent_review_dataset.sql",
+   "version": "20261123223000",
+   "name": "vision_independent_review_dataset",
+   "sha256": "ba45bc1cc8d8cf826b6b4af248912e9ac91ce44ae6c88621c50ce4348582b563",
+   "recordedSha256": "fea7eb46dc9066e2746a38a9a74b1310ba0972dddb15f7d73a703c21b486be11",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "vision_eval_source_events",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_motif_review_adjudications",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_motif_review_decisions",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_motif_review_sessions",
+     "r"
+    ],
+    [
+     "relation",
+     "vision_motif_suggestion_exposures",
+     "r"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.reference_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.source_pin",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.kind",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.evidence_kind",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.garment_source_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.garment_source",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.authorization_reference",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.design_family_id",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.condition",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.actor_role",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.idempotency_key",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.request_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_eval_source_events.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_review_adjudications.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_adjudications.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_adjudications.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_adjudications.reference_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_adjudications.decision_ids",
+     "uuid[]"
+    ],
+    [
+     "column",
+     "vision_motif_review_adjudications.selected_decision_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_adjudications.source_pin",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_motif_review_adjudications.adjudicator_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_adjudications.adjudicator_role",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_review_adjudications.rationale",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_review_adjudications.idempotency_key",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_review_adjudications.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.session_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.reference_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.reviewer_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.reviewer_role",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.source_pin",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.decision",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.human_description",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.identity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.identity_revision",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.model_suggestions_visible",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.prior_label_visible",
+     "boolean"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.label_independence",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.request_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_review_decisions.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_review_sessions.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_sessions.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_sessions.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_sessions.reference_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_sessions.reviewer_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_review_sessions.reviewer_role",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_review_sessions.source_pin",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_motif_review_sessions.idempotency_key",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_review_sessions.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "vision_motif_suggestion_exposures.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_suggestion_exposures.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_suggestion_exposures.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_suggestion_exposures.reviewer_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_suggestion_exposures.asset_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_suggestion_exposures.observation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_motif_suggestion_exposures.observation_revision",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_motif_suggestion_exposures.kind",
+     "text"
+    ],
+    [
+     "column",
+     "vision_motif_suggestion_exposures.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "adjudicate_motif_review(uuid,uuid,uuid,text,uuid,uuid,uuid[],text,text)",
+     "e92255fe1840e45f59cbcfc69453eba2|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "begin_blinded_motif_review(uuid,uuid,uuid,text,uuid,text)",
+     "ffb93360dcba0332206faafc9487bce0|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "decide_blinded_motif_review(uuid,uuid,uuid,text,uuid,jsonb)",
+     "97d67dc3f9ea8cc46996510071fd8c1a|true|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "eval_source_authorization_for_item(uuid,uuid,uuid,jsonb)",
+     "57327ce3e574b48f2a0ee1deb4dcae36|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "list_blinded_motif_references(uuid,uuid,uuid,text)",
+     "b6aae4192cc1f58cc7bc03b4fc826290|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "load_real_garment_dataset_sources(uuid,uuid,uuid,text,uuid[])",
+     "f5c5a2e2342b07ee25ae699591df5432|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "load_verified_evaluation_phase7_previous(uuid,uuid,uuid,text,text)",
+     "24304d2faf2b74878755db447d910edb|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "load_verified_evaluation(uuid,uuid,uuid,text,text)",
+     "38d4db8c1b1d219c0107a4ed7f0e2ebd|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "motif_review_source_pin(uuid,uuid,uuid)",
+     "3b63c47bfc01efdb2bd8504bccb4f876|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "motif_reviewer_prior_label_visible(uuid,uuid,uuid,text)",
+     "e003491990b83d58039e17e9b3cfce41|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "publish_verified_manifest_phase7_previous(uuid,uuid,uuid,text,text,jsonb)",
+     "3a536f1704f77b32acd1bedef6d19fa7|true|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "publish_verified_manifest(uuid,uuid,uuid,text,text,jsonb)",
+     "12f7b3c8f164acfead7fcefc2b00c266|true|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "read_eval_source_authorization(uuid,uuid,uuid)",
+     "562014322ab4adada8d7557f85ad8629|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "read_motif_identities_phase7_previous(uuid,uuid,text,uuid)",
+     "f5a42bed8d2b12c7d4ca44143085ec8f|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "read_motif_identities(uuid,uuid,text,uuid)",
+     "c9defbf6a76acbd1897a9ba4eb10f465|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "read_motif_review_for_reviewer(uuid,uuid,uuid,text,uuid)",
+     "280671c50dd30e172e36bae4ac0e148a|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "read_motif_review_provenance(uuid,uuid,uuid)",
+     "ca5c2ac631960d0b378f01963ef1a3fb|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "record_motif_suggestion_exposure(uuid,uuid,uuid,uuid,uuid,text)",
+     "f9d8dc56d4bd01af18213aa1a4194487|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "record_real_garment_source(uuid,uuid,uuid,text,uuid,text,jsonb)",
+     "ae3e6f588ad554eb149ba223a6bfe974|true|[\"search_path=public, extensions\"]"
+    ],
+    [
+     "function",
+     "retrieve_motif_snapshot_phase7_previous(uuid,uuid,text,uuid,text,uuid,uuid)",
+     "9567d67174e4bbcb3850985de1e6c8f1|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "retrieve_motif_snapshot(uuid,uuid,text,uuid,text,uuid,uuid)",
+     "fb3cf42edca12b42b42118a2aef15d67|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 36,
+   "phase": "forward",
+   "file": "20261123223154_sales_v2_exact_variant_checkout.sql",
+   "version": "20261123223154",
+   "name": "sales_v2_exact_variant_checkout",
+   "sha256": "0274a79fb89f755489d9ee0d22c34eb8459e9b2cc371a826325f5ca237d8dd07",
+   "recordedSha256": "5b07f2496c18fa3a699a4242aeec0e48e7c4eedaba42f064b2f8dff67f95f021",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "function",
+     "sales_v2_variant_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_variants(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "557d8fc00029a376175b7d52477f4e5a|true|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "f214c80906ac570fb0cc7f53d6e4621d|true|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 37,
+   "phase": "forward",
+   "file": "20261123224000_vision_worker_execution_evidence.sql",
+   "version": "20261123224000",
+   "name": "vision_worker_execution_evidence",
+   "sha256": "1bf851c3e88dd660f5ed888474830c3f76e0d1a0f45a7cd0d1c71257298d66bf",
+   "recordedSha256": "5e722854544ae6598b85b83adbffe69c07d78690f918e784f137bd122748968f",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "vision_model_execution_evidence",
+     "r"
+    ],
+    [
+     "column",
+     "vision_model_execution_evidence.execution_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_model_execution_evidence.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_model_execution_evidence.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_model_execution_evidence.job_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_model_execution_evidence.attempt",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_model_execution_evidence.observation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "vision_model_execution_evidence.revision",
+     "integer"
+    ],
+    [
+     "column",
+     "vision_model_execution_evidence.original_sha256",
+     "text"
+    ],
+    [
+     "column",
+     "vision_model_execution_evidence.status",
+     "text"
+    ],
+    [
+     "column",
+     "vision_model_execution_evidence.document",
+     "jsonb"
+    ],
+    [
+     "column",
+     "vision_model_execution_evidence.recorded_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "append_worker_model_execution()",
+     "3df8dd080230d3cab3dac5c794262742|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "load_reference_evidence_phase7_review(uuid,uuid,uuid)",
+     "2eb88f5776a24570a2e1d64b8ef560ea|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "load_reference_evidence(uuid,uuid,uuid)",
+     "1d6e040af7a773c447cadfaabca39612|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "reject_model_execution_mutation()",
+     "01a6411f1204ace8edc57c3252b4fb22|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 38,
+   "phase": "forward",
+   "file": "20261123233955_sales_v2_initial_order_advance.sql",
+   "version": "20261123233955",
+   "name": "sales_v2_initial_order_advance",
+   "sha256": "63ae06e7d0a4fce4600ff680993240fe897be4762e1799b88c6d2344810c4dd0",
+   "recordedSha256": "4619c37c2aca114b06ef6a037b2ae4a185aa8fb4517e7d33702ee508a5a7bf64",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "sales_order_initial_receipt_operations",
+     "r"
+    ],
+    [
+     "column",
+     "sales_order_initial_receipt_operations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_initial_receipt_operations.operation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_initial_receipt_operations.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_initial_receipt_operations.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_initial_receipt_operations.request",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_order_initial_receipt_operations.result",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_order_initial_receipt_operations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "sales_v2_initial_advance_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_with_initial_advance(uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "2f148a56eb95c245cacf5c9c313f47c9|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 39,
+   "phase": "forward",
+   "file": "20261123235900_security_client_role_baseline.sql",
+   "version": "20261123235900",
+   "name": "security_client_role_baseline",
+   "sha256": "c32e99f3c8174851b2b944034c6de891aff01b2dc7160830c3797831dca2cfdd",
+   "recordedSha256": "355e3e302496c3efb7287b1da7e87cdffa06b3d204e5092d592d2124f4edfe83",
+   "baselineStatus": "NO_CATALOG_SIGNAL",
+   "items": []
+  },
+  {
+   "order": 40,
+   "phase": "forward",
+   "file": "20261124002517_sales_v2_receipt_price_binding.sql",
+   "version": "20261124002517",
+   "name": "sales_v2_receipt_price_binding",
+   "sha256": "c877df1eb2df9d55e4f7e8820cc13b9b6fdaa40216c6d4a0d4951c41d079ad44",
+   "recordedSha256": "3ab548e79e185d6d0d02ea37d0d0192a143f92e317b3f116745d743296c3cec6",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "retail_stock_rows_v2(uuid,uuid,uuid,uuid,text)",
+     "1a643b226e5a59061fa9fc4df270909c|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_check_receipt_price()",
+     "9ce4714011caf12189ed8e7b14e3c56f|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 41,
+   "phase": "forward",
+   "file": "20261124004435_sales_v2_initial_receipt_date_boundary.sql",
+   "version": "20261124004435",
+   "name": "sales_v2_initial_receipt_date_boundary",
+   "sha256": "72c5bec988b05ccdfff0d584aa376de968025034d7edc5ce525f841bdf034527",
+   "recordedSha256": "dbffba9148ca4f94735aa480aa52aa774a84c07c73984a0f29a580a92be078a1",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "9127bbd2c4bd03013d90baad6a7e326d|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_with_initial_advance(uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "2b29043ccb7c68827df4466da0cdc10a|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 42,
+   "phase": "forward",
+   "file": "20261124010020_sales_v2_order_attachments.sql",
+   "version": "20261124010020",
+   "name": "sales_v2_order_attachments",
+   "sha256": "6359d1b2513adcd57b9c5e37218e7913ea4094172e150098bb1cef218ab411c7",
+   "recordedSha256": "fe17bbd844735d2b59c2d8526278c16fffbe6bec7df5de08187c1275016c2184",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "sales_order_attachment_claims",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_order_attachments",
+     "r"
+    ],
+    [
+     "column",
+     "sales_order_attachment_claims.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_attachment_claims.line_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_attachment_claims.asset_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_attachment_claims.first_revision",
+     "integer"
+    ],
+    [
+     "column",
+     "sales_order_attachment_claims.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_order_attachments.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_attachments.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_attachments.business_group_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_attachments.entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_attachments.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_attachments.line_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_attachments.uploaded_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_attachments.kind",
+     "text"
+    ],
+    [
+     "column",
+     "sales_order_attachments.mime",
+     "text"
+    ],
+    [
+     "column",
+     "sales_order_attachments.name",
+     "text"
+    ],
+    [
+     "column",
+     "sales_order_attachments.size",
+     "integer"
+    ],
+    [
+     "column",
+     "sales_order_attachments.sha256",
+     "text"
+    ],
+    [
+     "column",
+     "sales_order_attachments.object_path",
+     "text"
+    ],
+    [
+     "column",
+     "sales_order_attachments.status",
+     "text"
+    ],
+    [
+     "column",
+     "sales_order_attachments.local_fixture_bytes",
+     "text"
+    ],
+    [
+     "column",
+     "sales_order_attachments.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "sales_order_before_v2_fulfilment(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+     "c0ec11da0423dec7ef22f17a49865cdf|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_order_command(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+     "10067f5c7c007def2f63c0407faee365|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_attachment_reserve(uuid,uuid,uuid,uuid,jsonb)",
+     "895c9bfce5071e35c48174635647d1d9|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_attachment_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_keep_attachment()",
+     "9d7d041b472a1590321235655818eb02|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_impact(uuid,uuid,uuid,uuid,jsonb)",
+     "3eb16c34bb02608c062f0bd9541a610a|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 43,
+   "phase": "forward",
+   "file": "20261124010625_sales_v2_optional_receipt_reference.sql",
+   "version": "20261124010625",
+   "name": "sales_v2_optional_receipt_reference",
+   "sha256": "784203667b10afa94cf8448ff6f5c706f6d4bad9310cae09251421904ad16552",
+   "recordedSha256": "604703323257f27b93b716cfa769d587a0279670538f86ebbbd8114a92067581",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "a49af85b14b8507b559e73003b485644|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 44,
+   "phase": "forward",
+   "file": "20261124011425_sales_v2_kept_unit_corrections.sql",
+   "version": "20261124011425",
+   "name": "sales_v2_kept_unit_corrections",
+   "sha256": "b5e3f2f7847ae68e8afab89023ee9a7b116fd01a5c6d6c602443d3fb1269c02d",
+   "recordedSha256": "831a86ba2dbd9af284fae09964cdf9f3e2ad6893a274ab68c1f6c6db75181589",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "function",
+     "capture_sales_return_tax()",
+     "3a3111534f721a3342b5c3b692b4252c|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_refund_obligation(uuid,uuid,uuid,uuid,uuid,numeric,text)",
+     "9e1f463690ffec5d281d8ee3dac5f657|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_adjust_amount(uuid,uuid,uuid,uuid,uuid,uuid,jsonb,jsonb)",
+     "28d6625c18757a096852fd69d26d5277|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_financial_state(uuid,uuid,uuid,uuid,uuid)",
+     "946bcce5fad8db5cd024ccd280db1bd5|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_remaining_basis(uuid,uuid,uuid,uuid,uuid)",
+     "57dff38d9a13ae5450803cb68b718440|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_return_line_amount(uuid,uuid,uuid,uuid,uuid,uuid,numeric)",
+     "1a3928e178a534ea765b9d281d0b771b|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_tax_components(jsonb,uuid)",
+     "d0be646ebdf46993a2dcd7a2adf2e870|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_finance(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "33e5553d9081958a9ae73c0123e8415f|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_fulfilment(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "68b3756c8c0a93be62b61513326eaf69|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 45,
+   "phase": "forward",
+   "file": "20261124012836_sales_v2_order_plan_overview.sql",
+   "version": "20261124012836",
+   "name": "sales_v2_order_plan_overview",
+   "sha256": "1122a7fdc4addc49b71b38eccd5859d136b4a531c611af70ed676b75973c4c5b",
+   "recordedSha256": "36c53e24c6d56c17754e8934fe1ddf84923e782b3850e2e704f77a15464e0d73",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "production_source_plan_page(uuid,uuid,uuid,uuid,uuid,integer)",
+     "5f9550b74cac8fb2787cb6405003764d|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_overview(uuid,uuid,uuid,uuid,uuid)",
+     "363aed60c8278dda181ff45268c5407a|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 46,
+   "phase": "forward",
+   "file": "20261124015755_sales_v2_planned_instruction_snapshot.sql",
+   "version": "20261124015755",
+   "name": "sales_v2_planned_instruction_snapshot",
+   "sha256": "5f84fed197b0a54352855729e376dfb01e58131cb3f794827f31cd74254830aa",
+   "recordedSha256": "ca7e24d6e05d6b10454aa9e94c3b3f23402fda890fbbdcff611fa70ceb66a089",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "plan_production_lines(uuid,uuid,uuid,uuid,uuid,text,text,text,jsonb)",
+     "45cb6cb6e4e3f9f7e967aa90c0d171a6|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "production_planned_instruction_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 47,
+   "phase": "forward",
+   "file": "20261124023934_more_approved_business_details.sql",
+   "version": "20261124023934",
+   "name": "more_approved_business_details",
+   "sha256": "24d2ab1bd16168caacf163104338fcbcf6d56efbf235a85be74b58be8da74554",
+   "recordedSha256": "a88b6e32cdd4452a84596adc97444a8c45337c9f2af44f1defe3d2d33d9fc3b4",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "business_profile_operations",
+     "r"
+    ],
+    [
+     "column",
+     "business_groups.details_revision",
+     "bigint"
+    ],
+    [
+     "column",
+     "business_profile_operations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "business_profile_operations.operation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "business_profile_operations.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "business_profile_operations.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "business_profile_operations.request",
+     "jsonb"
+    ],
+    [
+     "column",
+     "business_profile_operations.before_value",
+     "jsonb"
+    ],
+    [
+     "column",
+     "business_profile_operations.result",
+     "jsonb"
+    ],
+    [
+     "column",
+     "business_profile_operations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "company_entities.default_godown_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "company_entities.gst_status",
+     "text"
+    ],
+    [
+     "column",
+     "company_entities.billing_state_code",
+     "text"
+    ],
+    [
+     "function",
+     "more_business_profile(uuid,uuid,uuid,uuid)",
+     "bbb5d89bcd258c41cce34ca49040771a|false|[\"search_path=public, pg_temp\"]"
+    ],
+    [
+     "function",
+     "save_more_business_profile(uuid,uuid,uuid,uuid,uuid,bigint,jsonb)",
+     "7988fea6397b1ce91ecb0546a781f47f|false|[\"search_path=public, pg_temp\"]"
+    ]
+   ]
+  },
+  {
+   "order": 48,
+   "phase": "forward",
+   "file": "20261124024215_more_read_models.sql",
+   "version": "20261124024215",
+   "name": "more_read_models",
+   "sha256": "e246abdd9baee225353d613c2900fea94b2bbede7a314c79a71a6aa51541aa13",
+   "recordedSha256": "3e765939f75df7a13149757b572870deb16609941fd241b9d470bdeda505d0b7",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "more_employee_history(uuid,uuid,uuid,integer)",
+     "483953b70c57e14e22520fd41c633772|false|[\"search_path=public, pg_temp\"]"
+    ],
+    [
+     "function",
+     "more_location_stock(uuid,uuid,uuid,text,integer)",
+     "924dcfc911a00b2bdfe1df85a0b857fb|false|[\"search_path=public, pg_temp\"]"
+    ],
+    [
+     "function",
+     "more_movement_history(uuid,uuid,uuid,uuid,text,integer)",
+     "c7873bdef12e2ba6f36e4466cac2a0fb|false|[\"search_path=public, pg_temp\"]"
+    ],
+    [
+     "function",
+     "more_production_register(uuid,uuid,uuid,text,text,integer)",
+     "d47f9cf598be4227bf771e88a81f6696|false|[\"search_path=public, pg_temp\"]"
+    ],
+    [
+     "function",
+     "more_sales_invoices(uuid,uuid,uuid,text,integer)",
+     "dffb4ed46fdbfe921fb5f732b7eaff3c|false|[\"search_path=public, pg_temp\"]"
+    ],
+    [
+     "function",
+     "more_stock_journey(uuid,uuid,uuid)",
+     "8dcbae438ca360b212aa6f71994191da|false|[\"search_path=public, pg_temp\"]"
+    ],
+    [
+     "function",
+     "more_variant_facts(uuid,uuid,uuid)",
+     "d1b73ece259540c4cb444731469db07d|false|[\"search_path=public, pg_temp\"]"
+    ],
+    [
+     "function",
+     "more_worker_records(uuid,uuid,uuid,integer)",
+     "ea193b519c5e708e1eb4f7a319000e61|false|[\"search_path=public, pg_temp\"]"
+    ]
+   ]
+  },
+  {
+   "order": 49,
+   "phase": "forward",
+   "file": "20261124025802_sales_v2_cancellation_review.sql",
+   "version": "20261124025802",
+   "name": "sales_v2_cancellation_review",
+   "sha256": "4f9178fd4d1077da07b060f45687a4d8fbb92e2d0c0b448daf20b939d2b3c500",
+   "recordedSha256": "cae2fd83ac19acd3996ebebf9764ade64afdf9234f318f11e6ab7a58cced8ce5",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "function",
+     "sales_order_command(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+     "190536fedd0f74fabd178d590b101ceb|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_cancellation_review(uuid,uuid,uuid,uuid,uuid)",
+     "9465880b9f85a678e9ab0b6b50e5b3dc|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_cancellation_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 50,
+   "phase": "forward",
+   "file": "20261124030026_more_contact_audit.sql",
+   "version": "20261124030026",
+   "name": "more_contact_audit",
+   "sha256": "13efc2cbe68fe90e73a80bdc6985bc2fa604d3dcc90bec905788f941f18d2634",
+   "recordedSha256": "7b8bf0be631e0b52831cb91200d096cb607e0a3a88fb9a52fc10f38fbb9ed8a0",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "more_contact_operations",
+     "r"
+    ],
+    [
+     "column",
+     "external_parties.supplier_code",
+     "text"
+    ],
+    [
+     "column",
+     "more_contact_operations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "more_contact_operations.operation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "more_contact_operations.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "more_contact_operations.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "more_contact_operations.party_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "more_contact_operations.request",
+     "jsonb"
+    ],
+    [
+     "column",
+     "more_contact_operations.before_value",
+     "jsonb"
+    ],
+    [
+     "column",
+     "more_contact_operations.result",
+     "jsonb"
+    ],
+    [
+     "column",
+     "more_contact_operations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "more_contact_candidates(uuid,text,text,text)",
+     "75e986415710155cbfa5957bd32c1a8e|false|[\"search_path=public, pg_temp\"]"
+    ],
+    [
+     "function",
+     "more_contact_phone_key(text)",
+     "9a909aba4691a85ce7e68d6fa449bfe1|false|[\"search_path=public, pg_temp\"]"
+    ],
+    [
+     "function",
+     "save_more_contact(uuid,uuid,uuid,uuid,uuid,uuid,text,text,jsonb,text,jsonb)",
+     "e939ce841d91e079ab900883a287a1a8|false|[\"search_path=public, pg_temp\"]"
+    ]
+   ]
+  },
+  {
+   "order": 51,
+   "phase": "forward",
+   "file": "20261124032337_sales_v2_fulfilment_source_projection.sql",
+   "version": "20261124032337",
+   "name": "sales_v2_fulfilment_source_projection",
+   "sha256": "2556f50cabf2666697afad8506826b563260dab4f358f96d3ffa372a56b7e72b",
+   "recordedSha256": "8433360356ee1136dbf5f7f239a707d3d872f618954056205ebe5351ba2cbc9e",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_order_fulfilment(uuid,uuid,uuid,uuid,uuid)",
+     "241295e8aa384a164131cf941a5f243e|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_invoice_page(uuid,uuid,uuid,uuid,uuid,integer)",
+     "4bef13d3325915bb5b230bd422767df4|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 52,
+   "phase": "forward",
+   "file": "20261124033122_more_future_price_guard.sql",
+   "version": "20261124033122",
+   "name": "more_future_price_guard",
+   "sha256": "35f81070b3d49b572931816027e391227d27b167399a0dc27e94e7c1811b7c8e",
+   "recordedSha256": "821b45231f434337bec78d295ce5269fde84c49eedac7a684829cfdc74528f52",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "function",
+     "item_master_command_before_code(uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "f9066fc8ef05057b8411c0d34773f086|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "item_master_context(uuid,uuid,uuid,uuid)",
+     "65d914f8f61040cc5ac23743e33349e0|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 53,
+   "phase": "forward",
+   "file": "20261124040914_sales_v2_handover_confirmation.sql",
+   "version": "20261124040914",
+   "name": "sales_v2_handover_confirmation",
+   "sha256": "ceda82abd65d392e47126ea4244af770f66e1b6b7357ac712961979ab46e8002",
+   "recordedSha256": "8d920007c723d2719b5b6785e4006cc689783d7b02d63ce650cc81b52a56e3ba",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_handover_confirmation_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_fulfilment(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "432c7eb5cf24b909ac828c7dcc763b2a|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 54,
+   "phase": "forward",
+   "file": "20261124044756_sales_v2_held_delivery_choice.sql",
+   "version": "20261124044756",
+   "name": "sales_v2_held_delivery_choice",
+   "sha256": "bf0c3f2389dbc5bab18e33006d8465abafe2ade7c75d95a8851d38e4fe51854f",
+   "recordedSha256": "387ea78b5b3ab6a0521cf1014e440de9a9ecd32bfd27e34c0af1fb8b5e3fcdc0",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "f76de641c2bed511f8856e5d13ea714d|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_held_delivery_choice_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 55,
+   "phase": "forward",
+   "file": "20261124050104_sales_v2_reservation_balances.sql",
+   "version": "20261124050104",
+   "name": "sales_v2_reservation_balances",
+   "sha256": "075a5cb875134e20d08cfcab5b9e505121bbcae6d939202e8c49dcd43a628bb0",
+   "recordedSha256": "61a482a955f495e57572be8a1f3fa02ec9fa0e55e044a9ff4bc0b73a732c89a6",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "column",
+     "sales_order_reservations.invoiced_quantity",
+     "numeric"
+    ],
+    [
+     "function",
+     "sales_order_before_v2_references(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+     "d66945b43791d159307aaf77c9dc6c79|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "ba25a55589bf16f1c79cf94fd85eb206|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_fulfilment(uuid,uuid,uuid,uuid,uuid)",
+     "f8eeb7151e0b0dacd38bde3ab0416c65|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_overview(uuid,uuid,uuid,uuid,uuid)",
+     "c0fea055b87fbbb5ee623753065f5372|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_work_state(uuid,uuid,uuid,uuid,uuid)",
+     "44bb0ea0706b1fd6b6a4a5c2fdfd3861|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_reservation_balance_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_custody(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "26d141cb12102673d0ae0af2db15a767|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 56,
+   "phase": "forward",
+   "file": "20261124051529_sales_v2_order_advance_ledger.sql",
+   "version": "20261124051529",
+   "name": "sales_v2_order_advance_ledger",
+   "sha256": "4b6a8f9938314a1322e3ee0ce2da0e64d4846b24fcb57d629166e9963522aecf",
+   "recordedSha256": "681e2f8411f54037d53fabafae833972b0bfb6b62d58e400b90fdd26414c7151",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_order_advance_page(uuid,uuid,uuid,uuid,uuid,integer)",
+     "179c73b12143354089fa9a32ca1d169f|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 57,
+   "phase": "forward",
+   "file": "20261124053318_sales_v2_reserved_checkout_guards.sql",
+   "version": "20261124053318",
+   "name": "sales_v2_reserved_checkout_guards",
+   "sha256": "d5227d3b9e4ac21a3c332d9d6e48bf49677aafce9a4fea2fa5b043aafc75a8a5",
+   "recordedSha256": "36f032c59e32d9822694134d4330797f24ea15b763d24df4999e5c456f9416e0",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_order_fulfilment(uuid,uuid,uuid,uuid,uuid)",
+     "e461c3917ed97bbd81fc6975cec973f1|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_custody(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "beb4b31cd17360210921c13a64cc9ca6|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 58,
+   "phase": "forward",
+   "file": "20261124054558_sales_v2_quantity_unit_aliases.sql",
+   "version": "20261124054558",
+   "name": "sales_v2_quantity_unit_aliases",
+   "sha256": "0fa46309824347753f8f99b40056bf79c6ef06ed3dd94b0987874b0c6411d152",
+   "recordedSha256": "19236b9ac57769d80094e7db48cf86c17c036376ff3021cc8160f1c29f7e2b7e",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "function",
+     "plan_production_lines(uuid,uuid,uuid,uuid,uuid,text,text,text,jsonb)",
+     "ae74c027658a06572f06ac3ea362d4ab|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "production_plan_allocation_guard()",
+     "9819fcf503457e5aa2918b5f86fa6163|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_order_before_v2_fulfilment(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+     "529a48414777978d493e1840706fb9fe|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "fe807184c17063f831978f8f8b12fe34|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_fulfilment(uuid,uuid,uuid,uuid,uuid)",
+     "56ca963bb37c45f8815214806c27dcb8|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_work_state(uuid,uuid,uuid,uuid,uuid)",
+     "6c1b9bdfbc87c9b4c62e85dff147137a|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_quantity_unit(text)",
+     "817240392e7357e286a78140b7711123|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_custody(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "5f122bd252e5fbed94b24ea79414db97|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "edf8f912e16314912194c9819d7e7961|true|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 59,
+   "phase": "forward",
+   "file": "20261124061409_sales_v2_order_piece_paging.sql",
+   "version": "20261124061409",
+   "name": "sales_v2_order_piece_paging",
+   "sha256": "64dbfbe59e7a38a67b0a3dcfb4648b23f5e78a73c37af9eca7d3382035bed60b",
+   "recordedSha256": "00e8ebdb12157af88ede695bd942c813acb2fdf48bf4db0eba1348e8a06f2e5b",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_order_fulfilment(uuid,uuid,uuid,uuid,uuid)",
+     "e799a00dd862475dcd08a88afb1299ec|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_pieces_page(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,uuid,integer,integer,text)",
+     "9eb10721d18051df76da615906b33994|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 60,
+   "phase": "forward",
+   "file": "20261124064044_sales_v2_optional_refund_reference.sql",
+   "version": "20261124064044",
+   "name": "sales_v2_optional_refund_reference",
+   "sha256": "2af485a397dd203536552e063dd5ee04f205f16cab728557537f2696e9392b68",
+   "recordedSha256": "8fa8463eee59ed6c602b8999ef694ae9bfec79101c2eb19a92540433b56e64f3",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_adjust_amount(uuid,uuid,uuid,uuid,uuid,uuid,jsonb,jsonb)",
+     "5bafff03c33127da1e84015056bf2ecc|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_optional_refund_reference_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_fulfilment(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "1f1497c702f1e2864eebd4acdd78cd7e|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 61,
+   "phase": "forward",
+   "file": "20261124064935_sales_v2_return_documents.sql",
+   "version": "20261124064935",
+   "name": "sales_v2_return_documents",
+   "sha256": "602d0987d31cbda91570321d304237ad4243ddf34821f95a52e4354019389206",
+   "recordedSha256": "3c49fe3f5337715474e2741f18c1cf88410036a6b31d82af2d31434c11698745",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "sales_refund_documents",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_return_documents",
+     "r"
+    ],
+    [
+     "column",
+     "sales_refund_documents.operation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_refund_documents.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_refund_documents.business_group_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_refund_documents.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_refund_documents.visit_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_refund_documents.payable_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_refund_documents.reference",
+     "text"
+    ],
+    [
+     "column",
+     "sales_refund_documents.accounting_date",
+     "date"
+    ],
+    [
+     "column",
+     "sales_refund_documents.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_refund_documents.snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_refund_documents.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_refund_documents.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_return_documents.event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_return_documents.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_return_documents.business_group_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_return_documents.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_return_documents.visit_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_return_documents.reference",
+     "text"
+    ],
+    [
+     "column",
+     "sales_return_documents.accounting_date",
+     "date"
+    ],
+    [
+     "column",
+     "sales_return_documents.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_return_documents.outcome",
+     "text"
+    ],
+    [
+     "column",
+     "sales_return_documents.snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_return_documents.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_return_documents.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "sales_aftercare_document_reject_mutation()",
+     "8ce22563faaa43a51f0cea12badb8f75|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_capture_return_document(uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "d6d930de30b8398be50232494af79b0a|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_refund_before_v2_documents(uuid,uuid,uuid,uuid,uuid,uuid,uuid,integer,jsonb,date,boolean)",
+     "c70b84fc7bf6ad31ec5f1af02e58ce76|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_refund_payment_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,integer,jsonb,date,boolean)",
+     "551ca6712c30158af5eae7d4df384d9d|true|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_refund_state_before_v2_documents(uuid,uuid,uuid,uuid,uuid,integer)",
+     "c785e43498686e28a77103a1029a4ca6|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_refund_state(uuid,uuid,uuid,uuid,uuid,integer)",
+     "e95716c44f787b3edd80f84f6fa38592|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_exchange_links(uuid,uuid,uuid,uuid,uuid,integer)",
+     "8a8e46cb6064e93cde0ca9c7d7c3d3a6|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_fulfilment(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "fffa4cdcc2040a66d7f2fb116f83b770|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 62,
+   "phase": "forward",
+   "file": "20261124072348_purchase_supplier_creation.sql",
+   "version": "20261124072348",
+   "name": "purchase_supplier_creation",
+   "sha256": "4ef6faead9de37c4940c25edc67e58629441c70101d689bcceab86500ac4e7cd",
+   "recordedSha256": "3ea4702318344bd2349255d7cbac0bfe3c8faef515d7e2b479e7f2e847dea6ff",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "purchase_create_supplier(uuid,uuid,uuid,uuid,text,text,text,text)",
+     "b216bb9b19b442b831fe39e3f2c2920d|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 63,
+   "phase": "forward",
+   "file": "20261124072533_sales_v2_aftercare_source_identity.sql",
+   "version": "20261124072533",
+   "name": "sales_v2_aftercare_source_identity",
+   "sha256": "f4533348283dd2476c1cacb1418c1ee470f271af67f06c45244bd925e9177c84",
+   "recordedSha256": "88eaf86183201892916fd0e9613871df65a5a0ac8fc1a697bff084a8adf9daec",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "sales_store_credit_document_allocations",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_store_credit_document_grants",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_store_credit_documents",
+     "r"
+    ],
+    [
+     "column",
+     "sales_store_credit_document_allocations.event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_store_credit_document_allocations.grant_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_store_credit_document_allocations.document_event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_store_credit_document_allocations.target_visit_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_store_credit_document_allocations.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_store_credit_document_allocations.accounting_date",
+     "date"
+    ],
+    [
+     "column",
+     "sales_store_credit_document_allocations.snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_store_credit_document_allocations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_store_credit_document_grants.grant_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_store_credit_document_grants.document_event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_store_credit_document_grants.kind",
+     "text"
+    ],
+    [
+     "column",
+     "sales_store_credit_document_grants.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_store_credit_documents.event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_store_credit_documents.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_store_credit_documents.business_group_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_store_credit_documents.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_store_credit_documents.customer_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_store_credit_documents.visit_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_store_credit_documents.reference",
+     "text"
+    ],
+    [
+     "column",
+     "sales_store_credit_documents.accounting_date",
+     "date"
+    ],
+    [
+     "column",
+     "sales_store_credit_documents.source_kind",
+     "text"
+    ],
+    [
+     "column",
+     "sales_store_credit_documents.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_store_credit_documents.snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_store_credit_documents.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_store_credit_documents.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "sales_capture_return_document(uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "e8f120e36e6a6abc575bb874dc8af48f|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_capture_store_credit_allocations(uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "2f22c66b3b8787ed1d9df1cce660e62e|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_capture_store_credit_document(uuid,uuid,uuid,uuid,uuid,uuid,text)",
+     "df9cd5a5187cf3a26e34b361e4921d6c|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_adjust_amount(uuid,uuid,uuid,uuid,uuid,uuid,jsonb,jsonb)",
+     "6cf3870509383eafee6240b6cf3c3278|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_customer_credits_before_documents(uuid,uuid,uuid,uuid,uuid)",
+     "98e116c286529d84d5f3db77d7bbb1a3|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_customer_credits(uuid,uuid,uuid,uuid,uuid)",
+     "f847bc354a5aa77d92443b0db729db8b|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_financial_state(uuid,uuid,uuid,uuid,uuid)",
+     "e2ee4d632dd9683b8273348656a40430|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_store_credit_history(uuid,uuid,uuid,uuid,uuid,uuid,integer)",
+     "4193aaca9ec92a64c65c143f381f7dc4|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_fulfilment(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "74ed2388d9969b442dd70cd1cf6d43eb|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 64,
+   "phase": "forward",
+   "file": "20261124073226_purchase_credit_evidence_targets.sql",
+   "version": "20261124073226",
+   "name": "purchase_credit_evidence_targets",
+   "sha256": "f2e35535e3f895019520906fe14ca1e6e9669a366f5ff45f53736ceea3db8f3f",
+   "recordedSha256": "6fac28d2f83010d75cac037283181b59bff0d153b85694067ffb039923909258",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "column",
+     "purchase_supplier_credit_files.adjustment_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "purchase_supplier_credit_notes.adjustment_id",
+     "uuid"
+    ],
+    [
+     "function",
+     "purchase_supplier_credit_link(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "311f8b62dc9dc22f9b4eb21a4c2f8382|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 65,
+   "phase": "forward",
+   "file": "20261124073300_production_preferred_worker_plan.sql",
+   "version": "20261124073300",
+   "name": "production_preferred_worker_plan",
+   "sha256": "57bac942b77a286ba5fbe0c84608b4054b04ec81a280137f05631a7a9d8436cc",
+   "recordedSha256": "1ad7671acfde8a957fb23438fa04b749996d175fe481bf731ba523fa931f82bb",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "plan_production_lines(uuid,uuid,uuid,uuid,uuid,text,text,text,jsonb)",
+     "773275b73982238b0e88213e09325444|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "production_planned_assignment_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 66,
+   "phase": "forward",
+   "file": "20261124075506_sales_v2_customer_custody_receipts.sql",
+   "version": "20261124075506",
+   "name": "sales_v2_customer_custody_receipts",
+   "sha256": "db28dd56d328332893402aeda66e0f84a507391e51b75143b3f629aaa7f0d1e0",
+   "recordedSha256": "75e0f1a658f637648cda1e42076248d7755b5bcc34da937ff7ad7b0353525924",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "sales_customer_custody_issue_receipts",
+     "r"
+    ],
+    [
+     "column",
+     "sales_customer_custody_issue_receipts.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody_issue_receipts.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody_issue_receipts.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody_issue_receipts.custody_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_customer_custody_issue_receipts.reference",
+     "text"
+    ],
+    [
+     "column",
+     "sales_customer_custody_issue_receipts.source_type",
+     "text"
+    ],
+    [
+     "column",
+     "sales_customer_custody_issue_receipts.snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_customer_custody_issue_receipts.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "sales_custody_issue_reference_guard()",
+     "86107838d1b989aad9b353452cd9ba56|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_custody_receipt_immutable()",
+     "3091986bf83395c728b90e74c609bec9|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_custody_before_receipt_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "d85cd7cdd2a1921927b693e4be582ef8|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_custody_before_receipt_read(uuid,uuid,uuid,uuid,uuid)",
+     "e695c0976b8b0d40841b294f1db0f5ee|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_custody_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "cc51c6913b25c4d35d289d5f2b415015|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_custody_read(uuid,uuid,uuid,uuid,uuid)",
+     "c9b671842b37f3284da8d33639815f05|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 67,
+   "phase": "forward",
+   "file": "20261124080359_sales_v2_checkout_collection_documents.sql",
+   "version": "20261124080359",
+   "name": "sales_v2_checkout_collection_documents",
+   "sha256": "2dd76f0e02ae1e08ea5dad88db256fbd2b0130c031efd2c670e3b571fc99bce6",
+   "recordedSha256": "af10008ca3f1d36401e37c082a14addc97ae9c2606282e9ba9cb4a8ed970c556",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_capture_checkout_collection(uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "bde4d0be964c6a0cd2c57776b5ed9c07|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_fulfilment(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "4563a0cbf5b580bbc8121dd5a4797059|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 68,
+   "phase": "forward",
+   "file": "20261124081955_sales_v2_customer_account_projection.sql",
+   "version": "20261124081955",
+   "name": "sales_v2_customer_account_projection",
+   "sha256": "d07f6aeb3d54bcc30016a8d9717a6655091107bfff1278cf7b90652dd3cb3ff3",
+   "recordedSha256": "4a9677ccff34a3847d2c74421d670dabedd86330c43795832a69fe9e4abcbc21",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "function",
+     "party_account_before_v2_source_projection(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "b31966af9b5bcf0a15d8a25be3a23b9c|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "party_account_read(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "350b8782a2c622aa0f9ff09a2b6c9d8f|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 69,
+   "phase": "forward",
+   "file": "20261124082744_sales_v2_invoice_index_adjustment_source.sql",
+   "version": "20261124082744",
+   "name": "sales_v2_invoice_index_adjustment_source",
+   "sha256": "8b1c49158548884b5ac9a14b8c81943c90e02d85fbe1161f9d0eeba7c66f7d3d",
+   "recordedSha256": "95baf991d2882ed08f79eb8161d0ca86f4dfa4ccc8cd2afe0bc9c0a7fb7ea0a3",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_invoice_index_before_adjustment_source(uuid,uuid,uuid,uuid,text,text,integer,integer)",
+     "2bc7fed8a38facddb8d2d1b779eef50a|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_invoice_index(uuid,uuid,uuid,uuid,text,text,integer,integer)",
+     "29777a6ea6db9e4c6af4d009276bf467|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 70,
+   "phase": "forward",
+   "file": "20261124093950_sales_v2_source_comparison_reads.sql",
+   "version": "20261124093950",
+   "name": "sales_v2_source_comparison_reads",
+   "sha256": "ecb7f138906fc3da6a906f1b05128c0300501418559866f0356f2018dda981fa",
+   "recordedSha256": "002642a67ff8d594b41a07ef7c177135fa57cd4c0d052f7e5952c170f014197e",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_purchase_unavailable_page(uuid,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+     "70c6d430b5243e7b5c7a599199526baa|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 71,
+   "phase": "forward",
+   "file": "20261124095034_production_reviewed_output_identities.sql",
+   "version": "20261124095034",
+   "name": "production_reviewed_output_identities",
+   "sha256": "48340c5ee0994269d8db3a773ccacc0d5e1e060ef273ee5f69c6c4b5d651c3e8",
+   "recordedSha256": "3f709fdc36c28c06faa883a4380da4e4020540ccc75ed326d7b3d563d10f6278",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "function",
+     "commit_production_workspace_pre_reviewed_outputs(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb)",
+     "1b5396fdf85eb9a4986576d25b71e40d|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "commit_production_workspace(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb)",
+     "5fc5a855d8e347810b1d59f21a9de970|true|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "production_reviewed_outputs_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 72,
+   "phase": "forward",
+   "file": "20261124100639_production_execution_attachments.sql",
+   "version": "20261124100639",
+   "name": "production_execution_attachments",
+   "sha256": "3d9e95ab68655c3b40ecccaf7dbf058ae1080f368c5834253a69880139754336",
+   "recordedSha256": "bb02cd99543e7063d838619b0a95957b0f6b7d8ba2803db2504df5fa4de00f99",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "production_execution_attachment_claims",
+     "r"
+    ],
+    [
+     "relation",
+     "production_execution_attachment_uploads",
+     "r"
+    ],
+    [
+     "column",
+     "production_execution_attachment_claims.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_execution_attachment_claims.business_group_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_execution_attachment_claims.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_execution_attachment_claims.production_order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_execution_attachment_claims.production_item_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_execution_attachment_claims.asset_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_execution_attachment_claims.attachment",
+     "jsonb"
+    ],
+    [
+     "column",
+     "production_execution_attachment_claims.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_execution_attachment_claims.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "production_execution_attachment_uploads.asset_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_execution_attachment_uploads.source_revision",
+     "integer"
+    ],
+    [
+     "column",
+     "production_execution_attachment_uploads.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "plan_production_lines(uuid,uuid,uuid,uuid,uuid,text,text,text,jsonb)",
+     "b708f85a2e6ae1e05a586b56daaebe95|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "production_execution_attachment_claim_guard()",
+     "9927dd6c5899cbb59739b1b09ba47a99|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "production_execution_attachment_reserve(uuid,uuid,uuid,uuid,jsonb)",
+     "14b95b1861440c01df41c7ff9eaec97a|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "production_execution_attachment_scope(uuid,uuid,uuid,uuid)",
+     "0f314956d767bd702d9309b2beb780c1|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "production_execution_attachment_version()",
+     "95adb6e77a0884d9e50232cb8c5c969d|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "production_keep_execution_attachment()",
+     "2e37f12097cda13e833d874c07547a4f|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "production_validate_execution_attachments(uuid,uuid,uuid,uuid,uuid,uuid,integer,jsonb,jsonb)",
+     "6afcdf96cb49a2eda8fc1e3caec52cb8|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 73,
+   "phase": "forward",
+   "file": "20261124110444_sales_v2_worklist_reservation_projection.sql",
+   "version": "20261124110444",
+   "name": "sales_v2_worklist_reservation_projection",
+   "sha256": "d6c5c177f0f20cc09fb800b0adf41dc0b27bea8752dd7aa6c8bd6b81b21690a4",
+   "recordedSha256": "bf936de01dbdc2d485630f0ffa14ce73e027a136f3bc7034b5b05c24f3ba2689",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_order_work_state(uuid,uuid,uuid,uuid,uuid)",
+     "289b4e5bb2568939afbd776a2e3d6c34|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 74,
+   "phase": "forward",
+   "file": "20261124125013_sales_customer_service_worklist.sql",
+   "version": "20261124125013",
+   "name": "sales_customer_service_worklist",
+   "sha256": "1311d680f23600357a12b04cf7c33f9da6ecc31e7a470e9de65239c5ce5ff6d5",
+   "recordedSha256": "57431afef2dc725e0e7b946ac2f99049cf66f8e44d9e0c25bc6cbee394b000cd",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_service_worklist(uuid,uuid,uuid,uuid,text,jsonb,integer)",
+     "862865babba25834edd64bcef92f5f3a|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 75,
+   "phase": "forward",
+   "file": "20261124213808_sales_v2_order_link_guard_reconciliation.sql",
+   "version": "20261124213808",
+   "name": "sales_v2_order_link_guard_reconciliation",
+   "sha256": "9bc2509ffd246bc3e77571105add07bb490f4764e9c94c41d633717ba0e06348",
+   "recordedSha256": "490d4baa83912d64aa9ab8a425b92565b74a81565c20e5f9821fc62551d73511",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "sales_v2_order_invoice_quantity_guard()",
+     "4fc117071bf05dad970e9b77cb8f15fb|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_link_immutable_guard()",
+     "e8dcd44fe6d4e6be85c3d1df28efa2b0|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_source_match_quantity_unit_guard()",
+     "5199eb1aff434e78331bf8a1fcb90097|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 76,
+   "phase": "forward",
+   "file": "20261124213943_sales_v2_advance_aftercare.sql",
+   "version": "20261124213943",
+   "name": "sales_v2_advance_aftercare",
+   "sha256": "8af8d472290870c5e00ba651d3a009e9722e31ce9375360d51b19a0fb761ae2a",
+   "recordedSha256": "ea13e32740a845e44817a268ce8d52df5d309a2cd864507dc203d4590f221385",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "sales_advance_aftercare_operations",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_advance_credit_allocations",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_advance_refund_payments",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_advance_resolutions",
+     "r"
+    ],
+    [
+     "column",
+     "sales_advance_aftercare_operations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_aftercare_operations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_aftercare_operations.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_aftercare_operations.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_aftercare_operations.advance_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_aftercare_operations.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_aftercare_operations.request_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_advance_aftercare_operations.result_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_advance_aftercare_operations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_advance_credit_allocations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_credit_allocations.grant_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_credit_allocations.visit_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_credit_allocations.event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_credit_allocations.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_advance_credit_allocations.accounting_date",
+     "date"
+    ],
+    [
+     "column",
+     "sales_advance_credit_allocations.snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_advance_credit_allocations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_advance_refund_payments.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_refund_payments.resolution_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_refund_payments.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_advance_refund_payments.accounting_date",
+     "date"
+    ],
+    [
+     "column",
+     "sales_advance_refund_payments.reference",
+     "text"
+    ],
+    [
+     "column",
+     "sales_advance_refund_payments.methods",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_advance_refund_payments.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_refund_payments.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.business_group_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.customer_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.advance_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.kind",
+     "text"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.accounting_date",
+     "date"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.reason",
+     "text"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.reference",
+     "text"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.source_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_resolutions.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "party_account_before_advance_aftercare(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "350b8782a2c622aa0f9ff09a2b6c9d8f|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "party_account_before_v2_source_projection(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "140b7b5395cde18400b6e39ccb87afcb|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "party_account_read(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "56a379c7362f4ad6ba5bc4f56932eaa9|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_advance_available(uuid)",
+     "676027ebbe31a95ad277953e666da72e|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_order_before_v2_references(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+     "491d93855c7eb1a779e01590789b6c09|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_advance_aftercare_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb,boolean)",
+     "6d70b0aeb88771a5ee6974569a39e2f9|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_advance_aftercare_operation(uuid,uuid,uuid,uuid,uuid,uuid)",
+     "7b9c7cddeda9df38195948d14cf66d1d|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_advance_aftercare_state(uuid,uuid,uuid,uuid,uuid,integer)",
+     "727d6906de046a486090451320684842|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_customer_credits_before_advance_aftercare(uuid,uuid,uuid,uuid,uuid)",
+     "f847bc354a5aa77d92443b0db729db8b|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_customer_credits(uuid,uuid,uuid,uuid,uuid)",
+     "42a43f867e0a38903f79b02f9a72617a|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "c2f59aa6269706983e6c78bc9b437e5d|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_advance_page(uuid,uuid,uuid,uuid,uuid,integer)",
+     "a9ee8a7b21edc048fbd147f34895414f|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_fulfilment(uuid,uuid,uuid,uuid,uuid)",
+     "a8f48114d961e61352f1736166cb8d4b|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_store_credit_history_before_advance_aftercare(uuid,uuid,uuid,uuid,uuid,uuid,integer)",
+     "4193aaca9ec92a64c65c143f381f7dc4|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_store_credit_history(uuid,uuid,uuid,uuid,uuid,uuid,integer)",
+     "dfe3d5de723573f8b594a7fc55249ca7|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_custody(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "66ab1ab2d7de0fced128c4934a97c57e|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_fulfilment(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "35c670500be22932830a71f3c15c5222|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 77,
+   "phase": "forward",
+   "file": "20261124214554_sales_v2_source_lot_reservations.sql",
+   "version": "20261124214554",
+   "name": "sales_v2_source_lot_reservations",
+   "sha256": "bc3e8cf37768bfa86fcdd8229d4d15c46e1957ac91dbad688bdda5f9640df809",
+   "recordedSha256": "5765a394e8adf0a34f61ce8e1071c84a78d33a670a4ea7ac914ad92f979b276f",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "sales_order_source_lot_splits",
+     "r"
+    ],
+    [
+     "column",
+     "sales_order_source_lot_splits.stock_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_lot_splits.parent_stock_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_lot_splits.match_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_lot_splits.operation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_lot_splits.quantity",
+     "numeric"
+    ],
+    [
+     "column",
+     "sales_order_source_lot_splits.parent_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_order_source_lot_splits.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_source_lot_splits.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "8ef0eb6107c91f6734d7a09672e774dd|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_fulfilment(uuid,uuid,uuid,uuid,uuid)",
+     "7bcfdf739554a964ae279a91cc691b94|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_pieces_page(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,uuid,integer,integer,text)",
+     "33791f74df655142ef72e0c36e8a29dd|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_work_state(uuid,uuid,uuid,uuid,uuid)",
+     "55829acb8c727cbaa881d034e311fa82|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_purchase_candidates_page(uuid,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+     "81b87eaf4bec3b88ae3e66befae78426|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_purchase_candidates(uuid,uuid,uuid,uuid,uuid,uuid)",
+     "a384ed952979e386891360d8431a04ea|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_source_lot_immutable()",
+     "e9c7cc1a3b9dd9c489e0c456a692fcb1|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_source_match_owns(uuid,uuid)",
+     "1c88c61f73042f1d9751e874273dd56b|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_custody(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "bb5577a11e82799c7f922890ed4aeab1|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "ab23b7236b74e557b3674f1c34e9f665|true|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 78,
+   "phase": "forward",
+   "file": "20261124215002_sales_v2_return_balance_first.sql",
+   "version": "20261124215002",
+   "name": "sales_v2_return_balance_first",
+   "sha256": "17266e0e22e1c97b446cf09007c585e29cdf3aacf36ab61f23ce7e1c8e2f001d",
+   "recordedSha256": "43fab8031e815f9e5c1dfceb22a7616db353050d244466b1b3c2c72c6a7d8146",
+   "baselineStatus": "NOT_APPLIED_REPLACES_EXISTING",
+   "items": [
+    [
+     "relation",
+     "sales_return_financial_allocations",
+     "r"
+    ],
+    [
+     "column",
+     "sales_return_financial_allocations.event_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_return_financial_allocations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_return_financial_allocations.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_return_financial_allocations.visit_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_return_financial_allocations.due_before",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_return_financial_allocations.return_value",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_return_financial_allocations.balance_reduction",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_return_financial_allocations.excess",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_return_financial_allocations.lines",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_return_financial_allocations.created_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_return_financial_allocations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "party_account_before_v2_finance(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "e67fc4f1a20992c836e5163a3c4d5ed1|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_allocate_return_finance(uuid,uuid,uuid,uuid,uuid,uuid,numeric,jsonb)",
+     "c2ce61ed07f474d18f9b118b317de933|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_capture_return_document(uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "98b0f40db3402cb30b3bfc746c67112a|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_refund_obligation(uuid,uuid,uuid,uuid,uuid,numeric,text)",
+     "7afaa41263b6c15779b2586d152d21de|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_financial_state(uuid,uuid,uuid,uuid,uuid)",
+     "fd0fc3c064b9bd016ec4ff222ce8a794|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_finance(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "f6309985d011eabc9683594b1d689608|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_visit_before_v2_fulfilment(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+     "85dddb167859cddac270e68d14fb94c3|true|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 79,
+   "phase": "forward",
+   "file": "20261124220511_sales_v2_advance_management_transfers.sql",
+   "version": "20261124220511",
+   "name": "sales_v2_advance_management_transfers",
+   "sha256": "d63a77114671ecc2e4d6b9c75579d7c5234a334c58df3ebe1391e59a392be6fe",
+   "recordedSha256": "06a85585cfee14cf14b04fbfed111ff9775421e19a4d3b6d65618661cc8bae1f",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "sales_advance_management_operations",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_advance_management_parts",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_advance_management_results",
+     "r"
+    ],
+    [
+     "relation",
+     "sales_advance_transfers",
+     "r"
+    ],
+    [
+     "column",
+     "sales_advance_management_operations.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_management_operations.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_management_operations.business_group_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_management_operations.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_management_operations.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_management_operations.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_management_operations.request_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_advance_management_operations.action",
+     "text"
+    ],
+    [
+     "column",
+     "sales_advance_management_operations.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_advance_management_operations.accounting_date",
+     "date"
+    ],
+    [
+     "column",
+     "sales_advance_management_operations.source_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_advance_management_operations.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_advance_management_parts.operation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_management_parts.ordinal",
+     "integer"
+    ],
+    [
+     "column",
+     "sales_advance_management_parts.source_advance_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_management_parts.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_advance_management_parts.resolution_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_management_parts.payment_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_management_parts.transfer_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_management_results.operation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_management_results.result_snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_advance_transfers.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_transfers.operation_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_transfers.source_advance_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_transfers.target_advance_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_transfers.root_advance_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_transfers.source_order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_transfers.target_order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_advance_transfers.amount",
+     "numeric(14,2)"
+    ],
+    [
+     "column",
+     "sales_advance_transfers.snapshot",
+     "jsonb"
+    ],
+    [
+     "column",
+     "sales_advance_transfers.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "sales_order_advances.funding_kind",
+     "text"
+    ],
+    [
+     "column",
+     "sales_order_advances.root_advance_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "sales_order_advances.funding_snapshot",
+     "jsonb"
+    ],
+    [
+     "function",
+     "party_account_before_v2_source_projection(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "196f819422af8a7d4d0ee0f5fee4f3c4|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_advance_available(uuid)",
+     "dbb94f66d84122a67a01e7bd377665b8|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_advance_aftercare_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb,boolean)",
+     "a67b0574d3c8adaca89f8b5c5a8672d8|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_advance_aftercare_state(uuid,uuid,uuid,uuid,uuid,integer)",
+     "3360d3f8608a2c273fec42f32fbd61b6|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_advance_management_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb,boolean)",
+     "eeb86cad00f25edf1cd8f1f1363faf33|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_advance_management_operation(uuid,uuid,uuid,uuid,uuid,uuid)",
+     "fe6ec535db9d4942f2b3cedceea5df6f|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_advance_management_state(uuid,uuid,uuid,uuid,uuid,integer)",
+     "be6869a9e7ad7ef6b99d2f3fd88a3f0a|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_advance_management_targets(uuid,uuid,uuid,uuid,uuid,text,integer)",
+     "0fa1f63575748806eade010127548630|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "fe00973722f0d19f45a72bb2d9f4d6a9|true|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "sales_v2_order_advance_page(uuid,uuid,uuid,uuid,uuid,integer)",
+     "e7e9bd7efb7288d90864a9a2d043245a|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 80,
+   "phase": "forward",
+   "file": "20261125001156_purchase_atomic_return_financial_fence.sql",
+   "version": "20261125001156",
+   "name": "purchase_atomic_return_financial_fence",
+   "sha256": "3e5dd0318f3906d20ebf6319c17ef64a5aff8184f51a02c5435519e408e74ccc",
+   "recordedSha256": "ef78895ad349406697d436dc88e94a776d776858532953839146693fb7e52629",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "purchase_return_batch(uuid,uuid,uuid,uuid,uuid,date,text,jsonb,boolean,jsonb)",
+     "b7224e960745846d53a147a9617292f3|false|[\"search_path=public\"]"
+    ]
+   ]
+  },
+  {
+   "order": 81,
+   "phase": "forward",
+   "file": "20261125024447_production_transfer_search.sql",
+   "version": "20261125024447",
+   "name": "production_transfer_search",
+   "sha256": "5eb1599c90e3a6db87c5a17c1929f60e9927fe4b2cbcfeba19b5f0775e13a39b",
+   "recordedSha256": "efcad67768d8273000278371f1a5b9e2b0e78fb647a7b482aea2a48a43dd4f7b",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "production_transfer_search(uuid,uuid,uuid,text,text,integer)",
+     "4e724ac26a7f294d5434c1f35f0a3d66|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 82,
+   "phase": "forward",
+   "file": "20261125032830_production_order_progress_reads.sql",
+   "version": "20261125032830",
+   "name": "production_order_progress_reads",
+   "sha256": "a1a4f9fce08c49400d1ffd7747c549605f7bd8aa7af394aa93d6e952f2381968",
+   "recordedSha256": "e4c2d748e59d7851eea08caa4733ea3bfa4f693bbe58450583d63a4900637b06",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "production_order_progress_page(uuid,uuid,uuid,uuid,text,text,integer)",
+     "03e981f5f0ac1e32b8c44a1d8dbf418b|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 83,
+   "phase": "forward",
+   "file": "20261125035549_production_private_plan_media.sql",
+   "version": "20261125035549",
+   "name": "production_private_plan_media",
+   "sha256": "986b8c2bfafe7a48d8ae555f0aad4a85da07a9dc92e4221f27fb5cd2b594b962",
+   "recordedSha256": "93f6a74c3a7679c648c447ca9309876af4e5d49650cbeff90f4a3ae7c310a3a1",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "policie",
+     "media_assets.production_plan_media_api_only",
+     "818bf37ced79ecf830262887004f738b"
+    ]
+   ]
+  },
+  {
+   "order": 84,
+   "phase": "forward",
+   "file": "20261125040344_production_transfer_private_evidence.sql",
+   "version": "20261125040344",
+   "name": "production_transfer_private_evidence",
+   "sha256": "9b5eaba56cd0faae5dcb9edd6aeff96625b53a768b36592c8ded3dab4b4ee872",
+   "recordedSha256": "9e091141f88cdeb4d01c92b0c69b3e6fe01fa7bbe30a859dae5378d3e7bada51",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "policie",
+     "media_assets.production_transfer_media_api_only",
+     "c23c6b7d67743be29242a597f74ebf1c"
+    ]
+   ]
+  },
+  {
+   "order": 85,
+   "phase": "forward",
+   "file": "20261125041621_production_bounded_demand_reads.sql",
+   "version": "20261125041621",
+   "name": "production_bounded_demand_reads",
+   "sha256": "32b12be65fa38b41fddb2792f5d1996c38f4859f4ed988fee3ffcd1f56c45be9",
+   "recordedSha256": "44185f8f9b781ae90feb2ff92e15cd82f8f9e79961347cf88726d4ab13ad2e83",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "production_demand_page(uuid,uuid,uuid,uuid,text,integer)",
+     "18ef1bdacb22b0bfa186f0a65df00c3a|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 86,
+   "phase": "forward",
+   "file": "20261125050958_production_order_amendments.sql",
+   "version": "20261125050958",
+   "name": "production_order_amendments",
+   "sha256": "d31ade82f1893b575b66807de6ee9528ec0ced449786b9d46f0705bd08586ffe",
+   "recordedSha256": "aabebd1880023481d5919fb464572759d5609b668d9575d6c049d1096f60c712",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "relation",
+     "production_change_reissues",
+     "r"
+    ],
+    [
+     "relation",
+     "production_change_requests",
+     "r"
+    ],
+    [
+     "relation",
+     "production_change_responses",
+     "r"
+    ],
+    [
+     "relation",
+     "production_order_revisions",
+     "r"
+    ],
+    [
+     "column",
+     "production_change_reissues.request_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_change_reissues.piece_barcode",
+     "text"
+    ],
+    [
+     "column",
+     "production_change_reissues.job_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_change_reissues.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "production_change_requests.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_change_requests.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_change_requests.job_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_change_requests.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_change_requests.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_change_requests.worker_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_change_requests.item_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_change_requests.revision",
+     "integer"
+    ],
+    [
+     "column",
+     "production_change_requests.original_instructions",
+     "text"
+    ],
+    [
+     "column",
+     "production_change_requests.instructions",
+     "text"
+    ],
+    [
+     "column",
+     "production_change_requests.reason",
+     "text"
+    ],
+    [
+     "column",
+     "production_change_requests.pieces",
+     "jsonb"
+    ],
+    [
+     "column",
+     "production_change_requests.requested_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_change_requests.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "production_change_responses.request_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_change_responses.accepted",
+     "boolean"
+    ],
+    [
+     "column",
+     "production_change_responses.method",
+     "text"
+    ],
+    [
+     "column",
+     "production_change_responses.note",
+     "text"
+    ],
+    [
+     "column",
+     "production_change_responses.recorded_by",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_change_responses.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "column",
+     "production_order_revisions.id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_order_revisions.order_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_order_revisions.business_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_order_revisions.company_entity_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_order_revisions.revision",
+     "integer"
+    ],
+    [
+     "column",
+     "production_order_revisions.before_document",
+     "jsonb"
+    ],
+    [
+     "column",
+     "production_order_revisions.after_document",
+     "jsonb"
+    ],
+    [
+     "column",
+     "production_order_revisions.actor_id",
+     "uuid"
+    ],
+    [
+     "column",
+     "production_order_revisions.created_at",
+     "timestamp with time zone"
+    ],
+    [
+     "function",
+     "audit_production_order_edit()",
+     "cc8dcb2e83809b03c246b51103d07710|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "commit_production_order_amendment(uuid,uuid,uuid,uuid,uuid,jsonb)",
+     "1e563d3272c1f6c30e8bef1703306064|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "guard_production_amendment_history()",
+     "de7e3b38101d59376152529dfe536069|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "guard_production_issued_instructions()",
+     "8f84d696958029376f92c65556e6ab5d|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "link_production_rejected_reissue()",
+     "2329f877d5336b09c75642fdb8f242b2|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "production_amendment_scope(uuid,uuid,uuid,uuid)",
+     "0e27bc7013bdce3f682100e03b446fa7|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "production_order_amendment_context(uuid,uuid,uuid,uuid,uuid)",
+     "d28b421196579ce848b644b6d2c9c762|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "production_order_edit_items(uuid)",
+     "cbd7abf4d8ddcaea31e69d22ca182e73|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  },
+  {
+   "order": 87,
+   "phase": "forward",
+   "file": "20261125061724_sales_v2_approved_production_edits.sql",
+   "version": "20261125061724",
+   "name": "sales_v2_approved_production_edits",
+   "sha256": "e39a0d3a1777de1b126f919f154c3defb63ee53783008fd00ebc5ea70da7c423",
+   "recordedSha256": "1b1b26d28e90c00c3e063cda0773dab874f5ff5510cc086908aeb39b303344c8",
+   "baselineStatus": "MISSING",
+   "items": [
+    [
+     "function",
+     "production_allocation_edit_guard()",
+     "8e5b50af763b253026d6b7e4fcf19e41|false|[\"search_path=\\\"\\\"\"]"
+    ],
+    [
+     "function",
+     "production_plan_allocation_guard()",
+     "dd1625eb1ee7421d7f16872b3d0ded3a|false|[\"search_path=public\"]"
+    ],
+    [
+     "function",
+     "production_reconcile_approved_edit(production_orders,production_orders)",
+     "f3071c73b3f9706a439f4968ecf42519|false|[\"search_path=\\\"\\\"\"]"
+    ]
+   ]
+  }
+ ]
+}

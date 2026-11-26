@@ -1,184 +1,215 @@
-# Production rollout plan — release packet
+# Production rollout plan — release packet (revision 2)
 
-**Status: proposal for authorization. No hosted change has been made.** The automatic production deployment hold (`vercel.json` `git.deploymentEnabled.main: false`) stays in place until the release step below.
+**Status: proposal. No hosted change has been made. Production execution and deployment are not authorized.** The automatic production deployment hold (`vercel.json` `git.deploymentEnabled.main: false`) stays in place.
 
 | | Source | State |
 |---|---|---|
-| **A. Code already merged** | `main` `e53a9bca3cc8d079ad2aa8885a94ceff3b60b7bf` | Merged and CI green: Windows installer 45792818441, GST 45792818462 and Zoho 45792818547 all pass. **Not deployed.** |
-| **B. Production state verified from metadata** | Read-only queries of 2026-11-24 (`docs/security/evidence/production-closeout-*`), analyzed against `e53a9bc` | **Not fresh.** It must be refreshed with `OPERATOR_INSPECTION_HANDOFF.md` before authorization |
-| **C. Proposed database changes** | `docs/release/rollout-manifest.json` (87 files, SHA-256 pinned) | Rehearsed only on a local production-*shaped* stand-in |
-| **D. Proposed deployment / features** | Release `e53a9bc` code; no feature flags | Not started |
+| **A. Code merged** | `main` `e53a9bca3cc8d079ad2aa8885a94ceff3b60b7bf` | CI green (Windows 45792818441, GST 45792818462, Zoho 45792818547). **Not deployed.** |
+| **B. App → database target** | Public JS of the live build (`app.threadflo.in`) | **Confirmed:** compiled `NEXT_PUBLIC_SUPABASE_URL` host is `hedaspnaeqwekzdeuukd.supabase.co` (evidence: `evidence/target-confirmation-20261126.json`). The Vercel Production variable hasn't been modified in 60 days. The operator still confirms the project identity (handoff §1) |
+| **C. Production metadata** | Operator output of the two pinned queries | **PENDING.** The 2026-11-24 analysis is **historical** (`historical/target-analysis-20261124.json`) and is not used to authorize anything |
+| **D. Proposed database changes** | `rollout-manifest.json`, **to be built** by `scripts/release/build-manifest.ts` from the fresh operator output | The rehearsal manifest (built the same way from a production-shaped stand-in) gives the same 87-file package as the historical analysis |
+| **E. Proposed deployment / features** | Release `e53a9bc` code; no feature flags | Not started |
 
-Live production today: Vercel deployment `dpl_DuxaJKQJeGpyBYHaFVjdABi2NKdq` (`satvaseekr-p7qf367dr`), built from `main` `8a84da0` on 2026-11-19. Database: Supabase `hedaspnaeqwekzdeuukd` (identity per 2026-11-24 metadata; confirmation pending, see handoff §1).
+Live production today: Vercel `dpl_DuxaJKQJeGpyBYHaFVjdABi2NKdq` (`satvaseekr-p7qf367dr`, from `main` `8a84da0`, 2026-11-19).
 
-## 1. Target state (2026-11-24 baseline, to be refreshed)
+## 1. What the historical (2026-11-24) analysis showed, pending refresh
 
-From `scripts/release/target-migration-analysis.ts`, which replays all 191 merged files and attributes each table, column, function body and policy to its file, compared with the production catalog (`docs/release/target-analysis-baseline-20261124.json`):
+- 001–104 in effect; production history records only 16 renamed rows (090–104 plus a 021 repair). 001–089 have none.
+- Separate decisions, not in this package:
+  - **017:** accounting outbox absent. The accounting-sync integration already depends on it.
+  - **020:** training index absent, default differs.
+  - **007:** two client insert policies absent.
+- `ensure_rls` event trigger with `rls_auto_enable()`: RLS is auto-enabled on every new public table.
+- 105–118 and all 73 timestamped files are not applied. #37's stock-security correction is not applied (P0 open).
+- No Vision/research flags are set in Vercel Production.
 
-- **001–104: in effect.** 101 files are applied (51 exactly as written, 50 later superseded by a newer body). This matches the `8a84da0` schema the live app was built against. Effects are present even though production's history table records only 16 rows (`20261119065257`–`20261119065544` = 090–104 plus a 021 repair, each wrapped in a 64-byte timeout envelope). 001–089 have **no history rows**.
-- **Known historical differences (not part of this rollout):**
-  - `017_accounting_outbox`: all 49 effects absent (4 tables, outbox trigger function, constraints, indexes). No later migration depends on them, but `lib/integrations/accounting/repository.ts` does, so the accounting-sync integration is already non-functional in production. **Separate decision.** #38's draft gap patch (`docs/integration/evidence/migration-reconciliation-draft-gap.sql`, sha256 `19da85eb…`) is an unapproved, unversioned test artifact.
-  - `020`: training-example index absent; `data_use` default differs (`business_improvement` vs `withheld`). Separate decision with 017.
-  - `007`: two client insert policies (`businesses_insert_authenticated`, `user_profiles_insert_self_owner`) absent. The app provisions through the service-role `create_owner_workspace`, so the plan keeps them absent unless approved.
-  - Production-only `rls_auto_enable()` with the `ensure_rls` event trigger: RLS is on for every public table (0 without RLS) and is auto-enabled on new ones. Tables created by this rollout will therefore get RLS automatically. That's compatible, because the application uses the service role.
-- **105–118 and all 73 timestamped files: not applied.** 58 have all effects absent, 26 only show older bodies of functions they replace, and 3 are grant-only.
-- **Stock-security correction (#37, `20261124064921`): not applied.** `apply_stock_delta` is executable by `anon` and `authenticated`, both stock views are client-readable, and `candidateRecorded=false`. This is the open P0 described in `docs/security/`.
-- **Vercel production environment:** none of the 12 Vision/research flags is set (`THREADFLO_MOTIF_*`, `THREADFLO_VISION_*`, `THREADFLO_GUIDED_CAPTURE`, `THREADFLO_REGION_SPECIALISTS`, `THREADFLO_DESIGN_REVIEW`, `THREADFLO_PERSISTENT_MODELS`, …). Checked by variable name only.
+## 2. Release tooling (local, tested)
 
-## 2. Migration-history discrepancy (separate resolution)
+| Tool | Role |
+|---|---|
+| `target-migration-analysis.ts` | Replays all 191 files and attributes catalog effects per file. Classifies the target as applied / applied-then-superseded / not-applied-replaces-existing / missing / no-catalog-signal / partial |
+| `build-manifest.ts` | From the **fresh** pinned outputs: refuses if any candidate is partially applied or its version is already recorded. Pins file SHA-256, the exact recordable SQL (envelope included), each file's expected catalog effects, the target (ref, host, port 5432, database) and both baseline files (SHA-256 + timestamp) |
+| `apply-release-package.ts` | Dry run by default; refuses before any write if any check fails. The checks: target binding (manifest host/port/user/ref equal to `--authorized-ref`; direct connection only, no pooler; TLS verify-full with the project root CA; baseline ≤ 24 h old; baseline files unmodified). History (baseline rows unchanged, no unknown rows, recorded release rows carry the approved name, creator and exact SQL representation, and form a contiguous prefix). Schema (live catalog = baseline + effects of the recorded prefix). Phase gate (forward requires the security file recorded **and** effective privileges verified). It holds an exclusive advisory lock. Per file: one transaction with the history row. Exit codes: 0 ok, 1 refused, 2 confirmed rollback (COMMIT never sent), **3 commit outcome unknown** (reconciled automatically on restart from history + catalog), 4 concurrent runner |
+| `preflight-readonly.sql` | Aggregate-only data checks for the four pre-existing tables the package constrains or backfills (below) |
+| `test:release:runner` | Failure tests: dry run writes nothing; forward refused before security and when security regresses; version collision; mismatched recorded SQL; out-of-order history; schema drift; unknown or changed history rows; wrong database/host/pooler/ref; missing CA; stale or altered baseline; history-insert failure (whole file rolls back, resume completes); interrupted COMMIT before and after the server committed (UNKNOWN, then reconciled both ways); concurrent runner |
+| `test:release:preflight` | 15 legacy-data cases. Each is flagged by the preflight and makes the real migration fail; valid data passes both |
+| `local-target-rehearsal.sh` | Full flow on a production-shaped stand-in (below) |
 
-`supabase db push` must **not** be used. The CLI would see 001–104 as unrecorded and try to replay them, and would treat the 16 renamed rows as remote-only. This plan instead uses `scripts/release/apply-release-package.ts`, which applies only the manifest files and records each one's own version, name and executed SQL in the same transaction. That matches how 090–104 were recorded. Backfilling rows for 001–089 (or a CLI `migration repair`) is a **separate, optional** history-repair decision, needed only before anyone uses the CLI against production again. It is not part of this rollout.
+## 3. Data preflight (must be all-zero violations before the forward phase)
 
-## 3. Exact proposed sequence
+From `20261123084953` (the allocation backfill and its guard) and the two new checks:
+- **Casts:** item, line and Sales Order are UUIDs; revision, quantity and invoiced values are numeric.
+- **Ranges:** `source_revision` is an integer in 1..2147483647; 0 < quantity ≤ 1,000,000 (rounding to 3 decimals is reported separately); invoiced baseline ≥ 0; snapshot is an object.
+- **Uniqueness:** (order, item) is unique.
+- **Ownership:** the Sales Order belongs to the same business, group and entity.
+- **Line:** the referenced Sales Order line exists.
+- **Check constraints:** `sales_receipts.mode` and `bridge_financial_outbox.kind` values are within the new allowed lists.
+
+Row counts are reported to size lock windows.
+
+## 4. The package is not purely additive
+
+Of the 87 files, **28 replace existing production functions or alter existing tables** (table in §10), and several add triggers to existing tables. Examples: the Sales visit/order command wrappers, `commit_production_workspace`, `commit_godown_transfer`, `plan_sales_order`, `preview_retail_purchase`, `party_account_read`, and columns and checks on `sales_orders`, `business_groups`, `company_entities`, `external_parties`, `purchase_returns`. Compatibility of the old app with the **fully** migrated schema (signatures of all 89 RPCs `8a84da0` calls are preserved) says nothing about any intermediate state. **The old app must not serve traffic against a partially migrated schema.**
+
+## 5. Change-window write pause (proposed; needs authorization)
+
+The app has no maintenance mode, so the pause uses existing controls without deploying:
+1. **Vercel Firewall** custom rule on `satvaseekr-os`: deny non-GET requests to `/api/*` with 503 for the window. Reads keep working; Bridge desktop agents and clients retry later. Remove the rule to end the pause.
+2. **Stop the production worker host(s)** that connect to the database directly (garment/vision worker configured by `.env.worker-production.local`).
+3. **Hold the scheduled telemetry prune** (`observability-retention` workflow / `OPS_PRUNE_ENABLED`) so it doesn't run in the window.
+4. **Verify quiescence read-only** before starting: two samples of `sum(n_tup_ins+n_tup_upd+n_tup_del)` from `pg_stat_user_tables` at least 60 s apart must be equal, and `pg_stat_activity` must show no application write transactions.
+5. Mark the **restore point** (PITR timestamp) after quiescence. Because writes are paused, restoring to it loses nothing.
+
+## 6. Exact proposed sequence
 
 **Phase 0: prerequisites (no mutation)**
-1. The operator returns fresh output from both pinned queries (handoff). Rerun the analysis, and stop if any manifest file is no longer "not applied" or any applied file drifted.
-2. Confirm that a backup or PITR restore point exists and that restore has been tested. Name a restore operator, a deployment operator and a change window. (#37's runbook lists these as blocking prerequisites; none was verified on 2026-11-24.)
-3. **Rehearsal on an isolated restored copy** (a new Supabase project restored from the production backup, or a PITR clone; not the inactive staging project, and never production):
-   - a. Run `docs/release/preflight-readonly.sql`. Every `*_violations` must be 0.
-   - b. Phase 1 and Phase 2 below with `apply-release-package.ts --execute --authorized-ref=<rehearsal ref>`. Record per-file durations, especially the `production_plan_allocations` backfill and constraint validation on `sales_orders`, `sales_receipts` and `bridge_financial_outbox`, to size `--statement-timeout`.
-   - c. Post-checks: `scripts/integration/security-posture.sql`, the pinned closeout and catalog queries plus the target analysis (every manifest file must read applied), and the full Sales wrapper chain.
-   - d. **New app `e53a9bc` against the rehearsal:** `scripts/integration/real-auth-acceptance.cjs` (real Auth, PostgREST, RLS, More), plus Purchase, Sales→Production O28/O43, Production amendment and Sales finance journeys with synthetic accounts.
-   - e. **Old app `8a84da0` against the migrated rehearsal schema** (transition and rollback compatibility): sign in, record a sale, a purchase inward, a Job Issue/Receive and a transfer. Signature compatibility is already checked locally (all 89 RPCs the old app calls keep their names and signatures). Behaviour under the new guards is not verified yet.
+1. Operator returns `production-closeout-YYYYMMDD.json` and `production-catalog-YYYYMMDD.json` and confirms the target (handoff). Run `target-migration-analysis.ts`; compare with the historical analysis; build `rollout-manifest.json` with `build-manifest.ts --ref=hedaspnaeqwekzdeuukd --exclude=007_…,017_…,021_…`. Stop on any partial file, unknown history row or package change. Rebuild within 24 h of execution.
+2. Backup/PITR confirmed and restore tested. Name the restore operator, deployment operator and window; obtain the project root CA certificate for `--ca-file`.
+3. **Rehearsal on an isolated restored copy** (new project restored from a production backup / PITR clone):
+   - a. Preflight.
+   - b. Phases 1–2 below with `--authorized-ref=<rehearsal ref>`, recording per-file durations to size `statement_timeout`. If it must change, rebuild the manifest, because the timeout is part of the approved SQL.
+   - c. **Interruption drill:** use `--test-fault` (loopback only), or kill the session in the middle of a function-replacing file. Practise both (A) resume and (B) restore to the restore point.
+   - d. Post-checks.
+   - e. New app `e53a9bc` acceptance on the rehearsal copy (real Auth/RLS, Purchase, Sales→Production, amendments, finance).
+   - f. Old app `8a84da0` against the **fully** migrated copy, as an informational fallback only.
 
-**Phase 1: security (independent, may go first and on its own)**
-4. `apply-release-package.ts --phase=security --execute --authorized-ref=hedaspnaeqwekzdeuukd` applies only `20261124064921_production_stock_security_remediation.sql` (sha256 `aea64986…`, unchanged since #37's review), following `docs/security/PRODUCTION_SECURITY_OPERATOR_RUNBOOK.md`. Then verify: anon/authenticated `apply_stock_delta` EXECUTE false, service true, views client-unreadable (closeout query).
+**Phase 1: security** (may be a separate, earlier window; old-app compatible per #37's review and tests)
+4. `--phase=security --execute`: applies `20261124064921` only (sha256 `aea64986…`), then verifies stock EXECUTE and view SELECT are service-only.
 
-**Phase 2: forward schema (inside the change window, immediately before release)**
-5. `preflight-readonly.sql` on the target: all violations 0.
-6. `apply-release-package.ts --phase=forward --execute --authorized-ref=hedaspnaeqwekzdeuukd [--statement-timeout=<from rehearsal>]`. 86 files in manifest order, one transaction each. It stops at the first failure with that file rolled back and nothing recorded, and a re-run resumes after the last recorded file.
-7. Post-migration verification: rerun the closeout and catalog queries, the target analysis (all 87 applied, no unexpected drift), `security-posture.sql` (no client access to RLS-less tables or definer views; stock service-only) and the Sales wrapper chain.
+**Phase 2: forward** (single window, writes paused per §5)
+5. Write pause, then quiescence check, then restore point, then preflight (all zero).
+6. `--phase=forward --execute`: 86 files.
+   - **Exit 2:** that file is confirmed rolled back. Decide: fix the cause and resume, or abort to the restore point.
+   - **Exit 3:** rerun the same command; it reconciles the unknown commit from history and catalog before anything else.
+   - **Any other refusal:** stop.
+7. Post-checks: pinned queries, analysis (all 87 applied, no drift), `security-posture.sql`, Sales wrapper chain.
 
-**Phase 3: application release**
-8. Remove `"main": false` from `vercel.json` in a one-line PR to `main`. Its merge commit is the release; its application code is identical to `e53a9bc` and Vercel builds it to Production. Alternative: a manual production deployment of `e53a9bc` from the Vercel dashboard, which keeps the hold in place.
-9. Smoke test on production with an owner account: sign-in, Purchase home, Sales Orders, Production orders, More masters. Watch error rates for 30 minutes.
+**Phase 3: release** (still inside the window)
+8. Deploy `e53a9bc`: a one-line PR removing `"main": false` (its merge deploys identical application code), or a manual Vercel production deployment of `e53a9bc` with the hold left in place.
+9. Smoke test on production as owner, then remove the Firewall rule, restart workers and re-enable the prune. Monitor for 30 min.
 
-**Phase 4: feature activation: none.** Vision capabilities stay off (no flags set). Activating any of them needs its own approval. Research status remains `NOT_EVALUATED`. The garment pipeline has a known model failure: `test:garment-integration` doesn't get `colour.primary='green'` for the fixture kurta. Visual parity is confirmed only for the O28/O43 "Edit ›" control and the More/Production action styles that were rendered. Print labels, price editor, code review and the contact choice sheet have a passing code rule only.
+**Phase 4: feature activation: none.** Vision stays off. Research remains `NOT_EVALUATED`; the garment colour failure (`test:garment-integration`, no `colour.primary='green'`) and visual-parity limits (print labels, price editor, code review, contact choice sheet: code rule only) remain open.
 
-## 4. Data preflight (why `preflight-readonly.sql` exists)
+## 7. Checkpoints and recovery
 
-Only four pre-existing production tables are constrained or backfilled by the package:
-- `20261120230039`: new check on `bridge_financial_outbox.kind`.
-- `20261123085927`: new check on `sales_receipts.mode`; `sales_orders` gains two columns with constant defaults (metadata-only in PG17).
-- `20261123084953`: backfills `production_plan_allocations` from `production_orders.document` with `::uuid`/`::integer` casts and sales-order references.
+| Checkpoint | State | Allowed recovery |
+|---|---|---|
+| C0: before Phase 1 | Production as today | — |
+| C1: after Phase 1 | Old app + security fix | Keep (old-app compatible); re-grant only per #37's runbook with owner approval |
+| C2: Phase 2 started (any file *k*) | **Partially migrated; app writes paused** | (A) resume forward: the runner continues after the last recorded file; (B) restore to the C1 restore point (lossless because writes are paused), then end the pause with the old app. **Never** end the pause with the old app on a partial schema |
+| C3: Phase 2 complete | Fully migrated; old app still deployed; writes paused | Proceed to Phase 3, or (B) restore if post-checks fail |
+| C4: after release | New app live | Fix forward. Vercel Instant Rollback to `dpl_DuxaJKQ…` only if rehearsal 3f passed; otherwise restore (data written since the pause ended would be lost, so treat as last resort) |
 
-Every other constraint targets a table the package itself creates. `20261125035549` updates `storage.buckets` MIME configuration only.
+The runner never reports an interrupted COMMIT as rolled back: exit 3 means unknown, and the next run decides it from the recorded history row (written in the same transaction) and the catalog.
 
-## 5. Transition compatibility
+## 8. Local evidence
 
-- **Migrated schema, old app (between Phase 2 and Phase 3):** every RPC `8a84da0` calls keeps its signature. New Sales guards (whole-piece invoicing, unit checks, link protection, exact-variant checkout) may refuse old-app requests they consider unsafe; that is to be measured in rehearsal 3e. Keep Phase 2 → Phase 3 within one window to minimise this exposure.
-- **New app, old schema: incompatible** (it needs RPCs/tables from the package). Never release before Phase 2 completes.
+- **`evidence/local-rehearsal/`** (production-shaped stand-in; empty data):
+  - The fresh baseline captured with both pinned queries gives a manifest **identical** to the package from the historical production analysis (87 files).
+  - Preflight is clean, and forward is refused before security.
+  - Security is applied, then a restore point is taken.
+  - The forward phase was **interrupted at the backfill COMMIT** (exit 3, 25 recorded). Resume reconciled and applied 62; the re-run is a no-op.
+  - The restore point equals baseline + security exactly.
+  - Final posture is clean and the wrapper chain is complete.
+- `historical/`: the 2026-11-24 analysis, the format-1 manifest and the first rehearsal (superseded).
+- `test:release:runner`, `test:release:preflight`: PASS.
 
-## 6. Recovery
+## 9. Authorizations requested next
 
-- **Phase 1 failure:** the file is one transaction, so nothing changes. If problems appear after a successful apply, follow #37's runbook rollback (re-grant), only with owner approval.
-- **Phase 2 failure:** the failing file rolls back and earlier files remain, all additive. Either fix forward and re-run (the runner resumes), or stay on the old app (supported only if rehearsal 3e passed). Restoring the database from backup is the last resort, because it discards writes made since the restore point.
-- **Phase 3 failure:** use Vercel Instant Rollback to `dpl_DuxaJKQJeGpyBYHaFVjdABi2NKdq` (valid only if rehearsal 3e passed), then re-add `"main": false`.
-- Prefer forward corrections or feature disablement over destructive schema rollback, and preserve all operational records.
+1. Operator inspection (read-only), per the handoff.
+2. A restored isolated copy of production and the §6 step 3 rehearsal.
+3. The §5 write-pause controls for a named window, and Phases 1–3. Phase 1 can be authorized separately and earlier.
 
-## 7. Evidence already produced (local only)
+## 10. Package (rehearsal manifest; the production manifest is rebuilt from fresh data)
 
-- `docs/release/target-analysis-baseline-20261124.json`: per-file classification against the 2026-11-24 production catalog.
-- `docs/release/evidence/local-rehearsal/`: the package on a production-shaped stand-in (001–104, then #38's reconstruction overlay of observed production differences, then the 16 history rows). All 87 applied with history rows (103 total), the re-run is a no-op, the wrapper chain is complete, and posture is clean. Empty data: **not** a substitute for the restored-copy rehearsal.
-- `scripts/release/apply-release-package.ts`: dry run by default; refuses hosted writes without a matching `--authorized-ref`; verifies file hashes against the manifest and that migrations equal `e53a9bc`.
-
-## 8. Authorization requested next
-
-1. Operator inspection (handoff), read-only.
-2. Creation of an isolated restored copy of production for rehearsal, and execution of steps 3a–3e on it.
-3. After 1–2 pass: Phase 1 on production (may be separate and earlier).
-4. Phases 2–3 in a named change window, with the named backup/restore and deployment operators.
-
-## 9. Migration list (manifest order)
-
-| # | File | Area | SHA-256 (first 12) | Nov-24 baseline |
+| # | File | Phase | SHA-256 (12) | Replaces existing functions / alters existing tables |
 |---:|---|---|---|---|
-| 1 | `20261124064921_production_stock_security_remediation.sql` | Security | `aea64986ddb6` | no catalog signal |
-| 2 | `105_vision_capture_sessions.sql` | Vision 105–118 | `32ac4c5ca789` | partial or drift |
-| 3 | `106_vision_region_observations.sql` | Vision 105–118 | `2a7cd2db8b67` | missing |
-| 4 | `107_vision_region_specialist_evidence.sql` | Vision 105–118 | `a9103bb5815b` | missing |
-| 5 | `108_vision_motif_reference_gallery.sql` | Vision 105–118 | `53dd9a7933b9` | missing |
-| 6 | `109_vision_motif_identities.sql` | Vision 105–118 | `9aecf11d130a` | missing |
-| 7 | `110_vision_evaluation_learning.sql` | Vision 105–118 | `691bfcacec72` | missing |
-| 8 | `111_vision_product_motif_links.sql` | Vision 105–118 | `54028cb1ceee` | missing |
-| 9 | `112_vision_verified_evaluation.sql` | Vision 105–118 | `e1765b92590f` | missing |
-| 10 | `113_vision_attribute_promotions.sql` | Vision 105–118 | `a1e880facc0b` | missing |
-| 11 | `114_vision_verified_evaluation_trust.sql` | Vision 105–118 | `6e46944c448c` | missing |
-| 12 | `115_vision_function_grants.sql` | Vision 105–118 | `1914620b6351` | no catalog signal |
-| 13 | `116_vision_live_gallery_eligibility.sql` | Vision 105–118 | `993abe5f72c9` | missing |
-| 14 | `117_vision_promotion_search_path.sql` | Vision 105–118 | `14c0fd3b4a04` | missing |
-| 15 | `118_vision_snapshot_review_join.sql` | Vision 105–118 | `343de66a67cb` | missing |
-| 16 | `20261120194245_purchase_receiving_completion.sql` | Purchase | `fae786455473` | partial or drift |
-| 17 | `20261120195352_purchase_return_batches.sql` | Purchase | `470aa0731fb6` | partial or drift |
-| 18 | `20261120202305_purchase_financial_adjustments.sql` | Purchase | `0b87beb96ef6` | partial or drift |
-| 19 | `20261120221005_purchase_supplier_design_grouping.sql` | Purchase | `b29aea1b93b8` | partial or drift |
-| 20 | `20261120222635_purchase_retained_unit_financial_basis.sql` | Purchase | `7d287a59bbe5` | missing |
-| 21 | `20261120230039_purchase_amount_accounting_export.sql` | Purchase | `2b02e32cd3c4` | missing |
-| 22 | `20261120233720_purchase_item_details_and_colours.sql` | Purchase | `dc40e4886517` | partial or drift |
-| 23 | `20261122052428_production_incremental_receipts.sql` | Production | `7f7778ceb8c6` | partial or drift |
-| 24 | `20261122052434_production_planning_allocations.sql` | Production | `f0177716de1a` | partial or drift |
-| 25 | `20261122053021_production_transfer_completion.sql` | Production | `dbd0d18e3e5b` | partial or drift |
-| 26 | `20261123084953_sales_v2_production_junction.sql` | Sales | `85532cf4dbb5` | missing |
-| 27 | `20261123085926_sales_v2_financial_events.sql` | Sales | `0d5e44498026` | partial or drift |
-| 28 | `20261123085927_sales_v2_fulfilment_events.sql` | Sales | `b6437aec9a79` | partial or drift |
-| 29 | `20261123085928_sales_v2_customer_custody.sql` | Sales | `0436f6712ca3` | partial or drift |
-| 30 | `20261123085929_sales_v2_reference_versions.sql` | Sales | `1968ba6264db` | partial or drift |
-| 31 | `20261123122428_sales_v2_purchase_candidate_paging.sql` | Sales | `472121d60671` | missing |
-| 32 | `20261123195359_sales_v2_invoice_index.sql` | Sales | `b42f93187ab1` | missing |
-| 33 | `20261123203427_sales_v2_collection_documents.sql` | Sales | `4ab9f4016bca` | partial or drift |
-| 34 | `20261123215819_sales_v2_order_worklist.sql` | Sales | `26ba589f7e49` | missing |
-| 35 | `20261123223000_vision_independent_review_dataset.sql` | Vision Phase 7 | `ba45bc1cc8d8` | missing |
-| 36 | `20261123223154_sales_v2_exact_variant_checkout.sql` | Sales | `0274a79fb89f` | partial or drift |
-| 37 | `20261123224000_vision_worker_execution_evidence.sql` | Vision Phase 7 | `1bf851c3e88d` | missing |
-| 38 | `20261123233955_sales_v2_initial_order_advance.sql` | Sales | `63ae06e7d0a4` | missing |
-| 39 | `20261123235900_security_client_role_baseline.sql` | Security baseline | `c32e99f3c817` | no catalog signal |
-| 40 | `20261124002517_sales_v2_receipt_price_binding.sql` | Sales | `c877df1eb2df` | missing |
-| 41 | `20261124004435_sales_v2_initial_receipt_date_boundary.sql` | Sales | `72c5bec988b0` | missing |
-| 42 | `20261124010020_sales_v2_order_attachments.sql` | Sales | `6359d1b2513a` | partial or drift |
-| 43 | `20261124010625_sales_v2_optional_receipt_reference.sql` | Sales | `784203667b10` | missing |
-| 44 | `20261124011425_sales_v2_kept_unit_corrections.sql` | Sales | `b5e3f2f7847a` | partial or drift |
-| 45 | `20261124012836_sales_v2_order_plan_overview.sql` | Sales | `1122a7fdc4ad` | missing |
-| 46 | `20261124015755_sales_v2_planned_instruction_snapshot.sql` | Sales | `5f84fed197b0` | missing |
-| 47 | `20261124023934_more_approved_business_details.sql` | More | `24d2ab1bd161` | missing |
-| 48 | `20261124024215_more_read_models.sql` | More | `e246abdd9bae` | missing |
-| 49 | `20261124025802_sales_v2_cancellation_review.sql` | Sales | `4f9178fd4d10` | partial or drift |
-| 50 | `20261124030026_more_contact_audit.sql` | More | `13efc2cbe68f` | missing |
-| 51 | `20261124032337_sales_v2_fulfilment_source_projection.sql` | Sales | `2556f50cabf2` | missing |
-| 52 | `20261124033122_more_future_price_guard.sql` | More | `35f81070b3d4` | partial or drift |
-| 53 | `20261124040914_sales_v2_handover_confirmation.sql` | Sales | `ceda82abd65d` | missing |
-| 54 | `20261124044756_sales_v2_held_delivery_choice.sql` | Sales | `bf0c3f2389db` | missing |
-| 55 | `20261124050104_sales_v2_reservation_balances.sql` | Sales | `075a5cb87513` | missing |
-| 56 | `20261124051529_sales_v2_order_advance_ledger.sql` | Sales | `4b6a8f993831` | missing |
-| 57 | `20261124053318_sales_v2_reserved_checkout_guards.sql` | Sales | `d5227d3b9e4a` | missing |
-| 58 | `20261124054558_sales_v2_quantity_unit_aliases.sql` | Sales | `0fa463098243` | partial or drift |
-| 59 | `20261124061409_sales_v2_order_piece_paging.sql` | Sales | `64dbfbe59e7a` | missing |
-| 60 | `20261124064044_sales_v2_optional_refund_reference.sql` | Sales | `2af485a397dd` | missing |
-| 61 | `20261124064935_sales_v2_return_documents.sql` | Sales | `602d0987d31c` | partial or drift |
-| 62 | `20261124072348_purchase_supplier_creation.sql` | Purchase | `4ef6faead9de` | missing |
-| 63 | `20261124072533_sales_v2_aftercare_source_identity.sql` | Sales | `f4533348283d` | missing |
-| 64 | `20261124073226_purchase_credit_evidence_targets.sql` | Purchase | `f2e35535e3f8` | missing |
-| 65 | `20261124073300_production_preferred_worker_plan.sql` | Production | `57bac942b77a` | missing |
-| 66 | `20261124075506_sales_v2_customer_custody_receipts.sql` | Sales | `db28dd56d328` | missing |
-| 67 | `20261124080359_sales_v2_checkout_collection_documents.sql` | Sales | `2dd76f0e02ae` | missing |
-| 68 | `20261124081955_sales_v2_customer_account_projection.sql` | Sales | `d07f6aeb3d54` | partial or drift |
-| 69 | `20261124082744_sales_v2_invoice_index_adjustment_source.sql` | Sales | `8b1c49158548` | missing |
-| 70 | `20261124093950_sales_v2_source_comparison_reads.sql` | Sales | `ecb7f138906f` | missing |
-| 71 | `20261124095034_production_reviewed_output_identities.sql` | Production | `48340c5ee099` | partial or drift |
-| 72 | `20261124100639_production_execution_attachments.sql` | Production | `3d9e95ab6865` | missing |
-| 73 | `20261124110444_sales_v2_worklist_reservation_projection.sql` | Sales | `d6c5c177f0f2` | missing |
-| 74 | `20261124125013_sales_customer_service_worklist.sql` | Sales | `1311d680f236` | missing |
-| 75 | `20261124213808_sales_v2_order_link_guard_reconciliation.sql` | Sales | `9bc2509ffd24` | missing |
-| 76 | `20261124213943_sales_v2_advance_aftercare.sql` | Sales | `8af8d4722908` | partial or drift |
-| 77 | `20261124214554_sales_v2_source_lot_reservations.sql` | Sales | `bc3e8cf37768` | partial or drift |
-| 78 | `20261124215002_sales_v2_return_balance_first.sql` | Sales | `17266e0e22e1` | partial or drift |
-| 79 | `20261124220511_sales_v2_advance_management_transfers.sql` | Sales | `d63a77114671` | missing |
-| 80 | `20261125001156_purchase_atomic_return_financial_fence.sql` | Purchase | `3e5dd0318f39` | missing |
-| 81 | `20261125024447_production_transfer_search.sql` | Production | `5eb1599c90e3` | missing |
-| 82 | `20261125032830_production_order_progress_reads.sql` | Production | `a1a4f9fce08c` | missing |
-| 83 | `20261125035549_production_private_plan_media.sql` | Production | `986b8c2bfafe` | missing |
-| 84 | `20261125040344_production_transfer_private_evidence.sql` | Production | `9b5eaba56cd0` | missing |
-| 85 | `20261125041621_production_bounded_demand_reads.sql` | Production | `32b12be65fa3` | missing |
-| 86 | `20261125050958_production_order_amendments.sql` | Production | `d31ade82f189` | missing |
-| 87 | `20261125061724_sales_v2_approved_production_edits.sql` | Sales | `e39a0d3a1777` | missing |
+| 1 | `20261124064921_production_stock_security_remediation.sql` | security | `aea64986ddb6` | additive |
+| 2 | `105_vision_capture_sessions.sql` | forward | `32ac4c5ca789` | 2 fn |
+| 3 | `106_vision_region_observations.sql` | forward | `2a7cd2db8b67` | additive |
+| 4 | `107_vision_region_specialist_evidence.sql` | forward | `a9103bb5815b` | additive |
+| 5 | `108_vision_motif_reference_gallery.sql` | forward | `53dd9a7933b9` | additive |
+| 6 | `109_vision_motif_identities.sql` | forward | `9aecf11d130a` | additive |
+| 7 | `110_vision_evaluation_learning.sql` | forward | `691bfcacec72` | additive |
+| 8 | `111_vision_product_motif_links.sql` | forward | `54028cb1ceee` | additive |
+| 9 | `112_vision_verified_evaluation.sql` | forward | `e1765b92590f` | additive |
+| 10 | `113_vision_attribute_promotions.sql` | forward | `a1e880facc0b` | additive |
+| 11 | `114_vision_verified_evaluation_trust.sql` | forward | `6e46944c448c` | additive |
+| 12 | `115_vision_function_grants.sql` | forward | `1914620b6351` | additive |
+| 13 | `116_vision_live_gallery_eligibility.sql` | forward | `993abe5f72c9` | additive |
+| 14 | `117_vision_promotion_search_path.sql` | forward | `14c0fd3b4a04` | additive |
+| 15 | `118_vision_snapshot_review_join.sql` | forward | `343de66a67cb` | additive |
+| 16 | `20261120194245_purchase_receiving_completion.sql` | forward | `fae786455473` | 3 fn |
+| 17 | `20261120195352_purchase_return_batches.sql` | forward | `470aa0731fb6` | 1 fn, alters purchase_returns |
+| 18 | `20261120202305_purchase_financial_adjustments.sql` | forward | `0b87beb96ef6` | 2 fn |
+| 19 | `20261120221005_purchase_supplier_design_grouping.sql` | forward | `b29aea1b93b8` | 1 fn |
+| 20 | `20261120222635_purchase_retained_unit_financial_basis.sql` | forward | `7d287a59bbe5` | additive |
+| 21 | `20261120230039_purchase_amount_accounting_export.sql` | forward | `2b02e32cd3c4` | additive |
+| 22 | `20261120233720_purchase_item_details_and_colours.sql` | forward | `dc40e4886517` | 1 fn |
+| 23 | `20261122052428_production_incremental_receipts.sql` | forward | `7f7778ceb8c6` | 2 fn |
+| 24 | `20261122052434_production_planning_allocations.sql` | forward | `f0177716de1a` | 1 fn |
+| 25 | `20261122053021_production_transfer_completion.sql` | forward | `dbd0d18e3e5b` | 1 fn |
+| 26 | `20261123084953_sales_v2_production_junction.sql` | forward | `85532cf4dbb5` | additive |
+| 27 | `20261123085926_sales_v2_financial_events.sql` | forward | `0d5e44498026` | 5 fn |
+| 28 | `20261123085927_sales_v2_fulfilment_events.sql` | forward | `b6437aec9a79` | 4 fn, alters sales_orders |
+| 29 | `20261123085928_sales_v2_customer_custody.sql` | forward | `0436f6712ca3` | 1 fn |
+| 30 | `20261123085929_sales_v2_reference_versions.sql` | forward | `1968ba6264db` | 1 fn |
+| 31 | `20261123122428_sales_v2_purchase_candidate_paging.sql` | forward | `472121d60671` | additive |
+| 32 | `20261123195359_sales_v2_invoice_index.sql` | forward | `b42f93187ab1` | additive |
+| 33 | `20261123203427_sales_v2_collection_documents.sql` | forward | `4ab9f4016bca` | 1 fn |
+| 34 | `20261123215819_sales_v2_order_worklist.sql` | forward | `26ba589f7e49` | additive |
+| 35 | `20261123223000_vision_independent_review_dataset.sql` | forward | `ba45bc1cc8d8` | additive |
+| 36 | `20261123223154_sales_v2_exact_variant_checkout.sql` | forward | `0274a79fb89f` | 1 fn |
+| 37 | `20261123224000_vision_worker_execution_evidence.sql` | forward | `1bf851c3e88d` | additive |
+| 38 | `20261123233955_sales_v2_initial_order_advance.sql` | forward | `63ae06e7d0a4` | additive |
+| 39 | `20261123235900_security_client_role_baseline.sql` | forward | `c32e99f3c817` | additive |
+| 40 | `20261124002517_sales_v2_receipt_price_binding.sql` | forward | `c877df1eb2df` | additive |
+| 41 | `20261124004435_sales_v2_initial_receipt_date_boundary.sql` | forward | `72c5bec988b0` | additive |
+| 42 | `20261124010020_sales_v2_order_attachments.sql` | forward | `6359d1b2513a` | 1 fn |
+| 43 | `20261124010625_sales_v2_optional_receipt_reference.sql` | forward | `784203667b10` | additive |
+| 44 | `20261124011425_sales_v2_kept_unit_corrections.sql` | forward | `b5e3f2f7847a` | 2 fn |
+| 45 | `20261124012836_sales_v2_order_plan_overview.sql` | forward | `1122a7fdc4ad` | additive |
+| 46 | `20261124015755_sales_v2_planned_instruction_snapshot.sql` | forward | `5f84fed197b0` | additive |
+| 47 | `20261124023934_more_approved_business_details.sql` | forward | `24d2ab1bd161` | alters business_groups/company_entities |
+| 48 | `20261124024215_more_read_models.sql` | forward | `e246abdd9bae` | additive |
+| 49 | `20261124025802_sales_v2_cancellation_review.sql` | forward | `4f9178fd4d10` | 1 fn |
+| 50 | `20261124030026_more_contact_audit.sql` | forward | `13efc2cbe68f` | alters external_parties |
+| 51 | `20261124032337_sales_v2_fulfilment_source_projection.sql` | forward | `2556f50cabf2` | additive |
+| 52 | `20261124033122_more_future_price_guard.sql` | forward | `35f81070b3d4` | 2 fn |
+| 53 | `20261124040914_sales_v2_handover_confirmation.sql` | forward | `ceda82abd65d` | additive |
+| 54 | `20261124044756_sales_v2_held_delivery_choice.sql` | forward | `bf0c3f2389db` | additive |
+| 55 | `20261124050104_sales_v2_reservation_balances.sql` | forward | `075a5cb87513` | additive |
+| 56 | `20261124051529_sales_v2_order_advance_ledger.sql` | forward | `4b6a8f993831` | additive |
+| 57 | `20261124053318_sales_v2_reserved_checkout_guards.sql` | forward | `d5227d3b9e4a` | additive |
+| 58 | `20261124054558_sales_v2_quantity_unit_aliases.sql` | forward | `0fa463098243` | 1 fn |
+| 59 | `20261124061409_sales_v2_order_piece_paging.sql` | forward | `64dbfbe59e7a` | additive |
+| 60 | `20261124064044_sales_v2_optional_refund_reference.sql` | forward | `2af485a397dd` | additive |
+| 61 | `20261124064935_sales_v2_return_documents.sql` | forward | `602d0987d31c` | 2 fn |
+| 62 | `20261124072348_purchase_supplier_creation.sql` | forward | `4ef6faead9de` | additive |
+| 63 | `20261124072533_sales_v2_aftercare_source_identity.sql` | forward | `f4533348283d` | additive |
+| 64 | `20261124073226_purchase_credit_evidence_targets.sql` | forward | `f2e35535e3f8` | additive |
+| 65 | `20261124073300_production_preferred_worker_plan.sql` | forward | `57bac942b77a` | additive |
+| 66 | `20261124075506_sales_v2_customer_custody_receipts.sql` | forward | `db28dd56d328` | additive |
+| 67 | `20261124080359_sales_v2_checkout_collection_documents.sql` | forward | `2dd76f0e02ae` | additive |
+| 68 | `20261124081955_sales_v2_customer_account_projection.sql` | forward | `d07f6aeb3d54` | 1 fn |
+| 69 | `20261124082744_sales_v2_invoice_index_adjustment_source.sql` | forward | `8b1c49158548` | additive |
+| 70 | `20261124093950_sales_v2_source_comparison_reads.sql` | forward | `ecb7f138906f` | additive |
+| 71 | `20261124095034_production_reviewed_output_identities.sql` | forward | `48340c5ee099` | 1 fn |
+| 72 | `20261124100639_production_execution_attachments.sql` | forward | `3d9e95ab6865` | additive |
+| 73 | `20261124110444_sales_v2_worklist_reservation_projection.sql` | forward | `d6c5c177f0f2` | additive |
+| 74 | `20261124125013_sales_customer_service_worklist.sql` | forward | `1311d680f236` | additive |
+| 75 | `20261124213808_sales_v2_order_link_guard_reconciliation.sql` | forward | `9bc2509ffd24` | additive |
+| 76 | `20261124213943_sales_v2_advance_aftercare.sql` | forward | `8af8d4722908` | 1 fn |
+| 77 | `20261124214554_sales_v2_source_lot_reservations.sql` | forward | `bc3e8cf37768` | 1 fn |
+| 78 | `20261124215002_sales_v2_return_balance_first.sql` | forward | `17266e0e22e1` | 1 fn |
+| 79 | `20261124220511_sales_v2_advance_management_transfers.sql` | forward | `d63a77114671` | additive |
+| 80 | `20261125001156_purchase_atomic_return_financial_fence.sql` | forward | `3e5dd0318f39` | additive |
+| 81 | `20261125024447_production_transfer_search.sql` | forward | `5eb1599c90e3` | additive |
+| 82 | `20261125032830_production_order_progress_reads.sql` | forward | `a1a4f9fce08c` | additive |
+| 83 | `20261125035549_production_private_plan_media.sql` | forward | `986b8c2bfafe` | additive |
+| 84 | `20261125040344_production_transfer_private_evidence.sql` | forward | `9b5eaba56cd0` | additive |
+| 85 | `20261125041621_production_bounded_demand_reads.sql` | forward | `32b12be65fa3` | additive |
+| 86 | `20261125050958_production_order_amendments.sql` | forward | `d31ade82f189` | additive |
+| 87 | `20261125061724_sales_v2_approved_production_edits.sql` | forward | `e39a0d3a1777` | additive |
 
-Excluded and why: see `rollout-manifest.json` → `excluded` (001–104 in effect; 017/020 gap and 007 policies are separate decisions).
+Excluded: 001–104 (in effect), 007 policies, 017/020 gap, 021 repair (already recorded as `20261119065544`).
