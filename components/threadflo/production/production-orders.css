@@ -290,12 +290,6 @@
   padding: 10px 20px 14px;
   gap: 4px;
 }
-.production-plan-task > .production-task-dock > .tf-button {
-  height: 46px;
-  min-height: 46px;
-  border-radius: 14px;
-  font: 500 13px/18px var(--tf-font);
-}
 .production-plan-task .production-issue-field textarea {
   font: 400 13px/18px var(--tf-font);
   border: 0;

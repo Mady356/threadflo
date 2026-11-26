@@ -69,11 +69,6 @@
   display: flex;
   justify-content: flex-end;
 }
-.production-receive-entry > .tf-button {
-  width: 200px;
-  height: 44px;
-  min-height: 44px;
-}
 .production-job-list {
   display: flex;
   flex-direction: column;
@@ -216,17 +211,6 @@
   background: var(--tf-card);
   border-top: 1px solid var(--tf-border);
   gap: 0;
-}
-.production-home-dock > .tf-button {
-  width: 100%;
-  min-height: 44px;
-  height: 44px;
-}
-.tf-app .production-home-dock > .tf-button:disabled {
-  opacity: 1;
-  background: var(--tf-background);
-  border-color: var(--tf-border);
-  color: var(--tf-muted);
 }
 .production-home :is(button, input):focus-visible {
   outline: 2px solid var(--tf-primary-dark);

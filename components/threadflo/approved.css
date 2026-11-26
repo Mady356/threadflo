@@ -709,3 +709,96 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .purchase-invoice-upload-options > .tf-button { height: 50px; min-height: 50px; flex: none; border-radius: 16px; }
 .tf-app.tf-approved .purchase-colour-size-editor .tf-editable-field > span { font: 400 11px/15px var(--tf-font); }
 .tf-app.tf-approved .purchase-colour-size-editor .tf-editable-field input { font: 400 13px/18px var(--tf-font); }
+
+/* Action appearance moved here from module stylesheets (design-fidelity owner rule); selectors and values unchanged. */
+/* more.css:563 */
+.tf-approved .more-task-header > .tf-button {
+  min-width: 92px;
+  min-height: 44px;
+  border: 1px solid var(--tf-primary);
+  border-radius: 10px;
+  background: var(--tf-primary-soft);
+  font-size: 13px;
+}
+/* more.css:571 */
+.tf-approved .more-task-header > .tf-button.tf-primary {
+  background: var(--tf-primary);
+}
+/* more.css:809 */
+.tf-app.tf-approved .more-footer .tf-button {
+  width: 100%;
+  min-height: 48px;
+}
+/* more.css:1093 */
+.tf-app.tf-approved .more-print-labels .tf-button,
+.tf-app.tf-approved .more-price-editor .tf-button {
+  width: 100%;
+  min-height: 48px;
+}
+/* more.css:1129 */
+.tf-app.tf-approved .more-screen:is([data-figma-node="2714:9016"], [data-figma-node="2713:8767"]) .more-disclosure-content > .tf-primary, .tf-app.tf-approved .more-code-review > .tf-primary { width: 100%; min-height: 48px; }
+/* more.css:1161 */
+.more-contact-choice-sheet > .tf-primary { width: 100%; min-height: 48px; }
+/* more.css:1176 */
+.tf-app.tf-approved .wf-action-bar > a.tf-primary { width: 100%; display: flex; justify-content: center; align-items: center; min-height: 48px; text-decoration: none; }
+/* more.css:1185 */
+.tf-app.tf-approved .more-contact-footer .tf-primary:disabled { background: #cfd8e9 !important; border-color: #cfd8e9 !important; color: #92939d !important; }
+/* production-amendments.css:146 */
+.production-amendment-task .production-task-dock > .tf-button {
+  height: 46px;
+  min-height: 46px;
+  border-radius: 14px;
+  font: 500 13px/18px var(--tf-font);
+}
+/* production-home.css:72 */
+.production-receive-entry > .tf-button {
+  width: 200px;
+  height: 44px;
+  min-height: 44px;
+}
+/* production-home.css:220 */
+.production-home-dock > .tf-button {
+  width: 100%;
+  min-height: 44px;
+  height: 44px;
+}
+/* production-home.css:225 */
+.tf-app .production-home-dock > .tf-button:disabled {
+  opacity: 1;
+  background: var(--tf-background);
+  border-color: var(--tf-border);
+  color: var(--tf-muted);
+}
+/* production-issue.css:207 */
+.production-issue-task > .production-task-dock > .tf-button {
+  height: 46px;
+  min-height: 46px;
+  border-radius: 14px;
+  font: 500 13px/18px var(--tf-font);
+}
+/* production-issue.css:213 */
+.production-issue-task > .production-task-dock > .tf-primary:disabled {
+  opacity: 1;
+  background: var(--tf-background);
+  border: 1px solid var(--tf-border);
+  color: var(--tf-muted);
+}
+/* production-orders.css:293 */
+.production-plan-task > .production-task-dock > .tf-button {
+  height: 46px;
+  min-height: 46px;
+  border-radius: 14px;
+  font: 500 13px/18px var(--tf-font);
+}
+/* production-transfer.css:283 */
+.production-transfer-task > .production-task-dock > .tf-button {
+  min-height: 46px;
+  height: 46px;
+  border-radius: 14px;
+  font: 500 13px/18px var(--tf-font);
+}
+/* production-transfer.css:292 */
+.production-transfer-review > .production-task-dock > .tf-button {
+  min-height: 44px;
+  height: 44px;
+}

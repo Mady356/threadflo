@@ -204,18 +204,6 @@
   padding: 10px 20px;
   gap: 6px;
 }
-.production-issue-task > .production-task-dock > .tf-button {
-  height: 46px;
-  min-height: 46px;
-  border-radius: 14px;
-  font: 500 13px/18px var(--tf-font);
-}
-.production-issue-task > .production-task-dock > .tf-primary:disabled {
-  opacity: 1;
-  background: var(--tf-background);
-  border: 1px solid var(--tf-border);
-  color: var(--tf-muted);
-}
 .production-issue-task > .production-task-dock > .tf-action-secondary {
   background: var(--tf-primary-soft);
   border-color: var(--tf-primary-soft);

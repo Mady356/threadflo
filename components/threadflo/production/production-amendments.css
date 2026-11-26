@@ -143,12 +143,6 @@
   border: 0;
   gap: 8px;
 }
-.production-amendment-task .production-task-dock > .tf-button {
-  height: 46px;
-  min-height: 46px;
-  border-radius: 14px;
-  font: 500 13px/18px var(--tf-font);
-}
 .production-amendment-task fieldset {
   border: 0;
   margin: 0;

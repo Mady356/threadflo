@@ -280,18 +280,8 @@
   padding: 10px 20px 14px;
   gap: 4px;
 }
-.production-transfer-task > .production-task-dock > .tf-button {
-  min-height: 46px;
-  height: 46px;
-  border-radius: 14px;
-  font: 500 13px/18px var(--tf-font);
-}
 .production-transfer-review > .production-task-dock {
   padding: 12px 18px;
-}
-.production-transfer-review > .production-task-dock > .tf-button {
-  min-height: 44px;
-  height: 44px;
 }
 .production-transfer-task > .production-task-dock > .production-transfer-quiet {
   min-height: 20px;

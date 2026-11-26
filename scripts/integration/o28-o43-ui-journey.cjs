@@ -464,6 +464,39 @@ async function snapshot(db) {
       assert.equal(after.jobIssues, 0);
       save();
     }
+    if (stage === "styles") {
+      // Computed styles of every action (.tf-button/.tf-primary) on Production and More screens, for before/after CSS moves.
+      const name = process.argv[3] || "styles";
+      const plan = (await planFor(log.orders.o43.id))[0];
+      const P = `/production?section=orders&entity=${entity}`;
+      const visits = [
+        ["production-home", `/production?entity=${entity}`, []],
+        ["production-orders", P, []],
+        ["production-new-order", P, ["New Production Order"]],
+        ["production-c01", `${P}&order=${plan.id}`, []],
+        ["production-c02", `${P}&order=${plan.id}`, ["Edit order"]],
+        ["production-job-issue", `/production?entity=${entity}`, ["New Job Issue"]],
+        ["production-transfers", `/production?section=transfer&entity=${entity}`, []],
+        ["production-transfer-task", `/production?section=transfer&entity=${entity}`, ["New Transfer"]],
+        ["production-receive", `/production?entity=${entity}`, ["Job Receive"]],
+        ["production-plan-direct", P, ["New Production Order", "~without a Sales Order"]],
+        ...["", "/products", "/customers", "/suppliers", "/staff", "/karigars", "/locations", "/purchases", "/production", "/stock-movements", "/naming-logic", "/settings", "/integrations", "/parties"]
+          .map((path) => [`more${path.replace(/\//g, "-") || "-home"}`, `/more${path}`, []]),
+      ];
+      const props = ["height", "minHeight", "width", "borderRadius", "borderTopWidth", "borderTopColor", "fontSize", "fontWeight", "lineHeight", "paddingTop", "paddingLeft", "backgroundColor", "color", "opacity", "justifyContent"];
+      const result = {};
+      for (const [key, path, clicks] of visits) {
+        await page.goto(base + path);
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(1000);
+        for (const click of clicks) { await page.getByRole("button", { name: click.startsWith("~") ? new RegExp(click.slice(1)) : click, exact: !click.startsWith("~") }).first().click().catch(() => {}); await page.waitForLoadState("networkidle").catch(() => {}); await page.waitForTimeout(1000); }
+        result[key] = await page.evaluate((props) => [...document.querySelectorAll(".tf-button, .tf-primary")].map((el, i) => {
+          const s = getComputedStyle(el); return { i, text: el.textContent.trim().slice(0, 40), cls: el.className, ...Object.fromEntries(props.map((p) => [p, s[p]])) };
+        }), props);
+      }
+      fs.writeFileSync(`${out}/${name}.json`, JSON.stringify(result, null, 1));
+      console.log(Object.fromEntries(Object.entries(result).map(([k, v]) => [k, v.length])));
+    }
     if (stage === "explore") {
       await page.goto(base + process.argv[3]);
       for (const click of process.argv.slice(4)) {

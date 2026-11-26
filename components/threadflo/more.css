@@ -560,17 +560,6 @@
 .tf-approved .more-task-header .tf-back {
   margin: 0;
 }
-.tf-approved .more-task-header > .tf-button {
-  min-width: 92px;
-  min-height: 44px;
-  border: 1px solid var(--tf-primary);
-  border-radius: 10px;
-  background: var(--tf-primary-soft);
-  font-size: 13px;
-}
-.tf-approved .more-task-header > .tf-button.tf-primary {
-  background: var(--tf-primary);
-}
 .more-disclosure-toggle > span:last-child {
   font-size: 18px;
   color: var(--tf-muted);
@@ -805,10 +794,6 @@
   padding: 16px 16px 35px;
   border-top: 1px solid var(--tf-border);
   background: white;
-}
-.tf-app.tf-approved .more-footer .tf-button {
-  width: 100%;
-  min-height: 48px;
 }
 .more-footer.more-label-footer {
   padding: 26px 18px 40px;
@@ -1090,9 +1075,7 @@
   background: white;
   padding: 10px 12px;
 }
-.tf-app.tf-approved .more-print-labels > span,
-.tf-app.tf-approved .more-print-labels .tf-button,
-.tf-app.tf-approved .more-price-editor .tf-button {
+.tf-app.tf-approved .more-print-labels > span {
   width: 100%;
   min-height: 48px;
 }
@@ -1126,8 +1109,6 @@
 .more-code-review { display: flex; flex-direction: column; gap: 14px; }
 .more-code-advanced { margin-top: 2px; font-size: 11px; color: var(--tf-muted); }
 .more-code-advanced > fieldset { margin-top: 12px; }
-.tf-app.tf-approved .more-screen:is([data-figma-node="2714:9016"], [data-figma-node="2713:8767"]) .more-disclosure-content > .tf-primary,
-.tf-app.tf-approved .more-code-review > .tf-primary { width: 100%; min-height: 48px; }
 .tf-app.tf-approved .more-form :is(input, select) { min-height: 48px; }
 .tf-app.tf-approved .more-purchase-records .pe-record { border: 0; border-bottom: 1px solid var(--tf-border); border-radius: 0; box-shadow: none; background: white; }
 .tf-app.tf-approved .more-purchase-records .pe-records { border: 0; border-radius: 0; background: white; gap: 0; }
@@ -1158,7 +1139,6 @@
 .tf-app.tf-approved .more-contact-choice-sheet .more-menu-row { min-height: 72px; }
 .more-work-type { display: flex; gap: 14px; align-items: center; min-height: 50px; font-size: 13px; }
 .more-work-type input { width: 22px; height: 22px; accent-color: var(--tf-primary); }
-.more-contact-choice-sheet > .tf-primary { width: 100%; min-height: 48px; }
 .tf-app.tf-approved .tf-sheet:has(.more-contact-choice-sheet) { padding: 14px 18px 40px; gap: 16px; }
 .tf-app.tf-approved .tf-sheet:has(.more-contact-choice-sheet) .tf-sheet-head h2 { font-size: 18px; line-height: 26px; }
 .more-stock-total { display: flex; flex-direction: column; gap: 5px; padding: 12px 0 0; }
@@ -1173,7 +1153,6 @@
 .more-contact-match { display: flex; flex-direction: column; gap: 14px; }
 .more-match-notice { border-radius: 10px; background: #fff3df; padding: 12px; font-size: 12px; }
 .more-match-notice small { display: block; margin-top: 4px; font-size: 11px; color: var(--tf-muted); }
-.tf-app.tf-approved .wf-action-bar > a.tf-primary { width: 100%; display: flex; justify-content: center; align-items: center; min-height: 48px; text-decoration: none; }
 .tf-app.tf-approved .wf-master-form fieldset[hidden] { display: none; }
 .tf-app.tf-approved .more-customer-account .wf-people-balance { background: white; border: 0; border-radius: 0; padding: 10px 0; box-shadow: none; gap: 5px; }
 .tf-app.tf-approved .more-customer-account .wf-people-balance strong { font-size: 14px; font-weight: 500; }
@@ -1182,7 +1161,6 @@
 .wf-master-form .more-inline-validation { margin: 0; color: #8f5400; font-size: 12px; line-height: 20px; }
 .wf-master-form .more-customer-phone-match { display: flex; flex-direction: column; gap: 14px; }
 .wf-master-form .more-customer-match-link { width: 100%; min-height: 72px; }
-.tf-app.tf-approved .more-contact-footer .tf-primary:disabled { background: #cfd8e9 !important; border-color: #cfd8e9 !important; color: #92939d !important; }
 
 /* The approved purchase register overrides the operational draft-card shell. */
 .tf-app.tf-approved .final-purchase.more-purchase-records { background: white; padding-bottom: 90px; }
