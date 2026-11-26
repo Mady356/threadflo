@@ -1,0 +1,68 @@
+{
+ "ownerA:more": {
+  "path": "/more",
+  "retry": 0,
+  "leaksB": false,
+  "hasA": false
+ },
+ "ownerA:customers": {
+  "path": "/more/customers",
+  "retry": 0,
+  "leaksB": false,
+  "hasA": true
+ },
+ "ownerA:suppliers": {
+  "path": "/more/suppliers",
+  "retry": 0,
+  "leaksB": false,
+  "hasA": true
+ },
+ "ownerA:karigars": {
+  "path": "/more/karigars",
+  "retry": 0,
+  "leaksB": false,
+  "hasA": true
+ },
+ "ownerA:locations": {
+  "path": "/more/locations",
+  "retry": 0,
+  "leaksB": false,
+  "hasA": true
+ },
+ "ownerA:products": {
+  "path": "/more/products",
+  "retry": 0,
+  "leaksB": false,
+  "hasA": true
+ },
+ "ownerA:production": {
+  "path": "/more/production",
+  "retry": 0,
+  "leaksB": false,
+  "hasA": false
+ },
+ "ownerA:naming": {
+  "path": "/more/naming-logic",
+  "retry": 0,
+  "leaksB": false,
+  "hasA": false
+ },
+ "ownerA:staff": {
+  "path": "/more/staff",
+  "retry": 0,
+  "leaksB": false,
+  "hasA": false
+ },
+ "salesA:more": {
+  "path": "/more",
+  "retry": 0,
+  "leaksB": false,
+  "hasA": false
+ },
+ "salesA:customers": {
+  "path": "/more/customers",
+  "retry": 0,
+  "leaksB": false,
+  "hasA": true
+ }
+}

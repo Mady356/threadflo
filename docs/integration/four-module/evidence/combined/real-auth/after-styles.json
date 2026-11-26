@@ -1,0 +1,70 @@
+{
+ "contact-new": [
+  {
+   "text": "+ New",
+   "cls": "tf-button tf-action-primary tf-primary tf-new-action ",
+   "h": "44px",
+   "mh": "44px",
+   "w": "90px",
+   "br": "14px",
+   "bw": "1px",
+   "bc": "rgba(0, 0, 0, 0)",
+   "bg": "rgb(139, 158, 196)",
+   "c": "rgb(26, 26, 46)",
+   "f": "500 13px/18px",
+   "pad": "8px 12px",
+   "op": "1"
+  },
+  {
+   "text": "Save customer",
+   "cls": "tf-button tf-action-primary tf-primary ",
+   "h": "48px",
+   "mh": "48px",
+   "w": "358px",
+   "br": "14px",
+   "bw": "1px",
+   "bc": "rgba(0, 0, 0, 0)",
+   "bg": "rgb(139, 158, 196)",
+   "c": "rgb(26, 26, 46)",
+   "f": "500 13px/18px",
+   "pad": "8px 12px",
+   "op": "0.42"
+  }
+ ],
+ "supplier-record": [
+  {
+   "text": "Edit",
+   "cls": "tf-button tf-action-secondary  ",
+   "h": "44px",
+   "mh": "44px",
+   "w": "92px",
+   "br": "10px",
+   "bw": "1px",
+   "bc": "rgb(139, 158, 196)",
+   "bg": "rgb(226, 231, 239)",
+   "c": "rgb(26, 26, 46)",
+   "f": "500 13px/18px",
+   "pad": "8px 12px",
+   "op": "1"
+  }
+ ],
+ "product-record": [
+  {
+   "text": "+ New",
+   "cls": "tf-button tf-action-primary tf-primary tf-new-action",
+   "h": "44px",
+   "mh": "44px",
+   "w": "90px",
+   "br": "14px",
+   "bw": "1px",
+   "bc": "rgba(0, 0, 0, 0)",
+   "bg": "rgb(139, 158, 196)",
+   "c": "rgb(26, 26, 46)",
+   "f": "500 13px/18px",
+   "pad": "8px 12px",
+   "op": "1"
+  }
+ ],
+ "naming": [],
+ "passport": []
+}
