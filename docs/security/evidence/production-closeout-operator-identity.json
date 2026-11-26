@@ -1,0 +1,10 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"id\":\"hedaspnaeqwekzdeuukd\",\"ref\":\"hedaspnaeqwekzdeuukd\",\"organization_id\":\"bvhyiifenkluotaupqax\",\"organization_slug\":\"bvhyiifenkluotaupqax\",\"name\":\"Mady356's Project\",\"region\":\"ap-southeast-1\",\"status\":\"ACTIVE_HEALTHY\",\"database\":{\"host\":\"db.hedaspnaeqwekzdeuukd.supabase.co\",\"version\":\"17.6.1.127\",\"postgres_engine\":\"17\",\"release_channel\":\"ga\"},\"created_at\":\"2026-06-23T08:00:01.461137Z\"}"
+    }
+  ],
+  "structuredContent": null,
+  "isError": false
+}

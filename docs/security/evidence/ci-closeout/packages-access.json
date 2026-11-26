@@ -1,0 +1,12 @@
+{
+  "captured_at_utc": "2026-11-24T08:10:56.238936+00:00",
+  "endpoint": "users/Mady356/packages?package_type=container&per_page=100",
+  "return_code": 1,
+  "response": {
+    "message": "You need at least read:packages scope to list packages.",
+    "documentation_url": "https://docs.github.com/rest/packages/packages#list-packages-for-a-user",
+    "status": "403"
+  },
+  "stderr": "gh: You need at least read:packages scope to list packages. (HTTP 403)",
+  "scope_limit": "Container package metadata only attempted. No package/version deletion or credential scope expansion. Other package ecosystems remain unverified."
+}

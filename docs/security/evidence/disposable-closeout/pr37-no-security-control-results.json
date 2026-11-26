@@ -1,0 +1,24 @@
+{
+  "startedAt": "2026-11-24T08:08:01.702505+00:00",
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "/private/tmp/threadflo-security/docs/security/evidence/disposable-closeout/pr37-no-security-control-harness.mts"
+  ],
+  "cwd": "/private/tmp/threadflo-closeout-security-test",
+  "sourceHead": "c8078ee0f60afc73ada66d843009653688c5ab99",
+  "mainBase": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+  "exitCode": 1,
+  "testStatus": "FAIL",
+  "durationSeconds": 3.968,
+  "log": "14-pr37-no-security-control.log",
+  "logSha256": "3ecda8fed7d8b4b2a6c4bcddb31c98fdb147dded3c157ce3880bf429211e3006",
+  "harnessSha256": "48e3b530f2800bf0dff59da680473ccb34c5e78029755e6fb6ca6604f79295b0",
+  "applicationAndTestFilesCheckedAgainstMain": [
+    "scripts/sales-catalogue-tests.ts",
+    "lib/server/sales-catalogue.ts"
+  ],
+  "applicationAndTestDiffFromMain": "",
+  "expectedControlFailure": "Existing test expects barcode CAT-CH-01 whereas catalogue line.code prefers sku; security candidate is absent."
+}

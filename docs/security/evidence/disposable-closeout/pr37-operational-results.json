@@ -1,0 +1,18 @@
+{
+  "startedAt": "2026-11-24T08:07:14.215408+00:00",
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "/private/tmp/threadflo-security/docs/security/evidence/disposable-closeout/pr37-operational-harness.mts"
+  ],
+  "cwd": "/private/tmp/threadflo-closeout-security-test",
+  "sourceHead": "c8078ee0f60afc73ada66d843009653688c5ab99",
+  "exitCode": 1,
+  "status": "FAIL",
+  "durationSeconds": 5.768,
+  "log": "13-pr37-operational-harness.log",
+  "logSha256": "2f788b8f70cb4615a5cba2e9147f778ae5fffd9a86356f2299d2d3959f972b39",
+  "harnessSha256": "8d5970ce6eefe52aef6322580ec3a88a4ae815f35eede395f773b85f966fbdf0",
+  "setupCorrection": "Supersedes only the missing-loopback setup of record6; original failed log preserved."
+}

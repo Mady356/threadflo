@@ -1,0 +1,280 @@
+{
+  "startedAt": "2026-11-24T08:05:18.841144+00:00",
+  "executor": "closeout_regressions independent delegated agent",
+  "scope": "Every database write is in fresh self-created 127.0.0.1 PostgreSQL17 clusters; no Docker/hosted writes/merchant rows. Platform Auth/Storage stand-ins and vector real[] domain remain explicit limits.",
+  "postgresBinaryVersion": "postgres (PostgreSQL) 17.11 (Homebrew)",
+  "sources": {
+    "/private/tmp/threadflo-closeout-security-test": {
+      "head": "c8078ee0f60afc73ada66d843009653688c5ab99",
+      "tree": "596b89a1226b0c067e88db643c1ac5e7132a0034",
+      "initialStatus": "",
+      "packageSha256": "06402afeeaa2df8f2d80402e48f07dafb4cec692e359350c61891212af7ebb9b"
+    },
+    "/private/tmp/threadflo-closeout-integration-test": {
+      "head": "f86ad2a6ffb747bc9dac945044dcb9111cbefc26",
+      "tree": "17c9e9796d4faf8b4b929d730195114881fcad27",
+      "initialStatus": "",
+      "packageSha256": "e5d24665f0c951b4560b5a601eeb80022480ea05051cb5d6d289ed86397d6b77"
+    }
+  },
+  "results": [
+    {
+      "index": 1,
+      "label": "PR37 security-only candidate on fresh native PG17",
+      "cwd": "/private/tmp/threadflo-closeout-security-test",
+      "command": [
+        "npm",
+        "run",
+        "test:security:stock-db"
+      ],
+      "sourceHead": "c8078ee0f60afc73ada66d843009653688c5ab99",
+      "startedAt": "2026-11-24T08:05:20.422592+00:00",
+      "durationSeconds": 4.638,
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "01-npm-run-test_security_stock-db.log",
+      "logSha256": "3a764995f07cfe6edf8f0b97201298d6298c49e23f1edf69ed79d4cd7691d1dc"
+    },
+    {
+      "index": 2,
+      "label": "PR37 source regression",
+      "cwd": "/private/tmp/threadflo-closeout-security-test",
+      "command": [
+        "npm",
+        "run",
+        "test:ops-security"
+      ],
+      "sourceHead": "c8078ee0f60afc73ada66d843009653688c5ab99",
+      "startedAt": "2026-11-24T08:05:25.061907+00:00",
+      "durationSeconds": 0.591,
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "02-npm-run-test_ops-security.log",
+      "logSha256": "5f37771538d99e7f1ccdf7e0a18fcd40f52219f1ce32d451d8e73e94cbed5248"
+    },
+    {
+      "index": 3,
+      "label": "PR37 inventory integrity",
+      "cwd": "/private/tmp/threadflo-closeout-security-test",
+      "command": [
+        "npm",
+        "run",
+        "test:inventory"
+      ],
+      "sourceHead": "c8078ee0f60afc73ada66d843009653688c5ab99",
+      "startedAt": "2026-11-24T08:05:25.653402+00:00",
+      "durationSeconds": 0.345,
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "03-npm-run-test_inventory.log",
+      "logSha256": "d24fe461cee49148de754eb98fc11221b39e6056d2125565ef58b334de763a5e"
+    },
+    {
+      "index": 4,
+      "label": "PR37 Purchase source contracts",
+      "cwd": "/private/tmp/threadflo-closeout-security-test",
+      "command": [
+        "npm",
+        "run",
+        "test:purchase-source"
+      ],
+      "sourceHead": "c8078ee0f60afc73ada66d843009653688c5ab99",
+      "startedAt": "2026-11-24T08:05:25.998714+00:00",
+      "durationSeconds": 0.611,
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "04-npm-run-test_purchase-source.log",
+      "logSha256": "e61abc4721521c15906a19e2810bae73d255f694d0de3594f4602720453b53a6"
+    },
+    {
+      "index": 5,
+      "label": "PR37 Production planning contracts",
+      "cwd": "/private/tmp/threadflo-closeout-security-test",
+      "command": [
+        "npm",
+        "run",
+        "test:production:planning"
+      ],
+      "sourceHead": "c8078ee0f60afc73ada66d843009653688c5ab99",
+      "startedAt": "2026-11-24T08:05:26.610469+00:00",
+      "durationSeconds": 2.163,
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "05-npm-run-test_production_planning.log",
+      "logSha256": "401d2ae27eefec943b9292cdd5016172c8f3f63cbf1871de1f1474d8ab7b8901"
+    },
+    {
+      "index": 6,
+      "label": "PR37 Sales catalogue",
+      "cwd": "/private/tmp/threadflo-closeout-security-test",
+      "command": [
+        "npm",
+        "run",
+        "test:sales:catalogue"
+      ],
+      "sourceHead": "c8078ee0f60afc73ada66d843009653688c5ab99",
+      "startedAt": "2026-11-24T08:05:28.774383+00:00",
+      "durationSeconds": 1.153,
+      "exitCode": 1,
+      "status": "FAIL",
+      "log": "06-npm-run-test_sales_catalogue.log",
+      "logSha256": "51b6a39d1c717d70a761deb0a039bea4590793c8eabacc72bd1cd7a103ffdc79",
+      "failureTail": [
+        "> node --import tsx scripts/sales-catalogue-tests.ts",
+        "",
+        "AssertionError [ERR_ASSERTION]: Explicit isolated Sales database required",
+        "    at main (/private/tmp/threadflo-closeout-security-test/scripts/sales-catalogue-tests.ts:35:3)",
+        "    at assert (/private/tmp/threadflo-closeout-security-test/scripts/sales-catalogue-tests.ts:163:1)",
+        "    at Object.<anonymous> (/private/tmp/threadflo-closeout-security-test/scripts/sales-catalogue-tests.ts:171:4)",
+        "    at Module._compile (node:internal/modules/cjs/loader:1706:14)",
+        "    at Object.transformer (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:3176)",
+        "    at Module.load (node:internal/modules/cjs/loader:1441:32)",
+        "    at Module._load (node:internal/modules/cjs/loader:1263:12)",
+        "    at TracingChannel.traceSync (node:diagnostics_channel:328:14)",
+        "    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)",
+        "    at cjsLoader (node:internal/modules/esm/translators:309:5) {",
+        "  generatedMessage: false,",
+        "  code: 'ERR_ASSERTION',",
+        "  actual: null,",
+        "  expected: true,",
+        "  operator: '==',",
+        "  diff: 'simple'",
+        "}"
+      ]
+    },
+    {
+      "index": 7,
+      "label": "PR37 legacy Sales unit/workspace regression",
+      "cwd": "/private/tmp/threadflo-closeout-security-test",
+      "command": [
+        "npm",
+        "run",
+        "test:sales:legacy"
+      ],
+      "sourceHead": "c8078ee0f60afc73ada66d843009653688c5ab99",
+      "startedAt": "2026-11-24T08:05:29.927971+00:00",
+      "durationSeconds": 1.656,
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "07-npm-run-test_sales_legacy.log",
+      "logSha256": "0a617fa813f2f8f6df5a258271bbf46ec2a4f6540471f6ea972acdeef99b11d0"
+    },
+    {
+      "index": 8,
+      "label": "PR37 TypeScript",
+      "cwd": "/private/tmp/threadflo-closeout-security-test",
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "sourceHead": "c8078ee0f60afc73ada66d843009653688c5ab99",
+      "startedAt": "2026-11-24T08:05:31.585072+00:00",
+      "durationSeconds": 34.825,
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "08-npx-tsc---noEmit.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "index": 9,
+      "label": "PR38 additional integration; full 142-migration disposable schema; nested exact Production and connected Sales",
+      "cwd": "/private/tmp/threadflo-closeout-integration-test",
+      "command": [
+        "npm",
+        "run",
+        "test:integration:operational"
+      ],
+      "sourceHead": "f86ad2a6ffb747bc9dac945044dcb9111cbefc26",
+      "startedAt": "2026-11-24T08:06:06.412076+00:00",
+      "durationSeconds": 6.715,
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "09-npm-run-test_integration_operational.log",
+      "logSha256": "67f0008bdc851d7ac901e7b803fcf858fa8862f7d67a91b8db8d51c1e42218e5"
+    },
+    {
+      "index": 10,
+      "label": "PR38 additional integrated Production contracts",
+      "cwd": "/private/tmp/threadflo-closeout-integration-test",
+      "command": [
+        "npm",
+        "run",
+        "test:production:contracts"
+      ],
+      "sourceHead": "f86ad2a6ffb747bc9dac945044dcb9111cbefc26",
+      "startedAt": "2026-11-24T08:06:13.127290+00:00",
+      "durationSeconds": 4.653,
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "10-npm-run-test_production_contracts.log",
+      "logSha256": "054a530c35dd1d889b2612ef3542b793f4d26daae68ed413e2c5f4c29d8146b4"
+    },
+    {
+      "index": 11,
+      "label": "PR38 additional integrated Sales V2 regressions",
+      "cwd": "/private/tmp/threadflo-closeout-integration-test",
+      "command": [
+        "npm",
+        "run",
+        "test:sales:v2"
+      ],
+      "sourceHead": "f86ad2a6ffb747bc9dac945044dcb9111cbefc26",
+      "startedAt": "2026-11-24T08:06:17.781191+00:00",
+      "durationSeconds": 13.965,
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "11-npm-run-test_sales_v2.log",
+      "logSha256": "0ba2d440624021cd8d960701488f0fe5428dc9c962ec921190629533cd14b8df"
+    },
+    {
+      "index": 12,
+      "label": "PR38 additional reconciliation; target-shaped native clone, not hosted restore",
+      "cwd": "/private/tmp/threadflo-closeout-integration-test",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/post-phase7-reconciliation.ts"
+      ],
+      "sourceHead": "f86ad2a6ffb747bc9dac945044dcb9111cbefc26",
+      "startedAt": "2026-11-24T08:06:31.746884+00:00",
+      "durationSeconds": 16.483,
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "12-node---import-tsx-scripts_post-phase7-reconciliation.ts.log",
+      "logSha256": "df4a9652f26ebfa1d5715f495e68de30ba0ee24511d3af8b454cc63b3a9f8ddb"
+    }
+  ],
+  "primarySourceHashes": {
+    "scripts/production-stock-security-tests.ts": "cd6031c9fb4ec7518e9c55e46b3a7ddcf7aa40bc0c4e329f462e3f19afc288d0",
+    "scripts/security-pg17-harness.ts": "1897963072cf0cffa54a46a79ee32ea5779aed940e5fce3a331f22ef4eff843d",
+    "supabase/migrations/20261124064921_production_stock_security_remediation.sql": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930",
+    "scripts/integration-operational-regression-tests.ts": "1d0b5557aa5421a23b6256e1f7a49c1a3e855655f99776faa5d4e234d9a02f2d",
+    "scripts/vision-real-schema-harness.ts": "0353a9d7dfd8bec7cc820cf73da30d1376706efd6e315e2d771e8f43c36a6cda",
+    "scripts/post-phase7-reconciliation.ts": "8bf92cf3a65f9a70b63e7692647dae8709e09afaad8f6951d3d0c5b345f9d9dc",
+    "scripts/sales-connected-tests.ts": "539fae0de0d550c0981950af881e2c2290817ccf236f28e14e706d68b3e4b69d",
+    "scripts/production-workspace-tests.ts": "891a04e3fee3332aeb358ba62458abf0e823691975a6d1ed4ed11462d7db034c"
+  },
+  "completedAt": "2026-11-24T08:06:48.232771+00:00",
+  "copiedResultHashes": {
+    "migration-reconciliation.json": "9532f837a4e20633d6adf34e5661c898693a18e34cd398ce36e918ee309b5833",
+    "11-npm-run-test_sales_v2.log": "0ba2d440624021cd8d960701488f0fe5428dc9c962ec921190629533cd14b8df",
+    "migration-reconciliation-connected.log": "ef5e7b397e81b16d220afaffa17d9c24e0d1a9502bade759ed0e28315892e775",
+    "04-npm-run-test_purchase-source.log": "e61abc4721521c15906a19e2810bae73d255f694d0de3594f4602720453b53a6",
+    "01-npm-run-test_security_stock-db.log": "3a764995f07cfe6edf8f0b97201298d6298c49e23f1edf69ed79d4cd7691d1dc",
+    "07-npm-run-test_sales_legacy.log": "0a617fa813f2f8f6df5a258271bbf46ec2a4f6540471f6ea972acdeef99b11d0",
+    "08-npx-tsc---noEmit.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "migration-reconciliation-plan.json": "45495fb97b0c3eeba2baebc8f0a5f7853275cd1e2dff50176a23488a399a88a0",
+    "12-node---import-tsx-scripts_post-phase7-reconciliation.ts.log": "df4a9652f26ebfa1d5715f495e68de30ba0ee24511d3af8b454cc63b3a9f8ddb",
+    "02-npm-run-test_ops-security.log": "5f37771538d99e7f1ccdf7e0a18fcd40f52219f1ce32d451d8e73e94cbed5248",
+    "native-stock-security-results.json": "66f11b42bb38d8a020dde196ecf5545bc0983ca81583f39b81d9322e7248861b",
+    "03-npm-run-test_inventory.log": "d24fe461cee49148de754eb98fc11221b39e6056d2125565ef58b334de763a5e",
+    "06-npm-run-test_sales_catalogue.log": "51b6a39d1c717d70a761deb0a039bea4590793c8eabacc72bd1cd7a103ffdc79",
+    "05-npm-run-test_production_planning.log": "401d2ae27eefec943b9292cdd5016172c8f3f63cbf1871de1f1474d8ab7b8901",
+    "10-npm-run-test_production_contracts.log": "054a530c35dd1d889b2612ef3542b793f4d26daae68ed413e2c5f4c29d8146b4",
+    "operational-child-results.json": "f591ac9c0a3eaaddec894eb9e1c609042af66fe0a00876fea607e52fdde477a2",
+    "pr37-operational-harness.mts": "8d5970ce6eefe52aef6322580ec3a88a4ae815f35eede395f773b85f966fbdf0",
+    "09-npm-run-test_integration_operational.log": "67f0008bdc851d7ac901e7b803fcf858fa8862f7d67a91b8db8d51c1e42218e5"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "captured_at_utc": "2026-11-24T08:14:25.977258+00:00",
+  "files": {
+    "45351074862-isolated-acceptance-complete.log": {
+      "sha256": "db5dbaffc89249fd2672e8b170d54b588be22384aec6e48fc2574308aa148ca8",
+      "bytes": 91986
+    },
+    "45351074862-isolated-acceptance-jobs.json": {
+      "sha256": "f52974dc72d9945e36ef20f833127230118cf511ac45478e19ff8987b928c80c",
+      "bytes": 3775
+    },
+    "45351075915-installer-complete.log": {
+      "sha256": "dcd28cc4faba5c7be2af93f835f27089bac9824d1adb2da57608e07ac36957a5",
+      "bytes": 114706
+    },
+    "45351075915-installer-final-jobs.json": {
+      "sha256": "9fbd47713608ada7201a52a77aef2e0c7c154182787d78c47cadd4597f6a7d98",
+      "bytes": 2062
+    },
+    "45351075915-installer-initial-jobs.json": {
+      "sha256": "1b0491770719f8e4a68415e400a23b3b959d2bc6d92547eb8f0ce5310d334f7d",
+      "bytes": 1870
+    },
+    "owner-artifact-inventory.json": {
+      "sha256": "05d6a0fd8f676cd182209621f82aa86cc068c3fcd1eda54142ad56a48c10eedb",
+      "bytes": 504
+    },
+    "packages-access.json": {
+      "sha256": "58d6cf58dac0f880b91fa2323522aeb26ce8e5d7310a0e40404038da0b5b5c83",
+      "bytes": 623
+    },
+    "repository-ci-metadata.json": {
+      "sha256": "b0f6e4b1226f230ba86666d29c209647e5ec6ab91bb8e0b8cab6112e73964b01",
+      "bytes": 35028
+    }
+  }
+}

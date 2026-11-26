@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-24T08:07:07.338Z",
+  "newProductionQueryAt": "2026-11-24T08:05:26.880935+00:00",
+  "comparisons": {
+    "publicFunctionBodiesModesOwnersConfigsAcls": 236,
+    "publicAndStoragePolicies": 79,
+    "historicalSubmissions": 16,
+    "targetFunctionSubsetAndTwoViews": 17,
+    "defaults": 24,
+    "roles": 30,
+    "memberships": 21
+  },
+  "issues": [],
+  "driftDetected": false,
+  "scope": "Catalog metadata only; prior target object, full public function, policy, creator-default, role, membership and history snapshots compared. No row data or invocation. New membership inherit/set options retained in fresh baseline."
+}

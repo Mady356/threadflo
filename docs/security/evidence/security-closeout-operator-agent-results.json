@@ -1,0 +1,64 @@
+{
+  "testedAt": "2026-11-24T08:10:35.714Z",
+  "command": "PATH=/opt/homebrew/opt/postgresql@17/bin:$PATH node --import tsx scripts/security-closeout-operator-tests.ts",
+  "postgresVersion": "17.11 (Homebrew)",
+  "hostedConnections": false,
+  "merchantRowsRead": false,
+  "sourceSha256": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930",
+  "executedBodySha256": "7f8f3b3688af4c7459ff4423bb885c7d46b255a4b820c53f5d75159c732c6ac9",
+  "operatorScriptSha256": "3d9d76b576504a782384145ba624de0d8771c7684aa74bd1c943f86bcc1c7f19",
+  "catalogQuerySha256": "c8b81a73ae6ffeb4497a2a1906452493251ac2c259e7480a9c8412d283c7876c",
+  "records": [
+    {
+      "test": "exact candidate SHA and only pinned outer BEGIN/COMMIT extraction",
+      "result": "PASS",
+      "details": {
+        "sourceSha256": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930",
+        "executedBodySha256": "7f8f3b3688af4c7459ff4423bb885c7d46b255a4b820c53f5d75159c732c6ac9"
+      }
+    },
+    {
+      "test": "single transaction commits exact security body + exact source history; metadata/policies/wrappers/default service grants/synthetic rows preserved",
+      "result": "PASS",
+      "details": {
+        "beforeHistoryCount": 1,
+        "afterHistoryCount": 2,
+        "publicFunctions": 236,
+        "policies": 79
+      }
+    },
+    {
+      "test": "recorded version collision/replay refused without metadata/history changes",
+      "result": "PASS"
+    },
+    {
+      "test": "postgres global PUBLIC function default removed across schemas; explicit storage defaults and service public defaults remain",
+      "result": "PASS"
+    },
+    {
+      "test": "forced precommit failure rolls back ALL ACL/view/default DDL and history insert; exact before snapshot and rows restored",
+      "result": "PASS"
+    },
+    {
+      "test": "effective inherited EXECUTE causes candidate postcondition abort; no partial DDL or history row",
+      "result": "PASS"
+    },
+    {
+      "test": "effective inherited column SELECT causes candidate abort; no partial DDL or history row",
+      "result": "PASS"
+    },
+    {
+      "test": "history INSERT failure after security DDL rolls back security and history together",
+      "result": "PASS"
+    },
+    {
+      "test": "changed approved metadata baseline aborts before security DDL",
+      "result": "PASS"
+    },
+    {
+      "test": "unresolved backup/operator/tool/owner decision, wrong project, expired window, and missing authorization all fail closed (synthetic manifests only)",
+      "result": "PASS"
+    }
+  ],
+  "result": "PASS"
+}

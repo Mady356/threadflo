@@ -1,0 +1,11 @@
+{
+  "captured_at_utc": "2026-11-24T08:05:14.611341+00:00",
+  "account": "Mady356",
+  "source": "authenticated gh REST; owner affiliation only",
+  "owned_repositories_visible": 25,
+  "zero_artifact_repositories": 25,
+  "artifact_count": 0,
+  "visible_artifact_size_bytes": 0,
+  "nonempty_or_error_repositories": [],
+  "scope_limit": "Only repositories visible to existing credentials. Not an authoritative billing usage report; pending/current runs and unmaterialized uploads are not stored artifacts."
+}

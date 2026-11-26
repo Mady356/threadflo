@@ -1,0 +1,33 @@
+RUN npm run test:production on PR37 main104 + exact security candidate, fresh disposable PG17
+
+> satvaseekr-os@0.1.0 test:production
+> node --import tsx scripts/production-workspace-tests.ts
+
+PASS: single transformation receipt, pending availability, shortage retained for review, exact-row cost finalization and replay without duplicate records
+PASS A: 20 sent, partial receipts, held acceptance, charges, separate allocated payment
+PASS B: different-worker rework, stale accept rejection, no duplicated output/charge
+PASS C: mixed units, 9 accepted/1 held, explicit reservation, cumulative reconciliation, no duplicate delta
+PASS D/E: move, concurrent stock lock, duplicate replay, changed-payload rejection, lost-response status recovery
+PASS E: restricted user branch access, payment denial, cross-tenant denial
+PASS E+: worker deduplication, concurrent receipt and hold decisions, loss review without write-off, moved hold location, additional issue
+{"entity":"00000000-0000-4000-8000-000000000004","job":"95acc989-2bc6-438d-8c2a-e434b80a4eb9","transformation":"40c54baa-4ee3-487c-b319-a0261da25f0a","heldOnly":"c997f66c-f6cb-4034-87a0-3c3a9dc9fb6d","issued":"df1ef559-35ba-43ad-8da0-2d07af9e7313","location":"a043d2e8-33aa-4991-8b7e-36bef5f5efc1","destination":"69047de5-5e14-4d74-aa0d-0acabea8b69d"}
+RUN npm run test:sales:catalogue on PR37 main104 + exact security candidate, fresh disposable PG17
+
+> satvaseekr-os@0.1.0 test:sales:catalogue
+> node --import tsx scripts/sales-catalogue-tests.ts
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'Blue Chanderi Saree-8b8d9b07'
+- 'CAT-CH-01'
+
+    at main (/private/tmp/threadflo-closeout-security-test/scripts/sales-catalogue-tests.ts:114:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Blue Chanderi Saree-8b8d9b07',
+  expected: 'CAT-CH-01',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

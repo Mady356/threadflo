@@ -1,0 +1,334 @@
+{
+  "createdAt": "2026-11-24T08:17:28.392078+00:00",
+  "scope": "Exact reviewed source, proposed operator tooling and preserved security evidence; excludes this manifest to avoid self-reference",
+  "files": {
+    "docs/security/CI_STORAGE_CLOSEOUT.md": {
+      "bytes": 13654,
+      "sha256": "52d0b6e42c645cfd209c679c7d2598fafd45387f66a4a4515638f039d10fc412"
+    },
+    "docs/security/DISPOSABLE_CLOSEOUT_VERIFICATION.md": {
+      "bytes": 10691,
+      "sha256": "b6742ed74be0f148f2df2c1ad3861b4018817082c54b9e3fc2fe606dbcb00a0e"
+    },
+    "docs/security/INDEPENDENT_SQL_CLOSEOUT_REVIEW.md": {
+      "bytes": 14672,
+      "sha256": "3a49bfa4af6535aa9b065153254b2b02a7650986ff31c93859c2df2c5e78c0ea"
+    },
+    "docs/security/OWNER_AUTHORIZATION_CHECKLIST.md": {
+      "bytes": 4258,
+      "sha256": "280acdd4235b4879f128956004f9c70d4a1eb50212287bed2e10b0fd11037845"
+    },
+    "docs/security/P0_SECURITY_CLOSEOUT.md": {
+      "bytes": 7879,
+      "sha256": "d97fb018b55320856892eac35feedeedb75bbde8b1be20368d4a2a30eb5b28c9"
+    },
+    "docs/security/PRODUCTION_CLOSEOUT_METADATA_REVIEW.md": {
+      "bytes": 6177,
+      "sha256": "38f9ead619fa0b5358eb039fa201576c34483bda80075e71da20253cb90a796c"
+    },
+    "docs/security/PRODUCTION_SECURITY_OPERATOR_RUNBOOK.md": {
+      "bytes": 22461,
+      "sha256": "6996df68a7e57ca1f588d846a3f21728f7d23fc5a736e0df93806913280fef61"
+    },
+    "docs/security/PRODUCTION_SECURITY_REMEDIATION_AUDIT.md": {
+      "bytes": 20372,
+      "sha256": "4cad0679fd61f6abb85f9f4e5a91132d9431efe2e8b2aa6e26937d758822453c"
+    },
+    "docs/security/STAGING_PREPARATION_PLAN.md": {
+      "bytes": 8436,
+      "sha256": "aa329d788cbe36efef9aa348e0f40cff3d2051cba653d454e5aa5b69fa66e19e"
+    },
+    "docs/security/evidence/ci-closeout/45351074862-isolated-acceptance-complete.log": {
+      "bytes": 91986,
+      "sha256": "db5dbaffc89249fd2672e8b170d54b588be22384aec6e48fc2574308aa148ca8"
+    },
+    "docs/security/evidence/ci-closeout/45351074862-isolated-acceptance-jobs.json": {
+      "bytes": 3775,
+      "sha256": "f52974dc72d9945e36ef20f833127230118cf511ac45478e19ff8987b928c80c"
+    },
+    "docs/security/evidence/ci-closeout/45351075915-installer-complete.log": {
+      "bytes": 114706,
+      "sha256": "dcd28cc4faba5c7be2af93f835f27089bac9824d1adb2da57608e07ac36957a5"
+    },
+    "docs/security/evidence/ci-closeout/45351075915-installer-final-jobs.json": {
+      "bytes": 2062,
+      "sha256": "9fbd47713608ada7201a52a77aef2e0c7c154182787d78c47cadd4597f6a7d98"
+    },
+    "docs/security/evidence/ci-closeout/45351075915-installer-initial-jobs.json": {
+      "bytes": 1870,
+      "sha256": "1b0491770719f8e4a68415e400a23b3b959d2bc6d92547eb8f0ce5310d334f7d"
+    },
+    "docs/security/evidence/ci-closeout/SHA256SUMS.json": {
+      "bytes": 1318,
+      "sha256": "f4d929fb04a40d5c52bb23245f9a56dfa46e2d314af6a1024b816dedc611f8f0"
+    },
+    "docs/security/evidence/ci-closeout/owner-artifact-inventory.json": {
+      "bytes": 504,
+      "sha256": "05d6a0fd8f676cd182209621f82aa86cc068c3fcd1eda54142ad56a48c10eedb"
+    },
+    "docs/security/evidence/ci-closeout/packages-access.json": {
+      "bytes": 623,
+      "sha256": "58d6cf58dac0f880b91fa2323522aeb26ce8e5d7310a0e40404038da0b5b5c83"
+    },
+    "docs/security/evidence/ci-closeout/repository-ci-metadata.json": {
+      "bytes": 35028,
+      "sha256": "b0f6e4b1226f230ba86666d29c209647e5ec6ab91bb8e0b8cab6112e73964b01"
+    },
+    "docs/security/evidence/closeout-initial-pr-state.json": {
+      "bytes": 17340,
+      "sha256": "b0e2b88d16583b0d613a6f74421b5e925328b94086f751e51543c3d5c03daa89"
+    },
+    "docs/security/evidence/closeout-operational-boundaries.json": {
+      "bytes": 16955,
+      "sha256": "8cdf2abdf4f7d402c0ab5b42644afb20953efeae247fdfbc0daed963ee80caa3"
+    },
+    "docs/security/evidence/disposable-closeout/01-npm-run-test_security_stock-db.log": {
+      "bytes": 925,
+      "sha256": "3a764995f07cfe6edf8f0b97201298d6298c49e23f1edf69ed79d4cd7691d1dc"
+    },
+    "docs/security/evidence/disposable-closeout/02-npm-run-test_ops-security.log": {
+      "bytes": 376,
+      "sha256": "5f37771538d99e7f1ccdf7e0a18fcd40f52219f1ce32d451d8e73e94cbed5248"
+    },
+    "docs/security/evidence/disposable-closeout/03-npm-run-test_inventory.log": {
+      "bytes": 392,
+      "sha256": "d24fe461cee49148de754eb98fc11221b39e6056d2125565ef58b334de763a5e"
+    },
+    "docs/security/evidence/disposable-closeout/04-npm-run-test_purchase-source.log": {
+      "bytes": 310,
+      "sha256": "e61abc4721521c15906a19e2810bae73d255f694d0de3594f4602720453b53a6"
+    },
+    "docs/security/evidence/disposable-closeout/05-npm-run-test_production_planning.log": {
+      "bytes": 1003,
+      "sha256": "401d2ae27eefec943b9292cdd5016172c8f3f63cbf1871de1f1474d8ab7b8901"
+    },
+    "docs/security/evidence/disposable-closeout/06-npm-run-test_sales_catalogue.log": {
+      "bytes": 1117,
+      "sha256": "51b6a39d1c717d70a761deb0a039bea4590793c8eabacc72bd1cd7a103ffdc79"
+    },
+    "docs/security/evidence/disposable-closeout/07-npm-run-test_sales_legacy.log": {
+      "bytes": 381,
+      "sha256": "0a617fa813f2f8f6df5a258271bbf46ec2a4f6540471f6ea972acdeef99b11d0"
+    },
+    "docs/security/evidence/disposable-closeout/08-npx-tsc---noEmit.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/security/evidence/disposable-closeout/09-npm-run-test_integration_operational.log": {
+      "bytes": 2743,
+      "sha256": "67f0008bdc851d7ac901e7b803fcf858fa8862f7d67a91b8db8d51c1e42218e5"
+    },
+    "docs/security/evidence/disposable-closeout/10-npm-run-test_production_contracts.log": {
+      "bytes": 2139,
+      "sha256": "054a530c35dd1d889b2612ef3542b793f4d26daae68ed413e2c5f4c29d8146b4"
+    },
+    "docs/security/evidence/disposable-closeout/11-npm-run-test_sales_v2.log": {
+      "bytes": 3648,
+      "sha256": "0ba2d440624021cd8d960701488f0fe5428dc9c962ec921190629533cd14b8df"
+    },
+    "docs/security/evidence/disposable-closeout/12-node---import-tsx-scripts_post-phase7-reconciliation.ts.log": {
+      "bytes": 216,
+      "sha256": "df4a9652f26ebfa1d5715f495e68de30ba0ee24511d3af8b454cc63b3a9f8ddb"
+    },
+    "docs/security/evidence/disposable-closeout/13-pr37-operational-harness.log": {
+      "bytes": 1992,
+      "sha256": "2f788b8f70cb4615a5cba2e9147f778ae5fffd9a86356f2299d2d3959f972b39"
+    },
+    "docs/security/evidence/disposable-closeout/14-pr37-no-security-control.log": {
+      "bytes": 716,
+      "sha256": "3ecda8fed7d8b4b2a6c4bcddb31c98fdb147dded3c157ce3880bf429211e3006"
+    },
+    "docs/security/evidence/disposable-closeout/artifact-sha256.json": {
+      "bytes": 3154,
+      "sha256": "76a8c7c49615dde918dc68fa2d94141696adfbbdae19df7006e4c945e07b411d"
+    },
+    "docs/security/evidence/disposable-closeout/migration-reconciliation-connected.log": {
+      "bytes": 1240,
+      "sha256": "ef5e7b397e81b16d220afaffa17d9c24e0d1a9502bade759ed0e28315892e775"
+    },
+    "docs/security/evidence/disposable-closeout/migration-reconciliation-plan.json": {
+      "bytes": 59065,
+      "sha256": "45495fb97b0c3eeba2baebc8f0a5f7853275cd1e2dff50176a23488a399a88a0"
+    },
+    "docs/security/evidence/disposable-closeout/migration-reconciliation.json": {
+      "bytes": 2317434,
+      "sha256": "9532f837a4e20633d6adf34e5661c898693a18e34cd398ce36e918ee309b5833"
+    },
+    "docs/security/evidence/disposable-closeout/native-stock-security-results.json": {
+      "bytes": 1811,
+      "sha256": "66f11b42bb38d8a020dde196ecf5545bc0983ca81583f39b81d9322e7248861b"
+    },
+    "docs/security/evidence/disposable-closeout/operational-child-results.json": {
+      "bytes": 317,
+      "sha256": "f591ac9c0a3eaaddec894eb9e1c609042af66fe0a00876fea607e52fdde477a2"
+    },
+    "docs/security/evidence/disposable-closeout/pr37-no-security-control-child-results.json": {
+      "bytes": 157,
+      "sha256": "677b13c67844b940dba4e91cee798f3862335524f3f2726ab4c1d5522606c7e1"
+    },
+    "docs/security/evidence/disposable-closeout/pr37-no-security-control-harness.mts": {
+      "bytes": 1991,
+      "sha256": "48e3b530f2800bf0dff59da680473ccb34c5e78029755e6fb6ca6604f79295b0"
+    },
+    "docs/security/evidence/disposable-closeout/pr37-no-security-control-results.json": {
+      "bytes": 1002,
+      "sha256": "53ab1b6f95f3f54ef56e0fdce698575c9c0c4c9e7ef310ac5d40f2d2a1122f91"
+    },
+    "docs/security/evidence/disposable-closeout/pr37-operational-child-results.json": {
+      "bytes": 306,
+      "sha256": "6ecc86ff4b333e56c48b067fb5adb81beabd994e9613fc15356c1b7311c7ab78"
+    },
+    "docs/security/evidence/disposable-closeout/pr37-operational-harness.mts": {
+      "bytes": 2045,
+      "sha256": "8d5970ce6eefe52aef6322580ec3a88a4ae815f35eede395f773b85f966fbdf0"
+    },
+    "docs/security/evidence/disposable-closeout/pr37-operational-results.json": {
+      "bytes": 730,
+      "sha256": "4cece1ab668fa092291c744398a3be7507b3c09a5d3ccc045a20fc8ebacfe400"
+    },
+    "docs/security/evidence/disposable-closeout/results.json": {
+      "bytes": 12417,
+      "sha256": "d72129b64770a69addc6bec13e9725a3089c8e9031be37186df8d9423b22d7a4"
+    },
+    "docs/security/evidence/disposable-closeout/staging-input-review.json": {
+      "bytes": 9949,
+      "sha256": "e004df7c141d59d39c33a49ad5ae2546f7430b0eb46bbffa598b44530d237054"
+    },
+    "docs/security/evidence/disposable-closeout/verification-runner.py": {
+      "bytes": 5246,
+      "sha256": "c27ebf9e11657422729a2720a0b11287307a2620641e6dc067be195f019a69af"
+    },
+    "docs/security/evidence/native-stock-security-results.json": {
+      "bytes": 2085,
+      "sha256": "4bf9b5b28dadb2774109844b003e2a6d080d8fc1a92c92ee12e6285785e3016c"
+    },
+    "docs/security/evidence/native-stock-security.log": {
+      "bytes": 925,
+      "sha256": "3a764995f07cfe6edf8f0b97201298d6298c49e23f1edf69ed79d4cd7691d1dc"
+    },
+    "docs/security/evidence/production-closeout-catalog.json": {
+      "bytes": 28157,
+      "sha256": "8473c3f4eb14889973c2d29da37d2ba989cec3feca64a16d48940deec75e3c20"
+    },
+    "docs/security/evidence/production-closeout-drift-comparison.json": {
+      "bytes": 644,
+      "sha256": "ca579f5ff7e2bbc84ab1cb6654ae91dc45d903845486f4c89217bee1ee0ccd89"
+    },
+    "docs/security/evidence/production-closeout-identity.json": {
+      "bytes": 622,
+      "sha256": "aa994710afabd1ce2f0095944c265e1da76770dca6c6683c1be28017a7bd5dd4"
+    },
+    "docs/security/evidence/production-closeout-operator-baseline.json": {
+      "bytes": 547278,
+      "sha256": "5106e162383eac21be0c07a54ce8a36a3f24820e1f7429b3b59d4222f0d41043"
+    },
+    "docs/security/evidence/production-closeout-operator-identity.json": {
+      "bytes": 564,
+      "sha256": "88d3cac35874dd9a471dc8040aa35e2259f116e7850785cad5dc61d352080a98"
+    },
+    "docs/security/evidence/production-closeout-operator-response.json": {
+      "bytes": 474852,
+      "sha256": "2787633035ac0582fa5b8fed6baa7c5c6e3fc26e1ae79b52b83c9bb1182092ca"
+    },
+    "docs/security/evidence/production-closeout-response.json": {
+      "bytes": 25556,
+      "sha256": "98eed5cdfe2ee4a033bbbb44be640afe41428eba0d1e81285298b24f252dece3"
+    },
+    "docs/security/evidence/production-final-readonly-security.json": {
+      "bytes": 946,
+      "sha256": "85b041184882ec9722bd3e95772876f38bfccf2f99c8802e5b8f403f0614d5e1"
+    },
+    "docs/security/evidence/production-stock-catalog.json": {
+      "bytes": 98439,
+      "sha256": "8337dbd91f0e4b6ea2711c68fd96746a19850e7d8b07d6d0f1bf8288303088f6"
+    },
+    "docs/security/evidence/security-closeout-default-impact.json": {
+      "bytes": 26036,
+      "sha256": "f3ee9bb68360812336cbe6a1c6ca690b5eaa1eac48da7c9275ca163f4a108545"
+    },
+    "docs/security/evidence/security-closeout-operator-agent-results.json": {
+      "bytes": 2578,
+      "sha256": "a1dfc0765363e77d3cfd97af1d284a06ccd3ecf8d101efb9ad832d287083317f"
+    },
+    "docs/security/evidence/security-closeout-operator-first-attempt.log": {
+      "bytes": 804,
+      "sha256": "1f66a05beb40faf7920db6bf4b5e2390ccfb14b3b5e276c55a50583bc6be2746"
+    },
+    "docs/security/evidence/security-closeout-operator-results.json": {
+      "bytes": 2578,
+      "sha256": "83059e24adfe891791890d12b3718cd8996db1c30c8e3ac92b16f6987ad7cd6b"
+    },
+    "docs/security/evidence/security-closeout-operator.log": {
+      "bytes": 1060,
+      "sha256": "81feffe4267977774865db02434d4e06ddaba4f9aceff17ccb1b575a22237529"
+    },
+    "docs/security/evidence/security-closeout-root-first-attempt-operator.log": {
+      "bytes": 1060,
+      "sha256": "81feffe4267977774865db02434d4e06ddaba4f9aceff17ccb1b575a22237529"
+    },
+    "docs/security/evidence/security-closeout-root-first-attempt-typescript.log": {
+      "bytes": 612,
+      "sha256": "f358c19c12ceef6c96fc33f4677f61ca550e372379618b934259718bcef322e6"
+    },
+    "docs/security/evidence/security-closeout-root-first-attempt-verification.json": {
+      "bytes": 1491,
+      "sha256": "1c267599b6d8a0a941140a7bdc91ac8767e610a90468b40e5ab87423b1f6de53"
+    },
+    "docs/security/evidence/security-closeout-root-operator.log": {
+      "bytes": 1060,
+      "sha256": "81feffe4267977774865db02434d4e06ddaba4f9aceff17ccb1b575a22237529"
+    },
+    "docs/security/evidence/security-closeout-root-typescript.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/security/evidence/security-closeout-root-verification.json": {
+      "bytes": 1648,
+      "sha256": "9890242af5bb09c0de14bbf9f424d029ab4169bcf69cae5a33ecda0dff59e9bd"
+    },
+    "docs/security/evidence/staging-closeout-identity.json": {
+      "bytes": 555,
+      "sha256": "6c2b7f823ef318f86cfbf2e4c0b24b725249f29822ceb834c3f983334b35deab"
+    },
+    "docs/security/production-closeout-readonly.sql": {
+      "bytes": 5827,
+      "sha256": "6b24d942275c864fa4b331d2da56395fa8427694f3ba7ff19e347e80f3b5016e"
+    },
+    "docs/security/security-closeout-catalog.sql": {
+      "bytes": 5395,
+      "sha256": "c8b81a73ae6ffeb4497a2a1906452493251ac2c259e7480a9c8412d283c7876c"
+    },
+    "package-lock.json": {
+      "bytes": 280142,
+      "sha256": "9529fa845188710509feaf403727cc82b75c49716d51599da245cccb307c8ae5"
+    },
+    "package.json": {
+      "bytes": 13138,
+      "sha256": "06402afeeaa2df8f2d80402e48f07dafb4cec692e359350c61891212af7ebb9b"
+    },
+    "scripts/production-stock-security-tests.ts": {
+      "bytes": 21180,
+      "sha256": "cd6031c9fb4ec7518e9c55e46b3a7ddcf7aa40bc0c4e329f462e3f19afc288d0"
+    },
+    "scripts/security-closeout-operator-tests.ts": {
+      "bytes": 12209,
+      "sha256": "8adaf713a40a616b3532ddf2041a7209fce19d8add03f2a90fdb5f71129e16bb"
+    },
+    "scripts/security-closeout-operator.ts": {
+      "bytes": 14942,
+      "sha256": "546e9632252b2d7bb58772fde6461cc6b8265e74cb0cda24b210cfacb1f56119"
+    },
+    "scripts/security-pg17-harness.ts": {
+      "bytes": 6501,
+      "sha256": "1897963072cf0cffa54a46a79ee32ea5779aed940e5fce3a331f22ef4eff843d"
+    },
+    "supabase/migrations/20261124064921_production_stock_security_remediation.sql": {
+      "bytes": 3979,
+      "sha256": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930"
+    },
+    "vercel.json": {
+      "bytes": 188,
+      "sha256": "f1bd9b71aba2f70d1b29d72efb46b57a40cdf6589faf459c4550d22f529164ee"
+    }
+  }
+}

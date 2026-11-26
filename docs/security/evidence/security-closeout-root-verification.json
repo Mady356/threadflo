@@ -1,0 +1,44 @@
+{
+  "executor": "root independent review and fresh rerun after final TypeScript narrowing corrections",
+  "sourceHead": "c8078ee0f60afc73ada66d843009653688c5ab99",
+  "sourceSha256": {
+    "scripts/security-closeout-operator.ts": "546e9632252b2d7bb58772fde6461cc6b8265e74cb0cda24b210cfacb1f56119",
+    "scripts/security-closeout-operator-tests.ts": "8adaf713a40a616b3532ddf2041a7209fce19d8add03f2a90fdb5f71129e16bb",
+    "docs/security/security-closeout-catalog.sql": "c8b81a73ae6ffeb4497a2a1906452493251ac2c259e7480a9c8412d283c7876c"
+  },
+  "hostedConnections": false,
+  "earlierFailure": "security-closeout-root-first-attempt-verification.json retains TypeScript narrowing failure and initial operator PASS",
+  "records": [
+    {
+      "check": "operator",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/security-closeout-operator-tests.ts"
+      ],
+      "startedAt": "2026-11-24T08:15:00.226852+00:00",
+      "endedAt": "2026-11-24T08:15:03.925359+00:00",
+      "exitCode": 0,
+      "result": "PASS",
+      "log": "security-closeout-root-operator.log",
+      "logSha256": "81feffe4267977774865db02434d4e06ddaba4f9aceff17ccb1b575a22237529"
+    },
+    {
+      "check": "typescript",
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "startedAt": "2026-11-24T08:15:00.227175+00:00",
+      "endedAt": "2026-11-24T08:15:18.381624+00:00",
+      "exitCode": 0,
+      "result": "PASS",
+      "log": "security-closeout-root-typescript.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
