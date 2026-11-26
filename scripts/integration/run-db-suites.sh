@@ -19,7 +19,8 @@ while IFS='|' read -r suite db schema envs seed; do
   if [[ "$seed" == npm:* ]]; then env ${envs//\{\}/$(url $db)} npm run -s "${seed#npm:}" > /dev/null 2>&1 || { echo "$suite SEED FAILED"; status=1; continue; }
   elif [ -n "$seed" ]; then env ${envs//\{\}/$(url $db)} node --import tsx "$seed" > /dev/null || { echo "$suite SEED FAILED"; status=1; continue; }; fi
   name=$(printf '%s' "$suite" | tr -c 'A-Za-z0-9._-' '_')
-  env ${envs//\{\}/$(url $db)} npm run -s "$suite" > "$out/$name.log" 2>&1; code=$?; [ $code -ne 0 ] && status=1
+  if [[ "$suite" == node:* ]]; then env ${envs//\{\}/$(url $db)} node --import tsx "${suite#node:}" > "$out/$name.log" 2>&1; code=$?
+  else env ${envs//\{\}/$(url $db)} npm run -s "$suite" > "$out/$name.log" 2>&1; code=$?; fi; [ $code -ne 0 ] && status=1
   echo "$suite exit $code ($db, $schema) -> $out/$name.log"
 done <<'SPECS'
 test:more:schema|threadflo_intelligence_redesign_test|chain|THREADFLO_MORE_TEST_DATABASE_URL={}
@@ -31,5 +32,10 @@ test:sales:catalogue|threadflo_sales_20261001|chain|THREADFLO_SALES_TEST_DATABAS
 test:intelligence:explore|threadflo_intelligence_20261001|chain|THREADFLO_INTELLIGENCE_TEST_DATABASE_URL={} THREADFLO_PRODUCTION_TEST_DATABASE_URL={} INTELLIGENCE_TEST_PROVIDER=deterministic
 test:intelligence:v4:db|threadflo_intelligence_20261001|chain|THREADFLO_INTELLIGENCE_TEST_DATABASE_URL={} THREADFLO_PRODUCTION_TEST_DATABASE_URL={} INTELLIGENCE_TEST_PROVIDER=deterministic
 test:zoho:db|threadflo_zoho_isolated_combined|chain|THREADFLO_ZOHO_TEST_DATABASE_URL={}
+node:scripts/purchase-consolidated-concurrency-tests.ts|threadflo_purchase_isolated_20261120|empty|THREADFLO_PURCHASE_TEST_DATABASE_URL={}
+node:scripts/purchase-atomic-return-tests.ts|threadflo_purchase_atomic_return_20261125|empty|THREADFLO_PURCHASE_ATOMIC_TEST_DATABASE_URL={}
+node:scripts/purchase-financial-concurrency-tests.ts|threadflo_purchase_finance_isolated_20261120|empty|THREADFLO_PURCHASE_FINANCE_TEST_DATABASE_URL={}
+node:scripts/purchase-design-identity-concurrency-tests.ts|threadflo_purchase_identity_isolated_20261120|empty|THREADFLO_PURCHASE_IDENTITY_TEST_DATABASE_URL={}
+node:scripts/purchase-supplier-concurrency-tests.ts|threadflo_purchase_supplier_isolated_20261124|empty|THREADFLO_PURCHASE_SUPPLIER_TEST_DATABASE_URL={}
 SPECS
 exit $status

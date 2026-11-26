@@ -1,0 +1,1 @@
+PASS scoped Purchase records summaries: actual identity/full liability/units, manual and missing values, cross-business/entity fences, select-only reads and errors.

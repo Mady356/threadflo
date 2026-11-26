@@ -1,3 +1,5 @@
+> **Superseded checkpoint.** The current combined-candidate report is [`docs/integration/COMBINED_CANDIDATE.md`](../COMBINED_CANDIDATE.md). Sections below describe the earlier four-module checkpoint.
+
 # Threadflo four-module integration — Purchase · Production · Sales · More
 
 Integration branch `integration/four-module-acceptance`, cut from `origin/main` @ `8a84da0` (PR #15 merge) on 2026-11-25.
