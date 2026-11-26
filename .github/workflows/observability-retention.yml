@@ -11,20 +11,11 @@ on:
 
 jobs:
   prune:
+    # Evaluate before allocating a runner; manual runs retain their existing opt-in.
+    if: github.event_name == 'workflow_dispatch' || vars.OPS_PRUNE_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
-      - name: Decide whether to run
-        id: gate
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ vars.OPS_PRUNE_ENABLED }}" = "true" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Retention schedule is disabled. Set repository variable OPS_PRUNE_ENABLED=true to enable it."
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Prune old diagnostics
-        if: steps.gate.outputs.run == 'true'
         env:
           APP_URL: ${{ secrets.THREADFLO_APP_URL }}
           TOKEN: ${{ secrets.OPS_PRUNE_TOKEN }}

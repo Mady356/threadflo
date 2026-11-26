@@ -1,0 +1,74 @@
+{
+  "method": "Local metadata-only three-dot PR replay on exact Git objects; no builds or PR writes",
+  "cases": [
+    {
+      "name": "PR37",
+      "base": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+      "head": "0859733c4f32a3e49ba71104039f45e561d1e4cf",
+      "changedPaths": 82,
+      "windows": false,
+      "types": true,
+      "reasons": [],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "name": "PR21",
+      "base": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+      "head": "6a85a1105e02bb4f9e7238085565b34e60b52ff1",
+      "changedPaths": 578,
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "transitive source/fixture dependency: components/threadflo/foundation.tsx",
+        "transitive source/fixture dependency: components/threadflo/ui.tsx",
+        "installer/Bridge/config input: lib/bridge/erp/connector.ts",
+        "installer/Bridge/config input: lib/bridge/erp/tally.ts",
+        "installer/Bridge/config input: lib/bridge/financial-automation.ts",
+        "installer/Bridge/config input: lib/bridge/financial-vouchers.ts",
+        "installer/Bridge/config input: lib/bridge/labels.ts",
+        "installer/Bridge/config input: lib/bridge/service.ts",
+        "installer/Bridge/config input: lib/bridge/supplier-payments.ts",
+        "transitive source/fixture dependency: lib/threadflo/purchase-invoice.ts",
+        "installer/Bridge/config input: scripts/bridge-financial-db-cases.mjs",
+        "installer/Bridge/config input: scripts/bridge-tests.ts",
+        "transitive source/fixture dependency: supabase/migrations/20261120230039_purchase_amount_accounting_export.sql"
+      ],
+      "dependencyInputs": 147,
+      "unresolved": []
+    },
+    {
+      "name": "PR14",
+      "base": "b620d0fcb6971db0ded65dc2ee040ddb1882990b",
+      "head": "5ebfd36dc9b2611a495b343c0227406c228b926f",
+      "changedPaths": 218,
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "installer/Bridge/config input: app/api/bridge/status/route.ts",
+        "transitive source/fixture dependency: lib/os-types.ts",
+        "transitive source/fixture dependency: lib/threadflo/catalogue-filters.ts",
+        "transitive source/fixture dependency: lib/threadflo/sales-visit.ts"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    },
+    {
+      "name": "PR15",
+      "base": "92e45fb80ae5aeeb88ba11bee993c146b717b69c",
+      "head": "406899a0fec3ead2953e13282ce40eec1a18b27f",
+      "changedPaths": 99,
+      "windows": true,
+      "types": true,
+      "reasons": [
+        "installer/Bridge/config input: components/bridge/zoho.css",
+        "transitive source/fixture dependency: components/threadflo/purchase-entry/purchase-entry.css",
+        "transitive source/fixture dependency: components/threadflo/purchase-entry/purchase-journey.css",
+        "transitive source/fixture dependency: components/threadflo/threadflo.css",
+        "transitive source/fixture dependency: components/threadflo/ui.tsx"
+      ],
+      "dependencyInputs": 146,
+      "unresolved": []
+    }
+  ]
+}

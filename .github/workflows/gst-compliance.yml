@@ -24,6 +24,12 @@ on:
 permissions:
   contents: read
 
+# PR updates supersede only the previous run for that PR. Pushes and manual
+# invocations stay independent, including production/release validation.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   gst-review:
     runs-on: ubuntu-latest
