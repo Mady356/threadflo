@@ -1110,6 +1110,72 @@ test("uncertain receipt write reconciles by its stable identity without another 
  await svc.reportSyncJob(device,read.id,{attempt:rp.attempt,result:{ok:true,body}});assert.equal((await store.select<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,id:j.id}))[0].status,'completed');assert.equal(await store.count('sync_jobs',{business_id:ctxA.businessId,operation:'create_settlement'}),1);
 });
 
+test("deferred refund payouts follow refund_payment → payable → original return credit notes",async()=>{
+ const {createHash}=await import("node:crypto");
+ // Mirrors Postgres md5(text)::uuid used by sales_refund_payment_command.
+ const sqlUuid=(t:string)=>createHash('md5').update(t).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
+ fresh();const{device}=await pair(ctxA);const c=await svc.createErpConnection(ctxA,{provider:'tally',deviceId:device.id,config:{company:'Fixture',companyGuid:'refund-guid'}}),scope=connectionScope(c);
+ await store.insert('bridge_automation',{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,company_entity_id:'store',enabled:true,approved_by:ctxA.userId});
+ for(const r of [{kind:'customer',canonical_id:'customer',evidence:{name:'Customer'}},{kind:'product',canonical_id:'product',evidence:{name:'Item',unit:'pcs'}}])await store.insert('bridge_current_source_records',{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,decision:'linked',...r});
+ await svc.saveMappings(ctxA,c.id,[{kind:'payment_ledger',localKey:'Cash',remoteValue:'Cash'},{kind:'payment_ledger',localKey:'UPI',remoteValue:'Bank UPI'}]);
+ const visit={id:'visit',business_id:ctxA.businessId,company_entity_id:'store',sale_id:'sale',customer_id:'customer',status:'confirmed',total:420,document:{document:{id:'visit',form:'si',h:{date:'2026-10-01',tax_inclusive:true},conf:{},lines:[{id:'line',pid:'product',name:'Item',qty:2,unit:'pcs',rate:210,gst:5}]}}};
+ const legacyEvent='legacy-return-event',returnEvent='deferred-return-event',op='refund-operation';
+ const payoutEvent=(n:number,method:string)=>({id:sqlUuid(`${op}:refund:${n}`),visit_id:'visit',business_id:ctxA.businessId,kind:'refund_payment',payload:{parentOperation:op,refundPayable:returnEvent,refundMethod:method,refundReference:'',accountingDate:'2026-10-05'}});
+ const events:Record<string,any>[]=[{id:legacyEvent,visit_id:'visit',business_id:ctxA.businessId,kind:'return',payload:{outcome:'Refund',refundMethod:'Cash'}},{id:returnEvent,visit_id:'visit',business_id:ctxA.businessId,kind:'return',payload:{outcome:'Refund',refundPayableVersion:'1',refundMethod:'Cash'}},payoutEvent(1,'Cash'),payoutEvent(2,'UPI')];
+ const receipts=[{id:'legacy-refund',visit_id:'visit',event_id:legacyEvent,amount:210,mode:'Refund',status:'staff_recorded'},{id:'payout-cash',visit_id:'visit',event_id:events[2].id,amount:120,mode:'Refund',status:'staff_recorded'},{id:'payout-upi',visit_id:'visit',event_id:events[3].id,amount:90,mode:'Refund',status:'staff_recorded'}];
+ const payable={id:returnEvent,business_id:ctxA.businessId,business_group_id:'group',company_entity_id:'store',visit_id:'visit',amount:210,paid:210,planned_method:'Cash'};
+ const tables:Record<string,Record<string,any>[]>={business_groups:[{id:'group',auth_business_id:ctxA.businessId}],sales_visits:[visit],sales_receipts:receipts,sale_entries:[{id:'sale',business_group_id:'group',invoice_number:'SAL-1'}],sales_visit_events:events,sales_refund_payables:[payable],
+  sales_return_resolutions:[{return_id:'legacy-return',visit_id:'visit',event_id:legacyEvent,line_id:'line',quantity:1,amount:210,outcome:'Refund'},{return_id:'deferred-return',visit_id:'visit',event_id:returnEvent,line_id:'line',quantity:1,amount:210,outcome:'Refund'}]};
+ const db={from(table:string){const filters:[string,unknown][]=[];const result=()=>({data:(tables[table]||[]).filter(r=>filters.every(([k,v])=>r[k]===v)),error:null});const q={select(){return q},eq(k:string,v:unknown){filters.push([k,v]);return q},single:async()=>{const r=result();return{data:r.data.length===1?r.data[0]:null,error:r.data.length===1?null:{message:'not found'}}},then(a:any,b:any){return Promise.resolve(result()).then(a,b)}};return q;}} as never;
+ await store.insert('sync_jobs',{business_id:ctxA.businessId,connection_id:c.id,device_id:device.id,connection_scope:scope,idempotency_key:`auto-sale:${c.id}:visit`,operation:'create_sale',status:'completed'});
+ // Credit-note export state for each original return, as pumpFinancial records it.
+ const creditNote=async(returnId:string,status:string)=>{const [job]=await store.insert<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,connection_id:c.id,device_id:device.id,connection_scope:scope,idempotency_key:`sales_return:${returnId}:${c.id}`,operation:'create_return',status});const [out]=await store.insert<any>('bridge_financial_outbox',{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,kind:'sales_return',record_id:returnId,status:'queued',sync_job_id:job.id,snapshot:{date:'2026-10-02'}});return {job,out};};
+ const legacyNote=await creditNote('legacy-return','completed');
+ // Outbox rows exactly as bridge_capture_financial (074) captures each Refund receipt.
+ const outbox=async(r:typeof receipts[number],ev:Record<string,any>)=>(await store.insert<any>('bridge_financial_outbox',{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,kind:'refund',record_id:r.id,snapshot:{record:{...r},mode:ev.payload.refundMethod,date:ev.payload.accountingDate||'2026-10-02'},status:'pending',check_job_id:null}))[0];
+ const legacyRow=await outbox(receipts[0],events[0]),cashRow=await outbox(receipts[1],events[2]),upiRow=await outbox(receipts[2],events[3]);
+
+ // 1. Legacy same-event refund keeps resolving via its own return event.
+ const legacy=await financialPlan(ctxA,c,legacyRow,db);assert.equal(legacy.type,'Payment');assert.equal((legacy.voucher as any).amount,210);
+ // 4. Missing/pending/failed/blocked credit-note evidence keeps the payout waiting or in review.
+ await assert.rejects(financialPlan(ctxA,c,cashRow,db),/credit note needs review/,'credit note never captured');
+ const deferredNote=await creditNote('deferred-return','queued');
+ await assert.rejects(financialPlan(ctxA,c,cashRow,db),/Waiting for the original/,'pending credit note waits');
+ await store.update('sync_jobs',{business_id:ctxA.businessId,id:deferredNote.job.id},{status:'failed'});
+ await assert.rejects(financialPlan(ctxA,c,cashRow,db),/Reconcile the refund’s credit note/);
+ await store.update('sync_jobs',{business_id:ctxA.businessId,id:deferredNote.job.id},{status:'completed'});
+ await store.update('bridge_financial_outbox',{business_id:ctxA.businessId,id:deferredNote.out.id},{status:'blocked'});
+ await assert.rejects(financialPlan(ctxA,c,cashRow,db),/credit note needs review/);
+ await store.update('bridge_financial_outbox',{business_id:ctxA.businessId,id:deferredNote.out.id},{status:'queued'});
+ const saved=tables.sales_return_resolutions.splice(1,1);
+ await assert.rejects(financialPlan(ctxA,c,cashRow,db),/Verify the refund’s posted credit notes first/,'no original return resolution');
+ tables.sales_return_resolutions.push(...saved);
+ // 2/3. Verified original credit note: each split payout is its own Payment with the correct ledger.
+ const cash=await financialPlan(ctxA,c,cashRow,db),upi=await financialPlan(ctxA,c,upiRow,db);
+ assert.equal(cash.type,'Payment');assert.equal((cash.voucher as any).amount,120);assert.equal((cash.voucher as any).paymentLedger,'Cash');assert.equal((cash.voucher as any).billReference,'SAL-1');
+ assert.equal((upi.voucher as any).amount,90);assert.equal((upi.voucher as any).paymentLedger,'Bank UPI');assert.notEqual((cash.voucher as any).localId,(upi.voucher as any).localId);
+ // Ambiguous: the payable's source is not a return (amount correction) or the payout lost its payable.
+ events[1].kind='amount_correction';await assert.rejects(financialPlan(ctxA,c,cashRow,db),/source needs review/);events[1].kind='return';
+ events[2].payload.refundPayable=null;await assert.rejects(financialPlan(ctxA,c,cashRow,db),/payout needs review/);events[2].payload.refundPayable=returnEvent;
+ events[2].payload.refundMethod='UPI';await assert.rejects(financialPlan(ctxA,c,cashRow,db),/payout needs review/,'snapshot method must match payout');events[2].payload.refundMethod='Cash';
+ // 5. Mismatched business, visit or company relationships are rejected rather than borrowed.
+ for(const [k,v] of [['company_entity_id','other-store'],['visit_id','other-visit'],['business_id',ctxB.businessId],['business_group_id','other-group']] as const){const was=(payable as any)[k];(payable as any)[k]=v;await assert.rejects(financialPlan(ctxA,c,cashRow,db),/could not be verified/,k);(payable as any)[k]=was;}
+ events[2].business_id=ctxB.businessId;await assert.rejects(financialPlan(ctxA,c,cashRow,db),/could not be verified/);events[2].business_id=ctxA.businessId;
+ events[1].visit_id='other-visit';await assert.rejects(financialPlan(ctxA,c,cashRow,db),/could not be verified/);events[1].visit_id='visit';
+ // 6. Overlapping/repeated pumps: one read and one write per actual payout, no resend after an uncertain write.
+ await store.update('bridge_financial_outbox',{business_id:ctxA.businessId,id:legacyRow.id},{status:'queued'});
+ await Promise.all([pumpFinancial(ctxA,c,db),pumpFinancial(ctxA,c,db)]);
+ const checks=await store.select<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,operation:'get_voucher'});assert.equal(checks.length,2);assert.deepEqual(new Set(checks.map(j=>j.entity_id)),new Set([cashRow.id,upiRow.id]));
+ for(const j of checks)await store.update('sync_jobs',{business_id:ctxA.businessId,id:j.id},{status:'completed',completed_at:new Date().toISOString(),result:{data:{matchCount:0,matches:[]}}});
+ await Promise.all([pumpFinancial(ctxA,c,db),pumpFinancial(ctxA,c,db)]);await pumpFinancial(ctxA,c,db);
+ const writes=await store.select<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,operation:'create_settlement'});assert.equal(writes.length,2);
+ assert.deepEqual(new Set(writes.map(w=>w.idempotency_key)),new Set([`financial:refund:payout-cash:${c.id}`,`financial:refund:payout-upi:${c.id}`]));
+ for(const w of writes){assert.equal(w.max_attempts,1);await store.update('sync_jobs',{business_id:ctxA.businessId,id:w.id},{status:'failed',error_code:'write_uncertain',attempt_count:1});}
+ await store.update('bridge_financial_outbox',{business_id:ctxA.businessId,id:cashRow.id},{status:'pending'});await pumpFinancial(ctxA,c,db);
+ assert.equal(await store.count('sync_jobs',{business_id:ctxA.businessId,operation:'create_settlement'}),2,'uncertain payout is never re-sent');
+ assert.equal(receipts[1].amount,120);assert.equal(payable.paid,210);assert.equal(legacyNote.job.status,'completed');
+});
+
 (async () => {
   let failed = 0;
   for (const [name, fn] of tests) {

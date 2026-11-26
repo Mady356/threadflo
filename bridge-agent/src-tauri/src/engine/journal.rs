@@ -157,6 +157,20 @@ impl<S: Sealer> Journal<S> {
         Ok(())
     }
 
+    /// Writes `id` in place of `old`: the new item reuses `old`'s slot, and
+    /// `old` is removed only after `id` is durable. A crash in between leaves
+    /// both, never neither.
+    pub fn replace(&mut self, old: &str, id: &str, payload: &[u8]) -> Result<(), JournalError> {
+        let freed = self.items.contains_key(old) as usize;
+        if !self.items.contains_key(id) && self.items.len() - freed >= self.max_items {
+            return Err(JournalError::Full);
+        }
+        self.append(OP_PUT, id, payload)?;
+        self.items.insert(id.to_string(), payload.to_vec());
+        self.remove(old)?;
+        Ok(())
+    }
+
     pub fn remove(&mut self, id: &str) -> io::Result<()> {
         if self.items.remove(id).is_some() {
             self.append(OP_REMOVE, id, &[])?;

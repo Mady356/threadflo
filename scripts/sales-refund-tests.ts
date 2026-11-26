@@ -396,6 +396,34 @@ async function main() {
       partial = await settle(1, part, op);
     assert.equal(partial.payable.remaining, 50);
     assert.equal(partial.receiptIds.length, 2);
+    // Bridge's refund planner follows exactly this chain: each payout receipt →
+    // its own refund_payment event → refundPayable (= the original return event)
+    // → that event's sales_return_resolutions (credit notes).
+    const chain = (
+      await db.query<any>(
+        `select r.id,r.event_id,e.kind,e.business_id,e.payload,p.id payable,p.visit_id,p.company_entity_id,
+           (select count(*) from sales_return_resolutions s where s.visit_id=r.visit_id and s.event_id=r.event_id) own_resolutions,
+           (select count(*) from sales_return_resolutions s where s.visit_id=p.visit_id and s.event_id=p.id) original_resolutions,
+           (select kind from sales_visit_events o where o.id=p.id and o.visit_id=p.visit_id) source_kind
+         from sales_receipts r join sales_visit_events e on e.id=r.event_id and e.visit_id=r.visit_id
+         join sales_refund_payables p on p.id=(e.payload->>'refundPayable')::uuid
+         where r.id = any($1::uuid[]) order by e.payload->>'refundMethod' desc`,
+        [partial.receiptIds],
+      )
+    ).rows;
+    assert.equal(chain.length, 2);
+    assert.equal(new Set(chain.map((c: any) => c.event_id)).size, 2, "each payout has its own event identity");
+    for (const c of chain) {
+      assert.equal(c.kind, "refund_payment");
+      assert.equal(c.business_id, id(1));
+      assert.equal(c.payable, returnEvent, "the payable id is the original return event");
+      assert.equal(c.visit_id, visit.id);
+      assert.equal(c.company_entity_id, id(3));
+      assert.equal(c.source_kind, "return");
+      assert.equal(Number(c.own_resolutions), 0, "a payout event has no credit notes of its own");
+      assert.ok(Number(c.original_resolutions) > 0, "the original return event carries the credit notes");
+    }
+    assert.deepEqual(chain.map((c: any) => c.payload.refundMethod), ["UPI", "Cash"]);
     assert.deepEqual(
       await settle(1, part, op),
       partial,

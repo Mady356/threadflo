@@ -24,7 +24,7 @@ use crate::config::LocalConfig;
 use crate::engine::{backoff, label};
 use crate::erp;
 use crate::logs;
-use crate::model::{self, DiscoveredPrinter, Heartbeat, InstructionResult, PrintJob, QueuedJob, Report, SyncJob};
+use crate::model::{self, DiscoveredPrinter, Heartbeat, PrintJob, QueuedJob, Report, SyncJob};
 use crate::printers::{self, DataType};
 use crate::secrets;
 use crate::store::Queue;
@@ -292,20 +292,23 @@ impl Agent {
         for job in self.queue.jobs() {
             match job {
                 QueuedJob::Print { job, .. } => self.enqueue_print(&job),
-                QueuedJob::Sync { job, started: true } => {
-                    let result = InstructionResult::fail("interrupted", false, "Bridge stopped while this was being sent");
-                    let _ = self.queue.put_report(
-                        &job.id,
-                        &Report::Sync { job_id: job.id.clone(), attempt: job.attempt, result: Some(result), released: false },
-                    );
-                    self.queue.remove_job(&job.id);
-                }
+                QueuedJob::Sync { started: true, .. } => {} // recover_interrupted below
                 QueuedJob::Sync { job, started: false } => {
                     // Not started before the restart: hand it back once we're connected.
                     let _ = job;
                     self.held_offline.store(true, Ordering::Relaxed);
                 }
             }
+        }
+        self.recover_interrupted();
+    }
+
+    /// Retried from the outbox loop until it succeeds, so a full or failing
+    /// journal delays the interruption report but never loses the job.
+    fn recover_interrupted(&self) {
+        let running = |id: &str| self.in_flight.lock().unwrap_or_else(|p| p.into_inner()).contains(id);
+        if let Err(e) = self.queue.interrupt_started(running) {
+            tracing::warn!("interrupted ERP job kept until its report can be saved: {e:?}");
         }
     }
 
@@ -691,6 +694,7 @@ impl Agent {
     async fn outbox_loop(self: Arc<Self>) {
         loop {
             let _ = tokio::time::timeout(Duration::from_secs(10), self.wake.notified()).await;
+            self.recover_interrupted();
             if !self.online.load(Ordering::Relaxed) {
                 continue;
             }
