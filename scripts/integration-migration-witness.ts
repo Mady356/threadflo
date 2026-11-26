@@ -29,13 +29,15 @@ export async function seedMigrationWitness(client:Client){
  end $$;`);
 }
 
-export async function publicRows(client:Client){
+export async function publicRows(client:Client,columns?:Record<string,string[]>){
  const tables=(await client.query("select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' order by relname")).rows;
- const state:Record<string,{count:number;hash:string}>={};
+ const state:Record<string,{count:number;hash:string;columns:string[]}>={};
  for(const {relname} of tables){
   assert.match(relname,/^[a-z0-9_]+$/);
-  const row=(await client.query(`select count(*)::int count,md5(coalesce(string_agg(to_jsonb(t)::text,'|' order by to_jsonb(t)::text),'')) hash from public.${relname} t`)).rows[0];
-  state[relname]=row;
+  // Later additive migrations may add columns; compare exactly the columns that existed at the witness point.
+  const cols=columns?.[relname]??(await client.query("select attname from pg_attribute where attrelid=$1::regclass and attnum>0 and not attisdropped order by attnum",[`public.${relname}`])).rows.map(r=>r.attname as string);
+  const row=cols.length?(await client.query(`select count(*)::int count,md5(coalesce(string_agg(r::text,'|' order by r::text),'')) hash from (select jsonb_build_object(${cols.map(c=>`'${c}',t.${JSON.stringify(c)}`).join(',')}) r from public.${relname} t) x`)).rows[0]:{count:0,hash:''};
+  state[relname]={...row,columns:cols};
  }
  return state;
 }

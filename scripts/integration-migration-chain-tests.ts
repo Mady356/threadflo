@@ -12,6 +12,10 @@ import { publicRows,seedMigrationWitness } from './integration-migration-witness
 
 const DIR = new URL("../supabase/migrations/", import.meta.url);
 // #16 is excluded from both code and database acceptance.
+// Combined candidate (#41 + #38 + #37): everything after the original V2 base is additive. The witness is seeded
+// before the first later file; Sales guards are #29's reconciliation of #35 (#38's 2026112322x000 copies are not installed).
+const V2_BASE = "20261123203427_sales_v2_collection_documents.sql";
+let WITNESS_POINT = "";
 const SALES_A = { name: "20261119083811_sales_order_actual_items.sql", ref: "origin/codex/complete-sales-phase-a" };
 
 type File = { name: string; sql: () => Promise<string> };
@@ -28,7 +32,7 @@ async function chain(label: string, files: File[]) {
     let priorClientFunctions: string[] = [];
     let priorRows: Awaited<ReturnType<typeof publicRows>> = {};
     for (const f of files) {
-      if (f.name === '20261123220000_sales_v2_order_link_guards.sql') {
+      if (f.name === WITNESS_POINT) {
         priorClientFunctions = (await c.client.query(`select p.oid::regprocedure::text sig from pg_proc p where p.pronamespace='public'::regnamespace and (has_function_privilege('anon',p.oid,'execute') or has_function_privilege('authenticated',p.oid,'execute'))`)).rows.map(row=>row.sig);
         await seedMigrationWitness(c.client);
         priorRows=await publicRows(c.client);
@@ -46,9 +50,12 @@ async function main() {
   const historical = execFileSync("git", ["ls-tree", "-r", "--name-only", base, "supabase/migrations"], { encoding: "utf8" }).trim().split("\n");
   for (const path of historical) assert.equal(await readFile(new URL(`../${path}`, import.meta.url), "utf8"), execFileSync("git", ["show", `${base}:${path}`], { encoding: "utf8" }), `${path} historical SQL unchanged`);
   const names = files.map(f => f.name);
-  const guard = names.indexOf("20261123220000_sales_v2_order_link_guards.sql"), baseline = names.indexOf("20261123235900_security_client_role_baseline.sql");
-  assert.ok(guard > names.indexOf("20261123203427_sales_v2_collection_documents.sql") && baseline > guard, "Sales guards follow V2 and precede security baseline");
-  assert.equal(baseline, names.length - 1, "security baseline is last in canonical sequence");
+  const v2 = names.indexOf(V2_BASE), guard = names.indexOf("20261124213808_sales_v2_order_link_guard_reconciliation.sql"),
+    baseline = names.indexOf("20261123235900_security_client_role_baseline.sql"), stock = names.indexOf("20261124064921_production_stock_security_remediation.sql");
+  assert.ok(v2 >= 0 && guard > v2 && baseline > v2 && stock > baseline, "Sales guards and both security migrations follow the V2 base");
+  for (const copy of ["20261123220000_sales_v2_order_link_guards.sql", "20261123221000_sales_v2_unit_vocabulary.sql", "20261123222000_sales_v2_ready_barcode_lookup.sql"])
+    assert.ok(!names.includes(copy), `${copy} superseded by the Sales reconciliation, not installed`);
+  WITNESS_POINT = names[v2 + 1];
   const versions = files.map(f => f.name.split("_")[0]);
   assert.equal(new Set(versions).size, versions.length, "one migration per version");
   assert.ok(!versions.includes(SALES_A.name.split("_")[0]), "Sales A is not in this branch");
@@ -61,9 +68,9 @@ async function main() {
   assert.ok(canon.ok, `canonical: ${!canon.ok && `${canon.failed}: ${canon.error}`}`);
   try {
   const q = (sql: string, v: unknown[] = []) => canon.client.client.query(sql, v).then(r => r.rows);
-  const afterRows=await publicRows(canon.client.client);
-  for(const [name,before] of Object.entries(canon.priorRows)) assert.deepEqual(afterRows[name],before,`${name} rows unchanged by additive guard/Phase7/security migrations`);
-  console.log(`PASS populated migration witness: every complete row in ${Object.keys(canon.priorRows).length} pre-existing public tables unchanged, including order, stock, reservation, issued invoice, allocation and receipt`);
+  const afterRows=await publicRows(canon.client.client,Object.fromEntries(Object.entries(canon.priorRows).map(([n,r])=>[n,r.columns])));
+  for(const [name,before] of Object.entries(canon.priorRows)) assert.deepEqual(afterRows[name],before,`${name} rows unchanged (pre-existing columns) by every later migration`);
+  console.log(`PASS populated migration witness: every row (all columns present at the witness point) in ${Object.keys(canon.priorRows).length} pre-existing public tables unchanged, including order, stock, reservation, issued invoice, allocation and receipt`);
   const clientFunctions = await q(`select p.oid::regprocedure::text sig from pg_proc p where p.pronamespace='public'::regnamespace and (has_function_privilege('anon',p.oid,'execute') or has_function_privilege('authenticated',p.oid,'execute'))`);
   assert.deepEqual(clientFunctions.map(row=>row.sig).filter(sig=>!canon.priorClientFunctions.includes(sig)), [], 'no newly client-accessible function after integration additions');
   const exposedVision = await q(`select p.oid::regprocedure::text s from pg_proc p where p.pronamespace='public'::regnamespace
@@ -86,6 +93,8 @@ async function main() {
   for (const role of ["anon", "authenticated"]) {
     assert.match(await asRole(role, delta0), /permission denied/, `${role} cannot execute apply_stock_delta`);
     for (const view of ["stock_by_location_view", "product_current_status_view"]) assert.match(await asRole(role, `select * from public.${view} limit 1`), /permission denied/, `${role} cannot read ${view}`);
+    const columnGrant = await q(`select has_any_column_privilege($1,'public.stock_by_location_view','select') a, has_any_column_privilege($1,'public.product_current_status_view','select') b`, [role]);
+    assert.deepEqual(columnGrant, [{ a: false, b: false }], `${role} has no column-level grant on the stock views (#37)`);
   }
   assert.match(await asRole("service_role", delta0), /stock_delta_zero/, "service role still reaches apply_stock_delta");
   const definerCallers = await q(`select count(*)::int n from pg_proc p where p.pronamespace='public'::regnamespace and p.prosecdef and p.prosrc ~ 'apply_stock_delta' and p.proname <> 'apply_stock_delta'`);
@@ -95,14 +104,16 @@ async function main() {
   assert.deepEqual(unprotected, [], "every client-readable public table has RLS");
   console.log("PASS 1b: anon/authenticated cannot run apply_stock_delta or read the two definer views; every client-readable table has RLS; service role and the definer commit functions keep access");
   const wrappers = await q(`select p.proname n, p.prosrc src from pg_proc p where p.pronamespace='public'::regnamespace and (p.proname='sales_visit_command' or p.proname like 'sales_visit_before%')`);
-  for (const [outer, inner] of [["sales_visit_command", "sales_visit_before_v2_collections"], ["sales_visit_before_v2_collections", "sales_visit_before_v2_custody"]]) {
+  // #29's exact-variant checkout adds the variants layer; every V2 layer must still delegate in order.
+  for (const [outer, inner] of [["sales_visit_command", "sales_visit_before_v2_variants"], ["sales_visit_before_v2_variants", "sales_visit_before_v2_collections"],
+    ["sales_visit_before_v2_collections", "sales_visit_before_v2_custody"], ["sales_visit_before_v2_custody", "sales_visit_before_v2_fulfilment"], ["sales_visit_before_v2_fulfilment", "sales_visit_before_v2_finance"]]) {
     assert.ok(wrappers.find(r => r.n === outer)?.src.includes(inner + "("), `${outer} retains ${inner} delegation`);
   }
   assert.deepEqual(await q("select proname from pg_proc where proname='sales_visit_command_before_order_fulfilment'"), [], "superseded Sales A wrapper absent");
   assert.equal((await q("show server_version_num"))[0].server_version_num.slice(0,2), "17", "native PostgreSQL 17 required");
   const invalid = await q("select indexrelid::regclass::text from pg_index where not indisvalid");
   assert.deepEqual(invalid, [], "all indexes valid");
-  console.log("PASS 2: historical migration SQL unchanged; unique versions; guard before final security baseline; authoritative V2 wrapper chain retained; superseded Sales A absent; indexes valid");
+  console.log("PASS 2: historical migration SQL unchanged; unique versions; Sales guard and both security migrations after the V2 base; authoritative V2 wrapper chain retained; superseded Sales A absent; indexes valid");
   console.log(`CANONICAL_ORDER ${JSON.stringify(names)}`);
   } finally { await canon.client.stop(); }
 
