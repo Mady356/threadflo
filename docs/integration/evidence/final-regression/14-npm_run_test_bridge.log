@@ -1,0 +1,76 @@
+
+> satvaseekr-os@0.1.0 test:bridge
+> tsc -p scripts/tsconfig.bridge-tests.json && node scripts/bridge-test-runner.cjs && node scripts/bridge-migration-tests.mjs && node scripts/bridge-bootstrap-tests.cjs && node scripts/bridge-shop-db-tests.mjs && node scripts/bridge-shop-orchestration-tests.cjs
+
+  ✓ shop XML reads are company-fenced and cover nested groups without financial imports
+  ✓ shop parser retains rich typed nested data and rejects partial or ambiguous pages
+  ✓ shop reconciliation handles nested party groups, prior invoices and on-account balances
+  ✓ shop voucher reconciliation rejects changed party, date and bill allocations with the same total
+  ✓ shop invoices reconcile inventory accounting allocations against Tally's complete GL list once
+  ✓ shop parent names stay data and cannot become TDL expressions
+  ✓ paired store resolution rejects ambiguity, foreign stores and rebinding
+  ✓ ledger suggestions preserve exact saved choices and leave tax ambiguity unresolved
+  ✓ master bootstrap verifies the GUID before dispatch and completes fenced reads
+  ✓ failed bootstrap never queues masters and supports a new read-only verification
+  ✓ legacy unverified master reports fail visibly instead of looping
+  ✓ master reads reject unpinned and conflicting Tally identities
+  ✓ permission guidance distinguishes HTTP targets, folders and unknown transports
+  ✓ HTTP permission failure retains diagnostics and reaches connection and job views
+  ✓ document payload is bounded and rejects missing paper/text and malformed QR
+  ✓ document queue requires compatible printer, carries immutable snapshot and deduplicates
+  ✓ document printer tests use the GDI document protocol instead of unsupported TEXT
+  ✓ automatic vouchers use only exact reviewed identities and preserve inclusive totals
+  ✓ Tally mixed-success import is not accepted as completed
+  ✓ Tally receipt evidence uses GUID/version and exact bill allocations
+  ✓ receipt staging is immutable, tenant scoped and does not apply money
+  ✓ uncertain zero-progress print requires explicit audited reprint with unchanged identity
+  ✓ pairing code is single use and normalises input
+  ✓ expired pairing codes are rejected; a new code retires the old one
+  ✓ only owners/admins can create pairing codes
+  ✓ admin pairing stays compatible with Bridge 0.2.0 and tenant state stays isolated
+  ✓ device tokens: exchange, expiry, revocation
+  ✓ store refuses unscoped queries on tenant tables
+  ✓ tenant isolation: another business can't see or touch rows
+  ✓ printer is detected from the OS name and becomes the default
+  ✓ print job: default printer, idempotency, hold threshold, permissions
+  ✓ purchase label preview: paper changes reject before queueing, exact layout is frozen
+  ✓ agent claims, fencing tokens and completion
+  ✓ cancel during printing tells the agent to stop
+  ✓ interrupted print: explicit choice between remaining and all
+  ✓ late completion after an offline print is accepted for the same attempt
+  ✓ heartbeat marks vanished printers offline and records reconnects
+  ✓ ERP: Tally connect, health check, voucher posting and friendly failure
+  ✓ ERP: unreachable Tally retries with backoff, then fails
+  ✓ ERP: a job held offline and never run is released, not marked interrupted
+  ✓ ERP: one primary; disconnect promotes the next; duplicates refused
+  ✓ Success connector is honest: only a reachability check
+  ✓ Tally XML: balanced signs, escaping, and response parsing
+  ✓ Tally read-back reconciles ambiguous writes without blind resend
+  ✓ posted purchase export uses canonical rows, fresh identity proof and one durable job
+  ✓ internal preview requires explicit enablement and a named internal user
+  ✓ desktop-selected Tally GUID cannot silently change behind an identical company name
+  ✓ labels: sanitising clamps elements inside the label
+  ✓ security helpers
+  ✓ settings: merge validates values and folders
+  ✓ overview headline reflects attention
+  ✓ revoking a device archives its printers and stops its work
+  ✓ source identity collections reject missing GUIDs and duplicate identities
+  ✓ Tally collection requires complete structural XML, never a status page
+  ✓ Tally typed scalar fields retain master identities and voucher read-back values
+  ✓ company discovery never silently selects the first company
+  ✓ in-flight response cannot cross a changed company scope
+  ✓ saved ERP jobs are not dispatched after changing company
+  ✓ voucher read-back uses validated nested XML with typed attributes and empty collections
+  ✓ settlement XML balances receipts/payments and allocates the exact bill without stock
+  ✓ return allocation preserves issued prices, GST and original bill identity
+  ✓ Purchase price adjustments use signed ledger-only notes, never a stock return
+  ✓ automatic customer receipt uses canonical data, one read and one write across overlapping polls
+  ✓ uncertain receipt write reconciles by its stable identity without another money write
+
+64/64 bridge tests passed
+bridge migration tests passed
+Guided setup SQL passed: atomic creation, replay safety, tenant/store rejection and unchanged approved identity reuse
+Identity review service-to-SQL reason, link, exclusion, replay and rejection tests passed
+Bridge bootstrap service-to-SQL tests passed
+Shop import SQL passed: immutable pages, replay, tenant/role/GUID fences, baseline approval and canonical master reuse without duplicates
+Shop orchestration passed: actual SQL staging, complete two-pass scan, parent stock, replay recovery, source drift rejection, device scheduling isolation and zero financial writes

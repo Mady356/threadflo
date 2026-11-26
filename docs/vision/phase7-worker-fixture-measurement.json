@@ -1,0 +1,34 @@
+{
+  "evidenceClass": "engineering-fixture",
+  "empiricalTesting": "NOT_RUN",
+  "realSareeAccuracy": "NOT_EVALUATED — insufficient independently reviewed real-garment evidence",
+  "photograph": {
+    "filename": "fixtures/visual-decomposition/kurta_front.png",
+    "sha256": "0e74c52bf11b48e36858b3f8bcb028c517414006b0bc3e4aad7aebd5934d65f8",
+    "authorization": "checked-in engineering fixture"
+  },
+  "measuredAt": "2026-11-24T06:00:50.030Z",
+  "subprocessIncludingStartupMs": 4992.117,
+  "modelExecution": {
+    "schema": "threadflo.model-execution.v1",
+    "executionId": "9f2a5ac6-cf8b-4126-8608-f8b9106ec7de",
+    "jobId": "285f2eb1-1be4-40cb-95ae-a90bbd5bccbb",
+    "jobAttempt": 1,
+    "modelId": "threadflo.dinov2-vits14-384",
+    "modelVersion": "1.0.0",
+    "checkpointSha256": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9",
+    "preprocessing": "imagenet-resize-224-bicubic@1.0.0",
+    "recipe": "bbox-crop-v1",
+    "dimension": 384,
+    "measurement": "synchronized-forward-pass",
+    "timer": "perf_counter_ns",
+    "device": "cpu",
+    "startedAt": "2026-11-24T06:00:49.088362+00:00",
+    "endedAt": "2026-11-24T06:00:49.233208+00:00",
+    "elapsedMs": 144.446959,
+    "status": "succeeded",
+    "error": null,
+    "failedAttempts": []
+  },
+  "note": "Actual pinned DINOv2 forward pass on the checked-in kurta fixture. Not a real-saree evaluation, camera test, employee journey or production benchmark."
+}

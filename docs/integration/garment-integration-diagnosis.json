@@ -1,0 +1,217 @@
+{
+  "measuredAt": "2026-11-24T06:54:28.747Z",
+  "commit": "4367e0cff402768e4b8448490491e7b14fff107e",
+  "evidenceClass": "engineering-fixture",
+  "photograph": "fixtures/visual-decomposition/kurta_front.png",
+  "photographSha256": "0e74c52bf11b48e36858b3f8bcb028c517414006b0bc3e4aad7aebd5934d65f8",
+  "database": {
+    "version": "PostgreSQL 17.11 (Homebrew) on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+    "fixture": "garment-local-db.ts minimal migration031",
+    "native": true,
+    "hostedWrites": false,
+    "disposedAfterRun": true
+  },
+  "settings": {
+    "device": "mps",
+    "persistentModels": false,
+    "semanticTimeoutMs": 180000,
+    "semanticTimeoutChanged": false,
+    "python": "/private/tmp/threadflo-release-audit/.venv-vision/bin/python",
+    "modelFilesReadOnly": true
+  },
+  "tests": [
+    {
+      "command": "node --import tsx scripts/garment-local-db.ts",
+      "exitCode": 0,
+      "elapsedMs": 251.18179199999986,
+      "stdout": "Applied migration 031 to a new local test database; minimal prerequisite fixture, no hosted schema touched\n",
+      "stderr": ""
+    },
+    {
+      "command": "node --import tsx scripts/garment-kurta-local.ts",
+      "exitCode": 0,
+      "elapsedMs": 101532.262292,
+      "stdout": "{\n  \"id\": \"eabd6f9a-439c-421c-866f-9e61902e005f\",\n  \"status\": \"needs_review\",\n  \"attempts\": 1,\n  \"elapsedMs\": 101127,\n  \"history\": [\n    {\n      \"at\": \"2026-11-23T22:52:47.592301-08:00\",\n      \"event\": \"claimed\",\n      \"token\": \"b9a1cbe2-e951-424c-a9eb-fb117a0909a8\",\n      \"worker\": \"5a7d0ac3-2e76-419f-8544-173ff72d4e79\",\n      \"attempt\": 1\n    },\n    {\n      \"at\": \"2026-11-23T22:54:27.55074-08:00\",\n      \"error\": null,\n      \"event\": \"needs_review\",\n      \"token\": \"b9a1cbe2-e951-424c-a9eb-fb117a0909a8\",\n      \"attempt\": 1\n    }\n  ],\n  \"stages\": [\n    {\n      \"id\": \"ingestion\",\n      \"error\": null,\n      \"status\": \"ready\",\n      \"startedAt\": \"2026-11-24T06:52:47.595Z\",\n      \"completedAt\": \"2026-11-24T06:52:48.491Z\"\n    },\n    {\n      \"id\": \"quality\",\n      \"error\": null,\n      \"status\": \"ready\",\n      \"startedAt\": \"2026-11-24T06:52:47.595Z\",\n      \"completedAt\": \"2026-11-24T06:52:48.491Z\"\n    },\n    {\n      \"id\": \"segmentation\",\n      \"error\": null,\n      \"status\": \"ready\",\n      \"startedAt\": \"2026-11-24T06:52:47.595Z\",\n      \"completedAt\": \"2026-11-24T06:52:48.491Z\"\n    },\n    {\n      \"id\": \"geometry\",\n      \"error\": null,\n      \"status\": \"ready\",\n      \"startedAt\": \"2026-11-24T06:52:47.595Z\",\n      \"completedAt\": \"2026-11-24T06:52:48.491Z\"\n    },\n    {\n      \"id\": \"color_texture\",\n      \"error\": null,\n      \"status\": \"ready\",\n      \"startedAt\": \"2026-11-24T06:52:47.595Z\",\n      \"completedAt\": \"2026-11-24T06:52:48.491Z\"\n    },\n    {\n      \"id\": \"explicit_embeddings\",\n      \"error\": null,\n      \"status\": \"ready\",\n      \"startedAt\": \"2026-11-24T06:52:47.595Z\",\n      \"completedAt\": \"2026-11-24T06:52:48.491Z\"\n    },\n    {\n      \"id\": \"relationship_graph\",\n      \"error\": null,\n      \"status\": \"ready\",\n      \"startedAt\": \"2026-11-24T06:52:47.595Z\",\n      \"completedAt\": \"2026-11-24T06:52:48.491Z\"\n    },\n    {\n      \"id\": \"pretrained_segmentation\",\n      \"error\": null,\n      \"status\": \"needs_review\",\n      \"startedAt\": \"2026-11-24T06:52:48.524Z\",\n      \"completedAt\": \"2026-11-24T06:52:52.799Z\"\n    },\n    {\n      \"id\": \"learned_embeddings\",\n      \"error\": null,\n      \"status\": \"ready\",\n      \"startedAt\": \"2026-11-24T06:52:48.524Z\",\n      \"completedAt\": \"2026-11-24T06:52:52.799Z\"\n    },\n    {\n      \"id\": \"semantic_attributes\",\n      \"error\": null,\n      \"status\": \"ready\",\n      \"startedAt\": \"2026-11-24T06:52:52.841Z\",\n      \"completedAt\": \"2026-11-24T06:54:27.418Z\"\n    }\n  ],\n  \"runtime\": {\n    \"sam2\": {\n      \"cpuMs\": 1341.8,\n      \"error\": null,\n      \"device\": \"mps\",\n      \"initMs\": 1249.4,\n      \"source\": \"https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt\",\n      \"inferMs\": 1246.8,\n      \"license\": \"Apache-2.0\",\n      \"modelId\": \"facebookresearch/sam2.1-hiera-tiny\",\n      \"version\": \"2b90b9f5ceec907a1c18123530e92e794ad901a4\",\n      \"fallbackReason\": null,\n      \"peakMemoryBytes\": 649871360,\n      \"requestedDevice\": \"mps\",\n      \"checkpointSha256\": \"7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69\"\n    },\n    \"dinov2\": {\n      \"cpuMs\": 316.6,\n      \"error\": null,\n      \"device\": \"mps\",\n      \"initMs\": 380.1,\n      \"source\": \"https://github.com/facebookresearch/dinov2\",\n      \"inferMs\": 105.6,\n      \"license\": \"Apache-2.0\",\n      \"modelId\": \"threadflo.dinov2-vits14-384\",\n      \"version\": \"1.0.0\",\n      \"fallbackReason\": null,\n      \"peakMemoryBytes\": 649871360,\n      \"requestedDevice\": \"mps\"\n    }\n  },\n  \"semantic\": {\n    \"mode\": \"VISUAL_ONLY\",\n    \"cpuMs\": 12981.6,\n    \"error\": null,\n    \"device\": \"mps\",\n    \"initMs\": 40840.5,\n    \"status\": \"ready\",\n    \"inferMs\": 50118.4,\n    \"license\": \"Apache-2.0\",\n    \"modelId\": \"Qwen/Qwen2-VL-2B-Instruct\",\n    \"proposals\": [],\n    \"rejections\": [],\n    \"modelOutput\": null,\n    \"modelVersion\": \"qwen2-vl-2b-surface-v1\",\n    \"peakMemoryBytes\": 2203582464,\n    \"surfaceProposals\": [],\n    \"originalProposals\": []\n  },\n  \"regions\": 53\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": "node --import tsx scripts/garment-integration-tests.ts",
+      "exitCode": 1,
+      "elapsedMs": 508.0034169999999,
+      "stdout": "",
+      "stderr": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(proposal.observations.some(o=>o.attribute_key==='colour.primary'&&o.value==='green'))\n\n    at main (/private/tmp/threadflo-release-audit/scripts/garment-integration-tests.ts:16:54) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n"
+    }
+  ],
+  "job": {
+    "id": "eabd6f9a-439c-421c-866f-9e61902e005f",
+    "status": "needs_review",
+    "attempts": 1,
+    "stages": [
+      {
+        "id": "ingestion",
+        "error": null,
+        "status": "ready",
+        "startedAt": "2026-11-24T06:52:47.595Z",
+        "completedAt": "2026-11-24T06:52:48.491Z"
+      },
+      {
+        "id": "quality",
+        "error": null,
+        "status": "ready",
+        "startedAt": "2026-11-24T06:52:47.595Z",
+        "completedAt": "2026-11-24T06:52:48.491Z"
+      },
+      {
+        "id": "segmentation",
+        "error": null,
+        "status": "ready",
+        "startedAt": "2026-11-24T06:52:47.595Z",
+        "completedAt": "2026-11-24T06:52:48.491Z"
+      },
+      {
+        "id": "geometry",
+        "error": null,
+        "status": "ready",
+        "startedAt": "2026-11-24T06:52:47.595Z",
+        "completedAt": "2026-11-24T06:52:48.491Z"
+      },
+      {
+        "id": "color_texture",
+        "error": null,
+        "status": "ready",
+        "startedAt": "2026-11-24T06:52:47.595Z",
+        "completedAt": "2026-11-24T06:52:48.491Z"
+      },
+      {
+        "id": "explicit_embeddings",
+        "error": null,
+        "status": "ready",
+        "startedAt": "2026-11-24T06:52:47.595Z",
+        "completedAt": "2026-11-24T06:52:48.491Z"
+      },
+      {
+        "id": "relationship_graph",
+        "error": null,
+        "status": "ready",
+        "startedAt": "2026-11-24T06:52:47.595Z",
+        "completedAt": "2026-11-24T06:52:48.491Z"
+      },
+      {
+        "id": "pretrained_segmentation",
+        "error": null,
+        "status": "needs_review",
+        "startedAt": "2026-11-24T06:52:48.524Z",
+        "completedAt": "2026-11-24T06:52:52.799Z"
+      },
+      {
+        "id": "learned_embeddings",
+        "error": null,
+        "status": "ready",
+        "startedAt": "2026-11-24T06:52:48.524Z",
+        "completedAt": "2026-11-24T06:52:52.799Z"
+      },
+      {
+        "id": "semantic_attributes",
+        "error": null,
+        "status": "ready",
+        "startedAt": "2026-11-24T06:52:52.841Z",
+        "completedAt": "2026-11-24T06:54:27.418Z"
+      }
+    ],
+    "runtime": {
+      "sam2": {
+        "cpuMs": 1341.8,
+        "error": null,
+        "device": "mps",
+        "initMs": 1249.4,
+        "source": "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt",
+        "inferMs": 1246.8,
+        "license": "Apache-2.0",
+        "modelId": "facebookresearch/sam2.1-hiera-tiny",
+        "version": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
+        "fallbackReason": null,
+        "peakMemoryBytes": 649871360,
+        "requestedDevice": "mps",
+        "checkpointSha256": "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69"
+      },
+      "dinov2": {
+        "cpuMs": 316.6,
+        "error": null,
+        "device": "mps",
+        "initMs": 380.1,
+        "source": "https://github.com/facebookresearch/dinov2",
+        "inferMs": 105.6,
+        "license": "Apache-2.0",
+        "modelId": "threadflo.dinov2-vits14-384",
+        "version": "1.0.0",
+        "fallbackReason": null,
+        "peakMemoryBytes": 649871360,
+        "requestedDevice": "mps"
+      }
+    },
+    "semantic": {
+      "mode": "VISUAL_ONLY",
+      "cpuMs": 12981.6,
+      "error": null,
+      "device": "mps",
+      "initMs": 40840.5,
+      "status": "ready",
+      "inferMs": 50118.4,
+      "license": "Apache-2.0",
+      "modelId": "Qwen/Qwen2-VL-2B-Instruct",
+      "proposals": [],
+      "rejections": [],
+      "modelOutput": null,
+      "modelVersion": "qwen2-vl-2b-surface-v1",
+      "peakMemoryBytes": 2203582464,
+      "surfaceProposals": [],
+      "originalProposals": []
+    },
+    "regions": 53
+  },
+  "palettes": [
+    {
+      "regionId": "region:surface:0:0e74c52b",
+      "family": "brown",
+      "candidateCoverage": 0.48397646414887796
+    },
+    {
+      "regionId": "region:surface:1:0e74c52b",
+      "family": "beige",
+      "candidateCoverage": 0.2141351943076081
+    },
+    {
+      "regionId": "region:surface:2:0e74c52b",
+      "family": "black",
+      "candidateCoverage": 0.05931171319102354
+    },
+    {
+      "regionId": "region:surface:3:0e74c52b",
+      "family": "green",
+      "candidateCoverage": 0.22137383689107826
+    }
+  ],
+  "mappedAttributes": [
+    {
+      "field": "colour.secondary",
+      "value": [
+        "brown",
+        "beige",
+        "black",
+        "green"
+      ]
+    },
+    {
+      "field": "motif.layout",
+      "value": [
+        "scattered"
+      ]
+    }
+  ],
+  "originalGreenAssertionSatisfied": false,
+  "integrationStatus": "FAIL",
+  "laterIntegrationAssertions": "NOT_RUN — original green assertion fails first",
+  "empiricalTesting": "NOT_RUN",
+  "sareeAccuracy": "NOT_EVALUATED",
+  "note": "Actual unchanged worker and original integration script. No assertion bypass, timeout increase, private photograph, accepted attribute or model training."
+}

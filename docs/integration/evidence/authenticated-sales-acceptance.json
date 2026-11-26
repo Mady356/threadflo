@@ -1,0 +1,212 @@
+{
+  "result": "PASS",
+  "at": "2026-11-24T07:38:52.837Z",
+  "auth": "Actual local Supabase Auth password sessions/JWTs and SSR browser cookies; no development actor adapter",
+  "hostedMutation": false,
+  "merchantData": false,
+  "browserPlugin": "Not available; existing Playwright with system Chrome",
+  "checks": [
+    {
+      "id": "AUTH-1",
+      "result": "PASS",
+      "entry": "Admin provisioning + actual Auth password sign-in + getUser + Next order/fulfilment",
+      "observed": "Nine distinct real Auth identities with authoritative user_profiles; Sales JWT saved demand; exact target absent from initial bounded page"
+    },
+    {
+      "id": "AUTH-2",
+      "result": "PASS",
+      "entry": "Actual JWT GET exact barcode and unauthorized POST reservation",
+      "roles": [
+        {
+          "actor": "owner",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "admin",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "manager",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "sales",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "noItem",
+          "expected": 200,
+          "actual": 200
+        },
+        {
+          "actor": "purchase",
+          "expected": 403,
+          "actual": 403
+        },
+        {
+          "actor": "inventory",
+          "expected": 403,
+          "actual": 403
+        },
+        {
+          "actor": "branchDenied",
+          "expected": 403,
+          "actual": 403
+        },
+        {
+          "actor": "crossBusiness",
+          "expected": 403,
+          "actual": 403
+        },
+        {
+          "actor": "signedOut",
+          "expected": 401,
+          "actual": 401
+        }
+      ],
+      "observed": "Scoped unique lookup, wrong-line ineligibility, foreign barcode indistinguishable from unknown; zero scoped public-table changes including all stock/reservation/audit rows"
+    },
+    {
+      "id": "AUTH-3",
+      "result": "PASS",
+      "entry": "/login → real GoTrue password sign-in → SSR cookies → actual /api/auth/me and /api/workspace/bootstrap",
+      "observed": "Sales identity and supabase source verified; no local actor storage/cookie; meaningful fulfilment page/title"
+    },
+    {
+      "id": "AUTH-4",
+      "result": "PASS",
+      "entry": "Actual cookie-authenticated barcode selection → intervening synthetic piece revision → Confirm reservation",
+      "observed": "409 stale exact-piece refusal; every scoped public table unchanged by rejected command"
+    },
+    {
+      "id": "AUTH-5",
+      "result": "PASS",
+      "entry": "Correct second line reserve → partial-delivery choice → real catalogue/tax checkout → UPI → invoice commit → response lost → Check saved result → exact original operation replay",
+      "observed": "One SI/receipt/confirm event/allocation and one unit deducted; correct line1 remaining; other line untouched; original invoice recovered",
+      "trace": {
+        "visit": "8940a977-390f-4d49-8b1d-a0d3692e6528",
+        "sale": "01e72660-a593-41b8-b8b2-a4d769b5016d",
+        "operation": "c62fde50-f2a6-42a4-ba47-cb4bcdc35003",
+        "allocationLine": "930d92d3-9e3a-478c-8420-1e669fa415f5",
+        "consequences": {
+          "stock": 0,
+          "invoices": 1,
+          "receipts": 1,
+          "events": 1,
+          "allocations": [
+            {
+              "line": "930d92d3-9e3a-478c-8420-1e669fa415f5",
+              "quantity": 1
+            }
+          ]
+        },
+        "correctLineRemaining": 1,
+        "totalRemaining": 2
+      }
+    },
+    {
+      "id": "AUTH-6",
+      "result": "PASS",
+      "entry": "Desktop/mobile rendered workflow and browser diagnostics",
+      "observed": "Meaningful page identity; no framework overlay/page errors; only expected pre-login401, new-draft404, stale409 and intentionally lost response console errors",
+      "expectedHttpFailures": [
+        {
+          "path": "/api/sales/fulfilment",
+          "status": 409
+        },
+        {
+          "path": "/api/sales/visits",
+          "status": 404
+        },
+        {
+          "path": "/api/sales/visits",
+          "status": 404
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 409 (Conflict)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: net::ERR_CONNECTION_RESET"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "actual-jwt-exact-barcode-390",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/34a3c16e/actual-jwt-exact-barcode-390.png",
+      "sha256": "b2c21a50835cceb9afccc5b9faf575cf8107b0004bc73e833378a0ddc4c0c51a",
+      "repositoryCopy": "docs/integration/evidence/authenticated-sales-screenshots/after-blind-isolation/actual-jwt-exact-barcode-390.png",
+      "relativePath": "authenticated-sales-screenshots/after-blind-isolation/actual-jwt-exact-barcode-390.png"
+    },
+    {
+      "name": "actual-jwt-stale-reserve-390",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/34a3c16e/actual-jwt-stale-reserve-390.png",
+      "sha256": "23929cda3716473c414a00999dc0ceda917afb24dd20440a31d6ab0ee7154902",
+      "repositoryCopy": "docs/integration/evidence/authenticated-sales-screenshots/after-blind-isolation/actual-jwt-stale-reserve-390.png",
+      "relativePath": "authenticated-sales-screenshots/after-blind-isolation/actual-jwt-stale-reserve-390.png"
+    },
+    {
+      "name": "actual-jwt-reviewed-checkout-390",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/34a3c16e/actual-jwt-reviewed-checkout-390.png",
+      "sha256": "78a5bd465ecbefdb01b547fba15c0d2ec45e51941fb079b2ab0302bb5aff64a4",
+      "repositoryCopy": "docs/integration/evidence/authenticated-sales-screenshots/after-blind-isolation/actual-jwt-reviewed-checkout-390.png",
+      "relativePath": "authenticated-sales-screenshots/after-blind-isolation/actual-jwt-reviewed-checkout-390.png"
+    },
+    {
+      "name": "actual-jwt-lost-committed-response-390",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/34a3c16e/actual-jwt-lost-committed-response-390.png",
+      "sha256": "c29b559cd14ade543a628e83adc023c4aa21e99885218628a4b4e1f7052e4c6b",
+      "repositoryCopy": "docs/integration/evidence/authenticated-sales-screenshots/after-blind-isolation/actual-jwt-lost-committed-response-390.png",
+      "relativePath": "authenticated-sales-screenshots/after-blind-isolation/actual-jwt-lost-committed-response-390.png"
+    },
+    {
+      "name": "actual-jwt-original-invoice-recovered-390",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/34a3c16e/actual-jwt-original-invoice-recovered-390.png",
+      "sha256": "97c9c7fafb94097637949ba80851559a97cb14689f9c4c088680447a2ebe016f",
+      "repositoryCopy": "docs/integration/evidence/authenticated-sales-screenshots/after-blind-isolation/actual-jwt-original-invoice-recovered-390.png",
+      "relativePath": "authenticated-sales-screenshots/after-blind-isolation/actual-jwt-original-invoice-recovered-390.png"
+    },
+    {
+      "name": "actual-jwt-fulfilment-1280",
+      "path": "/private/tmp/threadflo-sales-auth-acceptance/34a3c16e/actual-jwt-fulfilment-1280.png",
+      "sha256": "3782712cfd8d1e3f3757394d1eff3fcb74fbf9f743b29245867c91d3961fba08",
+      "repositoryCopy": "docs/integration/evidence/authenticated-sales-screenshots/after-blind-isolation/actual-jwt-fulfilment-1280.png",
+      "relativePath": "authenticated-sales-screenshots/after-blind-isolation/actual-jwt-fulfilment-1280.png"
+    }
+  ],
+  "phase": "complete",
+  "base": "http://localhost:3209",
+  "supabase": "http://127.0.0.1:55561",
+  "run": "34a3c16e",
+  "screenshotDirectory": "/private/tmp/threadflo-sales-auth-acceptance/34a3c16e",
+  "commit": "f74ca518e211cda7eda11daf746c22b4e43afd01",
+  "viewports": [
+    "390x844",
+    "1280x900"
+  ],
+  "fixture": {
+    "business": "692b2713-381e-4cf6-b554-ada4cc3138a2",
+    "group": "692b2713-381e-4cf6-b554-ada4cc3138a2",
+    "entity": "e81c86a9-e9b0-419d-b6b9-c8ffe381282e",
+    "otherEntity": "606d1df3-5c8f-4921-b13a-607fa23d093a",
+    "foreignEntity": "c276d508-1934-4369-93ff-77c41cdc3b16",
+    "product": "b8f9dcc1-b253-49aa-8f9f-0250ff908c63",
+    "order": "0a389bdf-3e28-40eb-95b1-9650bfed0e70",
+    "correctLine": "930d92d3-9e3a-478c-8420-1e669fa415f5",
+    "otherLine": "c8a722d0-931d-43d1-9b95-321543eceb78",
+    "targetStock": "fd428a26-77ac-419d-ba62-d5a98949a608",
+    "syntheticReadyPieces": 205
+  },
+  "completedAt": "2026-11-24T07:39:21.617Z",
+  "evidencePackaging": {
+    "runnerSHA256": "92978ce3ea550e50f34bee6b4c500f45bb55f4ba786634e35902570cf700ac28",
+    "previousPassingEvidence": "authenticated-sales-before-blind-isolation.json",
+    "previousPassingCommit": "58fe93be7ba4e051cc526cf937fd62fff4a06018",
+    "reason": "Independent actual Auth Sales regression after global operational-provider blind-review isolation; runner unchanged; screenshots copied without altering originals."
+  }
+}

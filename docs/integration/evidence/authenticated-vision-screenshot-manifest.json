@@ -1,0 +1,60 @@
+{
+  "archivedPriorArtifact": "docs/integration/evidence/authenticated-vision-browser-before-operational-backend.json",
+  "originalArtifactSha256": "d103efacd2a7cbf277d9481054fbf1a8a44a6acf8b5f6d8c68c084a9cf58ae89",
+  "files": [
+    {
+      "originalPath": "/private/tmp/threadflo-authenticated-vision-browser/catalogue-desktop.png",
+      "relativePath": "docs/integration/evidence/authenticated-vision-screenshots/pre-operational-backend/catalogue-desktop.png",
+      "sha256": "b5e5f0a9515370e05f9d7cfbb479edc33d776cb4fc60a009152f2d7f0cacfada",
+      "stage": "before operational backend correction"
+    },
+    {
+      "originalPath": "/private/tmp/threadflo-authenticated-vision-browser/catalogue-mobile.png",
+      "relativePath": "docs/integration/evidence/authenticated-vision-screenshots/pre-operational-backend/catalogue-mobile.png",
+      "sha256": "4ce1a0e1a9894bf9aacd7a3dd356eea3c4c07d6fbad200b0d89d3827d7274a44",
+      "stage": "before operational backend correction"
+    },
+    {
+      "originalPath": "/private/tmp/threadflo-authenticated-vision-browser/blind-desktop.png",
+      "relativePath": "docs/integration/evidence/authenticated-vision-screenshots/pre-operational-backend/blind-desktop.png",
+      "sha256": "41d49c13b4bfd87119de038f733643c7fcde5495b6e19fba2aadb893ccb685f4",
+      "stage": "before operational backend correction"
+    },
+    {
+      "originalPath": "/private/tmp/threadflo-authenticated-vision-browser/blind-saved-mobile.png",
+      "relativePath": "docs/integration/evidence/authenticated-vision-screenshots/pre-operational-backend/blind-saved-mobile.png",
+      "sha256": "1a726add2c767aad9de207d10e5e7dabfb454a14afbc6cd6696478508a60a691",
+      "stage": "before operational backend correction"
+    },
+    {
+      "originalPath": "/private/tmp/threadflo-authenticated-vision-browser/catalogue-desktop.png",
+      "relativePath": "docs/integration/evidence/authenticated-vision-screenshots/catalogue-desktop.png",
+      "sha256": "b5e5f0a9515370e05f9d7cfbb479edc33d776cb4fc60a009152f2d7f0cacfada",
+      "stage": "after blind hydration isolation",
+      "commit": "f74ca518e211cda7eda11daf746c22b4e43afd01"
+    },
+    {
+      "originalPath": "/private/tmp/threadflo-authenticated-vision-browser/catalogue-mobile.png",
+      "relativePath": "docs/integration/evidence/authenticated-vision-screenshots/catalogue-mobile.png",
+      "sha256": "4ce1a0e1a9894bf9aacd7a3dd356eea3c4c07d6fbad200b0d89d3827d7274a44",
+      "stage": "after blind hydration isolation",
+      "commit": "f74ca518e211cda7eda11daf746c22b4e43afd01"
+    },
+    {
+      "originalPath": "/private/tmp/threadflo-authenticated-vision-browser/blind-desktop.png",
+      "relativePath": "docs/integration/evidence/authenticated-vision-screenshots/blind-desktop.png",
+      "sha256": "41d49c13b4bfd87119de038f733643c7fcde5495b6e19fba2aadb893ccb685f4",
+      "stage": "after blind hydration isolation",
+      "commit": "f74ca518e211cda7eda11daf746c22b4e43afd01"
+    },
+    {
+      "originalPath": "/private/tmp/threadflo-authenticated-vision-browser/blind-saved-mobile.png",
+      "relativePath": "docs/integration/evidence/authenticated-vision-screenshots/blind-saved-mobile.png",
+      "sha256": "99af01c42804911205bc02d2cfae1697646b4b15ca485a5345872330ea06ac74",
+      "stage": "after blind hydration isolation",
+      "commit": "f74ca518e211cda7eda11daf746c22b4e43afd01"
+    }
+  ],
+  "finalArtifact": "docs/integration/evidence/authenticated-vision-browser.json",
+  "finalCommit": "f74ca518e211cda7eda11daf746c22b4e43afd01"
+}

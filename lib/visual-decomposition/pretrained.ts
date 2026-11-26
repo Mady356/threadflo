@@ -6,11 +6,14 @@ import path from "node:path";
 import type { Decomposition, Embedding, PretrainedRuntime, Region } from "./contracts";
 import {runtimeFailure} from './runtime-error';
 import {runPersistentModel} from '@/lib/server/model-process';
+import { verifiedModelExecution, type ModelExecution, type ModelExecutionContext } from '@/lib/vision/worker-execution';
 
 const PYTHON = process.env.THREADFLO_VISION_PYTHON || path.join(process.cwd(), ".venv-vision", "bin", "python");
 const WORKER = path.join(process.cwd(), "scripts", "vision_pretrained.py");
-const DINO_MODEL = "threadflo.dinov2-vits14-384";
-const DINO_VERSION = "1.0.0";
+export const DINO_MODEL = "threadflo.dinov2-vits14-384";
+export const DINO_VERSION = "1.0.0";
+export const DINO_PREPROCESS = "imagenet-resize-224-bicubic@1.0.0";
+export const DINO_CHECKPOINT_SHA256 = "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9";
 
 type Prompt = { id: string; label: string | null; level: Embedding["level"]; box: Region["bboxOriginal"]; sam: boolean; dino: boolean };
 type WorkerPayload = {
@@ -22,8 +25,9 @@ type WorkerPayload = {
   };
   dino?: {
     ok?: boolean; device?: string | null; requestedDevice?: string | null; initMs?: number | null; inferMs?: number | null; cpuMs?: number | null;
-    peakMemoryBytes?: number | null; fallbackReason?: string | null; error?: string | null; dimension?: number;
+    peakMemoryBytes?: number | null; fallbackReason?: string | null;     error?: string | null; dimension?: number; checkpointSha256?: string | null; checkpointVerified?: boolean;
     preprocessing?: Record<string, unknown>;
+    modelExecution?: ModelExecution;
     embeddings?: { id: string; level: Embedding["level"]; vector: number[]; box: Region["bboxOriginal"] }[];
   };
 };
@@ -194,6 +198,42 @@ export async function refineMask(image: Buffer, extension: string, box: Region["
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+}
+
+/** One crop through the existing frozen DINOv2 worker. Missing weights or Python return null. */
+export type PinnedRegionEmbedding = { vector: number[]; modelId: string; modelVersion: string; preprocessing: string; source: "dinov2-worker"; device: string | null; checkpointSha256: string | null; checkpointVerified: boolean; modelExecution?: ModelExecution | null };
+export async function embedPinnedRegion(image: Buffer, box: Region["bboxOriginal"], executionContext?: ModelExecutionContext): Promise<PinnedRegionEmbedding | null> {
+  const directory = await mkdtemp(path.join(tmpdir(), "threadflo-region-dino-"));
+  const imagePath = path.join(directory, "input.png");
+  const requestPath = path.join(directory, "request.json");
+  const outputPath = path.join(directory, "output.json");
+  try {
+    await writeFile(imagePath, image);
+    await writeFile(requestPath, JSON.stringify({
+      image: imagePath, skipSam: true, executionContext,
+      prompts: [{ id: "region", label: null, level: "component", box, sam: false, dino: true }],
+    }));
+    const { code } = await runWorker(requestPath, outputPath);
+    if (code !== 0) return null;
+    const payload = JSON.parse(await readFile(outputPath, "utf8")) as WorkerPayload;
+    const vector = payload.dino?.embeddings?.[0]?.vector;
+    if (!payload.dino?.ok || !vector || vector.length !== 384 || vector.some(value => !Number.isFinite(value)) || !Math.hypot(...vector)) {
+      if (payload.dino?.modelExecution) throw new PinnedRegionExecutionFailure(payload.dino.modelExecution);
+      return null;
+    }
+    const checkpointVerified = payload.dino.checkpointVerified === true && payload.dino.checkpointSha256 === DINO_CHECKPOINT_SHA256;
+    const modelExecution = executionContext ? verifiedModelExecution(payload.dino.modelExecution, { id: executionContext.jobId, attempt: executionContext.jobAttempt }) : null;
+    return { vector, modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, source: "dinov2-worker" as const, device: payload.dino.device || null, checkpointSha256: checkpointVerified ? DINO_CHECKPOINT_SHA256 : null, checkpointVerified, modelExecution };
+  } catch (error) {
+    if (error instanceof PinnedRegionExecutionFailure) throw error;
+    return null;
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+export class PinnedRegionExecutionFailure extends Error {
+  constructor(public readonly modelExecution: ModelExecution) { super("model_forward_failed"); }
 }
 
 function runWorker(requestPath: string, outputPath: string, signal?: AbortSignal) {

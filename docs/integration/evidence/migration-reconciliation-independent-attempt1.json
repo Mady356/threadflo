@@ -1,0 +1,32 @@
+{
+  "executor": {
+    "agent": "/root/vision_worker",
+    "role": "independent final reconciliation rerun",
+    "independentFromSourceAuthor": "/root/sales_parity",
+    "sourceEditsByExecutor": false
+  },
+  "command": "PATH=/opt/homebrew/opt/postgresql@17/bin:$PATH THREADFLO_RECONCILIATION_SECURITY_SQL=/private/tmp/threadflo-security/supabase/migrations/20261124064921_production_stock_security_remediation.sql node --import tsx scripts/post-phase7-reconciliation.ts > docs/integration/evidence/migration-reconciliation-independent.log 2>&1",
+  "cwd": "/private/tmp/threadflo-release-audit",
+  "commit": "8de04c26c115280e67ef09a689d13c5b18270236",
+  "postgres": "postgres (PostgreSQL) 17.11 (Homebrew)",
+  "sourceSha256": "8bf92cf3a65f9a70b63e7692647dae8709e09afaad8f6951d3d0c5b345f9d9dc",
+  "securitySha256": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930",
+  "startedAt": "2026-11-24T07:28:00.629407+00:00",
+  "status": "PROVENANCE_MISMATCH",
+  "scope": {
+    "disposableLoopbackPostgresOnly": true,
+    "hostedWrites": false,
+    "hostedBusinessRowsRead": false,
+    "cpuModelsRun": false,
+    "buildRun": false
+  },
+  "log": "docs/integration/evidence/migration-reconciliation-independent.log",
+  "durationMs": 8259.831417002715,
+  "finishedAt": "2026-11-24T07:28:08.889617+00:00",
+  "exitCode": 0,
+  "failure": "Evidence wrapper required unchanged Git HEAD: command started at8de04c2; root committed58fe93b during execution. The actual reconciliation command exited0 and satisfied all requested functional gates.",
+  "logTail": "catalogued 20/142\ncatalogued 40/142\ncatalogued 60/142\ncatalogued 80/142\ncatalogued 100/142\ncatalogued 120/142\ncatalogued 140/142\ncatalogued 142/142\n{\"migrations\":142,\"main104Differences\":183,\"finalDifferences\":1490}\n",
+  "commandStatus": "PASS",
+  "regeneratedCommit": "58fe93be7ba4e051cc526cf937fd62fff4a06018",
+  "rootConfirmedNoReconciliationSourceChange": true
+}

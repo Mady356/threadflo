@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Camera,
   Check,
@@ -72,6 +72,7 @@ export function PurchaseCamera({
   onManual,
   onSkip,
   scan,
+  specialist,
   onKeep,
   onDone,
   allowDetail = true,
@@ -88,6 +89,7 @@ export function PurchaseCamera({
   onManual?: () => void;
   onSkip?: () => void;
   scan?: InvoiceScanContext;
+  specialist?: ReactNode;
   onKeep?: (file: File, purpose: CapturePurpose) => Promise<void>;
   onDone?: () => void;
   allowDetail?: boolean;
@@ -814,6 +816,7 @@ export function PurchaseCamera({
           </button>
         ) : null}
       </header>
+      {line && specialist ? specialist : null}
       {!line && menu ? (
         <div className="pe-entry-options pe-camera-options">
           {scanning && pages ? (

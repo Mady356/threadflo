@@ -1,0 +1,19 @@
+Applied migration 031 to a new local test database; minimal prerequisite fixture, no hosted schema touched
+
+> satvaseekr-os@0.1.0 test:garment-leases
+> node --import tsx scripts/garment-lease-tests.ts
+
+PASS healthy independent process, heartbeat beyond lease, read-only observations
+PASS independent simultaneous claims, one owner
+PASS expiry, single recovery, stale renewal/partial/final/error fenced, lost-response reconciliation
+[garment-worker] {
+  job: '0060d370-0671-420e-bb55-b032c9082e10',
+  attempt: 1,
+  error: 'deadline_or_ownership'
+}
+PASS hung deadline stops heartbeat and marks correct error
+PASS killed process recovery and partial output survives stage failure
+PASS two different jobs progress
+PASS browser RPC denied
+PASS cancellation is tenant-scoped and fences late writes
+PASS tenant capacity rejects excess claims without consuming retries

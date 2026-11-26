@@ -1,0 +1,9 @@
+
+> satvaseekr-os@0.1.0 test:ops-security
+> esbuild scripts/ops-security-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.ops-security.bundle.cjs && node scripts/.ops-security.bundle.cjs
+
+
+  scripts/.ops-security.bundle.cjs  1.3mb ⚠️
+
+⚡ Done in 26ms
+{"ok":true,"hashStable":true,"roles":true,"orphansDropped":true,"keyBinding":true,"authOnboarding":true}

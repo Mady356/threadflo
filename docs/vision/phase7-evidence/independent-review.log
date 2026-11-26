@@ -1,0 +1,9 @@
+
+> satvaseekr-os@0.1.0 test:vision-phase7:review-db
+> node --import tsx scripts/vision-phase7-review-db-tests.ts
+
+PASS native PG17 blinded payload, independent judgment, caller flag ignored, suggestion exposure, history/catalogue exposure, reviewer disagreement, separate adjudication, idempotency and scoped roles
+PASS source revocation/region correction and identity merge/split invalidate eligibility without deleting decisions/adjudications
+PASS unchanged complete-row hashes across 96 commercial tables (products/item_masters, sales/sale, purchase, production, inventory, accounting, Tally and bridge)
+PASS 142 integrated migrations + security baseline; fixture authorization, source removal accounting, immutable roster and source pins, novel provenance, business/branch isolation, append-only evidence, client role denial, no operational writes
+NOT RUN real-garment empirical evaluation; fixtures only. Controlled pilot remains BLOCKED.

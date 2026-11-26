@@ -1,0 +1,15 @@
+
+> satvaseekr-os@0.1.0 test:garment-leases
+> node --import tsx scripts/garment-lease-tests.ts
+
+Error: SUPABASE_SERVICE_ROLE_KEY is required for server-side provisioning.
+    at createSupabaseAdminClient (/private/tmp/threadflo-release-audit/lib/supabase/admin.ts:8:11)
+    at garmentRPC (/private/tmp/threadflo-release-audit/lib/server/garment-queue.ts:18:27)
+    at enqueueGarment (/private/tmp/threadflo-release-audit/lib/server/garment-queue.ts:46:17)
+    at make (/private/tmp/threadflo-release-audit/scripts/garment-lease-tests.ts:7:69)
+    at main (/private/tmp/threadflo-release-audit/scripts/garment-lease-tests.ts:15:16)
+    at assert (/private/tmp/threadflo-release-audit/scripts/garment-lease-tests.ts:44:1)
+    at Object.<anonymous> (/private/tmp/threadflo-release-audit/scripts/garment-lease-tests.ts:44:77)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14)
+    at Object.transformer (/Users/maadhavangupta/Downloads/CS/threadflo/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:3176)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)

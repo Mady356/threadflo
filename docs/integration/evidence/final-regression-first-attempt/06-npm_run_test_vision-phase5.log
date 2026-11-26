@@ -1,0 +1,10 @@
+
+> satvaseekr-os@0.1.0 test:vision-phase5
+> node --import tsx scripts/vision-phase5-tests.ts && node scripts/vision-evaluation-migration-tests.mjs
+
+PASS published splits stay put when a family grows or two groups connect
+PASS a caller label is cleared unless the association is confirmed and uncontested
+EXAMPLE {"sareeAccuracy":"NOT_EVALUATED — insufficient independently reviewed real-garment evidence","engineeringOnly":true,"recallAt1":{"hit":1,"total":1},"falseMatches":{"count":1,"total":3},"unmapped":1,"latencyMs":{"workerP95":18,"fixtureP95":40,"workerMeasured":1,"workerUnavailable":2}}
+PASS reference ids are not scored against motif identity ids
+PASS self-declared authorization cannot open research approval
+PASS a self-declared manifest cannot be research-approved, and two businesses keep distinct ids

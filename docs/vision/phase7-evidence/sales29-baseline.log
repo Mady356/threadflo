@@ -1,0 +1,13 @@
+RUN npm run test:sales:connected on full canonical migration chain (disposable PG17)
+
+> satvaseekr-os@0.1.0 test:sales:connected
+> node --import tsx scripts/sales-connected-tests.ts
+
+AuthError: customer_scope_denied
+    at salesCommand (/private/tmp/threadflo-sales29-baseline/lib/server/sales-workspace.ts:721:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async command (/private/tmp/threadflo-sales29-baseline/scripts/sales-connected-tests.ts:151:20)
+    at async main (/private/tmp/threadflo-sales29-baseline/scripts/sales-connected-tests.ts:157:13) {
+  status: 409,
+  code: undefined
+}

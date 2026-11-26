@@ -1,0 +1,230 @@
+{
+  "testedEngineeringCommit": "17372ef04a97c90643db94f624f9136066b80d7a",
+  "baseCommit": "d7ab9fb8c49d8166300717f6a8438544bedad3ca",
+  "changes": [
+    {
+      "status": "M",
+      "path": ".gitignore"
+    },
+    {
+      "status": "M",
+      "path": "app/api/sales/fulfilment/route.ts"
+    },
+    {
+      "status": "A",
+      "path": "app/api/vision/evaluation/dataset/route.ts"
+    },
+    {
+      "status": "A",
+      "path": "app/api/vision/motif-identities/reviews/route.ts"
+    },
+    {
+      "status": "A",
+      "path": "app/purchase/motif-identities/blind/page.tsx"
+    },
+    {
+      "status": "M",
+      "path": "components/threadflo/sales/SalesOrderFulfilment.tsx"
+    },
+    {
+      "status": "M",
+      "path": "components/threadflo/sales/sales-v2.css"
+    },
+    {
+      "status": "A",
+      "path": "components/vision/motif-identities/BlindedMotifReview.tsx"
+    },
+    {
+      "status": "M",
+      "path": "components/vision/motif-identities/MotifIdentities.tsx"
+    },
+    {
+      "status": "A",
+      "path": "components/vision/motif-identities/MotifReviewProvenance.tsx"
+    },
+    {
+      "status": "M",
+      "path": "components/vision/motif-identities/motif-identities.css"
+    },
+    {
+      "status": "M",
+      "path": "lib/server/garment-worker.ts"
+    },
+    {
+      "status": "A",
+      "path": "lib/server/independent-motif-review.ts"
+    },
+    {
+      "status": "M",
+      "path": "lib/server/motif-feature-job.ts"
+    },
+    {
+      "status": "A",
+      "path": "lib/server/real-garment-dataset.ts"
+    },
+    {
+      "status": "M",
+      "path": "lib/server/sales-database.ts"
+    },
+    {
+      "status": "M",
+      "path": "lib/server/verified-evaluation.ts"
+    },
+    {
+      "status": "M",
+      "path": "lib/threadflo/sales-order.ts"
+    },
+    {
+      "status": "A",
+      "path": "lib/threadflo/sales-units.ts"
+    },
+    {
+      "status": "M",
+      "path": "lib/vision/evaluation.ts"
+    },
+    {
+      "status": "A",
+      "path": "lib/vision/independent-review.ts"
+    },
+    {
+      "status": "A",
+      "path": "lib/vision/real-garment-dataset.ts"
+    },
+    {
+      "status": "M",
+      "path": "lib/vision/verified-evaluation.ts"
+    },
+    {
+      "status": "A",
+      "path": "lib/vision/worker-execution.ts"
+    },
+    {
+      "status": "M",
+      "path": "lib/visual-decomposition/pretrained.ts"
+    },
+    {
+      "status": "M",
+      "path": "package.json"
+    },
+    {
+      "status": "M",
+      "path": "scripts/integration-migration-chain-tests.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/integration-migration-witness.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/integration-operational-regression-tests.ts"
+    },
+    {
+      "status": "M",
+      "path": "scripts/sales-v2-api-tests.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/sales-v2-barcode-live-browser-tests.cjs"
+    },
+    {
+      "status": "M",
+      "path": "scripts/sales-v2-financial-fixture.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/sales-v2-isolated-acceptance.ts"
+    },
+    {
+      "status": "M",
+      "path": "scripts/sales-v2-live-browser-tests.cjs"
+    },
+    {
+      "status": "A",
+      "path": "scripts/sales-v2-native-parity-tests.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/sales-v2-phase-a-parity-tests.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/sales-v2-units-tests.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/vision-model-timing-tests.py"
+    },
+    {
+      "status": "M",
+      "path": "scripts/vision-phase5b-migration-tests.mjs"
+    },
+    {
+      "status": "M",
+      "path": "scripts/vision-phase5b-tests.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/vision-phase7-api-flag-tests.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/vision-phase7-dataset-tests.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/vision-phase7-db-fixture.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/vision-phase7-review-browser-tests.cjs"
+    },
+    {
+      "status": "A",
+      "path": "scripts/vision-phase7-review-db-tests.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/vision-phase7-scale-tests.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/vision-phase7-worker-db-tests.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/vision-phase7-worker-tests.ts"
+    },
+    {
+      "status": "M",
+      "path": "scripts/vision-real-schema-harness.ts"
+    },
+    {
+      "status": "A",
+      "path": "scripts/vision_model_timing.py"
+    },
+    {
+      "status": "M",
+      "path": "scripts/vision_pretrained.py"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261123220000_sales_v2_order_link_guards.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261123221000_sales_v2_unit_vocabulary.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261123222000_sales_v2_ready_barcode_lookup.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261123223000_vision_independent_review_dataset.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261123224000_vision_worker_execution_evidence.sql"
+    }
+  ]
+}

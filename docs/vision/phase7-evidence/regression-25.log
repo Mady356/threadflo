@@ -1,0 +1,1 @@
+PASS private-photo batching: one lookup/sign call, exact tenant/product/line binding, draft binding, unverified/document/path rejection, and storage-failure fallback.

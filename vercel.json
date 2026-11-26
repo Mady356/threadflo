@@ -1,11 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": [
-    "sin1"
-  ],
+  "regions": ["sin1"],
   "git": {
     "deploymentEnabled": {
-      "codex/purchase-consolidated-figma": false
+      "codex/purchase-consolidated-figma": false,
+      "codex/post-phase7-release-readiness": false,
+      "codex/production-stock-security-remediation": false
     }
   }
 }

@@ -1,0 +1,49 @@
+{
+  "at": "2026-11-24T06:06:45.874Z",
+  "environment": "disposable PostgreSQL17.11; synthetic source and vectors; database timings only",
+  "results": [
+    {
+      "size": 10,
+      "eligible": 10,
+      "snapshotMs": 19,
+      "retrievalMs": [
+        19,
+        12,
+        264,
+        21
+      ],
+      "candidates": 5,
+      "evidence": "synthetic vectors; live source chain; native SQL"
+    },
+    {
+      "size": 200,
+      "eligible": 200,
+      "snapshotMs": 6250,
+      "retrievalMs": [
+        415,
+        386,
+        459,
+        381
+      ],
+      "candidates": 5,
+      "evidence": "synthetic vectors; live source chain; native SQL"
+    },
+    {
+      "size": 2000,
+      "eligible": 2000,
+      "snapshotMs": 5536,
+      "retrievalMs": [
+        5768,
+        2340,
+        5654,
+        4725
+      ],
+      "candidates": 5,
+      "evidence": "synthetic vectors; live source chain; native SQL"
+    }
+  ],
+  "concurrentFourQueriesMs": 5573,
+  "revoked2000RetrievalMs": 16,
+  "empiricalTesting": "NOT_RUN",
+  "accuracy": "NOT_EVALUATED — insufficient independently reviewed real-garment evidence"
+}

@@ -1,0 +1,14 @@
+RUN npm run test:sales:connected; PostgreSQL 17.11 (Homebrew); 142 canonical migrations; current isolated checkout
+
+> satvaseekr-os@0.1.0 test:sales:connected
+> node --import tsx scripts/sales-connected-tests.ts
+
+AuthError: customer_scope_denied
+    at salesCommand (/private/tmp/threadflo-release-audit/lib/server/sales-workspace.ts:721:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async command (/private/tmp/threadflo-release-audit/scripts/sales-connected-tests.ts:151:20)
+    at async main (/private/tmp/threadflo-release-audit/scripts/sales-connected-tests.ts:157:13) {
+  status: 409,
+  code: undefined
+}
+{"command":"npm run test:sales:connected","status":"FAIL","exitCode":1,"postgres":"17.11 (Homebrew)","migrations":142,"checkout":"/private/tmp/threadflo-release-audit","fixtureIdentity":{"actor":"20000000-0000-4000-8000-000000000001","business":"20000000-0000-4000-8000-000000000002","group":"20000000-0000-4000-8000-000000000003","entity":"20000000-0000-4000-8000-000000000004","customer":"20000000-0000-4000-8000-000000000006"},"diagnosis":{"auth_user_exists":true,"legacy_owner_exists":true,"authoritative_profile_role":null,"business_group_matches":true,"branch_matches":true,"customer_matches":true,"explicit_branch_denial":false}}

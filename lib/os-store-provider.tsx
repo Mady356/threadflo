@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, createContext, useCallback, useEffect, useState, type ComponentType } from "react";
 import { useAuth } from "@/lib/auth";
+import { usePathname } from "next/navigation";
 
 /**
  * Lightweight host for the operational store. The store implementation
@@ -25,16 +26,24 @@ export function requestStoreLoad() {
 
 export function OSStoreProvider({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
+  const pathname = usePathname();
+  // Blinded review must not mount shared product readers, caches or focus listeners.
+  // Auth routes are included because sign-in can finish before its redirect commits.
+  const operationalStoreAllowed = Boolean(pathname)
+    && !/^\/(?:login|signup|auth)(?:\/|$)/.test(pathname || "")
+    && !/^\/purchase\/motif-identities\/blind(?:\/|$)/.test(pathname || "");
   const [runtime, setRuntime] = useState<Runtime | null>(null);
   const [published, publish] = useState<{scope:string;value:unknown}|null>(null);
   const account = `${auth.user?.id || auth.status}:${auth.user?.businessId || ''}`;
-  const value = published?.scope === account ? published.value : null;
+  const value = operationalStoreAllowed && published?.scope === account ? published.value : null;
   const setValue = useCallback((value:unknown)=>publish({scope:account,value}),[account]);
   useEffect(() => {
+    if (!operationalStoreAllowed) return;
     let live = true;
     const load = () => {
+      if (!live || !operationalStoreAllowed) return;
       void import("@/lib/os-store").then((module) => {
-        if (live) setRuntime(() => module.OSStoreRuntime as Runtime);
+        if (live && operationalStoreAllowed) setRuntime(() => module.OSStoreRuntime as Runtime);
       });
     };
     requestLoad = load;
@@ -43,7 +52,7 @@ export function OSStoreProvider({ children }: { children: React.ReactNode }) {
       live = false;
       if (requestLoad === load) requestLoad = null;
     };
-  }, [auth.status]);
+  }, [auth.status, operationalStoreAllowed]);
   useEffect(() => {
     if (value) resolveReady();
   }, [value]);
@@ -53,7 +62,7 @@ export function OSStoreProvider({ children }: { children: React.ReactNode }) {
   return (
     <OSStoreContext.Provider value={value}>
       <Fragment key={`screens:${account}`}>{children}</Fragment>
-      {Runtime ? <Runtime key={`store:${account}`} onValue={setValue} /> : null}
+      {operationalStoreAllowed && Runtime ? <Runtime key={`store:${account}`} onValue={setValue} /> : null}
     </OSStoreContext.Provider>
   );
 }

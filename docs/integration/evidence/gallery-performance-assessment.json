@@ -1,0 +1,14 @@
+{
+  "functionalRegression": "PASS",
+  "quietPerformanceVerification": "BLOCKED",
+  "quietPerformanceReason": "Observed shared-desktop CPU, memory and swap activity; aggregate CPU idle median 44.16%, minimum 26.61% during the run, with background syspolicyd, virtual machine and next-server activity.",
+  "productionPerformanceReadiness": "NOT_ESTABLISHED",
+  "measuredAt": "2026-11-24T07:16:55.252Z",
+  "testedCommit": "fc775370e4dd9b3c8cb5797f7a7237cb5d1a6305",
+  "uncommittedRunnerSha256": "9379b126021f0cfe67c90d1398598c830224ed424a3665abf9b53c82e1c3da7f",
+  "independentlyRerun": false,
+  "existingPhase7EvidenceModified": false,
+  "hostedAccess": false,
+  "research": "NOT_EVALUATED — insufficient independently reviewed real-garment evidence",
+  "empiricalTesting": "NOT_RUN"
+}

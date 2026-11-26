@@ -1,0 +1,434 @@
+   ▲ Next.js 15.5.19
+   - Local:        http://localhost:3207
+   - Network:      http://localhost:3207
+
+ ✓ Starting...
+ ✓ Ready in 2.8s
+ ✓ Compiled /middleware in 383ms (176 modules)
+READY local Sales API: http://localhost:3207 (development actor adapter; disposable PostgreSQL)
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (102kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (250kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+ ○ Compiling /api/sales/credits ...
+ ✓ Compiled /api/sales/credits in 2.5s (512 modules)
+ GET /api/sales/credits?entity=20000000-0000-4000-8000-000000000004&customer=20000000-0000-4000-8000-000000000006 401 in 3869ms
+ ○ Compiling /api/sales/visits ...
+ ✓ Compiled /api/sales/visits in 6s (515 modules)
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 403,
+  timings: [ { name: 'total', ms: 2.1 } ]
+}
+ POST /api/sales/visits 403 in 7123ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 273.9 } ]
+}
+ POST /api/sales/visits 200 in 506ms
+[threadflo-perf] {
+  route: 'sales-read',
+  status: 200,
+  timings: [ { name: 'total', ms: 9.9 } ]
+}
+ GET /api/sales/visits?id=82a520c3-1bf3-44b0-b187-d1ed2ef19a52 200 in 129ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 22.4 } ]
+}
+ POST /api/sales/visits 200 in 104ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 409,
+  timings: [ { name: 'total', ms: 7.4 } ]
+}
+ POST /api/sales/visits 409 in 158ms
+ GET /api/sales/credits?entity=10000000-0000-4000-8000-000000000003&customer=20000000-0000-4000-8000-000000000006 403 in 133ms
+ ✓ Compiled /api/sales/orders in 375ms (519 modules)
+ POST /api/sales/orders 200 in 969ms
+ ✓ Compiled /api/sales/fulfilment in 267ms (521 modules)
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=434d2a63-dafa-48c7-bbdf-28bd2490ef71 200 in 874ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=434d2a63-dafa-48c7-bbdf-28bd2490ef71&candidates=580a7713-8bdc-4056-ab27-2842be839ad5&query=older%20receipt 200 in 156ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=434d2a63-dafa-48c7-bbdf-28bd2490ef71&candidates=580a7713-8bdc-4056-ab27-2842be839ad5&after=not-a-uuid 400 in 189ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=434d2a63-dafa-48c7-bbdf-28bd2490ef71&candidates=580a7713-8bdc-4056-ab27-2842be839ad5&query=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 400 in 351ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=434d2a63-dafa-48c7-bbdf-28bd2490ef71&candidates=580a7713-8bdc-4056-ab27-2842be839ad5 401 in 317ms
+ POST /api/sales/orders 400 in 216ms
+ ○ Compiling /api/sales/custody ...
+ ✓ Compiled /api/sales/custody in 844ms (525 modules)
+ POST /api/sales/custody 200 in 2698ms
+ POST /api/sales/custody 200 in 318ms
+{"ok":true,"scope":"Real HTTP routes and server authorization/tax recomputation backed by isolated native PostgreSQL","visit":"82a520c3-1bf3-44b0-b187-d1ed2ef19a52","invoice":"TF/2627/0000001","checks":["anonymous token denied","cross-origin denied","reviewed exact-piece SI","lost response recovered as same SI","replay no duplicate invoice or UPI","changed payload denied","cross-entity denied","SO demand save/customer guard","scoped received-item server search, cursor validation and unauthorized read denial","custody intake exact replay"]}
+API_RESULT PASS exit=0
+Server remains available for browser acceptance; terminate this runner to remove the disposable cluster.
+ POST /api/sales/orders 200 in 4650ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=235fa50c-911b-4ba0-b2d9-5ad82e6942a4 200 in 1038ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=235fa50c-911b-4ba0-b2d9-5ad82e6942a4&line=10b5840b-769b-45cd-a107-5fbabca0430e&barcode=missing 200 in 494ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=235fa50c-911b-4ba0-b2d9-5ad82e6942a4&line=10b5840b-769b-45cd-a107-5fbabca0430e&barcode=BARCODE-QA-a1afcd60-25d8-42e9-bb14-6c44148f3a55-63 200 in 266ms
+ ○ Compiling /sales/orders/fulfilment ...
+ ✓ Compiled /sales/orders/fulfilment in 49.1s (1335 modules)
+ GET /sales/orders/fulfilment?id=235fa50c-911b-4ba0-b2d9-5ad82e6942a4&entity=20000000-0000-4000-8000-000000000004 200 in 58629ms
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ Compiled in 84.3s (1294 modules)
+ ○ Compiling /api/sales/orders ...
+ ✓ Compiled /api/sales/orders in 17.5s (320 modules)
+ POST /api/sales/orders 200 in 22299ms
+ ○ Compiling /api/sales/fulfilment ...
+ ✓ Compiled /api/sales/fulfilment in 973ms (322 modules)
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=db424470-05e8-41d5-8f3b-a4d4f88a90e6 200 in 3335ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=db424470-05e8-41d5-8f3b-a4d4f88a90e6&line=224c02cd-9223-4172-87eb-485ca53a03bc&barcode=missing 200 in 460ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=db424470-05e8-41d5-8f3b-a4d4f88a90e6&line=224c02cd-9223-4172-87eb-485ca53a03bc&barcode=BARCODE-QA-687201a0-6a9b-4e17-8d51-aee8cd337bfd-140 200 in 1236ms
+ ○ Compiling /sales/orders/fulfilment ...
+ ✓ Compiled /sales/orders/fulfilment in 2.2s (882 modules)
+ GET /sales/orders/fulfilment?id=db424470-05e8-41d5-8f3b-a4d4f88a90e6&entity=20000000-0000-4000-8000-000000000004 200 in 5324ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=db424470-05e8-41d5-8f3b-a4d4f88a90e6 200 in 1880ms
+ ○ Compiling /api/item-naming ...
+ ✓ Compiled /api/item-naming in 3.5s (1339 modules)
+ GET /api/item-naming 503 in 6086ms
+ GET /api/item-naming 503 in 6086ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=db424470-05e8-41d5-8f3b-a4d4f88a90e6&line=224c02cd-9223-4172-87eb-485ca53a03bc&barcode=missing 200 in 3378ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=db424470-05e8-41d5-8f3b-a4d4f88a90e6&line=224c02cd-9223-4172-87eb-485ca53a03bc&barcode=BARCODE-QA-687201a0-6a9b-4e17-8d51-aee8cd337bfd-140 200 in 226ms
+ POST /api/sales/fulfilment 409 in 329ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=db424470-05e8-41d5-8f3b-a4d4f88a90e6 200 in 172ms
+ POST /api/sales/orders 200 in 1220ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=698d042f-81fa-4370-ba25-75d4757db92e 200 in 429ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=698d042f-81fa-4370-ba25-75d4757db92e&line=a6c20710-4251-4dc2-8de1-ecf31a75ea02&barcode=missing 200 in 268ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=698d042f-81fa-4370-ba25-75d4757db92e&line=a6c20710-4251-4dc2-8de1-ecf31a75ea02&barcode=BARCODE-QA-da3b91f2-a02c-4849-ab1b-2f9c1e680a89-188 200 in 237ms
+ GET /sales/orders/fulfilment?id=698d042f-81fa-4370-ba25-75d4757db92e&entity=20000000-0000-4000-8000-000000000004 200 in 2528ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=698d042f-81fa-4370-ba25-75d4757db92e 200 in 176ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=698d042f-81fa-4370-ba25-75d4757db92e&line=a6c20710-4251-4dc2-8de1-ecf31a75ea02&barcode=missing 200 in 255ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=698d042f-81fa-4370-ba25-75d4757db92e&line=a6c20710-4251-4dc2-8de1-ecf31a75ea02&barcode=BARCODE-QA-da3b91f2-a02c-4849-ab1b-2f9c1e680a89-188 200 in 339ms
+ POST /api/sales/fulfilment 409 in 231ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=698d042f-81fa-4370-ba25-75d4757db92e 200 in 238ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=698d042f-81fa-4370-ba25-75d4757db92e&line=a6c20710-4251-4dc2-8de1-ecf31a75ea02&barcode=BARCODE-QA-da3b91f2-a02c-4849-ab1b-2f9c1e680a89-188 200 in 529ms
+ POST /api/sales/fulfilment 200 in 283ms
+ POST /api/sales/fulfilment 200 in 89ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=698d042f-81fa-4370-ba25-75d4757db92e&line=a6c20710-4251-4dc2-8de1-ecf31a75ea02&barcode=BARCODE-QA-da3b91f2-a02c-4849-ab1b-2f9c1e680a89-188 200 in 86ms
+ ○ Compiling /api/sales/catalogue ...
+ ✓ Compiled /api/sales/catalogue in 5.1s (1341 modules)
+[threadflo-perf] {
+  route: 'sales-catalogue',
+  status: 200,
+  timings: [ { name: 'total', ms: 93.1 } ]
+}
+ GET /api/sales/catalogue?entity=20000000-0000-4000-8000-000000000004&location=20000000-0000-4000-8000-000000000005&ids=20000000-0000-4000-8000-000000000007&taxDate=2026-11-23 200 in 6264ms
+ ○ Compiling /sales ...
+ ✓ Compiled /sales in 6s (1629 modules)
+ GET /sales?visit=df4ff618-fb9a-4227-8bf5-7e0a298607cc&checkout=1 200 in 6750ms
+ ○ Compiling /api/capture/profiles ...
+ ✓ Compiled /api/capture/profiles in 1296ms (1032 modules)
+ ✓ Compiled in 3.8s (600 modules)
+ GET /api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000007 503 in 6415ms
+ GET /api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000007 503 in 6414ms
+[threadflo-perf] {
+  route: 'sales-read',
+  status: 404,
+  timings: [ { name: 'total', ms: 111.9 } ]
+}
+ GET /api/sales/visits?id=df4ff618-fb9a-4227-8bf5-7e0a298607cc 404 in 6625ms
+[threadflo-perf] {
+  route: 'sales-read',
+  status: 404,
+  timings: [ { name: 'total', ms: 118.4 } ]
+}
+ GET /api/sales/visits?id=df4ff618-fb9a-4227-8bf5-7e0a298607cc 404 in 6471ms
+ GET /api/sales/drafts?entity=20000000-0000-4000-8000-000000000004&exists=1&exclude=df4ff618-fb9a-4227-8bf5-7e0a298607cc 200 in 6474ms
+ GET /api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000007 503 in 222ms
+ ○ Compiling /api/sales/credits ...
+ ✓ Compiled /api/sales/credits in 2.2s (1641 modules)
+ GET /api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000007 503 in 3009ms
+[threadflo-perf] {
+  route: 'sales-customer-balance',
+  status: 200,
+  timings: [ { name: 'total', ms: 336.1 } ]
+}
+ GET /api/sales/customer-balance?entity=20000000-0000-4000-8000-000000000004&customer=20000000-0000-4000-8000-000000000006&exclude=df4ff618-fb9a-4227-8bf5-7e0a298607cc 200 in 3436ms
+ GET /api/sales/credits?entity=20000000-0000-4000-8000-000000000004&customer=20000000-0000-4000-8000-000000000006 200 in 3254ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=698d042f-81fa-4370-ba25-75d4757db92e 200 in 3294ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 431.1 } ]
+}
+ POST /api/sales/visits 200 in 3078ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 90.9 } ]
+}
+ POST /api/sales/visits 200 in 176ms
+ GET /sales/orders/fulfilment?id=698d042f-81fa-4370-ba25-75d4757db92e&entity=20000000-0000-4000-8000-000000000004 200 in 1247ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=698d042f-81fa-4370-ba25-75d4757db92e 200 in 171ms
+ ✓ Compiled in 565ms (600 modules)
+ POST /api/sales/orders 200 in 191ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=d276199e-7ed3-41d7-b629-391b2112aeb0 200 in 84ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=d276199e-7ed3-41d7-b629-391b2112aeb0&line=e094da75-f6c6-46a4-b39d-747783e48be9&barcode=missing 200 in 99ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=d276199e-7ed3-41d7-b629-391b2112aeb0&line=e094da75-f6c6-46a4-b39d-747783e48be9&barcode=BARCODE-QA-bdaa3c9b-0e9b-44fa-8a38-2a73a5cc18e1-167 200 in 85ms
+ GET /sales/orders/fulfilment?id=d276199e-7ed3-41d7-b629-391b2112aeb0&entity=20000000-0000-4000-8000-000000000004 200 in 306ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=d276199e-7ed3-41d7-b629-391b2112aeb0 200 in 301ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=d276199e-7ed3-41d7-b629-391b2112aeb0&line=e094da75-f6c6-46a4-b39d-747783e48be9&barcode=missing 200 in 207ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=d276199e-7ed3-41d7-b629-391b2112aeb0&line=e094da75-f6c6-46a4-b39d-747783e48be9&barcode=BARCODE-QA-bdaa3c9b-0e9b-44fa-8a38-2a73a5cc18e1-167 200 in 97ms
+ POST /api/sales/fulfilment 409 in 101ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=d276199e-7ed3-41d7-b629-391b2112aeb0 200 in 110ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=d276199e-7ed3-41d7-b629-391b2112aeb0&line=e094da75-f6c6-46a4-b39d-747783e48be9&barcode=BARCODE-QA-bdaa3c9b-0e9b-44fa-8a38-2a73a5cc18e1-167 200 in 327ms
+ POST /api/sales/fulfilment 200 in 133ms
+ POST /api/sales/fulfilment 200 in 118ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=d276199e-7ed3-41d7-b629-391b2112aeb0&line=e094da75-f6c6-46a4-b39d-747783e48be9&barcode=BARCODE-QA-bdaa3c9b-0e9b-44fa-8a38-2a73a5cc18e1-167 200 in 210ms
+[threadflo-perf] {
+  route: 'sales-catalogue',
+  status: 200,
+  timings: [ { name: 'total', ms: 30.1 } ]
+}
+ GET /api/sales/catalogue?entity=20000000-0000-4000-8000-000000000004&location=20000000-0000-4000-8000-000000000005&ids=20000000-0000-4000-8000-000000000007&taxDate=2026-11-23 200 in 272ms
+ GET /sales?visit=3b299ad8-9cf4-45d1-8f48-cf883110845e&checkout=1 200 in 313ms
+[threadflo-perf] {
+  route: 'sales-read',
+  status: 404,
+  timings: [ { name: 'total', ms: 146.3 } ]
+}
+ GET /api/sales/visits?id=3b299ad8-9cf4-45d1-8f48-cf883110845e 404 in 322ms
+ GET /api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000007 503 in 357ms
+ GET /api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000007 503 in 296ms
+[threadflo-perf] {
+  route: 'sales-read',
+  status: 404,
+  timings: [ { name: 'total', ms: 86.8 } ]
+}
+ GET /api/sales/visits?id=3b299ad8-9cf4-45d1-8f48-cf883110845e 404 in 428ms
+ GET /api/sales/drafts?entity=20000000-0000-4000-8000-000000000004&exists=1&exclude=3b299ad8-9cf4-45d1-8f48-cf883110845e 200 in 430ms
+ GET /api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000007 503 in 455ms
+ GET /api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000007 503 in 501ms
+[threadflo-perf] {
+  route: 'sales-customer-balance',
+  status: 200,
+  timings: [ { name: 'total', ms: 46 } ]
+}
+ GET /api/sales/customer-balance?entity=20000000-0000-4000-8000-000000000004&customer=20000000-0000-4000-8000-000000000006&exclude=3b299ad8-9cf4-45d1-8f48-cf883110845e 200 in 569ms
+ GET /api/sales/credits?entity=20000000-0000-4000-8000-000000000004&customer=20000000-0000-4000-8000-000000000006 200 in 377ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=d276199e-7ed3-41d7-b629-391b2112aeb0 200 in 397ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 46.9 } ]
+}
+ POST /api/sales/visits 200 in 299ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 105 } ]
+}
+ POST /api/sales/visits 200 in 201ms
+ GET /sales/orders/fulfilment?id=d276199e-7ed3-41d7-b629-391b2112aeb0&entity=20000000-0000-4000-8000-000000000004 200 in 210ms
+ ✓ Compiled in 4.8s (1655 modules)
+ GET /sales/orders/fulfilment?id=d276199e-7ed3-41d7-b629-391b2112aeb0&entity=20000000-0000-4000-8000-000000000004 200 in 170ms
+ POST /api/sales/orders 200 in 2185ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=aeaff8b8-9a2d-476a-bc5f-4e215033c907 200 in 564ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=aeaff8b8-9a2d-476a-bc5f-4e215033c907&line=36d2eb21-9061-42ae-963c-cdc8b34b058a&barcode=missing 200 in 268ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=aeaff8b8-9a2d-476a-bc5f-4e215033c907&line=36d2eb21-9061-42ae-963c-cdc8b34b058a&barcode=BARCODE-QA-832b91a0-477d-4670-a922-be5001e40d14-141 200 in 178ms
+ GET /sales/orders/fulfilment?id=aeaff8b8-9a2d-476a-bc5f-4e215033c907&entity=20000000-0000-4000-8000-000000000004 200 in 1449ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=aeaff8b8-9a2d-476a-bc5f-4e215033c907 200 in 5254ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=aeaff8b8-9a2d-476a-bc5f-4e215033c907&line=36d2eb21-9061-42ae-963c-cdc8b34b058a&barcode=missing 200 in 209ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=aeaff8b8-9a2d-476a-bc5f-4e215033c907&line=36d2eb21-9061-42ae-963c-cdc8b34b058a&barcode=BARCODE-QA-832b91a0-477d-4670-a922-be5001e40d14-141 200 in 110ms
+ POST /api/sales/fulfilment 409 in 245ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=aeaff8b8-9a2d-476a-bc5f-4e215033c907 200 in 125ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=aeaff8b8-9a2d-476a-bc5f-4e215033c907&line=36d2eb21-9061-42ae-963c-cdc8b34b058a&barcode=BARCODE-QA-832b91a0-477d-4670-a922-be5001e40d14-141 200 in 152ms
+ POST /api/sales/fulfilment 200 in 157ms
+ POST /api/sales/fulfilment 200 in 193ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=aeaff8b8-9a2d-476a-bc5f-4e215033c907&line=36d2eb21-9061-42ae-963c-cdc8b34b058a&barcode=BARCODE-QA-832b91a0-477d-4670-a922-be5001e40d14-141 200 in 130ms
+[threadflo-perf] {
+  route: 'sales-catalogue',
+  status: 200,
+  timings: [ { name: 'total', ms: 94.8 } ]
+}
+ GET /api/sales/catalogue?entity=20000000-0000-4000-8000-000000000004&location=20000000-0000-4000-8000-000000000005&ids=20000000-0000-4000-8000-000000000007&taxDate=2026-11-23 200 in 361ms
+ GET /sales?visit=64fc5f42-0b28-4a13-8db7-f8c78766db85&checkout=1 200 in 1048ms
+[threadflo-perf] {
+  route: 'sales-read',
+  status: 404,
+  timings: [ { name: 'total', ms: 64.8 } ]
+}
+ GET /api/sales/visits?id=64fc5f42-0b28-4a13-8db7-f8c78766db85 404 in 390ms
+[threadflo-perf] {
+  route: 'sales-read',
+  status: 404,
+  timings: [ { name: 'total', ms: 15.5 } ]
+}
+ GET /api/sales/visits?id=64fc5f42-0b28-4a13-8db7-f8c78766db85 404 in 381ms
+ GET /api/sales/drafts?entity=20000000-0000-4000-8000-000000000004&exists=1&exclude=64fc5f42-0b28-4a13-8db7-f8c78766db85 200 in 484ms
+[threadflo-perf] {
+  route: 'sales-customer-balance',
+  status: 200,
+  timings: [ { name: 'total', ms: 310.8 } ]
+}
+ GET /api/sales/customer-balance?entity=20000000-0000-4000-8000-000000000004&customer=20000000-0000-4000-8000-000000000006&exclude=64fc5f42-0b28-4a13-8db7-f8c78766db85 200 in 670ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=aeaff8b8-9a2d-476a-bc5f-4e215033c907 200 in 816ms
+ GET /api/sales/credits?entity=20000000-0000-4000-8000-000000000004&customer=20000000-0000-4000-8000-000000000006 200 in 819ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 74 } ]
+}
+ POST /api/sales/visits 200 in 300ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 686.5 } ]
+}
+ POST /api/sales/visits 200 in 916ms
+ GET /sales/orders/fulfilment?id=aeaff8b8-9a2d-476a-bc5f-4e215033c907&entity=20000000-0000-4000-8000-000000000004 200 in 597ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=aeaff8b8-9a2d-476a-bc5f-4e215033c907 200 in 1245ms
+ ✓ Compiled in 3.5s (1811 modules)
+ ✓ Compiled in 1805ms (614 modules)
+ ✓ Compiled in 397ms (614 modules)
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 279.3 } ]
+}
+ POST /api/sales/visits 200 in 1668ms
+ ✓ Compiled in 1073ms (614 modules)
+ GET /sales?visit=5ee79b00-3a84-4305-a439-3f8970e49201&checkout=1 200 in 1136ms
+ ○ Compiling /api/item-naming ...
+ ✓ Compiled /api/sales/drafts in 1271ms (1024 modules)
+ ✓ Compiled (1028 modules)
+ GET /api/item-naming 503 in 2234ms
+ GET /api/item-naming 503 in 2233ms
+ GET /api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000007 503 in 1785ms
+ GET /api/sales/drafts?entity=20000000-0000-4000-8000-000000000004&exists=1&exclude=5ee79b00-3a84-4305-a439-3f8970e49201 200 in 1397ms
+[threadflo-perf] {
+  route: 'sales-read',
+  status: 200,
+  timings: [ { name: 'total', ms: 169.1 } ]
+}
+ GET /api/sales/visits?id=5ee79b00-3a84-4305-a439-3f8970e49201 200 in 1874ms
+[threadflo-perf] {
+  route: 'sales-read',
+  status: 200,
+  timings: [ { name: 'total', ms: 195.9 } ]
+}
+ GET /api/sales/visits?id=5ee79b00-3a84-4305-a439-3f8970e49201 200 in 1902ms
+ GET /api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000007 503 in 126ms
+ GET /api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000007 503 in 173ms
+ GET /api/capture/profiles?entity=20000000-0000-4000-8000-000000000004&ids=20000000-0000-4000-8000-000000000007 503 in 213ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 32.7 } ]
+}
+ POST /api/sales/visits 200 in 167ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 55.8 } ]
+}
+ POST /api/sales/visits 200 in 130ms
+[threadflo-perf] {
+  route: 'sales-read',
+  status: 200,
+  timings: [ { name: 'total', ms: 11.6 } ]
+}
+ GET /api/sales/visits?id=5ee79b00-3a84-4305-a439-3f8970e49201 200 in 129ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 8.7 } ]
+}
+ POST /api/sales/visits 200 in 76ms
+ ○ Compiling /sales/history ...
+ ✓ Compiled /sales/history in 1370ms (1638 modules)
+ GET /sales/history 200 in 1771ms
+ GET /api/item-naming 503 in 330ms
+ GET /api/item-naming 503 in 367ms
+ ✓ Compiled /api/sales/home in 293ms (1640 modules)
+ GET /api/sales/home?entity=20000000-0000-4000-8000-000000000004&records=invoices&filter=All&q=&cursor=0 200 in 331ms
+[threadflo-perf] {
+  route: 'sales-home',
+  status: 200,
+  timings: [ { name: 'total', ms: 26 } ]
+}
+[threadflo-perf] {
+  route: 'sales-home',
+  status: 200,
+  timings: [ { name: 'total', ms: 3.7 } ]
+}
+ GET /api/sales/home?entity=20000000-0000-4000-8000-000000000004&records=invoices&filter=All&q=5ee79b00-3a84-4305-a439-3f8970e49201&cursor=0 200 in 61ms
+[threadflo-perf] {
+  route: 'sales-home',
+  status: 200,
+  timings: [ { name: 'total', ms: 7.3 } ]
+}
+ GET /api/sales/home?entity=20000000-0000-4000-8000-000000000004&records=invoices&filter=Paid&q=5ee79b00-3a84-4305-a439-3f8970e49201&cursor=0 200 in 87ms
+[threadflo-perf] {
+  route: 'sales-home',
+  status: 200,
+  timings: [ { name: 'total', ms: 19.1 } ]
+}
+ GET /api/sales/home?entity=20000000-0000-4000-8000-000000000004&records=invoices&filter=Outstanding&q=5ee79b00-3a84-4305-a439-3f8970e49201&cursor=0 200 in 114ms
+ ✓ Compiled in 605ms (617 modules)
+ ✓ Compiled in 1606ms (1571 modules)
+ ○ Compiling /api/sales/orders ...
+ ✓ Compiled /api/sales/orders in 1537ms (1021 modules)
+ POST /api/sales/orders 200 in 3030ms
+ ✓ Compiled /api/sales/fulfilment in 159ms (1023 modules)
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=3f357046-afe1-4746-8532-8cfd0ab7ecce 200 in 557ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=3f357046-afe1-4746-8532-8cfd0ab7ecce&line=3da0b0c2-46a3-4b5d-8d96-2a265af1bfd5&barcode=missing 200 in 60ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=3f357046-afe1-4746-8532-8cfd0ab7ecce&line=3da0b0c2-46a3-4b5d-8d96-2a265af1bfd5&barcode=BARCODE-QA-7f1eb88e-6e82-4877-beb8-4fff56f55687-42 200 in 61ms
+ GET /sales/orders/fulfilment?id=3f357046-afe1-4746-8532-8cfd0ab7ecce&entity=20000000-0000-4000-8000-000000000004 200 in 359ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=3f357046-afe1-4746-8532-8cfd0ab7ecce 200 in 73ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=3f357046-afe1-4746-8532-8cfd0ab7ecce&line=3da0b0c2-46a3-4b5d-8d96-2a265af1bfd5&barcode=missing 200 in 147ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=3f357046-afe1-4746-8532-8cfd0ab7ecce&line=3da0b0c2-46a3-4b5d-8d96-2a265af1bfd5&barcode=BARCODE-QA-7f1eb88e-6e82-4877-beb8-4fff56f55687-42 200 in 62ms
+ POST /api/sales/fulfilment 409 in 73ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=3f357046-afe1-4746-8532-8cfd0ab7ecce 200 in 79ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=3f357046-afe1-4746-8532-8cfd0ab7ecce&line=3da0b0c2-46a3-4b5d-8d96-2a265af1bfd5&barcode=BARCODE-QA-7f1eb88e-6e82-4877-beb8-4fff56f55687-42 200 in 61ms
+ POST /api/sales/fulfilment 200 in 81ms
+ POST /api/sales/fulfilment 200 in 71ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=3f357046-afe1-4746-8532-8cfd0ab7ecce&line=3da0b0c2-46a3-4b5d-8d96-2a265af1bfd5&barcode=BARCODE-QA-7f1eb88e-6e82-4877-beb8-4fff56f55687-42 200 in 66ms
+ ✓ Compiled /api/sales/catalogue in 462ms (1029 modules)
+[threadflo-perf] {
+  route: 'sales-catalogue',
+  status: 200,
+  timings: [ { name: 'total', ms: 27.6 } ]
+}
+ GET /api/sales/catalogue?entity=20000000-0000-4000-8000-000000000004&location=20000000-0000-4000-8000-000000000005&ids=20000000-0000-4000-8000-000000000007&taxDate=2026-11-23 200 in 837ms
+ GET /sales?visit=a5fe97c8-d4e3-4eb3-bae8-97d3ba1497ce&checkout=1 200 in 236ms
+ ✓ Compiled /api/sales/drafts in 285ms (1032 modules)
+ ✓ Compiled (1035 modules)
+[threadflo-perf] {
+  route: 'sales-read',
+  status: 404,
+  timings: [ { name: 'total', ms: 45.8 } ]
+}
+ GET /api/sales/visits?id=a5fe97c8-d4e3-4eb3-bae8-97d3ba1497ce 404 in 931ms
+[threadflo-perf] {
+  route: 'sales-read',
+  status: 404,
+  timings: [ { name: 'total', ms: 48.6 } ]
+}
+ GET /api/sales/visits?id=a5fe97c8-d4e3-4eb3-bae8-97d3ba1497ce 404 in 901ms
+ GET /api/sales/drafts?entity=20000000-0000-4000-8000-000000000004&exists=1&exclude=a5fe97c8-d4e3-4eb3-bae8-97d3ba1497ce 200 in 903ms
+ ✓ Compiled /api/sales/credits in 269ms (1037 modules)
+ ✓ Compiled (1039 modules)
+[threadflo-perf] {
+  route: 'sales-customer-balance',
+  status: 200,
+  timings: [ { name: 'total', ms: 142.4 } ]
+}
+ GET /api/sales/customer-balance?entity=20000000-0000-4000-8000-000000000004&customer=20000000-0000-4000-8000-000000000006&exclude=a5fe97c8-d4e3-4eb3-bae8-97d3ba1497ce 200 in 975ms
+ GET /api/sales/credits?entity=20000000-0000-4000-8000-000000000004&customer=20000000-0000-4000-8000-000000000006 200 in 942ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=3f357046-afe1-4746-8532-8cfd0ab7ecce 200 in 970ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 47.3 } ]
+}
+ POST /api/sales/visits 200 in 585ms
+[threadflo-perf] {
+  route: 'sales-write',
+  status: 200,
+  timings: [ { name: 'total', ms: 73.7 } ]
+}
+ POST /api/sales/visits 200 in 189ms
+ GET /sales/orders/fulfilment?id=3f357046-afe1-4746-8532-8cfd0ab7ecce&entity=20000000-0000-4000-8000-000000000004 200 in 401ms
+ GET /api/sales/fulfilment?entity=20000000-0000-4000-8000-000000000004&order=3f357046-afe1-4746-8532-8cfd0ab7ecce 200 in 100ms
+[?25h
