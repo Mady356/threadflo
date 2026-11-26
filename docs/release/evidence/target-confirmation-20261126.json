@@ -1,0 +1,12 @@
+{
+ "at": "2026-11-26T10:15:47.461798+00:00",
+ "method": "Public, unauthenticated GET of https://app.threadflo.in/login and its /_next/static JS chunks; NEXT_PUBLIC_* values are compiled into the public bundle",
+ "chunksScanned": 15,
+ "supabaseHostsFound": {
+  "hedaspnaeqwekzdeuukd.supabase.co": 3
+ },
+ "otherSupabaseHosts": 0,
+ "liveDeployment": "dpl_DuxaJKQJeGpyBYHaFVjdABi2NKdq (main 8a84da0)",
+ "vercelEnvNote": "NEXT_PUBLIC_SUPABASE_URL (Production) last modified 60 days ago per vercel env ls; value not read",
+ "credentialsUsed": false
+}

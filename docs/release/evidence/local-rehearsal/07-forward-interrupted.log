@@ -1,0 +1,28 @@
+{"target":"loopback /reconciliation_target","phase":"forward","execute":true,"baselineAt":"2026-11-26T02:13:06.9989-08:00","recorded":1,"pending":86}
+APPLIED 2: 105_vision_capture_sessions.sql in 22 ms
+APPLIED 3: 106_vision_region_observations.sql in 18 ms
+APPLIED 4: 107_vision_region_specialist_evidence.sql in 18 ms
+APPLIED 5: 108_vision_motif_reference_gallery.sql in 20 ms
+APPLIED 6: 109_vision_motif_identities.sql in 25 ms
+APPLIED 7: 110_vision_evaluation_learning.sql in 18 ms
+APPLIED 8: 111_vision_product_motif_links.sql in 19 ms
+APPLIED 9: 112_vision_verified_evaluation.sql in 18 ms
+APPLIED 10: 113_vision_attribute_promotions.sql in 22 ms
+APPLIED 11: 114_vision_verified_evaluation_trust.sql in 19 ms
+APPLIED 12: 115_vision_function_grants.sql in 18 ms
+APPLIED 13: 116_vision_live_gallery_eligibility.sql in 18 ms
+APPLIED 14: 117_vision_promotion_search_path.sql in 17 ms
+APPLIED 15: 118_vision_snapshot_review_join.sql in 18 ms
+APPLIED 16: 20261120194245_purchase_receiving_completion.sql in 22 ms
+APPLIED 17: 20261120195352_purchase_return_batches.sql in 21 ms
+APPLIED 18: 20261120202305_purchase_financial_adjustments.sql in 23 ms
+APPLIED 19: 20261120221005_purchase_supplier_design_grouping.sql in 18 ms
+APPLIED 20: 20261120222635_purchase_retained_unit_financial_basis.sql in 19 ms
+APPLIED 21: 20261120230039_purchase_amount_accounting_export.sql in 19 ms
+APPLIED 22: 20261120233720_purchase_item_details_and_colours.sql in 20 ms
+APPLIED 23: 20261122052428_production_incremental_receipts.sql in 24 ms
+APPLIED 24: 20261122052434_production_planning_allocations.sql in 21 ms
+APPLIED 25: 20261122053021_production_transfer_completion.sql in 19 ms
+connection error: terminating connection due to administrator command
+UNKNOWN: 20261123084953_sales_v2_production_junction.sql: COMMIT outcome UNKNOWN (Client has encountered a connection error and is not queryable). Do not retry blindly; rerun to reconcile from history and catalog.
+interrupted run exit code 3 (3 = UNKNOWN)

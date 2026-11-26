@@ -1,0 +1,12 @@
+PASS manifest: 001 detected as applied from the catalog; security first, then forward in order
+PASS dry run writes nothing
+PASS forward refused before security, and refused when security postconditions regress
+PASS apply 4 files with history rows; rerun is a no-op; drift check accepts the recorded prefix
+PASS version collision and mismatched recorded SQL refused
+PASS out-of-order recorded file refused
+PASS schema drift, unknown history rows and changed baseline rows refused
+PASS wrong database, wrong host, pooler, wrong authorized ref, URL TLS override, missing CA, stale baseline and altered baseline refused
+PASS history-insert failure rolls back the whole file; resume applies the rest
+PASS interrupted COMMIT reported as UNKNOWN (not rolled back); restart reconciles both outcomes from history + catalog
+PASS concurrent runner refused while another holds the release lock
+PASS release runner failure tests

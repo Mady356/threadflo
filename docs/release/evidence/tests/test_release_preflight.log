@@ -1,0 +1,16 @@
+PASS valid legacy allocation: preflight clean; migration passes
+PASS source revision 0: preflight {"allocation_source_revision_violations":1}; migration fails
+PASS source revision beyond integer: preflight {"allocation_source_revision_violations":1}; migration fails
+PASS non-numeric revision: preflight {"allocation_numeric_cast_violations":1}; migration fails
+PASS zero quantity: preflight {"allocation_quantity_violations":1}; migration fails
+PASS quantity above 1,000,000: preflight {"allocation_quantity_violations":1}; migration fails
+PASS non-numeric quantity: preflight {"allocation_numeric_cast_violations":1}; migration fails
+PASS negative invoiced baseline: preflight {"allocation_invoiced_baseline_violations":1}; migration fails
+PASS non-numeric invoiced baseline: preflight {"allocation_numeric_cast_violations":1}; migration fails
+PASS item id not a UUID: preflight {"allocation_uuid_violations":1}; migration fails
+PASS Sales Order in another entity: preflight {"allocation_missing_or_foreign_order_violations":1}; migration fails
+PASS referenced Sales Order line missing: preflight {"allocation_missing_line_violations":1}; migration fails
+PASS duplicate item ids in one order: preflight {"allocation_duplicate_item_violations":1}; migration fails
+PASS legacy receipt mode: preflight {"sales_receipts_mode_violations":1}; migration fails
+PASS legacy outbox kind: preflight {"bridge_outbox_kind_violations":1}; migration fails
+PASS release preflight: every invalid legacy condition is detected before the migration, which then fails on it

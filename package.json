@@ -193,6 +193,8 @@
     "test:vision-phase7:dataset": "node --import tsx scripts/vision-phase7-dataset-tests.ts",
     "test:vision-phase7:review-browser": "node scripts/vision-phase7-review-browser-tests.cjs",
     "test:vision-phase7:flags": "node --import tsx scripts/vision-phase7-api-flag-tests.ts",
+    "test:release:runner": "node --import tsx scripts/release/apply-release-package-tests.ts",
+    "test:release:preflight": "node --import tsx scripts/release/preflight-tests.ts",
     "test:security:stock-db": "node --import tsx scripts/production-stock-security-tests.ts"
   },
   "dependencies": {
