@@ -1,0 +1,796 @@
+{
+ "sourceCommit": "e53a9bca3cc8d079ad2aa8885a94ceff3b60b7bf",
+ "generatedFor": "production hedaspnaeqwekzdeuukd (identity to be reconfirmed)",
+ "baseline": "docs/release/target-analysis-baseline-20261124.json (2026-11-24 metadata; must be refreshed)",
+ "excluded": {
+  "001-104": "effects present in production (H-present/H per MIGRATION_RECONCILIATION.md); no replay",
+  "017_accounting_outbox.sql": "absent in production; no forward dependency; separate decision (draft gap patch docs/integration/evidence/migration-reconciliation-draft-gap.sql, unversioned, not approved)",
+  "020 training index/default": "separate decision with 017 (same draft gap patch)",
+  "007 two insert policies": "absent in production; app provisions via service role; keep absent unless approved"
+ },
+ "entries": [
+  {
+   "order": 1,
+   "phase": "security",
+   "file": "20261124064921_production_stock_security_remediation.sql",
+   "version": "20261124064921",
+   "name": "production_stock_security_remediation",
+   "sha256": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930",
+   "baselineStatus": "NO_CATALOG_SIGNAL"
+  },
+  {
+   "order": 2,
+   "phase": "forward",
+   "file": "105_vision_capture_sessions.sql",
+   "version": "105",
+   "name": "vision_capture_sessions",
+   "sha256": "32ac4c5ca789c50845a2ae397695fd3a28eaacad870d86df9248107ec22bb608",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 3,
+   "phase": "forward",
+   "file": "106_vision_region_observations.sql",
+   "version": "106",
+   "name": "vision_region_observations",
+   "sha256": "2a7cd2db8b6755b3272a37413b4e1d9984dc493683aa2ea89b2ba46e6632af78",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 4,
+   "phase": "forward",
+   "file": "107_vision_region_specialist_evidence.sql",
+   "version": "107",
+   "name": "vision_region_specialist_evidence",
+   "sha256": "a9103bb5815bce3069283909129d518b210cfbbd1c8dabcefd10e66de643dce2",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 5,
+   "phase": "forward",
+   "file": "108_vision_motif_reference_gallery.sql",
+   "version": "108",
+   "name": "vision_motif_reference_gallery",
+   "sha256": "53dd9a7933b9158bdbd908c1b09c4c1ad0710a1161f9e540255484fd997aad42",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 6,
+   "phase": "forward",
+   "file": "109_vision_motif_identities.sql",
+   "version": "109",
+   "name": "vision_motif_identities",
+   "sha256": "9aecf11d130ae0fcb96ae598edaa484c4e793adac218959339e3a92000d72aac",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 7,
+   "phase": "forward",
+   "file": "110_vision_evaluation_learning.sql",
+   "version": "110",
+   "name": "vision_evaluation_learning",
+   "sha256": "691bfcacec72ed2c9c98bb49d63a6acc226ab22c7649565049750ca15860da86",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 8,
+   "phase": "forward",
+   "file": "111_vision_product_motif_links.sql",
+   "version": "111",
+   "name": "vision_product_motif_links",
+   "sha256": "54028cb1ceee0da11e0c81ede72395602fb139b7597d185ee6fbcf86dffe46f5",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 9,
+   "phase": "forward",
+   "file": "112_vision_verified_evaluation.sql",
+   "version": "112",
+   "name": "vision_verified_evaluation",
+   "sha256": "e1765b92590fb0fdac7ee460da21a337ef88da85503d7d7d464d264955b02621",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 10,
+   "phase": "forward",
+   "file": "113_vision_attribute_promotions.sql",
+   "version": "113",
+   "name": "vision_attribute_promotions",
+   "sha256": "a1e880facc0bf731c277d283659eff7b40a22088f74a6609cfce6ec8e40436e1",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 11,
+   "phase": "forward",
+   "file": "114_vision_verified_evaluation_trust.sql",
+   "version": "114",
+   "name": "vision_verified_evaluation_trust",
+   "sha256": "6e46944c448c7bd140bfa6f0d92ef93988b9e28d239816b40ad8eac7ac7854eb",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 12,
+   "phase": "forward",
+   "file": "115_vision_function_grants.sql",
+   "version": "115",
+   "name": "vision_function_grants",
+   "sha256": "1914620b6351935a32544939531668b7730fcd41100f582ef8c34904c04f6fd4",
+   "baselineStatus": "NO_CATALOG_SIGNAL"
+  },
+  {
+   "order": 13,
+   "phase": "forward",
+   "file": "116_vision_live_gallery_eligibility.sql",
+   "version": "116",
+   "name": "vision_live_gallery_eligibility",
+   "sha256": "993abe5f72c9b0763ccdb04629e58e1e49ab19e8e942c2487550cb065a9de55b",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 14,
+   "phase": "forward",
+   "file": "117_vision_promotion_search_path.sql",
+   "version": "117",
+   "name": "vision_promotion_search_path",
+   "sha256": "14c0fd3b4a04437272f6c25286ec13271babedbccee81a00a71523a24a043953",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 15,
+   "phase": "forward",
+   "file": "118_vision_snapshot_review_join.sql",
+   "version": "118",
+   "name": "vision_snapshot_review_join",
+   "sha256": "343de66a67cba6697c8ea86f1061da492e1d80bd9f84a585affcfa0cc090f441",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 16,
+   "phase": "forward",
+   "file": "20261120194245_purchase_receiving_completion.sql",
+   "version": "20261120194245",
+   "name": "purchase_receiving_completion",
+   "sha256": "fae78645547338fcf9a6bbc1430697e392086d544f3c97a1b6faab7c39849d05",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 17,
+   "phase": "forward",
+   "file": "20261120195352_purchase_return_batches.sql",
+   "version": "20261120195352",
+   "name": "purchase_return_batches",
+   "sha256": "470aa0731fb602c9f04c524067650ebd23224b6acf9f87bf8d15b7cb4a5b57bb",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 18,
+   "phase": "forward",
+   "file": "20261120202305_purchase_financial_adjustments.sql",
+   "version": "20261120202305",
+   "name": "purchase_financial_adjustments",
+   "sha256": "0b87beb96ef655ac3ad14c60ca3af1804eaf07615c32a90ae9595a5d3310c449",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 19,
+   "phase": "forward",
+   "file": "20261120221005_purchase_supplier_design_grouping.sql",
+   "version": "20261120221005",
+   "name": "purchase_supplier_design_grouping",
+   "sha256": "b29aea1b93b89bd5e213ad34f69c87bdf037b638175cbeedcb89df6e25fea2ec",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 20,
+   "phase": "forward",
+   "file": "20261120222635_purchase_retained_unit_financial_basis.sql",
+   "version": "20261120222635",
+   "name": "purchase_retained_unit_financial_basis",
+   "sha256": "7d287a59bbe52bd53ae86f543c36227489350e444107927f1da2c66497d4c12a",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 21,
+   "phase": "forward",
+   "file": "20261120230039_purchase_amount_accounting_export.sql",
+   "version": "20261120230039",
+   "name": "purchase_amount_accounting_export",
+   "sha256": "2b02e32cd3c425c19058e44a9b03ab5c2a68a9ca0df9adf12aea44adf6bfcf1b",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 22,
+   "phase": "forward",
+   "file": "20261120233720_purchase_item_details_and_colours.sql",
+   "version": "20261120233720",
+   "name": "purchase_item_details_and_colours",
+   "sha256": "dc40e488651780dde3c753951c1ffb15dcad1445571ee0ccca8563247b95b736",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 23,
+   "phase": "forward",
+   "file": "20261122052428_production_incremental_receipts.sql",
+   "version": "20261122052428",
+   "name": "production_incremental_receipts",
+   "sha256": "7f7778ceb8c6a5afe3ae6dedb57b84646b2f2b4bb8f3e29f9908f48c34fe4baa",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 24,
+   "phase": "forward",
+   "file": "20261122052434_production_planning_allocations.sql",
+   "version": "20261122052434",
+   "name": "production_planning_allocations",
+   "sha256": "f0177716de1ac8d57f161686db4e61d6378c75e3bc052dabf1128c419d7a7601",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 25,
+   "phase": "forward",
+   "file": "20261122053021_production_transfer_completion.sql",
+   "version": "20261122053021",
+   "name": "production_transfer_completion",
+   "sha256": "dbd0d18e3e5b26ebfb4d70d768107ffac64c43dccd6f2db0cfbf965c89d37088",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 26,
+   "phase": "forward",
+   "file": "20261123084953_sales_v2_production_junction.sql",
+   "version": "20261123084953",
+   "name": "sales_v2_production_junction",
+   "sha256": "85532cf4dbb563eca2221cddec547be914792526ce845d2fd145a8357287d245",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 27,
+   "phase": "forward",
+   "file": "20261123085926_sales_v2_financial_events.sql",
+   "version": "20261123085926",
+   "name": "sales_v2_financial_events",
+   "sha256": "0d5e444980269654d2b20c79e10d61b0181a0fa19b9a61438aed545b2cab0c68",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 28,
+   "phase": "forward",
+   "file": "20261123085927_sales_v2_fulfilment_events.sql",
+   "version": "20261123085927",
+   "name": "sales_v2_fulfilment_events",
+   "sha256": "b6437aec9a79cfb0187b64c999153e385d5e8247890a6bdcda4412cc1f896906",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 29,
+   "phase": "forward",
+   "file": "20261123085928_sales_v2_customer_custody.sql",
+   "version": "20261123085928",
+   "name": "sales_v2_customer_custody",
+   "sha256": "0436f6712ca34c6ac0a089a0ee14fcc71aa232b6b8005807fabf63504306e7a5",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 30,
+   "phase": "forward",
+   "file": "20261123085929_sales_v2_reference_versions.sql",
+   "version": "20261123085929",
+   "name": "sales_v2_reference_versions",
+   "sha256": "1968ba6264db0a8f663039cc36d9e48fb542d92ea94cbd9ca300e573368ba2ee",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 31,
+   "phase": "forward",
+   "file": "20261123122428_sales_v2_purchase_candidate_paging.sql",
+   "version": "20261123122428",
+   "name": "sales_v2_purchase_candidate_paging",
+   "sha256": "472121d60671c16d9669a2e62652e0172293db22262c4b51455fa247286dab54",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 32,
+   "phase": "forward",
+   "file": "20261123195359_sales_v2_invoice_index.sql",
+   "version": "20261123195359",
+   "name": "sales_v2_invoice_index",
+   "sha256": "b42f93187ab15d485361a389d74da5cb4728e9581bf3bd42c61cbec2444dd726",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 33,
+   "phase": "forward",
+   "file": "20261123203427_sales_v2_collection_documents.sql",
+   "version": "20261123203427",
+   "name": "sales_v2_collection_documents",
+   "sha256": "4ab9f4016bca9e94a241451e3cffa808a86154bc9c0c7e957381a19b57e5226d",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 34,
+   "phase": "forward",
+   "file": "20261123215819_sales_v2_order_worklist.sql",
+   "version": "20261123215819",
+   "name": "sales_v2_order_worklist",
+   "sha256": "26ba589f7e49db7c8f3d109c2e69943b24cdc8adbb4402ecf5ce5e34090a1b93",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 35,
+   "phase": "forward",
+   "file": "20261123223000_vision_independent_review_dataset.sql",
+   "version": "20261123223000",
+   "name": "vision_independent_review_dataset",
+   "sha256": "ba45bc1cc8d8cf826b6b4af248912e9ac91ce44ae6c88621c50ce4348582b563",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 36,
+   "phase": "forward",
+   "file": "20261123223154_sales_v2_exact_variant_checkout.sql",
+   "version": "20261123223154",
+   "name": "sales_v2_exact_variant_checkout",
+   "sha256": "0274a79fb89f755489d9ee0d22c34eb8459e9b2cc371a826325f5ca237d8dd07",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 37,
+   "phase": "forward",
+   "file": "20261123224000_vision_worker_execution_evidence.sql",
+   "version": "20261123224000",
+   "name": "vision_worker_execution_evidence",
+   "sha256": "1bf851c3e88dd660f5ed888474830c3f76e0d1a0f45a7cd0d1c71257298d66bf",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 38,
+   "phase": "forward",
+   "file": "20261123233955_sales_v2_initial_order_advance.sql",
+   "version": "20261123233955",
+   "name": "sales_v2_initial_order_advance",
+   "sha256": "63ae06e7d0a4fce4600ff680993240fe897be4762e1799b88c6d2344810c4dd0",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 39,
+   "phase": "forward",
+   "file": "20261123235900_security_client_role_baseline.sql",
+   "version": "20261123235900",
+   "name": "security_client_role_baseline",
+   "sha256": "c32e99f3c8174851b2b944034c6de891aff01b2dc7160830c3797831dca2cfdd",
+   "baselineStatus": "NO_CATALOG_SIGNAL"
+  },
+  {
+   "order": 40,
+   "phase": "forward",
+   "file": "20261124002517_sales_v2_receipt_price_binding.sql",
+   "version": "20261124002517",
+   "name": "sales_v2_receipt_price_binding",
+   "sha256": "c877df1eb2df9d55e4f7e8820cc13b9b6fdaa40216c6d4a0d4951c41d079ad44",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 41,
+   "phase": "forward",
+   "file": "20261124004435_sales_v2_initial_receipt_date_boundary.sql",
+   "version": "20261124004435",
+   "name": "sales_v2_initial_receipt_date_boundary",
+   "sha256": "72c5bec988b05ccdfff0d584aa376de968025034d7edc5ce525f841bdf034527",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 42,
+   "phase": "forward",
+   "file": "20261124010020_sales_v2_order_attachments.sql",
+   "version": "20261124010020",
+   "name": "sales_v2_order_attachments",
+   "sha256": "6359d1b2513adcd57b9c5e37218e7913ea4094172e150098bb1cef218ab411c7",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 43,
+   "phase": "forward",
+   "file": "20261124010625_sales_v2_optional_receipt_reference.sql",
+   "version": "20261124010625",
+   "name": "sales_v2_optional_receipt_reference",
+   "sha256": "784203667b10afa94cf8448ff6f5c706f6d4bad9310cae09251421904ad16552",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 44,
+   "phase": "forward",
+   "file": "20261124011425_sales_v2_kept_unit_corrections.sql",
+   "version": "20261124011425",
+   "name": "sales_v2_kept_unit_corrections",
+   "sha256": "b5e3f2f7847ae68e8afab89023ee9a7b116fd01a5c6d6c602443d3fb1269c02d",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 45,
+   "phase": "forward",
+   "file": "20261124012836_sales_v2_order_plan_overview.sql",
+   "version": "20261124012836",
+   "name": "sales_v2_order_plan_overview",
+   "sha256": "1122a7fdc4addc49b71b38eccd5859d136b4a531c611af70ed676b75973c4c5b",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 46,
+   "phase": "forward",
+   "file": "20261124015755_sales_v2_planned_instruction_snapshot.sql",
+   "version": "20261124015755",
+   "name": "sales_v2_planned_instruction_snapshot",
+   "sha256": "5f84fed197b0a54352855729e376dfb01e58131cb3f794827f31cd74254830aa",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 47,
+   "phase": "forward",
+   "file": "20261124023934_more_approved_business_details.sql",
+   "version": "20261124023934",
+   "name": "more_approved_business_details",
+   "sha256": "24d2ab1bd16168caacf163104338fcbcf6d56efbf235a85be74b58be8da74554",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 48,
+   "phase": "forward",
+   "file": "20261124024215_more_read_models.sql",
+   "version": "20261124024215",
+   "name": "more_read_models",
+   "sha256": "e246abdd9baee225353d613c2900fea94b2bbede7a314c79a71a6aa51541aa13",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 49,
+   "phase": "forward",
+   "file": "20261124025802_sales_v2_cancellation_review.sql",
+   "version": "20261124025802",
+   "name": "sales_v2_cancellation_review",
+   "sha256": "4f9178fd4d1077da07b060f45687a4d8fbb92e2d0c0b448daf20b939d2b3c500",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 50,
+   "phase": "forward",
+   "file": "20261124030026_more_contact_audit.sql",
+   "version": "20261124030026",
+   "name": "more_contact_audit",
+   "sha256": "13efc2cbe68fe90e73a80bdc6985bc2fa604d3dcc90bec905788f941f18d2634",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 51,
+   "phase": "forward",
+   "file": "20261124032337_sales_v2_fulfilment_source_projection.sql",
+   "version": "20261124032337",
+   "name": "sales_v2_fulfilment_source_projection",
+   "sha256": "2556f50cabf2666697afad8506826b563260dab4f358f96d3ffa372a56b7e72b",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 52,
+   "phase": "forward",
+   "file": "20261124033122_more_future_price_guard.sql",
+   "version": "20261124033122",
+   "name": "more_future_price_guard",
+   "sha256": "35f81070b3d49b572931816027e391227d27b167399a0dc27e94e7c1811b7c8e",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 53,
+   "phase": "forward",
+   "file": "20261124040914_sales_v2_handover_confirmation.sql",
+   "version": "20261124040914",
+   "name": "sales_v2_handover_confirmation",
+   "sha256": "ceda82abd65d392e47126ea4244af770f66e1b6b7357ac712961979ab46e8002",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 54,
+   "phase": "forward",
+   "file": "20261124044756_sales_v2_held_delivery_choice.sql",
+   "version": "20261124044756",
+   "name": "sales_v2_held_delivery_choice",
+   "sha256": "bf0c3f2389dbc5bab18e33006d8465abafe2ade7c75d95a8851d38e4fe51854f",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 55,
+   "phase": "forward",
+   "file": "20261124050104_sales_v2_reservation_balances.sql",
+   "version": "20261124050104",
+   "name": "sales_v2_reservation_balances",
+   "sha256": "075a5cb875134e20d08cfcab5b9e505121bbcae6d939202e8c49dcd43a628bb0",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 56,
+   "phase": "forward",
+   "file": "20261124051529_sales_v2_order_advance_ledger.sql",
+   "version": "20261124051529",
+   "name": "sales_v2_order_advance_ledger",
+   "sha256": "4b6a8f9938314a1322e3ee0ce2da0e64d4846b24fcb57d629166e9963522aecf",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 57,
+   "phase": "forward",
+   "file": "20261124053318_sales_v2_reserved_checkout_guards.sql",
+   "version": "20261124053318",
+   "name": "sales_v2_reserved_checkout_guards",
+   "sha256": "d5227d3b9e4ac21a3c332d9d6e48bf49677aafce9a4fea2fa5b043aafc75a8a5",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 58,
+   "phase": "forward",
+   "file": "20261124054558_sales_v2_quantity_unit_aliases.sql",
+   "version": "20261124054558",
+   "name": "sales_v2_quantity_unit_aliases",
+   "sha256": "0fa46309824347753f8f99b40056bf79c6ef06ed3dd94b0987874b0c6411d152",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 59,
+   "phase": "forward",
+   "file": "20261124061409_sales_v2_order_piece_paging.sql",
+   "version": "20261124061409",
+   "name": "sales_v2_order_piece_paging",
+   "sha256": "64dbfbe59e7a38a67b0a3dcfb4648b23f5e78a73c37af9eca7d3382035bed60b",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 60,
+   "phase": "forward",
+   "file": "20261124064044_sales_v2_optional_refund_reference.sql",
+   "version": "20261124064044",
+   "name": "sales_v2_optional_refund_reference",
+   "sha256": "2af485a397dd203536552e063dd5ee04f205f16cab728557537f2696e9392b68",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 61,
+   "phase": "forward",
+   "file": "20261124064935_sales_v2_return_documents.sql",
+   "version": "20261124064935",
+   "name": "sales_v2_return_documents",
+   "sha256": "602d0987d31cbda91570321d304237ad4243ddf34821f95a52e4354019389206",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 62,
+   "phase": "forward",
+   "file": "20261124072348_purchase_supplier_creation.sql",
+   "version": "20261124072348",
+   "name": "purchase_supplier_creation",
+   "sha256": "4ef6faead9de37c4940c25edc67e58629441c70101d689bcceab86500ac4e7cd",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 63,
+   "phase": "forward",
+   "file": "20261124072533_sales_v2_aftercare_source_identity.sql",
+   "version": "20261124072533",
+   "name": "sales_v2_aftercare_source_identity",
+   "sha256": "f4533348283dd2476c1cacb1418c1ee470f271af67f06c45244bd925e9177c84",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 64,
+   "phase": "forward",
+   "file": "20261124073226_purchase_credit_evidence_targets.sql",
+   "version": "20261124073226",
+   "name": "purchase_credit_evidence_targets",
+   "sha256": "f2e35535e3f895019520906fe14ca1e6e9669a366f5ff45f53736ceea3db8f3f",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 65,
+   "phase": "forward",
+   "file": "20261124073300_production_preferred_worker_plan.sql",
+   "version": "20261124073300",
+   "name": "production_preferred_worker_plan",
+   "sha256": "57bac942b77a286ba5fbe0c84608b4054b04ec81a280137f05631a7a9d8436cc",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 66,
+   "phase": "forward",
+   "file": "20261124075506_sales_v2_customer_custody_receipts.sql",
+   "version": "20261124075506",
+   "name": "sales_v2_customer_custody_receipts",
+   "sha256": "db28dd56d328332893402aeda66e0f84a507391e51b75143b3f629aaa7f0d1e0",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 67,
+   "phase": "forward",
+   "file": "20261124080359_sales_v2_checkout_collection_documents.sql",
+   "version": "20261124080359",
+   "name": "sales_v2_checkout_collection_documents",
+   "sha256": "2dd76f0e02ae1e08ea5dad88db256fbd2b0130c031efd2c670e3b571fc99bce6",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 68,
+   "phase": "forward",
+   "file": "20261124081955_sales_v2_customer_account_projection.sql",
+   "version": "20261124081955",
+   "name": "sales_v2_customer_account_projection",
+   "sha256": "d07f6aeb3d54bcc30016a8d9717a6655091107bfff1278cf7b90652dd3cb3ff3",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 69,
+   "phase": "forward",
+   "file": "20261124082744_sales_v2_invoice_index_adjustment_source.sql",
+   "version": "20261124082744",
+   "name": "sales_v2_invoice_index_adjustment_source",
+   "sha256": "8b1c49158548884b5ac9a14b8c81943c90e02d85fbe1161f9d0eeba7c66f7d3d",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 70,
+   "phase": "forward",
+   "file": "20261124093950_sales_v2_source_comparison_reads.sql",
+   "version": "20261124093950",
+   "name": "sales_v2_source_comparison_reads",
+   "sha256": "ecb7f138906fc3da6a906f1b05128c0300501418559866f0356f2018dda981fa",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 71,
+   "phase": "forward",
+   "file": "20261124095034_production_reviewed_output_identities.sql",
+   "version": "20261124095034",
+   "name": "production_reviewed_output_identities",
+   "sha256": "48340c5ee0994269d8db3a773ccacc0d5e1e060ef273ee5f69c6c4b5d651c3e8",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 72,
+   "phase": "forward",
+   "file": "20261124100639_production_execution_attachments.sql",
+   "version": "20261124100639",
+   "name": "production_execution_attachments",
+   "sha256": "3d9e95ab68655c3b40ecccaf7dbf058ae1080f368c5834253a69880139754336",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 73,
+   "phase": "forward",
+   "file": "20261124110444_sales_v2_worklist_reservation_projection.sql",
+   "version": "20261124110444",
+   "name": "sales_v2_worklist_reservation_projection",
+   "sha256": "d6c5c177f0f20cc09fb800b0adf41dc0b27bea8752dd7aa6c8bd6b81b21690a4",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 74,
+   "phase": "forward",
+   "file": "20261124125013_sales_customer_service_worklist.sql",
+   "version": "20261124125013",
+   "name": "sales_customer_service_worklist",
+   "sha256": "1311d680f23600357a12b04cf7c33f9da6ecc31e7a470e9de65239c5ce5ff6d5",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 75,
+   "phase": "forward",
+   "file": "20261124213808_sales_v2_order_link_guard_reconciliation.sql",
+   "version": "20261124213808",
+   "name": "sales_v2_order_link_guard_reconciliation",
+   "sha256": "9bc2509ffd246bc3e77571105add07bb490f4764e9c94c41d633717ba0e06348",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 76,
+   "phase": "forward",
+   "file": "20261124213943_sales_v2_advance_aftercare.sql",
+   "version": "20261124213943",
+   "name": "sales_v2_advance_aftercare",
+   "sha256": "8af8d472290870c5e00ba651d3a009e9722e31ce9375360d51b19a0fb761ae2a",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 77,
+   "phase": "forward",
+   "file": "20261124214554_sales_v2_source_lot_reservations.sql",
+   "version": "20261124214554",
+   "name": "sales_v2_source_lot_reservations",
+   "sha256": "bc3e8cf37768bfa86fcdd8229d4d15c46e1957ac91dbad688bdda5f9640df809",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 78,
+   "phase": "forward",
+   "file": "20261124215002_sales_v2_return_balance_first.sql",
+   "version": "20261124215002",
+   "name": "sales_v2_return_balance_first",
+   "sha256": "17266e0e22e1c97b446cf09007c585e29cdf3aacf36ab61f23ce7e1c8e2f001d",
+   "baselineStatus": "PARTIAL_OR_DRIFT"
+  },
+  {
+   "order": 79,
+   "phase": "forward",
+   "file": "20261124220511_sales_v2_advance_management_transfers.sql",
+   "version": "20261124220511",
+   "name": "sales_v2_advance_management_transfers",
+   "sha256": "d63a77114671ecc2e4d6b9c75579d7c5234a334c58df3ebe1391e59a392be6fe",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 80,
+   "phase": "forward",
+   "file": "20261125001156_purchase_atomic_return_financial_fence.sql",
+   "version": "20261125001156",
+   "name": "purchase_atomic_return_financial_fence",
+   "sha256": "3e5dd0318f3906d20ebf6319c17ef64a5aff8184f51a02c5435519e408e74ccc",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 81,
+   "phase": "forward",
+   "file": "20261125024447_production_transfer_search.sql",
+   "version": "20261125024447",
+   "name": "production_transfer_search",
+   "sha256": "5eb1599c90e3a6db87c5a17c1929f60e9927fe4b2cbcfeba19b5f0775e13a39b",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 82,
+   "phase": "forward",
+   "file": "20261125032830_production_order_progress_reads.sql",
+   "version": "20261125032830",
+   "name": "production_order_progress_reads",
+   "sha256": "a1a4f9fce08c49400d1ffd7747c549605f7bd8aa7af394aa93d6e952f2381968",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 83,
+   "phase": "forward",
+   "file": "20261125035549_production_private_plan_media.sql",
+   "version": "20261125035549",
+   "name": "production_private_plan_media",
+   "sha256": "986b8c2bfafe7a48d8ae555f0aad4a85da07a9dc92e4221f27fb5cd2b594b962",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 84,
+   "phase": "forward",
+   "file": "20261125040344_production_transfer_private_evidence.sql",
+   "version": "20261125040344",
+   "name": "production_transfer_private_evidence",
+   "sha256": "9b5eaba56cd0faae5dcb9edd6aeff96625b53a768b36592c8ded3dab4b4ee872",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 85,
+   "phase": "forward",
+   "file": "20261125041621_production_bounded_demand_reads.sql",
+   "version": "20261125041621",
+   "name": "production_bounded_demand_reads",
+   "sha256": "32b12be65fa38b41fddb2792f5d1996c38f4859f4ed988fee3ffcd1f56c45be9",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 86,
+   "phase": "forward",
+   "file": "20261125050958_production_order_amendments.sql",
+   "version": "20261125050958",
+   "name": "production_order_amendments",
+   "sha256": "d31ade82f1893b575b66807de6ee9528ec0ced449786b9d46f0705bd08586ffe",
+   "baselineStatus": "MISSING"
+  },
+  {
+   "order": 87,
+   "phase": "forward",
+   "file": "20261125061724_sales_v2_approved_production_edits.sql",
+   "version": "20261125061724",
+   "name": "sales_v2_approved_production_edits",
+   "sha256": "e39a0d3a1777de1b126f919f154c3defb63ee53783008fd00ebc5ea70da7c423",
+   "baselineStatus": "MISSING"
+  }
+ ]
+}

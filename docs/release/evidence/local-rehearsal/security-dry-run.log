@@ -1,0 +1,2 @@
+{"target":"loopback /reconciliation_target","phase":"security","execute":false,"lock":"5s","statement":"60s","sourceCommit":"e53a9bca3cc8d079ad2aa8885a94ceff3b60b7bf","files":1,"pending":1}
+would apply: 20261124064921_production_stock_security_remediation.sql

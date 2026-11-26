@@ -1,0 +1,3046 @@
+{
+ "generatedFrom": {
+  "targetCatalog": "/private/tmp/claude-501/-Users-maadhavangupta--claude-spares-spare-BIKYqo/60e672bc-e4bc-4640-b05d-801db6280995/scratchpad/prod-catalog-20261124.json",
+  "targetCatalogAt": null,
+  "closeout": "/private/tmp/claude-501/-Users-maadhavangupta--claude-spares-spare-BIKYqo/60e672bc-e4bc-4640-b05d-801db6280995/scratchpad/prod-closeout-20261124.json",
+  "closeoutAt": "2026-11-24T08:05:26.880935+00:00",
+  "files": 191
+ },
+ "counts": {
+  "APPLIED_THEN_SUPERSEDED": 50,
+  "APPLIED": 51,
+  "PARTIAL_OR_DRIFT": 27,
+  "MISSING": 59,
+  "NO_CATALOG_SIGNAL": 4
+ },
+ "targetHistory": [
+  {
+   "version": "20261119065257",
+   "name": "090_sales_return_owner_disposition"
+  },
+  {
+   "version": "20261119065303",
+   "name": "091_sales_wip_custody_eligibility"
+  },
+  {
+   "version": "20261119065311",
+   "name": "092_sales_order_demand"
+  },
+  {
+   "version": "20261119065317",
+   "name": "093_sales_order_production_planning"
+  },
+  {
+   "version": "20261119065324",
+   "name": "094_independent_employees_location_details"
+  },
+  {
+   "version": "20261119065343",
+   "name": "095_sales_draft_management"
+  },
+  {
+   "version": "20261119065350",
+   "name": "096_customer_profiles_notes"
+  },
+  {
+   "version": "20261119065356",
+   "name": "097_godown_transfer_lifecycle"
+  },
+  {
+   "version": "20261119065403",
+   "name": "098_master_business_code_creation"
+  },
+  {
+   "version": "20261119065410",
+   "name": "099_group_code_rules"
+  },
+  {
+   "version": "20261119065423",
+   "name": "100_receipt_size_allocations"
+  },
+  {
+   "version": "20261119065430",
+   "name": "101_shared_customer_master"
+  },
+  {
+   "version": "20261119065436",
+   "name": "102_source_linked_party_accounts"
+  },
+  {
+   "version": "20261119065442",
+   "name": "103_deferred_sales_refunds"
+  },
+  {
+   "version": "20261119065449",
+   "name": "104_production_receive_batch"
+  },
+  {
+   "version": "20261119065544",
+   "name": "021_repair_product_knowledge"
+  }
+ ],
+ "targetOnly": {
+  "relations": [],
+  "columns": [],
+  "functions": [
+   "rls_auto_enable()"
+  ],
+  "policies": []
+ },
+ "report": [
+  {
+   "file": "001_initial_schema.sql",
+   "sha256": "28617be800150a9912d2520a0237a5881fe5a0f9728779619aa1d8d57d953fef",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 149,
+   "present": 148,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "002_product_os_erp_modules.sql",
+   "sha256": "843f3704a740946b6d47f1eba17f020ab50742848dd05be98b2329a4d2227c1b",
+   "status": "APPLIED",
+   "items": 176,
+   "present": 176,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "003_os_first_workflow.sql",
+   "sha256": "cae90f411581d83f59752adf29dd18ba82680b20f9a453efc484afed5f5726cd",
+   "status": "APPLIED",
+   "items": 142,
+   "present": 142,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "004_backend_data_backbone.sql",
+   "sha256": "f457660bbddc5358c531163548cee01e12bf51cbd0d869126a0a96afdf486dbb",
+   "status": "APPLIED",
+   "items": 368,
+   "present": 368,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "005_business_native_documents.sql",
+   "sha256": "319580cccdf50abc10bb287560b8c64fe6ee9e52e0f2681cbf05563fea1b9000",
+   "status": "APPLIED",
+   "items": 62,
+   "present": 62,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "006_person_passport.sql",
+   "sha256": "6415018638f4a0fe765aa67684224ec023ddc8beb36f1e55430a7e10c91efbb9",
+   "status": "APPLIED",
+   "items": 52,
+   "present": 52,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "007_auth_business_profiles.sql",
+   "sha256": "9e2ea61a1d58cc948a50252e51383d750c26df061a90316d8f9d61c8afbdb782",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 17,
+   "present": 14,
+   "absent": 2,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing policie businesses.businesses_insert_authenticated",
+    "missing policie user_profiles.user_profiles_insert_self_owner"
+   ]
+  },
+  {
+   "file": "008_accounting_integrations.sql",
+   "sha256": "a99b17ca194bf69c89a785f564977c3f335ca2cbeb22cd8eb0f2413a7fbf4677",
+   "status": "APPLIED",
+   "items": 79,
+   "present": 79,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "009_vision_review.sql",
+   "sha256": "34f1d96544a0f81ef5199c97196059c3ad898ba4a97affedfad3cb9840fc482a",
+   "status": "APPLIED",
+   "items": 57,
+   "present": 57,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "010_owner_decisions.sql",
+   "sha256": "3853dfbda7e68244e4c486c33c152c9afc3ea656a21cf2d1d5bb14a00a6def73",
+   "status": "APPLIED",
+   "items": 12,
+   "present": 12,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "011_ai_conversations.sql",
+   "sha256": "f9b09e98d90cb926788154be3e9ee58ccd588e4394ccf640c051dcae35c9e07b",
+   "status": "APPLIED",
+   "items": 25,
+   "present": 25,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "012_operational_cutover.sql",
+   "sha256": "66ce990d16cc85bc4bfd568b0696d1a0a414235f7c3a4b72168f034a1b5cf0fc",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 46,
+   "present": 45,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "013_demo_seed_snapshots.sql",
+   "sha256": "605f91325e31da799cfc03500023c50ba331982dd824abc59514ad185fe593c0",
+   "status": "APPLIED",
+   "items": 21,
+   "present": 21,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "014_operational_schema_compat.sql",
+   "sha256": "dde1604a8ab4e562c069a0908627c724ae11ef81836ed38a3a94892790c4cee9",
+   "status": "APPLIED",
+   "items": 13,
+   "present": 13,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "015_fix_stock_delta_move.sql",
+   "sha256": "cb402692f1065073ed299b8786f9ea12ce8887e3819ef11bf90590cf5ea04376",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 1,
+   "present": 0,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "016_visual_decomposition.sql",
+   "sha256": "7fc873515046317a0e297ce800cd110490b80facce376136d48cccf57157c86a",
+   "status": "APPLIED",
+   "items": 149,
+   "present": 149,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "017_accounting_outbox.sql",
+   "sha256": "8e5315c8e70aa683d41e5df9223b2f69ca6354aac62add8f737c454ee868924a",
+   "status": "MISSING",
+   "items": 49,
+   "present": 0,
+   "absent": 49,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation accounting_bridge_devices",
+    "missing relation accounting_financial_cache",
+    "missing relation accounting_posting_policies",
+    "missing relation accounting_sync_attempts",
+    "missing column accounting_bridge_devices.id",
+    "missing column accounting_bridge_devices.business_id",
+    "missing column accounting_bridge_devices.provider",
+    "missing column accounting_bridge_devices.device_label"
+   ]
+  },
+  {
+   "file": "018_business_onboarding.sql",
+   "sha256": "d212620927ac17ab318032c1fc7a10537ecf47c14635aea5dc8fd1a88a496850",
+   "status": "APPLIED",
+   "items": 29,
+   "present": 29,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "019_operational_commit.sql",
+   "sha256": "0e5458e57e12cadaa07ba0c3ee9d54b548188abcda7025cb91745339a4d5ffeb",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 21,
+   "present": 20,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "020_product_knowledge.sql",
+   "sha256": "8f76486e51817e8466a57a2adde4ebb34dee6c5b46f68691d0aad0390e8b4865",
+   "status": "APPLIED",
+   "items": 76,
+   "present": 76,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "021_repair_product_knowledge.sql",
+   "sha256": "572a78c92305b06f8574c225da58dc0790d16325ac903b25f45d0eeba69b4ab3",
+   "status": "NO_CATALOG_SIGNAL",
+   "items": 0,
+   "present": 0,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "022_vision_document_assets.sql",
+   "sha256": "2e4e4ed62c25b0bb0d41ea7933f061ed22d78707f48d399bde0ff8efab4acdf8",
+   "status": "APPLIED",
+   "items": 13,
+   "present": 13,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "023_draft_purchases.sql",
+   "sha256": "a87303e09aa6a176a263abbbeb43c74640199d0c12361f0c6c036286f9e467e4",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 12,
+   "present": 11,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "024_vision_usage.sql",
+   "sha256": "e9e80d352d96be1e67450f733d370a9830928739860aed5c5fbc746aebc11020",
+   "status": "APPLIED",
+   "items": 7,
+   "present": 7,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "025_invoice_draft_review.sql",
+   "sha256": "894026706c33a54b9be440ed51a25ca8c2fd5a2db29bbd3a53ac43aae1e64dae",
+   "status": "APPLIED",
+   "items": 3,
+   "present": 3,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "026_purchase_invoice_lifecycle.sql",
+   "sha256": "7afcb883e1e21ed71fbf1212f7f4c825823a852ad7e5a44fffa0d72465216808",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 14,
+   "present": 13,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "027_sales_workspace.sql",
+   "sha256": "1f38d2a16fd0a7ba69d580ea86e3cd632150ff3bf47a172e0687d24e17269a61",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 66,
+   "present": 65,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "028_voucher_drafts.sql",
+   "sha256": "e8f77096e9b6aafe635abad2d6d5be125a242b9ed504dcca5f9300cf70d1e0c9",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 8,
+   "present": 7,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "029_intelligence_workspace.sql",
+   "sha256": "51d41e5bfc5a059e6a4481998826cb194a088fdf2882c38dbc207fb5765ade0e",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 63,
+   "present": 62,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "030_smart_capture_v2.sql",
+   "sha256": "6f3a6a93c9a80eacb4ed01c899c0594f45f1bee97ea1f3ed9ed4edfd7e2dfc39",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 55,
+   "present": 54,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "031_garment_worker_leases.sql",
+   "sha256": "a97b84a66124390a11ae037cfc0bbf0f168095de20b09ccb61c7801a7965fad9",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 19,
+   "present": 15,
+   "absent": 0,
+   "newer": 4,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "032_durable_invoice_scanning.sql",
+   "sha256": "5dcbc4f64305bb0e15b41a7a13243fba519250aa822bc2cd2ea28249f1f2af05",
+   "status": "APPLIED",
+   "items": 17,
+   "present": 17,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "033_production_workspace.sql",
+   "sha256": "22b7d4c588f7dd0897dd0c52a91d286ac0da78e8ed68175708e74c8c6fd62d89",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 13,
+   "present": 12,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "034_sales_connected_visit.sql",
+   "sha256": "b5a25ea0dbb574c6345354d8110f14c73ff47609d1b0feb383ec9c797472075e",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 4,
+   "present": 3,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "035_intelligence_ask_reports.sql",
+   "sha256": "ce94d17484d70bcfb25aa3227f46dbff3ff235cdca970f0b5682c9f9a0fc989e",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 22,
+   "present": 21,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "036_screen_specific_performance.sql",
+   "sha256": "5442212c9cf68f6eaf51ac7d0f3b96f3f08c1753cc6f81945f2fd6746e714bc4",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 9,
+   "present": 7,
+   "absent": 0,
+   "newer": 2,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "037_purchase_share_post.sql",
+   "sha256": "29fe48e3e8895c1783891d95d46634f5da5c108315c4719152977b8fd4db2db4",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 9,
+   "present": 8,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "038_shared_product_passport.sql",
+   "sha256": "cf554a9c627d88be02ee1f77960992480bcc190101e9aa5bac379a19dc34fda7",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 10,
+   "present": 9,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "039_passport_stock_summary.sql",
+   "sha256": "a3f80851341b69d092a5d6960cd3b5021391258ae03731a7228ccf0873f705d3",
+   "status": "APPLIED",
+   "items": 1,
+   "present": 1,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "040_product_photo_finalization.sql",
+   "sha256": "c945ac5e3b4d0c501a3903133715e56c155b6adf750423787761e960a5ae3c0a",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 15,
+   "present": 14,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "041_product_worker_readiness.sql",
+   "sha256": "37cb1c722ec894a57a6a37568785686c606297ab85f8f4de53d4f25556fe56b7",
+   "status": "APPLIED",
+   "items": 7,
+   "present": 7,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "042_purchase_draft_discard.sql",
+   "sha256": "b0977f4f4b1c310d0ff30e25f4476adf88b94cb648075ed46c7406c4e734deaa",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 16,
+   "present": 15,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "043_product_catalog_lifecycle.sql",
+   "sha256": "5973d53cf7463b35f06e2caadc7b1fb1cd29166138781fe57939be737a47c8c6",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 10,
+   "present": 9,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "044_removal_preview_performance.sql",
+   "sha256": "66dca4a0ccec4220d9cb235ee1f5d2eef76a7b6413d1246b3ea639d0bea0b9d6",
+   "status": "APPLIED",
+   "items": 1,
+   "present": 1,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "045_draft_photo_cleanup.sql",
+   "sha256": "f6c1e72105ba950383d36aa011a6fae616322942440f25013a85d6459f2fdad7",
+   "status": "APPLIED",
+   "items": 15,
+   "present": 15,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "046_purchase_return_safeguards.sql",
+   "sha256": "494db2e75f33896e4839b6a66ce25d5d7cc7a40848445b609cac65c1b948bc74",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 1,
+   "present": 0,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "047_nonblocking_purchase_photos.sql",
+   "sha256": "7dbebffbaa64bf55416f00c650cbee00f10fbf90b5e36b73ad907b0a612c3b22",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 4,
+   "present": 3,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "048_production_committed_response.sql",
+   "sha256": "98801563a607c5bed6f666ae9b52db9462f59d33dc1518f7b780efedbbfb92a6",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 1,
+   "present": 0,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "049_purchase_worklist_summaries.sql",
+   "sha256": "cee3fd6986cc27a97ad8b713c67fbec91785958b2f66751c095dced1eaa84c2c",
+   "status": "APPLIED",
+   "items": 1,
+   "present": 1,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "050_invoice_ingestion.sql",
+   "sha256": "a233d9b487a68b1fb96b2bd0d4eaf7a2baccd835c8dadaec7fc2c4ec22a0afb4",
+   "status": "APPLIED",
+   "items": 16,
+   "present": 16,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "051_purchase_duplicate_resolution.sql",
+   "sha256": "9523fe1dcf2f1d53633f8fe0454cffdb3df10e01acac9010ff0dbe38476aeee8",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 2,
+   "present": 1,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "052_model_improvement_registry.sql",
+   "sha256": "1fa4591b049ac5099eb9408d48ba80a73aa9da6e11fe60259ef6942adad4f302",
+   "status": "APPLIED",
+   "items": 8,
+   "present": 8,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "053_threadflo_bridge.sql",
+   "sha256": "40d5bb368df050afc79a69f11432163182e36ff5abb51f0cbc70915ee0d1120a",
+   "status": "APPLIED",
+   "items": 259,
+   "present": 259,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "054_surface_visual_evidence.sql",
+   "sha256": "b783820ca79386a7839338f42950d3bb3a7e301f4079b4dd02bbc9324b338656",
+   "status": "APPLIED",
+   "items": 2,
+   "present": 2,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "055_communications.sql",
+   "sha256": "6ec5aae4447fafae91064e602223d00fa0e30c79527563852b16d7122322ac66",
+   "status": "APPLIED",
+   "items": 201,
+   "present": 201,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "056_item_master_catalogue.sql",
+   "sha256": "f5b02a361e60b0bca2b12159bc42af8b73a37f79fa88490a0bf6372a6d5b9806",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 11,
+   "present": 9,
+   "absent": 0,
+   "newer": 2,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "057_bridge_receipt_review.sql",
+   "sha256": "1bade26e483f5be22549ddf9d4e37418ea237b7afcdb6166d0ee518499e5f4d7",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 17,
+   "present": 16,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "058_bridge_identity_baseline.sql",
+   "sha256": "09eb50ab199a33f37b8c0efdcdf7fc76abb054306f32dfd95dfc729414319747",
+   "status": "APPLIED",
+   "items": 54,
+   "present": 54,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "059_record_context_workflows.sql",
+   "sha256": "2edcd26d2de095c2feb4f09e155e04636910cf25a05380d5cecdfbadae475d9e",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 3,
+   "present": 1,
+   "absent": 0,
+   "newer": 2,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "060_intelligence_insights_actions.sql",
+   "sha256": "4c48ee4c0bf57bac58f37426087d0ad15bafdb5787df79c90fb159d5f704a822",
+   "status": "APPLIED",
+   "items": 48,
+   "present": 48,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "061_colour_purchase_identity.sql",
+   "sha256": "d1c7ef0f0d4e66b9eee216e3a4b28408546d58f12b05cb06cee8bf48b8c44aba",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 31,
+   "present": 27,
+   "absent": 0,
+   "newer": 4,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "062_colour_inventory.sql",
+   "sha256": "20ac7ac4ba1e7cd673eac8eb8add6851d2f9ac3176b74ba8dcd1d8ed52a2f6fc",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 4,
+   "present": 2,
+   "absent": 0,
+   "newer": 2,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "063_resolve_item_colours.sql",
+   "sha256": "d9007eeb99c4cf3bcd056a9d1e14f7eed4001557548a5ddbb97184abe1fc944e",
+   "status": "APPLIED",
+   "items": 13,
+   "present": 13,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "064_bridge_automation_documents.sql",
+   "sha256": "fa04e756384cb2d223bb5f9eea7b5291e092e957eb4f2eac8b2432d8963185a5",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 40,
+   "present": 38,
+   "absent": 0,
+   "newer": 2,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "065_sales_alterations_manual.sql",
+   "sha256": "f16ea91722a9e8a5747ced7bee88e28ce12b67fdac3253185df446b176524e6f",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 7,
+   "present": 6,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "066_production_finalize_valuation.sql",
+   "sha256": "887a07a99a05cb66a0cd2472e6467534aa55117400e5e27d7780c8e8948c045a",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 2,
+   "present": 1,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "067_purchase_receipt_valuation.sql",
+   "sha256": "79507fa1b96b964851d447d156d0f555a984e4d2ed1f4b4d24b0113346d779e5",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 11,
+   "present": 9,
+   "absent": 0,
+   "newer": 2,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "068_wholesale_payment_modes.sql",
+   "sha256": "11778240ec647df73088758142c60eb7a22476d8a563489c0444068aaa8114e1",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 4,
+   "present": 2,
+   "absent": 0,
+   "newer": 2,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "069_production_slip_extraction.sql",
+   "sha256": "104f3fd0117c7196963aa1d4aad0df3da25f12bdd1b93d17c4b6fcd629d931e9",
+   "status": "APPLIED",
+   "items": 10,
+   "present": 10,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "070_bridge_guided_setup.sql",
+   "sha256": "052eb35bef900d68713115b0f40df0cc0dda7a3efba6825f29b8e9ffe9cf42b9",
+   "status": "APPLIED",
+   "items": 2,
+   "present": 2,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "071_bridge_purchase_automation.sql",
+   "sha256": "a61324c8cb108c3c50972900d191ba945ef9e55a00e80d6a8e98c53df94a2e99",
+   "status": "APPLIED",
+   "items": 14,
+   "present": 14,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "072_observability_foundation.sql",
+   "sha256": "6f9d8a1db83984a29a59a77e0908c753a20a9bd11518bf5d3a7b81aae418019f",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 95,
+   "present": 93,
+   "absent": 0,
+   "newer": 2,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "073_observability_retention.sql",
+   "sha256": "54dac43419fae7b054b53dddf3976e7852b43e5c55bc3407d39d0487d59c62d4",
+   "status": "APPLIED",
+   "items": 8,
+   "present": 8,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "074_bridge_settlements_returns.sql",
+   "sha256": "313b64d8b1b751484c1b7dc4910a645797586638b8fd968b112b807f7bda2670",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 48,
+   "present": 45,
+   "absent": 0,
+   "newer": 3,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "075_bridge_shop_import.sql",
+   "sha256": "dba3fbdd390f22ae39ecde3e4fb54b1c2670c122170c25f66ee74d9abb98a1b0",
+   "status": "APPLIED",
+   "items": 52,
+   "present": 52,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "076_retail_purchase_identity.sql",
+   "sha256": "beed1fb60d073d0fd2a1b730ec27ed4278b1197c7a8696ee6d77039470b62843",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 30,
+   "present": 27,
+   "absent": 0,
+   "newer": 3,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "077_retail_sale_allocations.sql",
+   "sha256": "0fc5d70b77326d4b1dd23794a0000d9977a7d5554c54719c28a06571690b918d",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 4,
+   "present": 2,
+   "absent": 0,
+   "newer": 2,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "078_retail_customer_verification.sql",
+   "sha256": "533edeede26e384a3ca507534b9036b016daf84b9d3b991dbae4013a87af416f",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 31,
+   "present": 30,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "079_business_naming_configuration.sql",
+   "sha256": "c6e845f131d03da6c94dcc9f19c7d1f849b96ab9647e9fa8c1158720215203e7",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 2,
+   "present": 0,
+   "absent": 0,
+   "newer": 2,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "080_production_worker_directory.sql",
+   "sha256": "8eccb6c51047314c7f46dd571b2bdccf39be9c96278abfa31b2b414ac9fa9f73",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 4,
+   "present": 3,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "081_bridge_zoho_books.sql",
+   "sha256": "7709d7a305a705db5e56fe48735277825773db5c8f628ea29e335a7306ed4dc7",
+   "status": "APPLIED",
+   "items": 70,
+   "present": 70,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "082_production_planning.sql",
+   "sha256": "2cedfbf2bc3127edbfb8a9caf3e305d53e9be38e19809c1cba03cf9afa61ec81",
+   "status": "APPLIED",
+   "items": 12,
+   "present": 12,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "083_production_issue_order_snapshots.sql",
+   "sha256": "4e67fe35466ddb89e10d40466b52796be08c6a289c9f4125e62724e5554efe78",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 2,
+   "present": 0,
+   "absent": 0,
+   "newer": 2,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "084_purchase_receipt_partitions.sql",
+   "sha256": "ecca9c90c508762751929d29c0caac3ff3cb58a444528ba9bab20b8c7552e8ac",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 3,
+   "present": 1,
+   "absent": 0,
+   "newer": 2,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "085_purchase_return_physical_identity.sql",
+   "sha256": "f50e4040134ae573de4d159d37a5c16a941a3f21ae1c2fe51c315b945c68b50d",
+   "status": "APPLIED",
+   "items": 1,
+   "present": 1,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "086_production_received_outputs.sql",
+   "sha256": "673f05b4d3358134927539a41c73094293bf3f57fd4b4637ea9cdd7377d21080",
+   "status": "APPLIED",
+   "items": 2,
+   "present": 2,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "087_reviewed_gst.sql",
+   "sha256": "f9f453492a148d2b6c8ed4cf07c68307f5f810d2e36997cadcddb1f4f96791b2",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 26,
+   "present": 25,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "088_store_record_visibility.sql",
+   "sha256": "1eb0211547012eba62798fd1530d5f6623261d4c30821fdfed8b7b181b8a169e",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 21,
+   "present": 20,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "089_living_map_outcome_assessments.sql",
+   "sha256": "61e0ee112485eb9bb6e011d4dc1b4785fe4a0f2ed576b108c03989939f022471",
+   "status": "APPLIED",
+   "items": 21,
+   "present": 21,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "090_sales_return_owner_disposition.sql",
+   "sha256": "ead4f470f07e86d48c55af8322758f7167a7832c62d7397921032a07a3bdf8aa",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 2,
+   "present": 1,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "091_sales_wip_custody_eligibility.sql",
+   "sha256": "5c2918f462c91c2b371d1dfb6fdbf4fb0d1a794bdaebd29463629e5e5e6808ac",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 2,
+   "present": 1,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "092_sales_order_demand.sql",
+   "sha256": "14f41b2b7e56074ea1a0becdcd841a36bd7d2bfea20c9c431c1055eff4673a2b",
+   "status": "APPLIED",
+   "items": 29,
+   "present": 29,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "093_sales_order_production_planning.sql",
+   "sha256": "dc58b30ff7ece85b6252bfa54d434192a216be01fdf13b8dd3d8dba2adcae086",
+   "status": "APPLIED",
+   "items": 1,
+   "present": 1,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "094_independent_employees_location_details.sql",
+   "sha256": "2cfca2fe8750bcf0d7fee105718af09f259a6a7b2f296a1a31b3b1f8cd85f3c3",
+   "status": "APPLIED",
+   "items": 15,
+   "present": 15,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "095_sales_draft_management.sql",
+   "sha256": "c344df61ab14dcdf27a353af27841ddce8882c89b9aa7ab8e65c39ca03270ea9",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 2,
+   "present": 1,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "096_customer_profiles_notes.sql",
+   "sha256": "ac79d49bbaeb894d80b6b8f3a10972b115baacd6f1ee90b3788de1cac45481bf",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 10,
+   "present": 9,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "097_godown_transfer_lifecycle.sql",
+   "sha256": "e677c240708dbcd21d6a50b39b83b73fa40b859d3fa554e29e68be2a046d7884",
+   "status": "APPLIED",
+   "items": 12,
+   "present": 12,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "098_master_business_code_creation.sql",
+   "sha256": "7601d53a20734410c9889f580c30e0abbe2ff431d7112001f2062f26b3c1181e",
+   "status": "APPLIED",
+   "items": 2,
+   "present": 2,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "099_group_code_rules.sql",
+   "sha256": "bbeb7a1a4155bb1c662f1adefce138add418761afb4b5f74b4c6e435e2795e88",
+   "status": "APPLIED",
+   "items": 15,
+   "present": 15,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "100_receipt_size_allocations.sql",
+   "sha256": "57b915370fc73caf8c8c78e4c6ca68e33792a00344a59d3bab4bbf694739ae11",
+   "status": "APPLIED",
+   "items": 1,
+   "present": 1,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "101_shared_customer_master.sql",
+   "sha256": "143099ec64e107d8f92f0ff2f3fe4242643188a4e6d16608efc4ce13139e1831",
+   "status": "APPLIED",
+   "items": 5,
+   "present": 5,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "102_source_linked_party_accounts.sql",
+   "sha256": "a6256c37cef5fd33f0c4fd8ce2c074442873bb1731a496a65c87ec19dcd7e68d",
+   "status": "APPLIED_THEN_SUPERSEDED",
+   "items": 1,
+   "present": 0,
+   "absent": 0,
+   "newer": 1,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "103_deferred_sales_refunds.sql",
+   "sha256": "80903be84f19f9c2467c8f744f52d5b524bd43f1a8c66f0e8cd68b9be1ee150f",
+   "status": "APPLIED",
+   "items": 26,
+   "present": 26,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "104_production_receive_batch.sql",
+   "sha256": "ce12f83d7b6da7695d0798711e90757a44baa5736a27141a6355a9144f424988",
+   "status": "APPLIED",
+   "items": 1,
+   "present": 1,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "105_vision_capture_sessions.sql",
+   "sha256": "32ac4c5ca789c50845a2ae397695fd3a28eaacad870d86df9248107ec22bb608",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 47,
+   "present": 0,
+   "absent": 45,
+   "newer": 0,
+   "older": 2,
+   "differs": 0,
+   "detail": [
+    "missing relation vision_capture_session_assets",
+    "missing relation vision_capture_sessions",
+    "missing column vision_capture_session_assets.id",
+    "missing column vision_capture_session_assets.session_id",
+    "missing column vision_capture_session_assets.business_id",
+    "missing column vision_capture_session_assets.asset_id",
+    "missing column vision_capture_session_assets.view_role",
+    "missing column vision_capture_session_assets.generation"
+   ]
+  },
+  {
+   "file": "106_vision_region_observations.sql",
+   "sha256": "2a7cd2db8b6755b3272a37413b4e1d9984dc493683aa2ea89b2ba46e6632af78",
+   "status": "MISSING",
+   "items": 35,
+   "present": 0,
+   "absent": 35,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation vision_region_observations",
+    "missing column vision_region_observations.id",
+    "missing column vision_region_observations.business_id",
+    "missing column vision_region_observations.entity_id",
+    "missing column vision_region_observations.target_type",
+    "missing column vision_region_observations.target_id",
+    "missing column vision_region_observations.line_id",
+    "missing column vision_region_observations.session_id"
+   ]
+  },
+  {
+   "file": "107_vision_region_specialist_evidence.sql",
+   "sha256": "a9103bb5815bce3069283909129d518b210cfbbd1c8dabcefd10e66de643dce2",
+   "status": "MISSING",
+   "items": 25,
+   "present": 0,
+   "absent": 25,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation vision_region_specialist_evidence",
+    "missing column vision_region_specialist_evidence.id",
+    "missing column vision_region_specialist_evidence.business_id",
+    "missing column vision_region_specialist_evidence.session_id",
+    "missing column vision_region_specialist_evidence.observation_id",
+    "missing column vision_region_specialist_evidence.revision",
+    "missing column vision_region_specialist_evidence.asset_id",
+    "missing column vision_region_specialist_evidence.generation"
+   ]
+  },
+  {
+   "file": "108_vision_motif_reference_gallery.sql",
+   "sha256": "53dd9a7933b9158bdbd908c1b09c4c1ad0710a1161f9e540255484fd997aad42",
+   "status": "MISSING",
+   "items": 58,
+   "present": 0,
+   "absent": 58,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation vision_motif_gallery_snapshots",
+    "missing relation vision_motif_references",
+    "missing relation vision_motif_review_events",
+    "missing column vision_motif_gallery_snapshots.id",
+    "missing column vision_motif_gallery_snapshots.business_id",
+    "missing column vision_motif_gallery_snapshots.checksum",
+    "missing column vision_motif_gallery_snapshots.document",
+    "missing column vision_motif_gallery_snapshots.created_by"
+   ]
+  },
+  {
+   "file": "109_vision_motif_identities.sql",
+   "sha256": "9aecf11d130ae0fcb96ae598edaa484c4e793adac218959339e3a92000d72aac",
+   "status": "MISSING",
+   "items": 81,
+   "present": 0,
+   "absent": 81,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation vision_motif_identities",
+    "missing relation vision_motif_identity_aliases",
+    "missing relation vision_motif_identity_associations",
+    "missing relation vision_motif_identity_events",
+    "missing relation vision_motif_identity_relations",
+    "missing column vision_motif_identities.id",
+    "missing column vision_motif_identities.business_id",
+    "missing column vision_motif_identities.entity_id"
+   ]
+  },
+  {
+   "file": "110_vision_evaluation_learning.sql",
+   "sha256": "691bfcacec72ed2c9c98bb49d63a6acc226ab22c7649565049750ca15860da86",
+   "status": "MISSING",
+   "items": 45,
+   "present": 0,
+   "absent": 45,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation vision_eval_manifests",
+    "missing relation vision_model_cards",
+    "missing relation vision_promotion_events",
+    "missing column vision_eval_manifests.id",
+    "missing column vision_eval_manifests.business_id",
+    "missing column vision_eval_manifests.evidence_class",
+    "missing column vision_eval_manifests.checksum",
+    "missing column vision_eval_manifests.document"
+   ]
+  },
+  {
+   "file": "111_vision_product_motif_links.sql",
+   "sha256": "54028cb1ceee0da11e0c81ede72395602fb139b7597d185ee6fbcf86dffe46f5",
+   "status": "MISSING",
+   "items": 28,
+   "present": 0,
+   "absent": 28,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation vision_product_motif_decisions",
+    "missing column vision_product_motif_decisions.id",
+    "missing column vision_product_motif_decisions.business_id",
+    "missing column vision_product_motif_decisions.entity_id",
+    "missing column vision_product_motif_decisions.product_id",
+    "missing column vision_product_motif_decisions.product_version_id",
+    "missing column vision_product_motif_decisions.attribute_type",
+    "missing column vision_product_motif_decisions.identity_id"
+   ]
+  },
+  {
+   "file": "112_vision_verified_evaluation.sql",
+   "sha256": "e1765b92590fb0fdac7ee460da21a337ef88da85503d7d7d464d264955b02621",
+   "status": "MISSING",
+   "items": 12,
+   "present": 0,
+   "absent": 12,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation vision_eval_reports",
+    "missing column vision_eval_reports.id",
+    "missing column vision_eval_reports.business_id",
+    "missing column vision_eval_reports.entity_id",
+    "missing column vision_eval_reports.manifest_id",
+    "missing column vision_eval_reports.checksum",
+    "missing column vision_eval_reports.document",
+    "missing column vision_eval_reports.created_by"
+   ]
+  },
+  {
+   "file": "113_vision_attribute_promotions.sql",
+   "sha256": "a1e880facc0bf731c277d283659eff7b40a22088f74a6609cfce6ec8e40436e1",
+   "status": "MISSING",
+   "items": 47,
+   "present": 0,
+   "absent": 47,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation vision_attribute_promotion_events",
+    "missing relation vision_attribute_promotions",
+    "missing column vision_attribute_promotion_events.id",
+    "missing column vision_attribute_promotion_events.promotion_id",
+    "missing column vision_attribute_promotion_events.business_id",
+    "missing column vision_attribute_promotion_events.sequence",
+    "missing column vision_attribute_promotion_events.state",
+    "missing column vision_attribute_promotion_events.reason"
+   ]
+  },
+  {
+   "file": "114_vision_verified_evaluation_trust.sql",
+   "sha256": "6e46944c448c7bd140bfa6f0d92ef93988b9e28d239816b40ad8eac7ac7854eb",
+   "status": "MISSING",
+   "items": 13,
+   "present": 0,
+   "absent": 13,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation vision_eval_publications",
+    "missing column vision_eval_publications.manifest_id",
+    "missing column vision_eval_publications.business_id",
+    "missing column vision_eval_publications.entity_id",
+    "missing column vision_eval_publications.registry_checksum",
+    "missing column vision_eval_publications.snapshot_id",
+    "missing column vision_eval_publications.created_by",
+    "missing column vision_eval_publications.created_at"
+   ]
+  },
+  {
+   "file": "115_vision_function_grants.sql",
+   "sha256": "1914620b6351935a32544939531668b7730fcd41100f582ef8c34904c04f6fd4",
+   "status": "NO_CATALOG_SIGNAL",
+   "items": 0,
+   "present": 0,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "116_vision_live_gallery_eligibility.sql",
+   "sha256": "993abe5f72c9b0763ccdb04629e58e1e49ab19e8e942c2487550cb065a9de55b",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function publish_motif_gallery_snapshot(uuid,uuid,text,uuid)",
+    "missing function retrieve_motif_snapshot(uuid,uuid,text,uuid,text,uuid,uuid)"
+   ]
+  },
+  {
+   "file": "117_vision_promotion_search_path.sql",
+   "sha256": "14c0fd3b4a04437272f6c25286ec13271babedbccee81a00a71523a24a043953",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function decide_motif_attribute_promotion(uuid,uuid,uuid,text,uuid,text,jsonb)",
+    "missing function request_motif_attribute_promotion(uuid,uuid,uuid,text,uuid,text,jsonb)"
+   ]
+  },
+  {
+   "file": "118_vision_snapshot_review_join.sql",
+   "sha256": "343de66a67cba6697c8ea86f1061da492e1d80bd9f84a585affcfa0cc090f441",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function publish_motif_gallery_snapshot(uuid,uuid,text,uuid)"
+   ]
+  },
+  {
+   "file": "20261120194245_purchase_receiving_completion.sql",
+   "sha256": "fae78645547338fcf9a6bbc1430697e392086d544f3c97a1b6faab7c39849d05",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 23,
+   "present": 0,
+   "absent": 20,
+   "newer": 0,
+   "older": 3,
+   "differs": 0,
+   "detail": [
+    "missing relation purchase_receiving_cancellations",
+    "missing relation purchase_receiving_events",
+    "missing column purchase_receiving_cancellations.id",
+    "missing column purchase_receiving_cancellations.business_id",
+    "missing column purchase_receiving_cancellations.purchase_id",
+    "missing column purchase_receiving_cancellations.actor_id",
+    "missing column purchase_receiving_cancellations.created_at",
+    "missing column purchase_receiving_events.id"
+   ]
+  },
+  {
+   "file": "20261120195352_purchase_return_batches.sql",
+   "sha256": "470aa0731fb602c9f04c524067650ebd23224b6acf9f87bf8d15b7cb4a5b57bb",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 21,
+   "present": 0,
+   "absent": 20,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing relation purchase_return_batches",
+    "missing relation purchase_return_cancellations",
+    "missing column purchase_return_batches.id",
+    "missing column purchase_return_batches.business_id",
+    "missing column purchase_return_batches.purchase_id",
+    "missing column purchase_return_batches.actor_id",
+    "missing column purchase_return_batches.request",
+    "missing column purchase_return_batches.response"
+   ]
+  },
+  {
+   "file": "20261120202305_purchase_financial_adjustments.sql",
+   "sha256": "0b87beb96ef655ac3ad14c60ca3af1804eaf07615c32a90ae9595a5d3310c449",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 55,
+   "present": 0,
+   "absent": 53,
+   "newer": 0,
+   "older": 2,
+   "differs": 0,
+   "detail": [
+    "missing relation purchase_amount_adjustments",
+    "missing relation purchase_financial_cancellations",
+    "missing relation purchase_supplier_credit_files",
+    "missing relation purchase_supplier_credit_notes",
+    "missing column purchase_amount_adjustments.id",
+    "missing column purchase_amount_adjustments.business_id",
+    "missing column purchase_amount_adjustments.purchase_id",
+    "missing column purchase_amount_adjustments.actor_id"
+   ]
+  },
+  {
+   "file": "20261120221005_purchase_supplier_design_grouping.sql",
+   "sha256": "b29aea1b93b89bd5e213ad34f69c87bdf037b638175cbeedcb89df6e25fea2ec",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 2,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing function preview_retail_purchase_before_article_grouping(uuid,uuid,jsonb)",
+    "older function preview_retail_purchase(uuid,uuid,jsonb)"
+   ]
+  },
+  {
+   "file": "20261120222635_purchase_retained_unit_financial_basis.sql",
+   "sha256": "7d287a59bbe52bd53ae86f543c36227489350e444107927f1da2c66497d4c12a",
+   "status": "MISSING",
+   "items": 4,
+   "present": 0,
+   "absent": 4,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function purchase_amount_correct(uuid,uuid,uuid,uuid,uuid,integer,jsonb,jsonb,jsonb)",
+    "missing function purchase_financial_state(uuid,uuid,uuid,uuid)",
+    "missing function purchase_return_availability(uuid,uuid,uuid,uuid)",
+    "missing function purchase_return_batch(uuid,uuid,uuid,uuid,uuid,date,text,jsonb,boolean,jsonb)"
+   ]
+  },
+  {
+   "file": "20261120230039_purchase_amount_accounting_export.sql",
+   "sha256": "2b02e32cd3c425c19058e44a9b03ab5c2a68a9ca0df9adf12aea44adf6bfcf1b",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function bridge_capture_purchase_adjustment()",
+    "missing function purchase_amount_accounting_states(uuid,uuid,uuid,uuid)"
+   ]
+  },
+  {
+   "file": "20261120233720_purchase_item_details_and_colours.sql",
+   "sha256": "dc40e488651780dde3c753951c1ffb15dcad1445571ee0ccca8563247b95b736",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 2,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing function purchase_item_colours(uuid,uuid,uuid,uuid,uuid)",
+    "older function share_post_purchase_legacy(uuid,uuid,uuid,jsonb,jsonb,boolean)"
+   ]
+  },
+  {
+   "file": "20261122052428_production_incremental_receipts.sql",
+   "sha256": "7f7778ceb8c6a5afe3ae6dedb57b84646b2f2b4bb8f3e29f9908f48c34fe4baa",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 4,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 2,
+   "differs": 0,
+   "detail": [
+    "older function commit_production_receive_batch(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+    "missing function commit_production_workspace_pre_incremental(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb)",
+    "older function commit_production_workspace(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb)",
+    "missing function production_incremental_receive_version()"
+   ]
+  },
+  {
+   "file": "20261122052434_production_planning_allocations.sql",
+   "sha256": "f0177716de1ac8d57f161686db4e61d6378c75e3bc052dabf1128c419d7a7601",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 6,
+   "present": 0,
+   "absent": 5,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing function plan_production_lines(uuid,uuid,uuid,uuid,uuid,text,text,text,jsonb)",
+    "older function plan_sales_order(uuid,uuid,uuid,uuid,uuid,uuid,integer,text)",
+    "missing function production_line_planning_version()",
+    "missing function production_planned_quantity(uuid,uuid,uuid,uuid)",
+    "missing function production_unplanned_demand(uuid,uuid,uuid)",
+    "missing function production_unplanned_quantity(uuid,uuid,uuid,jsonb)"
+   ]
+  },
+  {
+   "file": "20261122053021_production_transfer_completion.sql",
+   "sha256": "dbd0d18e3e5b26ebfb4d70d768107ffac64c43dccd6f2db0cfbf965c89d37088",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 2,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "older function commit_godown_transfer(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb)",
+    "missing function production_transfer_completion_version()"
+   ]
+  },
+  {
+   "file": "20261123084953_sales_v2_production_junction.sql",
+   "sha256": "85532cf4dbb563eca2221cddec547be914792526ce845d2fd145a8357287d245",
+   "status": "MISSING",
+   "items": 19,
+   "present": 0,
+   "absent": 19,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation production_plan_allocations",
+    "missing column production_plan_allocations.id",
+    "missing column production_plan_allocations.business_id",
+    "missing column production_plan_allocations.business_group_id",
+    "missing column production_plan_allocations.company_entity_id",
+    "missing column production_plan_allocations.production_order_id",
+    "missing column production_plan_allocations.production_item_id",
+    "missing column production_plan_allocations.sales_order_id"
+   ]
+  },
+  {
+   "file": "20261123085926_sales_v2_financial_events.sql",
+   "sha256": "0d5e444980269654d2b20c79e10d61b0181a0fa19b9a61438aed545b2cab0c68",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 50,
+   "present": 0,
+   "absent": 45,
+   "newer": 0,
+   "older": 5,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_adjustment_credit_allocations",
+    "missing relation sales_adjustment_credit_grants",
+    "missing relation sales_amount_adjustments",
+    "missing relation sales_v2_document_sequences",
+    "missing column sales_adjustment_credit_allocations.id",
+    "missing column sales_adjustment_credit_allocations.grant_id",
+    "missing column sales_adjustment_credit_allocations.visit_id",
+    "missing column sales_adjustment_credit_allocations.event_id"
+   ]
+  },
+  {
+   "file": "20261123085927_sales_v2_fulfilment_events.sql",
+   "sha256": "b6437aec9a79cfb0187b64c999153e385d5e8247890a6bdcda4412cc1f896906",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 81,
+   "present": 0,
+   "absent": 77,
+   "newer": 0,
+   "older": 4,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_order_advance_allocations",
+    "missing relation sales_order_advances",
+    "missing relation sales_order_fulfilment_operations",
+    "missing relation sales_order_invoice_allocations",
+    "missing relation sales_order_reservations",
+    "missing relation sales_order_source_matches",
+    "missing column sales_order_advance_allocations.id",
+    "missing column sales_order_advance_allocations.advance_id"
+   ]
+  },
+  {
+   "file": "20261123085928_sales_v2_customer_custody.sql",
+   "sha256": "0436f6712ca34c6ac0a089a0ee14fcc71aa232b6b8005807fabf63504306e7a5",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 41,
+   "present": 0,
+   "absent": 40,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_customer_custody",
+    "missing relation sales_customer_custody_events",
+    "missing relation sales_customer_service_invoices",
+    "missing column sales_customer_custody.id",
+    "missing column sales_customer_custody.business_id",
+    "missing column sales_customer_custody.business_group_id",
+    "missing column sales_customer_custody.company_entity_id",
+    "missing column sales_customer_custody.order_id"
+   ]
+  },
+  {
+   "file": "20261123085929_sales_v2_reference_versions.sql",
+   "sha256": "1968ba6264db0a8f663039cc36d9e48fb542d92ea94cbd9ca300e573368ba2ee",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 30,
+   "present": 0,
+   "absent": 29,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_order_production_impacts",
+    "missing relation sales_order_reference_assets",
+    "missing column sales_order_production_impacts.id",
+    "missing column sales_order_production_impacts.operation_id",
+    "missing column sales_order_production_impacts.order_id",
+    "missing column sales_order_production_impacts.line_id",
+    "missing column sales_order_production_impacts.allocation_id",
+    "missing column sales_order_production_impacts.production_order_id"
+   ]
+  },
+  {
+   "file": "20261123122428_sales_v2_purchase_candidate_paging.sql",
+   "sha256": "472121d60671c16d9669a2e62652e0172293db22262c4b51455fa247286dab54",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_purchase_candidates_page(uuid,uuid,uuid,uuid,uuid,uuid,uuid,text)"
+   ]
+  },
+  {
+   "file": "20261123195359_sales_v2_invoice_index.sql",
+   "sha256": "b42f93187ab15d485361a389d74da5cb4728e9581bf3bd42c61cbec2444dd726",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_invoice_index(uuid,uuid,uuid,uuid,text,text,integer,integer)"
+   ]
+  },
+  {
+   "file": "20261123203427_sales_v2_collection_documents.sql",
+   "sha256": "4ab9f4016bca9e94a241451e3cffa808a86154bc9c0c7e957381a19b57e5226d",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 18,
+   "present": 0,
+   "absent": 17,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_collection_documents",
+    "missing column sales_collection_documents.event_id",
+    "missing column sales_collection_documents.business_id",
+    "missing column sales_collection_documents.business_group_id",
+    "missing column sales_collection_documents.company_entity_id",
+    "missing column sales_collection_documents.visit_id",
+    "missing column sales_collection_documents.reference",
+    "missing column sales_collection_documents.accounting_date"
+   ]
+  },
+  {
+   "file": "20261123215819_sales_v2_order_worklist.sql",
+   "sha256": "26ba589f7e49db7c8f3d109c2e69943b24cdc8adbb4402ecf5ce5e34090a1b93",
+   "status": "MISSING",
+   "items": 3,
+   "present": 0,
+   "absent": 3,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_draft_worklist(uuid,uuid,uuid,uuid,text,integer,boolean,uuid,boolean,jsonb)",
+    "missing function sales_v2_order_work_state(uuid,uuid,uuid,uuid,uuid)",
+    "missing function sales_v2_order_worklist(uuid,uuid,uuid,uuid,text,jsonb,integer)"
+   ]
+  },
+  {
+   "file": "20261123223000_vision_independent_review_dataset.sql",
+   "sha256": "ba45bc1cc8d8cf826b6b4af248912e9ac91ce44ae6c88621c50ce4348582b563",
+   "status": "MISSING",
+   "items": 90,
+   "present": 0,
+   "absent": 90,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation vision_eval_source_events",
+    "missing relation vision_motif_review_adjudications",
+    "missing relation vision_motif_review_decisions",
+    "missing relation vision_motif_review_sessions",
+    "missing relation vision_motif_suggestion_exposures",
+    "missing column vision_eval_source_events.id",
+    "missing column vision_eval_source_events.business_id",
+    "missing column vision_eval_source_events.entity_id"
+   ]
+  },
+  {
+   "file": "20261123223154_sales_v2_exact_variant_checkout.sql",
+   "sha256": "0274a79fb89f755489d9ee0d22c34eb8459e9b2cc371a826325f5ca237d8dd07",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 3,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_variant_version()",
+    "missing function sales_visit_before_v2_variants(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+    "older function sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)"
+   ]
+  },
+  {
+   "file": "20261123224000_vision_worker_execution_evidence.sql",
+   "sha256": "1bf851c3e88dd660f5ed888474830c3f76e0d1a0f45a7cd0d1c71257298d66bf",
+   "status": "MISSING",
+   "items": 16,
+   "present": 0,
+   "absent": 16,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation vision_model_execution_evidence",
+    "missing column vision_model_execution_evidence.execution_id",
+    "missing column vision_model_execution_evidence.business_id",
+    "missing column vision_model_execution_evidence.entity_id",
+    "missing column vision_model_execution_evidence.job_id",
+    "missing column vision_model_execution_evidence.attempt",
+    "missing column vision_model_execution_evidence.observation_id",
+    "missing column vision_model_execution_evidence.revision"
+   ]
+  },
+  {
+   "file": "20261123233955_sales_v2_initial_order_advance.sql",
+   "sha256": "63ae06e7d0a4fce4600ff680993240fe897be4762e1799b88c6d2344810c4dd0",
+   "status": "MISSING",
+   "items": 10,
+   "present": 0,
+   "absent": 10,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_order_initial_receipt_operations",
+    "missing column sales_order_initial_receipt_operations.business_id",
+    "missing column sales_order_initial_receipt_operations.operation_id",
+    "missing column sales_order_initial_receipt_operations.actor_id",
+    "missing column sales_order_initial_receipt_operations.order_id",
+    "missing column sales_order_initial_receipt_operations.request",
+    "missing column sales_order_initial_receipt_operations.result",
+    "missing column sales_order_initial_receipt_operations.created_at"
+   ]
+  },
+  {
+   "file": "20261123235900_security_client_role_baseline.sql",
+   "sha256": "c32e99f3c8174851b2b944034c6de891aff01b2dc7160830c3797831dca2cfdd",
+   "status": "NO_CATALOG_SIGNAL",
+   "items": 0,
+   "present": 0,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "20261124002517_sales_v2_receipt_price_binding.sql",
+   "sha256": "c877df1eb2df9d55e4f7e8820cc13b9b6fdaa40216c6d4a0d4951c41d079ad44",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function retail_stock_rows_v2(uuid,uuid,uuid,uuid,text)",
+    "missing function sales_v2_check_receipt_price()"
+   ]
+  },
+  {
+   "file": "20261124004435_sales_v2_initial_receipt_date_boundary.sql",
+   "sha256": "72c5bec988b05ccdfff0d584aa376de968025034d7edc5ce525f841bdf034527",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+    "missing function sales_v2_order_with_initial_advance(uuid,uuid,uuid,uuid,uuid,jsonb)"
+   ]
+  },
+  {
+   "file": "20261124010020_sales_v2_order_attachments.sql",
+   "sha256": "6359d1b2513adcd57b9c5e37218e7913ea4094172e150098bb1cef218ab411c7",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 29,
+   "present": 0,
+   "absent": 28,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_order_attachment_claims",
+    "missing relation sales_order_attachments",
+    "missing column sales_order_attachment_claims.order_id",
+    "missing column sales_order_attachment_claims.line_id",
+    "missing column sales_order_attachment_claims.asset_id",
+    "missing column sales_order_attachment_claims.first_revision",
+    "missing column sales_order_attachment_claims.created_at",
+    "missing column sales_order_attachments.id"
+   ]
+  },
+  {
+   "file": "20261124010625_sales_v2_optional_receipt_reference.sql",
+   "sha256": "784203667b10afa94cf8448ff6f5c706f6d4bad9310cae09251421904ad16552",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)"
+   ]
+  },
+  {
+   "file": "20261124011425_sales_v2_kept_unit_corrections.sql",
+   "sha256": "b5e3f2f7847ae68e8afab89023ee9a7b116fd01a5c6d6c602443d3fb1269c02d",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 9,
+   "present": 0,
+   "absent": 7,
+   "newer": 0,
+   "older": 2,
+   "differs": 0,
+   "detail": [
+    "older function capture_sales_return_tax()",
+    "older function sales_refund_obligation(uuid,uuid,uuid,uuid,uuid,numeric,text)",
+    "missing function sales_v2_adjust_amount(uuid,uuid,uuid,uuid,uuid,uuid,jsonb,jsonb)",
+    "missing function sales_v2_financial_state(uuid,uuid,uuid,uuid,uuid)",
+    "missing function sales_v2_remaining_basis(uuid,uuid,uuid,uuid,uuid)",
+    "missing function sales_v2_return_line_amount(uuid,uuid,uuid,uuid,uuid,uuid,numeric)",
+    "missing function sales_v2_tax_components(jsonb,uuid)",
+    "missing function sales_visit_before_v2_finance(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)"
+   ]
+  },
+  {
+   "file": "20261124012836_sales_v2_order_plan_overview.sql",
+   "sha256": "1122a7fdc4addc49b71b38eccd5859d136b4a531c611af70ed676b75973c4c5b",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function production_source_plan_page(uuid,uuid,uuid,uuid,uuid,integer)",
+    "missing function sales_v2_order_overview(uuid,uuid,uuid,uuid,uuid)"
+   ]
+  },
+  {
+   "file": "20261124015755_sales_v2_planned_instruction_snapshot.sql",
+   "sha256": "5f84fed197b0a54352855729e376dfb01e58131cb3f794827f31cd74254830aa",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function plan_production_lines(uuid,uuid,uuid,uuid,uuid,text,text,text,jsonb)",
+    "missing function production_planned_instruction_version()"
+   ]
+  },
+  {
+   "file": "20261124023934_more_approved_business_details.sql",
+   "sha256": "24d2ab1bd16168caacf163104338fcbcf6d56efbf235a85be74b58be8da74554",
+   "status": "MISSING",
+   "items": 15,
+   "present": 0,
+   "absent": 15,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation business_profile_operations",
+    "missing column business_groups.details_revision",
+    "missing column business_profile_operations.business_id",
+    "missing column business_profile_operations.operation_id",
+    "missing column business_profile_operations.actor_id",
+    "missing column business_profile_operations.company_entity_id",
+    "missing column business_profile_operations.request",
+    "missing column business_profile_operations.before_value"
+   ]
+  },
+  {
+   "file": "20261124024215_more_read_models.sql",
+   "sha256": "e246abdd9baee225353d613c2900fea94b2bbede7a314c79a71a6aa51541aa13",
+   "status": "MISSING",
+   "items": 8,
+   "present": 0,
+   "absent": 8,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function more_employee_history(uuid,uuid,uuid,integer)",
+    "missing function more_location_stock(uuid,uuid,uuid,text,integer)",
+    "missing function more_movement_history(uuid,uuid,uuid,uuid,text,integer)",
+    "missing function more_production_register(uuid,uuid,uuid,text,text,integer)",
+    "missing function more_sales_invoices(uuid,uuid,uuid,text,integer)",
+    "missing function more_stock_journey(uuid,uuid,uuid)",
+    "missing function more_variant_facts(uuid,uuid,uuid)",
+    "missing function more_worker_records(uuid,uuid,uuid,integer)"
+   ]
+  },
+  {
+   "file": "20261124025802_sales_v2_cancellation_review.sql",
+   "sha256": "4f9178fd4d1077da07b060f45687a4d8fbb92e2d0c0b448daf20b939d2b3c500",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 3,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "older function sales_order_command(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+    "missing function sales_v2_cancellation_review(uuid,uuid,uuid,uuid,uuid)",
+    "missing function sales_v2_cancellation_version()"
+   ]
+  },
+  {
+   "file": "20261124030026_more_contact_audit.sql",
+   "sha256": "13efc2cbe68fe90e73a80bdc6985bc2fa604d3dcc90bec905788f941f18d2634",
+   "status": "MISSING",
+   "items": 14,
+   "present": 0,
+   "absent": 14,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation more_contact_operations",
+    "missing column external_parties.supplier_code",
+    "missing column more_contact_operations.business_id",
+    "missing column more_contact_operations.operation_id",
+    "missing column more_contact_operations.actor_id",
+    "missing column more_contact_operations.company_entity_id",
+    "missing column more_contact_operations.party_id",
+    "missing column more_contact_operations.request"
+   ]
+  },
+  {
+   "file": "20261124032337_sales_v2_fulfilment_source_projection.sql",
+   "sha256": "2556f50cabf2666697afad8506826b563260dab4f358f96d3ffa372a56b7e72b",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_order_fulfilment(uuid,uuid,uuid,uuid,uuid)",
+    "missing function sales_v2_order_invoice_page(uuid,uuid,uuid,uuid,uuid,integer)"
+   ]
+  },
+  {
+   "file": "20261124033122_more_future_price_guard.sql",
+   "sha256": "35f81070b3d49b572931816027e391227d27b167399a0dc27e94e7c1811b7c8e",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 2,
+   "present": 0,
+   "absent": 0,
+   "newer": 0,
+   "older": 2,
+   "differs": 0,
+   "detail": [
+    "older function item_master_command_before_code(uuid,uuid,uuid,uuid,uuid,jsonb)",
+    "older function item_master_context(uuid,uuid,uuid,uuid)"
+   ]
+  },
+  {
+   "file": "20261124040914_sales_v2_handover_confirmation.sql",
+   "sha256": "ceda82abd65d392e47126ea4244af770f66e1b6b7357ac712961979ab46e8002",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_handover_confirmation_version()",
+    "missing function sales_visit_before_v2_fulfilment(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)"
+   ]
+  },
+  {
+   "file": "20261124044756_sales_v2_held_delivery_choice.sql",
+   "sha256": "bf0c3f2389dbc5bab18e33006d8465abafe2ade7c75d95a8851d38e4fe51854f",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+    "missing function sales_v2_held_delivery_choice_version()"
+   ]
+  },
+  {
+   "file": "20261124050104_sales_v2_reservation_balances.sql",
+   "sha256": "075a5cb875134e20d08cfcab5b9e505121bbcae6d939202e8c49dcd43a628bb0",
+   "status": "MISSING",
+   "items": 8,
+   "present": 0,
+   "absent": 8,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing column sales_order_reservations.invoiced_quantity",
+    "missing function sales_order_before_v2_references(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+    "missing function sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+    "missing function sales_v2_order_fulfilment(uuid,uuid,uuid,uuid,uuid)",
+    "missing function sales_v2_order_overview(uuid,uuid,uuid,uuid,uuid)",
+    "missing function sales_v2_order_work_state(uuid,uuid,uuid,uuid,uuid)",
+    "missing function sales_v2_reservation_balance_version()",
+    "missing function sales_visit_before_v2_custody(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)"
+   ]
+  },
+  {
+   "file": "20261124051529_sales_v2_order_advance_ledger.sql",
+   "sha256": "4b6a8f9938314a1322e3ee0ce2da0e64d4846b24fcb57d629166e9963522aecf",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_order_advance_page(uuid,uuid,uuid,uuid,uuid,integer)"
+   ]
+  },
+  {
+   "file": "20261124053318_sales_v2_reserved_checkout_guards.sql",
+   "sha256": "d5227d3b9e4ac21a3c332d9d6e48bf49677aafce9a4fea2fa5b043aafc75a8a5",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_order_fulfilment(uuid,uuid,uuid,uuid,uuid)",
+    "missing function sales_visit_before_v2_custody(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)"
+   ]
+  },
+  {
+   "file": "20261124054558_sales_v2_quantity_unit_aliases.sql",
+   "sha256": "0fa46309824347753f8f99b40056bf79c6ef06ed3dd94b0987874b0c6411d152",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 9,
+   "present": 0,
+   "absent": 8,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing function plan_production_lines(uuid,uuid,uuid,uuid,uuid,text,text,text,jsonb)",
+    "missing function production_plan_allocation_guard()",
+    "missing function sales_order_before_v2_fulfilment(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+    "missing function sales_v2_fulfilment_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
+    "missing function sales_v2_order_fulfilment(uuid,uuid,uuid,uuid,uuid)",
+    "missing function sales_v2_order_work_state(uuid,uuid,uuid,uuid,uuid)",
+    "missing function sales_v2_quantity_unit(text)",
+    "missing function sales_visit_before_v2_custody(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)"
+   ]
+  },
+  {
+   "file": "20261124061409_sales_v2_order_piece_paging.sql",
+   "sha256": "64dbfbe59e7a38a67b0a3dcfb4648b23f5e78a73c37af9eca7d3382035bed60b",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_order_fulfilment(uuid,uuid,uuid,uuid,uuid)",
+    "missing function sales_v2_order_pieces_page(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,uuid,integer,integer,text)"
+   ]
+  },
+  {
+   "file": "20261124064044_sales_v2_optional_refund_reference.sql",
+   "sha256": "2af485a397dd203536552e063dd5ee04f205f16cab728557537f2696e9392b68",
+   "status": "MISSING",
+   "items": 3,
+   "present": 0,
+   "absent": 3,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_adjust_amount(uuid,uuid,uuid,uuid,uuid,uuid,jsonb,jsonb)",
+    "missing function sales_v2_optional_refund_reference_version()",
+    "missing function sales_visit_before_v2_fulfilment(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)"
+   ]
+  },
+  {
+   "file": "20261124064921_production_stock_security_remediation.sql",
+   "sha256": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930",
+   "status": "NO_CATALOG_SIGNAL",
+   "items": 0,
+   "present": 0,
+   "absent": 0,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": []
+  },
+  {
+   "file": "20261124064935_sales_v2_return_documents.sql",
+   "sha256": "602d0987d31cbda91570321d304237ad4243ddf34821f95a52e4354019389206",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 34,
+   "present": 0,
+   "absent": 32,
+   "newer": 0,
+   "older": 2,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_refund_documents",
+    "missing relation sales_return_documents",
+    "missing column sales_refund_documents.operation_id",
+    "missing column sales_refund_documents.business_id",
+    "missing column sales_refund_documents.business_group_id",
+    "missing column sales_refund_documents.company_entity_id",
+    "missing column sales_refund_documents.visit_id",
+    "missing column sales_refund_documents.payable_id"
+   ]
+  },
+  {
+   "file": "20261124072348_purchase_supplier_creation.sql",
+   "sha256": "4ef6faead9de37c4940c25edc67e58629441c70101d689bcceab86500ac4e7cd",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function purchase_create_supplier(uuid,uuid,uuid,uuid,text,text,text,text)"
+   ]
+  },
+  {
+   "file": "20261124072533_sales_v2_aftercare_source_identity.sql",
+   "sha256": "f4533348283dd2476c1cacb1418c1ee470f271af67f06c45244bd925e9177c84",
+   "status": "MISSING",
+   "items": 37,
+   "present": 0,
+   "absent": 37,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_store_credit_document_allocations",
+    "missing relation sales_store_credit_document_grants",
+    "missing relation sales_store_credit_documents",
+    "missing column sales_store_credit_document_allocations.event_id",
+    "missing column sales_store_credit_document_allocations.grant_id",
+    "missing column sales_store_credit_document_allocations.document_event_id",
+    "missing column sales_store_credit_document_allocations.target_visit_id",
+    "missing column sales_store_credit_document_allocations.amount"
+   ]
+  },
+  {
+   "file": "20261124073226_purchase_credit_evidence_targets.sql",
+   "sha256": "f2e35535e3f895019520906fe14ca1e6e9669a366f5ff45f53736ceea3db8f3f",
+   "status": "MISSING",
+   "items": 3,
+   "present": 0,
+   "absent": 3,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing column purchase_supplier_credit_files.adjustment_id",
+    "missing column purchase_supplier_credit_notes.adjustment_id",
+    "missing function purchase_supplier_credit_link(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)"
+   ]
+  },
+  {
+   "file": "20261124073300_production_preferred_worker_plan.sql",
+   "sha256": "57bac942b77a286ba5fbe0c84608b4054b04ec81a280137f05631a7a9d8436cc",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function plan_production_lines(uuid,uuid,uuid,uuid,uuid,text,text,text,jsonb)",
+    "missing function production_planned_assignment_version()"
+   ]
+  },
+  {
+   "file": "20261124075506_sales_v2_customer_custody_receipts.sql",
+   "sha256": "db28dd56d328332893402aeda66e0f84a507391e51b75143b3f629aaa7f0d1e0",
+   "status": "MISSING",
+   "items": 15,
+   "present": 0,
+   "absent": 15,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_customer_custody_issue_receipts",
+    "missing column sales_customer_custody_issue_receipts.id",
+    "missing column sales_customer_custody_issue_receipts.business_id",
+    "missing column sales_customer_custody_issue_receipts.company_entity_id",
+    "missing column sales_customer_custody_issue_receipts.custody_id",
+    "missing column sales_customer_custody_issue_receipts.reference",
+    "missing column sales_customer_custody_issue_receipts.source_type",
+    "missing column sales_customer_custody_issue_receipts.snapshot"
+   ]
+  },
+  {
+   "file": "20261124080359_sales_v2_checkout_collection_documents.sql",
+   "sha256": "2dd76f0e02ae1e08ea5dad88db256fbd2b0130c031efd2c670e3b571fc99bce6",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_capture_checkout_collection(uuid,uuid,uuid,uuid,uuid,jsonb)",
+    "missing function sales_visit_before_v2_fulfilment(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)"
+   ]
+  },
+  {
+   "file": "20261124081955_sales_v2_customer_account_projection.sql",
+   "sha256": "d07f6aeb3d54bcc30016a8d9717a6655091107bfff1278cf7b90652dd3cb3ff3",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 2,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing function party_account_before_v2_source_projection(uuid,uuid,uuid,uuid,uuid,text,integer)",
+    "older function party_account_read(uuid,uuid,uuid,uuid,uuid,text,integer)"
+   ]
+  },
+  {
+   "file": "20261124082744_sales_v2_invoice_index_adjustment_source.sql",
+   "sha256": "8b1c49158548884b5ac9a14b8c81943c90e02d85fbe1161f9d0eeba7c66f7d3d",
+   "status": "MISSING",
+   "items": 2,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_invoice_index_before_adjustment_source(uuid,uuid,uuid,uuid,text,text,integer,integer)",
+    "missing function sales_v2_invoice_index(uuid,uuid,uuid,uuid,text,text,integer,integer)"
+   ]
+  },
+  {
+   "file": "20261124093950_sales_v2_source_comparison_reads.sql",
+   "sha256": "ecb7f138906fc3da6a906f1b05128c0300501418559866f0356f2018dda981fa",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_purchase_unavailable_page(uuid,uuid,uuid,uuid,uuid,uuid,uuid,text)"
+   ]
+  },
+  {
+   "file": "20261124095034_production_reviewed_output_identities.sql",
+   "sha256": "48340c5ee0994269d8db3a773ccacc0d5e1e060ef273ee5f69c6c4b5d651c3e8",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 3,
+   "present": 0,
+   "absent": 2,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing function commit_production_workspace_pre_reviewed_outputs(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb)",
+    "older function commit_production_workspace(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb)",
+    "missing function production_reviewed_outputs_version()"
+   ]
+  },
+  {
+   "file": "20261124100639_production_execution_attachments.sql",
+   "sha256": "3d9e95ab68655c3b40ecccaf7dbf058ae1080f368c5834253a69880139754336",
+   "status": "MISSING",
+   "items": 21,
+   "present": 0,
+   "absent": 21,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation production_execution_attachment_claims",
+    "missing relation production_execution_attachment_uploads",
+    "missing column production_execution_attachment_claims.business_id",
+    "missing column production_execution_attachment_claims.business_group_id",
+    "missing column production_execution_attachment_claims.company_entity_id",
+    "missing column production_execution_attachment_claims.production_order_id",
+    "missing column production_execution_attachment_claims.production_item_id",
+    "missing column production_execution_attachment_claims.asset_id"
+   ]
+  },
+  {
+   "file": "20261124110444_sales_v2_worklist_reservation_projection.sql",
+   "sha256": "d6c5c177f0f20cc09fb800b0adf41dc0b27bea8752dd7aa6c8bd6b81b21690a4",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_order_work_state(uuid,uuid,uuid,uuid,uuid)"
+   ]
+  },
+  {
+   "file": "20261124125013_sales_customer_service_worklist.sql",
+   "sha256": "1311d680f23600357a12b04cf7c33f9da6ecc31e7a470e9de65239c5ce5ff6d5",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_service_worklist(uuid,uuid,uuid,uuid,text,jsonb,integer)"
+   ]
+  },
+  {
+   "file": "20261124213808_sales_v2_order_link_guard_reconciliation.sql",
+   "sha256": "9bc2509ffd246bc3e77571105add07bb490f4764e9c94c41d633717ba0e06348",
+   "status": "MISSING",
+   "items": 3,
+   "present": 0,
+   "absent": 3,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function sales_v2_order_invoice_quantity_guard()",
+    "missing function sales_v2_order_link_immutable_guard()",
+    "missing function sales_v2_source_match_quantity_unit_guard()"
+   ]
+  },
+  {
+   "file": "20261124213943_sales_v2_advance_aftercare.sql",
+   "sha256": "8af8d472290870c5e00ba651d3a009e9722e31ce9375360d51b19a0fb761ae2a",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 61,
+   "present": 0,
+   "absent": 60,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_advance_aftercare_operations",
+    "missing relation sales_advance_credit_allocations",
+    "missing relation sales_advance_refund_payments",
+    "missing relation sales_advance_resolutions",
+    "missing column sales_advance_aftercare_operations.id",
+    "missing column sales_advance_aftercare_operations.business_id",
+    "missing column sales_advance_aftercare_operations.company_entity_id",
+    "missing column sales_advance_aftercare_operations.order_id"
+   ]
+  },
+  {
+   "file": "20261124214554_sales_v2_source_lot_reservations.sql",
+   "sha256": "bc3e8cf37768bfa86fcdd8229d4d15c46e1957ac91dbad688bdda5f9640df809",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 19,
+   "present": 0,
+   "absent": 18,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_order_source_lot_splits",
+    "missing column sales_order_source_lot_splits.stock_id",
+    "missing column sales_order_source_lot_splits.parent_stock_id",
+    "missing column sales_order_source_lot_splits.match_id",
+    "missing column sales_order_source_lot_splits.operation_id",
+    "missing column sales_order_source_lot_splits.quantity",
+    "missing column sales_order_source_lot_splits.parent_snapshot",
+    "missing column sales_order_source_lot_splits.created_by"
+   ]
+  },
+  {
+   "file": "20261124215002_sales_v2_return_balance_first.sql",
+   "sha256": "17266e0e22e1c97b446cf09007c585e29cdf3aacf36ab61f23ce7e1c8e2f001d",
+   "status": "PARTIAL_OR_DRIFT",
+   "items": 19,
+   "present": 0,
+   "absent": 18,
+   "newer": 0,
+   "older": 1,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_return_financial_allocations",
+    "missing column sales_return_financial_allocations.event_id",
+    "missing column sales_return_financial_allocations.business_id",
+    "missing column sales_return_financial_allocations.company_entity_id",
+    "missing column sales_return_financial_allocations.visit_id",
+    "missing column sales_return_financial_allocations.due_before",
+    "missing column sales_return_financial_allocations.return_value",
+    "missing column sales_return_financial_allocations.balance_reduction"
+   ]
+  },
+  {
+   "file": "20261124220511_sales_v2_advance_management_transfers.sql",
+   "sha256": "d63a77114671ecc2e4d6b9c75579d7c5234a334c58df3ebe1391e59a392be6fe",
+   "status": "MISSING",
+   "items": 48,
+   "present": 0,
+   "absent": 48,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation sales_advance_management_operations",
+    "missing relation sales_advance_management_parts",
+    "missing relation sales_advance_management_results",
+    "missing relation sales_advance_transfers",
+    "missing column sales_advance_management_operations.id",
+    "missing column sales_advance_management_operations.business_id",
+    "missing column sales_advance_management_operations.business_group_id",
+    "missing column sales_advance_management_operations.company_entity_id"
+   ]
+  },
+  {
+   "file": "20261125001156_purchase_atomic_return_financial_fence.sql",
+   "sha256": "3e5dd0318f3906d20ebf6319c17ef64a5aff8184f51a02c5435519e408e74ccc",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function purchase_return_batch(uuid,uuid,uuid,uuid,uuid,date,text,jsonb,boolean,jsonb)"
+   ]
+  },
+  {
+   "file": "20261125024447_production_transfer_search.sql",
+   "sha256": "5eb1599c90e3a6db87c5a17c1929f60e9927fe4b2cbcfeba19b5f0775e13a39b",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function production_transfer_search(uuid,uuid,uuid,text,text,integer)"
+   ]
+  },
+  {
+   "file": "20261125032830_production_order_progress_reads.sql",
+   "sha256": "a1a4f9fce08c49400d1ffd7747c549605f7bd8aa7af394aa93d6e952f2381968",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function production_order_progress_page(uuid,uuid,uuid,uuid,text,text,integer)"
+   ]
+  },
+  {
+   "file": "20261125035549_production_private_plan_media.sql",
+   "sha256": "986b8c2bfafe7a48d8ae555f0aad4a85da07a9dc92e4221f27fb5cd2b594b962",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing policie media_assets.production_plan_media_api_only"
+   ]
+  },
+  {
+   "file": "20261125040344_production_transfer_private_evidence.sql",
+   "sha256": "9b5eaba56cd0faae5dcb9edd6aeff96625b53a768b36592c8ded3dab4b4ee872",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing policie media_assets.production_transfer_media_api_only"
+   ]
+  },
+  {
+   "file": "20261125041621_production_bounded_demand_reads.sql",
+   "sha256": "32b12be65fa38b41fddb2792f5d1996c38f4859f4ed988fee3ffcd1f56c45be9",
+   "status": "MISSING",
+   "items": 1,
+   "present": 0,
+   "absent": 1,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function production_demand_page(uuid,uuid,uuid,uuid,text,integer)"
+   ]
+  },
+  {
+   "file": "20261125050958_production_order_amendments.sql",
+   "sha256": "d31ade82f1893b575b66807de6ee9528ec0ced449786b9d46f0705bd08586ffe",
+   "status": "MISSING",
+   "items": 45,
+   "present": 0,
+   "absent": 45,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing relation production_change_reissues",
+    "missing relation production_change_requests",
+    "missing relation production_change_responses",
+    "missing relation production_order_revisions",
+    "missing column production_change_reissues.request_id",
+    "missing column production_change_reissues.piece_barcode",
+    "missing column production_change_reissues.job_id",
+    "missing column production_change_reissues.created_at"
+   ]
+  },
+  {
+   "file": "20261125061724_sales_v2_approved_production_edits.sql",
+   "sha256": "e39a0d3a1777de1b126f919f154c3defb63ee53783008fd00ebc5ea70da7c423",
+   "status": "MISSING",
+   "items": 3,
+   "present": 0,
+   "absent": 3,
+   "newer": 0,
+   "older": 0,
+   "differs": 0,
+   "detail": [
+    "missing function production_allocation_edit_guard()",
+    "missing function production_plan_allocation_guard()",
+    "missing function production_reconcile_approved_edit(production_orders,production_orders)"
+   ]
+  }
+ ],
+ "stock": {
+  "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+  "owner": "postgres",
+  "config": [
+   "search_path=public"
+  ],
+  "bodyMd5": "c7fa1b6127200d495808b6e7fb565331",
+  "definer": true,
+  "signature": "apply_stock_delta(uuid,uuid,uuid,numeric,text[],text,uuid,text,text,numeric)",
+  "anonExecute": true,
+  "definitionMd5": "28f09885289d5b0957194864e65163ee",
+  "publicExecute": false,
+  "serviceExecute": true,
+  "authenticatedExecute": true
+ },
+ "views": [
+  {
+   "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+   "kind": "v",
+   "name": "product_current_status_view",
+   "owner": "postgres",
+   "columns": [
+    {
+     "acl": null,
+     "name": "product_id",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "title",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "status",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "current_entity_id",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "current_entity_name",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "current_location_id",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "current_location_name",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "latest_movement_id",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "latest_movement_type",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "latest_movement_at",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    }
+   ],
+   "options": null,
+   "anonSelect": true,
+   "publicSelect": false,
+   "definitionMd5": "78d73e5d8e8f99862a648cb457482c52",
+   "serviceSelect": true,
+   "anonAnyColumnSelect": true,
+   "authenticatedSelect": true,
+   "authenticatedAnyColumnSelect": true
+  },
+  {
+   "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+   "kind": "v",
+   "name": "stock_by_location_view",
+   "owner": "postgres",
+   "columns": [
+    {
+     "acl": null,
+     "name": "location_id",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "location_name",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "location_type",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "company_entity_id",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "product_count",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "total_quantity",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    },
+    {
+     "acl": null,
+     "name": "warning_count",
+     "anonSelect": true,
+     "serviceSelect": true,
+     "authenticatedSelect": true
+    }
+   ],
+   "options": null,
+   "anonSelect": true,
+   "publicSelect": false,
+   "definitionMd5": "96dba379109448c9c8d76c558f3e2ad8",
+   "serviceSelect": true,
+   "anonAnyColumnSelect": true,
+   "authenticatedSelect": true,
+   "authenticatedAnyColumnSelect": true
+  }
+ ],
+ "candidateRecorded": false
+}

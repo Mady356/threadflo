@@ -1,0 +1,40 @@
+Output format is unaligned.
+== client roles with any privilege on a public table lacking RLS
+relname|rolname|string_agg
+(0 rows)
+== views readable by client roles without security_invoker
+relname|rolname
+(0 rows)
+== SECURITY DEFINER functions executable by client roles
+oid|rolname
+vision_business_id()|anon
+vision_business_id()|authenticated
+current_auth_business_ids()|anon
+current_auth_business_ids()|authenticated
+current_business_group_ids()|anon
+current_business_group_ids()|authenticated
+user_can_access_business_group(uuid)|anon
+user_can_access_business_group(uuid)|authenticated
+bridge_is_member(uuid)|anon
+bridge_is_member(uuid)|authenticated
+rls_auto_enable()|anon
+rls_auto_enable()|authenticated
+(12 rows)
+== #37 guarantees
+?column?|has_function_privilege|has_function_privilege|has_function_privilege
+apply_stock_delta anon/auth/service|f|f|t
+(1 row)
+v|anon|anon_col|auth|invoker
+stock_by_location_view|f|f|f|true
+product_current_status_view|f|f|f|true
+(2 rows)
+== default privileges for future public objects
+owner|defaclobjtype|defaclacl
+postgres|S|{postgres=rwU/postgres,service_role=rwU/postgres}
+postgres|f|{postgres=X/postgres}
+postgres|f|{postgres=X/postgres,service_role=X/postgres}
+postgres|r|{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}
+supabase_admin|S|{postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}
+supabase_admin|f|{postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}
+supabase_admin|r|{postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}
+(7 rows)
