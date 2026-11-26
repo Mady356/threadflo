@@ -1,0 +1,4 @@
+PASS cart presentation keeps exact identities and separate size, SO-demand allocation and handover groups; same variant can display quantity two without duplicating a barcode.
+PASS Sales worklist SQL: filtering before paging, 40/remaining pages, literal search, creation/due/customer order, date range, single-use inventory pools, exact variant/unit/QC/customer ownership, one godown versus explicit partial, scope/default-deny and no write-side effects.
+PASS private parked draft worklist: 25/7 pages, counts without documents, current/active/issued/other-employee exclusions, old-draft recovery, literal search, source-scoped retained status, customer-safe rename/replay/stale guard, discard/restore and no stock or receipts.
+PASS exact-variant checkout: size/unit mismatch atomic rollback, successful exact stock issue, immutable replay after metadata changes, no duplicate sale and private legacy boundary revoked.

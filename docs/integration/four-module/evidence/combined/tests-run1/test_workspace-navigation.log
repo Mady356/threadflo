@@ -1,0 +1,2 @@
+Last screen: employee/business isolation, internal destinations and action/secret stripping passed.
+Inline transfer engine: one multi-item batch, quantities/identity/reservations preserved, invalid and duplicate batches rejected.

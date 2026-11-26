@@ -1,0 +1,10 @@
+PASS vision capture policy
+PASS create and resume, idempotency scope
+PASS invalid, wrong business, entity, target and line assets
+PASS stored views, retake preserves original, duplicate asset, stale revision
+PASS unauthorized exception, one fold prompt, stranger denied
+PASS submit with unverified coverage, duplicate submission, one job
+PASS human review survives worker publication
+PASS invoice rejection, direct product photo, bound draft, wrong product
+PASS stale publication, no capture_runs rewrite, authenticated insert denied
+PASS eight session routes refuse work when the operational backend is not configured

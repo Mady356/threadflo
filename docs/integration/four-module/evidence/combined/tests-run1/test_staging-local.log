@@ -1,0 +1,90 @@
+
+  scripts/.staging-local.bundle.mjs  11.1kb
+
+⚡ Done in 11ms
+PASS  apply 001_initial_schema.sql
+PASS  apply 002_product_os_erp_modules.sql
+PASS  apply 003_os_first_workflow.sql
+PASS  apply 004_backend_data_backbone.sql
+PASS  apply 005_business_native_documents.sql
+PASS  apply 006_person_passport.sql
+PASS  apply 007_auth_business_profiles.sql
+PASS  apply 008_accounting_integrations.sql
+PASS  apply 009_vision_review.sql
+PASS  apply 010_owner_decisions.sql
+PASS  apply 011_ai_conversations.sql
+PASS  apply 012_operational_cutover.sql
+PASS  apply 013_demo_seed_snapshots.sql
+PASS  apply 014_operational_schema_compat.sql
+PASS  apply 015_fix_stock_delta_move.sql
+FAIL  apply 016_visual_decomposition.sql — 016_visual_decomposition.sql#1: extension "vector" is not available
+{
+  "ok": false,
+  "cases": [
+    {
+      "name": "apply 001_initial_schema.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 002_product_os_erp_modules.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 003_os_first_workflow.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 004_backend_data_backbone.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 005_business_native_documents.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 006_person_passport.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 007_auth_business_profiles.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 008_accounting_integrations.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 009_vision_review.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 010_owner_decisions.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 011_ai_conversations.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 012_operational_cutover.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 013_demo_seed_snapshots.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 014_operational_schema_compat.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 015_fix_stock_delta_move.sql",
+      "ok": true
+    },
+    {
+      "name": "apply 016_visual_decomposition.sql",
+      "ok": false,
+      "detail": "016_visual_decomposition.sql#1: extension \"vector\" is not available"
+    }
+  ]
+}

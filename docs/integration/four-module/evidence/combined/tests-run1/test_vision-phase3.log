@@ -1,0 +1,6 @@
+PASS colour proposal, duplicate cache, and unsupported pattern and border tasks
+PASS motif ranking abstains and hides another business
+EXAMPLE {"colour":{"status":"observed","lab":{"L":38.69,"a":56.4,"b":28.817},"hex":"#b02030","physicalFabricColour":"unknown"},"motif":{"status":"no_reliable_match","top":{"id":"fixture-near","label":"keyless near field","cosine":0.9998014390993987,"provisional":true},"identityAccepted":false,"gallery":"threadflo.saree-motif-gallery@keyless-fixture-v1"},"feature":{"model":"threadflo.dinov2-vits14-384@1.0.0","source":"keyless-fixture","preprocess":"imagenet-resize-224-bicubic@1.0.0"}}
+PASS stale, removed, cross-tenant, and invalid region scope
+PASS model mismatch, gallery mismatch, and missing model
+PASS specialist persistence, replay, stale source, scope, tenant, and draft privacy

@@ -1,0 +1,14 @@
+TypeError: Invalid URL
+    at new URL (node:internal/url:827:25)
+    at main (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/more-catalogue-projection-tests.ts:8:16)
+    at assert (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/more-catalogue-projection-tests.ts:41:1)
+    at Object.<anonymous> (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/more-catalogue-projection-tests.ts:41:63)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14)
+    at Object.transformer (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/node_modules/tsx/dist/register-BOkp8V6j.cjs:9:3176)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Module._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24) {
+  code: 'ERR_INVALID_URL',
+  input: ''
+}

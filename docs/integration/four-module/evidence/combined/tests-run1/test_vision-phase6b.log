@@ -1,0 +1,24 @@
+PASS passport projection, review/clear/reject separation, atomic colour batch, original/identity retention, retry replay, stale revision rejection and overlapping stock buckets.
+PASS Phase 6B flag is off by default and separate from the Phase 6A flag
+PASS only vocabulary values for motif.family and pattern.family on a real component and region of the profile pass; UUIDs, names, other fields and invalid combinations are refused
+PASS approval and reversal are ordinary Passport reviews: staff-observed, attributable, replay-safe, and reversal refuses a field that changed since
+PASS status follows the Passport's accepted value: unrelated edits keep it applied, a replacement or clear supersedes it, and stale evidence on a still-accepted value needs review
+PASS the Phase 6B code path writes Passports only through applyPassportReview and save_clothing_profile, with no operational write and no model acceptance
+PASS passport projection, review/clear/reject separation, atomic colour batch, original/identity retention, retry replay, stale revision rejection and overlapping stock buckets.
+AssertionError [ERR_ASSERTION]: Capture storage unavailable. Check migration 030 and retry; the original is not replaced.
+
+503 !== 409
+
+    at Object.<anonymous> (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/vision-phase6b-integration-tests.ts:107:152)
+    at expectedException (node:assert:576:17)
+    at expectsError (node:assert:701:21)
+    at Function.rejects (node:assert:767:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async main (/Users/maadhavangupta/Downloads/CS/threadflo/.claude/worktrees/four-module/scripts/vision-phase6b-integration-tests.ts:114:3) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 503,
+  expected: 409,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

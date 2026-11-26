@@ -1,0 +1,18 @@
+  ✓ setup: Cloud number registered for its business only, rules gated on approved templates, workers connected with recorded consent
+[production] communications hand-off deferred to sweep {
+  operation: '1df23270-a310-412f-87b3-5fea7f0e9e23',
+  error: 'comms storage down'
+}
+  ✓ A: one recorded issue → at most one message intent; template with real job facts; no internal notes; issue survives a messaging outage and the sweep catches up
+  ✓ webhooks: challenge verified, forged/unsigned POSTs rejected before storage, delivery statuses applied in order
+  ✓ B: '10 pieces ready' → correct job, declaration stored, inbox + job summary show it; custody, stock and payable unchanged; ack doesn't claim receipt
+  ✓ C: three active jobs → asks which job (buttons), confirms only the chosen one; repeat '10 ready' asks total vs more; over-quantity is refused
+  ✓ D: the same webhook event twice (and a reprocessed receipt) → one message, one declaration, one acknowledgment
+  ✓ seen: marking seen in the inbox clears it on the job too and leaves provider delivery states alone
+  ✓ E: Production receipt (10 back, 8 accepted, 2 held) applied once by Production; WhatsApp states exactly that; retries create no receipt, message or stock effect
+  ✓ F: timeout → uncertain (no blind resend) and reconciled by a later status callback; outage → backoff then one send; permanent errors stop; crashed sends become uncertain; resend is explicit and audited
+  ✓ G: same worker number in two businesses → routed by the receiving number; B sees only its own suggestion, no A jobs, messages or costs
+  ✓ unknown number waits for a shop link, then its message is read; STOP opts out and later job messages are suppressed with a visible reason
+  ✓ parser: simple statements only; instructions inside messages are never acted on
+
+12 communications checks passed

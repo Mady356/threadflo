@@ -1,0 +1,1 @@
+PASS source-linked protected edits reconcile actual quantities, preserve original snapshots and zero-quantity history; issued/unissued split retains original JI and source snapshot; replay, competing allocation bounds, stale/foreign/direct bypass and deletion guards; no source/stock/custody/money changes.

@@ -1,0 +1,10 @@
+PASS optional customer phone and duplicate identity, closed-source original units and unchanged/output fence, owner-only held return release, stale revision rejection, immutable barcode, no restocking and exact replay.
+PASS real Sales Order SQL: authoritative customer snapshots, no phone requirement, exact replay, immutable historical revisions, instruction versioning, stale edit and role/entity fences, explicit cancellation, no stock/reservations/invoices/receipts/accounting side effects.
+{
+  appStates: 630,
+  printableDocuments: 1,
+  mapped_unverified: 606,
+  printable_asset: 1,
+  missing_workflow: 22,
+  partial_workflow: 2
+}

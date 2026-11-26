@@ -1,0 +1,37 @@
+PASS FIFO crosses old and new price cohorts without changing the barcode
+PASS invoice confirmation is idempotent across repeat button taps
+PASS failed combined stock validation commits nothing
+PASS stock elsewhere cannot silently satisfy an invoice
+PASS oldest unpriced receipt blocks an invoice without a reviewed rate
+PASS cart, order and production plan do not reserve or deduct stock
+PASS SO production creation does not duplicate already linked work
+PASS quantity instruction groups must reconcile
+PASS partial receipt preserves original billed quantity and queues one bill
+PASS duplicate supplier invoice cannot receive stock twice
+PASS over-receipt is rejected without changing the original record
+PASS master creation and editing add zero stock
+PASS incomplete and conflicting item codes are rejected
+PASS selected-cohort price change preserves old stock and issued invoice
+PASS rule changes apply to new designs without rewriting saved codes
+PASS one handover jointly validates source quantities across multiple PRDs
+PASS partial JR leaves untouched material outstanding
+PASS WIP is recorded by receive reference and adds no saleable item stock
+PASS finished output is added once, not again on Item Master editing
+PASS customer garment custody does not become owned inventory
+PASS source-linked Sales return restores variant quantity exactly once
+PASS cumulative over-return is rejected
+PASS amount-only adjustment changes account credit without moving stock
+PASS purchase return reduces stock and amount correction does not
+PASS advance allocation is carried forward and cannot be spent twice
+PASS split payments and discount allocations preserve exact paise totals
+PASS transfer preserves receipt dates and priced cohorts
+PASS anonymous reactions create no stock, invoices or payments
+PASS courier metadata and master edits preserve tax snapshot
+PASS multiple invoice lines consume one FIFO sequence across the invoice
+PASS mixed-price partial returns use remaining original billed cohorts
+PASS hold and release preserve the original receipt price and FIFO date
+PASS amount increase is a linked financial effect with zero stock movement
+PASS discount remainder never makes a free line negative
+PASS same article from another supplier cannot silently reuse the design
+PASS each seed variant has one distinct valid shared EAN-13 barcode
+36 design-review domain checks passed.

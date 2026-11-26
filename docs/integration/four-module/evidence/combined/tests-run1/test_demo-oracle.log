@@ -1,0 +1,30 @@
+
+  scripts/.demo-oracle.bundle.cjs  415.5kb
+
+⚡ Done in 12ms
+Synthetic demo oracle validation
+  business=demo-palki-2026 as_of=2026-09-22
+
+Owner metrics vs demo_manifest.json:
+  [OK] total_owned_inventory_value_inr: expected=7859500 actual=7859500
+  [OK] owned_inventory_units: expected=831 actual=831
+  [OK] inventory_ageing_90d_value_inr: expected=2025200 actual=2025200
+  [OK] inventory_ageing_90d_batch_count: expected=33 actual=33
+  [OK] open_job_count: expected=25 actual=25
+  [OK] overdue_job_count: expected=8 actual=8
+  [OK] due_next_7_days_count: expected=9 actual=9
+  [OK] items_with_external_workers: expected=39 actual=39
+  [OK] sales_this_month_inr: expected=1855543 actual=1855543
+  [OK] sales_today_inr: expected=254219 actual=254219
+  [OK] customers_with_completed_sales: expected=34 actual=34
+  [OK] sales_invoices: expected=93 actual=93
+
+Category inventory value:
+  [OK] category:Dupatta: expected=330300 actual=330300
+  [OK] category:Blouse: expected=189400 actual=189400
+  [OK] category:Lehenga: expected=4842900 actual=4842900
+  [OK] category:Kurta: expected=391400 actual=391400
+  [OK] category:Saree: expected=1826700 actual=1826700
+  [OK] category:Fabric: expected=278800 actual=278800
+
+All primary Owner metrics match the oracle.

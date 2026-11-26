@@ -1,0 +1,12 @@
+PASS gallery flag is off and the request path does not run DINOv2
+PASS groups stay human and the second review stays hidden
+EXAMPLE {"snapshotId":"gallery-19ef79247e7595e5","checksum":"19ef79247e7595e5c9b895910c4915dc896b5cf31f626de7866c38797b21298c","candidate":{"referenceId":"reference-2","groupId":null,"cosine":0.012050266197549857,"usability":"usable","inclusion":"include","description":null,"provisional":true,"scoreInterpretation":"uncalibrated_ranking"},"liveRun":false}
+PASS reviewed retrieval excludes the same photograph and another business
+PASS evaluation reports missing real evidence separately from a fixture
+PASS worker withholds a feature when the model or the region is unavailable
+PASS review screen renders the source, crop, and decision contract
+PASS gallery HTTP refuses work when the operational backend is not configured
+PASS cached retry keeps the saved evidence and a different result conflicts
+PASS reference save copies the worker vector and rejects a forged digest
+PASS draft, vector, and cross-entity listing stay private
+PASS blind review, immutable snapshot, and persisted retrieval

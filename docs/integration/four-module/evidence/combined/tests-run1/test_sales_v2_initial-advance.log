@@ -1,0 +1,1 @@
+PASS initial order advance: explicit actual money, atomic demand/receipt rollback, one liability/no invoice or stock movement, immutable exact replay, changed payload/actor rejection, no retroactive money on a legacy operation, RLS and browser RPC denial.
