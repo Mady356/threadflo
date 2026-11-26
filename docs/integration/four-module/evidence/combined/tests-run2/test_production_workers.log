@@ -1,0 +1,2 @@
+PASS: worker types, idle visibility, authoritative counts, search, pagination, exact-job override, access denial, immutable identities, Sales assignment concurrent replay, issue and accepted customer reservation
+{"worker":"ba1e84b1-1ca6-4aed-8bca-187d1a17610b","visit":"d09311e6-5a9b-4394-828f-ab1df8dfb9ee","line":"db4fe28b-7605-45d7-8be3-48741124c155","job":"b21705b0-f95e-4658-aad0-b0df36c2cacb"}

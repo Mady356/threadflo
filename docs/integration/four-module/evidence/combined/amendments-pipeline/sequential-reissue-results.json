@@ -1,0 +1,583 @@
+{
+  "database": "/threadflo_production_isolated_amendments_20261125z",
+  "requests": {
+    "return": {
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "command": {
+        "id": "33154347-a70d-4829-a763-88904c974ff4",
+        "revision": 2,
+        "operationId": "116bc43e-154b-411e-9911-8ee76d7c2324",
+        "action": "receive",
+        "payload": {
+          "version": 2,
+          "location": "77000000-0000-4000-8000-000000000006",
+          "materials": [
+            {
+              "inputId": "df54be88-1256-43fd-b439-384735feae3c",
+              "used": 0,
+              "unused": 1
+            }
+          ],
+          "outputs": []
+        }
+      }
+    },
+    "save": {
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "command": {
+        "id": "ac052e94-3b7c-4de5-8946-1288eff38f1a",
+        "revision": 0,
+        "operationId": "d2ef49f2-0555-4d38-a4d9-eda8e2a807c8",
+        "action": "save",
+        "document": {
+          "id": "ac052e94-3b7c-4de5-8946-1288eff38f1a",
+          "revision": 0,
+          "entity": "77000000-0000-4000-8000-000000000004",
+          "reference": "JI/AC052E943B7C4DE5",
+          "worker": "77000000-0000-4000-8000-000000000008",
+          "process": "Embroidery",
+          "source": "77000000-0000-4000-8000-000000000006",
+          "due": "",
+          "instructions": "",
+          "references": [],
+          "notes": "",
+          "mode": "same",
+          "inputs": [
+            {
+              "id": "fb46dbdf-2e5d-46a4-98d6-af59724eba3a",
+              "code": "TEST-KURTA",
+              "loss": 0,
+              "name": "Cotton kurta",
+              "unit": "pcs",
+              "used": 0,
+              "scrap": 0,
+              "short": 0,
+              "unused": 0,
+              "stockId": "0704134e-b7e2-427a-bc83-aaf0f45538ca",
+              "quantity": 1,
+              "productId": "77000000-0000-4000-8000-000000000010",
+              "orderItemId": "3489e32c-88f1-4b12-a75d-52c4ace8ee54",
+              "orderGroupId": "32c2543a-644b-470c-a9bb-c63603bbdbf8"
+            }
+          ],
+          "outputs": [],
+          "rate": {
+            "status": "to_agree",
+            "rate": null,
+            "basis": "accepted",
+            "due": "approval",
+            "approved": 0,
+            "version": 1
+          },
+          "paid": 0,
+          "status": "draft",
+          "createdAt": "2026-11-26T08:45:36.767Z",
+          "completedAt": null,
+          "receiptMode": "grouped",
+          "receiptWorkflowVersion": 2,
+          "receiptReconciliation": "incremental",
+          "orderGroups": [
+            {
+              "id": "32c2543a-644b-470c-a9bb-c63603bbdbf8",
+              "orderId": "af0b4026-8928-4bda-a0e4-8bc64ec8bf2b",
+              "snapshot": {
+                "id": "af0b4026-8928-4bda-a0e4-8bc64ec8bf2b",
+                "due": "2026-11-29",
+                "name": "Fictional festive order",
+                "items": [
+                  {
+                    "id": "3489e32c-88f1-4b12-a75d-52c4ace8ee54",
+                    "unit": "pcs",
+                    "quantity": 3,
+                    "productId": "77000000-0000-4000-8000-000000000010",
+                    "description": "Cotton kurta",
+                    "instructions": {
+                      "text": "Small gold motifs; neckline plain.",
+                      "version": 1,
+                      "attachmentIds": []
+                    }
+                  },
+                  {
+                    "id": "1306458c-8c5d-4444-8a0d-16e91cb4832c",
+                    "unit": "pcs",
+                    "quantity": 6,
+                    "productId": "77000000-0000-4000-8000-000000000010",
+                    "description": "Cotton kurta",
+                    "instructions": {
+                      "text": "Silver cuffs for unissued work only",
+                      "version": 2,
+                      "attachmentIds": []
+                    }
+                  },
+                  {
+                    "id": "842f8814-dd25-4468-9a44-f82bece31dae",
+                    "unit": "pcs",
+                    "quantity": 6,
+                    "productId": "77000000-0000-4000-8000-000000000010",
+                    "description": "Dupatta",
+                    "instructions": {
+                      "text": "Plain border",
+                      "version": 1,
+                      "attachmentIds": []
+                    }
+                  }
+                ],
+                "entity": "77000000-0000-4000-8000-000000000004",
+                "status": "planned",
+                "contact": "+91 90000 00000",
+                "revision": 3,
+                "workType": "Embroidery",
+                "reference": "PRD-AMENDMENT-TEST",
+                "internalNotes": "Customer prefers early pickup"
+              },
+              "orderRevision": 3
+            }
+          ]
+        },
+        "payload": {}
+      }
+    },
+    "issue": {
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "command": {
+        "id": "ac052e94-3b7c-4de5-8946-1288eff38f1a",
+        "revision": 1,
+        "operationId": "3d16b94d-f0e6-4376-96d8-134db540a6f2",
+        "action": "issue",
+        "payload": {}
+      }
+    }
+  },
+  "results": {
+    "return": {
+      "job": {
+        "id": "33154347-a70d-4829-a763-88904c974ff4",
+        "due": "",
+        "mode": "same",
+        "paid": 0,
+        "rate": {
+          "due": "approval",
+          "rate": null,
+          "basis": "accepted",
+          "status": "to_agree",
+          "version": 1,
+          "approved": 0
+        },
+        "notes": "",
+        "entity": "77000000-0000-4000-8000-000000000004",
+        "inputs": [
+          {
+            "id": "df54be88-1256-43fd-b439-384735feae3c",
+            "code": "TEST-KURTA",
+            "loss": 0,
+            "name": "Cotton kurta",
+            "unit": "pcs",
+            "used": 0,
+            "scrap": 0,
+            "short": 0,
+            "unused": 1,
+            "stockId": "e4df511e-77b7-4847-b826-d2a849dfc2da",
+            "quantity": 1,
+            "productId": "77000000-0000-4000-8000-000000000010",
+            "orderItemId": "3489e32c-88f1-4b12-a75d-52c4ace8ee54",
+            "orderGroupId": "32c2543a-644b-470c-a9bb-c63603bbdbf8"
+          }
+        ],
+        "source": "77000000-0000-4000-8000-000000000006",
+        "status": "completed",
+        "worker": "77000000-0000-4000-8000-000000000008",
+        "outputs": [],
+        "process": "Embroidery",
+        "revision": 3,
+        "createdAt": "2026-11-26T08:45:36.400Z",
+        "reference": "JI/33154347A70D4829",
+        "references": [],
+        "completedAt": "2026-11-26T08:45:36.758Z",
+        "orderGroups": [
+          {
+            "id": "32c2543a-644b-470c-a9bb-c63603bbdbf8",
+            "orderId": "af0b4026-8928-4bda-a0e4-8bc64ec8bf2b",
+            "snapshot": {
+              "id": "af0b4026-8928-4bda-a0e4-8bc64ec8bf2b",
+              "due": "2026-11-29",
+              "name": "Fictional festive order",
+              "items": [
+                {
+                  "id": "3489e32c-88f1-4b12-a75d-52c4ace8ee54",
+                  "unit": "pcs",
+                  "quantity": 3,
+                  "productId": "77000000-0000-4000-8000-000000000010",
+                  "description": "Cotton kurta",
+                  "instructions": {
+                    "text": "Small gold motifs; neckline plain.",
+                    "version": 1,
+                    "attachmentIds": []
+                  }
+                },
+                {
+                  "id": "1306458c-8c5d-4444-8a0d-16e91cb4832c",
+                  "unit": "pcs",
+                  "quantity": 6,
+                  "productId": "77000000-0000-4000-8000-000000000010",
+                  "description": "Cotton kurta",
+                  "instructions": {
+                    "text": "Silver cuffs for unissued work only",
+                    "version": 2,
+                    "attachmentIds": []
+                  }
+                },
+                {
+                  "id": "842f8814-dd25-4468-9a44-f82bece31dae",
+                  "unit": "pcs",
+                  "quantity": 6,
+                  "productId": "77000000-0000-4000-8000-000000000010",
+                  "description": "Dupatta",
+                  "instructions": {
+                    "text": "Plain border",
+                    "version": 1,
+                    "attachmentIds": []
+                  }
+                }
+              ],
+              "entity": "77000000-0000-4000-8000-000000000004",
+              "status": "planned",
+              "contact": "+91 90000 00000",
+              "revision": 3,
+              "workType": "Embroidery",
+              "reference": "PRD-AMENDMENT-TEST",
+              "internalNotes": "Customer prefers early pickup"
+            },
+            "orderRevision": 3
+          }
+        ],
+        "receiptMode": "grouped",
+        "instructions": "",
+        "receiptReconciliation": "incremental",
+        "receiptWorkflowVersion": 2
+      },
+      "event": {
+        "at": "2026-11-26T08:45:36.758Z",
+        "id": "116bc43e-154b-411e-9911-8ee76d7c2324",
+        "actor": "00000000-0000-4000-8000-000000000001",
+        "action": "receive",
+        "payload": {
+          "outputs": [],
+          "version": 2,
+          "location": "77000000-0000-4000-8000-000000000006",
+          "received": [
+            {
+              "kind": "unchanged",
+              "name": "Cotton kurta",
+              "unit": "pcs",
+              "inputId": "df54be88-1256-43fd-b439-384735feae3c",
+              "location": "77000000-0000-4000-8000-000000000006",
+              "quantity": 1
+            }
+          ],
+          "materials": [
+            {
+              "used": 0,
+              "unused": 1,
+              "inputId": "df54be88-1256-43fd-b439-384735feae3c"
+            }
+          ],
+          "agreementBefore": {
+            "due": "approval",
+            "rate": null,
+            "basis": "accepted",
+            "status": "to_agree",
+            "version": 1,
+            "approved": 0
+          },
+          "recognisedAfter": null,
+          "recognisedBefore": null
+        }
+      },
+      "action": "receive",
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "worker": null,
+      "receipt": {
+        "id": "ea940330-1e70-4b87-a73a-8fa22b622339",
+        "date": "2026-11-26",
+        "jobId": "33154347-a70d-4829-a763-88904c974ff4",
+        "reference": "JR/EA9403301E704B87A73A8FA22B622339"
+      },
+      "recordedAt": "2026-11-26T00:45:36.762384-08:00",
+      "movementIds": [
+        "19df4147-f552-4a7d-9e35-b058f2accc5f"
+      ],
+      "operationId": "116bc43e-154b-411e-9911-8ee76d7c2324"
+    },
+    "save": {
+      "job": {
+        "id": "ac052e94-3b7c-4de5-8946-1288eff38f1a",
+        "due": "",
+        "mode": "same",
+        "paid": 0,
+        "rate": {
+          "due": "approval",
+          "rate": null,
+          "basis": "accepted",
+          "status": "to_agree",
+          "version": 1,
+          "approved": 0
+        },
+        "notes": "",
+        "entity": "77000000-0000-4000-8000-000000000004",
+        "inputs": [
+          {
+            "id": "fb46dbdf-2e5d-46a4-98d6-af59724eba3a",
+            "code": "TEST-KURTA",
+            "loss": 0,
+            "name": "Cotton kurta",
+            "unit": "pcs",
+            "used": 0,
+            "scrap": 0,
+            "short": 0,
+            "unused": 0,
+            "stockId": "0704134e-b7e2-427a-bc83-aaf0f45538ca",
+            "quantity": 1,
+            "productId": "77000000-0000-4000-8000-000000000010",
+            "orderItemId": "3489e32c-88f1-4b12-a75d-52c4ace8ee54",
+            "orderGroupId": "32c2543a-644b-470c-a9bb-c63603bbdbf8"
+          }
+        ],
+        "source": "77000000-0000-4000-8000-000000000006",
+        "status": "draft",
+        "worker": "77000000-0000-4000-8000-000000000008",
+        "outputs": [],
+        "process": "Embroidery",
+        "revision": 1,
+        "createdAt": "2026-11-26T08:45:36.767Z",
+        "reference": "JI/AC052E943B7C4DE5",
+        "references": [],
+        "completedAt": null,
+        "orderGroups": [
+          {
+            "id": "32c2543a-644b-470c-a9bb-c63603bbdbf8",
+            "orderId": "af0b4026-8928-4bda-a0e4-8bc64ec8bf2b",
+            "snapshot": {
+              "id": "af0b4026-8928-4bda-a0e4-8bc64ec8bf2b",
+              "due": "2026-11-29",
+              "name": "Fictional festive order",
+              "items": [
+                {
+                  "id": "3489e32c-88f1-4b12-a75d-52c4ace8ee54",
+                  "unit": "pcs",
+                  "quantity": 3,
+                  "productId": "77000000-0000-4000-8000-000000000010",
+                  "description": "Cotton kurta",
+                  "instructions": {
+                    "text": "Small gold motifs; neckline plain.",
+                    "version": 1,
+                    "attachmentIds": []
+                  }
+                },
+                {
+                  "id": "1306458c-8c5d-4444-8a0d-16e91cb4832c",
+                  "unit": "pcs",
+                  "quantity": 6,
+                  "productId": "77000000-0000-4000-8000-000000000010",
+                  "description": "Cotton kurta",
+                  "instructions": {
+                    "text": "Silver cuffs for unissued work only",
+                    "version": 2,
+                    "attachmentIds": []
+                  }
+                },
+                {
+                  "id": "842f8814-dd25-4468-9a44-f82bece31dae",
+                  "unit": "pcs",
+                  "quantity": 6,
+                  "productId": "77000000-0000-4000-8000-000000000010",
+                  "description": "Dupatta",
+                  "instructions": {
+                    "text": "Plain border",
+                    "version": 1,
+                    "attachmentIds": []
+                  }
+                }
+              ],
+              "entity": "77000000-0000-4000-8000-000000000004",
+              "status": "planned",
+              "contact": "+91 90000 00000",
+              "revision": 3,
+              "workType": "Embroidery",
+              "reference": "PRD-AMENDMENT-TEST",
+              "internalNotes": "Customer prefers early pickup"
+            },
+            "orderRevision": 3
+          }
+        ],
+        "receiptMode": "grouped",
+        "instructions": "",
+        "receiptReconciliation": "incremental",
+        "receiptWorkflowVersion": 2
+      },
+      "event": {
+        "at": "2026-11-26T08:45:36.813Z",
+        "id": "d2ef49f2-0555-4d38-a4d9-eda8e2a807c8",
+        "actor": "00000000-0000-4000-8000-000000000001",
+        "action": "save",
+        "payload": {
+          "agreementBefore": null,
+          "recognisedAfter": null,
+          "recognisedBefore": null
+        }
+      },
+      "action": "save",
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "worker": null,
+      "recordedAt": "2026-11-26T00:45:36.815143-08:00",
+      "movementIds": [],
+      "operationId": "d2ef49f2-0555-4d38-a4d9-eda8e2a807c8"
+    },
+    "issue": {
+      "job": {
+        "id": "ac052e94-3b7c-4de5-8946-1288eff38f1a",
+        "due": "",
+        "mode": "same",
+        "paid": 0,
+        "rate": {
+          "due": "approval",
+          "rate": null,
+          "basis": "accepted",
+          "status": "to_agree",
+          "version": 1,
+          "approved": 0
+        },
+        "notes": "",
+        "entity": "77000000-0000-4000-8000-000000000004",
+        "inputs": [
+          {
+            "id": "fb46dbdf-2e5d-46a4-98d6-af59724eba3a",
+            "code": "TEST-KURTA",
+            "loss": 0,
+            "name": "Cotton kurta",
+            "unit": "pcs",
+            "used": 0,
+            "scrap": 0,
+            "short": 0,
+            "unused": 0,
+            "stockId": "4982c5c6-2a55-43cb-bbca-8c0be77f827d",
+            "quantity": 1,
+            "productId": "77000000-0000-4000-8000-000000000010",
+            "orderItemId": "3489e32c-88f1-4b12-a75d-52c4ace8ee54",
+            "orderGroupId": "32c2543a-644b-470c-a9bb-c63603bbdbf8"
+          }
+        ],
+        "source": "77000000-0000-4000-8000-000000000006",
+        "status": "active",
+        "worker": "77000000-0000-4000-8000-000000000008",
+        "outputs": [],
+        "process": "Embroidery",
+        "revision": 2,
+        "createdAt": "2026-11-26T08:45:36.767Z",
+        "reference": "JI/AC052E943B7C4DE5",
+        "references": [],
+        "completedAt": null,
+        "orderGroups": [
+          {
+            "id": "32c2543a-644b-470c-a9bb-c63603bbdbf8",
+            "orderId": "af0b4026-8928-4bda-a0e4-8bc64ec8bf2b",
+            "snapshot": {
+              "id": "af0b4026-8928-4bda-a0e4-8bc64ec8bf2b",
+              "due": "2026-11-29",
+              "name": "Fictional festive order",
+              "items": [
+                {
+                  "id": "3489e32c-88f1-4b12-a75d-52c4ace8ee54",
+                  "unit": "pcs",
+                  "quantity": 3,
+                  "productId": "77000000-0000-4000-8000-000000000010",
+                  "description": "Cotton kurta",
+                  "instructions": {
+                    "text": "Small gold motifs; neckline plain.",
+                    "version": 1,
+                    "attachmentIds": []
+                  }
+                },
+                {
+                  "id": "1306458c-8c5d-4444-8a0d-16e91cb4832c",
+                  "unit": "pcs",
+                  "quantity": 6,
+                  "productId": "77000000-0000-4000-8000-000000000010",
+                  "description": "Cotton kurta",
+                  "instructions": {
+                    "text": "Silver cuffs for unissued work only",
+                    "version": 2,
+                    "attachmentIds": []
+                  }
+                },
+                {
+                  "id": "842f8814-dd25-4468-9a44-f82bece31dae",
+                  "unit": "pcs",
+                  "quantity": 6,
+                  "productId": "77000000-0000-4000-8000-000000000010",
+                  "description": "Dupatta",
+                  "instructions": {
+                    "text": "Plain border",
+                    "version": 1,
+                    "attachmentIds": []
+                  }
+                }
+              ],
+              "entity": "77000000-0000-4000-8000-000000000004",
+              "status": "planned",
+              "contact": "+91 90000 00000",
+              "revision": 3,
+              "workType": "Embroidery",
+              "reference": "PRD-AMENDMENT-TEST",
+              "internalNotes": "Customer prefers early pickup"
+            },
+            "orderRevision": 3
+          }
+        ],
+        "receiptMode": "grouped",
+        "instructions": "",
+        "receiptReconciliation": "incremental",
+        "receiptWorkflowVersion": 2
+      },
+      "event": {
+        "at": "2026-11-26T08:45:36.863Z",
+        "id": "3d16b94d-f0e6-4376-96d8-134db540a6f2",
+        "actor": "00000000-0000-4000-8000-000000000001",
+        "action": "issue",
+        "payload": {
+          "agreementBefore": {
+            "due": "approval",
+            "rate": null,
+            "basis": "accepted",
+            "status": "to_agree",
+            "version": 1,
+            "approved": 0
+          },
+          "recognisedAfter": null,
+          "recognisedBefore": null
+        }
+      },
+      "action": "issue",
+      "entity": "77000000-0000-4000-8000-000000000004",
+      "worker": null,
+      "recordedAt": "2026-11-26T00:45:36.866632-08:00",
+      "movementIds": [
+        "279010db-55dc-4587-ba07-90071f4c50c9"
+      ],
+      "operationId": "3d16b94d-f0e6-4376-96d8-134db540a6f2"
+    }
+  },
+  "proof": {
+    "barcode": "UF-FIXTURE-3",
+    "priorIssue": "33154347-a70d-4829-a763-88904c974ff4",
+    "nextIssue": "ac052e94-3b7c-4de5-8946-1288eff38f1a",
+    "links": [
+      {
+        "job_id": "33154347-a70d-4829-a763-88904c974ff4"
+      },
+      {
+        "job_id": "ac052e94-3b7c-4de5-8946-1288eff38f1a"
+      }
+    ],
+    "noAdditionalMoney": true
+  }
+}

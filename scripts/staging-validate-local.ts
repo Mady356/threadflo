@@ -81,7 +81,9 @@ async function query<T extends Record<string, unknown>>(db: PGlite, sql: string)
 
 function loadMigrations(): { file: string; sql: string }[] {
   return readdirSync(MIGRATIONS_DIR)
-    .filter((f) => /^\d{3}_.+\.sql$/.test(f))
+    // Documented scope: the staging cutover chain 001–015. Later files (016 pgvector onward) are validated on real
+    // PostgreSQL 17 by scripts/production-canonical-schema-fixture.ts and test:integration:migrations.
+    .filter((f) => /^\d{3}_.+\.sql$/.test(f) && Number(f.slice(0, 3)) <= 15)
     .sort()
     .map((file) => ({
       file,

@@ -54,7 +54,7 @@ async function main() {
   const source030 = await readFile(new URL("../supabase/migrations/030_smart_capture_v2.sql", import.meta.url), "utf8");
   const saveProfile = source030.slice(source030.indexOf("create or replace function public.save_clothing_profile"), source030.indexOf("-- Serialise tenant claims"));
   await db.query(`create extension pgcrypto; create role anon; create role authenticated; create role service_role bypassrls;
-    ${STUB_SCHEMA.replace(/create table public\.products\([^;]*\);/, "create table public.products(id uuid primary key,business_group_id uuid,title text,internal_code text,barcode text,category text,current_entity_id uuid,current_location_id uuid,metadata jsonb default '{}'::jsonb);")}
+    ${STUB_SCHEMA.replace(/create table public\.products\([^;]*\);/, "create table public.products(id uuid primary key,business_group_id uuid,title text,internal_code text,barcode text,category text,current_entity_id uuid,current_location_id uuid,metadata jsonb default '{}'::jsonb,parent_product_id uuid);")}
     create table public.company_entities(id uuid primary key,business_group_id uuid);
     create table public.entity_access(user_id uuid,company_entity_id uuid,permissions jsonb);
     create table public.clothing_profiles(id uuid primary key,business_id uuid not null,user_id uuid,entity_id uuid not null,target_type text not null,target_id text not null,line_id text not null,revision integer not null default 1,document jsonb not null,updated_at timestamptz not null default now());
