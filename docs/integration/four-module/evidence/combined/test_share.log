@@ -1,0 +1,8 @@
+  ✓ policy: export needs the module's working permission; viewers can't export; unknown intents refused
+  ✓ production: slip has worker, work, item/code, quantity, instructions, due date, agreed rate (or 'to be agreed'), signature line, revision; no internal notes, costs or other workers; print and share create no movement, event or issue
+  ✓ security: no session or wrong token → 401; cross-tenant and unknown records → 404; viewer/sales can't export slips; foreign origins refused
+  ✓ audit: export prepared and handoff recorded in activity_log, with no recipient or delivery claim
+  ✓ product: summary states only reviewed attributes (no AI guesses, costs or supplier data); stock summary counts available pieces only
+  ✓ purchase: original invoice offered only when every page is stored (2 pages, in order); generated record is labelled as Threadflo's, never the supplier's
+
+6 sharing checks passed

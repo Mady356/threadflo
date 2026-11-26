@@ -5,11 +5,12 @@
 // Postgres service. Databases are always named threadflo_production_isolated_*
 // so the existing Production test guard accepts them and nothing else.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import pg from "pg";
+import { applyFullChain } from "./full-chain-schema.mjs";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
 export const LOCAL_DIR = join(ROOT, ".threadflo-local");
@@ -60,7 +61,7 @@ export function stopCluster() {
   spawnSync(bin("pg_ctl"), ["-D", DATA, "-m", "fast", "stop"], { stdio: "ignore" });
 }
 
-/** Creates (or recreates) an isolated database with the operational chain plus Communications. */
+/** Creates (or recreates) an isolated database with the full migration chain. */
 export async function createDatabase(name, { fresh = true } = {}) {
   if (!/^threadflo_production_isolated_[a-z0-9_]+$/.test(name)) throw Error("Refusing a database name outside threadflo_production_isolated_*");
   await ensureCluster();
@@ -78,19 +79,13 @@ export async function createDatabase(name, { fresh = true } = {}) {
   const db = new pg.Client({ connectionString: databaseUrl(name) });
   await db.connect();
   await db.query("create extension if not exists pg_trgm");
-  // Local stand-ins for Supabase platform schemas (same as scripts/production-local-db.ts).
-  await db.query(`create schema if not exists auth;create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select '{}'::jsonb$$;create schema if not exists storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text,owner uuid);create function storage.foldername(text) returns text[] language sql immutable as $$select string_to_array($1,'/')$$;`);
-  const files = readdirSync(join(ROOT, "supabase/migrations")).filter((f) => /^\d+.*\.sql$/.test(f)).sort();
-  // The Production test chain, then Communications.
-  const chain = files.filter((f) => Number(f.slice(0, 3)) <= 15 || [19, 26, 27, 28, 33, 36, 55].includes(Number(f.slice(0, 3))))
-    .filter((f) => !f.startsWith("055_") || f === "055_communications.sql");
-  for (const file of chain) {
-    try {
-      await db.query(readFileSync(join(ROOT, "supabase/migrations", file), "utf8"));
-    } catch (e) {
-      await db.end();
-      throw Error(`${file}: ${e instanceof Error ? e.message : e}`);
-    }
+  // The full current migration chain (Production, Sales, Purchase, More, Communications, Vision, security),
+  // so share/communications code runs against the same schema the application uses.
+  try {
+    await applyFullChain(db, { root: ROOT });
+  } catch (e) {
+    await db.end();
+    throw e;
   }
   await db.end();
   return { url: databaseUrl(name), created: true };
