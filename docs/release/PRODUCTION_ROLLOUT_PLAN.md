@@ -7,6 +7,7 @@
 | **A. Code merged** | `main` `e53a9bca3cc8d079ad2aa8885a94ceff3b60b7bf` | CI green (Windows 45792818441, GST 45792818462, Zoho 45792818547). **Not deployed.** |
 | **B. App → database target** | Public JS of the live build (`app.threadflo.in`) | **Confirmed:** compiled `NEXT_PUBLIC_SUPABASE_URL` host is `hedaspnaeqwekzdeuukd.supabase.co` (evidence: `evidence/target-confirmation-20261126.json`). The Vercel Production variable hasn't been modified in 60 days. The operator still confirms the project identity (handoff §1) |
 | **C. Production metadata** | Operator output of the two pinned queries | **PENDING.** The 2026-11-24 analysis is **historical** (`historical/target-analysis-20261124.json`) and is not used to authorize anything |
+| **D0. Restored-copy rehearsal** | `RESTORED_COPY_REHEARSAL.md` | Approved in principle; **blocked** on fresh metadata, a backup/restore source and a destination decision |
 | **D. Proposed database changes** | `rollout-manifest.json`, **to be built** by `scripts/release/build-manifest.ts` from the fresh operator output | The rehearsal manifest (built the same way from a production-shaped stand-in) gives the same 87-file package as the historical analysis |
 | **E. Proposed deployment / features** | Release `e53a9bc` code; no feature flags | Not started |
 
@@ -51,14 +52,18 @@ Row counts are reported to size lock windows.
 
 Of the 87 files, **28 replace existing production functions or alter existing tables** (table in §10), and several add triggers to existing tables. Examples: the Sales visit/order command wrappers, `commit_production_workspace`, `commit_godown_transfer`, `plan_sales_order`, `preview_retail_purchase`, `party_account_read`, and columns and checks on `sales_orders`, `business_groups`, `company_entities`, `external_parties`, `purchase_returns`. Compatibility of the old app with the **fully** migrated schema (signatures of all 89 RPCs `8a84da0` calls are preserved) says nothing about any intermediate state. **The old app must not serve traffic against a partially migrated schema.**
 
-## 5. Change-window write pause (proposed; needs authorization)
+## 5. Change-window write pause (proposed; not activated; needs authorization)
 
-The app has no maintenance mode, so the pause uses existing controls without deploying:
-1. **Vercel Firewall** custom rule on `satvaseekr-os`: deny non-GET requests to `/api/*` with 503 for the window. Reads keep working; Bridge desktop agents and clients retry later. Remove the rule to end the pause.
-2. **Stop the production worker host(s)** that connect to the database directly (garment/vision worker configured by `.env.worker-production.local`).
-3. **Hold the scheduled telemetry prune** (`observability-retention` workflow / `OPS_PRUNE_ENABLED`) so it doesn't run in the window.
-4. **Verify quiescence read-only** before starting: two samples of `sum(n_tup_ins+n_tup_upd+n_tup_del)` from `pg_stat_user_tables` at least 60 s apart must be equal, and `pg_stat_activity` must show no application write transactions.
-5. Mark the **restore point** (PITR timestamp) after quiescence. Because writes are paused, restoring to it loses nothing.
+The full writer inventory and procedure are in **`WRITER_INVENTORY_AND_PAUSE.md`**. In summary:
+- **Firewall:** a Vercel Firewall rule denying **all methods** on `/api/*`. Non-GET alone is not enough, because some GET routes call RPCs.
+- **Workers:** stop the direct-to-database workers (`garment-worker`, `mac-photo-worker`).
+- **Schedulers:** pause the Bridge cloud worker's scheduler and keep the telemetry prune out of the window.
+- **Operators:** freeze dashboard/SQL access for everyone except the release operator.
+- **Optional:** disable new Auth sign-ups.
+
+Supabase Auth (sign-ins, token refresh) and uploads through already-issued signed URLs (2 h) **bypass** the firewall and continue. In-flight requests finish or fail on their own; the drain check waits for them.
+
+The drain check (no active application sessions, equal write counters 60 s apart) is evidence of quiescence, **not proof**. A restore to the restore point loses no application-table writes from the paused writers. It **does** revert Auth/session changes made after the timestamp and leaves orphan Storage objects (details in the inventory, §3).
 
 ## 6. Exact proposed sequence
 
@@ -68,6 +73,7 @@ The app has no maintenance mode, so the pause uses existing controls without dep
 3. **Rehearsal on an isolated restored copy** (new project restored from a production backup / PITR clone):
    - a. Preflight.
    - b. Phases 1–2 below with `--authorized-ref=<rehearsal ref>`, recording per-file durations to size `statement_timeout`. If it must change, rebuild the manifest, because the timeout is part of the approved SQL.
+   - Setup, isolation and sanitisation per `RESTORED_COPY_REHEARSAL.md` (`rehearsal-sanitize.sql`, fresh test keys, no workers/webhooks/SMTP).
    - c. **Interruption drill:** use `--test-fault` (loopback only), or kill the session in the middle of a function-replacing file. Practise both (A) resume and (B) restore to the restore point.
    - d. Post-checks.
    - e. New app `e53a9bc` acceptance on the rehearsal copy (real Auth/RLS, Purchase, Sales→Production, amendments, finance).
@@ -96,7 +102,7 @@ The app has no maintenance mode, so the pause uses existing controls without dep
 |---|---|---|
 | C0: before Phase 1 | Production as today | — |
 | C1: after Phase 1 | Old app + security fix | Keep (old-app compatible); re-grant only per #37's runbook with owner approval |
-| C2: Phase 2 started (any file *k*) | **Partially migrated; app writes paused** | (A) resume forward: the runner continues after the last recorded file; (B) restore to the C1 restore point (lossless because writes are paused), then end the pause with the old app. **Never** end the pause with the old app on a partial schema |
+| C2: Phase 2 started (any file *k*) | **Partially migrated; app writes paused** | (A) resume forward: the runner continues after the last recorded file; (B) restore to the C1 restore point (no application-table writes from paused writers are lost; Auth/session changes since the timestamp are reverted; see the inventory §3), then end the pause with the old app. **Never** end the pause with the old app on a partial schema |
 | C3: Phase 2 complete | Fully migrated; old app still deployed; writes paused | Proceed to Phase 3, or (B) restore if post-checks fail |
 | C4: after release | New app live | Fix forward. Vercel Instant Rollback to `dpl_DuxaJKQ…` only if rehearsal 3f passed; otherwise restore (data written since the pause ended would be lost, so treat as last resort) |
 

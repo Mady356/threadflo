@@ -99,6 +99,9 @@ export async function run(o: RunOptions) {
     if (!t.ref) throw refuse("manifest is not bound to a hosted target");
     if (url.hostname !== t.host || Number(url.port || 5432) !== t.port || decodeURIComponent(url.username) !== "postgres" || url.pathname !== `/${t.database}`)
       throw refuse(`target must be the direct connection postgres@${t.host}:${t.port}/${t.database} (no pooler)`);
+    // node-postgres lets URL ssl parameters override the explicit `ssl` options below; refuse them so verify-full cannot be weakened.
+    const sslParams = [...url.searchParams.keys()].filter((k) => /^ssl/i.test(k) || k === "uselibpqcompat");
+    if (sslParams.length) throw refuse(`remove ${sslParams.join(", ")} from the URL; TLS is configured by --ca-file (verify-full)`);
     if (o.authorizedRef !== t.ref) throw refuse(`--authorized-ref must equal the manifest target ${t.ref}`);
     if (!o.caFile) throw refuse("--ca-file (the project's server root certificate) is required for hosted targets");
     ssl = { ca: await readFile(o.caFile, "utf8"), rejectUnauthorized: true, servername: t.host };

@@ -143,12 +143,13 @@ async function main() {
   await expectCode(1, h("postgres://postgres@db.zzzzzzzzzzzzzzzzzzzz.supabase.co:5432/postgres", { authorizedRef: "abcdefghijklmnopqrst", caFile: "x" }), /direct connection/);
   await expectCode(1, h("postgres://postgres.abcdefghijklmnopqrst@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres", { authorizedRef: "abcdefghijklmnopqrst", caFile: "x" }), /direct connection/);
   await expectCode(1, h("postgres://postgres@db.abcdefghijklmnopqrst.supabase.co:5432/postgres", { authorizedRef: "wrongwrongwrongwrong", caFile: "x" }), /authorized-ref/);
+  await expectCode(1, h("postgres://postgres@db.abcdefghijklmnopqrst.supabase.co:5432/postgres?sslmode=no-verify", { authorizedRef: "abcdefghijklmnopqrst", caFile: "x" }), /TLS is configured by --ca-file/);
   await expectCode(1, h("postgres://postgres@db.abcdefghijklmnopqrst.supabase.co:5432/postgres", { authorizedRef: "abcdefghijklmnopqrst" }), /ca-file/);
   hosted.baseline.at = "2026-01-01T00:00:00Z"; await writeFile(hostedPath, JSON.stringify(hosted));
   await expectCode(1, h("postgres://postgres@db.abcdefghijklmnopqrst.supabase.co:5432/postgres", { authorizedRef: "abcdefghijklmnopqrst", caFile: manifestPath }), /too old/);
   const catalogPath = join(work, "catalog.json"), original = await readFile(catalogPath, "utf8");
   await writeFile(catalogPath, original + " "); await expectCode(1, runner("security"), /baseline files changed/); await writeFile(catalogPath, original);
-  console.log("PASS wrong database, wrong host, pooler, wrong authorized ref, missing CA, stale baseline and altered baseline refused");
+  console.log("PASS wrong database, wrong host, pooler, wrong authorized ref, URL TLS override, missing CA, stale baseline and altered baseline refused");
 
   // History-insert failure → confirmed rollback, then resume.
   await freshTarget(); await runner("security", true);
