@@ -20,7 +20,8 @@ on:
       - 'next.config.*'
       - '.github/workflows/research-integration.yml'
   push:
-    branches: [main, codex/integration-research-foundation, codex/research-integrated-candidate]
+    # Feature branches use pull_request, including stacked bases; avoid duplicate push + PR runs.
+    branches: [main]
     paths:
       - 'lib/research/**'
       - 'app/api/internal/research/**'
