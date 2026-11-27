@@ -1,6 +1,6 @@
 # Foundation-only hardening delivery
 
-This branch starts at reviewed foundation `dd2622ab10237f0591039d7d216effeafe3affe5`. It imports no provider branch, registers no additional provider, and leaves the original adapter index and reviewed adapter implementations unchanged. PR #45 can receive these shared changes independently of the separate seven-provider integration candidate. No existing foundation branch/ref was changed while preparing this review branch.
+This branch starts at reviewed foundation `dd2622ab10237f0591039d7d216effeafe3affe5`. It imports no provider branch, registers no additional provider, and leaves the original adapter index and reviewed adapter implementations unchanged. Shared changes were prepared on an isolated hardening branch and published to PR #45 independently of the separate seven-provider integration candidate.
 
 ## Shared behavior
 
@@ -32,7 +32,7 @@ The Research workflow has no PR base-branch filter, so stacked provider PRs targ
 
 ## Verification
 
-Focused results on the foundation-only tree:
+Original focused results on the foundation-only tree (the later eleventh collection regression is recorded separately):
 
 | Check | Result |
 | --- | --- |
@@ -46,7 +46,9 @@ Focused results on the foundation-only tree:
 | Full repository lint | PASS; existing unrelated warnings |
 | Operational accounting, Zoho and Bridge | PASS |
 
-The worker-backed Explorer test starts with no provider connections or source records, performs ordinary local login/consent and connect controls, queues imports, observes the independent collector, inspects records/profiles, repeats unchanged imports, changes the synthetic source, resumes an interrupted run, compares datasets, verifies exact original upload/download bytes, disconnects both providers and verifies further collection is refused. It captures desktop and mobile evidence outside the repository. The final combined local pipeline passed all **14/14 suites**; [machine-readable evidence](evidence/foundation-hardening-results.json) records the exact scope. The interruption retained page1 and resumed to3 pages/all120 storefront records. Whole-repository lint reported163 existing warnings and zero errors. A first cold Next navigation required explicit target navigation after the ordinary login form established its local session; the test now proves that session before navigating. Local macOS PostgreSQL shared-memory exhaustion from stale concurrent stacks was resolved before the final sequential run. No hosted CI run is claimed; merely adding a workflow is not evidence of one.
+The worker-backed Explorer test starts with no provider connections or source records, performs ordinary local login/consent and connect controls, queues imports, observes the independent collector, inspects records/profiles, repeats unchanged imports, changes the synthetic source, resumes an interrupted run, compares datasets, verifies exact original upload/download bytes, disconnects both providers and verifies further collection is refused. It captures desktop and mobile evidence outside the repository. The final combined local pipeline passed all **14/14 suites**; [machine-readable evidence](evidence/foundation-hardening-results.json) records the exact scope. The interruption retained page1 and resumed to3 pages/all120 storefront records. Whole-repository lint reported163 existing warnings and zero errors. A first cold Next navigation required explicit target navigation after the ordinary login form established its local session; the test now proves that session before navigating. Local macOS PostgreSQL shared-memory exhaustion from stale concurrent stacks was resolved before the final sequential run. That local bundle makes no hosted CI claim; hosted results are recorded separately below.
+
+Hosted research acceptance passed all14 suites at `73868b79f9a36568d40a2a0e8f7a1c86985ac56c`: [GitHub Actions run](https://github.com/Mady356/threadflo/actions/runs/46072975257). Final review then added a same-page contradictory-duplicate regression and fix: differing observations remain held, the affected scan is incomplete, and earlier complete evidence remains authoritative for comparisons. PR checks record verification of that later revision separately from this historical local bundle.
 
 ## Proposed Brain update
 

@@ -267,6 +267,59 @@ try {
     assert.equal(retained.last_complete_run_id, interrupted.id);
     assert.equal((await row(gap.id)).pages, 1);
   });
+  await check("Contradictory same-page observations preserve complete evidence, while identical and mixed-tier duplicates remain valid", async () => {
+    let scenario: "baseline" | "existing" | "new" | "held_old" | "identical" | "mixed" = "baseline";
+    const input = (externalId: string, value: string, completeness: "summary" | "detail" = "detail", sourceUpdatedAt?: string) => ({ objectType: "event", externalId, completeness, payload: { value }, sourceUpdatedAt });
+    const samePage: ResearchAdapter = { ...adapter, manifest: { ...adapter.manifest, id: "synthetic.collection-samepage", datasets: [{ ...adapter.manifest.datasets[0], key: "same_page", listCompleteness: "summary", pagination: { kind: "none", maxPageSize: 2, reportsTotal: true } }] },
+      fetchPage: async () => {
+        const records = scenario === "baseline" ? [input("existing-object", "stable", "detail", "2026-01-01T00:00:00Z")]
+          : scenario === "existing" ? [input("existing-object", "stable", "detail", "2026-01-01T00:00:00Z"), input("existing-object", "changed", "detail", "2026-01-02T00:00:00Z")]
+          : scenario === "new" ? [input("new-object", "first"), input("new-object", "second")]
+          : scenario === "held_old" ? [input("existing-object", "changed", "detail", "2026-01-02T00:00:00Z"), input("existing-object", "stable", "detail", "2026-01-01T00:00:00Z")]
+          : scenario === "identical" ? [input("repeated-object", "same"), input("repeated-object", "same")]
+          : [input("mixed-object", "summary", "summary"), input("mixed-object", "detail", "detail")];
+        return { records, nextCursor: null, expectedTotal: 1, syncToken: scenario === "baseline" ? "HW-SAMEPAGE-BASE" : `HW-${scenario}` };
+      } };
+    registerAdapter(samePage);
+    const pending = await requestConnect(web, actor, { tenantId: tenant, provider: samePage.manifest.id, credentials: { api_key: "SYNTHETIC-NOT-A-SECRET" } });
+    await drainOps({ db: worker, workerId: "same-page-ops" });
+    const connected = await operationStatus(web, actor, pending.operation);
+    assert.equal(connected.status, "succeeded");
+    const connId = (connected.result as any).connection.id;
+    const collect = async () => {
+      const { run } = await enqueueRun(web, actor, { connectionId: connId, dataset: "same_page", mode: "full" });
+      await workOnce(W);
+      return row(run.id);
+    };
+    const baseline = await collect();
+    assert.equal(baseline.status, "completed");
+    for (const phase of ["existing", "new", "held_old"] as const) {
+      scenario = phase;
+      const conflict = await collect();
+      assert.equal(conflict.status, "partially_completed", `${phase} same-tier contradiction must mark a gap`);
+      assert.equal(conflict.distinct_count, 1);
+      assert.equal(conflict.expected_count, 1, "complete counts alone must not hide contradictory evidence");
+      assert.ok(conflict.issues.some((issue: any) => issue.code === "source_changed_during_run" && issue.gap));
+      const held = await one("select last_complete_run_id,sync_token from research.datasets where id=$1", [baseline.dataset_id]);
+      assert.equal(held.last_complete_run_id, baseline.id);
+      assert.equal(held.sync_token, "HW-SAMEPAGE-BASE");
+      const externalId = phase === "new" ? "new-object" : "existing-object";
+      const versions = (await owner.query("select v.payload from research.record_versions v join research.source_records r on r.id=v.record_id where r.dataset_id=$1 and r.external_id=$2 order by v.version_no", [baseline.dataset_id, externalId])).rows;
+      assert.deepEqual(versions.map((version) => version.payload.value), phase === "new" ? ["first", "second"] : ["stable", "changed"], "both native contents remain immutable evidence");
+      if (phase === "held_old") {
+        assert.equal(conflict.versions_created, 0, "out-of-order held content reuses immutable versions");
+        const replayed = (await owner.query("select v.version_no from research.record_observations o join research.record_versions v on v.id=o.version_id where o.run_id=$1 order by o.id", [conflict.id])).rows;
+        assert.deepEqual(replayed.map((observation) => observation.version_no), [2, 1], "both contradictory held contents remain observed in source order");
+      }
+    }
+    for (const phase of ["identical", "mixed"] as const) {
+      scenario = phase;
+      const valid = await collect();
+      assert.equal(valid.status, "completed", `${phase} observations are not a same-tier contradiction`);
+      assert.ok(!valid.issues.some((issue: any) => issue.code === "source_changed_during_run"));
+      assert.equal(valid.versions_created, phase === "identical" ? 1 : 2);
+    }
+  });
   console.log(`${count}/${count} collection hardening checks PASS`);
 } finally {
   await Promise.all([owner.end(), web.end(), worker.end()]);
