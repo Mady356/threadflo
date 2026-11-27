@@ -69,6 +69,11 @@ export function createTallyBridgeResearchClient(channel: BridgeReadChannel, scop
       const { kind, payload } = JSON.parse(Buffer.from(taskId.slice(split + 1), "base64url").toString());
       const q = parseTallyReadTask(kind, payload);
       const ref = q.ref;
+      try { await fence(ref); }
+      catch (error) {
+        if ((error as { code?: string }).code === "scope_mismatch") return { state: "failed", error: "scope_mismatch: Bridge task no longer belongs to this research scope" };
+        throw error;
+      }
       const s = await channel.jobStatus(taskId.slice(0, split), q);
       if (!s) return { state: "failed", error: "unknown_task: Bridge has no such job" };
       if (s.state !== "done") return s.state === "failed" ? { state: "failed", error: `${s.errorCode ?? "failed"}: ${s.error ?? ""}`.slice(0, 300) } : { state: s.state };
