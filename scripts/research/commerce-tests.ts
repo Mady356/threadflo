@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { shopify, SHOPIFY_API, SHOPIFY_QUERIES } from "../../lib/research/adapters/shopify";
 import { razorpay, RAZORPAY_API } from "../../lib/research/adapters/razorpay";
-import { AuthorizationRequired, InvalidProviderResponse, MutationBlocked, RateLimited, type ResearchAdapter, type PageRequest } from "../../lib/research/contract";
+import { AuthorizationRequired, InvalidProviderResponse, MutationBlocked, RateLimited, type Credentials, type ResearchAdapter, type PageRequest } from "../../lib/research/contract";
 import { localSimulatorMode, liveStatus } from "../../lib/research/gate";
 import { runAdapterContract } from "../../lib/research/contract-kit";
 import { beginOAuth, checkHealth, completeOAuth, disconnect } from "../../lib/research/testing";
@@ -23,10 +23,71 @@ import { feeInvoiceExport, feeInvoiceId, orderId, settlementDay, shopAccount } f
 import { runCommerceExperiments } from "./commerce-experiments";
 import { commerceFixtureAppIds, commerceFixtureAppSecrets, commerceFixtureCode, signedFixtureShopifyCallback } from "./commerce-fixture-config";
 
+async function verifyFixtureRestart() {
+  const fixture = new CommerceFixtures();
+  const shopContext = (sim: CommerceFixtures, credentials: Credentials = shopCredentials) => ({
+    connection: { id: "shop-restart", tenantId: "fixture", externalAccountId: shopAccount, host: shopHost },
+    credentials, http: createGuardedHttp(shopify.manifest, sim.transport, { connectionHost: shopHost }),
+  });
+  const razorContext = (sim: CommerceFixtures, credentials: Credentials = razorCredentials) => ({
+    connection: { id: "razor-restart", tenantId: "fixture", externalAccountId: razorpayAccount, host: null },
+    credentials, http: createGuardedHttp(razorpay.manifest, sim.transport),
+  });
+  const initial = fixture.snapshot();
+  const shopTokens = await shopify.refreshCredentials!(shopContext(fixture));
+  const razorTokens = await razorpay.refreshCredentials!(razorContext(fixture));
+  fixture.edited = true;
+  fixture.partial = true;
+
+  const restored = new CommerceFixtures();
+  const rotated = JSON.parse(JSON.stringify(fixture.snapshot()));
+  restored.restore(rotated);
+  assert.deepEqual(restored.snapshot(), rotated);
+  assert.equal(restored.edited, true);
+  assert.equal(restored.partial, false);
+  assert.equal(restored.requests.length, 0);
+  assert.throws(() => restored.restore(initial), /roll back/);
+  assert.throws(() => restored.restore({ ...rotated, shopGenerations: { unknown_shop: 2 } }), /invalid Shopify/i);
+  assert.throws(() => restored.restore({ ...rotated, razorGeneration: "2" }), /invalid commerce fixture snapshot/i);
+  assert.deepEqual(restored.snapshot(), rotated, "invalid snapshots cannot change simulated provider state");
+
+  const shop = shopContext(restored, shopTokens.credentials);
+  const razor = razorContext(restored, razorTokens.credentials);
+  await assert.rejects(shopify.validate(shopContext(restored)), AuthorizationRequired);
+  await assert.rejects(razorpay.validate(razorContext(restored)), AuthorizationRequired);
+  assert.equal((await shopify.validate(shop)).externalAccountId, shopAccount);
+  assert.equal((await razorpay.validate(razor)).externalAccountId, razorpayAccount);
+  const orders = await shopify.fetchPage(shop, { dataset: "orders", mode: "full", cursor: null, positionKey: "restart", pageSize: 2 });
+  assert.equal((orders.records[0].payload as { edited: boolean }).edited, true);
+  assert.doesNotMatch(JSON.stringify(rotated), /shpat_fixture|rz_refresh|synthetic-.*-client-secret/);
+
+  await razorpay.revoke!(razor);
+  assert.deepEqual(restored.revoked.sort(), ["access_token", "refresh_token"]);
+  restored.restore(rotated);
+  assert.equal(restored.snapshot().razorRevoked, true, "restoring the same generation cannot clear revocation");
+  const restartedAfterRevoke = new CommerceFixtures();
+  restartedAfterRevoke.restore(JSON.parse(JSON.stringify(restored.snapshot())));
+  const revoked = razorContext(restartedAfterRevoke, razor.credentials);
+  await assert.rejects(razorpay.validate(revoked), AuthorizationRequired);
+  await assert.rejects(razorpay.refreshCredentials!(revoked), AuthorizationRequired);
+  const newGrant = await razorpay.oauth!.exchangeCode({
+    code: commerceFixtureCode, redirectUri: "https://research.example.test/callback",
+    codeVerifier: "unused-by-razorpay", host: null, http: revoked.http,
+  });
+  assert.equal(restartedAfterRevoke.snapshot().razorGeneration, rotated.razorGeneration + 1);
+  assert.notEqual(newGrant.credentials.access_token, revoked.credentials.access_token);
+  assert.notEqual(newGrant.credentials.refresh_token, revoked.credentials.refresh_token);
+  assert.equal((await razorpay.validate({ ...revoked, credentials: newGrant.credentials })).externalAccountId, razorpayAccount);
+  await assert.rejects(razorpay.validate(revoked), AuthorizationRequired);
+  await assert.rejects(razorpay.refreshCredentials!(revoked), AuthorizationRequired);
+  console.log("PASS CommerceFixtures restart, source edit, generation validation and durable Razorpay revocation");
+}
+
 async function main() {
   Object.assign(process.env, commerceFixtureAppIds, commerceFixtureAppSecrets, {
     RESEARCH_FIXTURE_TESTING: "1", RESEARCH_SHOPIFY_ALL_ORDERS: "0", RESEARCH_SHOPIFY_METAOBJECT_TYPE: "textile_spec",
   });
+  await verifyFixtureRestart();
   const fixture = new CommerceFixtures();
   const { transport } = fixture;
   const isShopify = (adapter: ResearchAdapter) => adapter.manifest.id === shopify.manifest.id;

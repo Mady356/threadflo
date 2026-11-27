@@ -1,7 +1,7 @@
 import { RAZORPAY_API, RAZORPAY_AUTH } from "../../lib/research/adapters/razorpay";
 import { SHOPIFY_API, SHOPIFY_QUERIES, SHOPIFY_VERSION } from "../../lib/research/adapters/shopify";
 import type { Transport } from "../../lib/research/http";
-import { canonicalJson } from "../../lib/research/json";
+import { canonicalJson, isPlainObject } from "../../lib/research/json";
 import {
   commerceFixtureAppIds, commerceFixtureAppSecrets, commerceFixtureCode, fixtureShopHost as shopHost, secondFixtureShopHost as otherShopHost,
 } from "./commerce-fixture-config";
@@ -26,6 +26,21 @@ const gql = (data: unknown, errors?: unknown[]) => json({ data, errors }, 200, {
 const keys = Object.keys(rootNames).sort((a, b) => b.length - a.length);
 const acceptedShopTokens = (label: string, generation: number) =>
   label === "cotton-house-fixture" && generation === 1 ? shopToken : "shpat_fixture_" + label + "_" + generation;
+const shopLabels = new Set([shopHost, otherShopHost].map((host) => host.split(".")[0]));
+const isGeneration = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 1;
+
+function nextGeneration(value: number) {
+  if (!isGeneration(value + 1)) throw new Error("Commerce fixture token generations exhausted");
+  return value + 1;
+}
+
+export interface CommerceFixtureSnapshot {
+  version: 1;
+  edited: boolean;
+  shopGenerations: Record<string, number>;
+  razorGeneration: number;
+  razorRevoked: boolean;
+}
 
 export class CommerceFixtures {
   edited = false;
@@ -42,7 +57,35 @@ export class CommerceFixtures {
   readonly revoked: string[] = [];
   private shopGenerations = new Map<string, number>();
   private razorGeneration = 1;
+  private razorRevoked = false;
   readonly requests: { method?: string; path: string; operation?: string; filter?: string }[] = [];
+
+  /** Only durable synthetic source/grant state. Fault injection and request traces are process-local. */
+  snapshot(): CommerceFixtureSnapshot {
+    return {
+      version: 1, edited: this.edited, shopGenerations: Object.fromEntries(this.shopGenerations),
+      razorGeneration: this.razorGeneration, razorRevoked: this.razorRevoked,
+    };
+  }
+
+  restore(state: unknown): void {
+    if (!isPlainObject(state) || state.version !== 1 || typeof state.edited !== "boolean" ||
+        !isPlainObject(state.shopGenerations) || !isGeneration(state.razorGeneration) || typeof state.razorRevoked !== "boolean")
+      throw new Error("Invalid commerce fixture snapshot");
+    const shopGenerations = new Map<string, number>();
+    for (const [label, generation] of Object.entries(state.shopGenerations)) {
+      if (!shopLabels.has(label) || !isGeneration(generation)) throw new Error("Invalid Shopify fixture generation");
+      shopGenerations.set(label, generation);
+    }
+    if (state.razorGeneration < this.razorGeneration ||
+        [...this.shopGenerations].some(([label, generation]) => (shopGenerations.get(label) ?? 1) < generation))
+      throw new Error("Commerce fixture snapshot would roll back token generations");
+
+    this.razorRevoked = state.razorRevoked || (state.razorGeneration === this.razorGeneration && this.razorRevoked);
+    this.razorGeneration = state.razorGeneration;
+    this.shopGenerations = shopGenerations;
+    this.edited = state.edited;
+  }
 
   readonly transport: Transport = async (request) => {
     const url = new URL(request.url);
@@ -52,17 +95,26 @@ export class CommerceFixtures {
     if (url.hostname === RAZORPAY_AUTH) {
       if (body.client_id !== commerceFixtureAppIds.RESEARCH_RAZORPAY_CLIENT_ID || body.client_secret !== commerceFixtureAppSecrets.RESEARCH_RAZORPAY_CLIENT_SECRET)
         return json({}, 401);
-      if (path === "/revoke" && [razorpayToken(["read_only"], issuerMerchant, this.razorGeneration), "rz_refresh_" + this.razorGeneration].includes(body.token)) {
+      if (path === "/revoke") {
+        const accessToken = razorpayToken(["read_only"], issuerMerchant, this.razorGeneration);
+        const refreshToken = "rz_refresh_" + this.razorGeneration;
+        if (!((body.token_type_hint === "access_token" && body.token === accessToken) ||
+            (body.token_type_hint === "refresh_token" && body.token === refreshToken))) return json({}, 401);
+        // Revocation invalidates the pair. Either token can still acknowledge a repeated revoke of this grant.
+        this.razorRevoked = true;
         this.revoked.push(body.token_type_hint);
         return json({ message: "Token Revoked" });
       }
       if (path !== "/token") return json({}, 404);
       const refreshing = body.grant_type === "refresh_token";
       if (refreshing) {
-        if (this.expired || body.refresh_token !== "rz_refresh_" + this.razorGeneration) return json({}, 401);
-        this.razorGeneration++;
+        if (this.expired || this.razorRevoked || body.refresh_token !== "rz_refresh_" + this.razorGeneration) return json({}, 401);
+        this.razorGeneration = nextGeneration(this.razorGeneration);
       } else if (body.code !== commerceFixtureCode || body.grant_type !== "authorization_code" || body.mode !== "test" || !body.redirect_uri) {
         return json({}, 401);
+      } else if (this.razorRevoked && !this.writeScope && !this.wrongAccount) {
+        this.razorGeneration = nextGeneration(this.razorGeneration);
+        this.razorRevoked = false;
       }
       return json({
         token_type: "Bearer", expires_in: 7862400, refresh_token: "rz_refresh_" + this.razorGeneration,
@@ -79,7 +131,8 @@ export class CommerceFixtures {
           return json({}, 401);
         if (body.grant_type === "refresh_token") {
           if (this.expired || body.refresh_token !== "shop_refresh_" + label + "_" + generation) return json({}, 401);
-          this.shopGenerations.set(label, ++generation);
+          generation = nextGeneration(generation);
+          this.shopGenerations.set(label, generation);
         } else if (body.code !== commerceFixtureCode || body.expiring !== 1) return json({}, 401);
         return json({ access_token: acceptedShopTokens(label, generation), refresh_token: "shop_refresh_" + label + "_" + generation,
           scope: scopes.join(","), expires_in: 3600, refresh_token_expires_in: 7776000 });
@@ -115,7 +168,7 @@ export class CommerceFixtures {
       return gql({ [rootNames[key]]: root }, this.partial ? [{ extensions: { code: "ACCESS_DENIED" } }] : undefined);
     }
     if (url.hostname !== RAZORPAY_API) return json({}, 404);
-    if (this.expired || request.headers?.authorization !== "Bearer " + razorpayToken(["read_only"], issuerMerchant, this.razorGeneration)) return json({}, 401);
+    if (this.expired || this.razorRevoked || request.headers?.authorization !== "Bearer " + razorpayToken(["read_only"], issuerMerchant, this.razorGeneration)) return json({}, 401);
     if (this.rateLimited) return json({}, 429, { "retry-after": "2" });
     let rows = razorRows[path];
     if (!rows) return json({}, 404);
