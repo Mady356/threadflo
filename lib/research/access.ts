@@ -3,12 +3,11 @@ import { getCurrentUser } from "@/lib/server/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { researchPool, type Db } from "./db";
 import { AccessDenied, ResearchError } from "./contract";
-import { pinnedHttpsTransport, type Transport } from "./http";
 import "./adapters/index";
 
 export const researchEnabled = () => process.env.RESEARCH_EXPLORER_ENABLED === "1";
 
-function isLoopback(url = process.env.RESEARCH_DATABASE_URL) {
+function isLoopback(url = process.env.RESEARCH_WEB_DATABASE_URL) {
   try { return ["127.0.0.1", "localhost", "::1"].includes(new URL(url!).hostname); } catch { return false; }
 }
 
@@ -37,21 +36,3 @@ export async function requireResearcher(): Promise<{ db: Db; actor: string }> {
     return { db, actor: id };
   } finally { tx.release(); }
 }
-
-let devTransport: Transport | null = null;
-/** Synthetic simulators in local development only; real providers always use the pinned HTTPS transport. */
-export async function providerTransport(): Promise<Transport> {
-  if (process.env.NODE_ENV === "production" || process.env.RESEARCH_SIMULATORS !== "1") return pinnedHttpsTransport;
-  if (!devTransport) {
-    const { StorefrontSim, LedgerSim, simulatorTransport, applyDevFaults } = await import("./simulators/index");
-    const storefront = new StorefrontSim(), ledger = new LedgerSim();
-    const inner = simulatorTransport({ storefront, ledger });
-    devTransport = async (req, limits) => {
-      storefront.codes.add("synthetic-auth-code");
-      applyDevFaults(storefront, ledger);
-      return inner(req, limits);
-    };
-  }
-  return devTransport;
-}
-

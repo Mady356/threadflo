@@ -20,7 +20,9 @@ This is Threadflo's shared foundation for collecting, keeping, inspecting and co
 | 12 | [Agent 2–5 handoff guide](12-agent-handoff.md) |
 | 13 | [Known limitations and unresolved decisions](13-limitations-and-decisions.md) |
 | 14 | [Acceptance matrix and evidence](14-acceptance.md) |
-| 15 | [Credential isolation: current state and worker-only proposal](15-credential-isolation.md) |
+| 15 | [Credential isolation: worker-only access (implemented)](15-credential-isolation.md) |
+| 16 | [Credential operations runbook: migration, keys, rotation, recovery](16-credential-operations-runbook.md) |
+| 17 | [Proposed live research environment and authorization checklist](17-live-research-checklist.md) |
 
 ## 01 Architecture overview
 
@@ -63,12 +65,13 @@ Principal code:
 | Area | Files |
 |---|---|
 | Contract and registry | `lib/research/contract.ts`, `registry.ts`, `contract-kit.ts`, `adapters/index.ts` |
-| Storage | `lib/research/migrations/001_research_foundation.sql`, `db.ts`, `records.ts`, `audit.ts` |
-| Collection | `lib/research/engine.ts`, `http.ts`, `connections.ts` |
+| Storage | `lib/research/migrations/00{1,2,3}_*.sql`, `db.ts`, `records.ts`, `audit.ts` |
+| Collection | `lib/research/engine.ts`, `http.ts`, `gate.ts` (worker) |
+| Credentials | `lib/research/sealing.ts`, `connections.ts` (web: seal and queue), `operations.ts` (worker: open and call providers), `testing.ts` (test harness shim) |
 | Analysis | `lib/research/profile.ts`, `compare.ts`, `sensitive.ts`, `json.ts` |
 | Files | `lib/research/files/{ingest,tabular,zip}.ts` |
 | Explorer | `app/internal/research/page.tsx`, `components/research/ResearchExplorer.tsx`, `app/api/internal/research/**`, `lib/research/access.ts`, `service.ts` |
 | Synthetic providers | `lib/research/adapters/synthetic-*.ts`, `lib/research/simulators/index.ts` |
 | Scripts | `scripts/research/research-{tests,bench,dev,worker,admin}.mts` |
 
-Existing code reused: the AES-256-GCM helper from `lib/integrations/accounting/crypto.ts`, with a separate key. The design also follows the Bridge shop import's lease, checkpoint, two-pass-verify and "partial never replaces baseline" approach, and the PostgreSQL 17 throwaway-cluster harness (`scripts/security-pg17-harness.ts`). Bridge, Tally and Zoho code is unchanged. The Zoho connector's write scopes are not reused.
+Existing code reused: Node's built-in `crypto` (X25519, HKDF, AES-GCM); the revision-2 AES helper import is gone. The design also follows the Bridge shop import's lease, checkpoint, two-pass-verify and "partial never replaces baseline" approach, and the PostgreSQL 17 throwaway-cluster harness (`scripts/security-pg17-harness.ts`). Bridge, Tally and Zoho code is unchanged. The Zoho connector's write scopes are not reused.

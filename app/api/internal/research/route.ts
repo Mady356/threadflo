@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { writeFileSync } from "node:fs";
-import { requireResearcher, providerTransport, devIdentityAllowed } from "@/lib/research/access";
+import { requireResearcher, devIdentityAllowed } from "@/lib/research/access";
 import { ResearchError } from "@/lib/research/contract";
 import { enqueueRun, cancelRun, retryRun } from "@/lib/research/engine";
-import { connectWithCredentials, beginOAuth, completeOAuth, disconnect, checkHealth, fetchProviderDocument, discoverDatasets } from "@/lib/research/connections";
+import { requestConnect, beginOAuth, completeOAuth, disconnect, requestHealth, requestDocument, requestDiscovery, awaitOperation, operationStatus } from "@/lib/research/connections";
 import { computeProfile } from "@/lib/research/profile";
 import { runComparison, type CompareConfig } from "@/lib/research/compare";
 import { ingestFile } from "@/lib/research/files/ingest";
@@ -15,6 +15,13 @@ export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 const id = svc.assertUuid;
 const num = (v: string | null) => (v ? Number(v) || undefined : undefined);
+
+/** Provider work runs in the worker. Wait briefly for it; otherwise answer 202 with the operation to poll. */
+async function viaWorker(db: Parameters<typeof awaitOperation>[0], actor: string, queued: Promise<{ operation: string; status: string }>) {
+  const { operation } = await queued;
+  const result = await awaitOperation(db, actor, operation);
+  return result === null ? NextResponse.json({ operation, status: "queued" }, { status: 202, headers: NO_STORE }) : result;
+}
 
 function fail(e: unknown) {
   if (e instanceof ResearchError) return NextResponse.json({ error: e.message, code: e.code }, { status: e.status, headers: NO_STORE });
@@ -50,9 +57,14 @@ export async function GET(request: Request) {
           const r = await svc.exportReport(db, actor, id(q.get("tenant"), "tenant"), q.get("format") === "csv" ? "csv" : "json");
           return new NextResponse(r.body, { headers: { ...NO_STORE, "Content-Type": r.contentType, "Content-Disposition": `attachment; filename="research-report.${q.get("format") === "csv" ? "csv" : "json"}"` } });
         }
+        case "operation": {
+          const o = await operationStatus(db, actor, id(q.get("id"), "operation"));
+          return { id: o.id, kind: o.kind, status: o.status, result: o.result, error: o.error, code: o.error_code };
+        }
         case "oauth_callback": {
-          await completeOAuth(db, actor, { state: q.get("state") ?? "", code: q.get("code") ?? "" }, await providerTransport());
-          return NextResponse.redirect(new URL("/internal/research?connected=1", request.url));
+          const { operation } = await completeOAuth(db, actor, { state: q.get("state") ?? "", code: q.get("code") ?? "" });
+          const done = await awaitOperation(db, actor, operation);
+          return NextResponse.redirect(new URL(done === null ? `/internal/research?pending=${operation}` : "/internal/research?connected=1", request.url));
         }
         default: throw new ResearchError("Unknown operation", "invalid", 400);
       }
@@ -75,20 +87,19 @@ export async function POST(request: Request) {
       return NextResponse.json(res, { headers: NO_STORE });
     }
     const body = await request.json().catch(() => ({}));
-    const transport = await providerTransport();
     const out = await (async () => {
       switch (body.op) {
-        case "connect": return connectWithCredentials(db, actor, { tenantId: id(body.tenant, "tenant"), provider: String(body.provider), credentials: body.credentials ?? {}, host: body.host ? String(body.host) : undefined }, transport);
+        case "connect": return viaWorker(db, actor, requestConnect(db, actor, { tenantId: id(body.tenant, "tenant"), provider: String(body.provider), credentials: body.credentials ?? {}, host: body.host ? String(body.host) : undefined }));
         case "oauth_begin": return beginOAuth(db, actor, { tenantId: id(body.tenant, "tenant"), provider: String(body.provider), host: body.host ? String(body.host) : undefined, redirectUri: new URL("/api/internal/research?op=oauth_callback", request.url).toString() });
-        case "discover": return discoverDatasets(db, actor, id(body.connection, "connection"), transport);
-        case "disconnect": return disconnect(db, actor, id(body.connection, "connection"), transport);
-        case "health": return checkHealth(db, actor, id(body.connection, "connection"), transport);
+        case "discover": return viaWorker(db, actor, requestDiscovery(db, actor, id(body.connection, "connection")));
+        case "disconnect": return disconnect(db, actor, id(body.connection, "connection"));
+        case "health": return viaWorker(db, actor, requestHealth(db, actor, id(body.connection, "connection")));
         case "import": return enqueueRun(db, actor, { connectionId: id(body.connection, "connection"), dataset: String(body.dataset), mode: body.mode, since: body.since || undefined, until: body.until || undefined, externalId: body.externalId || undefined });
         case "cancel": return cancelRun(db, actor, id(body.run, "run"));
         case "retry": return retryRun(db, actor, id(body.run, "run"));
         case "profile": return computeProfile(db, actor, id(body.dataset, "dataset"), { sampleLimit: body.sampleLimit ? Number(body.sampleLimit) : undefined });
         case "compare": return runComparison(db, actor, body.config as CompareConfig);
-        case "fetch_document": return fetchProviderDocument(db, actor, id(body.record, "record"), transport);
+        case "fetch_document": return viaWorker(db, actor, requestDocument(db, actor, id(body.record, "record")));
         case "purge": return svc.purge(db, actor, id(body.tenant, "tenant"), body.connection ? id(body.connection, "connection") : undefined);
         case "dev_faults": {
           // Local development only: drive simulator failures to exercise recovery from the UI.
@@ -99,6 +110,6 @@ export async function POST(request: Request) {
         default: throw new ResearchError("Unknown operation", "invalid", 400);
       }
     })();
-    return NextResponse.json(out, { headers: NO_STORE });
+    return out instanceof Response ? out : NextResponse.json(out, { headers: NO_STORE });
   } catch (e) { return fail(e); }
 }

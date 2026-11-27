@@ -1,0 +1,50 @@
+import { ResearchError, type AdapterManifest } from "./contract";
+
+/**
+ * Fixture-only gate. Until live research is separately authorized, nothing in research may reach a real provider:
+ *   - adapters whose manifest is not `synthetic` are refused (web request time and again at worker execution time);
+ *   - the real HTTPS transport refuses every request.
+ * Live access needs ALL of:
+ *   RESEARCH_LIVE_MODE=authorized, RESEARCH_LIVE_AUTHORIZATION_REF=<approval reference>,
+ *   RESEARCH_LIVE_PROVIDERS listing the provider id, the same reference recorded in the research store
+ *   (store_meta 'live_authorization', checked by the worker), and a process that is not a preview, PR or CI build.
+ * It is environment- and database-driven on the server. No UI control can open it.
+ */
+export function liveStatus(env: NodeJS.ProcessEnv = process.env): { live: boolean; reason: string; reference?: string } {
+  if (env.VERCEL_ENV === "preview" || env.VERCEL_GIT_PULL_REQUEST_ID || env.CI) return { live: false, reason: "preview, pull-request and CI builds are fixture-only" };
+  if (env.RESEARCH_LIVE_MODE !== "authorized") return { live: false, reason: "live research is not authorized (fixture-only mode)" };
+  const reference = env.RESEARCH_LIVE_AUTHORIZATION_REF?.trim();
+  if (!reference) return { live: false, reason: "RESEARCH_LIVE_AUTHORIZATION_REF is missing" };
+  return { live: true, reason: "authorized", reference };
+}
+
+const refused = (reason: string) => new ResearchError(`Real provider access is disabled: ${reason}.`, "fixture_only", 403);
+
+/**
+ * Provider test suites exercise real (non-synthetic) adapters against fixture transports. RESEARCH_FIXTURE_TESTING=1 admits
+ * such adapters in a local, non-production, non-hosted process. It never opens the egress gate: the real HTTPS transport
+ * still refuses every request, so only an injected fixture transport can answer.
+ */
+export const fixtureTesting = (env: NodeJS.ProcessEnv = process.env) =>
+  env.RESEARCH_FIXTURE_TESTING === "1" && env.NODE_ENV !== "production" && !env.VERCEL_ENV && !env.VERCEL_GIT_PULL_REQUEST_ID && liveStatus(env).live === false;
+
+export function assertProviderPermitted(manifest: Pick<AdapterManifest, "id" | "synthetic">, env: NodeJS.ProcessEnv = process.env) {
+  if (manifest.synthetic === true || fixtureTesting(env)) return;
+  const s = liveStatus(env);
+  if (!s.live) throw refused(s.reason);
+  const allowed = (env.RESEARCH_LIVE_PROVIDERS ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  if (!allowed.includes(manifest.id)) throw refused(`${manifest.id} is not in RESEARCH_LIVE_PROVIDERS`);
+}
+
+/** Worker-side second factor: the approval reference must also be recorded in the research store by an administrator. */
+export async function assertLiveRecorded(tx: { query: (sql: string, p?: unknown[]) => Promise<{ rows: any[] }> }, manifest: Pick<AdapterManifest, "id" | "synthetic">, env: NodeJS.ProcessEnv = process.env) {
+  assertProviderPermitted(manifest, env);
+  if (manifest.synthetic === true || fixtureTesting(env)) return;
+  const stored = (await tx.query("select value from research.store_meta where key = 'live_authorization'")).rows[0]?.value;
+  if (!stored || stored !== liveStatus(env).reference) throw refused("the live authorization reference is not recorded in the research store");
+}
+
+export function assertEgressPermitted(env: NodeJS.ProcessEnv = process.env) {
+  const s = liveStatus(env);
+  if (!s.live) throw refused(s.reason);
+}

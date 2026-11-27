@@ -1,4 +1,6 @@
-import { asOwner, openCredentials, sealCredentials, withActor, type Db, type Tx } from "./db";
+import { asOwner, withActor, type Db, type Tx } from "./db";
+import { assertLiveRecorded, assertProviderPermitted } from "./gate";
+import { connectionBinding, open, seal, workerKeys, workerPublicKey } from "./sealing";
 import {
   AccessDenied, AuthorizationRequired, InvalidProviderResponse, MutationBlocked, RateLimited, ResearchError, TransientProviderError,
   type AdapterContext, type DatasetDescriptor, type HttpClient, type LocalConnectorClient, type PageResult, type ResearchAdapter, type SourceRecordInput,
@@ -39,6 +41,7 @@ export async function enqueueRun(db: Db, actor: string, input: { connectionId: s
     if (!conn) throw new AccessDenied();
     if (conn.status !== "active") throw new ResearchError(`connection is ${conn.status}`, "connection_inactive", 409);
     const adapter = getAdapter(conn.provider);
+    assertProviderPermitted(adapter.manifest);
     const ds = await ensureDataset(tx, conn, input.dataset);
     const desc = ds.descriptor;
     if (input.mode === "incremental" && !desc.incremental?.supported) throw new ResearchError(`${input.dataset} does not support incremental collection`, "unsupported", 422);
@@ -92,6 +95,8 @@ export interface WorkerOptions {
   /** Aborting stops the worker without changing run state (like a process exit); the lease then expires and another worker resumes. */
   signal?: AbortSignal;
   onPage?: (info: { runId: string; seq: number; records: number }) => void | Promise<void>;
+  /** Worker private keys; defaults to RESEARCH_CREDENTIAL_PRIVATE_KEYS. */
+  keys?: ReturnType<typeof workerKeys>;
   /** Host-supplied asynchronous local reader (Tally via Bridge). Only declared read task kinds pass. */
   localConnector?: (connection: { id: string; tenantId: string }) => LocalConnectorClient;
 }
@@ -154,26 +159,46 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
   const W = (fn: (tx: Tx) => Promise<any>) => withActor(opts.db, actor, fn, "research_worker");
   const loaded = await W(async (tx) => {
     const run = (await tx.query("select * from research.import_runs where id = $1", [runId])).rows[0];
-    const conn = run && (await tx.query("select id, tenant_id, provider, external_account_id, status, account_host from research.connections where id = $1", [run.connection_id])).rows[0];
+    const conn = run && (await tx.query("select id, tenant_id, provider, external_account_id, status, account_host, credential_epoch from research.connections where id = $1", [run.connection_id])).rows[0];
     const ds = run && (await tx.query("select * from research.datasets where id = $1", [run.dataset_id])).rows[0];
     let secret: string | null = null;
-    if (conn?.status === "active") secret = (await tx.query("select research.connection_secret($1) as s", [conn.id])).rows[0].s;
+    if (conn?.status === "active") {
+      await assertLiveRecorded(tx, getAdapter(conn.provider).manifest);
+      // Released only to this run's lease holder, under the requester's current import grant.
+      secret = (await tx.query("select research.run_secret($1, $2) as s", [runId, token])).rows[0].s;
+    }
     const cps = run ? (await tx.query("select seq, cursor_out, cursor_hash, page_number from research.import_checkpoints where run_id = $1 order by seq", [runId])).rows : [];
     return { run, conn, ds, secret, cps };
   }).catch((e) => ({ error: e }));
+  if ("error" in loaded && (loaded.error as ResearchError)?.code === "fixture_only") {
+    await finishOwner(opts.db, runId, token, "failed", (loaded.error as Error).message, { code: "fixture_only" });
+    return "failed";
+  }
   if ("error" in loaded) {
     // The requester lost access (grant revoked/expired): the run cannot continue under their authority.
     await finishOwner(opts.db, runId, token, "failed", "requester is no longer authorized", { code: "authorization_revoked" });
     return "failed";
   }
   const { run, conn, ds, cps } = loaded;
+  if (!run) {
+    // The claimed run is invisible under its requester: their grant was revoked or expired after it was queued.
+    await finishOwner(opts.db, runId, token, "failed", "requester is no longer authorized", { code: "authorization_revoked" });
+    return "failed";
+  }
   if (!run || !conn || conn.status !== "active") {
     await finishOwner(opts.db, runId, token, conn?.status === "authorization_required" ? "authorization_required" : "cancelled", `connection is ${conn?.status ?? "missing"}`, { code: "connection_inactive" });
     return "cancelled";
   }
   const adapter = getAdapter(conn.provider);
   const m = adapter.manifest;
-  let credentials = loaded.secret ? openCredentials(loaded.secret) : {};
+  const keys = opts.keys ?? workerKeys();
+  let credentials: Record<string, string>;
+  try { credentials = loaded.secret ? open(loaded.secret, connectionBinding(conn), keys) : {}; }
+  catch (e) {
+    // A substituted or corrupted envelope never reaches an adapter.
+    await finishOwner(opts.db, runId, token, "failed", (e as Error).message, { code: "credential_unreadable" });
+    return "failed";
+  }
   const http: HttpClient = createGuardedHttp(m, throttled(opts.transport ?? pinnedHttpsTransport, conn.id, m.rateLimit.requestsPerSecond, sleep), { connectionHost: conn.account_host });
   const local = m.kind === "local_connector" && opts.localConnector ? guardLocal(m, opts.localConnector({ id: conn.id, tenantId: conn.tenant_id })) : undefined;
   const ctx = (): AdapterContext => ({ connection: { id: conn.id, tenantId: conn.tenant_id, externalAccountId: conn.external_account_id, host: conn.account_host ?? null }, credentials, http, local, signal: opts.signal });
@@ -186,6 +211,13 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
   const call = async <T>(fn: () => Promise<T>): Promise<T> => {
     for (let attempt = 0; ; attempt++) {
       if (opts.signal?.aborted) throw new Stopped();
+      // Fence before every provider call: a disconnect or cancellation stops use of the credentials held in memory.
+      const live = await W(async (tx) => (await tx.query(
+        `select r.cancel_requested, c.status, c.credential_epoch from research.import_runs r join research.connections c on c.id = r.connection_id where r.id = $1 and r.lease_token = $2`, [runId, token])).rows[0]);
+      if (!live || live.cancel_requested || live.status !== "active" || live.credential_epoch !== conn.credential_epoch) {
+        if (live) await finishOwner(opts.db, runId, token, !live.cancel_requested && live.status === "authorization_required" ? "authorization_required" : "cancelled", live.cancel_requested ? "cancelled by researcher" : `connection ${live.status}`, { code: live.cancel_requested ? "cancelled" : "connection_inactive" });
+        throw new LostLease();
+      }
       try {
         return await fn();
       } catch (e) {
@@ -194,7 +226,8 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
           const next = await adapter.refreshCredentials(ctx());
           credentials = next.credentials;
           // Never re-store credentials for a connection that was disconnected meanwhile.
-          const stored = await W((tx) => tx.query("update research.connections set credential_ciphertext = $2, credential_expires_at = $3, updated_at = now() where id = $1 and status = 'active'", [conn.id, sealCredentials(credentials), next.expiresAt ?? null]));
+          const stored = await W((tx) => tx.query("update research.connections set credential_ciphertext = $2, credential_expires_at = $3, updated_at = now() where id = $1 and status = 'active' and credential_epoch = $4",
+            [conn.id, seal(credentials, connectionBinding(conn), workerPublicKey(keys)), next.expiresAt ?? null, conn.credential_epoch]));
           if (!stored.rowCount) throw new AuthorizationRequired("connection is no longer active");
           continue;
         }

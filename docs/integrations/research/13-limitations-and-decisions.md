@@ -30,7 +30,7 @@ The Threadflo Brain Google Docs (00 Start Here, 06 Engineering, 08 Decisions & L
 - **Files.** No OCR or PDF extraction. XLSX: date number formats are not applied (serials kept, with a warning); shared formulas keep the cached value with the text "(shared formula)"; the ZIP64 and encrypted workbook features are refused. CSV is assumed UTF-8 and comma-separated; there is no dialect sniffing.
 - **Masking** is pattern based. Novel personal fields need adapter `sensitivePaths`. Masking errs toward hiding.
 - **Dev-only pieces:** the cookie identity and simulator fault endpoint. Both require `NODE_ENV≠production`, no Supabase and a loopback research database.
-- **Credential key rotation** is not implemented. Changing `RESEARCH_CREDENTIAL_KEY` invalidates stored credentials, which then need reconnection.
+- **Credential key rotation** is implemented (`research:admin rekey`, [16](16-credential-operations-runbook.md)). Losing the worker's private key without a backup makes stored credentials unrecoverable by design.
 
 ## Resolved in the review revision (2026-11-27)
 
@@ -44,7 +44,7 @@ The Threadflo Brain Google Docs (00 Start Here, 06 Engineering, 08 Decisions & L
 
 ## Security risks
 
-1. **Web process with the worker role (open; blocks live research).** Confirmed by B10. The design to fix it is in [15](15-credential-isolation.md). For connect, disconnect and health checks, the web process can use `research_worker` to read ciphertext. If production gives the web LOGIN role `research_worker`, a compromised web server could decrypt credentials, given the key. Alternative to decide: move those operations to the worker via a queue.
+1. **Web process with the worker role: closed in revision 3.** The web tier now holds only a public key and a login without worker privileges; all credentialed provider calls run in the worker ([15](15-credential-isolation.md), B10–B18). Remaining credential risks, including web-tier researcher impersonation, are listed in [15](15-credential-isolation.md#remaining-risks-not-closed-by-this-work).
 2. **Providers without read-only credentials** (Razorpay keys, the ledger simulator) rely on the GET allowlist alone. A provider that mutates on GET would defeat it. Adapters must document any such endpoint, and none may be used.
 3. **DNS pinning** covers the production transport. Fixtures bypass it by design, and simulators are disabled in production.
 4. **Audit** shows researchers who view or search records, but not which fields they read.
