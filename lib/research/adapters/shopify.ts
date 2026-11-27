@@ -437,13 +437,14 @@ export const shopify: ResearchAdapter = {
     return refreshed;
   },
   oauth: {
+    callbackKind: "shopify",
     authorizationUrl({ host, state, redirectUri }) {
       const params = new URLSearchParams({ client_id: shopifyClientId(), scope: [...SCOPE_LIST, ...(process.env.RESEARCH_SHOPIFY_ALL_ORDERS === "1" ? ["read_all_orders"] : [])].join(","), state, redirect_uri: redirectUri });
       return `https://${shopHost(host)}/admin/oauth/authorize?${params}`;
     },
-    async exchangeCode({ host, code, callbackQuery, http }) {
+    async exchangeCode({ host, code, callback, http }) {
       const domain = shopHost(host);
-      verifyShopifyCallback(callbackQuery, code, domain);
+      verifyShopifyCallback(callback?.kind === "shopify" ? callback.signedQuery : undefined, code, domain);
       return shopifyTokenRequest(http, domain, { code, expiring: 1 });
     },
   },

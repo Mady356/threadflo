@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { requireResearcher, devIdentityAllowed } from "@/lib/research/access";
 import { ResearchError } from "@/lib/research/contract";
 import { enqueueRun, cancelRun, retryRun } from "@/lib/research/engine";
-import { requestConnect, beginOAuth, completeOAuth, disconnect, requestHealth, requestDocument, requestDiscovery, awaitOperation, operationStatus } from "@/lib/research/connections";
+import { requestConnect, beginOAuth, completeOAuth, disconnect, requestHealth, requestDocument, requestDiscovery, awaitOperation, operationStatus, listOAuthAccounts, requestOAuthAccountSelection } from "@/lib/research/connections";
 import { computeProfile } from "@/lib/research/profile";
 import { runComparison, type CompareConfig } from "@/lib/research/compare";
 import { ingestFile } from "@/lib/research/files/ingest";
@@ -54,6 +54,7 @@ export async function GET(request: Request) {
       switch (op) {
         case "whoami": return { ...(await svc.whoami(db, actor)), devIdentity: devIdentityAllowed() };
         case "providers": return svc.providers();
+        case "oauth_accounts": return listOAuthAccounts(db, actor, id(q.get("tenant"), "tenant"));
         case "overview": return svc.tenantOverview(db, actor, id(q.get("tenant"), "tenant"));
         case "records": return svc.listRecords(db, actor, id(q.get("dataset"), "dataset"), { search: q.get("search") ?? undefined, state: q.get("state") ?? undefined, page: num(q.get("page")), pageSize: num(q.get("pageSize")) });
         case "version": return svc.versionDetail(db, actor, id(q.get("version"), "version"), { unmask: q.get("unmask") === "1" });
@@ -100,24 +101,26 @@ export async function POST(request: Request) {
     const out = await (async () => {
       switch (body.op) {
         case "connect": return viaWorker(db, actor, requestConnect(db, actor, { tenantId: id(body.tenant, "tenant"), provider: String(body.provider), credentials: body.credentials ?? {}, host: body.host ? String(body.host) : undefined }));
+        case "oauth_select": return viaWorker(db, actor, requestOAuthAccountSelection(db, actor, id(body.selection, "selection"), id(body.choice, "choice")));
         case "oauth_begin": {
           const provider = String(body.provider);
           const adapter = getAdapter(provider);
           const tenantId = id(body.tenant, "tenant");
           const host = body.host ? String(body.host) : undefined;
+          const connectionId = body.connection ? id(body.connection, "connection") : undefined;
           const path = "/api/internal/research/oauth/callback";
           if (adapter.manifest.synthetic)
-            return beginOAuth(db, actor, { tenantId, provider, host, redirectUri: new URL("/api/internal/research?op=oauth_callback", request.url).href });
+            return beginOAuth(db, actor, { tenantId, provider, host, connectionId, redirectUri: new URL("/api/internal/research?op=oauth_callback", request.url).href });
           const fixture = fixtureTesting();
           const localRedirect = new URL(path, request.url);
           if (fixture && (!devIdentityAllowed() || process.env.RESEARCH_SIMULATORS !== "1" ||
               !["localhost", "127.0.0.1", "[::1]"].includes(localRedirect.hostname)))
             throw new ResearchError("Local provider consent simulation is unavailable", "fixture_only", 403);
           const redirectUri = fixture ? localRedirect : configuredCallback(path);
-          const consent = await beginOAuth(db, actor, { tenantId, provider, host, redirectUri: redirectUri.href });
+          const consent = await beginOAuth(db, actor, { tenantId, provider, host, connectionId, redirectUri: redirectUri.href });
           if (!fixture) return consent;
-          const { commerceFixtureConsent } = await import("@/scripts/research/commerce-fixture-config");
-          const url = commerceFixtureConsent(provider, consent.state, redirectUri.href, host?.toLowerCase());
+          const { fixtureConsent } = await import("@/scripts/research/fixture-config");
+          const url = fixtureConsent(provider, consent.state, redirectUri.href, host?.toLowerCase());
           if (!url) throw new ResearchError("Choose a supported fixture merchant host", "invalid_fixture_host", 422);
           return { url, simulated: true };
         }

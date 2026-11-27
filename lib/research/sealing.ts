@@ -13,7 +13,7 @@ export const ENVELOPE_VERSION = "rs2";
 const INFO = Buffer.from("threadflo-research-credential-rs2");
 
 export interface Binding {
-  purpose: "connection" | "operation" | "oauth";
+  purpose: "connection" | "operation" | "oauth" | "account_selection";
   tenantId: string;
   /** Connection id, operation id or OAuth state hash. */
   subject: string;
@@ -107,3 +107,5 @@ export const operationBinding = (o: { id: string; tenant_id: string; provider: s
   ({ purpose: "operation", tenantId: o.tenant_id, subject: o.id, provider: o.provider, party: o.requested_by });
 export const oauthBinding = (s: { state_hash: string; tenant_id: string; provider: string; researcher_id: string }): Binding =>
   ({ purpose: "oauth", tenantId: s.tenant_id, subject: s.state_hash, provider: s.provider, party: s.researcher_id });
+export const accountSelectionBinding = (s: { id: string; tenant_id: string; provider: string; researcher_id: string }): Binding =>
+  ({ purpose: "account_selection", tenantId: s.tenant_id, subject: s.id, provider: s.provider, party: s.researcher_id });

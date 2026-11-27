@@ -94,6 +94,9 @@ export interface AdapterManifest {
   datasets: DatasetDescriptor[];
   /** Field paths (dot notation, [] for array elements) that are always masked by default. */
   sensitivePaths: string[];
+  /** Exact source paths known to contain provider record identifiers, never payment credentials.
+   * A validated declaration suppresses numeric value heuristics only; sensitive names/paths still win. */
+  identifierSemantics?: Array<{ path: string; kind: "provider_id"; pattern: string }>;
   limitations: string[];
 }
 
@@ -184,6 +187,8 @@ export interface PageResult {
   expectedTotal?: number;
   hasMore?: boolean;
   truncated?: boolean;
+  /** The source changed during this scan. The run is incomplete and cannot replace complete evidence. */
+  sourceChanged?: { reason: string };
   apiVersion?: string;
   /** High-water mark to store when this run completes (incremental datasets). */
   syncToken?: string;
@@ -197,6 +202,12 @@ export interface DocumentResult {
   /** Provider-stated checksum, verified before storing when present. */
   checksum?: { algorithm: "sha256" | "md5"; value: string };
 }
+
+/** Callback evidence is protocol-specific; callback URLs and arbitrary fields never identify an account. */
+export type OAuthCallbackInfo =
+  | { kind: "standard" }
+  | { kind: "shopify"; signedQuery: string }
+  | { kind: "zoho"; location?: string; accountsServer?: string };
 
 export interface ResearchAdapter {
   manifest: AdapterManifest;
@@ -212,8 +223,11 @@ export interface ResearchAdapter {
   refreshCredentials?(ctx: AdapterContext): Promise<{ credentials: Credentials; expiresAt?: string }>;
   revoke?(ctx: AdapterContext): Promise<void>;
   oauth?: {
+    callbackKind?: OAuthCallbackInfo["kind"];
+    /** Enumerate only accounts returned by an authenticated provider request, before an account is selected. */
+    listAccounts?(ctx: AdapterContext): Promise<AccountIdentity[]>;
     authorizationUrl(input: { state: string; redirectUri: string; codeChallenge: string; host: string | null }): string;
-    exchangeCode(input: { code: string; callbackQuery?: string; redirectUri: string; codeVerifier: string; http: HttpClient; host: string | null }): Promise<{ credentials: Credentials; expiresAt?: string }>;
+    exchangeCode(input: { code: string; callback?: OAuthCallbackInfo; redirectUri: string; codeVerifier: string; http: HttpClient; host: string | null }): Promise<{ credentials: Credentials; expiresAt?: string }>;
   };
 }
 
@@ -278,6 +292,11 @@ export function validateAdapter(a: ResearchAdapter): string[] {
   }
   if (m.kind === "local_connector" && !m.localTasks?.length) problems.push("local_connector adapters must declare localTasks");
   if (m.rateLimit.requestsPerSecond <= 0 || m.rateLimit.maxRetries < 0) problems.push("rateLimit must be positive");
+  for (const id of m.identifierSemantics ?? []) {
+    if (id.kind !== "provider_id" || !/^[A-Za-z0-9_$-]+(?:\[\])?(?:\.[A-Za-z0-9_$-]+(?:\[\])?)*$/.test(id.path)) problems.push("identifierSemantics needs an exact source path and provider_id kind");
+    if (id.pattern.length > 120 || !id.pattern.startsWith("^") || !id.pattern.endsWith("$")) problems.push("identifier pattern must be anchored and at most 120 characters");
+    try { new RegExp(id.pattern); } catch { problems.push("identifier pattern must be a valid regular expression"); }
+  }
   const seen = new Set<string>();
   for (const d of m.datasets) {
     problems.push(...validateDataset(d));

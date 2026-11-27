@@ -17,7 +17,7 @@ export async function GET(request: Request) {
       state: query.get("state") ?? "", code: query.get("code") ?? "", callbackQuery: url.search.slice(1),
     });
     const result = await awaitOperation(db, actor, operation);
-    const location = result === null ? `/internal/research?pending=${operation}` : "/internal/research?connected=1";
+    const location = result === null ? `/internal/research?pending=${operation}` : result?.accountSelection?.id ? `/internal/research?select=${result.accountSelection.id}` : "/internal/research?connected=1";
     return new NextResponse(null, { status: 303, headers: { ...headers, Location: location } });
   } catch (error) {
     const detail = error instanceof ResearchError ? error : new ResearchError("OAuth callback failed", "internal", 500);
