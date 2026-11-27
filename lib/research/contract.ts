@@ -213,7 +213,7 @@ export interface ResearchAdapter {
   revoke?(ctx: AdapterContext): Promise<void>;
   oauth?: {
     authorizationUrl(input: { state: string; redirectUri: string; codeChallenge: string; host: string | null }): string;
-    exchangeCode(input: { code: string; redirectUri: string; codeVerifier: string; http: HttpClient; host: string | null }): Promise<{ credentials: Credentials; expiresAt?: string }>;
+    exchangeCode(input: { code: string; callbackQuery?: string; redirectUri: string; codeVerifier: string; http: HttpClient; host: string | null }): Promise<{ credentials: Credentials; expiresAt?: string }>;
   };
 }
 

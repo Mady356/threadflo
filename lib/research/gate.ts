@@ -12,6 +12,7 @@ import { ResearchError, type AdapterManifest } from "./contract";
  */
 export function liveStatus(env: NodeJS.ProcessEnv = process.env): { live: boolean; reason: string; reference?: string } {
   if (env.VERCEL_ENV === "preview" || env.VERCEL_GIT_PULL_REQUEST_ID || env.CI) return { live: false, reason: "preview, pull-request and CI builds are fixture-only" };
+  if (env.RESEARCH_FIXTURE_TESTING === "1" || env.RESEARCH_SIMULATORS === "1") return { live: false, reason: "explicit fixture mode blocks provider egress" };
   if (env.RESEARCH_LIVE_MODE !== "authorized") return { live: false, reason: "live research is not authorized (fixture-only mode)" };
   const reference = env.RESEARCH_LIVE_AUTHORIZATION_REF?.trim();
   if (!reference) return { live: false, reason: "RESEARCH_LIVE_AUTHORIZATION_REF is missing" };
@@ -25,8 +26,17 @@ const refused = (reason: string) => new ResearchError(`Real provider access is d
  * such adapters in a local, non-production, non-hosted process. It never opens the egress gate: the real HTTPS transport
  * still refuses every request, so only an injected fixture transport can answer.
  */
+/** Local simulator mode accepts provider-shaped fixtures only on an isolated loopback database. */
+export function localSimulatorMode(env: NodeJS.ProcessEnv = process.env) {
+  if (env.RESEARCH_SIMULATORS !== "1" || env.NODE_ENV === "production" || env.VERCEL_ENV || env.VERCEL_GIT_PULL_REQUEST_ID) return false;
+  const database = env.RESEARCH_WORKER_DATABASE_URL ?? (env.RESEARCH_DEV_IDENTITY === "1" ? env.RESEARCH_WEB_DATABASE_URL : undefined);
+  try { return ["localhost", "127.0.0.1", "[::1]"].includes(new URL(database ?? "").hostname); }
+  catch { return false; }
+}
+
 export const fixtureTesting = (env: NodeJS.ProcessEnv = process.env) =>
-  env.RESEARCH_FIXTURE_TESTING === "1" && env.NODE_ENV !== "production" && !env.VERCEL_ENV && !env.VERCEL_GIT_PULL_REQUEST_ID && liveStatus(env).live === false;
+  localSimulatorMode(env) || (env.RESEARCH_FIXTURE_TESTING === "1" && env.NODE_ENV !== "production" &&
+    !env.VERCEL_ENV && !env.VERCEL_GIT_PULL_REQUEST_ID && liveStatus(env).live === false);
 
 export function assertProviderPermitted(manifest: Pick<AdapterManifest, "id" | "synthetic">, env: NodeJS.ProcessEnv = process.env) {
   if (manifest.synthetic === true || fixtureTesting(env)) return;

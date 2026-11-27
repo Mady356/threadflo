@@ -8,6 +8,8 @@ import { computeProfile } from "@/lib/research/profile";
 import { runComparison, type CompareConfig } from "@/lib/research/compare";
 import { ingestFile } from "@/lib/research/files/ingest";
 import * as svc from "@/lib/research/service";
+import { fixtureTesting } from "@/lib/research/gate";
+import { getAdapter } from "@/lib/research/registry";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +35,14 @@ function fail(e: unknown) {
 function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) throw new ResearchError("Cross-origin request refused", "bad_origin", 403);
+}
+
+function configuredCallback(expectedPath: string): URL {
+  try {
+    const url = new URL(process.env.RESEARCH_OAUTH_CALLBACK_URL ?? "");
+    if (url.protocol === "https:" && !url.username && !url.password && !url.search && !url.hash && url.pathname === expectedPath) return url;
+  } catch { /* invalid or missing configuration */ }
+  throw new ResearchError("Research OAuth callback is not configured", "provider_not_configured", 503);
 }
 
 export async function GET(request: Request) {
@@ -90,7 +100,27 @@ export async function POST(request: Request) {
     const out = await (async () => {
       switch (body.op) {
         case "connect": return viaWorker(db, actor, requestConnect(db, actor, { tenantId: id(body.tenant, "tenant"), provider: String(body.provider), credentials: body.credentials ?? {}, host: body.host ? String(body.host) : undefined }));
-        case "oauth_begin": return beginOAuth(db, actor, { tenantId: id(body.tenant, "tenant"), provider: String(body.provider), host: body.host ? String(body.host) : undefined, redirectUri: new URL("/api/internal/research?op=oauth_callback", request.url).toString() });
+        case "oauth_begin": {
+          const provider = String(body.provider);
+          const adapter = getAdapter(provider);
+          const tenantId = id(body.tenant, "tenant");
+          const host = body.host ? String(body.host) : undefined;
+          const path = "/api/internal/research/oauth/callback";
+          if (adapter.manifest.synthetic)
+            return beginOAuth(db, actor, { tenantId, provider, host, redirectUri: new URL("/api/internal/research?op=oauth_callback", request.url).href });
+          const fixture = fixtureTesting();
+          const localRedirect = new URL(path, request.url);
+          if (fixture && (!devIdentityAllowed() || process.env.RESEARCH_SIMULATORS !== "1" ||
+              !["localhost", "127.0.0.1", "[::1]"].includes(localRedirect.hostname)))
+            throw new ResearchError("Local provider consent simulation is unavailable", "fixture_only", 403);
+          const redirectUri = fixture ? localRedirect : configuredCallback(path);
+          const consent = await beginOAuth(db, actor, { tenantId, provider, host, redirectUri: redirectUri.href });
+          if (!fixture) return consent;
+          const { commerceFixtureConsent } = await import("@/scripts/research/commerce-fixture-config");
+          const url = commerceFixtureConsent(provider, consent.state, redirectUri.href, host?.toLowerCase());
+          if (!url) throw new ResearchError("Choose a supported fixture merchant host", "invalid_fixture_host", 422);
+          return { url, simulated: true };
+        }
         case "discover": return viaWorker(db, actor, requestDiscovery(db, actor, id(body.connection, "connection")));
         case "disconnect": return disconnect(db, actor, id(body.connection, "connection"));
         case "health": return viaWorker(db, actor, requestHealth(db, actor, id(body.connection, "connection")));

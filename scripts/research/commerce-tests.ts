@@ -1,40 +1,42 @@
 import assert from "node:assert/strict";
-import { randomBytes, createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { shopify, SHOPIFY_API, SHOPIFY_QUERIES } from "../../lib/research/adapters/shopify";
 import { razorpay, RAZORPAY_API } from "../../lib/research/adapters/razorpay";
 import { AuthorizationRequired, InvalidProviderResponse, MutationBlocked, RateLimited, type ResearchAdapter, type PageRequest } from "../../lib/research/contract";
+import { localSimulatorMode, liveStatus } from "../../lib/research/gate";
 import { runAdapterContract } from "../../lib/research/contract-kit";
-import { beginOAuth, completeOAuth, fetchProviderDocument } from "../../lib/research/connections";
-import { createResearchPool, migrate } from "../../lib/research/db";
+import { beginOAuth, checkHealth, completeOAuth, disconnect } from "../../lib/research/testing";
+import { operationStatus, requestRefresh } from "../../lib/research/connections";
+import { drainOps } from "../../lib/research/operations";
+import { ingestFile } from "../../lib/research/files/ingest";
+import "../../lib/research/adapters/index";
+import { assertWebEnvironment, createResearchPool, migrate } from "../../lib/research/db";
 import { drain, enqueueRun, retryRun, workOnce } from "../../lib/research/engine";
-import { createGuardedHttp, validateConnectionHost } from "../../lib/research/http";
+import { createGuardedHttp, pinnedHttpsTransport, validateConnectionHost } from "../../lib/research/http";
 import { parseLossless, type JsonValue } from "../../lib/research/json";
-import { registerAdapter } from "../../lib/research/registry";
 import { downloadDocument, listRecords, recordDetail, tenantOverview } from "../../lib/research/service";
 import { syntheticPdf } from "../../lib/research/simulators";
 import { startCluster } from "../security-pg17-harness";
-import { CommerceFixtures, otherShopHost, razorpayAccount, razorpayToken, shopHost, shopToken } from "./commerce-fixtures";
-import { feeInvoiceId, orderId, settlementDay, shopAccount } from "./commerce-fixture-data";
+import { CommerceFixtures, otherShopHost, razorCredentials, razorpayAccount, shopCredentials, shopHost } from "./commerce-fixtures";
+import { feeInvoiceExport, feeInvoiceId, orderId, settlementDay, shopAccount } from "./commerce-fixture-data";
 import { runCommerceExperiments } from "./commerce-experiments";
+import { commerceFixtureAppIds, commerceFixtureAppSecrets, commerceFixtureCode, signedFixtureShopifyCallback } from "./commerce-fixture-config";
 
 async function main() {
+  Object.assign(process.env, commerceFixtureAppIds, commerceFixtureAppSecrets, {
+    RESEARCH_FIXTURE_TESTING: "1", RESEARCH_SHOPIFY_ALL_ORDERS: "0", RESEARCH_SHOPIFY_METAOBJECT_TYPE: "textile_spec",
+  });
   const fixture = new CommerceFixtures();
   const { transport } = fixture;
-  for (const adapter of [shopify, razorpay]) registerAdapter(adapter);
   const isShopify = (adapter: ResearchAdapter) => adapter.manifest.id === shopify.manifest.id;
-  const seedOnly = process.argv.includes("--seed-local");
-  const shopCredentials = { access_token: shopToken };
-  const razorCredentials = { access_token: razorpayToken };
 
-  if (!seedOnly) {
+  {
     for (const adapter of [shopify, razorpay]) {
       const shop = isShopify(adapter);
       const report = await runAdapterContract(adapter, {
         transport, credentials: shop ? shopCredentials : razorCredentials, host: shop ? shopHost : undefined,
         sourceFile: join(process.cwd(), "lib/research/adapters", shop ? "shopify.ts" : "razorpay.ts"),
-        documentRecord: shop ? undefined : { dataset: "fee_invoice_exports", externalId: feeInvoiceId },
       });
       assert.deepEqual(report.failures, []);
       console.log("PASS adapter contract", report.adapter, report.checks.length);
@@ -46,9 +48,18 @@ async function main() {
     const razorContext = { connection: { id: "2", tenantId: "fixture", externalAccountId: razorpayAccount, host: null }, credentials: razorCredentials, http: razorHttp };
     const req: PageRequest = { dataset: "orders", mode: "full", cursor: null, positionKey: "fixture:1", pageSize: 2 };
 
+    const fixtureEnv: NodeJS.ProcessEnv = { NODE_ENV: "development", RESEARCH_SIMULATORS: "1", RESEARCH_WORKER_DATABASE_URL: "postgresql://research_collector@127.0.0.1/research",
+      RESEARCH_LIVE_MODE: "authorized", RESEARCH_LIVE_AUTHORIZATION_REF: "test-only" };
+    const webEnv: NodeJS.ProcessEnv = { NODE_ENV: "development", RESEARCH_WEB_DATABASE_URL: "postgresql://research_web@127.0.0.1/research", RESEARCH_CREDENTIAL_PUBLIC_KEY: "fixture" };
+    for (const name of Object.keys(commerceFixtureAppSecrets))
+      assert.throws(() => assertWebEnvironment({ ...webEnv, [name]: "fixture" }), { code: "credential_isolation" });
+    assert.equal(localSimulatorMode(fixtureEnv), true);
+    assert.equal(liveStatus(fixtureEnv).live, false);
+    assert.equal(localSimulatorMode({ ...fixtureEnv, NODE_ENV: "production" }), false);
+    assert.equal(localSimulatorMode({ ...fixtureEnv, RESEARCH_WORKER_DATABASE_URL: "postgresql://research_collector@hosted.invalid/research" }), false);
     const blockedBefore = fixture.requests.length;
-    for (const host of [shopHost + ".evil.test", "evil." + shopHost, "-x.myshopify-fixture.test", "x-.myshopify-fixture.test",
-      "https://" + shopHost, "xn--l00kalike.myshopify.com", shopHost + "/admin", "127.0.0.1"])
+    for (const host of [shopHost + ".evil.test", "evil." + shopHost, "-x.myshopify.com", "x-.myshopify.com",
+      "https://" + shopHost, "lookalike.myshop1fy.com", shopHost + "/admin", "127.0.0.1"])
       assert.throws(() => validateConnectionHost(shopify.manifest, host));
     for (const url of ["https://" + otherShopHost + SHOPIFY_API, "http://" + shopHost + SHOPIFY_API,
       "https://synthetic:synthetic@" + shopHost + SHOPIFY_API, "https://" + shopHost + ":8443" + SHOPIFY_API,
@@ -60,21 +71,27 @@ async function main() {
       await assert.rejects(shopHttp({ method: "POST", url: "https://" + shopHost + SHOPIFY_API, body: JSON.stringify(body) }), MutationBlocked);
     for (const [method, path] of [["POST", "/v1/payments/pay_first/refund"], ["GET", "/v1/payments/pay_first/capture"], ["GET", "/v1/payments?expand[]=card"]] as const)
       await assert.rejects(razorHttp({ method, url: "https://" + RAZORPAY_API + path }), MutationBlocked);
-    await assert.rejects(razorpay.validate({ ...razorContext, credentials: { access_token: "rzp_live_key" } }), AuthorizationRequired);
+    await assert.rejects(razorpay.validate({ ...razorContext, credentials: { ...razorCredentials, access_token: "rzp_live_key" } }), AuthorizationRequired);
+    await assert.rejects(pinnedHttpsTransport({ method: "GET", url: "https://" + RAZORPAY_API + "/v1/payments" }, { maxBytes: 100, timeoutMs: 100 }),
+      { code: "fixture_only" });
+    await assert.rejects(createGuardedHttp(shopify.manifest, undefined, { connectionHost: shopHost })({
+      method: "POST", url: "https://" + shopHost + SHOPIFY_API,
+      body: JSON.stringify({ operationName: "ShopIdentity", query: SHOPIFY_QUERIES.ShopIdentity }),
+    }), { code: "fixture_only" });
     assert.equal(fixture.requests.length, blockedBefore, "blocked calls never reached the transport");
 
     await assert.rejects(shopify.validate({ ...shopContext, connection: { ...shopContext.connection, host: otherShopHost },
       http: createGuardedHttp(shopify.manifest, transport, { connectionHost: otherShopHost }) }), AuthorizationRequired);
     fixture.wrongAccount = true;
     await assert.rejects(shopify.fetchPage(shopContext, req), /different shop account/);
-    await assert.rejects(razorpay.fetchPage(razorContext, req), /different merchant account/);
+    await assert.rejects(razorpay.fetchPage({ ...razorContext, connection: { ...razorContext.connection, externalAccountId: "acc_wrong" } }, req), /different merchant account/);
     fixture.wrongAccount = false;
     fixture.wrongHost = true;
     await assert.rejects(shopify.validate(shopContext), /different shop host/);
     fixture.wrongHost = false;
     fixture.writeScope = true;
     await assert.rejects(shopify.validate(shopContext), /not exclusively read-only/);
-    await assert.rejects(razorpay.validate(razorContext), /exclusively read_only/);
+    await assert.rejects(razorpay.validate({ ...razorContext, credentials: { ...razorCredentials, granted_scope: "read_write" } }), /exclusively read_only/);
     fixture.writeScope = false;
 
     const normal = await shopify.fetchPage(shopContext, req);
@@ -92,6 +109,25 @@ async function main() {
     assert.equal(repeated.truncated, true);
     assert.equal((repeated.records[0].payload as any).lineItems.nodes.length, 10);
     fixture.repeatNested = false;
+    const history = { ...req, mode: "range" as const, since: "2025-01-01", until: "2025-01-02" };
+    await assert.rejects(shopify.fetchPage(shopContext, history), { code: "history_scope_required" });
+    fixture.allOrders = true;
+    assert.deepEqual((await shopify.fetchPage(shopContext, history)).records, []);
+    fixture.allOrders = false;
+    const range = { ...req, mode: "range" as const, since: settlementDay };
+    const window = await shopify.fetchPage(shopContext, range);
+    assert.equal(window.records.length, 2);
+    const lastWindow = await shopify.fetchPage(shopContext, { ...range, cursor: window.nextCursor });
+    assert.equal(lastWindow.records.length, 2);
+    assert.equal(lastWindow.nextCursor, null);
+    assert.equal(fixture.requests.filter((r) => r.operation === "Shopify_orders").slice(-2)[0].filter,
+      fixture.requests.filter((r) => r.operation === "Shopify_orders").at(-1)?.filter);
+    const incremental = await shopify.fetchPage(shopContext, { ...req, mode: "incremental", since: settlementDay + "T00:05:00Z" });
+    assert.equal(incremental.records.length, 2);
+    assert.ok(fixture.requests.some((r) => r.filter?.includes("23:55:00")));
+    fixture.malformedMoney = true;
+    await assert.rejects(razorpay.fetchPage(razorContext, { ...req, dataset: "payments" }), /minor units/);
+    fixture.malformedMoney = false;
 
     const since = new Date(Date.parse(settlementDay) - 86_400_000).toISOString().slice(0, 10);
     const until = new Date(Date.parse(settlementDay) + 86_400_000).toISOString().slice(0, 10);
@@ -116,42 +152,45 @@ async function main() {
     console.log("PASS endpoint, authorization, pagination, range, partial and fault checks");
   }
 
-  const cluster = seedOnly ? undefined : await startCluster("commerce_research");
+  const cluster = await startCluster("commerce_research");
   if (typeof cluster === "string") throw new Error(cluster);
-  const port = cluster?.port ?? 55432;
-  const db = createResearchPool("postgresql://postgres@127.0.0.1:" + port + "/" + (seedOnly ? "research_dev" : "commerce_research"));
-  process.env.RESEARCH_CREDENTIAL_KEY = seedOnly ? readFileSync(".research-dev/credential.key", "utf8").trim() : randomBytes(32).toString("base64");
+  const db = createResearchPool("postgresql://postgres@127.0.0.1:" + cluster.port + "/commerce_research");
   const one = async (sql: string, values: unknown[] = []) => (await db.query(sql, values)).rows[0];
 
   try {
     await migrate(db);
-    const actor = seedOnly
-      ? (await one("select id from research.researchers where external_user_id = 'user-alice'")).id
-      : (await one("insert into research.researchers(external_user_id, display_name) values ('commerce-actor', 'Commerce Researcher') returning id")).id;
-    const tenantId = seedOnly
-      ? (await one("select id from research.tenants where label = 'Synthetic Merchant One'")).id
-      : (await one("insert into research.tenants(label, consent_reference, consent_recorded_at) values ('Synthetic Commerce', 'FIXTURE', now()) returning id")).id;
+    const actor = (await one("insert into research.researchers(external_user_id, display_name) values ('commerce-actor', 'Commerce Researcher') returning id")).id;
+    const tenantId = (await one("insert into research.tenants(label, consent_reference, consent_recorded_at) values ('Synthetic Commerce', 'FIXTURE', now()) returning id")).id;
     const grant = async (researcher: string, scopes: string[]) => {
       await db.query("insert into research.grants(researcher_id, tenant_id, scopes, granted_by, reason) values ($1,$2,$3,'fixture','commerce acceptance')", [researcher, tenantId, scopes]);
     };
-    let reader = actor;
-    if (!seedOnly) {
-      await grant(actor, ["read", "manage", "import", "export", "sensitive"]);
-      reader = (await one("insert into research.researchers(external_user_id, display_name) values ('commerce-reader', 'Commerce Reader') returning id")).id;
-      await grant(reader, ["read"]);
-    }
-    const connect = async (adapter: ResearchAdapter) => {
+    await grant(actor, ["read", "manage", "import", "export", "sensitive"]);
+    const reader = (await one("insert into research.researchers(external_user_id, display_name) values ('commerce-reader', 'Commerce Reader') returning id")).id;
+    await grant(reader, ["read"]);
+    const connect = async (adapter: ResearchAdapter, fault?: "signature" | "unsigned" | "domain" | "stale" | "state" | "duplicate") => {
       const { state, url } = await beginOAuth(db, actor, { provider: adapter.manifest.id, tenantId,
-        host: isShopify(adapter) ? shopHost : undefined, redirectUri: "https://research.fixture.test/callback" });
-      assert.ok(new URL(url).searchParams.get("state") === state);
-      return (await completeOAuth(db, actor, { state, code: "commerce-fixture" }, transport)).connection;
+        host: isShopify(adapter) ? shopHost : undefined, redirectUri: "https://research.example.test/api/internal/research/oauth/callback" });
+      assert.equal(new URL(url).searchParams.get("state"), state);
+      assert.ok(!new URL(url).searchParams.has("code_challenge"));
+      const code = commerceFixtureCode;
+      const q = isShopify(adapter) ? signedFixtureShopifyCallback(fault === "state" ? "foreign" : state, fault === "domain" ? otherShopHost : shopHost, code,
+        fault === "stale" ? Math.floor(Date.now() / 1000) - 1000 : undefined) : new URLSearchParams({ state, code });
+      if (fault === "unsigned") q.delete("hmac");
+      if (fault === "signature") q.set("hmac", "0".repeat(64));
+      if (fault === "duplicate") q.append("shop", shopHost);
+      const input = { state, code, callbackQuery: q.toString() };
+      const connected = await completeOAuth(db, actor, input, transport);
+      await assert.rejects(completeOAuth(db, actor, input, transport), /invalid, expired or already used/i);
+      return connected.connection;
     };
-    if (!seedOnly) {
-      fixture.writeScope = true;
-      await assert.rejects(connect(shopify), { code: "write_permission_refused" });
-      await assert.rejects(connect(razorpay), { code: "write_permission_refused" });
-      fixture.writeScope = false;
-    }
+    const beforeInvalid = fixture.requests.length;
+    for (const fault of ["signature", "unsigned", "domain", "stale", "state", "duplicate"] as const)
+      await assert.rejects(connect(shopify, fault), { code: "invalid_callback" });
+    assert.equal(fixture.requests.length, beforeInvalid);
+    fixture.writeScope = true;
+    await assert.rejects(connect(shopify), { code: "write_permission_refused" });
+    await assert.rejects(connect(razorpay), { code: "write_permission_refused" });
+    fixture.writeScope = false;
     const connections = { shopify: await connect(shopify), razorpay: await connect(razorpay) };
     const worker = { db, workerId: "commerce-fixture-worker", pageSize: 2, transport, sleep: async () => undefined };
     const queue = async (provider: keyof typeof connections, dataset: string) =>
@@ -181,25 +220,27 @@ async function main() {
     const orderDetail = await recordDetail(db, reader, orderRecord.id);
     assert.match(JSON.stringify(orderDetail), /masked text/);
     assert.doesNotMatch(JSON.stringify(orderDetail), /gid:\/\/shopify\/Customer\/87|TRACK-001/);
-    if (!seedOnly) await assert.rejects(recordDetail(db, reader, orderRecord.id, { unmask: true }), /sensitive scope/);
+    await assert.rejects(recordDetail(db, reader, orderRecord.id, { unmask: true }), /sensitive scope/);
     const versions = (await db.query("select payload::text payload from research.record_versions where record_id = $1", [orderRecord.id]))
       .rows.map((row) => parseLossless(row.payload) as Record<string, JsonValue>);
     const paymentRows = await stored("razorpay", "payments");
     assert.doesNotMatch(JSON.stringify(paymentRows), /4111111111111111|omit@example|arbitrary|cvv/);
-    const invoice = (await listRecords(db, reader, datasetId("razorpay", "fee_invoice_exports"), {})).records[0];
-    if (!seedOnly) {
-      fixture.badChecksum = true;
-      await assert.rejects(fetchProviderDocument(db, actor, invoice.id, transport), /checksum does not match/);
-      fixture.badChecksum = false;
-    }
-    const doc = await fetchProviderDocument(db, actor, invoice.id, transport);
-    assert.ok(doc);
-    const original = syntheticPdf(feeInvoiceId);
-    assert.equal(doc.sha256, createHash("sha256").update(original).digest("hex"));
-    assert.deepEqual((await downloadDocument(db, actor, doc.documentId)).content, Buffer.from(original));
-    for (const result of await runCommerceExperiments(stored, versions)) console.log(result.id, result.merchant + " merchant |", result.synthetic);
+    const original = Buffer.from(syntheticPdf(feeInvoiceId));
+    const invoice = await ingestFile(db, actor, { tenantId, filename: "fixture-fee-invoice.pdf", bytes: original, declaredMediaType: "application/pdf" });
+    const duplicate = await ingestFile(db, actor, { tenantId, filename: "fixture-fee-copy.pdf", bytes: original });
+    assert.equal(invoice.documentId, duplicate.documentId);
+    const pdf = await downloadDocument(db, actor, invoice.documentId);
+    assert.deepEqual(pdf.content, original);
+    assert.equal((await one("select sha256 from research.documents where id = $1", [invoice.documentId])).sha256,
+      createHash("sha256").update(original).digest("hex"));
+    await assert.rejects(downloadDocument(db, reader, invoice.documentId), /export scope/);
+    const fee = await ingestFile(db, actor, { tenantId, filename: "fixture-fee-rows.csv", bytes: Buffer.from(feeInvoiceExport) });
+    const fees = await listRecords(db, reader, fee.datasets[0], {});
+    const values = Object.fromEntries(fees.records[0].payload.cells.map((cell: { header: string; raw: string }) => [cell.header, cell.raw]));
+    const feeRow = { ...values, fee: Number(values.fee), tax: Number(values.tax), total: Number(values.total) };
+    for (const result of await runCommerceExperiments(stored, versions, feeRow)) console.log(result.id, result.merchant + " merchant |", result.synthetic);
 
-    if (!seedOnly) {
+    {
       fixture.partial = true;
       const partial = await importRun("shopify", "orders", "partially_completed");
       const ds = await one("select last_complete_run_id from research.datasets where id = $1", [datasetId("shopify", "orders")]);
@@ -217,18 +258,35 @@ async function main() {
       assert.equal(Number(resumed.distinct_count), 9);
       assert.ok(resumed.issues.some((issue: { code: string }) => issue.code === "manual_retry"));
 
+      for (const connection of Object.values(connections)) {
+        const { operation } = await requestRefresh(db, actor, connection.id);
+        await drainOps(worker);
+        const renewed = await operationStatus(db, actor, operation);
+        assert.equal(renewed.status, "succeeded", renewed.error);
+        assert.equal((await checkHealth(db, actor, connection.id, transport)).ok, true);
+      }
+      fixture.wrongAccount = true;
+      const rejectedRefresh = await requestRefresh(db, actor, connections.razorpay.id);
+      await drainOps(worker);
+      assert.equal((await operationStatus(db, actor, rejectedRefresh.operation)).error_code, "authorization_required");
+      fixture.wrongAccount = false;
+      connections.razorpay = await connect(razorpay);
+      const revoke = await disconnect(db, actor, connections.razorpay.id, transport);
+      assert.equal(revoke.revoke, "revoked");
+      assert.deepEqual(fixture.revoked.sort(), ["access_token", "refresh_token"]);
+
       fixture.expired = true;
-      await importRun("razorpay", "orders", "authorization_required");
+      await importRun("shopify", "orders", "authorization_required");
       fixture.expired = false;
 
-      const authPaths = new Set(["/admin/oauth/access_token", "/token"]);
+      const authPaths = new Set(["/admin/oauth/access_token", "/token", "/revoke"]);
       for (const request of fixture.requests.filter((request) => request.method === "POST"))
         assert.ok(authPaths.has(request.path) || request.path === SHOPIFY_API && SHOPIFY_QUERIES[request.operation!].startsWith("query "));
     }
-    console.log("PASS database-backed imports, versions, masking and original PDF", seedOnly ? "(Explorer seeded)" : "(disposable cluster)");
+    console.log("PASS worker lifecycle, imports, versions, masking and original upload (disposable cluster)");
   } finally {
     await db.end();
-    cluster?.stop();
+    cluster.stop();
   }
 }
 

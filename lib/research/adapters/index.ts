@@ -12,9 +12,5 @@ if (process.env.NODE_ENV !== "production" || process.env.RESEARCH_ENABLE_SYNTHET
   registerAdapter(syntheticStorefront);
   registerAdapter(syntheticLedger);
 }
-
-// Commerce fixtures are available only in explicit local research mode.
-if (process.env.NODE_ENV !== "production" && process.env.RESEARCH_SIMULATORS === "1") {
-  registerAdapter(shopify);
-  registerAdapter(razorpay);
-}
+registerAdapter(shopify);
+registerAdapter(razorpay);

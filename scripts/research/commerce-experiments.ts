@@ -17,16 +17,16 @@ function majorToMinor(amount: string, currency: string): bigint {
   return BigInt(parts[1] + parts[2] + (parts[3] ?? "").padEnd(precision, "0"));
 }
 
-export async function runCommerceExperiments(read: Read, versions: Evidence[]) {
+export async function runCommerceExperiments(read: Read, versions: Evidence[], feeInvoice: Evidence) {
   const shop = (dataset: string) => read("shopify", dataset);
   const razor = (dataset: string) => read("razorpay", dataset);
   const results: { id: string; synthetic: string; merchant: "BLOCKED" }[] = [];
   const result = (id: string, synthetic: string) => results.push({ id, synthetic, merchant: "BLOCKED" });
   const [products, variants, inventory, orders, fulfillments, returns, customers, checkouts, journeys, discounts,
-    rzpOrders, payments, refunds, entries, settlements, invoices] = await Promise.all([
+    rzpOrders, payments, refunds, entries, settlements] = await Promise.all([
       shop("products"), shop("variants"), shop("inventory"), shop("orders"), shop("order_fulfillments"), shop("order_returns"),
       shop("customers"), shop("abandoned_checkouts"), shop("order_journeys"), shop("discounts"),
-      razor("orders"), razor("payments"), razor("refunds"), razor("settlement_reconciliation"), razor("settlements"), razor("fee_invoice_exports"),
+      razor("orders"), razor("payments"), razor("refunds"), razor("settlement_reconciliation"), razor("settlements"),
     ]);
   const primary = orders.find((x) => x.id === orderId)!;
   const line = primary.lineItems.nodes[0];
@@ -36,7 +36,7 @@ export async function runCommerceExperiments(read: Read, versions: Evidence[]) {
   assert.equal(new Set(products.map((p) => p.vendor)).size, 2);
   assert.equal(variants.length, 2);
   assert.equal(variants.filter((v) => v.sku).length, 1);
-  assert.equal(variants.filter((v) => v.barcode).length, 1);
+  assert.equal(variants.filter((v) => v.barcodes.nodes.length).length, 1);
   assert.equal(new Set(variants.map((v) => v.id)).size, 2);
   assert.ok(rzpOrders.some((v) => v.id instanceof RawNumber && v.id.source === "90071992547409931337"));
   result("E01", "2 distinct provider variants and supplier-scoped products, 1 SKU and 1 barcode populated. Large native ID round-trips.");
@@ -64,12 +64,13 @@ export async function runCommerceExperiments(read: Read, versions: Evidence[]) {
   assert.equal(line.currentQuantity, 2);
   assert.equal(fulfillments[0].fulfillments.length, 2);
   assert.equal(fulfillments[0].fulfillments[0].events.nodes[0].status, "DELIVERED");
+  assert.equal(fulfillments[0].fulfillments[0].events.nodes.length, 12);
   assert.ok(orders.some((x) => x.cancelledAt && x.cancelReason === "CUSTOMER"));
   result("E04", "Twelve paged historical lines, original quantity 3/current 2 on the edited line, one cancellation and two separate fulfillments.");
 
   const closeInTime = (iso: string, epoch: number) => Math.abs(Date.parse(iso) - epoch * 1000) <= 86_400_000;
   const stableMatches = primary.transactions.flatMap((tx: Evidence) => payments.filter((p) =>
-    tx.gateway === "razorpay" && /^pay_[a-z0-9_]+$/.test(tx.paymentId) && tx.paymentId === p.id &&
+    tx.gateway === "razorpay" && ["CAPTURE", "SALE"].includes(tx.kind) && tx.status === "SUCCESS" && /^pay_[a-z0-9_]+$/.test(tx.paymentId) && tx.paymentId === p.id &&
     tx.amountSet.shopMoney.currencyCode === p.currency && amount(tx.amountSet.shopMoney) === minorInteger(p.amount) &&
     closeInTime(tx.processedAt, p.created_at)));
   assert.deepEqual(stableMatches.map((p: Evidence) => p.id), ["pay_first", "pay_second"]);
@@ -83,13 +84,16 @@ export async function runCommerceExperiments(read: Read, versions: Evidence[]) {
 
   const attempts = payments.filter((p) => p.order_id === "order_primary");
   const collected = attempts.filter((p) => p.status === "captured" && p.captured === true);
+  const authorization = primary.transactions.find((tx: Evidence) => tx.kind === "AUTHORIZATION");
+  const capture = primary.transactions.find((tx: Evidence) => tx.parentTransaction?.id === authorization.id);
+  assert.ok(amount(authorization.amountSet.shopMoney) > amount(capture.amountSet.shopMoney));
   assert.equal(attempts.length, 4);
   assert.equal(attempts.filter((p) => p.status === "failed").length, 2);
   assert.equal(total(collected, "amount"), BigInt(79950));
   assert.ok(total(collected, "amount") < minorInteger(rzpOrders.find((o) => o.id === "order_primary")!.amount));
   assert.equal(amount({ amount: "1250", currencyCode: "JPY" }), minorInteger(payments.find((p) => p.id === "pay_yen")!.amount));
   assert.equal(amount({ amount: "12.340", currencyCode: "KWD" }), minorInteger(payments.find((p) => p.id === "pay_dinar")!.amount));
-  result("E06", "Four attempts, two failed and two captured. Captured INR 799.50 against INR 950.00 requested. JPY and KWD exponents verified in fixtures.");
+  result("E06", "Four attempts, two failed and two captured. Captured INR 799.50 against INR 950.00 requested; one capture is smaller than its Shopify authorization. JPY and KWD exponents verified in fixtures.");
 
   const settlement = settlements[0];
   const batch = entries.filter((entry) => entry.settlement_id === settlement.id && entry.currency === settlement.currency);
@@ -139,18 +143,20 @@ export async function runCommerceExperiments(read: Read, versions: Evidence[]) {
   assert.equal(discounts.length, 2);
   result("E12", "INR 20.00 item and INR 10.00 shipping allocations reference separate order application indexes. Promotion definitions stay separate from observed use.");
 
-  assert.equal(invoices[0].id, feeInvoiceId);
-  assert.equal(invoices[0].settlement_id, settlement.id);
-  assert.equal(minorInteger(invoices[0].total), fees);
-  assert.equal(minorInteger(invoices[0].fee) + minorInteger(invoices[0].tax), fees);
+  assert.equal(feeInvoice.id, feeInvoiceId);
+  assert.equal(feeInvoice.settlement_id, settlement.id);
+  assert.equal(minorInteger(feeInvoice.total), fees);
+  assert.equal(minorInteger(feeInvoice.fee) + minorInteger(feeInvoice.tax), fees);
   result("E13", "Fixture fee invoice and settlement deductions share INR 18.86 of cost evidence. The PDF checksum is verified separately.");
 
-  const channels = await Promise.all(["payment_links", "qr_codes", "invoices", "subscriptions", "transfers"].map(razor));
+  const channels = await Promise.all(["payment_links", "qr_codes", "invoices", "subscriptions", "qr_payments"].map(razor));
   assert.ok(channels.every((data) => data.length === 1));
+  assert.equal(channels[0][0].payments[0].payment_id, "pay_second");
   assert.equal(channels[2][0].payment_id, "pay_direct");
+  assert.equal(channels[4][0].id, "pay_direct");
   const publications = await shop("publications");
   assert.ok(publications.some((p) => p.channels.nodes.some((channel: Evidence) => channel.handle === "pos")));
-  result("E14", "Five fixture product families observed. The invoice links a Shopify-independent payment. POS collection and partner entitlements remain unverified.");
+  result("E14", "Five channel collections observed, including a QR-to-payment relationship. The invoice links a Shopify-independent payment. POS collection and partner entitlements remain unverified.");
 
   assert.ok(versions.length >= 2);
   assert.ok(versions.every((version) => version.id === orderId));

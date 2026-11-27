@@ -5,6 +5,7 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { commerceFixtureAppIds, commerceFixtureAppSecrets } from "./commerce-fixture-config";
 
 const root = join(process.cwd(), ".research-dev");
 const data = join(root, "pg"), port = Number(process.env.RESEARCH_DEV_PG_PORT || 55432), appPort = process.env.PORT || "3190";
@@ -19,18 +20,18 @@ if (!existsSync(privFile)) {
 }
 const db = (user: string) => `postgresql://${user}@127.0.0.1:${port}/research_dev`;
 const base = {
-  ...process.env,
+  ...process.env, ...commerceFixtureAppIds, RESEARCH_SIMULATORS: "1", RESEARCH_SHOPIFY_ALL_ORDERS: "0",
   NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "", SUPABASE_SERVICE_ROLE_KEY: "", NEXT_PUBLIC_OPERATIONAL_BACKEND: "", DATABASE_URL: "",
   SATVASEEKR_STRICT_ENV: "", SATVASEEKR_APP_ENV: "development", BRIDGE_USE_MEMORY: "1",
   RESEARCH_CREDENTIAL_PUBLIC_KEY: readFileSync(pubFile, "utf8").trim(), RESEARCH_DEV_FAULTS_FILE: join(root, "faults.json"),
 };
-for (const k of ["RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL", "RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_LIVE_MODE", "RESEARCH_LIVE_AUTHORIZATION_REF"]) delete (base as Record<string, unknown>)[k];
+for (const k of ["RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL", "RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_FIXTURE_TESTING", "RESEARCH_LIVE_MODE", "RESEARCH_LIVE_AUTHORIZATION_REF", "RESEARCH_SHOPIFY_CLIENT_SECRET", "RESEARCH_RAZORPAY_CLIENT_SECRET"]) delete (base as Record<string, unknown>)[k];
 // The web process gets the research_web login and the public key only; it refuses to start with anything more.
 const webEnv = {
   ...base, SATVASEEKR_EXPECTED_DB_HINT: "", NEXT_PUBLIC_SATVASEEKR_APP_ENV: "development",
   RESEARCH_WEB_DATABASE_URL: db("research_web"), RESEARCH_EXPLORER_ENABLED: "1", RESEARCH_DEV_IDENTITY: "1", RESEARCH_DEV_USER: "user-alice", NEXT_DIST_DIR: ".next-research",
 };
-const workerEnv = { ...base, RESEARCH_WORKER_DATABASE_URL: db("research_collector"), RESEARCH_CREDENTIAL_PRIVATE_KEYS: readFileSync(privFile, "utf8").trim(), RESEARCH_SIMULATORS: "1" };
+const workerEnv = { ...base, ...commerceFixtureAppSecrets, RESEARCH_SHOPIFY_METAOBJECT_TYPE: "textile_spec", RESEARCH_WORKER_DATABASE_URL: db("research_collector"), RESEARCH_CREDENTIAL_PRIVATE_KEYS: readFileSync(privFile, "utf8").trim(), RESEARCH_SIMULATORS: "1" };
 const env = base;
 if (!existsSync(join(data, "PG_VERSION"))) execFileSync("initdb", ["-D", data, "-U", "postgres", "-A", "trust", "--no-sync"], { stdio: "ignore", env: { ...env, LC_ALL: "C" } });
 if (spawnSync("pg_ctl", ["-D", data, "status"]).status !== 0)

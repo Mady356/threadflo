@@ -4,6 +4,7 @@ export const gid = (type: string, id: string | number) => "gid://shopify/" + typ
 export const shopAccount = gid("Shop", 110);
 export const orderId = gid("Order", "90071992547409931337");
 export const feeInvoiceId = "fixture_fee_nov";
+export const feeInvoiceExport = "id,period,currency,fee,tax,total,settlement_id\nfixture_fee_nov,2026-11,INR,1598,288,1886,setl_batch\n";
 export const cod = gid("Order", 102);
 export const ambiguous = gid("Order", 103);
 const customer = gid("Customer", 87);
@@ -22,9 +23,9 @@ const item = gid("InventoryItem", 21);
 const loc1 = gid("Location", 1);
 const loc2 = gid("Location", 2);
 const image = { id: gid("Image", 71), url: "https://images.fixture.test/kurta.jpg" };
-const variant = { id: gid("ProductVariant", 11), sku: "KURTA-01", barcode: "SKU000001", price: "799.50",
+const variant = { id: gid("ProductVariant", 11), sku: "KURTA-01", price: "799.50",
   inventoryPolicy: "DENY", inventoryItem: { id: item, tracked: true }, image };
-const product = { id: gid("Product", 7), title: "Cotton Studio kurta", description: "Merchant claim: handwoven cotton",
+const product = { id: gid("Product", 7), title: "Cotton Studio kurta", description: "Merchant claim: handwoven cotton", updatedAt: originalAt,
   vendor: "Cotton Studio", variants: child([variant]), collections: child([{ id: gid("Collection", 1), title: "Kurtas" }]),
   media: child([{ id: gid("MediaImage", 1), mediaContentType: "IMAGE", image }]),
   metafields: child([{ id: gid("Metafield", 1), namespace: "textile", key: "material", type: "single_line_text_field", value: "cotton" }]) };
@@ -41,7 +42,7 @@ const fulfill2 = { id: gid("Fulfillment", 46), status: "SUCCESS", deliveredAt: n
 const fulfilledLine = { id: gid("FulfillmentLineItem", 1), lineItem: { id: lines[0].id }, quantity: 1 };
 const refund = { id: gid("Refund", 60), createdAt: changedAt, totalRefundedSet: bag("50.00") };
 const order = (id: string, fields: Record<string, unknown>) => ({
-  id, createdAt: originalAt, updatedAt: originalAt, lineItems: child([]), shippingLines: child([]), discountApplications: child([]),
+  id, createdAt: originalAt, updatedAt: originalAt, lineItems: child([]), shippingLines: child([]), discountApplications: child([]), agreements: child([]),
   fulfillments: [], transactions: [], refunds: [], ...fields,
 });
 const mainOrder = order(orderId, {
@@ -52,7 +53,8 @@ const mainOrder = order(orderId, {
   discountApplications: child([{ index: 0, code: "STUDIO" }, { index: 1, code: "SHIP" }]),
   fulfillments: [fulfill1, fulfill2],
   transactions: [
-    { id: gid("OrderTransaction", 201), paymentId: "pay_first", kind: "CAPTURE", status: "SUCCESS", gateway: "razorpay", amountSet: bag("500.00"), processedAt: originalAt },
+    { id: gid("OrderTransaction", 200), paymentId: "pay_first", kind: "AUTHORIZATION", status: "SUCCESS", gateway: "razorpay", amountSet: bag("650.00"), processedAt: originalAt },
+    { id: gid("OrderTransaction", 201), paymentId: "pay_first", kind: "CAPTURE", parentTransaction: { id: gid("OrderTransaction", 200) }, status: "SUCCESS", gateway: "razorpay", amountSet: bag("500.00"), processedAt: originalAt },
     { id: gid("OrderTransaction", 202), paymentId: "pay_second", kind: "SALE", status: "SUCCESS", gateway: "razorpay", amountSet: bag("299.50"), processedAt: originalAt },
   ],
   refunds: [refund],
@@ -64,21 +66,24 @@ export const rootNames: Record<string, string> = {
   transfers: "inventoryTransfers", orders: "orders", order_journeys: "orders", order_returns: "orders", order_fulfillments: "orders",
   drafts: "draftOrders", customers: "customers", abandoned_checkouts: "abandonedCheckouts", fulfillment_orders: "fulfillmentOrders", discounts: "discountNodes",
 };
+export const fulfillmentEvents = Array.from({ length: 12 }, (_, index) => ({
+  id: gid("FulfillmentEvent", index + 1), status: index ? "IN_TRANSIT" : "DELIVERED", happenedAt: changedAt,
+}));
 export function shopRows(key: string, edited: boolean): unknown[] {
   const data: Record<string, unknown[]> = {
     locations: [{ id: loc1, name: "Warehouse" }, { id: loc2, name: "Shop counter" }],
     publications: [{ id: gid("Publication", 1), channels: child([{ id: gid("Channel", 1), name: "POS", handle: "pos" }]) }],
-    markets: [{ id: gid("Market", 1), name: "Domestic", regions: child([{ id: gid("MarketRegionCountry", 1), name: "India", code: "IN" }]) }],
+    markets: [{ id: gid("Market", 1), name: "Domestic", conditions: { regionsCondition: { regions: child([{ id: gid("MarketRegionCountry", 1), name: "India", code: "IN" }]) } } }],
     products: [product, { ...product, id: gid("Product", 8), title: "Silk Room kurta", vendor: "Silk Room", variants: child([]) }],
-    variants: [{ ...variant, product: { id: product.id }, productVariantComponents: child([]), metafields: child([]) },
-      { ...variant, id: gid("ProductVariant", 12), barcode: null, sku: null, product: { id: gid("Product", 8) },
+    variants: [{ ...variant, updatedAt: originalAt, barcodes: child([{ type: "GTIN", value: "8901234567890" }]), media: product.media, product: { id: product.id }, productVariantComponents: child([]), metafields: child([]) },
+      { ...variant, id: gid("ProductVariant", 12), barcodes: child([]), media: child([]), updatedAt: originalAt, sku: null, product: { id: gid("Product", 8) },
         productVariantComponents: child([{ id: gid("ProductVariantComponent", 1), quantity: 2, productVariant: { id: variant.id } }]), metafields: child([]) }],
     collections: [{ id: gid("Collection", 1), title: "Kurtas" }],
     metaobjects: [{ id: gid("Metaobject", 1), type: "textile_spec", handle: "cotton", fields: [{ key: "material", type: "single_line_text_field", value: "cotton" }] }],
-    inventory: [{ id: item, tracked: true, unitCost: money("125.00"), inventoryLevels: child([
+    inventory: [{ id: item, tracked: true, updatedAt: originalAt, unitCost: money("125.00"), inventoryLevels: child([
       { id: gid("InventoryLevel", 1), location: { id: loc1 }, quantities: [{ name: "on_hand", quantity: 12 }, { name: "available", quantity: 7 }, { name: "committed", quantity: 3 }, { name: "reserved", quantity: 2 }] },
       { id: gid("InventoryLevel", 2), location: { id: loc2 }, quantities: [{ name: "on_hand", quantity: 4 }, { name: "available", quantity: 4 }, { name: "incoming", quantity: 6 }] },
-    ]) }, { id: gid("InventoryItem", 22), tracked: false, inventoryLevels: child([]) }],
+    ]) }, { id: gid("InventoryItem", 22), tracked: false, updatedAt: originalAt, inventoryLevels: child([]) }],
     transfers: [{ id: gid("InventoryTransfer", 1), status: "IN_PROGRESS", totalQuantity: 6, receivedQuantity: 0, lineItems: child([{ id: gid("InventoryTransferLineItem", 1), inventoryItem: { id: item }, totalQuantity: 6 }]) }],
     orders: [edited ? { ...mainOrder, edited: true, updatedAt: changedAt, currentTotalPriceSet: bag("769.50") } : mainOrder,
       order(cod, { name: "#SYN-COD", customer: { id: customer }, paymentGatewayNames: ["Cash on Delivery (COD)"], displayFinancialStatus: "PENDING" }),
@@ -95,7 +100,7 @@ export function shopRows(key: string, edited: boolean): unknown[] {
         reverseFulfillmentOrders: child([{ id: gid("ReverseFulfillmentOrder", 1), status: "OPEN" }]) }]),
       refunds: [{ ...refund, refundLineItems: child([{ id: gid("RefundLineItem", 1), quantity: 1, restocked: false, restockType: "NO_RESTOCK", lineItem: { id: lines[0].id } }]) }] }],
     order_fulfillments: [{ id: orderId, updatedAt: changedAt, fulfillments: [{ ...fulfill1, location: { id: loc1 },
-      events: child([{ id: gid("FulfillmentEvent", 1), status: "DELIVERED", happenedAt: changedAt }]), fulfillmentLineItems: child([fulfilledLine]) },
+      events: child(fulfillmentEvents), fulfillmentLineItems: child([fulfilledLine]) },
       { ...fulfill2, location: { id: loc2 }, fulfillmentLineItems: child([]), events: child([]) }] }],
     drafts: [{ id: gid("DraftOrder", 1), status: "OPEN", lineItems: child([]) }],
     customers: [{ id: customer, numberOfOrders: "2", amountSpent: money("799.50"), tags: ["repeat-research"] }],
@@ -147,16 +152,15 @@ export const razorRows: Record<string, Record<string, unknown>[]> = {
     { id: "rfnd_pending", payment_id: "pay_second", amount: 100, currency: "INR", status: "pending", created_at: time },
     { id: "rfnd_failed", payment_id: "pay_second", amount: 50, currency: "INR", status: "failed", created_at: time },
   ],
-  "/v1/disputes": [{ id: "disp_hold", payment_id: "pay_second", amount: 500, amount_deducted: 500, status: "open", phase: "chargeback", currency: "INR" }],
+  "/v1/disputes": [{ id: "disp_hold", payment_id: "pay_second", amount: 500, amount_deducted: 0, status: "open", phase: "chargeback", currency: "INR", created_at: time }],
   "/v1/settlements": [{ id: settlement, amount: 73164, currency: "INR", status: "processed", fees: 1886, tax: 288, utr: "SYNTHUTR001", created_at: time }],
   "/v1/settlements/recon/combined": [
     entry("payment", "pay_first", 50000, 0, 1180, 180), entry("payment", "pay_second", 29950, 0, 706, 108),
     entry("refund", "rfnd_partial_a", 0, 3000), entry("refund", "rfnd_partial_b", 0, 2000), entry("adjustment", "adj_fee_reversal", 100, 0),
   ],
-  "/v1/payment_links": [{ id: "plink_counter", reference_id: "SYNTH-COUNTER-3", amount: 25000, amount_paid: 25000, currency: "INR", status: "paid" }],
+  "/v1/payment_links": [{ id: "plink_counter", reference_id: "SYNTH-COUNTER-3", amount: 29950, amount_paid: 29950, currency: "INR", status: "paid", payments: [{ payment_id: "pay_second", plink_id: "plink_counter", amount: 29950, status: "captured" }] }],
   "/v1/payments/qr_codes": [{ id: "qr_counter", type: "upi_qr", usage: "multiple_use", status: "active", payments_amount_received: 25000, payments_count_received: 1, created_at: time }],
+  "/v1/payments/qr_codes/qr_counter/payments": payments.filter((row) => row.id === "pay_direct"),
   "/v1/invoices": [{ id: "inv_offline", payment_id: "pay_direct", status: "paid", amount: 25000, currency: "INR" }],
   "/v1/subscriptions": [{ id: "sub_membership", plan_id: "plan_monthly", status: "active", paid_count: 2, created_at: time }],
-  "/v1/transfers": [{ id: "trf_split", source: "pay_second", recipient: "acc_linked", status: "processed", amount: 10000, currency: "INR" }],
-  "/fixture/fee-invoices": [{ id: feeInvoiceId, period: "2026-11", currency: "INR", fee: 1598, tax: 288, total: 1886, settlement_id: settlement }],
 };

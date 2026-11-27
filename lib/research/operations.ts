@@ -169,13 +169,13 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
     }
     case "oauth_connect": {
       if (!adapter.oauth || !sec.aux_ciphertext) throw new ResearchError("OAuth state is invalid, expired or already used", "invalid_state", 400);
-      const { code } = open(sec.input_ciphertext, operationBinding(op), keys);
+      const { code, callbackQuery } = open(sec.input_ciphertext, operationBinding(op), keys);
       const { verifier, redirectUri, host: hostText } = open(sec.aux_ciphertext, oauthBinding({ state_hash: op.params.state_hash, tenant_id: op.tenant_id, provider: op.provider, researcher_id: op.requested_by }), keys);
       const host = validateConnectionHost(m, hostText || null);
       const http = createGuardedHttp(m, transport, { connectionHost: host });
       let identity: AccountIdentity, tokens: { credentials: Credentials; expiresAt?: string };
       try {
-        tokens = await adapter.oauth.exchangeCode({ code, redirectUri, codeVerifier: verifier, http, host });
+        tokens = await adapter.oauth.exchangeCode({ code, callbackQuery, redirectUri, codeVerifier: verifier, http, host });
         identity = await adapter.validate({ connection: { id: "pending", tenantId: op.tenant_id, externalAccountId: "pending", host }, credentials: tokens.credentials, http });
         checkIdentity(adapter, identity, host);
       } catch (e) {

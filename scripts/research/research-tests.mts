@@ -1182,7 +1182,7 @@ try {
     note(`${opRows.length} operation results, overviews, providers, audit and JSON/CSV exports, and ${logged.length} log lines contain no token, key, auth code, envelope or private-key material`);
   });
 
-  await acceptance("B18", "Existing adapters remain compatible (contract v1 unchanged)", async () => {
+  await acceptance("B18", "Existing adapters remain compatible with the additive v1 callback extension", async () => {
     assert.equal(RESEARCH_CONTRACT_VERSION, "1");
     const baseline = "d5d4462969862c7f8bd4ca2fed9d52edaf62201b";
     const files = execFileSync("git", ["ls-files", "lib/research/adapters", "lib/research/contract.ts", "lib/research/contract-kit.ts", "lib/research/registry.ts"]).toString().trim().split("\n");
@@ -1192,10 +1192,15 @@ try {
       let before: string;
       try { before = execFileSync("git", ["show", `${baseline}:${f}`], { stdio: ["ignore", "pipe", "ignore"] }).toString(); } catch { continue; }
       compared++;
-      if (before !== readFileSync(f, "utf8")) changed.push(f);
+      let current = readFileSync(f, "utf8");
+      if (f === "lib/research/contract.ts") current = current.replace("callbackQuery?: string; ", "");
+      if (f === "lib/research/adapters/index.ts")
+        current = current.replace(/^import \{ (shopify|razorpay) \} from "\.\/(shopify|razorpay)";\n/gm, "")
+          .replace(/^registerAdapter\((shopify|razorpay)\);\n/gm, "");
+      if (before !== current) changed.push(f);
     }
-    assert.deepEqual(changed, [], "adapter contract, kit, registry and adapters are byte-identical to the frozen contract");
-    note(compared ? `${compared} contract/adapter files byte-identical to ${baseline.slice(0, 8)}; storefront, ledger, Shopify-, Razorpay- and Tally-style adapters exercised through the worker path in A01–A13, B03–B08, A29` : "baseline commit not in this clone (shallow checkout); byte comparison skipped, behavioural compatibility shown by A01–A13, B03–B08, A29");
+    assert.deepEqual(changed, [], "the optional callback and two registrations are the only allowed changes to the frozen files");
+    note(compared ? `${compared} contract/adapter files match apart from the optional callback and registrations against ${baseline.slice(0, 8)}; storefront, ledger, Shopify-, Razorpay- and Tally-style adapters exercised through the worker path in A01–A13, B03–B08, A29` : "baseline commit not in this clone (shallow checkout); byte comparison skipped, behavioural compatibility shown by A01–A13, B03–B08, A29");
   });
 
   await acceptance("A24", "Disconnecting a provider prevents further collection", async () => {

@@ -10,9 +10,10 @@ const { drain } = await import("../../lib/research/engine");
 const { drainOps } = await import("../../lib/research/operations");
 const { pinnedHttpsTransport } = await import("../../lib/research/http");
 const { workerKeys, keyIdOf, parsePublicKey } = await import("../../lib/research/sealing");
-const { liveStatus } = await import("../../lib/research/gate");
+const { localSimulatorMode, liveStatus } = await import("../../lib/research/gate");
 
 if (process.env.RESEARCH_FIXTURE_TESTING) throw new Error("RESEARCH_FIXTURE_TESTING is for test harnesses only; the worker refuses to start with it");
+const fixtureWorker = localSimulatorMode();
 const once = process.argv.includes("--once");
 const concurrency = Math.min(8, Number(process.env.RESEARCH_WORKER_CONCURRENCY || 2));
 const db = createResearchPool(process.env.RESEARCH_WORKER_DATABASE_URL);
@@ -28,7 +29,9 @@ if (process.env.RESEARCH_SIMULATORS === "1" && process.env.NODE_ENV !== "product
   const { StorefrontSim, LedgerSim, simulatorTransport, applyDevFaults } = await import("../../lib/research/simulators/index");
   const storefront = new StorefrontSim(), ledger = new LedgerSim();
   const inner = simulatorTransport({ storefront, ledger });
-  transport = async (req, limits) => { storefront.codes.add("synthetic-auth-code"); applyDevFaults(storefront, ledger); return inner(req, limits); };
+  const { CommerceFixtures, isCommerceFixtureHost } = await import("./commerce-fixtures");
+  const commerce = new CommerceFixtures();
+  transport = async (req, limits) => { storefront.codes.add("synthetic-auth-code"); applyDevFaults(storefront, ledger); return fixtureWorker && isCommerceFixtureHost(new URL(req.url).hostname) ? commerce.transport(req, limits) : inner(req, limits); };
   console.log("[research-worker] SYNTHETIC simulators active (development only)");
 }
 const ac = new AbortController();
