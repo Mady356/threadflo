@@ -13,7 +13,7 @@ function isLoopback(url = process.env.RESEARCH_WEB_DATABASE_URL) {
 
 /** Local-only identity: never in production, never with Supabase configured, never against a non-loopback research DB. */
 export const devIdentityAllowed = () =>
-  process.env.NODE_ENV !== "production" && !isSupabaseConfigured() && process.env.RESEARCH_DEV_IDENTITY === "1" && isLoopback();
+  process.env.NODE_ENV !== "production" && !process.env.VERCEL_ENV && !process.env.VERCEL_GIT_PULL_REQUEST_ID && !isSupabaseConfigured() && process.env.RESEARCH_DEV_IDENTITY === "1" && isLoopback();
 
 /**
  * Resolves the signed-in Threadflo user to a research identity. Being signed in (or being a founder) grants nothing:

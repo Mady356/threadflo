@@ -2,6 +2,8 @@
 
 **Status:** implemented in revision 3 (migration `003_credential_isolation.sql`), verified by B10–B18 and A22/A24. This closes the gap B10 documented in revision 2. It does **not** make live research ready: see [17](17-live-research-checklist.md).
 
+**Shared hardening follow-up:** migrations 005/006 and additive contract-v1 extensions are described in [18](18-shared-contract-changes.md), [19](19-foundation-hardening.md) and [22](22-oauth-security-hardening.md). The original reviewed adapters remain unchanged. The historical revision-3 evidence below is retained; the newer suites add account selection, per-request fences, deferred retries and observation context.
+
 ## The guarantee
 
 The web process can **seal** credentials but can never **open** them, and it has no database privilege that would let it obtain an envelope. A fully compromised web process (code execution, its environment and its database login) cannot decrypt any stored merchant credential, and cannot make the worker decrypt one for a researcher who lacks the grant.
@@ -121,7 +123,7 @@ Synthetic adapters always pass the gate (they run against fixture transports). N
 | B15 | Rotation re-seals all envelopes, is idempotent, keeps pre-rotation operations working via the retained key, works after retiring the old key; output, logs and audit contain no secrets or key material. |
 | B16 | Gate refuses non-synthetic providers, all real egress, preview/PR/CI builds, unlisted providers and unrecorded approvals; withdrawal fails queued work. |
 | B17 | Operation results, overviews, provider list, audit, JSON/CSV exports and all captured logs contain no token, key, auth code, envelope or private-key fragment. |
-| B18 | Contract, kit, registry and all adapters byte-identical to the frozen v1 contract (`d5d44629`). |
+| B18 | Reviewed legacy contract consumers, kit, registry and original adapters remain byte-identical to `d5d44629`; optional v1 declarations are verified by the focused suites and existing worker-backed acceptance. |
 | A22, A24 | Ciphertext unreadable by the web role; mid-run disconnect fences before the next provider call and revocation follows in the worker. |
 
 Live check on `npm run research:dev` (separate web and worker processes, real `research_web`/`research_collector` logins, upgraded revision-2 database): legacy connections showed the re-authorization reason; API-key connect round trip 0.8 s through the worker; bad key rejected (401); health ok; OAuth callback completed by the worker; 120/120 orders collected; disconnect returned `revoke: pending`, the worker revoked within a second ([screenshot](evidence/screenshots/10-disconnect-revoked-worker.jpg)); further imports and health refused (409). Worker log lines contain operation ids and outcomes only.
@@ -134,5 +136,5 @@ Live check on `npm run research:dev` (separate web and worker processes, real `r
 4. **Submitted API keys pass through web memory** for the duration of one request (unavoidable without client-side sealing). They are not stored, logged or returned. Client-side sealing in the browser is a possible later step.
 5. **Revocation failure** after 5 attempts destroys the envelope and records `failed`; provider-side tokens may remain valid until they expire. The audit row `credentials_destroyed` with `revoke: failed` must trigger manual revocation.
 6. **Refreshed tokens discarded after a disconnect race** are not separately revoked at the provider; they remain valid until expiry. The original credentials are revoked.
-7. **Research tests are not in CI.** `npm run test:research` runs locally only (it needs `initdb`). Adding it to the `isolated-acceptance` job is recommended.
+7. **Research CI now has a dedicated workflow.** `.github/workflows/research-integration.yml` installs disposable PostgreSQL and Chromium and exercises registered-provider coverage, shared/adversarial suites, separate-worker Explorer workflows, typecheck/lint and operational regressions. PRs targeting stacked branches are included. Hosted run status must be attached for the reviewed commit; a local pass is not a hosted CI result.
 8. **The research database itself** is not provisioned anywhere hosted; no hosted migration was applied. Its network policy, backups and key custody are part of [17](17-live-research-checklist.md).

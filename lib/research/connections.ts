@@ -6,14 +6,15 @@ import { getAdapter } from "./registry";
 import { sha256 } from "./json";
 import { assertProviderPermitted } from "./gate";
 import { oauthBinding, operationBinding, seal } from "./sealing";
+import { parseOAuthCallback } from "./oauth-callback";
 
 /**
  * Web-tier connection lifecycle. The web process can seal (public key) and queue; it never opens a credential,
  * never calls a provider with stored credentials and holds submitted plaintext only until it is sealed.
  * Every provider call happens in the worker (lib/research/operations.ts).
  */
-export type OpKind = "connect" | "oauth_connect" | "health" | "discover" | "fetch_document" | "refresh";
-const SCOPE: Record<OpKind, "manage" | "import"> = { connect: "manage", oauth_connect: "manage", health: "import", discover: "import", fetch_document: "import", refresh: "import" };
+export type OpKind = "connect" | "oauth_connect" | "oauth_select" | "health" | "discover" | "fetch_document" | "refresh";
+const SCOPE: Record<OpKind, "manage" | "import"> = { connect: "manage", oauth_connect: "manage", oauth_select: "manage", health: "import", discover: "import", fetch_document: "import", refresh: "import" };
 const OP_COLUMNS = "id, tenant_id, connection_id, provider, kind, status, result, error, error_code, attempt, max_attempts, created_at, finished_at";
 
 async function assertScope(tx: Tx, tenantId: string, scope: string) {
@@ -51,7 +52,7 @@ export async function requestConnect(db: Db, actor: string, input: { tenantId: s
 
 const b64url = (b: Buffer) => b.toString("base64url");
 
-export async function beginOAuth(db: Db, actor: string, input: { tenantId: string; provider: string; redirectUri: string; host?: string }) {
+export async function beginOAuth(db: Db, actor: string, input: { tenantId: string; provider: string; redirectUri: string; host?: string; connectionId?: string }) {
   const adapter = getAdapter(input.provider);
   if (!adapter.oauth) throw new ResearchError("provider does not support OAuth", "unsupported", 422);
   assertProviderPermitted(adapter.manifest);
@@ -59,9 +60,16 @@ export async function beginOAuth(db: Db, actor: string, input: { tenantId: strin
   const state = b64url(randomBytes(24)), verifier = b64url(randomBytes(32));
   const stateHash = sha256(state);
   // The PKCE verifier is sealed to the worker, which performs the code exchange. The web tier cannot read it back.
-  const sealedVerifier = seal({ verifier, redirectUri: input.redirectUri, host: host ?? "" }, oauthBinding({ state_hash: stateHash, tenant_id: input.tenantId, provider: adapter.manifest.id, researcher_id: actor }));
   await withActor(db, actor, async (tx) => {
     await assertScope(tx, input.tenantId, "manage");
+    let expected: Record<string, string> = {};
+    if (input.connectionId) {
+      const c = (await tx.query("select id, provider, external_account_id, account_host, credential_epoch, revoke_state from research.connections where id = $1 and tenant_id = $2", [input.connectionId, input.tenantId])).rows[0];
+      if (!c || c.provider !== adapter.manifest.id || (c.account_host ?? null) !== host) throw new AccessDenied("Reauthorization must target the existing provider account and host");
+      if (c.revoke_state === "pending") throw new ResearchError("Provider revocation is still pending", "revocation_pending", 409);
+      expected = { expectedConnectionId: c.id, expectedAccountId: c.external_account_id, expectedEpoch: String(c.credential_epoch) };
+    }
+    const sealedVerifier = seal({ verifier, redirectUri: input.redirectUri, host: host ?? "", ...expected }, oauthBinding({ state_hash: stateHash, tenant_id: input.tenantId, provider: adapter.manifest.id, researcher_id: actor }));
     await tx.query(`insert into research.oauth_states(state_hash, tenant_id, provider, researcher_id, verifier_ciphertext, expires_at) values ($1,$2,$3,$4,$5, now() + interval '10 minutes')`,
       [stateHash, input.tenantId, adapter.manifest.id, actor, sealedVerifier]);
   });
@@ -72,17 +80,38 @@ export async function beginOAuth(db: Db, actor: string, input: { tenantId: strin
  * OAuth callback. State is single-use, expires in 10 minutes and is bound to the researcher, tenant, provider and host.
  * The authorization code is sealed at once and exchanged by the worker; provider tokens never enter the web process.
  */
-export async function completeOAuth(db: Db, actor: string, input: { state: string; code: string }) {
+export async function completeOAuth(db: Db, actor: string, input: { state: string; code: string; callbackQuery?: string }) {
+  if (!input.state || input.state.length > 512 || !input.code || input.code.length > 8192 || (input.callbackQuery?.length ?? 0) > 16384)
+    throw new ResearchError("Invalid OAuth callback", "invalid_callback", 400);
   const stateHash = sha256(String(input.state));
   return withActor(db, actor, async (tx) => {
     const st = (await tx.query(
       `update research.oauth_states set consumed_at = now() where state_hash = $1 and researcher_id = $2 and consumed_at is null and expires_at > now()
        returning tenant_id, provider`, [stateHash, actor])).rows[0];
     if (!st) throw new ResearchError("OAuth state is invalid, expired or already used", "invalid_state", 400);
-    assertProviderPermitted(getAdapter(st.provider).manifest);
+    const adapter = getAdapter(st.provider);
+    assertProviderPermitted(adapter.manifest);
+    parseOAuthCallback(adapter, input);
+    await assertScope(tx, st.tenant_id, "manage");
     const id = randomUUID();
-    const sealedInput = seal({ code: String(input.code).slice(0, 4096) }, operationBinding({ id, tenant_id: st.tenant_id, provider: st.provider, requested_by: actor }));
+    const sealedInput = seal({ code: input.code, ...(input.callbackQuery ? { callbackQuery: input.callbackQuery } : {}) }, operationBinding({ id, tenant_id: st.tenant_id, provider: st.provider, requested_by: actor }));
     return insertOp(tx, actor, { id, tenantId: st.tenant_id, connectionId: null, provider: st.provider, kind: "oauth_connect", params: { state_hash: stateHash }, sealedInput });
+  });
+}
+
+/** Only the worker writes choices, after an authenticated provider response. No credentials are exposed here. */
+export const listOAuthAccounts = (db: Db, actor: string, tenantId: string) => withActor(db, actor, async tx => {
+  await assertScope(tx, tenantId, "manage");
+  return (await tx.query("select id, provider, choices, expires_at from research.oauth_account_selections where tenant_id = $1 and researcher_id = $2 and consumed_at is null and expires_at > now() order by created_at", [tenantId, actor])).rows;
+});
+
+export async function requestOAuthAccountSelection(db: Db, actor: string, selectionId: string, choiceId: string) {
+  return withActor(db, actor, async tx => {
+    const s = (await tx.query("select id, tenant_id, provider, choices from research.oauth_account_selections where id = $1 and researcher_id = $2 and consumed_at is null and expires_at > now()", [selectionId, actor])).rows[0];
+    if (!s || !s.choices.some((choice: { id: string }) => choice.id === choiceId)) throw new AccessDenied("Choose an account authorized by this OAuth grant");
+    await assertScope(tx, s.tenant_id, "manage");
+    assertProviderPermitted(getAdapter(s.provider).manifest);
+    return insertOp(tx, actor, { tenantId: s.tenant_id, connectionId: null, provider: s.provider, kind: "oauth_select", params: { selection_id: selectionId, choice_id: choiceId }, idempotencyKey: `oauth_select:${selectionId}` });
   });
 }
 

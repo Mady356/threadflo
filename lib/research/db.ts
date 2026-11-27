@@ -50,9 +50,12 @@ export async function researchPool(): Promise<Db> {
 const isolationError = (m: string) => new ResearchError(`credential isolation: ${m}`, "credential_isolation", 503);
 
 /** Variables that give a process worker or owner capability. None may be present in the web process. */
-export const WORKER_ONLY_ENV = ["RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL"];
+export const WORKER_ONLY_ENV = [
+  "RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL",
+  "RESEARCH_SHOPIFY_CLIENT_SECRET", "RESEARCH_RAZORPAY_CLIENT_SECRET", "ZOHO_RESEARCH_CLIENT_SECRET", "RESEARCH_TALLY_BRIDGE_TOKEN",
+];
 
-/** Fails closed when the web process holds private key material or owner/worker database URLs. */
+/** Fails closed when the web process holds private keys, provider client secrets or owner/worker database URLs. */
 export function assertWebEnvironment(env: NodeJS.ProcessEnv = process.env) {
   const present = WORKER_ONLY_ENV.filter((k) => env[k]);
   if (present.length) throw isolationError(`the web process must not hold ${present.join(", ")}`);

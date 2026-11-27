@@ -1,4 +1,4 @@
-import { withActor, type Db } from "./db";
+import { withActor, type Db, type Tx } from "./db";
 import { AccessDenied, ResearchError } from "./contract";
 import { toClientJson } from "./json";
 import { maskPayload } from "./sensitive";
@@ -8,7 +8,22 @@ import { csvCell } from "./files/tabular";
 import { canSeeSensitive, redactComparison } from "./compare";
 
 const declaredSensitive = (provider: string) => { try { return getAdapter(provider).manifest.sensitivePaths; } catch { return []; } };
-const masked = (payload: unknown, provider: string) => toClientJson(maskPayload(payload, declaredSensitive(provider)));
+const masked = (payload: unknown, provider: string) => {
+  let identifiers;
+  try { identifiers = getAdapter(provider).manifest.identifierSemantics; } catch { /* unregistered providers stay conservatively masked */ }
+  return toClientJson(maskPayload(payload, declaredSensitive(provider), "", identifiers));
+};
+
+/** Native content versions deduplicate payloads; observations retain each distinct collection context. */
+async function observationHistory(tx: Tx, recordId: string, provider: string, unmask: boolean, versionId: string | null = null) {
+  const limit = 200;
+  const rows = (await tx.query(
+    `select id::text, version_id, run_id, observed_at, provenance, api_version, source_version, source_created_at, source_updated_at, metadata_state
+       from research.record_observations where record_id=$1 and ($2::uuid is null or version_id=$2)
+       order by observed_at desc, id desc limit $3`, [recordId, versionId, limit + 1])).rows;
+  return { observation_history: rows.slice(0, limit).map((row) => ({ ...row, provenance: unmask ? toClientJson(row.provenance) : masked(row.provenance, provider) })),
+    observation_history_truncated: rows.length > limit };
+}
 
 export async function whoami(db: Db, actor: string) {
   return withActor(db, actor, async (tx) => {
@@ -98,7 +113,8 @@ export async function recordDetail(db: Db, actor: string, recordId: string, opts
     return {
       record: { id: r.id, object_type: r.object_type, external_id: r.external_id, source_state: r.source_state, dataset_key: r.dataset_key, provider: r.provider, account: r.external_account_id,
         connection: r.connection_name, current_version_id: r.current_version_id, first_seen_at: r.first_seen_at, last_seen_at: r.last_seen_at },
-      versions: versions.map((v) => ({ ...v, payload: view(v.payload) })),
+      versions: versions.map((v) => ({ ...v, payload: view(v.payload), provenance: view(v.provenance) })),
+      ...await observationHistory(tx, recordId, r.provider, !!opts.unmask),
       documents,
       masked: !opts.unmask,
     };
@@ -132,7 +148,8 @@ export async function versionDetail(db: Db, actor: string, versionId: string, op
     const unmask = !!opts.unmask && await canSeeSensitive(tx, v.tenant_id);
     if (opts.unmask && !unmask) throw new AccessDenied("Viewing unmasked values needs the sensitive scope");
     if (unmask) await audit(tx, actor, v.tenant_id, "sensitive_record_viewed", v.record_id, { version: v.id });
-    return { ...v, tenant_id: undefined, isCurrent: v.id === v.current_version_id, payload: unmask ? toClientJson(v.payload) : masked(v.payload, v.provider) };
+    return { ...v, tenant_id: undefined, isCurrent: v.id === v.current_version_id, payload: unmask ? toClientJson(v.payload) : masked(v.payload, v.provider),
+      ...await observationHistory(tx, v.record_id, v.provider, unmask, versionId) };
   });
 }
 

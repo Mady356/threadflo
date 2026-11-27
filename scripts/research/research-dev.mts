@@ -6,7 +6,8 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const root = join(process.cwd(), ".research-dev");
+const root = process.env.RESEARCH_DEV_DIR || join(process.cwd(), ".research-dev");
+if (process.env.NODE_ENV === "production" || process.env.VERCEL_ENV || process.env.VERCEL_GIT_PULL_REQUEST_ID) throw new Error("Research fixtures cannot run in production or hosted previews");
 const data = join(root, "pg"), port = Number(process.env.RESEARCH_DEV_PG_PORT || 55432), appPort = process.env.PORT || "3190";
 mkdirSync(root, { recursive: true });
 // Sealing key pair: the public half goes to the web process, the private half only to the worker.
@@ -19,16 +20,16 @@ if (!existsSync(privFile)) {
 }
 const db = (user: string) => `postgresql://${user}@127.0.0.1:${port}/research_dev`;
 const base = {
-  ...process.env,
+  ...process.env, RESEARCH_SIMULATORS: "1", RESEARCH_FIXTURE_STATE_FILE: join(root, "fixture-state.json"),
   NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "", SUPABASE_SERVICE_ROLE_KEY: "", NEXT_PUBLIC_OPERATIONAL_BACKEND: "", DATABASE_URL: "",
   SATVASEEKR_STRICT_ENV: "", SATVASEEKR_APP_ENV: "development", BRIDGE_USE_MEMORY: "1",
   RESEARCH_CREDENTIAL_PUBLIC_KEY: readFileSync(pubFile, "utf8").trim(), RESEARCH_DEV_FAULTS_FILE: join(root, "faults.json"),
 };
-for (const k of ["RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL", "RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_LIVE_MODE", "RESEARCH_LIVE_AUTHORIZATION_REF"]) delete (base as Record<string, unknown>)[k];
+for (const k of ["RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL", "RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_FIXTURE_TESTING", "RESEARCH_LIVE_MODE", "RESEARCH_LIVE_AUTHORIZATION_REF", "RESEARCH_SHOPIFY_CLIENT_SECRET", "RESEARCH_RAZORPAY_CLIENT_SECRET", "ZOHO_RESEARCH_CLIENT_SECRET", "RESEARCH_TALLY_BRIDGE_TOKEN"]) delete (base as Record<string, unknown>)[k];
 // The web process gets the research_web login and the public key only; it refuses to start with anything more.
 const webEnv = {
   ...base, SATVASEEKR_EXPECTED_DB_HINT: "", NEXT_PUBLIC_SATVASEEKR_APP_ENV: "development",
-  RESEARCH_WEB_DATABASE_URL: db("research_web"), RESEARCH_EXPLORER_ENABLED: "1", RESEARCH_DEV_IDENTITY: "1", RESEARCH_DEV_USER: "user-alice", NEXT_DIST_DIR: ".next-research",
+  RESEARCH_WEB_DATABASE_URL: db("research_web"), RESEARCH_EXPLORER_ENABLED: "1", RESEARCH_DEV_IDENTITY: "1", RESEARCH_DEV_USER: "user-alice", NEXT_DIST_DIR: process.env.NEXT_DIST_DIR || ".next-research",
 };
 const workerEnv = { ...base, RESEARCH_WORKER_DATABASE_URL: db("research_collector"), RESEARCH_CREDENTIAL_PRIVATE_KEYS: readFileSync(privFile, "utf8").trim(), RESEARCH_SIMULATORS: "1" };
 const env = base;
@@ -59,7 +60,7 @@ await owner.end();
 if (process.argv.includes("--setup-only")) process.exit(0);
 console.log(`\nResearch Explorer (SYNTHETIC, local only): http://localhost:${appPort}/internal/research\nSign in with any email + 8-char password (local test mode).\n`);
 const worker = spawn("node", ["--import", "tsx", "scripts/research/research-worker.mts"], { stdio: "inherit", env: workerEnv });
-const next = spawn("npx", ["next", "dev", "-p", appPort], { stdio: "inherit", env: webEnv });
+const next = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "--hostname", "localhost", "-p", appPort], { stdio: "inherit", env: webEnv });
 const stop = () => { worker.kill("SIGTERM"); next.kill("SIGTERM"); spawnSync("pg_ctl", ["-D", data, "-m", "fast", "stop"], { stdio: "ignore" }); process.exit(0); };
 process.on("SIGINT", stop); process.on("SIGTERM", stop);
 next.on("exit", stop);

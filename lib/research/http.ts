@@ -41,13 +41,14 @@ export const pinnedHttpsTransport: Transport = (req, limits) =>
         path: `${url.pathname}${url.search}`,
         headers: req.headers,
         timeout: limits.timeoutMs,
+        autoSelectFamily: false, // the validated DNS callback returns one pinned address, never an address list
         lookup: (host, options, callback) =>
           lookup(host, { ...options, all: false }, (error, address, family) => {
             if (error) return callback(error, address, family);
             if (isPrivateAddress(String(address))) return callback(new Error("provider host resolved to a private address"), address, family);
             callback(null, address, family);
           }),
-      },
+      } as import("node:https").RequestOptions & { autoSelectFamily: false },
       (res) => {
         const declared = Number(res.headers["content-length"] ?? NaN);
         if (declared > limits.maxBytes) { res.destroy(); return reject(new InvalidProviderResponse("provider response exceeds the size limit")); }
@@ -100,10 +101,15 @@ export function validateConnectionHost(manifest: AdapterManifest, host: string |
 }
 
 function ruleFor(manifest: AdapterManifest, connectionHost: string | null, method: string, url: URL): EndpointRule | undefined {
-  return manifest.endpoints.find((e) =>
+  const matching = manifest.endpoints.filter((e) =>
     e.method === method &&
     (e.host === "{connection}" ? connectionHost !== null && url.hostname === connectionHost : url.hostname === e.host) &&
     matchTemplate(e.path, url.pathname));
+  const query = [...url.searchParams.keys()];
+  if (new Set(query).size !== query.length) throw new MutationBlocked("duplicate provider query parameters are not allowed");
+  const candidates = matching.filter((e) => query.every((key) => (e.query ?? []).includes(key)));
+  if (candidates.length > 1) throw new MutationBlocked(`${method} ${url.hostname}${url.pathname} matches ambiguous endpoint rules`);
+  return candidates[0];
 }
 
 const decoder = new TextDecoder("utf-8", { fatal: false });

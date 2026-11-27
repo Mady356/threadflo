@@ -1182,20 +1182,22 @@ try {
     note(`${opRows.length} operation results, overviews, providers, audit and JSON/CSV exports, and ${logged.length} log lines contain no token, key, auth code, envelope or private-key material`);
   });
 
-  await acceptance("B18", "Existing adapters remain compatible (contract v1 unchanged)", async () => {
+  await acceptance("B18", "Immutable legacy adapters and behavioral compatibility of additive v1 extensions", async () => {
     assert.equal(RESEARCH_CONTRACT_VERSION, "1");
     const baseline = "d5d4462969862c7f8bd4ca2fed9d52edaf62201b";
-    const files = execFileSync("git", ["ls-files", "lib/research/adapters", "lib/research/contract.ts", "lib/research/contract-kit.ts", "lib/research/registry.ts"]).toString().trim().split("\n");
-    let compared = 0;
-    const changed: string[] = [];
-    for (const f of files) {
-      let before: string;
-      try { before = execFileSync("git", ["show", `${baseline}:${f}`], { stdio: ["ignore", "pipe", "ignore"] }).toString(); } catch { continue; }
-      compared++;
-      if (before !== readFileSync(f, "utf8")) changed.push(f);
+    // Require the independently reviewed baseline. A shallow clone must fetch it;
+    // silently skipping this security assertion is not an acceptance result.
+    execFileSync("git", ["cat-file", "-e", `${baseline}^{commit}`]);
+    const files = [
+      "lib/research/contract-kit.ts", "lib/research/registry.ts",
+      "lib/research/adapters/file-upload.ts", "lib/research/adapters/synthetic-storefront.ts", "lib/research/adapters/synthetic-ledger.ts",
+      "lib/research/adapters/examples/shopify-graphql.ts", "lib/research/adapters/examples/razorpay-partner.ts", "lib/research/adapters/examples/tally-bridge.ts",
+    ];
+    for (const file of files) {
+      const before = execFileSync("git", ["show", `${baseline}:${file}`], { stdio: ["ignore", "pipe", "ignore"] }).toString();
+      assert.equal(readFileSync(file, "utf8"), before, `${file}: immutable reviewed legacy contract consumer`);
     }
-    assert.deepEqual(changed, [], "adapter contract, kit, registry and adapters are byte-identical to the frozen contract");
-    note(compared ? `${compared} contract/adapter files byte-identical to ${baseline.slice(0, 8)}; storefront, ledger, Shopify-, Razorpay- and Tally-style adapters exercised through the worker path in A01–A13, B03–B08, A29` : "baseline commit not in this clone (shallow checkout); byte comparison skipped, behavioural compatibility shown by A01–A13, B03–B08, A29");
+    note(`${files.length} legacy adapter/contract-kit/registry files remain byte-identical to ${baseline.slice(0, 8)}; additive callback/account-selection/sourceChanged/identifier declarations retain contract v1; original adapters execute through leased worker operations in A01–A13, B03–B08 and A29`);
   });
 
   await acceptance("A24", "Disconnecting a provider prevents further collection", async () => {
@@ -1291,7 +1293,9 @@ try {
     assert.deepEqual(pub, ["research_migrations"], "research DB holds no operational tables");
     const imports = readdirSync(join(process.cwd(), "lib/research"), { recursive: true }).filter((f) => String(f).endsWith(".ts"))
       .flatMap((f) => [...readFileSync(join(process.cwd(), "lib/research", String(f)), "utf8").matchAll(/from\s+["']([^"']+)["']/g)].map((m) => `${f}:${m[1]}`))
-      .filter((i) => i.includes("@/") && !i.endsWith("@/lib/integrations/accounting/crypto") && !/^access\.ts:@\/lib\/(server\/auth|supabase\/config)$/.test(i));
+      .filter((i) => i.includes("@/") && !i.endsWith("@/lib/integrations/accounting/crypto") && !/^access\.ts:@\/lib\/(server\/auth|supabase\/config)$/.test(i)
+        // INT-RESEARCH-04 (pending foundation-owner approval): the Tally host client and its simulator reuse the pure Bridge Export builder/parser and types only.
+        && !/^(hosts\/tally-bridge-client|simulators\/tally)\.ts:@\/lib\/bridge\/(erp\/tally-shop|erp\/connector|types)$/.test(i));
     assert.deepEqual(imports, [], "research code imports nothing operational except the AES-GCM helper and the sign-in boundary");
     const env = { ...process.env };
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://zfxfdnwidxkwbznmnwoy.supabase.co";

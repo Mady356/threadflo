@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { asOwner, withActor, type Db, type Tx } from "./db";
 import {
   AccessDenied, AuthorizationRequired, InvalidProviderResponse, RateLimited, ResearchError, RESEARCH_CONTRACT_VERSION, TransientProviderError, validateDataset,
@@ -9,7 +9,9 @@ import { getAdapter } from "./registry";
 import { audit } from "./audit";
 import { sha256 } from "./json";
 import { assertLiveRecorded } from "./gate";
-import { connectionBinding, envelopeKeyId, oauthBinding, open, operationBinding, seal, workerKeys, workerPublicKey } from "./sealing";
+import { accountSelectionBinding, connectionBinding, envelopeKeyId, oauthBinding, open, operationBinding, seal, workerKeys, workerPublicKey } from "./sealing";
+import { parseOAuthCallback } from "./oauth-callback";
+import type { LocalConnectorResolver } from "./local-connectors";
 
 /**
  * Worker-only connection operations: validation of new credentials, OAuth code exchange, health, discovery,
@@ -22,7 +24,7 @@ export interface OpWorkerOptions {
   workerId: string;
   transport?: Transport;
   leaseSeconds?: number;
-  localConnector?: (connection: { id: string; tenantId: string }) => LocalConnectorClient;
+  localConnector?: LocalConnectorResolver;
   keys?: ReturnType<typeof workerKeys>;
 }
 
@@ -78,6 +80,23 @@ async function storeConnection(tx: Tx, actor: string, tenantId: string, adapter:
   return { connection, missingPermissions: missing, extraPermissions: identity.grantedPermissions.filter((p) => !m.auth.requiredPermissions.includes(p)) };
 }
 
+function validateAccountChoices(adapter: ResearchAdapter, accounts: AccountIdentity[], host: string | null) {
+  if (!Array.isArray(accounts) || accounts.length < 1 || accounts.length > 500) throw new InvalidProviderResponse("Provider must authorize between one and 500 account choices");
+  const seen = new Set<string>();
+  for (const identity of accounts) {
+    checkIdentity(adapter, identity, host);
+    if (seen.has(identity.externalAccountId)) throw new InvalidProviderResponse("Provider returned duplicate account identities");
+    seen.add(identity.externalAccountId);
+  }
+}
+
+async function assertExpectedAccount(tx: Tx, op: any, fields: Record<string, string>, host: string | null, lock = false) {
+  if (!fields.expectedConnectionId) return;
+  const c = (await tx.query(`select id, external_account_id, credential_epoch, account_host, revoke_state from research.connections where id=$1 and tenant_id=$2 and provider=$3${lock ? " for update" : ""}`, [fields.expectedConnectionId, op.tenant_id, op.provider])).rows[0];
+  if (!c || c.external_account_id !== fields.expectedAccountId || String(c.credential_epoch) !== fields.expectedEpoch || (c.account_host ?? null) !== host) throw new AuthorizationRequired("The account changed after reauthorization began; authorize it again");
+  if (c.revoke_state === "pending") throw new ResearchError("Provider revocation is still pending", "revocation_pending", 409);
+}
+
 const connCtx = (c: any) => ({ id: c.id, tenantId: c.tenant_id, externalAccountId: c.external_account_id, host: c.account_host ?? null });
 
 async function asWorkerRole<T>(db: Db, fn: (tx: Tx) => Promise<T>): Promise<T> {
@@ -94,7 +113,10 @@ async function finish(db: Db, op: any, status: "succeeded" | "failed" | "queued"
 
 /** Claim and execute at most one operation. Returns null when none is runnable. */
 export async function workOp(opts: OpWorkerOptions): Promise<{ opId: string; kind: string; status: string } | null> {
-  const op = await asWorkerRole(opts.db, async (tx) => (await tx.query("select * from research.claim_op($1, $2)", [opts.workerId, opts.leaseSeconds ?? 120])).rows[0]);
+  const op = await asWorkerRole(opts.db, async (tx) => {
+    await tx.query("select research.expire_oauth_selections()");
+    return (await tx.query("select * from research.claim_op($1, $2)", [opts.workerId, opts.leaseSeconds ?? 120])).rows[0];
+  });
   if (!op) return null;
   try {
     const result = await execute(opts, op);
@@ -103,7 +125,18 @@ export async function workOp(opts: OpWorkerOptions): Promise<{ opId: string; kin
   } catch (e) {
     const cause = e instanceof Retry ? e.cause : (e as Error);
     if ((e instanceof Retry || cause instanceof TransientProviderError || cause instanceof RateLimited) && op.attempt < op.max_attempts) {
-      await finish(opts.db, op, "queued", null, cause.message, "transient_retry", Math.min(600, 5 * 2 ** op.attempt));
+      const askedMs = cause instanceof RateLimited ? cause.retryAfterMs : 5_000 * 2 ** op.attempt;
+      // Never sleep with a lease. Honor a bounded provider wait durably, preserving the attempt budget.
+      if (!Number.isFinite(askedMs) || askedMs < 0 || askedMs > 86_400_000) {
+        if (op.kind === "revoke") {
+          await asWorkerRole(opts.db, tx => tx.query("select research.complete_revoke($1,$2,'failed')", [op.id, op.lease_token]));
+          return { opId: op.id, kind: op.kind, status: "succeeded" };
+        }
+        await finish(opts.db, op, "failed", { status: 409 }, "Provider retry delay exceeds the supported budget; retry manually after the provider's requested wait", "retry_delay_exceeded");
+        return { opId: op.id, kind: op.kind, status: "failed" };
+      }
+      const retrySeconds = Math.ceil(Math.max(1_000, askedMs) / 1000);
+      await finish(opts.db, op, "queued", null, "provider requested deferred retry", cause instanceof RateLimited ? "rate_limited" : "transient_retry", retrySeconds);
       return { opId: op.id, kind: op.kind, status: "queued" };
     }
     if (op.kind === "revoke") {
@@ -130,8 +163,14 @@ export async function drainOps(opts: OpWorkerOptions & { maxOps?: number }) {
 
 async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
   const keys = opts.keys ?? workerKeys();
-  const transport = opts.transport ?? pinnedHttpsTransport;
-  const W = <T>(fn: (tx: Tx) => Promise<T>) => withActor(opts.db, op.requested_by, fn, "research_worker");
+  const rawTransport = opts.transport ?? pinnedHttpsTransport;
+  const W = <T>(fn: (tx: Tx) => Promise<T>) => withActor(opts.db, op.requested_by, async tx => {
+    // Every write is fenced on the current, unexpired operation lease and the requester's current grant.
+    if (op.kind !== "revoke" && !(await tx.query("select research.can($1,$2) as ok", [op.tenant_id, op.required_scope])).rows[0].ok) throw new AccessDenied();
+    const held = (await tx.query("select research.operation_lease_current($1,$2) as ok", [op.id, op.lease_token])).rows[0].ok;
+    if (!held) throw new ResearchError("operation lease is no longer held", "lease_lost", 409);
+    return fn(tx);
+  }, "research_worker");
   const adapter = getAdapter(op.provider);
   const m = adapter.manifest;
   const sec = await W(async (tx) => {
@@ -145,16 +184,32 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
     throw e;
   });
   const conn = sec.connection;
-  const local = m.kind === "local_connector" && opts.localConnector ? opts.localConnector({ id: conn?.id ?? "pending", tenantId: op.tenant_id }) : undefined;
+  const assertCurrent = () => W(async tx => {
+    if (op.kind !== "revoke") {
+      await assertLiveRecorded(tx, m);
+      if (conn && !(await tx.query("select 1 from research.connections where id=$1 and tenant_id=$2 and provider=$3 and status='active' and credential_epoch=$4", [conn.id, op.tenant_id, op.provider, conn.credential_epoch])).rowCount) throw inactive(op.kind === "refresh" ? "connection is no longer active; refreshed credentials were discarded" : undefined);
+    }
+  });
+  const transport: Transport = async (...args) => { await assertCurrent(); return rawTransport(...args); };
+  const localFor = async (credentials: Credentials) => {
+    if (m.kind !== "local_connector") return undefined;
+    if (!opts.localConnector) throw new AuthorizationRequired("An authorized local research connector is unavailable");
+    await assertCurrent();
+    const selected = await opts.localConnector({ id: conn?.id ?? "pending", tenantId: op.tenant_id, provider: op.provider, actor: op.requested_by, credentials });
+    if (!selected) throw new AuthorizationRequired("An authorized local research connector is unavailable");
+    return { submit: async (task: Parameters<LocalConnectorClient["submit"]>[0]) => { await assertCurrent(); return selected.submit(task); }, status: async (taskId: string) => { await assertCurrent(); return selected.status(taskId); } };
+  };
   const stored = () => {
     if (!sec.connection_ciphertext) throw inactive("no stored credentials for this connection");
     return open(sec.connection_ciphertext, connectionBinding(conn), keys);
   };
+  const storedContext = async () => { const credentials = stored(); return ctxFor(adapter, transport, credentials, connCtx(conn), await localFor(credentials)); };
   const rejected = (e: unknown) => W((tx) => audit(tx, op.requested_by, op.tenant_id, "connection_rejected", op.provider, { reason: e instanceof ResearchError ? e.code : "error" }));
 
   switch (op.kind) {
     case "connect": {
       const creds = open(sec.input_ciphertext, operationBinding(op), keys);
+      const local = await localFor(creds);
       const host = validateConnectionHost(m, op.params?.host ?? undefined);
       let identity: AccountIdentity;
       try {
@@ -165,27 +220,82 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
         if (e instanceof AuthorizationRequired) throw new ResearchError("The provider rejected these credentials.", "authorization_required", 401);
         throw e;
       }
-      return W((tx) => storeConnection(tx, op.requested_by, op.tenant_id, adapter, identity, creds, host, keys));
+      return W(tx => storeConnection(tx, op.requested_by, op.tenant_id, adapter, identity, creds, host, keys));
     }
     case "oauth_connect": {
       if (!adapter.oauth || !sec.aux_ciphertext) throw new ResearchError("OAuth state is invalid, expired or already used", "invalid_state", 400);
-      const { code } = open(sec.input_ciphertext, operationBinding(op), keys);
-      const { verifier, redirectUri, host: hostText } = open(sec.aux_ciphertext, oauthBinding({ state_hash: op.params.state_hash, tenant_id: op.tenant_id, provider: op.provider, researcher_id: op.requested_by }), keys);
+      const { code, callbackQuery } = open(sec.input_ciphertext, operationBinding(op), keys);
+      const stateFields = open(sec.aux_ciphertext, oauthBinding({ state_hash: op.params.state_hash, tenant_id: op.tenant_id, provider: op.provider, researcher_id: op.requested_by }), keys);
+      const { verifier, redirectUri, host: hostText } = stateFields;
       const host = validateConnectionHost(m, hostText || null);
       const http = createGuardedHttp(m, transport, { connectionHost: host });
-      let identity: AccountIdentity, tokens: { credentials: Credentials; expiresAt?: string };
+      const state = callbackQuery ? new URLSearchParams(callbackQuery).get("state") ?? "" : "";
+      if (callbackQuery && sha256(state) !== op.params.state_hash) throw new ResearchError("OAuth callback state binding is invalid", "invalid_state", 400);
+      const callback = parseOAuthCallback(adapter, { code, state: state || "sealed-state", callbackQuery });
+      await W(tx => assertExpectedAccount(tx, op, stateFields, host));
+      let tokens: { credentials: Credentials; expiresAt?: string } | undefined;
       try {
-        tokens = await adapter.oauth.exchangeCode({ code, redirectUri, codeVerifier: verifier, http, host });
-        identity = await adapter.validate({ connection: { id: "pending", tenantId: op.tenant_id, externalAccountId: "pending", host }, credentials: tokens.credentials, http });
+        tokens = await adapter.oauth.exchangeCode({ code, callback, redirectUri, codeVerifier: verifier, http, host });
+        const ctx = { connection: { id: stateFields.expectedConnectionId || "pending", tenantId: op.tenant_id, externalAccountId: stateFields.expectedAccountId || "pending", host }, credentials: tokens.credentials, http };
+        if (adapter.oauth.listAccounts) {
+          const accounts = await adapter.oauth.listAccounts(ctx);
+          validateAccountChoices(adapter, accounts, host);
+          if (!stateFields.expectedAccountId && accounts.length > 1) {
+            const id = randomUUID();
+            const choices = accounts.map(account => ({ id: randomUUID(), externalAccountId: account.externalAccountId, displayName: account.displayName.slice(0, 200) }));
+            const grantedTokens = tokens;
+            return W(async tx => {
+              const credentialCiphertext = seal({ credentials: JSON.stringify(grantedTokens.credentials), expiresAt: grantedTokens.expiresAt ?? "", host: host ?? "", ...stateFields }, accountSelectionBinding({ id, tenant_id: op.tenant_id, provider: op.provider, researcher_id: op.requested_by }), workerPublicKey(keys));
+              const row = (await tx.query("insert into research.oauth_account_selections(id,tenant_id,provider,researcher_id,choices,credential_ciphertext) values ($1,$2,$3,$4,$5,$6) returning expires_at", [id, op.tenant_id, op.provider, op.requested_by, JSON.stringify(choices), credentialCiphertext])).rows[0];
+              await audit(tx, op.requested_by, op.tenant_id, "oauth_account_selection_required", id, { provider: op.provider, choices: choices.length });
+              return { status: "account_selection_required", accountSelection: { id, choices, expires_at: row.expires_at } };
+            });
+          }
+          const account = stateFields.expectedAccountId ? accounts.find(a => a.externalAccountId === stateFields.expectedAccountId) : accounts[0];
+          if (!account) throw new AuthorizationRequired("The OAuth grant does not authorize the selected account");
+          ctx.connection.externalAccountId = account.externalAccountId;
+        }
+        const identity = await adapter.validate(ctx);
         checkIdentity(adapter, identity, host);
+        if (stateFields.expectedAccountId && identity.externalAccountId !== stateFields.expectedAccountId) throw new AuthorizationRequired("Reauthorization returned a different provider account");
+        const grantedTokens = tokens;
+        return W(async tx => {
+          await assertExpectedAccount(tx, op, stateFields, host, true);
+          return storeConnection(tx, op.requested_by, op.tenant_id, adapter, identity, grantedTokens.credentials, host, keys, grantedTokens.expiresAt);
+        });
       } catch (e) {
         await rejected(e);
+        if (tokens) await W(tx => audit(tx, op.requested_by, op.tenant_id, "oauth_grant_abandoned", op.id, { provider: op.provider, reason: "exchanged grant was not stored; provider-side grant may require manual revocation" }));
         throw e;
       }
-      return W((tx) => storeConnection(tx, op.requested_by, op.tenant_id, adapter, identity, tokens.credentials, host, keys, tokens.expiresAt));
+    }
+    case "oauth_select": {
+      if (!adapter.oauth?.listAccounts) throw new ResearchError("Provider does not support account selection", "unsupported", 422);
+      const selection = await W(async tx => (await tx.query("select * from research.oauth_selection_secret($1,$2)", [op.id, op.lease_token])).rows[0]);
+      const pending = open(selection.credential_ciphertext, accountSelectionBinding(selection), keys);
+      const choice = selection.choices.find((c: { id: string }) => c.id === op.params.choice_id);
+      const host = validateConnectionHost(m, pending.host || null);
+      await W(tx => assertExpectedAccount(tx, op, pending, host));
+      const credentials = JSON.parse(pending.credentials) as Credentials;
+      const ctx = ctxFor(adapter, transport, credentials, { id: pending.expectedConnectionId || "pending", tenantId: op.tenant_id, externalAccountId: choice.externalAccountId, host });
+      const accounts = await adapter.oauth.listAccounts(ctx);
+      validateAccountChoices(adapter, accounts, host);
+      if (!accounts.some(a => a.externalAccountId === choice.externalAccountId)) throw new AuthorizationRequired("The selected account is no longer authorized by this OAuth grant");
+      const identity = await adapter.validate(ctx);
+      checkIdentity(adapter, identity, host);
+      if (identity.externalAccountId !== choice.externalAccountId) throw new AuthorizationRequired("Provider validation returned a different account");
+      return W(async tx => {
+        const stillPending = (await tx.query("select id from research.oauth_account_selections where id=$1 and consumed_at is null and expires_at > now() for update", [selection.id])).rowCount;
+        if (!stillPending) throw new AccessDenied("OAuth account selection has expired or was already used");
+        await assertExpectedAccount(tx, op, pending, host, true);
+        const result = await storeConnection(tx, op.requested_by, op.tenant_id, adapter, identity, credentials, host, keys, pending.expiresAt || undefined);
+        await tx.query("update research.oauth_account_selections set credential_ciphertext=null, consumed_at=now() where id=$1", [selection.id]);
+        await audit(tx, op.requested_by, op.tenant_id, "oauth_account_selected", selection.id, { account: identity.externalAccountId, connection: result.connection.id });
+        return result;
+      });
     }
     case "health": {
-      const ctx = ctxFor(adapter, transport, stored(), connCtx(conn), local);
+      const ctx = await storedContext();
       const flag = (reason: string) => W((tx) => tx.query("update research.connections set status = 'authorization_required', status_reason = $2, updated_at = now() where id = $1 and status = 'active' and credential_epoch = $3", [conn.id, reason, conn.credential_epoch]));
       try {
         const identity = await adapter.validate(ctx);
@@ -201,7 +311,7 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
     }
     case "discover": {
       if (!adapter.discoverDatasets) throw new ResearchError("this adapter does not discover datasets", "unsupported", 422);
-      const found = await adapter.discoverDatasets(ctxFor(adapter, transport, stored(), connCtx(conn), local));
+      const found = await adapter.discoverDatasets(await storedContext());
       if (!Array.isArray(found) || found.length > 500) throw new InvalidProviderResponse("discovery must return at most 500 dataset descriptors");
       const statics = new Set(m.datasets.map((d) => d.key));
       const seen = new Set<string>();
@@ -224,7 +334,7 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
           where r.id = $1 and r.connection_id = $2 and r.tenant_id = $3`, [op.params?.record_id, conn.id, op.tenant_id])).rows[0]);
       if (!rec) throw new AccessDenied();
       if (!adapter.fetchDocument) throw new ResearchError("document retrieval is not available for this connection", "unsupported", 422);
-      const doc = await adapter.fetchDocument(ctxFor(adapter, transport, stored(), connCtx(conn)), { dataset: rec.dataset_key, externalId: rec.external_id });
+      const doc = await adapter.fetchDocument(await storedContext(), { dataset: rec.dataset_key, externalId: rec.external_id });
       if (!doc) return null;
       if (!(doc.bytes instanceof Uint8Array)) throw new InvalidProviderResponse("documents must be returned as bytes");
       const bytes = Buffer.from(doc.bytes.buffer, doc.bytes.byteOffset, doc.bytes.byteLength);
@@ -252,7 +362,10 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
     }
     case "refresh": {
       if (!adapter.refreshCredentials) throw new ResearchError("this adapter does not refresh credentials", "unsupported", 422);
-      const next = await adapter.refreshCredentials(ctxFor(adapter, transport, stored(), connCtx(conn)));
+      const next = await adapter.refreshCredentials(await storedContext());
+      const identity = await adapter.validate(ctxFor(adapter, transport, next.credentials, connCtx(conn), await localFor(next.credentials)));
+      checkIdentity(adapter, identity, conn.account_host ?? null);
+      if (identity.externalAccountId !== conn.external_account_id) throw new AuthorizationRequired("Refreshed credentials belong to a different provider account");
       // Written only while the connection is still active in the same credential epoch: a refresh never revives a disconnected connection.
       const u = await W((tx) => tx.query("update research.connections set credential_ciphertext = $2, credential_expires_at = $3, updated_at = now() where id = $1 and status = 'active' and credential_epoch = $4",
         [conn.id, seal(next.credentials, connectionBinding(conn), workerPublicKey(keys)), next.expiresAt ?? null, conn.credential_epoch]));
@@ -262,7 +375,7 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
     case "revoke": {
       let outcome: "revoked" | "not_supported" | "failed" = "not_supported";
       if (adapter.revoke && sec.connection_ciphertext) {
-        try { await adapter.revoke(ctxFor(adapter, transport, stored(), connCtx(conn))); outcome = "revoked"; }
+        try { await adapter.revoke(await storedContext()); outcome = "revoked"; }
         catch (e) {
           if (op.attempt < op.max_attempts && !(e instanceof AuthorizationRequired)) throw new Retry(e as Error);
           outcome = "failed"; // recorded for manual provider-side confirmation
@@ -289,6 +402,13 @@ export async function rekeyConnections(ownerDb: Db, keys = workerKeys()) {
     let next: string;
     try { next = seal(open(r.credential_ciphertext, connectionBinding(r), keys), connectionBinding(r), pub); } catch { out.unreadable++; continue; }
     out.rekeyed += (await ownerDb.query("update research.connections set credential_ciphertext = $2 where id = $1 and credential_ciphertext = $3", [r.id, next, r.credential_ciphertext])).rowCount ?? 0;
+  }
+  const selections = (await ownerDb.query("select id, tenant_id, provider, researcher_id, credential_ciphertext from research.oauth_account_selections where credential_ciphertext is not null and consumed_at is null and expires_at > now()")).rows;
+  for (const row of selections) {
+    if (envelopeKeyId(row.credential_ciphertext) === keys.current) { out.alreadyCurrent++; continue; }
+    let next: string;
+    try { next = seal(open(row.credential_ciphertext, accountSelectionBinding(row), keys), accountSelectionBinding(row), pub); } catch { out.unreadable++; continue; }
+    out.rekeyed += (await ownerDb.query("update research.oauth_account_selections set credential_ciphertext=$2 where id=$1 and credential_ciphertext=$3", [row.id, next, row.credential_ciphertext])).rowCount ?? 0;
   }
   await ownerDb.query("insert into research.audit_events(actor, tenant_id, action, target, detail) values (null, null, 'credentials_rekeyed', $1, $2)", [keys.current, JSON.stringify(out)]);
   return out;
