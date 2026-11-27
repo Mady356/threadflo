@@ -6,7 +6,7 @@ Electron loads the shared React desktop renderer in a sandbox. The preload forwa
 
 ## Screen implementation matrix
 
-Figma contains 52 desktop frames and one main app status reference. Hardware outcomes and live provider acceptance require separate verification.
+Figma contains 52 references in total: 51 desktop frames and one main app status reference. Hardware outcomes and live provider acceptance require separate verification.
 
 | Frame | Implementation | Screenshot and scope |
 |---|---|---|
