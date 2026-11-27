@@ -91,6 +91,8 @@ export async function persistRecords(tx: Tx, scope: PersistScope, inputs: Source
   const observations: Array<{ record_id: string; version_id: string; provenance: Record<string, unknown>; api_version: string | null; source_version: string | null; source_created_at: string | null; source_updated_at: string | null; metadata_hash: string; metadata_state: string }> = [];
   type Upd = { current: string | null; state?: { s: string; v: string } };
   const recordUpdates = new Map<string, Upd>();
+  // last_seen_run_id advances only after the page. Track each observed tier even on the unchanged fast path.
+  const observedInPage = new Map<string, string>();
 
   for (const p of prepared) {
     const rec = byKey.get(`${p.r.objectType}\u0000${p.r.externalId}`)!;
@@ -99,6 +101,13 @@ export async function persistRecords(tx: Tx, scope: PersistScope, inputs: Source
     const latestTier = sameTier.at(-1);
     const cur = current.get(rec.id);
     const state = p.r.state ?? "present";
+    const observationKey = `${rec.id}:${p.rank}`;
+    const priorInPage = observedInPage.get(observationKey);
+    const fingerprint = `${p.hash}:${state}`;
+    observedInPage.set(observationKey, fingerprint);
+    // Detect contradictions before either unchanged/out-of-order replay can take the existing-version fast path.
+    const pageContradiction = !!scope.runId && priorInPage !== undefined && priorInPage !== fingerprint;
+    if (pageContradiction) result.changedDuringRun.push(p.r.externalId);
     const isOld = !!(cur && cur.completeness_rank === p.rank && p.updated && cur.source_updated_at && new Date(p.updated) < new Date(cur.source_updated_at));
     result.records++;
 
@@ -110,7 +119,7 @@ export async function persistRecords(tx: Tx, scope: PersistScope, inputs: Source
       result.unchanged++;
       continue;
     }
-    if (rec.last_seen_run_id === scope.runId && scope.runId && latestTier) result.changedDuringRun.push(p.r.externalId);
+    if (!pageContradiction && rec.last_seen_run_id === scope.runId && scope.runId && latestTier) result.changedDuringRun.push(p.r.externalId);
 
     const prevPayload = !latestTier ? undefined : "value" in latestTier ? latestTier.value
       : (await tx.query("select payload from research.record_versions where id = $1", [latestTier.id])).rows[0].payload;
