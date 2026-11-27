@@ -5,7 +5,7 @@ import { textBytes, type Transport } from "../../lib/research/http";
 import type { Credentials, HttpRequest } from "../../lib/research/contract";
 
 export const shiprocketFixtureCredentials = (account: "A" | "B" = "A"): Credentials => ({ access_token: `fixture-shiprocket-${account}`, company_id: `SYN-SR-${account}`, write_access_exception_reference: `SYNTHETIC-WRITE-ACCESS-EXCEPTION-${account}` });
-export const shiprocketFixtureRows = (account: "A" | "B" = "A") => {
+export const shiprocketFixtureRows = (account: "A" | "B" = "A", edited = false) => {
   const company_id = `SYN-SR-${account}`;
   const shipments: Record<string, JsonValue>[] = [
     { id: new RawNumber("9007199254740993"), company_id, order_id: "1001", awb: "1234567890123", courier: "Delhivery Surface", courier_id: 10, status: "DELIVERED", status_id: 7, payment_method: "COD", channel_id: "501", channel_order_id: "gid://shopify/Order/7001", products: [{ sku: "SYN-SARI-01", quantity: 1 }], weight: "0.50", volumetric_weight: "0.60", length: "20", breadth: "15", height: "10", freight_charges: "80.00", cod_charges: "20.00", tax: "18.00", delivered_date: "2026-11-20 18:00:00", customer_name: "Synthetic Customer", customer_email: "customer@example.test", customer_phone: "9999900001", customer_address: "Synthetic address only", customer_state: "Delhi", customer_country: "India", qr_code: "https://payment.example.test/SYNTHETIC" },
@@ -15,6 +15,8 @@ export const shiprocketFixtureRows = (account: "A" | "B" = "A") => {
     { id: "2005", company_id, order_id: "1004", awb: "SYN-AWB-X01", courier: "Delhivery Surface", courier_id: 10, status: "DELIVERED", status_id: 7, replacement_for_shipment_id: "9007199254740993", products: [{ sku: "SYN-SARI-01", quantity: 1 }], customer_state: "Delhi" },
     { id: "2006", company_id, order_id: "1005", awb: "SYN-AWB-006", courier: "Delhivery Surface", courier_id: 10, status: "CANCELED", status_id: 8, products: [{ sku: "SYN-SARI-06", quantity: 1 }], customer_state: "Karnataka" },
   ];
+  // A deterministic source correction, never a new identity or retrieval timestamp.
+  if (edited) shipments[0].freight_charges = "85.00";
   const orders: Record<string, JsonValue>[] = [
     { id: "1001", company_id, channel_id: "501", channel_order_id: "gid://shopify/Order/7001", payment_method: "COD", sub_total: "1500.00", products: [{ id: "p1", channel_sku: "SYN-SARI-01", quantity: 1, selling_price: new RawNumber("1500.00") }], shipments: shipments.slice(0, 2), awb_data: { charges: { applied_weight_amount: "70.00", freight_charges: "80.00", cod_charges: "20.00", zone: "C" } }, customer_name: "Synthetic Customer", customer_email: "customer@example.test" },
     { id: "1002", company_id, channel_id: "502", channel_order_id: "SYN-OTHER-7002", payment_method: "COD", sub_total: "2000.00", shipments: [shipments[2]] },
@@ -44,6 +46,7 @@ export const shiprocketFixtureRows = (account: "A" | "B" = "A") => {
 };
 
 export interface ShiprocketFixtureOptions {
+  edited?: boolean;
   requests?: HttpRequest[];
   emptyAccount?: boolean;
   foreignCompany?: boolean;
@@ -67,7 +70,7 @@ export function shiprocketFixtureTransport(options: ShiprocketFixtureOptions = {
     const token = req.headers?.authorization?.replace(/^Bearer /, "");
     if (!/^fixture-shiprocket-[AB]$/.test(token ?? "")) return response(401, { message: "Expired token" });
     const account = token!.endsWith("A") ? "A" : "B";
-    const rows = shiprocketFixtureRows(account);
+    const rows = shiprocketFixtureRows(account, options.edited === true);
     if (options.fail && url.pathname === options.fail.path && failures++ < options.fail.times) return response(options.fail.status, { message: "Synthetic fault" }, { "retry-after": options.fail.retryAfter ?? "0.01" });
     const paths: Record<string, keyof typeof rows> = {
       "/orders": "orders", "/shipments": "shipments", "/orders/processing/return": "returns", "/ndr/all": "ndr", "/channels": "channels", "/settings/company/pickup": "pickup_locations", "/account/details/wallet-balance": "wallet", "/account/details/statement": "statements", "/billing/discrepancy": "weight_discrepancies",

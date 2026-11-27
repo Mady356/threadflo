@@ -62,6 +62,7 @@ export class DelhiveryFixture {
   missingAwbs = new Set<string>();
   malformedBody: string | null = null;
   exposeClient = false;
+  edited = false;
   /** In-process transport, never a network fallback. */
   transport: Transport = async (req) => {
     this.calls.push({ ...req, headers: req.headers ? { ...req.headers } : undefined });
@@ -80,7 +81,11 @@ export class DelhiveryFixture {
     });
     return reply({ ShipmentData: data.map(entry => {
       const copy = parseLossless(canonicalJson(entry)) as Record<string, JsonValue>;
-      if (!this.exposeClient) delete (copy.Shipment as Record<string, JsonValue>).Client;
+      const shipment = copy.Shipment as Record<string, JsonValue>;
+      // Correct one source estimate without changing AWB/account/report membership.
+      const awb = shipment.AWB instanceof RawNumber ? shipment.AWB.source : String(shipment.AWB);
+      if (this.edited && awb === "1234567890123") shipment.ExpectedDeliveryDate = "2026-11-23";
+      if (!this.exposeClient) delete shipment.Client;
       return copy;
     }) });
   };

@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-11-27T20:52:13.856533+00:00",
+  "recordedAt": "2026-11-27T21:09:26.785205+00:00",
   "synthetic": true,
   "foundation": "dd2622ab10237f0591039d7d216effeafe3affe5",
   "liveMerchantEvidence": false,
@@ -69,7 +69,7 @@
   },
   "integration": {
     "command": "node --import tsx scripts/research/logistics-integration.mts",
-    "passed": 18,
+    "passed": 19,
     "evidence": "integration-results.json"
   },
   "foundationAcceptance": {
@@ -104,5 +104,10 @@
     "providerConnectionsPreseeded": false,
     "status": "PASS",
     "evidence": "browser-results.json"
+  },
+  "fixtureFaults": {
+    "command": "node --import tsx scripts/research/logistics-fixture-fault-tests.ts",
+    "passed": 4,
+    "evidence": "fixture-fault-results.json"
   }
 }

@@ -8,6 +8,7 @@ All data and provider responses used here are synthetic. The genuine adapters ar
 node --import tsx scripts/research/shiprocket-tests.ts
 node --import tsx scripts/research/delhivery-tests.ts
 node --import tsx scripts/research/logistics-report-tests.ts
+node --import tsx scripts/research/logistics-fixture-fault-tests.ts
 node --import tsx scripts/research/logistics-cohort-race-tests.mts
 node --import tsx scripts/research/logistics-integration.mts
 node --import tsx scripts/research/logistics-experiments.ts --output docs/integrations/research/shiprocket-delhivery/experiment-results.json
@@ -23,7 +24,8 @@ git diff --check
 | Delhivery provider/contract suite | 17 groups PASS | [provider results](evidence/provider-results.json) |
 | Report interpretation | 22/22 PASS | [report results](evidence/report-results.json) |
 | Cohort concurrency | 9/9 PASS, separate DB roles | [cohort results](evidence/cohort-results.json) |
-| Shared logistics integration | 18/18 PASS | [integration results](evidence/integration-results.json) |
+| Shared logistics integration | 19/19 PASS | [integration results](evidence/integration-results.json) |
+| Persistent edited fixture fault | 4/4 PASS | [fault results](evidence/fixture-fault-results.json) |
 | E01–E15 | 15/15 PASS | [matrix](experiments.md), [computed results](experiment-results.json) |
 | Shared security/regressions | 45/45 PASS | [foundation results](evidence/foundation-results.json) |
 | TypeScript | Full repository check PASS, zero diagnostics | [provider results](evidence/provider-results.json) |
@@ -46,6 +48,12 @@ The provider suites run `runAdapterContract` for both genuine and separate synth
 - Duplicate/out-of-order scans, RTO versus customer returns, split parcels, reverse/replacement evidence, overlap candidates, partial remittances, wallet funding, repeated charge deduplication, missing documents, observed changes and exact binary original round-trip remain covered. No source link, stock movement or financial posting is adopted.
 
 Independent reviews reproduced identity, cohort replacement and privacy bugs; corrections have focused tests rather than relying only on a green smoke run. Shared changes and their rationale were sent to Agent 1 on PR #45. Contract/registry APIs and legacy adapters remain compatible; the B18 index check allows only exact documented provider registration additions.
+
+## Persistent source correction fixture
+
+The standard worker's logistics fixture reads `RESEARCH_DEV_FAULTS_FILE` on every request. With `{"logistics":{"edited":true}}`, the first Shiprocket shipment's `freight_charges` changes from `80.00` to `85.00`, including that parcel nested in its original order. Delhivery AWB `1234567890123` changes `ExpectedDeliveryDate` from `2026-11-22` to `2026-11-23` (account B gains the previously absent date). Other source fields, IDs, scan arrays, account/report provenance and Shopify `channel_order_id` `gid://shopify/Order/7001` remain unchanged. Shiprocket tracking has no new freight field and remains unchanged.
+
+The persisted flag produces stable content across repeat requests and fixture recreation; clearing it restores original content without mutating base fixtures. Only boolean `true` enables it. `logistics.rateLimit` retains precedence; clearing that fault while keeping `edited` preserves the edited observation. LF01–LF04 verify these paths through guarded synthetic adapters. L19 verifies the shared worker creates one actual immutable version per provider on the correction and zero on unchanged repeat imports. This addition does not claim a new browser run; Agent 1's integrated candidate owns the unified fixture/browser verification.
 
 ## Ordinary Explorer QA
 
