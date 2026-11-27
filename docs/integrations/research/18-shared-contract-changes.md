@@ -42,7 +42,7 @@ An adapter may enumerate authenticated account choices through `oauth.listAccoun
 
 ## Verification and remaining limits
 
-`node --import tsx scripts/research/collection-hardening-tests.mts` passed all ten checks using disposable PostgreSQL and distinct `research_web` / `research_collector` logins. It covers ambiguous endpoint policies, exact identifier semantics, changed-source preservation, a two-hour durable wait with checkpointed resume, retry exhaustion, invalid delays, actual record/profile/comparison redaction, and disconnect between nested requests.
+`node --import tsx scripts/research/collection-hardening-tests.mts` uses disposable PostgreSQL and distinct `research_web` / `research_collector` logins. It covers ambiguous endpoint policies, exact identifier semantics, changed-source preservation, a two-hour durable wait with checkpointed resume, retry exhaustion, invalid delays, actual record/profile/comparison redaction, and disconnect between nested requests. The added eleventh regression covers contradictory duplicates within one page, preserving both observations while refusing to promote the scan as complete.
 
 The fixture-state file currently supports one standard development worker per state file. Multi-process source-state coordination is not a live-provider security mechanism. Provider token rotation across simultaneous workers still requires a reviewed serialization strategy. Worker-host compromise and compromised-web researcher impersonation remain live-access blockers; lease-bound credential release alone does not resolve either exposure.
 
