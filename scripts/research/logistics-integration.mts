@@ -38,7 +38,8 @@ const one = async (sql: string, params: unknown[] = []) => (await ownerDb.query(
 const evidence: Array<{ check: string; status: "PASS"; detail: unknown }> = [];
 const passed = (check: string, detail: unknown) => { evidence.push({ check, status: "PASS", detail }); console.log(`PASS ${check}`); };
 const dv = new DelhiveryFixture();
-const sr = shiprocketFixtureTransport();
+const shiprocketOptions = { edited: false };
+const sr = shiprocketFixtureTransport(shiprocketOptions);
 const requests: Array<{ host: string; method: string; path: string }> = [];
 const transport: Transport = (req, limits) => {
   const u = new URL(req.url);
@@ -212,6 +213,16 @@ try {
   await drainOps({ db: workerDb, workerId: "transient-enrollment", transport });
   assert.equal((await operationStatus(db, alice, enrolled.operation)).status, "succeeded");
   passed("L17 Transient worker login persists no password, even in sealed operation input", { queuedFields: Object.keys(queuedFields), browserHasPrivateKey: false });
+  shiprocketOptions.edited = true; dv.edited = true;
+  const shiprocketEdited = await run(alice, a.connection.id, "shipments");
+  const delhiveryEdited = await run(alice, da.connection.id, "known_awb_tracking");
+  assert.equal(shiprocketEdited.versions_created, 1);
+  assert.equal(delhiveryEdited.versions_created, 1);
+  const shiprocketStable = await run(alice, a.connection.id, "shipments");
+  const delhiveryStable = await run(alice, da.connection.id, "known_awb_tracking");
+  assert.equal(shiprocketStable.versions_created, 0);
+  assert.equal(delhiveryStable.versions_created, 0);
+  passed("L19 Deterministic fixture edits create one version per provider, while unchanged repeats create none", { shiprocketVersionsCreated: shiprocketEdited.versions_created, delhiveryVersionsCreated: delhiveryEdited.versions_created, repeatedVersionsCreated: shiprocketStable.versions_created + delhiveryStable.versions_created, identitiesChanged: false });
   const report = { synthetic: true, foundation: "dd2622ab10237f0591039d7d216effeafe3affe5", contract: "1", node: process.version, postgres: "disposable local 17", results: evidence };
   const out = join(process.cwd(), "docs/integrations/research/shiprocket-delhivery/evidence");
   mkdirSync(out, { recursive: true });

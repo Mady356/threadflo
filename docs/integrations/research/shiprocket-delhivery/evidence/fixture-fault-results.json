@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "passed": 4,
+  "realNetworkRequests": 0,
+  "checks": [
+    "LF01 Unedited repeat observations have stable source hashes",
+    "LF02 Native corrections change payloads while identity, original Shopify order references, scans and cohort remain fixed",
+    "LF03 Repeated edited observations and fixture recreation are stable; clearing restores originals",
+    "LF04 Rate-limit precedence and recovery preserve persistent edit state"
+  ],
+  "sourceFields": {
+    "shiprocket": "freight_charges: 80.00 -> 85.00",
+    "delhivery": "Shipment.ExpectedDeliveryDate: 2026-11-22 -> 2026-11-23"
+  },
+  "persistenceRegression": "L19: one new immutable version per provider; unchanged repeats create zero"
+}

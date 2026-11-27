@@ -118,7 +118,7 @@
             "keyValuesLookPersonal": true
           },
           "snapshot": {
-            "at": "2026-11-27T20:48:27.063Z",
+            "at": "2026-11-27T21:08:52.413Z",
             "isolation": "repeatable read",
             "concurrentRuns": []
           },
@@ -150,7 +150,7 @@
       "detail": {
         "records": 75,
         "datasets": [
-          "ac42cbec-f9e0-4921-8748-63f97d703919"
+          "b02c62f5-4812-4dbf-82b3-b40a8502cf48"
         ],
         "providerApiAvailabilityImplied": false
       }
@@ -203,6 +203,16 @@
           "write_access_exception_reference"
         ],
         "browserHasPrivateKey": false
+      }
+    },
+    {
+      "check": "L19 Deterministic fixture edits create one version per provider, while unchanged repeats create none",
+      "status": "PASS",
+      "detail": {
+        "shiprocketVersionsCreated": 1,
+        "delhiveryVersionsCreated": 1,
+        "repeatedVersionsCreated": 0,
+        "identitiesChanged": false
       }
     }
   ]
