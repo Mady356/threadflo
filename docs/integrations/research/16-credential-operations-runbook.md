@@ -65,3 +65,6 @@ Compromise of a private key: rotate immediately (steps 1–4), then remove the o
 - Workers log operation ids, kinds, outcomes and key ids. Never credentials, envelopes, keys, codes or provider bodies.
 - Route errors return the worker's own message only; unexpected errors are logged by class name.
 - The live environment must drop query strings from request logs for `/api/internal/research?op=oauth_callback` (the authorization code is in the URL; see [15, risk 3](15-credential-isolation.md#remaining-risks-not-closed-by-this-work)).
+
+
+For the foundation hardening upgrade, see [18 Shared contract and migration notes](18-shared-contract-changes.md) and [22 OAuth/security review](22-oauth-security-hardening.md). Apply research migrations 005 and 006 only to the isolated research store; pending account selections now participate in worker key rotation.

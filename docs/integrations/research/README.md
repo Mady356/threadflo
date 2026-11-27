@@ -78,4 +78,6 @@ Existing code reused: Node's built-in `crypto` (X25519, HKDF, AES-GCM); the revi
 
 ## Integrated candidate
 
+The shared-only baseline is documented in [18 Shared contract changes](18-shared-contract-changes.md), [19 Foundation hardening delivery](19-foundation-hardening.md) and [22 OAuth and security review](22-oauth-security-hardening.md). Those foundation changes do not import provider branches.
+
 See [compatibility and ownership](integration/compatibility-and-ownership.md), [shared contract and migration notes](integration/shared-contract-changes.md), [unified local environment](integration/development-environment.md), [OAuth/security hardening](22-oauth-security-hardening.md), [cross-provider synthetic evidence](integration/cross-provider-synthetic-results.md), and the [proposed Brain update](integration/proposed-brain-update.md). These describe fixture preparation and review gates, not live research authorization.

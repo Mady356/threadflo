@@ -1,0 +1,163 @@
+{
+  "reviewedBase": "dd2622ab10237f0591039d7d216effeafe3affe5",
+  "branch": "codex/research-foundation-hardening",
+  "synthetic": true,
+  "liveVerified": 0,
+  "foundationOnly": true,
+  "additionalProviderRegistrations": 0,
+  "hostedCiRun": false,
+  "suites": [
+    {
+      "id": "registry-coverage",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 152
+    },
+    {
+      "id": "foundation-security",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 2547
+    },
+    {
+      "id": "connector-registration",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 824
+    },
+    {
+      "id": "fixture-registration",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 147
+    },
+    {
+      "id": "collection-hardening",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 990
+    },
+    {
+      "id": "oauth-security",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 985
+    },
+    {
+      "id": "observation-provenance",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 963
+    },
+    {
+      "id": "explorer-standard-worker",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 24385
+    },
+    {
+      "id": "typescript",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 22959
+    },
+    {
+      "id": "lint",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 11457
+    },
+    {
+      "id": "operational-accounting",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 238
+    },
+    {
+      "id": "operational-zoho",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 280
+    },
+    {
+      "id": "operational-bridge",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 3920
+    },
+    {
+      "id": "operational-integration",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 3646
+    }
+  ],
+  "focusedCounts": {
+    "foundation": 45,
+    "oauth": 18,
+    "collection": 10,
+    "observationProvenance": 5,
+    "connectorRegistration": 7,
+    "fixtureRegistration": 4
+  },
+  "explorer": {
+    "status": "PASS",
+    "standardSeparateWorker": true,
+    "providerConnectionsPreseeded": false,
+    "browser": "installed Chrome via Playwright",
+    "browserPlugin": "not available",
+    "viewports": [
+      "1600x1100",
+      "390x844"
+    ],
+    "localLogin": {
+      "cookieEstablishedByForm": true,
+      "userPersisted": true
+    },
+    "providers": [
+      {
+        "provider": "synthetic.storefront",
+        "records": 120,
+        "runStatus": "completed",
+        "observedStates": [
+          "queued",
+          "running",
+          "completed"
+        ],
+        "unchangedVersionsCreated": 0,
+        "changedVersionsCreated": 1,
+        "disconnectStopsCollection": true
+      },
+      {
+        "provider": "synthetic.ledger",
+        "records": 130,
+        "runStatus": "completed",
+        "observedStates": [
+          "queued",
+          "running",
+          "completed"
+        ],
+        "unchangedVersionsCreated": 0,
+        "changedVersionsCreated": 1,
+        "disconnectStopsCollection": true
+      }
+    ],
+    "interruptedPages": 1,
+    "resumedPages": 3,
+    "resumedDistinctRecords": 120,
+    "comparison": true,
+    "originalDocumentExactBytes": true,
+    "pageErrors": [],
+    "blockedExternal": [],
+    "screenshots": [
+      "synthetic-storefront-native-record.png",
+      "synthetic-ledger-native-record.png",
+      "foundation-resumed-import.png",
+      "foundation-cross-provider-comparison.png",
+      "foundation-original-document.png",
+      "foundation-mobile-disconnected.png"
+    ]
+  },
+  "localEvidenceDirectory": "/private/tmp/threadflo-foundation-hardening-verified",
+  "ranAt": "2026-11-27T21:31:47.977Z"
+}

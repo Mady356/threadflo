@@ -1,6 +1,6 @@
 # OAuth account selection and operation security
 
-Implemented in the integration candidate, with dedicated research migration `005_oauth_account_selection.sql`. This migration belongs to the isolated research PostgreSQL store, not the operational Supabase migration chain. No hosted migration or live authorization was performed.
+Implemented in the foundation hardening branch and integration candidate, with dedicated research migration `005_oauth_account_selection.sql`. This migration belongs to the isolated research PostgreSQL store, not the operational Supabase migration chain. No hosted migration or live authorization was performed.
 
 ## Account identity
 

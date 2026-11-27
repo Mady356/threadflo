@@ -21,7 +21,7 @@
 - [ ] `check-isolation` passes; output attached.
 - [ ] Worker host hardened; egress allow-list lists only the providers in scope.
 - [ ] Key pair generated on the worker host; offline backup location and custodians recorded; rotation date set.
-- [ ] `npm run test:research` 45/45 on the deployed commit (attach results).
+- [ ] `npm run test:research:ci` on the reviewed commit, including the 45 shared checks and focused worker/security suites (attach local and hosted results separately).
 
 ### B. Grant procedure (research lead + security owner)
 - [ ] Named researchers created with `research:admin add-researcher`, each mapped to a Threadflo account with MFA.

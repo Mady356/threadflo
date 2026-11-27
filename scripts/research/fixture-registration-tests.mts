@@ -38,13 +38,16 @@ try {
     }
     assert.equal(liveStatus({ ...process.env, RESEARCH_LIVE_MODE: "authorized", RESEARCH_LIVE_AUTHORIZATION_REF: "cannot-open" }).live, false);
   });
-  await check("Original synthetic OAuth credentials survive fixture-worker restart", async () => {
+  await check("Original synthetic OAuth credentials and revocation survive fixture-worker restart", async () => {
     const first = createDevelopmentFixtures();
     const http = createGuardedHttp(syntheticStorefront.manifest, first.transport);
     const tokens = await syntheticStorefront.oauth!.exchangeCode({ code: "synthetic-auth-code", codeVerifier: "synthetic-verifier", redirectUri: "http://127.0.0.1/callback", http, host: null });
     const restarted = createDevelopmentFixtures();
-    const identity = await syntheticStorefront.validate({ connection: { id: "pending", tenantId: "fixture", externalAccountId: "pending", host: null }, credentials: tokens.credentials, http: createGuardedHttp(syntheticStorefront.manifest, restarted.transport) });
+    const context = { connection: { id: "pending", tenantId: "fixture", externalAccountId: "pending", host: null }, credentials: tokens.credentials, http: createGuardedHttp(syntheticStorefront.manifest, restarted.transport) };
+    const identity = await syntheticStorefront.validate(context);
     assert.ok(identity.externalAccountId);
+    await syntheticStorefront.revoke!(context);
+    await assert.rejects(syntheticStorefront.validate({ ...context, http: createGuardedHttp(syntheticStorefront.manifest, createDevelopmentFixtures().transport) }));
     const snapshot = readFileSync(process.env.RESEARCH_FIXTURE_STATE_FILE!, "utf8");
     assert.ok(snapshot.includes("synthetic"));
   });

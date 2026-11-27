@@ -6,13 +6,14 @@
 |---|---|
 | Foundation PR | [#45](https://github.com/Mady356/threadflo/pull/45), `codex/integration-research-foundation` |
 | Independently reviewed starting foundation | `dd2622ab10237f0591039d7d216effeafe3affe5` |
+| Published shared foundation | `73868b79f9a36568d40a2a0e8f7a1c86985ac56c`; [hosted research CI — 14/14 PASS](https://github.com/Mady356/threadflo/actions/runs/46072975257) |
 | Integration candidate | `codex/research-integrated-candidate`; the published head and CI runs are recorded in the integration PR and final handoff |
 | Source review snapshot | [SHA-256 manifest](evidence/source-snapshot.json): explicitly a pre-commit working-tree snapshot, not a tested commit claim |
 | Compatibility and ownership | [All seven providers](compatibility-and-ownership.md) |
 | Contract and migration notes | [Shared changes](shared-contract-changes.md), dedicated research migrations 005 and 006; 004 was reserved and required no schema change |
 | Supported local environment | [Development instructions](development-environment.md) |
 | Proposed native Brain update | [Proposal only](proposed-brain-update.md); native Brain not edited |
-| Remote CI | See the integration PR checks for the published head. This local evidence bundle makes no remote CI claim. |
+| Candidate remote CI | See the integration PR checks for the published head. This local evidence bundle makes no candidate remote CI claim. |
 
 ## Measured acceptance
 

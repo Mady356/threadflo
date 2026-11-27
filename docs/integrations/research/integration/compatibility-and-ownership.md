@@ -1,6 +1,6 @@
 # Integrated research compatibility and ownership
 
-Candidate base: reviewed foundation `dd2622ab10237f0591039d7d216effeafe3affe5` (revision 3, worker-only credentials). Candidate branch: `codex/research-integrated-candidate`. Provider work is combined only in this review candidate. The foundation and main branches are not merged by this integration. All executable evidence is synthetic; live verification remains zero.
+Candidate base: reviewed foundation `dd2622ab10237f0591039d7d216effeafe3affe5` (revision 3, worker-only credentials), followed by the reviewed shared hardening at `73868b79f9a36568d40a2a0e8f7a1c86985ac56c`. Candidate branch: `codex/research-integrated-candidate`. Provider work is combined only in this review candidate; it is not merged into the foundation or main. All executable evidence is synthetic; live verification remains zero.
 
 ## Reviewed submissions
 
@@ -15,6 +15,8 @@ Candidate base: reviewed foundation `dd2622ab10237f0591039d7d216effeafe3affe5` (
 | Meta Ads / Agent 5 | [PR #49](https://github.com/Mady356/threadflo/pull/49), reviewed `6992f94e` | `meta.ads`; read-only Graph API/Marketing API v27, account and portfolio proof from authenticated responses, typed aggregate report identities, exact approved image CDN. | Provider-owned `scripts/research/meta-ads/{fixtures,simulator}.ts`; shared worker registration, persistent delayed-conversion revisions, 27/27 provider acceptance checks and 15 synthetic experiments. Test lifecycle uses separate web/collector roles and durable-retry time advancement. | Authorized advertiser/merchant access, token permission and account/portfolio verification, Graph version/entitlement compatibility, history/attribution/revision-depth proof, retained creative originals and platform authorization. No live advertiser results exist. |
 
 ## Shared ownership
+
+Reviewed follow-ups are included selectively: Agent 2's Zoho adapter/simulator at `8b0fbc7c` and pure Tally task/client/simulator files at `3df093a5`; Agent 3's fixture persistence `b2a6e2ee`, merchant scenario `61c9a49a` and refund revision `2042e595`; Agent 4's source corrections `c6feff51`; and Agent 5's adapter/security source `6992f94e`. The candidate additionally reconciles exact identifier declarations and shared lifecycle tests. Agent 2's production Bridge HTTP service, operational migration and Rust changes are excluded pending separate review. Later provider branch heads do not imply wholesale integration.
 
 | Surface | Integration owner | Provider owner |
 | --- | --- | --- |

@@ -204,7 +204,11 @@
     "test:security:stock-db": "node --import tsx scripts/production-stock-security-tests.ts",
     "test:research:integration": "node scripts/ci/research-acceptance.mjs",
     "test:research:ci": "node scripts/ci/research-acceptance.mjs --checks",
-    "test:research:meta-ads": "node --import tsx scripts/research/meta-ads/tests.mts"
+    "test:research:meta-ads": "node --import tsx scripts/research/meta-ads/tests.mts",
+    "test:research:oauth-security": "node --import tsx scripts/research/oauth-security-tests.mts",
+    "test:research:collection": "node --import tsx scripts/research/collection-hardening-tests.mts",
+    "test:research:provenance": "node --import tsx scripts/research/observation-provenance-tests.mts",
+    "test:research:worker": "node --import tsx scripts/research/integrated-worker-tests.mts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

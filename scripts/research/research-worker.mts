@@ -43,12 +43,14 @@ if (process.env.RESEARCH_SIMULATORS === "1") {
 // Until then, local connector selection outside fixtures fails closed through the empty registry.
 
 const localConnector = connectors.resolver(db);
-const onPage = fixtureWorker ? async () => {
+const onPage = fixtureWorker ? async ({ seq }: { seq: number }) => {
   // Local synthetic fault control only. This runs after the page+checkpoint transaction commits.
   try {
     const { readFileSync } = await import("node:fs");
     const faults = JSON.parse(readFileSync(process.env.RESEARCH_DEV_FAULTS_FILE ?? "", "utf8"));
-    if (faults.scenario?.interruptAfterCheckpoint === true) throw new CheckpointInterrupted("Synthetic interruption after a durable checkpoint");
+    const interruptAt = Number(faults.scenario?.interruptAfterPages ?? 0);
+    if (faults.scenario?.interruptAfterCheckpoint === true || (Number.isSafeInteger(interruptAt) && interruptAt > 0 && seq === interruptAt))
+      throw new CheckpointInterrupted("Synthetic interruption after a durable checkpoint");
   } catch (error) { if (error instanceof CheckpointInterrupted) throw error; }
 } : undefined;
 const ac = new AbortController();

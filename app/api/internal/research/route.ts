@@ -73,7 +73,7 @@ export async function GET(request: Request) {
           return { id: o.id, kind: o.kind, status: o.status, result: o.result, error: o.error, code: o.error_code };
         }
         case "oauth_callback": {
-          const { operation } = await completeOAuth(db, actor, { state: q.get("state") ?? "", code: q.get("code") ?? "" });
+          const { operation } = await completeOAuth(db, actor, { state: q.get("state") ?? "", code: q.get("code") ?? "", callbackQuery: new URL(request.url).search.slice(1) });
           const done = await awaitOperation(db, actor, operation);
           return NextResponse.redirect(new URL(done === null ? `/internal/research?pending=${operation}` : "/internal/research?connected=1", request.url));
         }
@@ -109,6 +109,7 @@ export async function POST(request: Request) {
           const host = body.host ? String(body.host) : undefined;
           const connectionId = body.connection ? id(body.connection, "connection") : undefined;
           const path = "/api/internal/research/oauth/callback";
+          if (adapter.manifest.synthetic && !devIdentityAllowed()) throw new ResearchError("Synthetic consent requires local research development", "fixture_only", 403);
           if (adapter.manifest.synthetic)
             return beginOAuth(db, actor, { tenantId, provider, host, connectionId, redirectUri: new URL("/api/internal/research?op=oauth_callback", request.url).href });
           const fixture = fixtureTesting();

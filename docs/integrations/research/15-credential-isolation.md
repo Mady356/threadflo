@@ -2,7 +2,7 @@
 
 **Status:** implemented in revision 3 (migration `003_credential_isolation.sql`), verified by B10–B18 and A22/A24. This closes the gap B10 documented in revision 2. It does **not** make live research ready: see [17](17-live-research-checklist.md).
 
-Current integration hardening adds authenticated account selection, per-request lease/epoch fences, durable deferred retries, observation provenance and CI coverage; see [shared changes](integration/shared-contract-changes.md) and [remaining security exposure](22-oauth-security-hardening.md). The revision-3 evidence below is retained as the original checkpoint.
+Current foundation and integration hardening adds authenticated account selection, per-request lease/epoch fences, durable deferred retries, observation provenance and CI coverage; see the [foundation changes](18-shared-contract-changes.md), [foundation delivery](19-foundation-hardening.md), [integrated shared changes](integration/shared-contract-changes.md) and [remaining security exposure](22-oauth-security-hardening.md). The revision-3 evidence below is retained as the original checkpoint.
 
 ## The guarantee
 

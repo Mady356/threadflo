@@ -57,11 +57,12 @@ export async function startCluster(database: string): Promise<Cluster | string> 
   const port = 56000 + Math.floor(Math.random() * 900);
   const env = { ...process.env, LC_ALL: "C" };
   try {
-    execFileSync("initdb", ["-D", join(dir, "data"), "-U", "postgres", "-A", "trust", "--no-sync"], { stdio: "ignore", env });
-    execFileSync("pg_ctl", ["-D", join(dir, "data"), "-o", `-p ${port} -c listen_addresses=127.0.0.1 -c unix_socket_directories='' -c max_connections=60`, "-l", join(dir, "log"), "-w", "start"], { stdio: "ignore", env });
+    execFileSync("initdb", ["-D", join(dir, "data"), "-U", "postgres", "-A", "trust", "--no-sync"], { stdio: ["ignore", "pipe", "pipe"], env });
+    execFileSync("pg_ctl", ["-D", join(dir, "data"), "-o", `-p ${port} -c listen_addresses=127.0.0.1 -c unix_socket_directories='' -c max_connections=60`, "-l", join(dir, "log"), "-w", "start"], { stdio: ["ignore", "pipe", "pipe"], env });
   } catch (error) {
     rmSync(dir, { recursive: true, force: true });
-    return `a throwaway Postgres cluster could not start (${(error as Error).message.split("\n")[0]})`;
+    const diagnostic = (error as Error & { stderr?: Buffer }).stderr?.toString().trim().split("\n").slice(-3).join(" ");
+    return `a throwaway Postgres cluster could not start (${diagnostic || (error as Error).message.split("\n")[0]})`;
   }
   const connect = async (db = database) => {
     if (db !== "postgres" && db !== database) {

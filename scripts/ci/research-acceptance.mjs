@@ -14,7 +14,7 @@ for (const key of Object.keys(env)) {
 }
 // The tests install their own synthetic app secrets and identity. Do not let a
 // developer's real app secret leak into a fixture worker or its diagnostics.
-for (const key of Object.keys(env)) if (/^(?:RESEARCH_.*CLIENT_(?:ID|SECRET)|ZOHO_CLIENT_(?:ID|SECRET))$/.test(key)) delete env[key];
+for (const key of Object.keys(env)) if (/^(?:RESEARCH_[A-Z0-9_]*CLIENT_(?:ID|SECRET)(?:_[A-Z0-9_]+)?|ZOHO_CLIENT_(?:ID|SECRET)(?:_[A-Z0-9_]+)?)$/.test(key)) delete env[key];
 env.RESEARCH_LIVE_MODE = 'disabled';
 const output = resolve(process.env.RESEARCH_ACCEPTANCE_OUTPUT_DIR || '.research-ci');
 mkdirSync(output, { recursive: true });

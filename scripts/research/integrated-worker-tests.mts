@@ -41,7 +41,7 @@ try {
   if (!existing) {
     const state = mkdtempSync(join(tmpdir(), 'threadflo-explorer-stack-'));
     const out = createWriteStream(join(dir, 'stack.log'));
-    stack = spawn(process.execPath, ['--import', 'tsx', 'scripts/research/research-dev.mts'], { env: { ...process.env, NODE_ENV: 'development', TMPDIR: '/private/tmp', RESEARCH_DEV_DIR: state, RESEARCH_DEV_PG_PORT: String(await port()), PORT: String(appPort), NEXT_DIST_DIR: nextDist }, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
+    stack = spawn(process.execPath, ['--import', 'tsx', 'scripts/research/research-dev.mts'], { env: { ...process.env, NODE_ENV: 'development', TMPDIR: process.env.TMPDIR || tmpdir(), RESEARCH_DEV_DIR: state, RESEARCH_DEV_PG_PORT: String(await port()), PORT: String(appPort), NEXT_DIST_DIR: nextDist }, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
     stack.stdout!.pipe(out); stack.stderr!.pipe(out); report.stackPid = stack.pid;
     report.stackDirectory = state;
     for (let i = 0; i < 180; i++) {
@@ -78,7 +78,14 @@ try {
   await p.getByLabel('Email', { exact: true }).waitFor({ timeout: 90000 });
   if (await p.getByLabel('Email', { exact: true }).isVisible()) {
     await p.waitForLoadState('networkidle');
-    console.log('Explorer logging in after hydration');
+    // Observe a stateful interaction before filling a cold-hydrating form.
+    for (let attempt = 0; attempt < 20; attempt++) {
+      if (await p.getByRole('button', { name: 'Hide password', exact: true }).count()) break;
+      await p.getByRole('button', { name: 'Show password', exact: true }).click();
+      await delay(250);
+    }
+    await p.getByRole('button', { name: 'Hide password', exact: true }).waitFor();
+    console.log('Explorer logging in after an observed hydration interaction');
     await p.getByLabel('Email', { exact: true }).fill('research-fixture@example.test');
     await p.getByLabel('Password', { exact: true }).fill('synthetic-password-only');
     await p.getByRole('button', { name: 'Log in', exact: true }).click();
