@@ -171,6 +171,7 @@
     "bridge:cloud:worker": "node --import tsx scripts/bridge-cloud-worker.ts",
     "test:zoho": "node --import tsx scripts/zoho-bridge-tests.ts",
     "test:research": "node --import tsx scripts/research/research-tests.mts",
+    "test:research:tally-zoho": "node --import tsx scripts/research/tally-zoho-tests.mts",
     "research:bench": "node --import tsx scripts/research/research-bench.mts",
     "research:dev": "node --import tsx scripts/research/research-dev.mts",
     "research:worker": "node --import tsx scripts/research/research-worker.mts",
