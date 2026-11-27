@@ -5,9 +5,9 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 type Any = any;
 const API = "/api/internal/research";
 
-async function get(params: Record<string, string | number | undefined>) {
+async function get(params: Record<string, string | number | undefined>, signal?: AbortSignal) {
   const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => [k, String(v)]));
-  const r = await fetch(`${API}?${q}`, { cache: "no-store" });
+  const r = await fetch(`${API}?${q}`, { cache: "no-store", signal });
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(body.error || `HTTP ${r.status}`), { status: r.status, code: body.code });
   return body;
@@ -97,8 +97,8 @@ export function ResearchExplorer() {
         <main>
           {tab === "Connections" && <Connections ov={ov} providers={providers} tenant={tenant} can={can} act={act} devFaults={me.devIdentity} />}
           {tab === "Datasets" && <Datasets ov={ov} can={can} act={act} open={(id: string, t: Tab) => { setDataset(id); setTab(t); }} />}
-          {tab === "Records" && <Records ov={ov} dataset={dataset} setDataset={setDataset} can={can} act={act} providers={providers} />}
-          {tab === "Profiles" && <Profiles ov={ov} dataset={dataset} setDataset={setDataset} />}
+          {tab === "Records" && <Records key={dataset} ov={ov} dataset={dataset} setDataset={setDataset} can={can} act={act} providers={providers} />}
+          {tab === "Profiles" && <Profiles key={dataset} ov={ov} dataset={dataset} setDataset={setDataset} />}
           {tab === "Compare" && <Compare ov={ov} tenant={tenant} />}
           {tab === "Documents" && <Documents tenant={tenant} can={can} onChanged={refresh} />}
           {tab === "Audit" && <Audit tenant={tenant} can={can} />}
@@ -123,15 +123,21 @@ function Connections({ ov, providers, tenant, can, act, devFaults }: Any) {
   const [creds, setCreds] = useState<Record<string, string>>({});
   const [host, setHost] = useState("");
   const [consent, setConsent] = useState<Any>(null);
+  const [connecting, setConnecting] = useState(false);
   const [open, setOpen] = useState<string>("");
   const p = providers.find((x: Any) => x.id === provider);
   const apiProviders = providers.filter((x: Any) => x.kind !== "file");
   const connect = async () => {
-    if (p.auth.method === "oauth2") {
-      const r = await act(() => post({ op: "oauth_begin", tenant, provider, host: host || undefined }));
-      if (r?.url) setConsent(r);
-    } else await act(() => post({ op: "connect", tenant, provider, credentials: creds, host: host || undefined }), "Connected and validated.");
-    setCreds({});
+    if (connecting || !p) return;
+    const submitted = creds;
+    // Clear only the submitted values, before asynchronous completion can affect another provider's form.
+    setCreds({}); setConnecting(true);
+    try {
+      if (p.auth.method === "oauth2") {
+        const r = await act(() => post({ op: "oauth_begin", tenant, provider, host: host || undefined }));
+        if (r?.url) setConsent(r);
+      } else await act(() => post({ op: "connect", tenant, provider, credentials: submitted, host: host || undefined }), "Connected and validated.");
+    } finally { setConnecting(false); }
   };
   const approveSimulated = (state: string) => { location.href = `${API}?op=oauth_callback&state=${encodeURIComponent(state)}&code=synthetic-auth-code`; };
   return <>
@@ -153,10 +159,10 @@ function Connections({ ov, providers, tenant, can, act, devFaults }: Any) {
       </tbody></table>}
     </section>
     {can("manage") ? <section className="rx-card"><h2>Connect a provider account</h2>
-      <div className="rx-form"><select aria-label="Provider" value={provider} onChange={(e) => { setProvider(e.target.value); setConsent(null); }}><option value="">Choose provider…</option>{apiProviders.map((x: Any) => <option key={x.id} value={x.id}>{x.displayName}{devFaults ? " · SYNTHETIC LOCAL" : ""}</option>)}</select>
+      <div className="rx-form"><select aria-label="Provider" value={provider} onChange={(e) => { setProvider(e.target.value); setCreds({}); setHost(""); setConsent(null); }}><option value="">Choose provider…</option>{apiProviders.map((x: Any) => <option key={x.id} value={x.id}>{x.displayName}{devFaults ? " · SYNTHETIC LOCAL" : ""}</option>)}</select>
         {p?.connectionHost ? <input placeholder={p.connectionHost.pattern} aria-label="Account host" value={host} onChange={(e) => setHost(e.target.value)} /> : null}
         {p && p.auth.method !== "oauth2" ? (p.auth.credentialFields ?? ["api_key"]).map((f: string) => <input key={f} type="password" autoComplete="off" placeholder={f} aria-label={f} value={creds[f] ?? ""} onChange={(e) => setCreds({ ...creds, [f]: e.target.value })} />) : null}
-        {p ? <button className="rx-primary" onClick={connect}>{p.auth.method === "oauth2" ? "Start authorization" : "Validate and connect"}</button> : null}</div>
+        {p ? <button className="rx-primary" disabled={connecting} onClick={connect}>{p.auth.method === "oauth2" ? "Start authorization" : "Validate and connect"}</button> : null}</div>
       {p ? <p className="rx-muted">Requests read permissions: {p.auth.requiredPermissions.join(", ") || "none"} · read-only credentials available: {p.auth.readOnlyCredentials}. {p.auth.notes}</p> : null}
       {consent ? <div className="rx-note">{consent.simulated ? <a className="rx-primary" href={consent.url}>Approve (synthetic)</a> : p?.synthetic ? <>Simulated provider consent screen: <button className="rx-primary" onClick={() => approveSimulated(consent.state)}>Approve (synthetic)</button></> : <a href={consent.url}>Continue to provider authorization →</a>}</div> : null}
     </section> : null}
@@ -258,8 +264,12 @@ function Records({ ov, dataset, setDataset, can, providers }: Any) {
   const [data, setData] = useState<Any>(null);
   const [err, setErr] = useState<Any>(null);
   const [sel, setSel] = useState<string>("");
-  const load = useCallback(() => { if (!dataset) return; setErr(null); get({ op: "records", dataset, search, state, page, pageSize: 25 }).then(setData).catch(setErr); }, [dataset, search, state, page]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setData(null); setErr(null);
+    if (dataset) get({ op: "records", dataset, search, state, page, pageSize: 25 }, controller.signal).then((value) => { if (!controller.signal.aborted) setData(value); }).catch((error) => { if (!controller.signal.aborted) setErr(error); });
+    return () => controller.abort();
+  }, [dataset, search, state, page]);
   return <div className="rx-split">
     <section className="rx-card rx-grow"><div className="rx-form"><DatasetPicker ov={ov} value={dataset} onChange={(v: string) => { setDataset(v); setPage(1); setSel(""); }} />
       <input placeholder="Search id or content" aria-label="Search records" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
@@ -272,7 +282,7 @@ function Records({ ov, dataset, setDataset, can, providers }: Any) {
         {data.searchScope === "external_id_only" ? <p className="rx-muted">Search matched external ids only; searching record contents needs the sensitive scope.</p> : null}
         <div className="rx-pager"><button disabled={page <= 1} onClick={() => setPage(page - 1)}>‹ Prev</button> page {page} of {Math.max(1, Math.ceil(data.total / data.pageSize))} · {data.total} records <button disabled={page * data.pageSize >= data.total} onClick={() => setPage(page + 1)}>Next ›</button></div></>}
     </section>
-    {sel ? <RecordDetail id={sel} can={can} providers={providers} onClose={() => setSel("")} /> : null}
+    {sel ? <RecordDetail key={sel} id={sel} can={can} providers={providers} onClose={() => setSel("")} /> : null}
   </div>;
 }
 

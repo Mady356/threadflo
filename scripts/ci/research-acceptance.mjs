@@ -19,6 +19,7 @@ env.RESEARCH_LIVE_MODE = 'disabled';
 const output = resolve(process.env.RESEARCH_ACCEPTANCE_OUTPUT_DIR || '.research-ci');
 mkdirSync(output, { recursive: true });
 env.RESEARCH_ACCEPTANCE_OUTPUT_DIR = output;
+env.POST_PHASE7_OPERATIONAL_RESULTS_PATH = join(output, "operational-regression-results.json");
 const node = (script, args = []) => [process.execPath, ['--import', 'tsx', script, ...args]];
 const suites = [
   ['registry-coverage', ...node('scripts/ci/research-registry.mts', ['--json'])],
