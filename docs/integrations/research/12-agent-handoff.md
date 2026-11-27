@@ -2,6 +2,23 @@
 
 Base your branch on `codex/integration-research-foundation` until it merges, then on `main`. Each agent works in its own files. Nobody needs new tables, queues or credential storage.
 
+## Revision 3 (credential isolation): what changes for you
+
+**Your adapter does not change.** `AdapterContext`, the manifest, `RESEARCH_CONTRACT_VERSION = "1"`, the contract kit and the registry are byte-identical to the frozen contract (B18). Credentials still arrive in `ctx.credentials`; they are now opened by the worker instead of the web process.
+
+**Your test harness needs two lines** (verified: Agent 2's TZ01–TZ14 pass 14/14 on revision 3 with only these edits and unchanged adapters):
+
+```ts
+process.env.RESEARCH_FIXTURE_TESTING = "1";        // replaces RESEARCH_CREDENTIAL_KEY; admits synthetic:false adapters against fixtures
+const { connectWithCredentials, beginOAuth, completeOAuth, checkHealth, discoverDatasets, fetchProviderDocument, disconnect } =
+  await import("../../lib/research/testing");      // was ../../lib/research/connections; same signatures
+```
+
+- `lib/research/testing.ts` keeps the revision-2 signatures `(db, actor, input, transport?, local?)`. Each call queues the web-side request, runs the worker's operation with your fixture transport, and returns the same result or throws the same error. It generates a throwaway key pair if none is set, and refuses to load in production.
+- `RESEARCH_FIXTURE_TESTING=1` only lets non-synthetic adapters through the provider gate in a local, non-hosted process. The real HTTPS transport still refuses every request, so only your injected fixture transport can answer. Deployed web and worker processes refuse to start with it.
+- If you rebase a copy of `scripts/research/research-tests.mts`, keep revision 3's version: it now uses three logins (owner, `research_web`, `research_collector`).
+- Do not import `sealing.ts`, `operations.ts` or `gate.ts` from an adapter. Nothing in an adapter should ever see an envelope or a key.
+
 | Agent | Providers | Your files | Notes |
 |---|---|---|---|
 | 2 | Tally, Zoho | `lib/research/adapters/tally.ts`, `zoho.ts`, `scripts/research/tally-zoho-tests.mts`, and the host-side `LocalConnectorClient` for Bridge (new file, agreed with the reviewer) | Tally is a `local_connector`. Start from `examples/tally-bridge.ts`: `pending` pages, `positionKey` idempotency, declared `localTasks`. The production `LocalConnectorClient` must submit only read-only Bridge task kinds through a narrow API. It must never write to operational Bridge tables from the research worker, and never activate posting queues. Zoho: request **read** scopes only (`ZohoBooks.<module>.READ`). Do not reuse the existing connector's scope list, which includes CREATE/UPDATE. Reuse its data-centre host mapping: declare each data-centre host in `endpoints` (or a `connectionHost` pattern), with only GET read paths. |
@@ -15,15 +32,15 @@ Base your branch on `codex/integration-research-foundation` until it merges, the
 2. Declare datasets, identity, pagination, history, incremental, deletion, consistency, sensitive paths and limitations from **verified** provider documentation.
 3. Implement `validate` and `fetchPage`, then optionally `fetchRecord`, `fetchDocument`, `refreshCredentials`, `revoke` and `oauth`.
 4. Authentication:
-   - API key, token or basic: list input names in `auth.credentialFields`. The Explorer renders them as password inputs and the core encrypts them.
-   - OAuth: implement `oauth.authorizationUrl` and `exchangeCode`. The core handles state, PKCE, encryption, reauthorization and revocation.
+   - API key, token or basic: list input names in `auth.credentialFields`. The Explorer renders them as password inputs; the web tier seals them immediately and the worker validates them.
+   - OAuth: implement `oauth.authorizationUrl` and `exchangeCode`. The core handles state, PKCE, sealing, the worker-side code exchange, reauthorization and revocation. `exchangeCode`, `validate`, `refreshCredentials` and `revoke` always run in the worker.
    - Local device: put a device or connection reference in credentials. The adapter talks to Bridge through its own read-only accessor.
 5. Pagination: return `nextCursor` as an opaque JSON value (string, number or object), `null` only when the provider says the collection is finished. Add `page` for page-number APIs so missing pages are detected.
 6. Partial data and limitations: set `completeness` honestly, and `truncated` or `hasMore` when the provider signals them. Put what you could not verify in `limitations`.
 7. Documents: implement `fetchDocument` and set `capabilities.documents`. The core stores the original bytes.
 8. Register the adapter in `lib/research/adapters/index.ts` (one import, one line).
 9. Fixtures: a synthetic or sanitised transport. Never commit real merchant payloads, tokens or customer PII.
-10. Run `runAdapterContract`, your own end-to-end test against a throwaway cluster, then `npm run test:research` (which must stay green).
+10. Run `runAdapterContract`, your own end-to-end test against a throwaway cluster (with `lib/research/testing`), then `npm run test:research` (which must stay green, 45/45).
 
 ## Reference adapters and simulators
 
@@ -35,21 +52,13 @@ These need a coordinated change, and the Agent 1 owner or a reviewer must approv
 
 - `lib/research/contract.ts`: contract changes need a version decision ([02](02-adapter-contract.md#versioning-policy)).
 - `lib/research/migrations/*`: add new numbered migrations only, never edit applied ones.
-- `lib/research/{db,engine,records,http,profile,compare,sensitive,json,access,service,connections,audit}.ts` and `lib/research/files/*`.
+- `lib/research/{db,engine,records,http,profile,compare,sensitive,json,access,service,connections,operations,sealing,gate,testing,audit}.ts` and `lib/research/files/*`.
 - `app/api/internal/research/**`, `components/research/ResearchExplorer.tsx`.
 
 Expected conflict-free touch points: `lib/research/adapters/index.ts` (one line per agent; resolve trivially) and your own adapter, fixture and test files.
 
 ## Live access gate
 
-Before the first live merchant connection, the worker-only credential design in [15](15-credential-isolation.md) must be implemented.
+Worker-only credential isolation is implemented ([15](15-credential-isolation.md)), but **live research is not authorized**. Provider agents remain fixture-only until this security work is independently accepted **and** every item in [17](17-live-research-checklist.md) is signed: environment approval, grant procedure, a provider-specific security review by someone other than the adapter author, and written merchant consent.
 
-
-No adapter may connect to a real merchant account until the business owner has explicitly authorized it. That requires:
-
-- a research tenant with a consent reference;
-- grants issued by `research:admin`;
-- a separately authorized research database;
-- provider credentials scoped read-only (or a documented, accepted exception).
-
-Until then, test only against fixtures.
+The gate is enforced on the server, not by hiding UI: non-synthetic adapters are refused by the web tier and again by the worker, and the real HTTPS transport refuses every request, unless the live configuration and the store-recorded approval are both present (B16). Preview, pull-request and CI builds are always fixture-only.

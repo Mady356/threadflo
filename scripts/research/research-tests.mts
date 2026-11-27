@@ -1,21 +1,32 @@
 /**
- * Research foundation acceptance tests (A01–A25, A29, A30) against a throwaway local PostgreSQL 17 cluster.
+ * Research foundation acceptance tests (A01–A25, A29, A30, B01–B18) against a throwaway local PostgreSQL 17 cluster.
+ * Three real logins are used: the owner (admin/seed only), research_web (every web-tier call) and research_collector (the worker).
  * All providers and data are SYNTHETIC. Run: npm run test:research
  * A26–A27 (Explorer UI) and A28 (existing regressions) are run separately; see docs/integrations/research/14-acceptance.md.
  */
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { startCluster } from "../security-pg17-harness";
 
-process.env.RESEARCH_CREDENTIAL_KEY ||= randomBytes(32).toString("base64");
+// This harness plays both tiers in one process, so it holds a throwaway key pair. The web tier's refusal to run
+// with private material is asserted directly (B10), not assumed.
+const { generateSealingKeyPair, parsePrivateKeys, parsePublicKey, seal, open, connectionBinding, operationBinding, envelopeKeyId, keyIdOf } = await import("../../lib/research/sealing");
+const K1 = generateSealingKeyPair();
+process.env.RESEARCH_CREDENTIAL_PUBLIC_KEY = K1.publicKey;
+process.env.RESEARCH_CREDENTIAL_PRIVATE_KEYS = K1.privateKey;
+delete process.env.RESEARCH_CREDENTIAL_KEY;
 for (const k of ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_DB_URL", "DATABASE_URL"]) delete process.env[k];
 
-const { createResearchPool, migrate, verifyStore, withActor } = await import("../../lib/research/db");
+const { createResearchPool, migrate, verifyStore, withActor, assertLoginRole, assertWebEnvironment, researchPool } = await import("../../lib/research/db");
 await import("../../lib/research/adapters/index");
 const { enqueueRun, cancelRun, retryRun, workOnce, drain } = await import("../../lib/research/engine");
-const { connectWithCredentials, beginOAuth, completeOAuth, disconnect, checkHealth, fetchProviderDocument } = await import("../../lib/research/connections");
+const lib = await import("../../lib/research/connections");
+const { beginOAuth, disconnect, operationStatus, operationError } = lib;
+const { drainOps, workOp, rekeyConnections } = await import("../../lib/research/operations");
+const { pinnedHttpsTransport } = await import("../../lib/research/http");
 const { computeProfile } = await import("../../lib/research/profile");
 const { runComparison } = await import("../../lib/research/compare");
 const { ingestFile } = await import("../../lib/research/files/ingest");
@@ -35,7 +46,6 @@ const { syntheticRazorpayPartner } = await import("../../lib/research/adapters/e
 const { syntheticTallyBridge } = await import("../../lib/research/adapters/examples/tally-bridge");
 const { syntheticPdf } = await import("../../lib/research/simulators/index");
 const { validateConnectionHost } = await import("../../lib/research/http");
-const { discoverDatasets } = await import("../../lib/research/connections");
 const { createHash } = await import("node:crypto");
 
 type Result = { id: string; title: string; status: "PASS" | "FAIL"; evidence: string[]; error?: string };
@@ -58,14 +68,20 @@ for (const level of ["log", "error", "warn", "info"] as const) {
 
 const cluster = await startCluster("research_acceptance");
 if (typeof cluster === "string") { console.error(`BLOCKED: ${cluster}`); process.exit(2); }
-const url = `postgresql://postgres@127.0.0.1:${cluster.port}/research_acceptance`;
-const db = createResearchPool(url, 12);
-const owner = (sql: string, p: unknown[] = []) => db.query(sql, p);
+const urlFor = (user: string) => `postgresql://${user}@127.0.0.1:${cluster.port}/research_acceptance`;
+const ownerDb = createResearchPool(urlFor("postgres"), 4);
+// Created by migration 003; these are the logins the web and worker processes use.
+const db = createResearchPool(urlFor("research_web"), 12);
+const workerDb = createResearchPool(urlFor("research_collector"), 12);
+const owner = (sql: string, p: unknown[] = []) => ownerDb.query(sql, p);
 const one = async (sql: string, p: unknown[] = []) => (await owner(sql, p)).rows[0];
 
 try {
-  await migrate(db);
+  await migrate(ownerDb);
   await verifyStore(db);
+  await assertLoginRole(db, "web");
+  await verifyStore(workerDb);
+  await assertLoginRole(workerDb, "worker");
 
   // ---- Seed: researchers, tenants (with recorded consent) and explicit grants. Admin operations, done as the DB owner.
   const ALICE = (await one(`insert into research.researchers(external_user_id, display_name) values ('user-alice', 'Alice (synthetic)') returning id`)).id;
@@ -83,7 +99,27 @@ try {
   const shop = new StorefrontSim();
   const books = new LedgerSim();
   const transport = simulatorTransport({ storefront: shop, ledger: books });
-  const W = { db, workerId: "w", transport, sleep: async () => undefined, leaseSeconds: 30, pageSize: 50 };
+  const W = { db: workerDb, workerId: "w", transport, sleep: async () => undefined, leaseSeconds: 30, pageSize: 50 };
+  // Web requests are queued; the worker executes them. These wrappers keep the original call shapes.
+  const OPS = (tr: Transport = transport, local?: any) => ({ db: workerDb, workerId: "ops", transport: tr, localConnector: local ? () => local : undefined });
+  const viaWorker = async (actor: string, q: Promise<{ operation: string }>, tr: Transport = transport, local?: any): Promise<any> => {
+    const { operation } = await q;
+    await drainOps(OPS(tr, local));
+    const row = await operationStatus(db, actor, operation);
+    if (row.status === "succeeded") return row.result;
+    if (row.status === "failed" || row.status === "cancelled") throw operationError(row);
+    throw new Error(`operation ${operation} still ${row.status}`);
+  };
+  const connectWithCredentials = (d: any, actor: string, input: any, tr: Transport = transport, local?: any) => viaWorker(actor, lib.requestConnect(d, actor, input), tr, local);
+  const completeOAuth = (d: any, actor: string, input: any, tr: Transport = transport) => viaWorker(actor, lib.completeOAuth(d, actor, input), tr);
+  const checkHealth = (d: any, actor: string, conn: string, tr: Transport = transport) => viaWorker(actor, lib.requestHealth(d, actor, conn), tr);
+  const discoverDatasets = (d: any, actor: string, conn: string, tr: Transport = transport, local?: any) => viaWorker(actor, lib.requestDiscovery(d, actor, conn), tr, local);
+  const fetchProviderDocument = (d: any, actor: string, rec: string, tr: Transport = transport) => viaWorker(actor, lib.requestDocument(d, actor, rec), tr);
+  /** Test-only: re-seal a copied envelope for its new row, as the worker would for a genuine connection. */
+  const rebind = async (dst: string, src: string) => {
+    const [a, b] = await Promise.all([one("select * from research.connections where id = $1", [src]), one("select * from research.connections where id = $1", [dst])]);
+    await owner("update research.connections set credential_ciphertext = $2 where id = $1", [dst, seal(open(a.credential_ciphertext, connectionBinding(a)), connectionBinding(b))]);
+  };
   const runAll = () => drain({ ...W, concurrency: 2 });
   const runOf = async (id: string) => one("select * from research.import_runs where id = $1", [id]);
   let storeConn = "", ledgerConn = "";
@@ -541,13 +577,13 @@ try {
   await acceptance("A22", "Credentials cannot be extracted from client responses or logs", async () => {
     await assert.rejects(withActor(db, ALICE, (tx) => tx.query("select credential_ciphertext from research.connections")), /permission denied/);
     await assert.rejects(withActor(db, ALICE, (tx) => tx.query("select * from research.connections")), /permission denied/);
-    await assert.rejects(withActor(db, ALICE, (tx) => tx.query("select research.connection_secret($1)", [storeConn])), /permission denied/);
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query("select research.run_secret($1, $1)", [storeConn])), /permission denied/);
     const surfaces = JSON.stringify([await svc.tenantOverview(db, ALICE, T1), svc.providers(), await svc.auditLog(db, ALICE, T1), await svc.exportReport(db, ALICE, T1, "json")]);
-    const secrets = ["synthetic-ledger-key", "synthetic-refresh-token", "synthetic-access", "v1:"];
+    const secrets = ["synthetic-ledger-key", "synthetic-refresh-token", "synthetic-access", "rs2.", K1.privateKey.slice(20, 60)];
     for (const s of secrets) assert.ok(!surfaces.includes(s), `client surface contains ${s}`);
     for (const s of secrets) assert.ok(!logged.some((l) => l.includes(s)), `log contains ${s}`);
     const stored = await one("select credential_ciphertext c from research.connections where id = $1", [ledgerConn]);
-    assert.ok(stored.c.startsWith("v1:") && !stored.c.includes("synthetic-ledger-key"), "encrypted at rest");
+    assert.ok(stored.c.startsWith("rs2.") && !stored.c.includes("synthetic-ledger-key"), "sealed at rest");
     note(`ciphertext column unreadable by research_app; ${secrets.length} secret markers absent from overview/providers/audit/export and ${logged.length} log lines`);
   });
 
@@ -572,6 +608,7 @@ try {
       async fetchPage(ctx) { await ctx.http({ method: "POST", url: `${base}/v2/orders/1/cancel`, body: "{}" }); return { records: [], nextCursor: null }; } });
     await owner("insert into research.connections(tenant_id, provider, adapter_version, contract_version, external_account_id, display_name, auth_method, credential_ciphertext, created_by) select tenant_id, 'synthetic.rogue', '1', '1', 'rogue', 'rogue', 'oauth2', credential_ciphertext, created_by from research.connections where id = $1", [storeConn]);
     const rogue = (await one("select id from research.connections where provider = 'synthetic.rogue'")).id;
+    await rebind(rogue, storeConn);
     const r = await fullRun(rogue, "orders");
     assert.equal(r.status, "failed");
     assert.equal(r.issues.at(-1).code, "mutation_blocked");
@@ -760,6 +797,7 @@ try {
     registerAdapter(rogue as any);
     await owner("insert into research.connections(tenant_id, provider, adapter_version, contract_version, external_account_id, display_name, auth_method, credential_ciphertext, created_by) select tenant_id, 'example.tally-rogue', '1', '1', 'rogue-tally', 'rogue', 'local_device', credential_ciphertext, created_by from research.connections where id = $1", [conn]);
     const rc = (await one("select id from research.connections where provider = 'example.tally-rogue'")).id;
+    await rebind(rc, conn);
     const { run: r3 } = await enqueueRun(db, ALICE, { connectionId: rc, dataset: "ledgers", mode: "full" });
     await workOnce({ ...W, localConnector: local });
     assert.equal((await runOf(r3.id)).status, "failed");
@@ -868,36 +906,317 @@ try {
     note(`last-complete-run comparison identical before and during an import (${JSON.stringify(before.summary.counts.one_to_one)} 1:1); current-basis comparison records concurrent run; old results keep exact version ids whose payloads predate the change`);
   });
 
-  await acceptance("B10", "Credentials stay out of reach of the web role", async () => {
-    await assert.rejects(withActor(db, CAROL, (tx) => tx.query("select credential_ciphertext from research.connections")), /permission denied/);
-    await assert.rejects(withActor(db, ALICE, (tx) => tx.query("select research.connection_secret($1)", [storeConn])), /permission denied/);
-    // Inside the worker role, decryption input still needs the import scope on that tenant (Alice is read-only on Merchant Two).
-    const t2conn = (await one("select id from research.connections where tenant_id = $1 and provider = 'synthetic.storefront'", [T2])).id;
-    await assert.rejects(withActor(db, ALICE, (tx) => tx.query("select research.connection_secret($1)", [t2conn]), "research_worker"), /not authorized/);
-    // Known gap (finding 8): any process holding research_worker can decrypt for researchers with import scope.
-    const gap = await withActor(db, CAROL, (tx) => tx.query("select research.connection_secret($1) is not null as readable", [storeConn]), "research_worker");
-    assert.equal(gap.rows[0].readable, true, "documents the interim exposure the worker-only design removes");
-    const tokensLeak = JSON.stringify([await svc.tenantOverview(db, CAROL, T1), svc.providers()]);
-    assert.ok(!/shpat_|rzp_synthetic|synthetic-ledger-key|"v1:/.test(tokensLeak));
-    note("research_app cannot read ciphertext or call connection_secret; under research_worker a read-only researcher is refused; INTERIM GAP confirmed: a process holding research_worker can decrypt for any researcher with import scope — removed by the worker-only design in 15-credential-isolation.md");
+  // ---------------- Credential isolation (B10–B18, docs 15) ----------------
+  const SECRET_MARKERS = () => ["synthetic-ledger-key", "synthetic-refresh-token", "synthetic-access", "synthetic-auth-code", "rs2.", K1.privateKey.slice(20, 60)];
+  const denied = /permission denied/;
+
+  await acceptance("B10", "The web login cannot read envelopes, call secret functions or assume the worker role; misconfiguration fails closed", async () => {
+    for (const sql of ["select credential_ciphertext from research.connections", "select sealed_input from research.connection_ops", "select verifier_ciphertext from research.oauth_states"])
+      await assert.rejects(withActor(db, ALICE, (tx) => tx.query(sql)), denied, sql);
+    for (const sql of ["select research.run_secret($1, $1)", "select * from research.op_secret($1, $1)", "select research.complete_revoke($1, $1, 'revoked')",
+      "select research.finish_op($1, $1, 'failed', null, null, null, null)", "select * from research.claim_op($1::text, 30)", "select * from research.claim_run($1::text, 30)"])
+      await assert.rejects(withActor(db, ALICE, (tx) => tx.query(sql, [storeConn])), denied, sql);
+    // Writes that would plant, replace or revive credentials.
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query("update research.connections set credential_ciphertext = 'rs2.x' where id = $1", [storeConn])), denied);
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query("update research.connections set status = 'active' where id = $1", [storeConn])), denied);
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query(`insert into research.connections(tenant_id, provider, adapter_version, contract_version, external_account_id, display_name, auth_method, created_by, credential_ciphertext)
+      values ($1, 'synthetic.ledger', '1', '1', 'planted', 'x', 'api_key', $2, 'rs2.x')`, [T1, ALICE])), denied);
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query(`insert into research.connections(tenant_id, provider, adapter_version, contract_version, external_account_id, display_name, auth_method, created_by)
+      values ($1, 'synthetic.ledger', '1', '1', 'planted', 'x', 'api_key', $2)`, [T1, ALICE])), /row-level security/);
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query(`insert into research.connection_ops(id, tenant_id, connection_id, provider, kind, required_scope, requested_by) values ($1, $2, $3, 'synthetic.storefront', 'revoke', 'manage', $4)`, [randomUUID(), T1, storeConn, ALICE])), /row-level security/);
+    // Runs cannot be leased, re-attributed or requested on someone else's authority from the web tier.
+    for (const col of ["lease_token = gen_random_uuid()", "requested_by = gen_random_uuid()", "lease_expires_at = now()"])
+      await assert.rejects(withActor(db, ALICE, (tx) => tx.query(`update research.import_runs set ${col} where tenant_id = $1`, [T1])), denied, col);
+    const anyDs = (await one("select id, connection_id from research.datasets where tenant_id = $1 limit 1", [T1]));
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query("insert into research.import_runs(tenant_id, connection_id, dataset_id, mode, requested_by) values ($1, $2, $3, 'full', $4)", [T1, anyDs.connection_id, anyDs.id, CAROL])), /row-level security/);
+    // The web login itself cannot escalate.
+    const c = await db.connect();
+    try {
+      for (const sql of ["set role research_worker", "set role research_collector", "set role postgres", "grant research_worker to research_web", "create role escalate login", "alter role research_web bypassrls", "set session authorization postgres"])
+        await assert.rejects(c.query(sql), denied, sql);
+      assert.equal((await c.query("select pg_has_role('research_web', 'research_worker', 'MEMBER') as w")).rows[0].w, false);
+    } finally { c.release(); }
+    // Even research_worker has no direct column access; envelopes leave only through lease-bound functions.
+    await assert.rejects(withActor(workerDb, ALICE, (tx) => tx.query("select credential_ciphertext from research.connections"), "research_worker"), denied);
+    await assert.rejects(withActor(workerDb, ALICE, (tx) => tx.query("select research.run_secret($1, $2)", [randomUUID(), randomUUID()]), "research_worker"), /lease not held/);
+    // Fail closed: wrong login, private material or owner URLs in the web process.
+    await assert.rejects(assertLoginRole(workerDb, "web"), /member of research_worker/);
+    await assert.rejects(assertLoginRole(ownerDb, "web"), /superuser/);
+    await assert.rejects(assertLoginRole(db, "worker"), /not a member of research_worker/);
+    const good = { RESEARCH_WEB_DATABASE_URL: urlFor("research_web"), RESEARCH_CREDENTIAL_PUBLIC_KEY: K1.publicKey };
+    assertWebEnvironment(good);
+    for (const extra of [{ RESEARCH_CREDENTIAL_PRIVATE_KEYS: K1.privateKey }, { RESEARCH_CREDENTIAL_KEY: "x" }, { RESEARCH_DATABASE_URL: urlFor("postgres") }, { RESEARCH_WORKER_DATABASE_URL: urlFor("research_collector") }])
+      assert.throws(() => assertWebEnvironment({ ...good, ...extra }), /must not hold/, Object.keys(extra)[0]);
+    assert.throws(() => assertWebEnvironment({ RESEARCH_WEB_DATABASE_URL: "x" }), /PUBLIC_KEY/);
+    assert.throws(() => assertWebEnvironment({ ...good, RESEARCH_FIXTURE_TESTING: "1" }), /test harnesses only/);
+    // This harness holds private keys, so the real web entry point refuses to serve here.
+    process.env.RESEARCH_WEB_DATABASE_URL = urlFor("research_web");
+    await assert.rejects(researchPool(), /credential isolation/);
+    delete process.env.RESEARCH_WEB_DATABASE_URL;
+    // The public key opens nothing: not stored envelopes, not even what it sealed itself.
+    const stored = await one("select * from research.connections where id = $1", [ledgerConn]);
+    const own = seal({ api_key: "probe" }, connectionBinding(stored), parsePublicKey(K1.publicKey));
+    const saved = process.env.RESEARCH_CREDENTIAL_PRIVATE_KEYS!;
+    delete process.env.RESEARCH_CREDENTIAL_PRIVATE_KEYS;
+    try {
+      for (const env of [stored.credential_ciphertext, own]) assert.throws(() => open(env, connectionBinding(stored)), /PRIVATE_KEYS is not configured/);
+    } finally { process.env.RESEARCH_CREDENTIAL_PRIVATE_KEYS = saved; }
+    const forged = generateSealingKeyPair();
+    assert.throws(() => open(stored.credential_ciphertext, connectionBinding(stored), parsePrivateKeys(forged.privateKey)), /could not be authenticated/);
+    note("research_web cannot read connection, operation or OAuth envelopes, cannot execute run_secret/op_secret/claim/finish/complete_revoke, cannot write or plant credentials or revoke ops, cannot SET ROLE/GRANT/CREATE ROLE/SET SESSION AUTHORIZATION; research_worker has no direct envelope access; misconfigured web login/env and this private-key-holding process are refused; the public key opens nothing");
+  });
+
+  await acceptance("B11", "Envelopes are bound to connection, tenant and account; substitution fails", async () => {
+    const ledger = await one("select * from research.connections where id = $1", [ledgerConn]);
+    const store = await one("select * from research.connections where id = $1", [storeConn]);
+    const t2 = await one("select * from research.connections where tenant_id = $1 and provider = 'synthetic.storefront'", [T2]);
+    // Cross-connection: the storefront envelope placed on the ledger connection never reaches the adapter.
+    await owner("update research.connections set credential_ciphertext = $2 where id = $1", [ledgerConn, store.credential_ciphertext]);
+    const before = books.requests.length;
+    try {
+      const r = await fullRun(ledgerConn, "vouchers");
+      assert.equal(r.status, "failed");
+      assert.equal(r.issues.at(-1).code, "credential_unreadable");
+      assert.equal(books.requests.length, before, "no provider request with a substituted envelope");
+      await assert.rejects(checkHealth(db, ALICE, ledgerConn), /could not be authenticated/);
+    } finally { await owner("update research.connections set credential_ciphertext = $2 where id = $1", [ledgerConn, ledger.credential_ciphertext]); }
+    // Cross-tenant: same provider and account in another business.
+    assert.equal(t2.external_account_id, store.external_account_id, "same provider account in two tenants");
+    assert.throws(() => open(t2.credential_ciphertext, connectionBinding({ ...t2, tenant_id: T1 })), /could not be authenticated/);
+    assert.throws(() => open(t2.credential_ciphertext, connectionBinding({ ...t2, id: storeConn, tenant_id: T1 })), /could not be authenticated/);
+    assert.deepEqual(Object.keys(open(t2.credential_ciphertext, connectionBinding(t2))).sort(), ["access_token", "refresh_token"]);
+    // Cross-tenant operations: refused by RLS at request time, and by op_secret if forced into the table.
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query(`insert into research.connection_ops(id, tenant_id, connection_id, provider, kind, required_scope, requested_by) values ($1, $2, $3, 'synthetic.storefront', 'health', 'import', $4)`, [randomUUID(), T1, t2.id, ALICE])), /row-level security/);
+    const forced = randomUUID();
+    await owner(`insert into research.connection_ops(id, tenant_id, connection_id, provider, kind, required_scope, requested_by) values ($1, $2, $3, 'synthetic.storefront', 'health', 'import', $4)`, [forced, T1, t2.id, ALICE]);
+    await drainOps(OPS());
+    assert.deepEqual(await one("select status, error_code from research.connection_ops where id = $1", [forced]), { status: "failed", error_code: "access_denied" });
+    // Operation input copied to another operation fails authentication.
+    const { operation: a } = await lib.requestConnect(db, ALICE, { tenantId: T1, provider: "synthetic.ledger", credentials: { api_key: "synthetic-ledger-key", company_code: "SYNCO" } });
+    const copied = randomUUID();
+    await owner(`insert into research.connection_ops(id, tenant_id, provider, kind, required_scope, requested_by, sealed_input) select $2, tenant_id, provider, kind, required_scope, requested_by, sealed_input from research.connection_ops where id = $1`, [a, copied]);
+    await owner("update research.connection_ops set status = 'cancelled', sealed_input = null where id = $1", [a]);
+    await drainOps(OPS());
+    assert.deepEqual(await one("select status, error_code from research.connection_ops where id = $1", [copied]), { status: "failed", error_code: "credential_unreadable" });
+    note("envelope moved between connections → run failed credential_unreadable with zero provider requests; T2 envelope will not open under T1 or another connection id; cross-tenant op refused by RLS and, when forced, by op_secret; copied operation input refused");
+  });
+
+  await acceptance("B12", "Stale, revoked or expired grants and operations do not execute", async () => {
+    // Revoked grant between request and execution.
+    const { operation: h } = await lib.requestHealth(db, CAROL, storeConn);
+    await owner("update research.grants set revoked_at = now() where researcher_id = $1 and tenant_id = $2", [CAROL, T1]);
+    const shopBefore = shop.requests.length;
+    await drainOps(OPS());
+    assert.deepEqual(await one("select status, error_code from research.connection_ops where id = $1", [h]), { status: "failed", error_code: "access_denied" });
+    assert.equal(shop.requests.length, shopBefore, "nothing reached the provider");
+    await owner("update research.grants set revoked_at = null where researcher_id = $1 and tenant_id = $2", [CAROL, T1]);
+    // Grant expired while an import was queued.
+    const { run } = await enqueueRun(db, CAROL, { connectionId: ledgerConn, dataset: "vouchers", mode: "full" });
+    await owner("update research.grants set expires_at = now() - interval '1 second' where researcher_id = $1 and tenant_id = $2", [CAROL, T1]);
+    try {
+      await runAll();
+      const st = await runOf(run.id);
+      assert.equal(st.status, "failed");
+      assert.match(st.error, /no longer authorized/);
+    } finally { await owner("update research.grants set expires_at = null where researcher_id = $1 and tenant_id = $2", [CAROL, T1]); }
+    // Operation that waited past its expiry.
+    const { operation: late } = await lib.requestHealth(db, ALICE, ledgerConn);
+    await owner("update research.connection_ops set expires_at = now() - interval '1 second' where id = $1", [late]);
+    await drainOps(OPS());
+    assert.deepEqual(await one("select status, error_code, attempt from research.connection_ops where id = $1", [late]), { status: "failed", error_code: "expired", attempt: 0 });
+    note("revoked grant → queued operation failed access_denied without provider contact; expired grant → queued import failed; expired operation never ran (attempt 0)");
+  });
+
+  await acceptance("B13", "Worker operations are idempotent and recoverable", async () => {
+    await drainOps(OPS());
+    const a = await lib.requestHealth(db, ALICE, ledgerConn), b = await lib.requestHealth(db, ALICE, ledgerConn);
+    assert.equal(a.operation, b.operation, "a second click joins the live operation");
+    // A worker claims and crashes.
+    const claimed = (await withActor(workerDb, ALICE, (tx) => tx.query("select * from research.claim_op('crashing-worker', 30)"), "research_worker")).rows[0];
+    assert.equal(claimed.id, a.operation);
+    assert.equal(claimed.sealed_input, null, "claim never returns envelopes");
+    await owner("update research.connection_ops set lease_expires_at = now() - interval '1 second' where id = $1", [a.operation]);
+    await drainOps(OPS());
+    const row = await one("select status, attempt, result from research.connection_ops where id = $1", [a.operation]);
+    assert.equal(row.status, "succeeded");
+    assert.equal(row.attempt, 2, "recovered after lease expiry");
+    assert.equal(row.result.ok, true);
+    const stale = await withActor(workerDb, ALICE, (tx) => tx.query("select research.finish_op($1, $2, 'failed', null, 'late', 'late', null) as ok", [a.operation, claimed.lease_token]), "research_worker");
+    assert.equal(stale.rows[0].ok, false, "the crashed worker's lease can no longer finish the operation");
+    const c = await lib.requestHealth(db, ALICE, ledgerConn);
+    assert.notEqual(c.operation, a.operation, "a finished operation is not reused");
+    await drainOps(OPS());
+    assert.equal((await one("select count(*)::int n from research.connection_ops where status <> 'queued' and sealed_input is not null")).n, 0, "sealed input destroyed when operations finish");
+    note("duplicate request joined the live op; crashed claim recovered on lease expiry (attempt 2) and completed once; stale lease cannot finish; finished ops hold no sealed input");
+  });
+
+  await acceptance("B14", "Disconnect fences in-flight operations; refresh cannot restore a disconnected connection", async () => {
+    const t2c = (await one("select id from research.connections where tenant_id = $1 and provider = 'synthetic.storefront'", [T2])).id;
+    const raceShop = new StorefrontSim();
+    const inner = simulatorTransport({ storefront: raceShop });
+    let disc: any = null;
+    // The researcher disconnects while the worker is talking to the provider for a refresh.
+    const racing: Transport = async (req, limits) => {
+      if (!disc && req.method === "POST" && new URL(req.url).pathname === "/oauth/token") disc = await disconnect(db, BOB, t2c);
+      return inner(req, limits);
+    };
+    const { operation: ref } = await lib.requestRefresh(db, BOB, t2c);
+    await drainOps({ ...OPS(racing), maxOps: 1 });
+    assert.equal(disc.revoke, "pending");
+    const r = await one("select status, error_code, error from research.connection_ops where id = $1", [ref]);
+    assert.equal(r.status, "failed");
+    assert.match(r.error, /refreshed credentials were discarded/);
+    assert.deepEqual(await one("select status, revoke_state, credential_ciphertext is not null as held from research.connections where id = $1", [t2c]), { status: "disconnected", revoke_state: "pending", held: true });
+    // Nothing can revive it: not the web tier, not a direct write (even by the owner), not a reconnect while revocation is pending.
+    await assert.rejects(lib.requestRefresh(db, BOB, t2c), /disconnected/);
+    await assert.rejects(owner("update research.connections set status = 'active' where id = $1", [t2c]), /re-established by a new authorization/);
+    await owner("update research.connection_ops set next_attempt_at = now() + interval '1 hour' where id = $1", [disc.operation]);
+    raceShop.codes.add("synthetic-auth-code");
+    const { state } = await beginOAuth(db, BOB, { tenantId: T2, provider: "synthetic.storefront", redirectUri: "https://research.local/callback" });
+    await assert.rejects(completeOAuth(db, BOB, { state, code: "synthetic-auth-code" }, racing), /still in progress/);
+    // Revocation runs, the envelope is destroyed; only then can a new authorization re-establish the connection.
+    await owner("update research.connection_ops set next_attempt_at = now() where id = $1", [disc.operation]);
+    await drainOps(OPS(racing));
+    assert.deepEqual((await operationStatus(db, BOB, disc.operation)).result, { revoke: "revoked" });
+    assert.deepEqual(await one("select status, revoke_state, credential_ciphertext from research.connections where id = $1", [t2c]), { status: "disconnected", revoke_state: "revoked", credential_ciphertext: null });
+    raceShop.codes.add("synthetic-auth-code");
+    const { state: s2 } = await beginOAuth(db, BOB, { tenantId: T2, provider: "synthetic.storefront", redirectUri: "https://research.local/callback" });
+    const re = await completeOAuth(db, BOB, { state: s2, code: "synthetic-auth-code" }, racing);
+    assert.equal(re.connection.id, t2c);
+    assert.equal(re.connection.status, "active");
+    // Queued work is cancelled by disconnect before it runs.
+    const { operation: h } = await lib.requestHealth(db, BOB, t2c);
+    const d2 = await disconnect(db, BOB, t2c);
+    assert.equal((await operationStatus(db, BOB, h)).status, "cancelled");
+    await drainOps(OPS(racing));
+    assert.deepEqual((await operationStatus(db, BOB, d2.operation!)).result, { revoke: "revoked" });
+    note("disconnect during an in-flight refresh: new tokens discarded, connection stayed disconnected; status revival refused by trigger (owner included) and reconnect refused while revocation pending; revoke then destroyed the envelope; a fresh OAuth re-established it; queued health cancelled by a second disconnect");
+  });
+
+  await acceptance("B15", "Key rotation re-seals without plaintext exposure", async () => {
+    const K2 = generateSealingKeyPair();
+    // An operation sealed to the old public key before rotation.
+    const { operation: pending } = await lib.requestConnect(db, ALICE, { tenantId: T1, provider: "synthetic.ledger", credentials: { api_key: "synthetic-ledger-key", company_code: "SYNCO" } });
+    process.env.RESEARCH_CREDENTIAL_PRIVATE_KEYS = `${K2.privateKey},${K1.privateKey}`;
+    process.env.RESEARCH_CREDENTIAL_PUBLIC_KEY = K2.publicKey;
+    const mark = logged.length;
+    const res = await rekeyConnections(ownerDb);
+    assert.equal(res.keyId, K2.keyId);
+    assert.ok(res.rekeyed >= 3, `rekeyed ${res.rekeyed}`);
+    assert.equal(res.unreadable, 0);
+    const ids = (await owner("select credential_ciphertext c from research.connections where credential_ciphertext is not null")).rows.map((r: any) => envelopeKeyId(r.c));
+    assert.ok(ids.length && ids.every((i: string | null) => i === K2.keyId), "every stored envelope is under the new key");
+    assert.deepEqual((await rekeyConnections(ownerDb)).rekeyed, 0, "rotation is idempotent");
+    await drainOps(OPS());
+    assert.equal((await operationStatus(db, ALICE, pending)).status, "succeeded", "work sealed before rotation completes with the retained key");
+    // Retire the old key: everything still works with the new key alone.
+    process.env.RESEARCH_CREDENTIAL_PRIVATE_KEYS = K2.privateKey;
+    assert.equal((await checkHealth(db, ALICE, ledgerConn)).ok, true);
+    assert.equal((await fullRun(ledgerConn, "vouchers")).status, "completed");
+    assert.equal(keyIdOf(parsePublicKey(process.env.RESEARCH_CREDENTIAL_PUBLIC_KEY)), K2.keyId);
+    const out = JSON.stringify(res) + logged.slice(mark).join("\n") + JSON.stringify((await owner("select detail from research.audit_events where action = 'credentials_rekeyed'")).rows);
+    for (const s of [...SECRET_MARKERS(), K2.privateKey.slice(20, 60)]) assert.ok(!out.includes(s), `rotation output contains ${s}`);
+    note(`rotated ${res.rekeyed} envelopes to key ${K2.keyId}; second pass rekeyed 0; pre-rotation operation completed with the retained key; old key retired and health + full collection succeeded; rotation output, logs and audit contain no secret or key material`);
+  });
+
+  await acceptance("B16", "Fixture-only gate blocks real provider access", async () => {
+    const base = getAdapter("synthetic.ledger");
+    registerAdapter({ ...base, manifest: { ...base.manifest, id: "live.ledger", synthetic: false } });
+    const creds = { api_key: "synthetic-ledger-key", company_code: "SYNCO" };
+    const ask = () => lib.requestConnect(db, ALICE, { tenantId: T1, provider: "live.ledger", credentials: creds });
+    await assert.rejects(ask(), /fixture-only/);
+    await assert.rejects(pinnedHttpsTransport({ method: "GET", url: "https://example.com/" } as any, { maxBytes: 10, timeoutMs: 10 }), /Real provider access is disabled/);
+    const keys = ["CI", "VERCEL_ENV", "VERCEL_GIT_PULL_REQUEST_ID", "RESEARCH_LIVE_MODE", "RESEARCH_LIVE_AUTHORIZATION_REF", "RESEARCH_LIVE_PROVIDERS"];
+    const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+    let liveConn = "", queued = "";
+    try {
+      for (const k of keys) delete process.env[k];
+      Object.assign(process.env, { RESEARCH_LIVE_MODE: "authorized", RESEARCH_LIVE_AUTHORIZATION_REF: "SYNTHETIC-APPROVAL-1", RESEARCH_LIVE_PROVIDERS: "live.ledger" });
+      for (const [k, v] of [["VERCEL_ENV", "preview"], ["VERCEL_GIT_PULL_REQUEST_ID", "45"], ["CI", "true"]]) {
+        process.env[k] = v;
+        await assert.rejects(ask(), /preview, pull-request and CI builds are fixture-only/, k);
+        delete process.env[k];
+      }
+      process.env.RESEARCH_LIVE_PROVIDERS = "some.other";
+      await assert.rejects(ask(), /not in RESEARCH_LIVE_PROVIDERS/);
+      process.env.RESEARCH_LIVE_PROVIDERS = "live.ledger";
+      // The web tier accepts, but the worker also requires the approval recorded in the research store.
+      await assert.rejects(viaWorker(ALICE, ask()), /not recorded in the research store/);
+      await owner("insert into research.store_meta(key, value) values ('live_authorization', 'SYNTHETIC-APPROVAL-1')");
+      liveConn = (await viaWorker(ALICE, ask())).connection.id;
+      queued = (await enqueueRun(db, ALICE, { connectionId: liveConn, dataset: "vouchers", mode: "full" })).run.id;
+    } finally {
+      for (const k of keys) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; }
+      await owner("delete from research.store_meta where key = 'live_authorization'");
+    }
+    // Provider test suites: fixture-testing mode admits the adapter but the real transport still refuses every request.
+    process.env.RESEARCH_FIXTURE_TESTING = "1";
+    try {
+      const { operation } = await ask();
+      await drainOps(OPS());
+      assert.equal((await operationStatus(db, ALICE, operation)).status, "succeeded", "fixture transport answers in fixture-testing mode");
+      await assert.rejects(pinnedHttpsTransport({ method: "GET", url: "https://example.com/" } as any, { maxBytes: 10, timeoutMs: 10 }), /Real provider access is disabled/);
+      process.env.VERCEL_ENV = "preview";
+      await assert.rejects(ask(), /fixture-only/, "fixture-testing mode is ignored in hosted builds");
+    } finally { delete process.env.RESEARCH_FIXTURE_TESTING; delete process.env.VERCEL_ENV; if (saved.VERCEL_ENV !== undefined) process.env.VERCEL_ENV = saved.VERCEL_ENV; }
+    // Authorization withdrawn: new requests are refused, and already-queued work fails at the worker.
+    await assert.rejects(enqueueRun(db, ALICE, { connectionId: liveConn, dataset: "vouchers", mode: "single", externalId: "x" }), /fixture-only/);
+    await assert.rejects(lib.requestHealth(db, ALICE, liveConn), /fixture-only/);
+    await runAll();
+    const st = await runOf(queued);
+    assert.equal(st.status, "failed");
+    assert.equal(st.issues.at(-1).code, "fixture_only");
+    note("non-synthetic adapter refused by default; real HTTPS transport refuses all egress; preview/PR/CI builds refused even when configured; provider allow-list and store-recorded approval both required; fixture-testing mode admits the adapter against fixtures but never opens egress and is ignored in hosted builds; withdrawing approval refuses new requests and fails queued work at the worker");
+  });
+
+  await acceptance("B17", "API responses, operation results, logs and exports contain no credential material", async () => {
+    const opIds = (await owner("select id from research.connection_ops where tenant_id = $1", [T1])).rows.map((r: any) => r.id);
+    const opRows = [];
+    for (const id of opIds) opRows.push(await operationStatus(db, ALICE, id).catch(() => null));
+    const surfaces = JSON.stringify([opRows, await svc.tenantOverview(db, ALICE, T1), await svc.tenantOverview(db, BOB, T2), svc.providers(), await svc.auditLog(db, ALICE, T1),
+      (await svc.exportReport(db, ALICE, T1, "json")).body, (await svc.exportReport(db, ALICE, T1, "csv")).body]);
+    for (const s of SECRET_MARKERS()) {
+      assert.ok(!surfaces.includes(s), `client surface contains ${s}`);
+      assert.ok(!logged.some((l) => l.includes(s)), `log contains ${s}`);
+    }
+    note(`${opRows.length} operation results, overviews, providers, audit and JSON/CSV exports, and ${logged.length} log lines contain no token, key, auth code, envelope or private-key material`);
+  });
+
+  await acceptance("B18", "Existing adapters remain compatible (contract v1 unchanged)", async () => {
+    assert.equal(RESEARCH_CONTRACT_VERSION, "1");
+    const baseline = "d5d4462969862c7f8bd4ca2fed9d52edaf62201b";
+    const files = execFileSync("git", ["ls-files", "lib/research/adapters", "lib/research/contract.ts", "lib/research/contract-kit.ts", "lib/research/registry.ts"]).toString().trim().split("\n");
+    let compared = 0;
+    const changed: string[] = [];
+    for (const f of files) {
+      let before: string;
+      try { before = execFileSync("git", ["show", `${baseline}:${f}`], { stdio: ["ignore", "pipe", "ignore"] }).toString(); } catch { continue; }
+      compared++;
+      if (before !== readFileSync(f, "utf8")) changed.push(f);
+    }
+    assert.deepEqual(changed, [], "adapter contract, kit, registry and adapters are byte-identical to the frozen contract");
+    note(compared ? `${compared} contract/adapter files byte-identical to ${baseline.slice(0, 8)}; storefront, ledger, Shopify-, Razorpay- and Tally-style adapters exercised through the worker path in A01–A13, B03–B08, A29` : "baseline commit not in this clone (shallow checkout); byte comparison skipped, behavioural compatibility shown by A01–A13, B03–B08, A29");
   });
 
   await acceptance("A24", "Disconnecting a provider prevents further collection", async () => {
     const { run } = await enqueueRun(db, ALICE, { connectionId: storeConn, dataset: "orders", mode: "full" });
-    let result: any;
-    await workOnce({ ...W, pageSize: 10, onPage: async ({ seq }) => { if (seq === 1) result = await disconnect(db, ALICE, storeConn, transport); } });
-    assert.equal(result.revoke, "revoked");
+    let result: any, atDisconnect = -1;
+    await workOnce({ ...W, pageSize: 10, onPage: async ({ seq }) => { if (seq === 1) { result = await disconnect(db, ALICE, storeConn); atDisconnect = shop.requests.length; } } });
+    assert.deepEqual([result.status, result.revoke], ["disconnected", "pending"]);
+    assert.equal(shop.requests.length, atDisconnect, "no provider request after disconnect");
     const st = await runOf(run.id);
     assert.equal(st.status, "cancelled");
     assert.equal(st.pages, 1, "no page committed after disconnect");
-    const c = await one("select status, credential_ciphertext from research.connections where id = $1", [storeConn]);
-    assert.deepEqual(c, { status: "disconnected", credential_ciphertext: null });
     await assert.rejects(enqueueRun(db, ALICE, { connectionId: storeConn, dataset: "orders", mode: "full" }), /disconnected/);
     await owner("update research.import_runs set status = 'queued', lease_token = null, next_attempt_at = now() where id = $1", [run.id]);
     const w = await workOnce(W);
     assert.equal(w?.status, "cancelled", "a forced-requeued run still cannot collect");
+    await drainOps(OPS());
+    assert.deepEqual((await operationStatus(db, ALICE, result.operation)).result, { revoke: "revoked" });
+    const c = await one("select status, credential_ciphertext from research.connections where id = $1", [storeConn]);
+    assert.deepEqual(c, { status: "disconnected", credential_ciphertext: null });
     assert.ok(shop.requests.some((q) => q.method === "POST" && q.path === "/oauth/revoke"), "provider-side revoke called");
-    note("mid-run disconnect: provider token revoked, credentials destroyed, in-flight run cancelled at its next fence, new runs refused");
+    note("mid-run disconnect: collection fenced before the next provider call, in-flight run cancelled, new runs refused; worker then revoked the provider token and destroyed the envelope");
   });
 
   await acceptance("A25", "Retention and deletion behave as documented", async () => {
@@ -914,7 +1233,7 @@ try {
     const T3 = (await one(`insert into research.tenants(label, consent_reference, consent_recorded_at, retention_until) values ('Synthetic Expired', 'SYNTHETIC-3', now(), current_date - 1) returning id`)).id;
     await grant(ALICE, T3, ["read", "import"]);
     await ingestFile(db, ALICE, { tenantId: T3, filename: "old.json", bytes: Buffer.from("[1,2,3]") });
-    const n = (await withActor(db, ALICE, (tx) => tx.query("select research.apply_retention() as n"), "research_worker")).rows[0].n;
+    const n = (await withActor(workerDb, ALICE, (tx) => tx.query("select research.apply_retention() as n"), "research_worker")).rows[0].n;
     assert.equal(n, 1);
     assert.equal((await one("select count(*)::int n from research.source_records where tenant_id = $1", [T3])).n, 0);
     assert.equal((await one("select count(*)::int n from research.audit_events where tenant_id = $1 and action = 'retention_purge'", [T3])).n, 1);
@@ -991,7 +1310,7 @@ try {
     note("research DB contains only research schema; code has no operational imports; pool refuses the operational Supabase host and any non-research database");
   });
 } finally {
-  await db.end().catch(() => undefined);
+  for (const p of [db, workerDb, ownerDb]) await p.end().catch(() => undefined);
   await cluster.stop();
   const dir = join(process.cwd(), "docs/integrations/research/evidence");
   mkdirSync(dir, { recursive: true });
