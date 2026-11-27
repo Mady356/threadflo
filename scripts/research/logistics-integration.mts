@@ -128,6 +128,15 @@ try {
   const { run: limited } = await enqueueRun(db, alice, { connectionId: da.connection.id, dataset: "known_awb_tracking", mode: "full" });
   const blocked: Transport = async () => ({ status: 429, headers: { "retry-after": "0" }, bytes: new TextEncoder().encode("{}") });
   await workOnce({ ...worker, transport: blocked });
+  const parked = await one("select status,lease_token,pages,retrieved_count,issues from research.import_runs where id=$1", [limited.id]);
+  assert.equal(parked.status, "queued"); assert.equal(parked.lease_token, null); assert.equal(parked.pages, 0); assert.equal(parked.retrieved_count, 0);
+  assert.ok(parked.issues.some((issue: { code: string }) => issue.code === "provider_retry_deferred"));
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const state = await one("select status from research.import_runs where id=$1", [limited.id]);
+    if (state.status !== "queued") break;
+    await ownerDb.query("update research.import_runs set next_attempt_at=now() where id=$1", [limited.id]);
+    await workOnce({ ...worker, transport: blocked });
+  }
   assert.equal((await one("select status from research.import_runs where id=$1", [limited.id])).status, "interrupted");
   await retryRun(db, alice, limited.id); await workOnce(worker);
   assert.equal((await one("select status from research.import_runs where id=$1", [limited.id])).status, "completed");

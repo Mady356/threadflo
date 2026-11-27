@@ -70,10 +70,10 @@ export class ZohoOrgSim {
       { bill_id: "4600000000009001", bill_number: "MILL1/0091", date: day(9), vendor_id: this.data.contacts[4].contact_id, vendor_name: "Synthetic Mill 1", status: "partially_paid", total: money(15960), balance: money(5960), purchaseorder_ids: ["4600000000008001"], has_attachment: true, line_items: [line(0, 6), line(1, 4)], created_time: iso(9), last_modified_time: iso(9) },
       { bill_id: "4600000000009002", bill_number: "MILL2-77", date: day(30), vendor_id: this.data.contacts[5].contact_id, vendor_name: "Synthetic Mill 2", status: "open", total: money(6300), balance: money(6300), has_attachment: false, line_items: [line(2, 20)], created_time: iso(30), last_modified_time: iso(30) },
     ];
-    this.data.vendor_credits = [{ vendor_credit_id: "4600000000009501", vendor_credit_number: "VC-1", date: day(35), vendor_id: this.data.contacts[4].contact_id, total: money(300), balance: money(300), status: "open", created_time: iso(35), last_modified_time: iso(35) }];
+    this.data.vendor_credits = [{ vendor_credit_id: "4600000000009501", vendor_credit_number: "VC-1", bills_credited: [], date: day(35), vendor_id: this.data.contacts[4].contact_id, total: money(300), balance: money(300), status: "open", created_time: iso(35), last_modified_time: iso(35) }];
     this.data.vendorpayments = [{ payment_id: "4600000000010001", payment_number: "VP-1", date: day(20), vendor_id: this.data.contacts[4].contact_id, amount: money(10000), paid_through_account_id: "4600000000000609", bills: [{ bill_id: "4600000000009001", amount_applied: money(10000) }], created_time: iso(20), last_modified_time: iso(20) }];
     const expense = (n: number, d: number, acct: number, amount: number, desc: string, extra: Obj = {}) => ({ expense_id: `46000000000110${n}`, date: day(d), account_id: this.data.chartofaccounts[acct].account_id, account_name: this.data.chartofaccounts[acct].account_name, total: money(amount), description: desc, location_id: "4600000000000501", created_time: iso(d), last_modified_time: iso(d), ...extra });
-    this.data.expenses = [expense(1, 30, 3, 35000, "Rent May"), expense(2, 51, 4, 950, "Delhivery AWB 1234567890123", { customer_id: this.data.contacts[1].contact_id, is_billable: false }), expense(3, 52, 5, 5000, "Meta ads SYN-CAMP-7", { reporting_tags: [{ tag_name: "Channel", tag_option_name: "Online" }] }), expense(4, 70, 7, 2400, "Job work - Synthetic Karigar (no item link)")];
+    this.data.expenses = [expense(1, 30, 3, 35000, "Rent May", { expense_receipt_name: "synthetic-rent-receipt.jpg" }), expense(2, 51, 4, 950, "Delhivery AWB 1234567890123", { customer_id: this.data.contacts[1].contact_id, is_billable: false }), expense(3, 52, 5, 5000, "Meta ads SYN-CAMP-7", { reporting_tags: [{ tag_name: "Channel", tag_option_name: "Online" }] }), expense(4, 70, 7, 2400, "Job work - Synthetic Karigar (no item link)")];
     this.data.journals = [{ journal_id: "4600000000012001", entry_number: "JV-1", journal_date: day(43), reference_number: "setl_ZSYN0001", notes: "Razorpay settlement", total: money(5040), line_items: [{ account_id: "4600000000000609", debit_or_credit: "debit", amount: money(4939.2) }, { account_id: "4600000000000606", debit_or_credit: "debit", amount: money(100.8) }, { account_id: "4600000000000608", debit_or_credit: "credit", amount: money(5040) }], created_time: iso(43), last_modified_time: iso(43) }];
     this.data.bankaccounts = [{ account_id: "4600000000000608", account_name: "Razorpay Clearing", account_type: "bank", balance: money(0) }, { account_id: "4600000000000609", account_name: "HDFC Current (synthetic)", account_type: "bank", account_number: "XXXXXX0001", balance: money(260000) }];
     this.data.banktransactions = [{ transaction_id: "4600000000013001", date: day(43), amount: money(4939.2), transaction_type: "deposit", reference_number: "setl_ZSYN0001", debit_or_credit: "debit", account_id: "4600000000000609", status: "matched" }];
@@ -89,7 +89,7 @@ export class ZohoOrgSim {
 const LISTS: Record<string, string> = { "/settings/currencies": "currencies", "/settings/taxes": "taxes", "/locations": "locations", "/chartofaccounts": "chartofaccounts", "/items": "items", "/pricebooks": "pricebooks", "/contacts": "contacts", "/salesorders": "salesorders", "/invoices": "invoices", "/creditnotes": "creditnotes", "/customerpayments": "customerpayments", "/purchaseorders": "purchaseorders", "/bills": "bills", "/vendorcredits": "vendor_credits", "/vendorpayments": "vendorpayments", "/expenses": "expenses", "/journals": "journals", "/bankaccounts": "bankaccounts", "/banktransactions": "banktransactions" };
 const DETAIL: Record<string, [string, string]> = { items: ["item", "item_id"], contacts: ["contact", "contact_id"], salesorders: ["salesorder", "salesorder_id"], invoices: ["invoice", "invoice_id"], creditnotes: ["creditnote", "creditnote_id"], customerpayments: ["payment", "payment_id"], purchaseorders: ["purchaseorder", "purchaseorder_id"], bills: ["bill", "bill_id"], vendor_credits: ["vendor_credit", "vendor_credit_id"], vendorpayments: ["vendorpayment", "payment_id"], expenses: ["expense", "expense_id"], journals: ["journal", "journal_id"], chartofaccounts: ["chart_of_account", "account_id"] };
 /** List endpoints return summaries: nested lines/allocations only on detail. */
-const SUMMARY_OMIT = ["line_items", "invoices", "bills", "invoices_credited", "custom_fields", "locations"];
+const SUMMARY_OMIT = ["line_items", "invoices", "bills", "invoices_credited", "bills_credited", "custom_fields", "locations"];
 
 export class ZohoBooksSim {
   orgs = new Map<string, { dc: ZohoDc; org: ZohoOrgSim }>();
@@ -140,6 +140,11 @@ export class ZohoBooksSim {
     const o = this.orgs.get(orgId);
     if (!o || o.dc !== dc || !tok.orgs.includes(orgId)) return json(401, { code: 57, message: "You are not authorized to access this organization" });
     const org = o.org;
+    if (path === "/invoices/pdf") {
+      const invoiceId = url.searchParams.get("invoice_ids") ?? "";
+      if (!org.data.invoices.some((invoice) => invoice.invoice_id === invoiceId)) return json(404, { code: 1002, message: "Invoice does not exist" });
+      return { status: 200, headers: { "content-type": "application/pdf", "x-organization-id": orgId, "x-record-id": invoiceId }, bytes: syntheticAttachment("pdf", invoiceId) };
+    }
     const listPath = Object.keys(LISTS).find((p) => path === p || path.startsWith(`${p}/`));
     if (!listPath) return json(404, { code: 5, message: "Invalid URL" });
     const key = LISTS[listPath];
@@ -148,14 +153,15 @@ export class ZohoBooksSim {
     if (rest.length) {
       const rec = detail && org.data[key].find((x) => x[detail[1]] === rest[0]);
       if (!rec) return json(404, { code: 1002, message: "Record does not exist" });
+      if (rest[1] === "receipt" && key === "expenses") {
+        if (!rec.expense_receipt_name) return json(404, { code: 1002, message: "Receipt does not exist" });
+        const b = syntheticAttachment("jpeg", rest[0]);
+        return { status: 200, headers: { "content-type": "image/jpeg", "x-organization-id": orgId, "x-record-id": rest[0] }, bytes: b };
+      }
       if (rest[1] === "attachment") {
         if (!rec.has_attachment) return json(200, { code: 0, message: "No attachment" });
         const b = syntheticAttachment("jpeg", rest[0]);
         return { status: 200, headers: { "content-type": "image/jpeg", "x-content-sha256": createHash("sha256").update(b).digest("hex") }, bytes: new Uint8Array(b) };
-      }
-      if (url.searchParams.get("accept") === "pdf") {
-        const b = syntheticAttachment("pdf", rest[0]);
-        return { status: 200, headers: { "content-type": "application/pdf" }, bytes: new Uint8Array(b) };
       }
       return { status: 200, headers: { "content-type": "application/json" }, bytes: enc(serialize({ code: 0, message: "success", [detail[0]]: rec })) };
     }

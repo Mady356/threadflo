@@ -2,6 +2,8 @@
 
 **Status:** implemented in revision 3 (migration `003_credential_isolation.sql`), verified by B10–B18 and A22/A24. This closes the gap B10 documented in revision 2. It does **not** make live research ready: see [17](17-live-research-checklist.md).
 
+Current integration hardening adds authenticated account selection, per-request lease/epoch fences, durable deferred retries, observation provenance and CI coverage; see [shared changes](integration/shared-contract-changes.md) and [remaining security exposure](22-oauth-security-hardening.md). The revision-3 evidence below is retained as the original checkpoint.
+
 ## The guarantee
 
 The web process can **seal** credentials but can never **open** them, and it has no database privilege that would let it obtain an envelope. A fully compromised web process (code execution, its environment and its database login) cannot decrypt any stored merchant credential, and cannot make the worker decrypt one for a researcher who lacks the grant.
@@ -130,9 +132,9 @@ Live check on `npm run research:dev` (separate web and worker processes, real `r
 
 1. **Researcher impersonation by a compromised web tier.** The web process authenticates users and sets `research.actor`. A compromised web process can act as any researcher: read their data, queue collection and operations within their grants. It still cannot decrypt credentials, widen grants or act outside existing grants. Closing this needs signed actor assertions verified in the database or worker (e.g. short-lived tokens from the identity provider). Recommended before broad researcher access.
 2. **Worker host compromise** exposes every credential the worker can lease, i.e. any connection with an authorized requester. Mitigate with a dedicated host, a secret store, no inbound access, and egress restricted to approved provider hosts.
-3. **OAuth authorization code in request logs.** The callback URL carries the single-use code, and Next.js/hosting request logs record query strings (observed in local dev). The code is useless without the PKCE verifier (sealed to the worker) and the client secret, and it is consumed within seconds, but logs should still drop query strings for the callback path in the live environment.
+3. **OAuth authorization code in request logs.** The callback URL carries the single-use code, and Next.js/hosting request logs record query strings (observed in local dev). The code is useless without the PKCE verifier (sealed to the worker) and the client secret, and it is consumed within seconds, but logs should still drop query strings for the callback path in the live environment. The development logger now suppresses research callback request URLs; hosted proxy/platform redaction remains unverified and mandatory.
 4. **Submitted API keys pass through web memory** for the duration of one request (unavoidable without client-side sealing). They are not stored, logged or returned. Client-side sealing in the browser is a possible later step.
 5. **Revocation failure** after 5 attempts destroys the envelope and records `failed`; provider-side tokens may remain valid until they expire. The audit row `credentials_destroyed` with `revoke: failed` must trigger manual revocation.
 6. **Refreshed tokens discarded after a disconnect race** are not separately revoked at the provider; they remain valid until expiry. The original credentials are revoked.
-7. **Research tests are not in CI.** `npm run test:research` runs locally only (it needs `initdb`). Adding it to the `isolated-acceptance` job is recommended.
+7. **Research CI coverage added.** `.github/workflows/research-integration.yml` runs disposable PostgreSQL shared/adversarial/provider/worker/browser suites on stacked pull requests. The integration delivery records exact local and remote results; a workflow file by itself is not a passing run.
 8. **The research database itself** is not provisioned anywhere hosted; no hosted migration was applied. Its network policy, backups and key custody are part of [17](17-live-research-checklist.md).

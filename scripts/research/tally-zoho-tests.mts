@@ -4,20 +4,21 @@
  * Writes docs/integrations/research/tally-zoho/evidence/{acceptance,experiments}.json.
  */
 import assert from "node:assert/strict";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { startCluster } from "../security-pg17-harness";
 
-process.env.RESEARCH_CREDENTIAL_KEY ||= randomBytes(32).toString("base64");
+delete process.env.RESEARCH_CREDENTIAL_KEY;
+process.env.RESEARCH_FIXTURE_TESTING = "1";
 process.env.ZOHO_RESEARCH_CLIENT_ID = "synthetic-research-client";
 process.env.ZOHO_RESEARCH_CLIENT_SECRET = "synthetic-research-secret";
 for (const k of ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_DB_URL", "DATABASE_URL"]) delete process.env[k];
 
-const { createResearchPool, migrate, withActor } = await import("../../lib/research/db");
+const { createResearchPool, migrate, withActor, assertLoginRole } = await import("../../lib/research/db");
 await import("../../lib/research/adapters/index");
 const { enqueueRun, workOnce } = await import("../../lib/research/engine");
-const { connectWithCredentials, beginOAuth, completeOAuth, fetchProviderDocument, checkHealth } = await import("../../lib/research/connections");
+const { connectWithCredentials, beginOAuth, completeOAuth, fetchProviderDocument, checkHealth, useWorkerPool: setWorkerPool } = await import("../../lib/research/testing");
 const { runComparison } = await import("../../lib/research/compare");
 const svc = await import("../../lib/research/service");
 const { getAdapter, registerAdapter } = await import("../../lib/research/registry");
@@ -27,8 +28,9 @@ const { MutationBlocked } = await import("../../lib/research/contract");
 const { TallyCompanySim, SyntheticBridgeChannel } = await import("../../lib/research/simulators/tally");
 const { ZohoBooksSim, ZohoOrgSim, zohoTransport, syntheticAttachment } = await import("../../lib/research/simulators/zoho");
 const { createTallyBridgeResearchClient } = await import("../../lib/research/hosts/tally-bridge-client");
-const { ZOHO_READ_SCOPES } = await import("../../lib/research/adapters/zoho");
+const { ZOHO_READ_SCOPES, ZOHO_DATA_CENTRES } = await import("../../lib/research/adapters/zoho");
 const { tallyResearch } = await import("../../lib/research/adapters/tally");
+const { seal, open, connectionBinding } = await import("../../lib/research/sealing");
 const { tallyExperiments, zohoExperiments } = await import("../../lib/research/experiments/tally-zoho");
 
 type R = { id: string; title: string; status: "PASS" | "FAIL"; evidence: string[]; error?: string };
@@ -43,13 +45,18 @@ async function check(id: string, title: string, fn: () => Promise<void>) {
 
 const cluster = await startCluster("research_tally_zoho");
 if (typeof cluster === "string") { console.error(`BLOCKED: ${cluster}`); process.exit(2); }
-const db = createResearchPool(`postgresql://postgres@127.0.0.1:${cluster.port}/research_tally_zoho`, 12);
-const owner = (sql: string, p: unknown[] = []) => db.query(sql, p);
+const urlFor = (user: string) => `postgresql://${user}@127.0.0.1:${cluster.port}/research_tally_zoho`;
+const ownerDb = createResearchPool(urlFor("postgres"), 4);
+const db = createResearchPool(urlFor("research_web"), 12);
+const workerDb = createResearchPool(urlFor("research_collector"), 12);
+setWorkerPool(workerDb);
+const owner = (sql: string, p: unknown[] = []) => ownerDb.query(sql, p);
 const one = async (sql: string, p: unknown[] = []) => (await owner(sql, p)).rows[0];
 let experimentEvidence: unknown = null;
 
 try {
-  await migrate(db);
+  await migrate(ownerDb);
+  await assertLoginRole(db, "web"); await assertLoginRole(workerDb, "worker");
   const researcher = async (ext: string) => (await one(`insert into research.researchers(external_user_id, display_name) values ($1, $1) returning id`, [ext])).id;
   const ALICE = await researcher("alice"), BOB = await researcher("bob"), CAROL = await researcher("carol");
   const tenant = async (label: string, biz: string) => (await one(`insert into research.tenants(label, consent_reference, consent_recorded_at, operational_business_id) values ($1, 'SYNTHETIC', now(), $2) returning id`, [label, biz])).id;
@@ -68,7 +75,7 @@ try {
   bridge.loaded.set("dev-1", co1); bridge.loaded.set("dev-2", co2); bridge.loaded.set("dev-3", co3);
   const bizOf = new Map([[T1, "biz-1"], [T2, "biz-2"]]);
   const localFor = (c: { tenantId: string }) => createTallyBridgeResearchClient(bridge, { operationalBusinessId: bizOf.get(c.tenantId)! });
-  const W = { db, workerId: "w", sleep: async () => undefined, leaseSeconds: 30, localConnector: localFor };
+  const W = { db: workerDb, workerId: "w", sleep: async () => undefined, leaseSeconds: 30, localConnector: localFor };
   const runOf = async (id: string) => one("select * from research.import_runs where id = $1", [id]);
   const dsId = async (conn: string, key: string) => (await one("select id from research.datasets where connection_id = $1 and dataset_key = $2", [conn, key]))?.id;
   /** Drive a run to a terminal state, advancing simulated time across pending waits. */
@@ -103,11 +110,15 @@ try {
   await check("TZ01", "Contract kit: Tally (local connector) and every Zoho data-centre adapter", async () => {
     const k = await runAdapterContract(tallyResearch, { transport: zt, credentials: tallyCreds("erp-1", "dev-1", co1.guid), local: localFor({ tenantId: T1 }), maxPages: 200, maxPendingPolls: 200, sourceFile: join(process.cwd(), "lib/research/adapters/tally.ts") });
     assert.deepEqual(k.failures, []);
-    zoho.tokens.set("kit-token", { dc: "in", orgs: [orgA.orgId], scope: readScope });
-    const z = await runAdapterContract(getAdapter("zoho.books.in"), { transport: zt, credentials: { access_token: "kit-token", scope: readScope }, maxPages: 50, sourceFile: join(process.cwd(), "lib/research/adapters/zoho.ts") });
-    assert.deepEqual(z.failures, []);
-    const dcs = ["in", "com", "eu", "au", "jp", "ca", "sa", "ae"].map((d) => getAdapter(`zoho.books.${d}`).manifest.id);
-    note(`tally: ${k.checks.length} checks; zoho.books.in: ${z.checks.length} checks; ${dcs.length} Zoho data-centre adapters registered and valid`);
+    let zohoChecks = 0;
+    for (const dc of Object.keys(ZOHO_DATA_CENTRES) as Array<keyof typeof ZOHO_DATA_CENTRES>) {
+      const kit = new ZohoBooksSim(), org = new ZohoOrgSim(`60000000000000${Object.keys(ZOHO_DATA_CENTRES).indexOf(dc) + 1}`, `SYNTHETIC ${dc} contract organization`);
+      kit.addOrg(dc, org); kit.tokens.set(`kit-token-${dc}`, { dc, orgs: [org.orgId], scope: readScope });
+      const report = await runAdapterContract(getAdapter(`zoho.books.${dc}`), { transport: zohoTransport(kit), credentials: { access_token: `kit-token-${dc}`, scope: readScope }, maxPages: 50, sourceFile: join(process.cwd(), "lib/research/adapters/zoho.ts") });
+      assert.deepEqual(report.failures, [], `zoho.books.${dc}`);
+      zohoChecks += report.checks.length;
+    }
+    note(`tally: ${k.checks.length} checks; all ${Object.keys(ZOHO_DATA_CENTRES).length} Zoho data-centre adapters pass ${zohoChecks} full contract checks`);
   });
 
   await check("TZ02", "Tally connect and full collection preserves native nested allocations, identifiers and decimals", async () => {
@@ -212,9 +223,15 @@ try {
     // A rogue adapter that submits a write task fails its run; no plan is enqueued.
     registerAdapter({ ...tallyResearch, manifest: { ...tallyResearch.manifest, id: "tally.rogue" }, async fetchPage(ctx: any) { await ctx.local.submit({ kind: "tally.post_voucher", idempotencyKey: "k", payload: {} }); return { records: [], nextCursor: null }; } } as any);
     await owner(`insert into research.connections(tenant_id, provider, adapter_version, contract_version, external_account_id, display_name, auth_method, credential_ciphertext, created_by) select tenant_id, 'tally.rogue', '1', '1', 'rogue', 'rogue', 'local_device', credential_ciphertext, created_by from research.connections where id = $1`, [tallyConn]);
-    const rc = (await one("select id from research.connections where provider = 'tally.rogue'")).id;
-    const r = await collect(ALICE, rc, "ledgers");
+    const rogue = await one("select * from research.connections where provider = 'tally.rogue'");
+    const source = await one("select * from research.connections where id = $1", [tallyConn]);
+    // The fixture owner rebinds its synthetic envelope so this regression reaches
+    // the task guard. A copied revision-3 envelope would fail earlier and could
+    // conceal a broken task allowlist behind a credential_unreadable result.
+    await owner("update research.connections set credential_ciphertext = $2 where id = $1", [rogue.id, seal(open(source.credential_ciphertext, connectionBinding(source)), connectionBinding(rogue))]);
+    const r = await collect(ALICE, rogue.id, "ledgers");
     assert.equal(r.status, "failed");
+    assert.ok(r.issues.some((issue: { code: string }) => issue.code === "mutation_blocked"), "the undeclared write task is rejected by the worker guard");
     assert.equal(bridge.plansSeen.length, plans);
     assert.ok(bridge.plansSeen.every((p) => p.operation === "get_shop_data" && p.direction === "pull" && /<TALLYREQUEST>Export<\/TALLYREQUEST>/.test(String((p.instruction as any).body)) && (p.instruction as any).expectedCompanyGuid));
     note(`${attempts.length} write/injection attempts refused at the host client; rogue adapter run failed; all ${bridge.plansSeen.length} plans that ever reached Bridge were read-only get_shop_data Export collections pinned to a company GUID`);
@@ -236,7 +253,7 @@ try {
     const { run } = await enqueueRun(db, ALICE, { connectionId: tallyConn, dataset: "units", mode: "full" });
     for (let i = 0; i < 4; i++) { await workOnce(W as any); await owner("update research.import_runs set next_attempt_at = now() where id = $1 and status = 'queued'", [run.id]); }
     const off = await runOf(run.id);
-    assert.ok(off.issues.some((i: any) => i.code === "transient_retry"), "offline device → transient retry");
+    assert.ok(off.issues.some((i: any) => i.code === "provider_retry_deferred" && i.reason === "transient"), "offline device → transient retry");
     bridge.fault = null;
     assert.equal((await finish(run.id)).status, "completed");
     assert.equal((await one("select last_complete_run_id from research.datasets where id = $1", [await dsId(tallyConn, "vouchers")])).last_complete_run_id, split.id);
@@ -251,7 +268,7 @@ try {
     const { run } = await enqueueRun(db, ALICE, { connectionId: tallyConn, dataset: "vouchers", mode: "full" });
     const st = await finish(run.id, { pageSize: 30, onPage: async () => { if (!touched) { touched = true; co1.alterObject("Voucher", "syn-vch-rct-002", { NARRATION: "Edited during scan" }); } } });
     assert.equal(st.status, "partially_completed", JSON.stringify(st.issues));
-    assert.ok(st.issues.some((i: any) => i.code === "unexpected_termination"));
+    assert.ok(st.issues.some((i: any) => i.code === "source_changed_during_scan"));
     assert.equal((await one("select last_complete_run_id from research.datasets where id = $1", [vds])).last_complete_run_id, before, "changed scan never becomes the complete set");
     co1.deleteObject("Voucher", "syn-vch-jv-salary");
     const clean = await collect(ALICE, tallyConn, "vouchers");
@@ -275,9 +292,12 @@ try {
     zoho.grant("c-dom", "in", [orgA.orgId], readScope); zoho.returnApiDomain = "https://www.zohoapis.com";
     await assert.rejects(zohoConnect(ALICE, T1, "zoho.books.in", "c-dom"), /another Zoho data centre/);
     zoho.returnApiDomain = undefined;
-    // Several organizations in one grant are refused rather than guessed.
+    // Several authenticated organizations require an explicit worker-backed choice.
     zoho.grant("c-multi", "in", [orgA.orgId, orgB.orgId], readScope);
-    await assert.rejects(zohoConnect(ALICE, T1, "zoho.books.in", "c-multi"), /several organizations/);
+    const multi = await zohoConnect(ALICE, T1, "zoho.books.in", "c-multi");
+    assert.equal(multi.status, "account_selection_required");
+    assert.deepEqual(multi.accountSelection.choices.map((choice: { externalAccountId: string }) => choice.externalAccountId).sort(), [orgA.orgId, orgB.orgId].sort());
+    assert.equal((await one("select count(*)::int n from research.connections where provider like 'zoho.%'")).n, 1, "no organization was silently selected");
     // Write-capable or full-access grants.
     for (const extra of ["ZohoBooks.invoices.CREATE", "ZohoBooks.fullaccess.all", "ZohoBooks.bills.DELETE"]) {
       zoho.grant(`c-${extra}`, "in", [orgB.orgId], `${readScope},${extra}`);
@@ -297,7 +317,7 @@ try {
     for (const g of grants) g.orgs = [orgA.orgId];
     assert.equal(h.ok, false);
     await owner("update research.connections set status = 'active' where id = $1", [zohoConn]);
-    note("cross-DC code and api_domain refused; multi-org grant refused; CREATE/DELETE/full-access grants refused and nothing stored; India client cannot reach .com, undeclared query names, POST or email endpoints; lost organization access flagged by health check");
+    note("cross-DC code and api_domain refused; multi-org grant requires explicit authenticated account choice; CREATE/DELETE/full-access grants refused and nothing stored; India client cannot reach .com, undeclared query names, POST or email endpoints; lost organization access flagged by health check");
   });
 
   await check("TZ09", "Zoho collection: pagination, rate limits, retries, expired credentials, ranges", async () => {
@@ -361,6 +381,11 @@ try {
     const p = await fetchProviderDocument(db, ALICE, inv, zt);
     assert.equal(a!.sha256, createHash("sha256").update(syntheticAttachment("jpeg", "4600000000009001")).digest("hex"));
     assert.equal(p!.sha256, createHash("sha256").update(syntheticAttachment("pdf", "4600000000005001")).digest("hex"));
+    const expense = (await one(`select id from research.source_records where external_id = '460000000001101'`)).id;
+    const receipt = await fetchProviderDocument(db, ALICE, expense, zt);
+    assert.equal(receipt!.sha256, createHash("sha256").update(syntheticAttachment("jpeg", "460000000001101")).digest("hex"));
+    const receiptBytes = await svc.downloadDocument(db, ALICE, receipt!.documentId);
+    assert.equal(Buffer.compare(Buffer.from(receiptBytes.content), syntheticAttachment("jpeg", "460000000001101")), 0);
     const docs = await svc.listDocuments(db, ALICE, T1);
     assert.ok(docs.some((d: any) => d.filename.endsWith("-original-attachment.jpg") && d.media_type === "image/jpeg"));
     assert.ok(docs.some((d: any) => d.filename.endsWith("-provider-generated.pdf")));
@@ -418,15 +443,31 @@ try {
     assert.deepEqual(pub, ["research_migrations"]);
     const src = readFileSync(join(process.cwd(), "lib/research/hosts/tally-bridge-client.ts"), "utf8");
     const imports = [...src.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]);
-    assert.deepEqual(imports.filter((i) => i.startsWith("@/")).sort(), ["@/lib/bridge/erp/connector", "@/lib/bridge/erp/tally-shop", "@/lib/bridge/types"]);
+    assert.deepEqual(imports.filter((i) => i.startsWith("@/")).sort(), ["@/lib/bridge/erp/tally-research-task", "@/lib/bridge/erp/tally-shop"]);
     const shop = readFileSync(join(process.cwd(), "lib/bridge/erp/tally-shop.ts"), "utf8") + readFileSync(join(process.cwd(), "lib/bridge/erp/xml.ts"), "utf8");
     assert.ok(!/supabase|from\s+["']pg["']|\bfetch\(|getBridgeStore|from\s+["']\.\.?\/(store|service|context)["']/.test(shop), "reused Bridge modules are pure (no store, database or network)");
     for (const f of ["lib/research/adapters/tally.ts", "lib/research/adapters/zoho.ts"]) assert.ok(!/@\/lib\/(bridge|supabase|integrations)|from\s+["']pg["']|\bfetch\(/.test(readFileSync(join(process.cwd(), f), "utf8")), f);
     assert.ok(!/posting|post_|enqueue.*(sales|purchase|financial)/i.test(src.replace(/no activation[^\n]*/gi, "")), "host client references no posting path");
     note("research DB holds only research schema; host client imports only the pure Export builder/parser and types; adapters import nothing operational; no posting path referenced");
   });
+  await check("TZ15", "Tally cursors cannot relay another tenant or relabel Bridge work", async () => {
+    const task = { kind: "tally.read_collection", idempotencyKey: "status-binding", payload: { erpConnectionId: "erp-3", deviceId: "dev-3", companyGuid: co3.guid, dataset: "vouchers", from: 0, to: 100, asOf: "2026-03-31" } };
+    const legitimate = localFor({ tenantId: T2 });
+    const taskId = (await legitimate.submit(task)).taskId;
+    assert.match((await localFor({ tenantId: T1 }).status(taskId)).error ?? "", /scope_mismatch/);
+    const [jobId] = taskId.split(".");
+    const forged = (patch: Record<string, unknown>) => `${jobId}.${Buffer.from(JSON.stringify({ kind: task.kind, payload: { ...task.payload, ...patch } })).toString("base64url")}`;
+    for (const patch of [{ deviceId: "dev-1" }, { companyGuid: co1.guid }, { erpConnectionId: "erp-1" }, { to: 99 }]) {
+      assert.equal((await legitimate.status(forged(patch))).state, "failed");
+    }
+    assert.equal((await legitimate.status(taskId)).state, "queued");
+    assert.equal((await legitimate.status(taskId)).state, "done");
+    note("The cursor is checked against both the host business and the exact Bridge-owned task before any result can be read.");
+  });
+
 } finally {
-  await db.end().catch(() => undefined);
+  setWorkerPool(null);
+  await Promise.all([db.end(), workerDb.end(), ownerDb.end()]);
   await cluster.stop();
   const dir = join(process.cwd(), "docs/integrations/research/tally-zoho/evidence");
   mkdirSync(dir, { recursive: true });

@@ -17,7 +17,7 @@
 
 ### A. Environment approval (security owner)
 - [ ] Research database provisioned per the table; network policy reviewed.
-- [ ] Migration 001–003 applied by the owner from the operator host (not from CI or a laptop session shared with other work).
+- [ ] Available research migrations 001–003, 005 and 006 applied by the owner from the operator host (not from CI or a laptop session shared with other work).
 - [ ] `check-isolation` passes; output attached.
 - [ ] Worker host hardened; egress allow-list lists only the providers in scope.
 - [ ] Key pair generated on the worker host; offline backup location and custodians recorded; rotation date set.
@@ -27,6 +27,7 @@
 - [ ] Named researchers created with `research:admin add-researcher`, each mapped to a Threadflo account with MFA.
 - [ ] Grants issued per tenant with the minimum scopes, a reason, `granted-by`, and an **expiry date**. No standing `sensitive` or `delete` scope.
 - [ ] Grant reviews scheduled (at least monthly); revocation tested once (`research:admin revoke`, B12 behaviour observed).
+- [ ] Export grants explicitly approved as permission to view raw original documents, including personal/financial content; raw originals currently require read + export and do not additionally require sensitive. Review a document-specific/sensitive database policy before broad access; masked report exports do not sanitize originals.
 - [ ] Mitigation for [15, risk 1](15-credential-isolation.md#remaining-risks-not-closed-by-this-work) (web-tier impersonation) accepted in writing or implemented.
 
 ### C. Provider-specific security review (per provider, reviewer other than the adapter author)
@@ -47,3 +48,10 @@
 - [ ] Worker configured with `RESEARCH_LIVE_MODE=authorized`, the same `RESEARCH_LIVE_AUTHORIZATION_REF`, and `RESEARCH_LIVE_PROVIDERS=<reviewed ids>`.
 - [ ] First connection observed end to end; audit log reviewed.
 - [ ] Closing procedure documented: `research:admin live-withdraw` plus removal of the worker variables stops new and queued provider work (B16).
+
+
+## Integration-candidate security review
+
+[22 OAuth security hardening](22-oauth-security-hardening.md) records authenticated account selection, reauthorization account/epoch binding, per-operation lease and disconnect fences, bounded durable retries, pending grant expiry and rotation, and the exact remaining exposures. Before live approval, independently resolve or explicitly approve each of: web-tier researcher impersonation for database reads and collector delegation; callback query strings in infrastructure logs; abandoned/failed grants and refresh/disconnect token cleanup; provider grant rotation across workers/tenants; original-document privileges; and dedicated worker secret custody. A single fixture worker is not evidence of safe concurrent live token rotation.
+
+- [ ] Review source-evidence origin privileges: `research_app` retains grant-scoped evidence/checkpoint INSERT capabilities for the existing foundation/upload workflow. A compromised web login can add fabricated evidence as an impersonated granted researcher even though it cannot decrypt stored credentials. Enforce collector-only native provider evidence creation, preserving explicitly authorized user uploads, before treating evidence as independently attested. See [doc 22](22-oauth-security-hardening.md).

@@ -7,6 +7,8 @@ try { publicStorageHost = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || '').ho
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   devIndicators: false,
+  // OAuth codes must not enter development request logs; hosted proxy redaction remains a live-access gate.
+  logging: { incomingRequests: { ignore: [/^\/api\/internal\/research(?:[/?]|$)/] } },
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // Dev is served as localhost; Playwright uses 127.0.0.1. Allow that origin
   // so /_next assets are not treated as cross-origin.

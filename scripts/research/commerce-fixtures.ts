@@ -178,7 +178,7 @@ export class CommerceFixtures {
     if (this.rateLimited) return json({}, 429, { "retry-after": "2" });
     let rows = razorRows[path];
     if (!rows) return json({}, 404);
-    if (this.unifiedScenario && unifiedRazorRows[path]) rows = rows.concat(unifiedRazorRows[path]);
+    if (this.unifiedScenario) rows = rows.concat(unifiedRazorRows(path, this.edited));
     const params = url.searchParams;
     if (path === "/v1/settlements/recon/combined" && ["year", "month", "day"].map((key) => params.get(key)).join("-") !== settlementDay) rows = [];
     if (params.has("from")) rows = rows.filter((row) => Number(row.created_at) >= Number(params.get("from")) && Number(row.created_at) <= Number(params.get("to")));

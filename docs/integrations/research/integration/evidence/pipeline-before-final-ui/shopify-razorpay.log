@@ -1,0 +1,22 @@
+PASS CommerceFixtures restart, source edit, generation validation and durable Razorpay revocation
+PASS opt-in commerce scenario retains explicit, ambiguous and missing references
+PASS adapter contract shopify.research 23
+PASS adapter contract razorpay.research 15
+PASS endpoint, authorization, pagination, range, partial and fault checks
+E01 BLOCKED merchant | 2 distinct provider variants and supplier-scoped products, 1 SKU and 1 barcode populated. Large native ID round-trips.
+E02 BLOCKED merchant | Image reference, description and merchant-supplied cotton claim preserved. No image rights or material verification inferred.
+E03 BLOCKED merchant | Two locations. Warehouse observes 12 on hand, 7 available, 3 committed and 2 reserved. Untracked inventory stays distinct.
+E04 BLOCKED merchant | Twelve paged historical lines, original quantity 3/current 2 on the edited line, one cancellation and two separate fulfillments.
+E05 BLOCKED merchant | Two typed amount, currency and time corroborated candidates for one order. Two indistinguishable receipt candidates stay ambiguous. COD and direct payment stay separate.
+E06 BLOCKED merchant | Four attempts, two failed and two captured. Captured INR 799.50 against INR 950.00 requested; one capture is smaller than its Shopify authorization. JPY and KWD exponents verified in fixtures.
+E07 BLOCKED merchant | Five entries. INR 799.50 gross − 50.00 refunds − 18.86 tax-inclusive fees + 1.00 adjustment = 731.64 net. Net credits less debits give the same result. Deducting tax twice gives 728.76.
+E08 BLOCKED merchant | Two return units requested, one refund line without restocking, two processed partial gateway refunds, one pending and one failed. Physical receipt remains unknown.
+E09 BLOCKED merchant | Two Shopify orders share one shop-scoped customer reference. Contact fields and person-level inference are excluded.
+E10 BLOCKED merchant | Two checkout observations with one completed flag and one repeated synthetic customer reference. Order recovery joins and unmet demand are unproven.
+E11 BLOCKED merchant | One ready Shopify order journey with a first-visit UTM campaign, direct last visit and a separate not-ready journey. No causal attribution.
+E12 BLOCKED merchant | INR 20.00 item and INR 10.00 shipping allocations reference separate order application indexes. Promotion definitions stay separate from observed use.
+E13 BLOCKED merchant | Fixture fee invoice and settlement deductions share INR 18.86 of cost evidence. The PDF checksum is verified separately.
+E14 BLOCKED merchant | Five channel collections observed, including a QR-to-payment relationship. The invoice links a Shopify-independent payment. POS collection and partner entitlements remain unverified.
+E15 BLOCKED merchant | Two observed order versions retain the same order and line IDs across an edit. Unobserved changes cannot be reconstructed.
+PASS unified Razorpay partial refund creates one payment revision across repeated collection
+PASS worker lifecycle, imports, versions, masking and original upload (disposable cluster)

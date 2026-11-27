@@ -1,8 +1,9 @@
 import type { Tx } from "./db";
 import { COMPLETENESS_RANK, InvalidProviderResponse, type SourceRecordInput } from "./contract";
-import { canonicalJson, changedPaths, sha256 } from "./json";
+import { canonicalJson, changedPaths, isPlainObject, sha256 } from "./json";
 
 export const MAX_RECORD_BYTES = 2 * 1024 * 1024;
+export const MAX_OBSERVATION_METADATA_BYTES = 128 * 1024;
 
 export interface PersistScope {
   tenantId: string;
@@ -32,6 +33,8 @@ export function validateRecord(r: SourceRecordInput) {
   if (typeof r.objectType !== "string" || !r.objectType) throw new InvalidProviderResponse("record objectType is required");
   if (!(r.completeness in COMPLETENESS_RANK)) throw new InvalidProviderResponse(`unknown completeness ${String(r.completeness)}`);
   if (r.payload === undefined) throw new InvalidProviderResponse("record payload is required");
+  if (r.provenance !== undefined && !isPlainObject(r.provenance)) throw new InvalidProviderResponse("record provenance must be an object");
+  if (r.sourceVersion !== undefined && (typeof r.sourceVersion !== "string" || r.sourceVersion.length > 1000)) throw new InvalidProviderResponse("sourceVersion must be a string of at most 1000 characters");
 }
 
 /**
@@ -50,7 +53,12 @@ export async function persistRecords(tx: Tx, scope: PersistScope, inputs: Source
     validateRecord(r);
     const text = canonicalJson(r.payload);
     if (Buffer.byteLength(text) > MAX_RECORD_BYTES) throw new InvalidProviderResponse(`record ${r.externalId} exceeds ${MAX_RECORD_BYTES} bytes`);
-    return { r, text, hash: sha256(text), rank: COMPLETENESS_RANK[r.completeness], updated: ts(r.sourceUpdatedAt), created: ts(r.sourceCreatedAt) };
+    const updated = ts(r.sourceUpdatedAt), created = ts(r.sourceCreatedAt);
+    const metadata = { provenance: r.provenance ?? {}, api_version: scope.apiVersion ?? null, source_version: r.sourceVersion ?? null, source_created_at: created, source_updated_at: updated };
+    const metadataText = canonicalJson(metadata);
+    if (Buffer.byteLength(metadataText) > MAX_OBSERVATION_METADATA_BYTES) throw new InvalidProviderResponse("observation collection metadata exceeds 128 KiB");
+    return { r, text, hash: sha256(text), rank: COMPLETENESS_RANK[r.completeness], updated, created,
+      observation: { ...metadata, metadata_hash: sha256(metadataText), metadata_state: "captured" } };
   });
 
   const keys = [...new Map(prepared.map((p) => [`${p.r.objectType}\u0000${p.r.externalId}`, p])).values()];
@@ -80,7 +88,7 @@ export async function persistRecords(tx: Tx, scope: PersistScope, inputs: Source
   const current = new Map<string, any>(recs.map((r) => [r.id, versions.find((v) => v.id === r.current_version_id) ?? null]));
 
   const newVersions: any[] = [];
-  const observations: Array<[string, string]> = [];
+  const observations: Array<{ record_id: string; version_id: string; provenance: Record<string, unknown>; api_version: string | null; source_version: string | null; source_created_at: string | null; source_updated_at: string | null; metadata_hash: string; metadata_state: string }> = [];
   type Upd = { current: string | null; state?: { s: string; v: string } };
   const recordUpdates = new Map<string, Upd>();
 
@@ -98,7 +106,7 @@ export async function persistRecords(tx: Tx, scope: PersistScope, inputs: Source
     const existing = latestTier && latestTier.payload_hash === p.hash && latestTier.source_state === state ? latestTier
       : isOld ? sameTier.find((v) => v.payload_hash === p.hash && v.source_state === state) : undefined;
     if (existing) {
-      observations.push([rec.id, existing.id]);
+      observations.push({ record_id: rec.id, version_id: existing.id, ...p.observation });
       result.unchanged++;
       continue;
     }
@@ -123,12 +131,12 @@ export async function persistRecords(tx: Tx, scope: PersistScope, inputs: Source
       changed_paths: prevPayload === undefined ? null : changedPaths(prevPayload, p.r.payload),
       previous_version_id: latestTier?.id ?? null,
       out_of_order: isOld,
-      provenance: JSON.stringify(p.r.provenance ?? {}),
+      provenance: canonicalJson(p.r.provenance ?? {}),
     };
     newVersions.push(v);
     list.push({ ...v, value: p.r.payload });
     hist.set(rec.id, list);
-    observations.push([rec.id, v.id]);
+    observations.push({ record_id: rec.id, version_id: v.id, ...p.observation });
     result.versionsCreated++;
     if (isOld) result.outOfOrder++;
 
@@ -152,9 +160,11 @@ export async function persistRecords(tx: Tx, scope: PersistScope, inputs: Source
     );
   }
   await tx.query(
-    `insert into research.record_observations(tenant_id, record_id, version_id, run_id)
-     select $1, r, v, $2 from unnest($3::uuid[], $4::uuid[]) as u(r, v) on conflict (version_id, run_id) do nothing`,
-    [scope.tenantId, scope.runId, observations.map((o) => o[0]), observations.map((o) => o[1])],
+    `insert into research.record_observations(tenant_id, record_id, version_id, run_id, provenance, api_version, source_version, source_created_at, source_updated_at, metadata_hash, metadata_state)
+     select $1, x.record_id, x.version_id, $2, x.provenance, x.api_version, x.source_version, x.source_created_at, x.source_updated_at, x.metadata_hash, x.metadata_state
+       from jsonb_to_recordset($3::jsonb) as x(record_id uuid, version_id uuid, provenance jsonb, api_version text, source_version text, source_created_at timestamptz, source_updated_at timestamptz, metadata_hash text, metadata_state text)
+     on conflict (version_id, run_id, metadata_hash) do nothing`,
+    [scope.tenantId, scope.runId, canonicalJson(observations)],
   );
   // One update per page: provenance for every record seen, plus current/state pointers where they moved.
   const all = recs.map((r) => [r.id, recordUpdates.get(r.id)] as const);

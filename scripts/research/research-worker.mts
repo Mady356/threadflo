@@ -6,7 +6,7 @@
  */
 const { createResearchPool, verifyStore, assertLoginRole } = await import("../../lib/research/db");
 await import("../../lib/research/adapters/index");
-const { drain } = await import("../../lib/research/engine");
+const { drain, CheckpointInterrupted } = await import("../../lib/research/engine");
 const { drainOps } = await import("../../lib/research/operations");
 const { pinnedHttpsTransport } = await import("../../lib/research/http");
 const { workerKeys, keyIdOf, parsePublicKey } = await import("../../lib/research/sealing");
@@ -15,7 +15,7 @@ const { localSimulatorMode, liveStatus } = await import("../../lib/research/gate
 if (process.env.RESEARCH_FIXTURE_TESTING) throw new Error("RESEARCH_FIXTURE_TESTING is for test harnesses only; the worker refuses to start with it");
 const fixtureWorker = localSimulatorMode();
 const once = process.argv.includes("--once");
-const concurrency = Math.min(8, Number(process.env.RESEARCH_WORKER_CONCURRENCY || 2));
+const concurrency = Math.min(8, Number(process.env.RESEARCH_WORKER_CONCURRENCY || 1));
 const db = createResearchPool(process.env.RESEARCH_WORKER_DATABASE_URL);
 await verifyStore(db);
 await assertLoginRole(db, "worker");
@@ -25,27 +25,38 @@ if (process.env.RESEARCH_CREDENTIAL_PUBLIC_KEY && keyIdOf(parsePublicKey(process
 console.log(`[research-worker] sealing key ${keys.current} (${keys.keys.size - 1} retained for rotation); live research: ${liveStatus().reason}`);
 
 let transport = pinnedHttpsTransport;
-if (process.env.RESEARCH_SIMULATORS === "1" && process.env.NODE_ENV !== "production") {
-  const { StorefrontSim, LedgerSim, simulatorTransport, applyDevFaults } = await import("../../lib/research/simulators/index");
-  const storefront = new StorefrontSim(), ledger = new LedgerSim();
-  const inner = simulatorTransport({ storefront, ledger });
-  const { createLogisticsFixtureTransport } = await import("../../lib/research/simulators/logistics");
-  const logistics = createLogisticsFixtureTransport();
-  const { CommerceFixtures, isCommerceFixtureHost } = await import("./commerce-fixtures");
-  const commerce = new CommerceFixtures();
-  transport = async (req, limits) => {
-    if (logistics.handles(req.url)) return logistics.transport(req, limits);
-    if (fixtureWorker && isCommerceFixtureHost(new URL(req.url).hostname)) return commerce.transport(req, limits);
-    storefront.codes.add("synthetic-auth-code"); applyDevFaults(storefront, ledger); return inner(req, limits);
-  };
-  console.log("[research-worker] SYNTHETIC simulators active (development only)");
+const { WorkerConnectorRegistry } = await import("../../lib/research/local-connectors");
+let connectors = new WorkerConnectorRegistry();
+if (process.env.RESEARCH_SIMULATORS === "1") {
+  if (!fixtureWorker) throw new Error("Synthetic fixtures require non-hosted development with a loopback research database");
+  const { acquireFixtureWorkerLock } = await import("../../lib/research/simulators/worker-lock");
+  const { join } = await import("node:path");
+  const releaseFixtureLock = acquireFixtureWorkerLock(process.env.RESEARCH_FIXTURE_STATE_FILE ?? join(process.cwd(), ".research-dev", "fixture-state.json"));
+  process.once("exit", releaseFixtureLock);
+  const { createDevelopmentFixtures } = await import("../../lib/research/simulators/development");
+  const fixtures = createDevelopmentFixtures();
+  transport = fixtures.transport;
+  connectors = fixtures.connectors;
+  console.log(`[research-worker] SYNTHETIC fixture registrations: ${fixtures.registry.registrations().map((r) => r.provider).filter((v, i, a) => a.indexOf(v) === i).join(", ")}; no network fallback`);
 }
+// A live BridgeReadChannel is registered only after its independent provider/Bridge review.
+// Until then, local connector selection outside fixtures fails closed through the empty registry.
+
+const localConnector = connectors.resolver(db);
+const onPage = fixtureWorker ? async () => {
+  // Local synthetic fault control only. This runs after the page+checkpoint transaction commits.
+  try {
+    const { readFileSync } = await import("node:fs");
+    const faults = JSON.parse(readFileSync(process.env.RESEARCH_DEV_FAULTS_FILE ?? "", "utf8"));
+    if (faults.scenario?.interruptAfterCheckpoint === true) throw new CheckpointInterrupted("Synthetic interruption after a durable checkpoint");
+  } catch (error) { if (error instanceof CheckpointInterrupted) throw error; }
+} : undefined;
 const ac = new AbortController();
 for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => { console.log("[research-worker] stopping; leased work resumes after lease expiry"); ac.abort(); });
 let lastRetention = 0;
 while (!ac.signal.aborted) {
-  for (const r of await drainOps({ db, workerId: `ops-${process.pid}`, transport, keys })) console.log(`[research-worker] operation ${r.opId} (${r.kind}) → ${r.status}`);
-  const results = await drain({ db, workerId: `worker-${process.pid}`, transport, concurrency, signal: ac.signal, leaseSeconds: 60, keys });
+  for (const r of await drainOps({ db, workerId: `ops-${process.pid}`, transport, keys, localConnector })) console.log(`[research-worker] operation ${r.opId} (${r.kind}) → ${r.status}`);
+  const results = await drain({ db, workerId: `worker-${process.pid}`, transport, localConnector, onPage, concurrency, signal: ac.signal, leaseSeconds: 60, keys });
   for (const r of results) console.log(`[research-worker] run ${r.runId} → ${r.status}`);
   if (Date.now() - lastRetention > 3_600_000) {
     lastRetention = Date.now();

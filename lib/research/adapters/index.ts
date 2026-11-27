@@ -1,5 +1,6 @@
 // The adapter list. Provider agents add one import + register line here and touch nothing else in lib/research.
 import { registerAdapter } from "../registry";
+import { metaAds } from "./meta-ads";
 import { fileUpload } from "./file-upload";
 import { syntheticLedger } from "./synthetic-ledger";
 import { shopify } from "./shopify";
@@ -11,6 +12,7 @@ import { tallyResearch } from "./tally";
 import { zohoResearchAdapters } from "./zoho";
 
 registerAdapter(fileUpload);
+registerAdapter(metaAds);
 registerAdapter(shiprocket);
 registerAdapter(delhivery);
 registerAdapter(tallyResearch);

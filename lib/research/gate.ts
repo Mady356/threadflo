@@ -39,7 +39,11 @@ export const fixtureTesting = (env: NodeJS.ProcessEnv = process.env) =>
     !env.VERCEL_ENV && !env.VERCEL_GIT_PULL_REQUEST_ID && liveStatus(env).live === false);
 
 export function assertProviderPermitted(manifest: Pick<AdapterManifest, "id" | "synthetic">, env: NodeJS.ProcessEnv = process.env) {
-  if (manifest.synthetic === true || fixtureTesting(env)) return;
+  if (manifest.synthetic === true) {
+    if (env.NODE_ENV === "production" || env.VERCEL_ENV || env.VERCEL_GIT_PULL_REQUEST_ID) throw refused("synthetic provider access is local development only");
+    return;
+  }
+  if (fixtureTesting(env)) return;
   const s = liveStatus(env);
   if (!s.live) throw refused(s.reason);
   const allowed = (env.RESEARCH_LIVE_PROVIDERS ?? "").split(",").map((p) => p.trim()).filter(Boolean);

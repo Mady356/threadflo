@@ -1,0 +1,28 @@
+
+> satvaseekr-os@0.1.0 test:integration:operational
+> node --import tsx scripts/integration-operational-regression-tests.ts
+
+RUN npm run test:production on full canonical migration chain (disposable PG17)
+
+> satvaseekr-os@0.1.0 test:production
+> node --import tsx scripts/production-workspace-tests.ts
+
+PASS: single transformation receipt, pending availability, shortage retained for review, exact-row cost finalization and replay without duplicate records
+PASS A: 20 sent, partial receipts, held acceptance, charges, separate allocated payment
+PASS B: different-worker rework, stale accept rejection, no duplicated output/charge
+PASS C: mixed units, 9 accepted/1 held, explicit reservation, cumulative reconciliation, no duplicate delta
+PASS D/E: move, concurrent stock lock, duplicate replay, changed-payload rejection, lost-response status recovery
+PASS E: restricted user branch access, payment denial, cross-tenant denial
+PASS E+: worker deduplication, concurrent receipt and hold decisions, loss review without write-off, moved hold location, additional issue
+{"entity":"00000000-0000-4000-8000-000000000004","job":"4f5e7472-0582-41d8-9ad3-63f8dced4790","transformation":"7bbbe07e-499b-4b2e-a8f1-53209a6b9bfb","heldOnly":"261d82d0-f1cb-4cf7-b84d-877de3729d71","issued":"5fc20206-664d-40c2-9789-a415ca638982","location":"fd915a3f-bd9e-4f4e-b59c-3ae291f4ff39","destination":"76905e3f-f535-4e4d-814f-7782afe17e75"}
+RUN npm run test:sales:connected on full canonical migration chain (disposable PG17)
+
+> satvaseekr-os@0.1.0 test:sales:connected
+> node --import tsx scripts/sales-connected-tests.ts
+
+PASS connected Sales scope: missing authoritative membership, foreign actor/customer, explicit owner branch denial and ungranted Sales branch all refused atomically; provisioned owner and branch-granted Sales employee accepted.
+PASS wholesale quantity/rate → bank-transfer deposit → later balance payment → collection
+PASS: equal/cheaper exchange with explicit residual credit/refund; concurrent last-piece sale, partial handover and competing return; cross-business and revoked-location reads.
+PASS C/E: atomic 6900 return + 12400 replacement + 5500 receipt, duplicate exchange, no duplicate credit, unpaid-original rejection, stockout rollback.
+PASS: counter sale; manual alteration checkout/status/collection without Production jobs; historical linked Sales/Production collection/payment; no free customer stock; anonymous likes/no-purchase; payload-bound retry; original-value held refund.
+{"entity":"20000000-0000-4000-8000-000000000004","location":"20000000-0000-4000-8000-000000000005","counter":"c098fa51-187c-4427-83ed-b8c85f52d71d","mixed":"4a8b9f07-a13e-44f2-a9e4-e826c2670e9d","work":"a625898a-28bf-4d95-b5bf-2740c4d3408e"}

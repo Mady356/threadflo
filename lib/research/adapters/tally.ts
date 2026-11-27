@@ -9,7 +9,7 @@
  *   1. read_summary   → native count, highest MasterID, sum of AlterIDs (the "before" fingerprint)
  *   2. read_collection over MasterID windows (≤ pageSize; halved on an oversized reply)
  *   3. read_summary   → "after" fingerprint. Any difference means the source changed during the scan:
- *                       the run ends with hasMore (a gap) so it can never become the complete evidence set.
+ *                       sourceChanged marks the run incomplete, preserving the previous complete evidence set.
  * Parent-scoped datasets (bills per ledger, batches per item) are read whole per parent GUID.
  */
 import {
@@ -137,8 +137,8 @@ async function flatPage(ctx: AdapterContext, req: PageRequest, f: Flat): Promise
     if (r === "oversized") throw new InvalidProviderResponse("summary reply oversized");
     const end = r.result as Summary;
     const changed = end.count !== c.start.count || end.maxId !== c.start.maxId || end.versionTotal !== c.start.versionTotal;
-    // A changed fingerprint is reported as "provider has more" so the engine records a gap; the run cannot become a complete evidence set.
-    return { records: [], nextCursor: null, expectedTotal: c.start.count, ...(changed ? { hasMore: true } : {}) };
+    return { records: [], nextCursor: null, expectedTotal: c.start.count,
+      ...(changed ? { sourceChanged: { reason: "Tally count, MasterID or AlterID fingerprint changed during this scan" } } : {}) };
   }
   throw new InvalidProviderResponse("unknown Tally cursor state");
 }

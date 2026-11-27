@@ -1,7 +1,7 @@
 import { withActor, type Db, type Tx } from "./db";
 import { AccessDenied, ResearchError } from "./contract";
 import { canonicalJson, getPath, RawNumber } from "./json";
-import { isSensitiveValue, pathIsSensitive, redactValue } from "./sensitive";
+import { isSensitiveValue, pathIsSensitive, redactValue, type IdentifierSemantics } from "./sensitive";
 export { pathIsSensitive };
 import { getAdapter } from "./registry";
 import { audit } from "./audit";
@@ -61,6 +61,7 @@ function validate(c: CompareConfig) {
 }
 
 const declaredFor = (provider: string) => { try { return getAdapter(provider).manifest.sensitivePaths; } catch { return []; } };
+const identifiersFor = (provider: string): IdentifierSemantics => { try { return getAdapter(provider).manifest.identifierSemantics ?? []; } catch { return []; } };
 
 export async function runComparison(db: Db, actor: string, config: CompareConfig) {
   validate(config);
@@ -87,8 +88,8 @@ export async function runComparison(db: Db, actor: string, config: CompareConfig
       fields: (config.fields ?? []).map((f) => pathIsSensitive(f.left, dl) || pathIsSensitive(f.right, dr)),
     };
     // Filtering by a sensitive value is a lookup oracle; it needs the sensitive scope.
-    for (const [side, declared] of [[config.left, dl], [config.right, dr]] as const)
-      if (side.filter && !canSensitive && (pathIsSensitive(side.filter.path, declared) || isSensitiveValue(side.filter.equals)))
+    for (const [side, declared, provider] of [[config.left, dl, L.provider], [config.right, dr, R.provider]] as const)
+      if (side.filter && !canSensitive && (pathIsSensitive(side.filter.path, declared) || isSensitiveValue(side.filter.equals, side.filter.path, identifiersFor(provider))))
         throw new AccessDenied("Filtering on sensitive fields or values needs the sensitive scope");
 
     const load = async (side: CompareSide, ds: any) => {
@@ -111,9 +112,10 @@ export async function runComparison(db: Db, actor: string, config: CompareConfig
           after = row.id;
           if (row.source_state && row.source_state !== "present") continue;
           if (side.filter && !getPath(row.payload, side.filter.path).map(scalarText).includes(side.filter.equals)) continue;
-          const keys = [...new Set(getPath(row.payload, side.keyPath).map(scalarText).filter((k): k is string => k !== null).map((k) => normalizeValue(k, config.normalize)).filter((k) => k !== ""))];
+          const rawKeys = getPath(row.payload, side.keyPath).map(scalarText).filter((k): k is string => k !== null);
+          const keys = [...new Set(rawKeys.map((k) => normalizeValue(k, config.normalize)).filter((k) => k !== ""))];
           if (!keys.length) missing.push(row.id);
-          if (keys.some(isSensitiveValue)) sensitiveKeys = true;
+          if (rawKeys.some((key) => isSensitiveValue(key, side.keyPath, identifiersFor(ds.provider)))) sensitiveKeys = true;
           for (const k of keys) (index.get(k) ?? index.set(k, []).get(k)!).push(row.id);
           versionOf.set(row.id, row.vid);
           if (config.fields?.length) payloads.set(row.id, row.payload);
@@ -192,7 +194,8 @@ export async function runComparison(db: Db, actor: string, config: CompareConfig
 export function redactComparison(cmp: any, rows: any[], canSensitive: boolean) {
   if (canSensitive) return { comparison: cmp, rows };
   const sens = cmp.summary?.sensitivity ?? { leftKey: true, rightKey: true, fields: [] };
-  const keySensitive = !!(sens.leftKey || sens.rightKey);
+  const keySensitive = !!(sens.leftKey || sens.rightKey || sens.keyValuesLookPersonal);
+  const leftIds = identifiersFor(cmp.left_marker?.provider), rightIds = identifiersFor(cmp.right_marker?.provider);
   const fieldSens = (d: any) => {
     const i = (cmp.config.fields ?? []).findIndex((f: any) => f.left === d.left && f.right === d.right);
     return i < 0 ? true : !!sens.fields?.[i];
@@ -202,8 +205,8 @@ export function redactComparison(cmp: any, rows: any[], canSensitive: boolean) {
     comparison: { ...cmp, config: { ...cmp.config, left: maskFilter(cmp.config.left), right: maskFilter(cmp.config.right) } },
     rows: rows.map((r) => ({
       ...r,
-      match_key: redactValue(r.match_key, keySensitive),
-      discrepancies: Array.isArray(r.discrepancies) ? r.discrepancies.map((d: any) => ({ ...d, leftValue: redactValue(d.leftValue, fieldSens(d)), rightValue: redactValue(d.rightValue, fieldSens(d)) })) : r.discrepancies,
+      match_key: redactValue(r.match_key, keySensitive, cmp.config.left.keyPath, leftIds),
+      discrepancies: Array.isArray(r.discrepancies) ? r.discrepancies.map((d: any) => ({ ...d, leftValue: redactValue(d.leftValue, fieldSens(d), d.left, leftIds), rightValue: redactValue(d.rightValue, fieldSens(d), d.right, rightIds) })) : r.discrepancies,
     })),
   };
 }

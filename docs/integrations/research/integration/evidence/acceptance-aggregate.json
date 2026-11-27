@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-27T21:49:56.820122+00:00",
+  "synthetic": true,
+  "liveVerified": 0,
+  "interpretation": "24 suite categories have passing LOCAL evidence across the original full pipeline and subsequent focused reruns. This is not one all-green invocation and is not remote CI evidence. Results span successive source revisions.",
+  "originalPipeline": {
+    "file": "pipeline-before-final-ui/results.json",
+    "passed": 23,
+    "total": 24
+  },
+  "aggregate": {
+    "passed": 24,
+    "total": 24
+  },
+  "remoteCI": {
+    "status": "not_claimed",
+    "workflow": ".github/workflows/research-integration.yml"
+  },
+  "results": [
+    {
+      "suite": "registry-coverage",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/registry-coverage.log"
+      ]
+    },
+    {
+      "suite": "tally-zoho",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/tally-zoho.log",
+        "focused/provider-receipts.log"
+      ],
+      "note": "15/15 focused rerun after the reviewed callback/expense receipt assertions."
+    },
+    {
+      "suite": "meta-ads",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/meta-ads.log"
+      ]
+    },
+    {
+      "suite": "shopify-razorpay",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/shopify-razorpay.log"
+      ]
+    },
+    {
+      "suite": "shiprocket",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/shiprocket.log"
+      ]
+    },
+    {
+      "suite": "delhivery",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/delhivery.log"
+      ]
+    },
+    {
+      "suite": "logistics-reports",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/logistics-reports.log"
+      ]
+    },
+    {
+      "suite": "logistics-source-faults",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/logistics-source-faults.log"
+      ]
+    },
+    {
+      "suite": "logistics-cohort-races",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/logistics-cohort-races.log"
+      ]
+    },
+    {
+      "suite": "logistics-worker-integration",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/logistics-worker-integration.log"
+      ]
+    },
+    {
+      "suite": "logistics-experiments",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/logistics-experiments.log"
+      ]
+    },
+    {
+      "suite": "foundation-security",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/foundation-security.log",
+        "focused/credential-isolation-regional-secrets.log"
+      ],
+      "note": "45/45 focused rerun also covers the later regional-client-secret environment rejection."
+    },
+    {
+      "suite": "connector-registration",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/connector-registration.log"
+      ]
+    },
+    {
+      "suite": "fixture-registration",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/fixture-registration.log"
+      ]
+    },
+    {
+      "suite": "collection-hardening",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/collection-hardening.log"
+      ]
+    },
+    {
+      "suite": "oauth-security",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/oauth-security.log"
+      ]
+    },
+    {
+      "suite": "observation-provenance",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/observation-provenance.log"
+      ]
+    },
+    {
+      "suite": "explorer-standard-worker",
+      "pipelineStatus": "FAIL",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "explorer-final/results.json"
+      ],
+      "note": "Focused successful rerun after the earlier UI/helper failures; original pipeline failure is retained unchanged."
+    },
+    {
+      "suite": "typescript",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/typescript.log"
+      ]
+    },
+    {
+      "suite": "lint",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/lint.log"
+      ]
+    },
+    {
+      "suite": "operational-accounting",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/operational-accounting.log"
+      ]
+    },
+    {
+      "suite": "operational-zoho",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/operational-zoho.log"
+      ]
+    },
+    {
+      "suite": "operational-bridge",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/operational-bridge.log"
+      ]
+    },
+    {
+      "suite": "operational-integration",
+      "pipelineStatus": "PASS",
+      "aggregateLatestStatus": "PASS",
+      "evidence": [
+        "pipeline-before-final-ui/operational-integration.log"
+      ]
+    }
+  ]
+}

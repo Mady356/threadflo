@@ -367,14 +367,48 @@ async function main() {
 
       const interrupted = await queue("razorpay", "payments");
       await workOnce({ ...worker, onPage: ({ seq }) => { if (seq === 1) fixture.rateLimited = true; } });
-      assert.equal((await one("select status from research.import_runs where id = $1", [interrupted])).status, "interrupted");
+      const deferred = await one("select status, pages, lease_token, next_attempt_at, issues from research.import_runs where id = $1", [interrupted]);
+      assert.equal(deferred.status, "queued");
+      assert.equal(deferred.lease_token, null, "provider backoff releases the worker lease");
+      assert.equal(deferred.pages, 1, "the committed first-page checkpoint is preserved");
+      const checkpoint = await one("select cursor_out from research.import_checkpoints where run_id = $1 order by seq desc limit 1", [interrupted]);
+      assert.ok(checkpoint.cursor_out, "retry resumes from the committed checkpoint cursor");
+      assert.ok(deferred.issues.some((issue: { code: string }) => issue.code === "provider_retry_deferred"));
       fixture.rateLimited = false;
-      await retryRun(db, actor, interrupted);
+      await db.query("update research.import_runs set next_attempt_at = now() where id = $1", [interrupted]);
       await drain(worker);
       const resumed = await one("select status, distinct_count, issues from research.import_runs where id = $1", [interrupted]);
       assert.equal(resumed.status, "completed");
       assert.equal(Number(resumed.distinct_count), 9);
-      assert.ok(resumed.issues.some((issue: { code: string }) => issue.code === "manual_retry"));
+      assert.ok(resumed.issues.some((issue: { code: string }) => issue.code === "provider_retry_deferred"));
+
+      fixture.enableUnifiedScenario();
+      fixture.edited = false;
+      const unifiedPayment = "pay_SYNab12cd34ef56";
+      const paymentHistory = async () => (await db.query(
+        `select r.id, v.payload->>'amount_refunded' as amount_refunded, v.payload->>'refund_status' as refund_status
+         from research.source_records r join research.record_versions v on v.record_id = r.id
+         where r.dataset_id = $1 and r.external_id = $2 order by amount_refunded`,
+        [datasetId("razorpay", "payments"), unifiedPayment],
+      )).rows;
+      await importRun("razorpay", "payments");
+      const initialHistory = await paymentHistory();
+      assert.equal(initialHistory.length, 1);
+      const [originalPayment] = initialHistory;
+      assert.equal(originalPayment.amount_refunded, "0");
+      assert.equal(originalPayment.refund_status, null);
+      fixture.edited = true;
+      await importRun("razorpay", "payments");
+      await importRun("razorpay", "payments");
+      assert.deepEqual(await paymentHistory(), [
+        originalPayment,
+        { id: originalPayment.id, amount_refunded: "5000", refund_status: "partial" },
+      ]);
+      await importRun("razorpay", "refunds");
+      const refund = (await stored("razorpay", "refunds")).find((row) => row.payment_id === unifiedPayment);
+      assert.equal(refund?.amount, 5000);
+      assert.equal(refund?.status, "processed");
+      console.log("PASS unified Razorpay partial refund creates one payment revision across repeated collection");
 
       for (const connection of Object.values(connections)) {
         const { operation } = await requestRefresh(db, actor, connection.id);

@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-11-27T19:25:11.991Z",
+  "ran_at": "2026-11-27T21:38:53.637Z",
   "synthetic": true,
   "note": "Fixture results only; no live merchant experiment has been run.",
   "tally": [
@@ -1028,17 +1028,17 @@
           {
             "id": "4600000000005001",
             "lastModified": "2025-05-13T00:00:00+0530",
-            "firstObserved": "2026-11-27T19:25:10.907Z"
+            "firstObserved": "2026-11-27T21:38:52.560Z"
           },
           {
             "id": "4600000000005002",
             "lastModified": "2025-05-17T00:00:00+0530",
-            "firstObserved": "2026-11-27T19:25:10.907Z"
+            "firstObserved": "2026-11-27T21:38:52.560Z"
           },
           {
             "id": "4600000000005003",
             "lastModified": "2025-05-22T00:00:00+0530",
-            "firstObserved": "2026-11-27T19:25:10.909Z"
+            "firstObserved": "2026-11-27T21:38:52.563Z"
           }
         ]
       }

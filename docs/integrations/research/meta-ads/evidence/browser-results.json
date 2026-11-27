@@ -1,0 +1,63 @@
+{
+  "synthetic": true,
+  "browserPlugin": "not available; Playwright fallback",
+  "url": "http://127.0.0.1:3195/internal/research",
+  "title": "threadflo",
+  "viewports": [
+    "1600x1100",
+    "390x844"
+  ],
+  "fixtureAccountsPreseeded": true,
+  "developmentAuthPreseeded": true,
+  "sharedCoreModified": false,
+  "collection": "unchanged shared drain with provider fixture transport injected by dev.mts",
+  "checks": {
+    "pageIdentity": "PASS",
+    "meaningfulContent": "PASS",
+    "frameworkOverlay": "none observed",
+    "interactions": "datasets → revised metric record/version history → masked targeting → profile all records → original document",
+    "pageErrors": [],
+    "researchApiFailures": []
+  },
+  "screenshots": [
+    "explorer-connections.png",
+    "explorer-datasets.png",
+    "explorer-metric-revisions.png",
+    "explorer-hierarchy-masked.png",
+    "explorer-profile.png",
+    "explorer-documents.png",
+    "explorer-mobile.png"
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "failedResponses": [
+    {
+      "url": "http://127.0.0.1:3195/api/workspace/bootstrap",
+      "status": 503
+    },
+    {
+      "url": "http://127.0.0.1:3195/api/workspace/bootstrap",
+      "status": 503
+    },
+    {
+      "url": "http://127.0.0.1:3195/api/item-naming",
+      "status": 503
+    },
+    {
+      "url": "http://127.0.0.1:3195/api/item-naming",
+      "status": 503
+    }
+  ],
+  "externalRequests": [],
+  "limitations": [
+    "Provider connect, health and document retrieval use the core directly with injected transport during seeding; the unchanged foundation web fixture dispatcher does not route Meta.",
+    "The local development auth cookie and local user are pre-seeded; login is not verified by this provider test.",
+    "No live Meta API or merchant data.",
+    "Operational app shell may return 503 without an operational database; no operational credentials supplied.",
+    "Narrow tables retain shared Explorer horizontal scrolling."
+  ]
+}

@@ -52,12 +52,13 @@ const isolationError = (m: string) => new ResearchError(`credential isolation: $
 /** Variables that give a process worker or owner capability. None may be present in the web process. */
 export const WORKER_ONLY_ENV = [
   "RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL",
-  "RESEARCH_SHOPIFY_CLIENT_SECRET", "RESEARCH_RAZORPAY_CLIENT_SECRET",
+  "RESEARCH_SHOPIFY_CLIENT_SECRET", "RESEARCH_RAZORPAY_CLIENT_SECRET", "ZOHO_RESEARCH_CLIENT_SECRET", "RESEARCH_TALLY_BRIDGE_TOKEN",
 ];
 
 /** Fails closed when the web process holds private keys, provider client secrets or owner/worker database URLs. */
 export function assertWebEnvironment(env: NodeJS.ProcessEnv = process.env) {
-  const present = WORKER_ONLY_ENV.filter((k) => env[k]);
+  const regionalSecrets = Object.keys(env).filter((name) => /^(?:RESEARCH_[A-Z0-9_]*CLIENT_SECRET(?:_[A-Z0-9_]+)?|ZOHO_RESEARCH_CLIENT_SECRET(?:_[A-Z0-9_]+)?)$/.test(name));
+  const present = [...new Set([...WORKER_ONLY_ENV, ...regionalSecrets])].filter((name) => env[name]);
   if (present.length) throw isolationError(`the web process must not hold ${present.join(", ")}`);
   if (env.RESEARCH_FIXTURE_TESTING) throw isolationError("RESEARCH_FIXTURE_TESTING is for test harnesses only");
   if (!env.RESEARCH_WEB_DATABASE_URL) throw isolationError("RESEARCH_WEB_DATABASE_URL is not configured");

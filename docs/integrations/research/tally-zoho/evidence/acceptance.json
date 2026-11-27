@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-11-27T19:25:11.990Z",
+  "ran_at": "2026-11-27T21:38:53.637Z",
   "synthetic": true,
   "results": [
     {
@@ -7,7 +7,7 @@
       "title": "Contract kit: Tally (local connector) and every Zoho data-centre adapter",
       "status": "PASS",
       "evidence": [
-        "tally: 17 checks; zoho.books.in: 24 checks; 8 Zoho data-centre adapters registered and valid"
+        "tally: 17 checks; all 8 Zoho data-centre adapters pass 192 full contract checks"
       ]
     },
     {
@@ -70,7 +70,7 @@
         "authorize URL scopes: 13 READ scopes",
         "authorize URL scopes: 13 READ scopes",
         "authorize URL scopes: 13 READ scopes",
-        "cross-DC code and api_domain refused; multi-org grant refused; CREATE/DELETE/full-access grants refused and nothing stored; India client cannot reach .com, undeclared query names, POST or email endpoints; lost organization access flagged by health check"
+        "cross-DC code and api_domain refused; multi-org grant requires explicit authenticated account choice; CREATE/DELETE/full-access grants refused and nothing stored; India client cannot reach .com, undeclared query names, POST or email endpoints; lost organization access flagged by health check"
       ]
     },
     {
@@ -120,6 +120,14 @@
       "status": "PASS",
       "evidence": [
         "research DB holds only research schema; host client imports only the pure Export builder/parser and types; adapters import nothing operational; no posting path referenced"
+      ]
+    },
+    {
+      "id": "TZ15",
+      "title": "Tally cursors cannot relay another tenant or relabel Bridge work",
+      "status": "PASS",
+      "evidence": [
+        "The cursor is checked against both the host business and the exact Bridge-owned task before any result can be read."
       ]
     }
   ]

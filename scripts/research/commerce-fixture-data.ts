@@ -203,7 +203,9 @@ const unifiedRazorOrder = "order_SYNab12cd34ef56";
 const unifiedReceipt = "SHOPIFY " + unifiedOrderName;
 const unifiedOrderNote = { shopify_order_id: unifiedOrderId };
 const unifiedRazorOrderFields = { entity: "order", amount: unifiedAmountMinor, currency: "INR", created_at: time };
-export const unifiedRazorRows: Record<string, Record<string, unknown>[]> = {
+const unifiedRefund = { id: "rfnd_SYNab12cd34ef56", entity: "refund", payment_id: unifiedPaymentId,
+  amount: 5000, currency: "INR", status: "processed", created_at: time + 21_600 };
+const unifiedRazorBase: Record<string, Record<string, unknown>[]> = {
   "/v1/orders": [
     { ...unifiedRazorOrderFields, id: unifiedRazorOrder, receipt: unifiedReceipt, status: "paid",
       amount_paid: unifiedAmountMinor, amount_due: 0, attempts: 1, notes: unifiedOrderNote },
@@ -213,7 +215,16 @@ export const unifiedRazorRows: Record<string, Record<string, unknown>[]> = {
   ],
   "/v1/payments": [
     pay(unifiedPaymentId, unifiedAmountMinor, { status: "captured", captured: true, order_id: unifiedRazorOrder,
-      method: "upi", notes: unifiedOrderNote }),
+      method: "upi", notes: unifiedOrderNote, amount_refunded: 0, refund_status: null }),
     pay("pay_SYNstandalone01", unifiedAmountMinor, { status: "captured", captured: true, order_id: null, method: "upi" }),
   ],
 };
+
+export function unifiedRazorRows(path: string, edited: boolean): Record<string, unknown>[] {
+  const rows = unifiedRazorBase[path] ?? [];
+  if (edited && path === "/v1/refunds") return [unifiedRefund];
+  if (edited && path === "/v1/payments") return rows.map((row) => row.id === unifiedPaymentId
+    ? { ...row, amount_refunded: unifiedRefund.amount, refund_status: "partial" }
+    : row);
+  return rows;
+}

@@ -1,0 +1,29 @@
+PASS M01 Shared adapter contract and declared datasets
+PASS M02 Business identity, multiple accounts and unauthorized access
+PASS M03 Excessive, write-capable and missing permissions refused
+PASS M04 Campaign, budget, audience, event and async mutations blocked before transport
+PASS M05 Endpoint, host and query allowlists
+PASS M06 Expiry, revocation, rate limits and transient errors
+PASS M07 Pagination, hierarchy, deletion and IDs above 2^53
+PASS M08 Dates, historical bounds, page sizes and cursor isolation
+PASS M09 Malformed and foreign report pages rejected
+PASS M10 Missing metrics, estimates and conversion funnel action definitions
+PASS M11 Aggregate audience breakdowns and suppression remain aggregate
+PASS M12 Placement, platform, device and hourly metric availability
+PASS M13 Attribution configurations have separate complete report identities
+PASS M14 Non-additive reach, frequency, ratios and overlapping actions
+PASS M15 Creative copy, carousel and dynamic product candidate ambiguity
+PASS M16 Spend/billing duplicate risk and UTM references remain evidence
+PASS M17 Aggregate messaging metrics and discovery-only organic scope
+PASS M26 Later permission pages cannot hide excessive scope; selected projections stay honest
+PASS M18 Shared engine isolates multiple businesses and ad accounts with RLS
+PASS M19 Shared metric version history retains revisions and retrieval observations
+PASS M20 Attribution configurations coexist in shared storage
+PASS M21 Shared profiles preserve missing action data and mask sensitive targeting
+PASS M22 Creative documents preserve exact bytes, checksums and CDN boundary
+PASS M23 Shared comparisons keep synthetic campaign references separate from verified sales
+PASS M27 Untrusted provider errors and permission names never reach stored errors or logs
+PASS M24 Rate-limit retries and expired token handling run through shared engine
+PASS M25 No provider or operational business-data writes; disconnect stops future runs
+
+27/27 Meta acceptance checks passed; 15/15 experiments reported (no live advertiser access).

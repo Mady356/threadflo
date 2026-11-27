@@ -1,0 +1,20 @@
+PASS L01 Shared encrypted connections bind separate merchants/accounts
+PASS L02 All declared datasets collect through shared engine
+PASS L03 Unchanged provider replay preserves immutable versions
+PASS L04 Reused AWB and large shipment ID remain isolated by merchant
+PASS L05 Existing Explorer services mask logistics personal data
+PASS L06 Native repeated and out-of-order scan arrays survive storage
+PASS L07 Interrupted provider collection recovers from atomic checkpoint
+PASS L08 Rate-limit exhaustion is visible and safely resumable
+PASS L09 Shared profiling and comparison execute without identity adoption
+PASS L10 Changed provider claims create observed version history
+PASS L11 Original binary upload/download is byte-exact and account isolated
+PASS L12 Financial export fixtures use existing file ingestion
+PASS L13 No live host, business mutation or operational table exists
+PASS L14 Report enrollment rejects supplied cohort JSON, wrong consent and foreign originals
+PASS L15 Six financial report types use original-byte intake and shared derived datasets
+PASS L16 Unknown personal columns and bank references stay masked in default Explorer records
+PASS L18 Sensitive source headers cannot be laundered into public money, quantities or dates
+PASS L17 Transient worker login persists no password, even in sealed operation input
+PASS L19 Deterministic fixture edits create one version per provider, while unchanged repeats create none
+19/19 integration groups passed

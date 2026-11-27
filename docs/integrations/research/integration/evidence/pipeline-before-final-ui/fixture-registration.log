@@ -1,0 +1,7 @@
+PASS Exact-host registration fails closed on duplicate, arbitrary, insecure and unknown routes
+PASS A persistent synthetic source has one worker owner
+PASS Production, preview and remote database cannot enable local fixtures
+PASS Original synthetic OAuth credentials survive fixture-worker restart
+PASS Commerce rotated credentials and provider revocation survive restart
+PASS Fixture guard keeps real transport closed even with a live authorization environment
+Fixture registration: 6/6 PASS; real provider requests = 0

@@ -1,0 +1,26 @@
+PASS C01 Generic forged report descriptors cannot queue a provider connection
+PASS C02 Concurrent first partition requests serialize without overwriting each other
+PASS C03 An active cohort run prevents replacement, with its epoch recorded at enqueue
+PASS C04 Pending replacement blocks enqueue/retry; old zero-page runs cannot resume a new cohort
+PASS C05 Execution rejects stale queued runs before making any provider request
+PASS C06 Prepared snapshots cannot be reused after another partition changed the epoch
+PASS C07 Worker rechecks active runs under its connection/account lock before replacing credentials
+PASS C08 Concurrent enqueue and cohort replacement admit only one side
+PASS C09 Concurrent initial worker operations cannot overwrite the first established cohort
+{
+  "synthetic": true,
+  "passed": 9,
+  "checks": [
+    "C01 Generic forged report descriptors cannot queue a provider connection",
+    "C02 Concurrent first partition requests serialize without overwriting each other",
+    "C03 An active cohort run prevents replacement, with its epoch recorded at enqueue",
+    "C04 Pending replacement blocks enqueue/retry; old zero-page runs cannot resume a new cohort",
+    "C05 Execution rejects stale queued runs before making any provider request",
+    "C06 Prepared snapshots cannot be reused after another partition changed the epoch",
+    "C07 Worker rechecks active runs under its connection/account lock before replacing credentials",
+    "C08 Concurrent enqueue and cohort replacement admit only one side",
+    "C09 Concurrent initial worker operations cannot overwrite the first established cohort"
+  ],
+  "migrationsAdded": 0,
+  "realNetworkRequests": 0
+}
