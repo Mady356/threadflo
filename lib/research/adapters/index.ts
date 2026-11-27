@@ -2,6 +2,8 @@
 import { registerAdapter } from "../registry";
 import { fileUpload } from "./file-upload";
 import { syntheticLedger } from "./synthetic-ledger";
+import { shopify } from "./shopify";
+import { razorpay } from "./razorpay";
 import { syntheticStorefront } from "./synthetic-storefront";
 
 registerAdapter(fileUpload);
@@ -9,4 +11,10 @@ registerAdapter(fileUpload);
 if (process.env.NODE_ENV !== "production" || process.env.RESEARCH_ENABLE_SYNTHETIC === "1") {
   registerAdapter(syntheticStorefront);
   registerAdapter(syntheticLedger);
+}
+
+// Commerce fixtures are available only in explicit local research mode.
+if (process.env.NODE_ENV !== "production" && process.env.RESEARCH_SIMULATORS === "1") {
+  registerAdapter(shopify);
+  registerAdapter(razorpay);
 }
