@@ -35,7 +35,7 @@ export async function tenantOverview(db: Db, actor: string, tenantId: string) {
     if (!t) throw new AccessDenied();
     const scopes = (await tx.query("select scopes from research.grants where tenant_id = $1 and researcher_id = $2", [tenantId, actor])).rows[0]?.scopes ?? [];
     const connections = (await tx.query(
-      `select id, provider, adapter_version, external_account_id, account_host, discovered_datasets, display_name, auth_method, granted_permissions, status, status_reason, credential_expires_at,
+      `select id, provider, adapter_version, external_account_id, account_host, discovered_datasets, display_name, auth_method, granted_permissions, status, status_reason, revoke_state, credential_expires_at,
               last_validated_at, last_success_at, disconnected_at, created_at from research.connections where tenant_id = $1 order by created_at`, [tenantId])).rows;
     const datasets = (await tx.query(
       `select d.id, d.connection_id, d.dataset_key, d.descriptor, d.last_complete_at, d.last_complete_run_id, d.sync_token,

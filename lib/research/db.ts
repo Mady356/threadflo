@@ -1,7 +1,6 @@
 import pg from "pg";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { decryptSecret, encryptSecret } from "@/lib/integrations/accounting/crypto";
 import { parseLossless } from "./json";
 import { ResearchError } from "./contract";
 
@@ -40,11 +39,47 @@ export function createResearchPool(url = process.env.RESEARCH_DATABASE_URL, max 
 
 let shared: Db | null = null;
 let verified: Promise<void> | null = null;
+/** The web tier's pool. It connects as the research_web login and refuses to run with any worker capability. */
 export async function researchPool(): Promise<Db> {
-  shared ??= createResearchPool();
-  verified ??= verifyStore(shared).catch((e) => { verified = null; throw e; });
+  shared ??= createResearchPool(process.env.RESEARCH_WEB_DATABASE_URL);
+  verified ??= (async () => { assertWebEnvironment(); await verifyStore(shared!); await assertLoginRole(shared!, "web"); })().catch((e) => { verified = null; throw e; });
   await verified;
   return shared;
+}
+
+const isolationError = (m: string) => new ResearchError(`credential isolation: ${m}`, "credential_isolation", 503);
+
+/** Variables that give a process worker or owner capability. None may be present in the web process. */
+export const WORKER_ONLY_ENV = ["RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL"];
+
+/** Fails closed when the web process holds private key material or owner/worker database URLs. */
+export function assertWebEnvironment(env: NodeJS.ProcessEnv = process.env) {
+  const present = WORKER_ONLY_ENV.filter((k) => env[k]);
+  if (present.length) throw isolationError(`the web process must not hold ${present.join(", ")}`);
+  if (env.RESEARCH_FIXTURE_TESTING) throw isolationError("RESEARCH_FIXTURE_TESTING is for test harnesses only");
+  if (!env.RESEARCH_WEB_DATABASE_URL) throw isolationError("RESEARCH_WEB_DATABASE_URL is not configured");
+  if (!env.RESEARCH_CREDENTIAL_PUBLIC_KEY) throw isolationError("RESEARCH_CREDENTIAL_PUBLIC_KEY is not configured");
+}
+
+/**
+ * Checks the database login a pool actually uses. The web login must reach research_app and nothing more:
+ * no superuser, BYPASSRLS, CREATEROLE, schema ownership, admin option or membership of research_worker.
+ * The worker login must reach research_worker and must not be a superuser or owner.
+ */
+export async function assertLoginRole(db: Db, tier: "web" | "worker") {
+  const r = (await db.query(
+    `select r.rolsuper, r.rolbypassrls, r.rolcreaterole,
+            pg_has_role(current_user, 'research_worker', 'MEMBER') as worker, pg_has_role(current_user, 'research_app', 'MEMBER') as app,
+            exists (select 1 from pg_namespace n where n.nspname = 'research' and pg_has_role(current_user, n.nspowner, 'MEMBER')) as owner,
+            exists (select 1 from pg_auth_members m where m.member = r.oid and m.admin_option) as admin
+       from pg_roles r where r.rolname = current_user`)).rows[0];
+  if (!r) throw isolationError("cannot inspect the database login");
+  const bad = [r.rolsuper && "superuser", r.rolbypassrls && "BYPASSRLS", r.rolcreaterole && "CREATEROLE", r.owner && "schema owner", r.admin && "role admin option"].filter(Boolean);
+  if (tier === "web") {
+    if (r.worker) bad.push("member of research_worker");
+    if (!r.app) bad.push("not a member of research_app");
+  } else if (!r.worker) bad.push("not a member of research_worker");
+  if (bad.length) throw isolationError(`the ${tier} database login is ${bad.join(", ")}`);
 }
 
 export async function verifyStore(db: Db) {
@@ -76,7 +111,7 @@ export async function withActor<T>(db: Db, actor: string, fn: (tx: Tx) => Promis
   }
 }
 
-/** Unscoped access for migrations and the claim step only. */
+/** A raw pooled connection: migrations (owner pool) and the worker claim step (collector pool). */
 export async function asOwner<T>(db: Db, fn: (tx: Tx) => Promise<T>): Promise<T> {
   const tx = await db.connect();
   try { return await fn(tx); } finally { tx.release(); }
@@ -101,12 +136,3 @@ export async function migrate(db: Db) {
   }
 }
 
-function key() {
-  const raw = process.env.RESEARCH_CREDENTIAL_KEY;
-  if (!raw) throw new ResearchError("RESEARCH_CREDENTIAL_KEY is not configured", "not_configured", 503);
-  const buf = Buffer.from(raw, "base64");
-  if (buf.length !== 32) throw new ResearchError("RESEARCH_CREDENTIAL_KEY must be 32 bytes, base64", "not_configured", 503);
-  return buf;
-}
-export const sealCredentials = (c: Record<string, string>) => encryptSecret(JSON.stringify(c), key());
-export const openCredentials = (s: string) => JSON.parse(decryptSecret(s, key())) as Record<string, string>;

@@ -28,8 +28,10 @@ npm run research:dev       # → http://localhost:3190/internal/research
 This command:
 
 - creates or starts a persistent local cluster in `.research-dev/pg` on port 55432 (git-ignored), applies migrations and seeds synthetic researchers and tenants;
-- generates a local credential key in `.research-dev/credential.key`;
-- starts the collection worker and `next dev` with Supabase variables blanked. Sign in with any email and an 8+ character password (local test mode).
+- generates a local sealing key pair in `.research-dev/sealing-{private,public}.key`;
+- starts the worker (login `research_collector`, private key) and `next dev` (login `research_web`, public key only) as separate processes with separate environments, Supabase variables blanked. Sign in with any email and an 8+ character password (local test mode).
+
+A revision-2 `.research-dev` database is upgraded in place: its old connections show "credentials must be re-authorized after the credential isolation upgrade" until you reconnect them. Delete `.research-dev/credential.key` once upgraded.
 
 The default identity is `user-alice` (all scopes on Synthetic Merchant One; read-only on Two). Switch identity in the header. Synthetic connection values:
 
@@ -41,16 +43,16 @@ The default identity is `user-alice` (all scopes on Synthetic Merchant One; read
 ## Against a separately authorized research database
 
 ```bash
-export RESEARCH_DATABASE_URL=postgresql://<owner>@<research-host>/<research-db>
-export RESEARCH_CREDENTIAL_KEY=$(openssl rand -base64 32)   # store securely; rotating it makes stored credentials unreadable
+export RESEARCH_DATABASE_URL=postgresql://<owner>@<research-host>/<research-db>   # operator host only
+npm run research:admin -- keygen /secure/path/research-sealing.key                  # on the worker host
 npm run research:admin -- migrate
 npm run research:admin -- add-researcher <threadflo-user-uuid> "Name"
 npm run research:admin -- add-tenant "Merchant label" <consent-reference> [retention-until]
 npm run research:admin -- grant <threadflo-user-uuid> <tenant-id> read,import "<granted-by>" "<reason>" [expires-at]
-npm run research:worker            # long-running; `-- --once` for one drain
+RESEARCH_WORKER_DATABASE_URL=… RESEARCH_CREDENTIAL_PRIVATE_KEYS=… npm run research:worker   # long-running; `-- --once` for one drain
 ```
 
-Then deploy with `RESEARCH_EXPLORER_ENABLED=1` and the same `RESEARCH_DATABASE_URL` and `RESEARCH_CREDENTIAL_KEY`. Use separate LOGIN roles as described in [05](05-security.md#production-configuration-not-applied-by-this-branch). **Do not do this without explicit authorization.** No such environment exists yet.
+Then deploy the web tier with `RESEARCH_EXPLORER_ENABLED=1`, `RESEARCH_WEB_DATABASE_URL` and `RESEARCH_CREDENTIAL_PUBLIC_KEY` only. Full procedure: [16](16-credential-operations-runbook.md); approvals: [17](17-live-research-checklist.md). **Do not do this without explicit authorization.** No such environment exists yet.
 
 ## Other checks run for this branch
 
