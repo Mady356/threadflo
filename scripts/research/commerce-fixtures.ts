@@ -5,7 +5,7 @@ import { canonicalJson, isPlainObject } from "../../lib/research/json";
 import {
   commerceFixtureAppIds, commerceFixtureAppSecrets, commerceFixtureCode, fixtureShopHost as shopHost, secondFixtureShopHost as otherShopHost,
 } from "./commerce-fixture-config";
-import { fulfillmentEvents, gid, lines, list, orderId, razorRows, rootNames, settlementDay, shopAccount, shopRows } from "./commerce-fixture-data";
+import { fulfillmentEvents, gid, lines, list, orderId, razorRows, rootNames, settlementDay, shopAccount, shopRows, unifiedRazorRows } from "./commerce-fixture-data";
 
 export { shopHost, otherShopHost };
 export const shopToken = "shpat_fixture_cotton-house";
@@ -58,7 +58,13 @@ export class CommerceFixtures {
   private shopGenerations = new Map<string, number>();
   private razorGeneration = 1;
   private razorRevoked = false;
+  private unifiedScenario = false;
   readonly requests: { method?: string; path: string; operation?: string; filter?: string }[] = [];
+
+  /** Call at worker startup to include the shared synthetic comparison records. */
+  enableUnifiedScenario(): void {
+    this.unifiedScenario = true;
+  }
 
   /** Only durable synthetic source/grant state. Fault injection and request traces are process-local. */
   snapshot(): CommerceFixtureSnapshot {
@@ -159,7 +165,7 @@ export class CommerceFixtures {
           : key === "order_fulfillments" && field === "fulfillments_events" ? fulfillmentEvents : [];
         return gql({ node: { id: variables.id, [field.split("_").at(-1)!]: list(rows, 10, this.repeatNested ? null : variables.after) } });
       }
-      let selection = (url.hostname === shopHost ? shopRows(key, this.edited) : []) as { updatedAt?: string }[];
+      let selection = (url.hostname === shopHost ? shopRows(key, this.edited, this.unifiedScenario) : []) as { updatedAt?: string }[];
       if (variables.filter) {
         const [start, end] = ([...variables.filter.matchAll(/'([^']+)'/g)] as RegExpMatchArray[]).map((match) => match[1]);
         selection = selection.filter((row) => row.updatedAt && row.updatedAt >= start && row.updatedAt < end);
@@ -172,6 +178,7 @@ export class CommerceFixtures {
     if (this.rateLimited) return json({}, 429, { "retry-after": "2" });
     let rows = razorRows[path];
     if (!rows) return json({}, 404);
+    if (this.unifiedScenario && unifiedRazorRows[path]) rows = rows.concat(unifiedRazorRows[path]);
     const params = url.searchParams;
     if (path === "/v1/settlements/recon/combined" && ["year", "month", "day"].map((key) => params.get(key)).join("-") !== settlementDay) rows = [];
     if (params.has("from")) rows = rows.filter((row) => Number(row.created_at) >= Number(params.get("from")) && Number(row.created_at) <= Number(params.get("to")));
