@@ -10,6 +10,7 @@ import { audit } from "./audit";
 import { sha256 } from "./json";
 import { assertLiveRecorded } from "./gate";
 import { connectionBinding, envelopeKeyId, oauthBinding, open, operationBinding, seal, workerKeys, workerPublicKey } from "./sealing";
+import { assertReportConnectionSnapshot, isReportCohortProvider, lockReportAccount, reportPartitionExpectation } from "./logistics-report-attestation";
 
 /**
  * Worker-only connection operations: validation of new credentials, OAuth code exchange, health, discovery,
@@ -155,6 +156,8 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
   switch (op.kind) {
     case "connect": {
       const creds = open(sec.input_ciphertext, operationBinding(op), keys);
+      const reportPartition = isReportCohortProvider(op.provider) ? reportPartitionExpectation(op.params?.report_partition) : undefined;
+      if (reportPartition && reportPartition.accountId !== creds.account_id) throw new AccessDenied("Report partition metadata and sealed credential account differ");
       const host = validateConnectionHost(m, op.params?.host ?? undefined);
       let identity: AccountIdentity;
       try {
@@ -165,7 +168,14 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
         if (e instanceof AuthorizationRequired) throw new ResearchError("The provider rejected these credentials.", "authorization_required", 401);
         throw e;
       }
-      return W((tx) => storeConnection(tx, op.requested_by, op.tenant_id, adapter, identity, creds, host, keys));
+      return W(async (tx) => {
+        if (reportPartition) {
+          if (identity.externalAccountId !== reportPartition.accountId) throw new AccessDenied("Provider identity differs from the prepared report account");
+          await lockReportAccount(tx, op.tenant_id, op.provider, reportPartition.accountId);
+          await assertReportConnectionSnapshot(tx, op.tenant_id, op.provider, reportPartition, true);
+        }
+        return storeConnection(tx, op.requested_by, op.tenant_id, adapter, identity, creds, host, keys);
+      });
     }
     case "oauth_connect": {
       if (!adapter.oauth || !sec.aux_ciphertext) throw new ResearchError("OAuth state is invalid, expired or already used", "invalid_state", 400);

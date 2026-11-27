@@ -3,10 +3,16 @@ import { registerAdapter } from "../registry";
 import { fileUpload } from "./file-upload";
 import { syntheticLedger } from "./synthetic-ledger";
 import { syntheticStorefront } from "./synthetic-storefront";
+import { shiprocket, syntheticShiprocket } from "./shiprocket";
+import { delhivery, syntheticDelhivery } from "./delhivery";
 
 registerAdapter(fileUpload);
+registerAdapter(shiprocket);
+registerAdapter(delhivery);
 // Synthetic providers exist for local verification only.
 if (process.env.NODE_ENV !== "production" || process.env.RESEARCH_ENABLE_SYNTHETIC === "1") {
   registerAdapter(syntheticStorefront);
   registerAdapter(syntheticLedger);
+  registerAdapter(syntheticShiprocket);
+  registerAdapter(syntheticDelhivery);
 }

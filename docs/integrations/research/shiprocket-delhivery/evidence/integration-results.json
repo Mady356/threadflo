@@ -1,0 +1,209 @@
+{
+  "synthetic": true,
+  "foundation": "dd2622ab10237f0591039d7d216effeafe3affe5",
+  "contract": "1",
+  "node": "v22.22.0",
+  "postgres": "disposable local 17",
+  "results": [
+    {
+      "check": "L01 Shared encrypted connections bind separate merchants/accounts",
+      "status": "PASS",
+      "detail": {
+        "providers": 2,
+        "merchants": 2,
+        "accounts": 4
+      }
+    },
+    {
+      "check": "L02 All declared datasets collect through shared engine",
+      "status": "PASS",
+      "detail": {
+        "shiprocket": [
+          "orders",
+          "shipments",
+          "tracking",
+          "returns",
+          "ndr",
+          "channels",
+          "pickup_locations",
+          "wallet",
+          "statements",
+          "weight_discrepancies"
+        ],
+        "delhivery": [
+          "known_awb_tracking"
+        ]
+      }
+    },
+    {
+      "check": "L03 Unchanged provider replay preserves immutable versions",
+      "status": "PASS",
+      "detail": {
+        "newVersions": 0
+      }
+    },
+    {
+      "check": "L04 Reused AWB and large shipment ID remain isolated by merchant",
+      "status": "PASS",
+      "detail": {
+        "scopedRows": 5,
+        "crossMerchantRows": 0
+      }
+    },
+    {
+      "check": "L05 Existing Explorer services mask logistics personal data",
+      "status": "PASS",
+      "detail": {
+        "sensitiveScope": false,
+        "masked": true
+      }
+    },
+    {
+      "check": "L06 Native repeated and out-of-order scan arrays survive storage",
+      "status": "PASS",
+      "detail": {
+        "shiprocketScans": 4,
+        "delhiveryScans": 5
+      }
+    },
+    {
+      "check": "L07 Interrupted provider collection recovers from atomic checkpoint",
+      "status": "PASS",
+      "detail": {
+        "committedBeforeCrash": 1,
+        "finalPages": 3,
+        "distinctParcels": 6
+      }
+    },
+    {
+      "check": "L08 Rate-limit exhaustion is visible and safely resumable",
+      "status": "PASS",
+      "detail": {
+        "initial": "interrupted",
+        "resumed": "completed"
+      }
+    },
+    {
+      "check": "L09 Shared profiling and comparison execute without identity adoption",
+      "status": "PASS",
+      "detail": {
+        "coverage": "full",
+        "comparison": {
+          "counts": {
+            "one_to_one": 1,
+            "one_to_many": 0,
+            "many_to_one": 0,
+            "many_to_many": 0,
+            "left_only": 4,
+            "right_only": 2,
+            "left_missing_key": 0,
+            "right_missing_key": 0
+          },
+          "duplicates": {
+            "left": 0,
+            "right": 0
+          },
+          "basis": "current",
+          "coverage": {
+            "leftRecords": 5,
+            "rightRecords": 3,
+            "leftWithKey": 5,
+            "rightWithKey": 3
+          },
+          "fields": [],
+          "sensitivity": {
+            "leftKey": false,
+            "rightKey": false,
+            "fields": [],
+            "keyValuesLookPersonal": true
+          },
+          "snapshot": {
+            "at": "2026-11-27T20:48:27.063Z",
+            "isolation": "repeatable read",
+            "concurrentRuns": []
+          },
+          "truncated": false,
+          "note": "Candidate matches for research only. No record was merged, linked or modified. Each row keeps the exact versions compared."
+        }
+      }
+    },
+    {
+      "check": "L10 Changed provider claims create observed version history",
+      "status": "PASS",
+      "detail": {
+        "versions": 2,
+        "unobservedStatesInvented": 0
+      }
+    },
+    {
+      "check": "L11 Original binary upload/download is byte-exact and account isolated",
+      "status": "PASS",
+      "detail": {
+        "sha256": "434b223e1be1aad3a08d2a72a19011fa417e8b02b772a5ec0eba31b0710df859",
+        "bytes": 49,
+        "origin": "upload; not provider API"
+      }
+    },
+    {
+      "check": "L12 Financial export fixtures use existing file ingestion",
+      "status": "PASS",
+      "detail": {
+        "records": 75,
+        "datasets": [
+          "ac42cbec-f9e0-4921-8748-63f97d703919"
+        ],
+        "providerApiAvailabilityImplied": false
+      }
+    },
+    {
+      "check": "L13 No live host, business mutation or operational table exists",
+      "status": "PASS",
+      "detail": {
+        "outboundRequests": 43,
+        "operationalTables": 0
+      }
+    },
+    {
+      "check": "L14 Report enrollment rejects supplied cohort JSON, wrong consent and foreign originals",
+      "status": "PASS",
+      "detail": {
+        "arbitraryAwbAuthorization": false
+      }
+    },
+    {
+      "check": "L15 Six financial report types use original-byte intake and shared derived datasets",
+      "status": "PASS",
+      "detail": {
+        "compatibility": "unverified_explicit_mapping",
+        "operationalAccountingRecords": 0
+      }
+    },
+    {
+      "check": "L16 Unknown personal columns and bank references stay masked in default Explorer records",
+      "status": "PASS",
+      "detail": {
+        "originalBytesRetained": true,
+        "sensitiveScope": false
+      }
+    },
+    {
+      "check": "L18 Sensitive source headers cannot be laundered into public money, quantities or dates",
+      "status": "PASS",
+      "detail": {
+        "originalSensitiveValuesRetainedOnlyUnderMask": true
+      }
+    },
+    {
+      "check": "L17 Transient worker login persists no password, even in sealed operation input",
+      "status": "PASS",
+      "detail": {
+        "queuedFields": [
+          "access_token",
+          "company_id",
+          "write_access_exception_reference"
+        ],
+        "browserHasPrivateKey": false
+      }
+    }
+  ]
+}

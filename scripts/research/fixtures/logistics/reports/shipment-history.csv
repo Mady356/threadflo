@@ -1,0 +1,6 @@
+AWB Number,Order Number,Order Date,Client,Direction,Status,Customer Name,Customer Email
+900000000001,SYN-ORDER-01,2026-11-01,Synthetic Client A,Forward,Delivered,Synthetic Recipient,recipient@example.test
+900000000002,SYN-ORDER-01,2026-11-01,Synthetic Client A,Forward,In Transit,Synthetic Recipient,recipient@example.test
+900000000003,SYN-ORDER-02,2026-11-02,Synthetic Client A,Reverse,Pickup Pending,Synthetic Recipient 2,recipient2@example.test
+900000000004,SYN-ORDER-03,2026-11-03,Synthetic Client A,RTO,RTO Delivered,Synthetic Recipient 3,recipient3@example.test
+900000000001,SYN-ORDER-01,2026-11-01,Synthetic Client A,Forward,Delivered,Synthetic Recipient,recipient@example.test

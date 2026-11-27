@@ -28,7 +28,12 @@ if (process.env.RESEARCH_SIMULATORS === "1" && process.env.NODE_ENV !== "product
   const { StorefrontSim, LedgerSim, simulatorTransport, applyDevFaults } = await import("../../lib/research/simulators/index");
   const storefront = new StorefrontSim(), ledger = new LedgerSim();
   const inner = simulatorTransport({ storefront, ledger });
-  transport = async (req, limits) => { storefront.codes.add("synthetic-auth-code"); applyDevFaults(storefront, ledger); return inner(req, limits); };
+  const { createLogisticsFixtureTransport } = await import("../../lib/research/simulators/logistics");
+  const logistics = createLogisticsFixtureTransport();
+  transport = async (req, limits) => {
+    if (logistics.handles(req.url)) return logistics.transport(req, limits);
+    storefront.codes.add("synthetic-auth-code"); applyDevFaults(storefront, ledger); return inner(req, limits);
+  };
   console.log("[research-worker] SYNTHETIC simulators active (development only)");
 }
 const ac = new AbortController();
