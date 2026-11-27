@@ -1,0 +1,49 @@
+{
+  "synthetic": true,
+  "shiprocket": {
+    "command": "node --import tsx scripts/research/shiprocket-tests.ts",
+    "passed": 14,
+    "checks": [
+      "PASS SR01 runAdapterContract validates every dataset and declared capability",
+      "PASS SR02 separate merchants and provider-observed company identity",
+      "PASS SR03 book, cancel, NDR, recharge, documents and host/query escape refused before transport",
+      "PASS SR04 transient login and explicit renewal retain token only",
+      "PASS SR05 bounded pagination preserves unsafe IDs and monetary source digits",
+      "PASS SR06 429 maps Retry-After and permits retry at unchanged page",
+      "PASS SR07 tracking preserves duplicate and out-of-order scans and unavailable response",
+      "PASS SR08 split parcels, customer return, RTO and replacement remain distinct evidence",
+      "PASS SR09 statement is singleton balance, discrepancy keeps applied/charged freight separate",
+      "PASS SR10 PII and channel/payment secrets masked with shared policy",
+      "PASS SR11 history limits and malformed dataset/ID inputs fail safely",
+      "PASS SR12 documented page cap reports truncation instead of completeness",
+      "PASS SR13 exposed tracking shipment and AWB identities must match the requested parcel",
+      "PASS SR14 detail identity mismatch is rejected in validation and all detail reads"
+    ]
+  },
+  "delhivery": {
+    "command": "node --import tsx scripts/research/delhivery-tests.ts",
+    "adapter": "delhivery",
+    "evidence": "synthetic",
+    "checks": [
+      "runAdapterContract",
+      "multiple accounts keep identical AWBs distinct by connection/client",
+      "pagination resumes supplied cohort without claiming provider historical total",
+      "cohort changes and reordering cannot resume an earlier checkpoint",
+      "factory expected client cannot override conflicting credential client",
+      "tracking preserves native duplicate and out-of-order events",
+      "split parcels, RTO and post-delivery reverse relationships stay separate",
+      "enumeration, incremental and unknown AWB lookups are refused",
+      "exact endpoint/method/query and official-host restrictions block operational actions",
+      "real tokens, token renewal and missing/mismatched client evidence fail closed",
+      "rate limit/provider failures preserve retry position and never report completeness",
+      "native large numeric AWB remains exact",
+      "personal fields are masked and no finance/document facts are fabricated"
+    ],
+    "passed": 13
+  },
+  "typescript": {
+    "command": "npx tsc --noEmit --pretty false",
+    "exitCode": 0,
+    "diagnostics": ""
+  }
+}

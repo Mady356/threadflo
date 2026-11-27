@@ -1,0 +1,853 @@
+{
+  "scope": "INT-RESEARCH-06",
+  "classification": "synthetic_verified",
+  "liveMerchantEvidence": false,
+  "money": "exact INR decimal strings; bigint arithmetic in paise",
+  "operationalWrites": 0,
+  "providerCalls": 0,
+  "predictions": 0,
+  "inventoryEffects": 0,
+  "automaticIdentityMerges": 0,
+  "results": [
+    {
+      "id": "E01",
+      "experiment": "Native shipment/AWB/account identity",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": {
+        "rows": 16,
+        "uniqueScopedIdentities": 16,
+        "merchantA": 15,
+        "explorerExportRowsByMerchant": {
+          "merchant-a": 75,
+          "merchant-b": 1
+        },
+        "awbPresent": 14,
+        "missingAwb": [
+          "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s7\"]"
+        ],
+        "reusedNativeIdAcrossMerchants": [
+          "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s1\"]",
+          "[\"merchant-b\",\"shiprocket\",\"sr-b\",\"s1\"]"
+        ],
+        "identityFields": [
+          "tenant",
+          "provider",
+          "account",
+          "id"
+        ]
+      },
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "AWB is a carrier-scoped comparison reference, not a universal native record ID.",
+        "Unbooked shipments may have no AWB; no merchant identity is inferred from a tracking number."
+      ]
+    },
+    {
+      "id": "E02",
+      "experiment": "Shopify and other channel order linkage",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": {
+        "eligibleRows": 15,
+        "channelReferencePresent": 15,
+        "channelScopes": [
+          "shopify:synthetic-a.myshopify.com",
+          "pos:synthetic-pos-a"
+        ],
+        "splitOrderReferences": [
+          {
+            "id": "s1",
+            "orderId": "order-split",
+            "channelOrderId": "gid://shopify/Order/9007199254740993123",
+            "parcelId": "parcel-s1"
+          },
+          {
+            "id": "s2",
+            "orderId": "order-split",
+            "channelOrderId": "gid://shopify/Order/9007199254740993123",
+            "parcelId": "parcel-s2"
+          }
+        ]
+      },
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "Native channel references are evidence of a link; matching display order numbers alone is insufficient.",
+        "A channel order reference does not establish product/piece mapping or a new Threadflo sale."
+      ]
+    },
+    {
+      "id": "E03",
+      "experiment": "Shiprocket-to-Delhivery overlap",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": {
+        "comparisonCandidates": [
+          {
+            "key": "[\"merchant-a\",\"delhivery\",\"SYN-AWB-s1\"]",
+            "members": [
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s1\"]",
+              "[\"merchant-a\",\"delhivery\",\"dl-a\",\"d1\"]"
+            ],
+            "status": "review_candidate",
+            "adopted": false
+          },
+          {
+            "key": "[\"merchant-a\",\"delhivery\",\"SYN-REUSED-AWB\"]",
+            "members": [
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"amb1\"]",
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"amb2\"]",
+              "[\"merchant-a\",\"delhivery\",\"dl-a\",\"amb-d\"]"
+            ],
+            "status": "ambiguous",
+            "adopted": false
+          }
+        ],
+        "rawForwardDeliveredEvidenceRows": 5,
+        "possibleDistinctDeliveredParcels": {
+          "minimum": 4,
+          "maximum": 5
+        },
+        "adoptedLinks": 0,
+        "operationalDeliveryCount": "not_created",
+        "overlappingChargeRows": [
+          {
+            "id": "carrier-s1",
+            "overlap": "freight-s1"
+          }
+        ]
+      },
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "The range is an evidence bound, not a counted customer-delivery KPI.",
+        "Even a unique AWB pair requires authorized identity review; ambiguous reuse remains unresolved.",
+        "Underlying carrier costs may differ from aggregator billed costs and are not additive merchant expense."
+      ]
+    },
+    {
+      "id": "E04",
+      "experiment": "Available shipment lifecycle reconstruction",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": {
+        "observedScans": 6,
+        "duplicateScansPreserved": 1,
+        "correctionsPreserved": [
+          {
+            "shipment": {
+              "tenant": "merchant-a",
+              "provider": "shiprocket",
+              "account": "sr-a",
+              "id": "s1"
+            },
+            "nativeCode": "7",
+            "nativeStatus": "delivered",
+            "category": "delivered",
+            "eventAt": "2026-11-03T11:00:00.000Z",
+            "retrievedAt": "2026-11-20T12:00:00.000Z",
+            "observation": "scan-04-correction",
+            "region": "Karnataka",
+            "correctionOf": "scan-04"
+          }
+        ],
+        "sourceOrder": [
+          "scan-01",
+          "scan-03",
+          "scan-02-late",
+          "scan-03-repeat",
+          "scan-04",
+          "scan-04-correction"
+        ],
+        "chronologicalView": [
+          {
+            "observation": "scan-01",
+            "nativeCode": "6",
+            "eventAt": "2026-11-01T08:00:00.000Z",
+            "retrievedAt": "2026-11-20T12:00:00.000Z"
+          },
+          {
+            "observation": "scan-02-late",
+            "nativeCode": "18",
+            "eventAt": "2026-11-02T08:00:00.000Z",
+            "retrievedAt": "2026-11-20T12:00:00.000Z"
+          },
+          {
+            "observation": "scan-03",
+            "nativeCode": "17",
+            "eventAt": "2026-11-03T08:00:00.000Z",
+            "retrievedAt": "2026-11-20T12:00:00.000Z"
+          },
+          {
+            "observation": "scan-03-repeat",
+            "nativeCode": "17",
+            "eventAt": "2026-11-03T08:00:00.000Z",
+            "retrievedAt": "2026-11-20T12:00:00.000Z"
+          },
+          {
+            "observation": "scan-04",
+            "nativeCode": "7",
+            "eventAt": "2026-11-03T10:00:00.000Z",
+            "retrievedAt": "2026-11-20T12:00:00.000Z"
+          },
+          {
+            "observation": "scan-04-correction",
+            "nativeCode": "7",
+            "eventAt": "2026-11-03T11:00:00.000Z",
+            "retrievedAt": "2026-11-20T12:00:00.000Z"
+          }
+        ],
+        "unobservedStages": [
+          "booking",
+          "assignment",
+          "collection",
+          "dispatch"
+        ],
+        "inferredScans": 0
+      },
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "Native timestamp timezone/meaning requires provider-specific validation; these fixtures use explicit UTC.",
+        "No missing lifecycle stage is invented. Source order and chronological presentation are different facts."
+      ]
+    },
+    {
+      "id": "E05",
+      "experiment": "Split shipments and multiple parcels",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": {
+        "orderId": "order-split",
+        "parcelCount": 2,
+        "parcels": [
+          {
+            "shipment": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s1\"]",
+            "parcel": "parcel-s1",
+            "awb": "SYN-AWB-s1",
+            "status": "delivered",
+            "products": [
+              {
+                "sourceProductId": "syn-variant-01",
+                "sku": "SYN-KURTA-01",
+                "quantity": 1
+              }
+            ]
+          },
+          {
+            "shipment": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s2\"]",
+            "parcel": "parcel-s2",
+            "awb": "SYN-AWB-s2",
+            "status": "in_transit",
+            "products": [
+              {
+                "sourceProductId": "syn-variant-01",
+                "sku": "SYN-KURTA-01",
+                "quantity": 1
+              }
+            ]
+          }
+        ],
+        "allParcelsDelivered": false
+      },
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "Order-level delivered flags cannot replace per-parcel evidence.",
+        "Product/SKU references do not identify physical Threadflo pieces."
+      ]
+    },
+    {
+      "id": "E06",
+      "experiment": "Delivery performance by service and region",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": {
+        "sourceCohort": "merchant-a / Shiprocket forward shipments with assigned, non-cancelled evidence",
+        "strata": [
+          {
+            "stratum": "surface|Karnataka",
+            "n": 5,
+            "delivered": 2,
+            "open": 3,
+            "rto": 0,
+            "lost": 0,
+            "observedDurationN": 2,
+            "meanObservedDeliveryDays": 2.5625
+          },
+          {
+            "stratum": "surface|Maharashtra",
+            "n": 2,
+            "delivered": 0,
+            "open": 0,
+            "rto": 1,
+            "lost": 1,
+            "observedDurationN": 0,
+            "meanObservedDeliveryDays": null
+          },
+          {
+            "stratum": "express|Delhi",
+            "n": 1,
+            "delivered": 1,
+            "open": 0,
+            "rto": 0,
+            "lost": 0,
+            "observedDurationN": 1,
+            "meanObservedDeliveryDays": 1
+          }
+        ],
+        "rankingOrRecommendation": "none"
+      },
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "Synthetic convenience sample; sample sizes are too small for inference.",
+        "Case mix differs by service, region, COD/prepaid, parcel weight, carrier and observation horizon.",
+        "Open cases are right-censored; delivered-only durations are not an unbiased service comparison. No courier recommendation or predictive model."
+      ]
+    },
+    {
+      "id": "E07",
+      "experiment": "NDR reasons and reattempt outcomes",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": {
+        "reports": 3,
+        "reasonClaims": [
+          {
+            "reason": "Consignee refused",
+            "sourceClaim": true,
+            "independentlyVerified": false,
+            "outcome": "rto",
+            "attempts": 1
+          },
+          {
+            "reason": "Customer unavailable",
+            "sourceClaim": true,
+            "independentlyVerified": false,
+            "outcome": "delivered",
+            "attempts": 2
+          },
+          {
+            "reason": "Courier delay",
+            "sourceClaim": true,
+            "independentlyVerified": false,
+            "outcome": "open",
+            "attempts": 0
+          }
+        ],
+        "observedAttempts": 3,
+        "outcomes": {
+          "rto": 1,
+          "delivered": 1,
+          "open": 1
+        }
+      },
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "A refusal/unavailability claim remains attributed to the provider. An empty attempt list does not mean no delivery attempt occurred.",
+        "No NDR action or customer-contact automation is executed."
+      ]
+    },
+    {
+      "id": "E08",
+      "experiment": "RTO versus customer-return reconstruction",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": [
+        {
+          "shipment": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s3-rto\"]",
+          "category": "rto",
+          "parent": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s3\"]",
+          "parentDeliveryObserved": false,
+          "courierReturnDelivered": true,
+          "saleableInventoryEffect": "none",
+          "physicalReceiptVerified": false,
+          "qcVerified": false
+        },
+        {
+          "shipment": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s4-return\"]",
+          "category": "customer_return",
+          "parent": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s4\"]",
+          "parentDeliveryObserved": true,
+          "courierReturnDelivered": true,
+          "saleableInventoryEffect": "none",
+          "physicalReceiptVerified": false,
+          "qcVerified": false
+        }
+      ],
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "Courier delivery to a return address does not verify merchant physical receipt, QC, ownership or saleability.",
+        "Missing parent-delivery evidence alone cannot classify an unknown return as RTO; explicit relationship/direction evidence is also required."
+      ]
+    },
+    {
+      "id": "E09",
+      "experiment": "Reverse and replacement relationships",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": {
+        "relationships": [
+          {
+            "shipment": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s3-rto\"]",
+            "direction": "rto",
+            "original": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s3\"]",
+            "replaces": null
+          },
+          {
+            "shipment": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s4-return\"]",
+            "direction": "customer_return",
+            "original": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s4\"]",
+            "replaces": null
+          },
+          {
+            "shipment": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s4-replacement\"]",
+            "direction": "replacement",
+            "original": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s4\"]",
+            "replaces": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s4\"]"
+          }
+        ],
+        "orphanReferences": []
+      },
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "Explicit synthetic export links demonstrate representation only; individual provider API links may be unavailable.",
+        "Exchange and replacement charges/deliveries retain independent identities; they do not create additional original sales."
+      ]
+    },
+    {
+      "id": "E10",
+      "experiment": "Estimated versus actual freight",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": {
+        "byAccount": [
+          {
+            "scope": {
+              "tenant": "merchant-a",
+              "provider": "shiprocket",
+              "account": "sr-a"
+            },
+            "billedAmount": "441.80",
+            "estimatedAmount": "80.00",
+            "carrierEvidenceAmount": "0.00",
+            "grossDisputedChargeAmount": "25.00",
+            "unallocatedAmount": "7.00",
+            "billedChargeKeys": [
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"freight-s1\"]",
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"cod-s1\"]",
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"tax-s1\"]",
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"surcharge-s1\"]",
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"credit-s1\"]",
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"freight-s2\"]",
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"freight-s3\"]",
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"rto-s3\"]",
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"reverse-s4\"]",
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"weight-s5\"]",
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"weight-credit-s5\"]",
+              "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"unallocated-fee\"]"
+            ],
+            "excludedUnderlyingChargeKeys": [],
+            "currency": "INR",
+            "accountingPosted": false
+          },
+          {
+            "scope": {
+              "tenant": "merchant-a",
+              "provider": "delhivery",
+              "account": "dl-a"
+            },
+            "billedAmount": "100.00",
+            "estimatedAmount": "0.00",
+            "carrierEvidenceAmount": "70.00",
+            "grossDisputedChargeAmount": "0.00",
+            "unallocatedAmount": "0.00",
+            "billedChargeKeys": [
+              "[\"merchant-a\",\"delhivery\",\"dl-a\",\"direct-freight\"]"
+            ],
+            "excludedUnderlyingChargeKeys": [
+              "[\"merchant-a\",\"delhivery\",\"dl-a\",\"carrier-s1\"]"
+            ],
+            "currency": "INR",
+            "accountingPosted": false
+          }
+        ],
+        "syntheticMerchantACohortBilledEvidence": "541.80",
+        "repeatedIdenticalChargeCountedOnce": true,
+        "conflictingChargeRequiresReview": true,
+        "foreignMerchantCollisionExcluded": true,
+        "s1EstimatedForwardFreight": "80.00",
+        "s1BilledForwardFreight": "90.00",
+        "s1Difference": "10.00",
+        "byKindScope": {
+          "tenant": "merchant-a",
+          "provider": "shiprocket",
+          "account": "sr-a"
+        },
+        "byKind": {
+          "forward_freight": "265.00",
+          "cod_fee": "20.00",
+          "tax": "19.80",
+          "surcharge": "12.00",
+          "credit": "-15.00",
+          "rto_freight": "50.00",
+          "reverse_freight": "65.00",
+          "weight_adjustment": "25.00"
+        }
+      },
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "Billed-source evidence is not posted accounting expense. Tax treatment and accounting recognition remain undecided.",
+        "Invoices and their charge rows are documentary and line evidence of the same liability; never add invoice totals again.",
+        "Unallocated account fees are not attributed to a shipment without a supported reference. Pending disputes remain visible."
+      ]
+    },
+    {
+      "id": "E11",
+      "experiment": "Weight discrepancies and dispute outcomes",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": [
+        {
+          "id": "weight-dispute-01",
+          "shipment": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s5\"]",
+          "declaredKg": "1.00",
+          "assessedKg": "1.50",
+          "assessedDimensionsCm": [
+            "25.00",
+            "20.00",
+            "15.00"
+          ],
+          "divisor": "5000",
+          "providerVolumetricKg": "1.50",
+          "chargedKg": "1.50",
+          "charge": "25.00",
+          "credit": "-10.00",
+          "netAdjustment": "15.00",
+          "resolution": "partial_credit",
+          "evidenceDocument": "weight-dispute-01"
+        },
+        {
+          "id": "weight-dispute-02",
+          "shipment": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s2\"]",
+          "declaredKg": "0.50",
+          "assessedKg": null,
+          "assessedDimensionsCm": null,
+          "divisor": null,
+          "providerVolumetricKg": null,
+          "chargedKg": null,
+          "charge": null,
+          "credit": null,
+          "netAdjustment": null,
+          "resolution": "not_available",
+          "evidenceDocument": null
+        }
+      ],
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "Weight units, rounding slabs, dimensional divisor and carrier service must be verified before recalculating chargeable weight.",
+        "Assessed dimensions/weight and dispute documents may be missing. A dispute status does not prove a bank refund."
+      ]
+    },
+    {
+      "id": "E12",
+      "experiment": "COD collection/remittance reconciliation",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": [
+        {
+          "collection": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"cod-1\"]",
+          "shipment": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s1\"]",
+          "orderValue": "1500.00",
+          "reportedCollected": "1500.00",
+          "processedGross": "1000.00",
+          "scheduledGross": "300.00",
+          "unallocatedGross": "200.00",
+          "awaitingProcessedRemittance": "500.00",
+          "processedDeductions": "20.00",
+          "processedNet": "980.00",
+          "allocations": [
+            {
+              "collectionId": "cod-1",
+              "gross": "1000.00",
+              "deductions": "20.00",
+              "deductionChargeIds": [
+                "cod-s1"
+              ],
+              "net": "980.00",
+              "batch": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"remit-1\"]",
+              "status": "processed",
+              "utr": "SYN-UTR-01",
+              "bankReceiptVerified": false
+            },
+            {
+              "collectionId": "cod-1",
+              "gross": "300.00",
+              "deductions": "0.00",
+              "deductionChargeIds": [],
+              "net": "300.00",
+              "batch": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"remit-2\"]",
+              "status": "pending",
+              "utr": null,
+              "bankReceiptVerified": false
+            }
+          ],
+          "foreignAccountCollisionExcluded": true,
+          "verifiedBankReceipt": "0.00",
+          "additionalExpenseFromRemittanceDeduction": "0.00"
+        },
+        {
+          "collection": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"cod-3\"]",
+          "shipment": "[\"merchant-a\",\"shiprocket\",\"sr-a\",\"s3\"]",
+          "orderValue": "1500.00",
+          "reportedCollected": "0.00",
+          "processedGross": "0.00",
+          "scheduledGross": "0.00",
+          "unallocatedGross": "0.00",
+          "awaitingProcessedRemittance": "0.00",
+          "processedDeductions": "0.00",
+          "processedNet": "0.00",
+          "allocations": [],
+          "foreignAccountCollisionExcluded": true,
+          "verifiedBankReceipt": "0.00",
+          "additionalExpenseFromRemittanceDeduction": "0.00"
+        }
+      ],
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "Delivered does not imply collected; provider-reported collection does not imply remitted or bank received.",
+        "A processed remittance or bank UTR remains a source claim until bank evidence is independently matched.",
+        "The remittance deduction links to an already billed COD fee and creates zero additional expense; other deductions require the same overlap review."
+      ]
+    },
+    {
+      "id": "E13",
+      "experiment": "Wallet recharge/deduction/refund reconciliation",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": {
+        "scope": {
+          "tenant": "merchant-a",
+          "provider": "shiprocket",
+          "account": "sr-a"
+        },
+        "openingBalance": "0.00",
+        "closingBalance": "715.00",
+        "rows": [
+          {
+            "tenant": "merchant-a",
+            "provider": "shiprocket",
+            "account": "sr-a",
+            "id": "wallet-01",
+            "kind": "recharge",
+            "amount": "1000.00",
+            "relatedCharge": null,
+            "closingBalance": "1000.00",
+            "inferredShippingExpense": null,
+            "duplicateExpenseCreated": false
+          },
+          {
+            "tenant": "merchant-a",
+            "provider": "shiprocket",
+            "account": "sr-a",
+            "id": "wallet-02",
+            "kind": "shipment_deduction",
+            "amount": "-90.00",
+            "relatedCharge": "freight-s1",
+            "closingBalance": "910.00",
+            "inferredShippingExpense": "90.00",
+            "duplicateExpenseCreated": false
+          },
+          {
+            "tenant": "merchant-a",
+            "provider": "shiprocket",
+            "account": "sr-a",
+            "id": "wallet-03",
+            "kind": "refund",
+            "amount": "5.00",
+            "relatedCharge": "credit-s1",
+            "closingBalance": "915.00",
+            "inferredShippingExpense": null,
+            "duplicateExpenseCreated": false
+          },
+          {
+            "tenant": "merchant-a",
+            "provider": "shiprocket",
+            "account": "sr-a",
+            "id": "wallet-04",
+            "kind": "withdrawal",
+            "amount": "-200.00",
+            "relatedCharge": null,
+            "closingBalance": "715.00",
+            "inferredShippingExpense": null,
+            "duplicateExpenseCreated": false
+          }
+        ],
+        "totalRecharges": "1000.00",
+        "sourceBilledFreightAmount": "90.00",
+        "additionalExpenseFromWalletMovement": "0.00"
+      },
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "Wallet recharges and withdrawals move funds; they are not automatically shipping expense.",
+        "The shipment deduction and billed freight evidence are linked views of the same amount, not additive expenses.",
+        "Real wallet opening balance, period completeness and timezone must be verified from authorized statements."
+      ]
+    },
+    {
+      "id": "E14",
+      "experiment": "Invoice and billing-document coverage",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": {
+        "documents": [
+          {
+            "tenant": "merchant-a",
+            "provider": "shiprocket",
+            "account": "sr-a",
+            "id": "freight-invoice-01",
+            "type": "freight_invoice",
+            "availability": "synthetic_file_export",
+            "filename": "synthetic-freight-invoice.pdf",
+            "sha256": "83fafaea9e4e3d3370c866bdcc210533e8ae7e6b4f1b1e7a3224b0c255b16247",
+            "byteSize": 110,
+            "amount": "359.80",
+            "original": true
+          },
+          {
+            "tenant": "merchant-a",
+            "provider": "shiprocket",
+            "account": "sr-a",
+            "id": "freight-invoice-02",
+            "type": "freight_statement",
+            "availability": "metadata_only",
+            "filename": null,
+            "sha256": null,
+            "byteSize": null,
+            "amount": "72.00",
+            "original": false
+          },
+          {
+            "tenant": "merchant-a",
+            "provider": "shiprocket",
+            "account": "sr-a",
+            "id": "credit-note-01",
+            "type": "credit_note",
+            "availability": "missing_document",
+            "filename": null,
+            "sha256": null,
+            "byteSize": null,
+            "amount": "-5.00",
+            "original": false
+          },
+          {
+            "tenant": "merchant-a",
+            "provider": "shiprocket",
+            "account": "sr-a",
+            "id": "weight-dispute-01",
+            "type": "weight_dispute",
+            "availability": "missing_document",
+            "filename": null,
+            "sha256": null,
+            "byteSize": null,
+            "amount": "25.00",
+            "original": false
+          },
+          {
+            "tenant": "merchant-a",
+            "provider": "shiprocket",
+            "account": "sr-a",
+            "id": "cod-remittance-01",
+            "type": "remittance_statement",
+            "availability": "synthetic_file_export",
+            "filename": "synthetic-cod-remittance.json",
+            "sha256": null,
+            "byteSize": null,
+            "amount": "980.00",
+            "original": false
+          },
+          {
+            "tenant": "merchant-a",
+            "provider": "shiprocket",
+            "account": "sr-a",
+            "id": "pod-s1",
+            "type": "proof_of_delivery",
+            "availability": "access_blocked",
+            "filename": null,
+            "sha256": null,
+            "byteSize": null,
+            "amount": null,
+            "original": false
+          }
+        ],
+        "exactOriginalBytes": 110,
+        "sha256": "83fafaea9e4e3d3370c866bdcc210533e8ae7e6b4f1b1e7a3224b0c255b16247",
+        "invoiceLineReconciliation": {
+          "invoice": "freight-invoice-01",
+          "lineTotal": "359.80",
+          "invoiceTotal": "359.80",
+          "discrepancy": "0.00",
+          "additionalExpenseFromInvoiceTotal": "0.00"
+        },
+        "originalBinaryDocumentsAvailable": 1,
+        "referencedDocumentCount": 6,
+        "referencedDocumentsWithMetadata": 4,
+        "referencedDocumentsWithOriginalBinary": 1,
+        "missingReferencedDocuments": [
+          {
+            "tenant": "merchant-a",
+            "provider": "shiprocket",
+            "account": "sr-a",
+            "id": "credit-note-02"
+          },
+          {
+            "tenant": "merchant-a",
+            "provider": "delhivery",
+            "account": "dl-a",
+            "id": "direct-invoice-01"
+          }
+        ]
+      },
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "The bytes are an invented binary-storage test artifact, not an official/provider invoice or presentation-quality PDF.",
+        "Metadata, screenshots, generated labels/manifests and original freight invoices are different document types.",
+        "A missing/access-blocked document remains missing. API availability and authorized dashboard export must be verified independently."
+      ]
+    },
+    {
+      "id": "E15",
+      "experiment": "Historical access and change detection",
+      "classification": "synthetic_verified",
+      "status": "PASS",
+      "evidence": {
+        "observations": 3,
+        "distinctVersions": 2,
+        "changedFields": [
+          "freight",
+          "nativeStatus"
+        ],
+        "missingRecordInterpretation": "unknown_not_deleted",
+        "historicalEnumeration": {
+          "shiprocket": "fixture-only bounded pages",
+          "delhivery": "not_established_known_awb_lookup_only"
+        },
+        "piiMaskCheck": {
+          "customer_name": "‹masked text · 16 chars›",
+          "phone": "‹masked text · 13 chars›",
+          "shipping_address": {
+            "street": "‹masked text · 14 chars›",
+            "state": "‹masked text · 9 chars›"
+          },
+          "region": "Karnataka",
+          "utr": "SYN-UTR-01"
+        },
+        "regionalGranularity": "state",
+        "inventedHistoricalShipments": 0
+      },
+      "liveEvidence": "unavailable",
+      "limitations": [
+        "Repeated full reads can detect observed changes, not reconstruct changes between observations or all deleted records.",
+        "Known-AWB lookups do not enumerate a merchant's complete historical population.",
+        "Provider history windows, archive access, pagination stability and retained scan completeness require live authorized evidence."
+      ]
+    }
+  ]
+}

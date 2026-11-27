@@ -1,0 +1,70 @@
+{
+  "synthetic": true,
+  "url": "http://127.0.0.1:3194/internal/research",
+  "title": "threadflo",
+  "browser": "installed Chrome via Playwright 1.63.0",
+  "browserPlugin": "not available",
+  "viewports": [
+    "1600x1100",
+    "390x844"
+  ],
+  "checks": {
+    "pageIdentity": "PASS",
+    "meaningfulContent": "PASS",
+    "frameworkOverlay": "none observed",
+    "researchApiErrors": [],
+    "pageErrors": [],
+    "interaction": "login → datasets → masked record/version history → existing profile → stored comparison and candidate filter → original documents → mobile connections"
+  },
+  "screenshots": [
+    "explorer-connections.png",
+    "explorer-datasets.png",
+    "explorer-record-masked.png",
+    "explorer-profile.png",
+    "explorer-comparison.png",
+    "explorer-documents.png",
+    "explorer-mobile.png"
+  ],
+  "consoleErrors": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    }
+  ],
+  "failedResponses": [
+    {
+      "url": "http://127.0.0.1:3194/api/workspace/bootstrap",
+      "status": 503
+    },
+    {
+      "url": "http://127.0.0.1:3194/api/workspace/bootstrap",
+      "status": 503
+    },
+    {
+      "url": "http://127.0.0.1:3194/api/item-naming",
+      "status": 503
+    },
+    {
+      "url": "http://127.0.0.1:3194/api/item-naming",
+      "status": 503
+    }
+  ],
+  "blockedExternal": [],
+  "limitations": [
+    "The existing operational workspace bootstrap and item-naming APIs can return 503 because no operational database is connected; research requests use the disposable research database.",
+    "Explorer tables retain the existing horizontal layout on narrow screens; no shared UI was modified.",
+    "Logistics health/collection actions require the harness fixture transport; ordinary Explorer actions are not an enabled live connector."
+  ]
+}
