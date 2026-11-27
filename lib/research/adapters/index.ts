@@ -7,10 +7,14 @@ import { razorpay } from "./razorpay";
 import { syntheticStorefront } from "./synthetic-storefront";
 import { shiprocket, syntheticShiprocket } from "./shiprocket";
 import { delhivery, syntheticDelhivery } from "./delhivery";
+import { tallyResearch } from "./tally";
+import { zohoResearchAdapters } from "./zoho";
 
 registerAdapter(fileUpload);
 registerAdapter(shiprocket);
 registerAdapter(delhivery);
+registerAdapter(tallyResearch);
+zohoResearchAdapters.forEach(registerAdapter);
 // Synthetic providers exist for local verification only.
 if (process.env.NODE_ENV !== "production" || process.env.RESEARCH_ENABLE_SYNTHETIC === "1") {
   registerAdapter(syntheticStorefront);
