@@ -26,6 +26,8 @@ const base = {
   RESEARCH_CREDENTIAL_PUBLIC_KEY: readFileSync(pubFile, "utf8").trim(), RESEARCH_DEV_FAULTS_FILE: join(root, "faults.json"),
 };
 for (const k of ["RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL", "RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_FIXTURE_TESTING", "RESEARCH_LIVE_MODE", "RESEARCH_LIVE_AUTHORIZATION_REF", "RESEARCH_SHOPIFY_CLIENT_SECRET", "RESEARCH_RAZORPAY_CLIENT_SECRET", "ZOHO_RESEARCH_CLIENT_SECRET", "RESEARCH_TALLY_BRIDGE_TOKEN"]) delete (base as Record<string, unknown>)[k];
+// Remove inherited regional/provider app configuration before applying synthetic worker secrets.
+for (const name of Object.keys(base)) if (/^(?:RESEARCH_[A-Z0-9_]*CLIENT_(?:ID|SECRET)(?:_[A-Z0-9_]+)?|ZOHO_RESEARCH_CLIENT_(?:ID|SECRET)(?:_[A-Z0-9_]+)?)$/.test(name)) delete (base as Record<string, unknown>)[name];
 // The web process gets the research_web login and the public key only; it refuses to start with anything more.
 const webEnv = {
   ...base, SATVASEEKR_EXPECTED_DB_HINT: "", NEXT_PUBLIC_SATVASEEKR_APP_ENV: "development",

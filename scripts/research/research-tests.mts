@@ -947,6 +947,9 @@ try {
     assertWebEnvironment(good);
     for (const extra of [{ RESEARCH_CREDENTIAL_PRIVATE_KEYS: K1.privateKey }, { RESEARCH_CREDENTIAL_KEY: "x" }, { RESEARCH_DATABASE_URL: urlFor("postgres") }, { RESEARCH_WORKER_DATABASE_URL: urlFor("research_collector") }])
       assert.throws(() => assertWebEnvironment({ ...good, ...extra }), /must not hold/, Object.keys(extra)[0]);
+    for (const name of ["ZOHO_RESEARCH_CLIENT_SECRET_IN", "ZOHO_RESEARCH_CLIENT_SECRET_COM", "ZOHO_RESEARCH_CLIENT_SECRET_AE", "RESEARCH_META_CLIENT_SECRET", "RESEARCH_FUTURE_CLIENT_SECRET_EU"])
+      assert.throws(() => assertWebEnvironment({ ...good, [name]: "synthetic-app-secret" }), /must not hold/, name);
+    assertWebEnvironment({ ...good, ZOHO_CLIENT_SECRET: "synthetic-operational-client" }); // The separate operational connector is outside the research credential namespace.
     assert.throws(() => assertWebEnvironment({ RESEARCH_WEB_DATABASE_URL: "x" }), /PUBLIC_KEY/);
     assert.throws(() => assertWebEnvironment({ ...good, RESEARCH_FIXTURE_TESTING: "1" }), /test harnesses only/);
     // This harness holds private keys, so the real web entry point refuses to serve here.

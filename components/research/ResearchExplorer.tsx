@@ -72,7 +72,7 @@ export function ResearchExplorer() {
   const can = (s: string) => scopes.includes(s);
   const act = async (fn: () => Promise<Any>, ok?: string) => {
     setMsg("");
-    try { const r = await fn(); if (ok) setMsg(ok); await refresh(); return r; } catch (e: Any) { setMsg(`⚠ ${e.message}`); }
+    try { const r = await fn(); if (ok) setMsg(r?.operation && r.status === "queued" ? "Provider operation queued. Refresh this view after it finishes." : ok); await refresh(); return r; } catch (e: Any) { setMsg(`⚠ ${e.message}`); }
   };
 
   if (meErr) return <Frame><ErrorBox e={meErr} /><p className="rx-muted">Research access requires an explicit research identity and per-business grant.</p></Frame>;
