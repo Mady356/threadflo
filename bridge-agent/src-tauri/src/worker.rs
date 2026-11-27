@@ -281,6 +281,10 @@ impl Agent {
             spawn(async move { a.poll_loop().await });
             let a = me.clone();
             spawn(async move { a.sync_loop().await });
+            if std::env::var("THREADFLO_BRIDGE_TALLY_RESEARCH").as_deref() == Ok("1") {
+                let a = me.clone();
+                spawn(async move { a.tally_research_loop().await });
+            }
             let a = me.clone();
             spawn(async move { a.outbox_loop().await });
         });
@@ -661,6 +665,43 @@ impl Agent {
             self.in_flight.lock().unwrap_or_else(|p| p.into_inner()).insert(id.clone());
             self.run_sync(job).await;
             self.in_flight.lock().unwrap_or_else(|p| p.into_inner()).remove(&id);
+        }
+    }
+
+    // Read leases expire on a restart. This independent loop never writes the operational job journal.
+    async fn tally_research_loop(self: Arc<Self>) {
+        use base64::{engine::general_purpose::STANDARD, Engine};
+        use serde_json::{json, Value};
+
+        loop {
+            tokio::time::sleep(Duration::from_secs(3)).await;
+            if !self.cloud.has_credentials().await {
+                continue;
+            }
+            let Ok(work) = self.cloud.tally_research::<_, model::ResearchPoll>(&json!({"action": "poll"})).await else {
+                tokio::time::sleep(Duration::from_secs(12)).await;
+                continue;
+            };
+            let Some(claim) = work.task else { continue };
+            let Ok(export) = self.cloud.tally_research::<_, model::ResearchExport>(&json!({
+                "action": "authorize", "jobId": claim.job_id, "lease": claim.lease
+            })).await else { continue };
+            let result = erp::execute_research_export(&export, &self.cfg()).await;
+            let mut body = json!({"action": "complete", "jobId": claim.job_id, "lease": claim.lease});
+            match (result.ok, result.body, result.code.as_deref()) {
+                (true, Some(xml), _) => body["encodedXml"] = json!(STANDARD.encode(xml)),
+                (_, _, Some("response_too_large")) => body["errorCode"] = json!("oversized"),
+                (_, _, Some("tally_company_mismatch" | "tally_company_unpinned")) => body["errorCode"] = json!("tally_company_mismatch"),
+                (_, _, Some("connect_refused" | "timeout" | "response_incomplete" | "http_error")) => body["errorCode"] = json!("tally_unavailable"),
+                _ => body["errorCode"] = json!("invalid_reply"),
+            }
+            // A lost completion leaves the lease recoverable. The same result may be submitted again.
+            for _ in 0..2 {
+                match self.cloud.tally_research::<_, Value>(&body).await {
+                    Ok(_) | Err(CloudError::Rejected { .. } | CloudError::Revoked | CloudError::Unauthorized) => break,
+                    Err(CloudError::Offline(_)) => tokio::time::sleep(Duration::from_secs(1)).await,
+                }
+            }
         }
     }
 

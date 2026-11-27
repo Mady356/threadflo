@@ -134,7 +134,7 @@ export function shopRequest(
       : "";
   return `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>${q.mode === "summary" ? "BridgeShopSummary" : "BridgeShopSource"}</ID></HEADER><BODY><DESC><STATICVARIABLES><SVCURRENTCOMPANY>${x(company)}</SVCURRENTCOMPANY><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT><SVFROMDATE TYPE="Date">19000101</SVFROMDATE><SVTODATE TYPE="Date">${q.asOf.replace(/-/g, "")}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE>${parentLookup}${base}${summary}${companyFilter ? `<SYSTEM TYPE="Formulae" NAME="BridgeShopCompany">$GUID = &quot;${x(companyGuid)}&quot;</SYSTEM>` : ""}${range ? `<SYSTEM TYPE="Formulae" NAME="BridgeShopRange">${q.from > 0 ? `$MasterID &gt; ${q.from} AND ` : ""}$MasterID &lt;= ${q.to}</SYSTEM>` : ""}</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
 }
-export function shopPlan(c: ErpConnectionRow, q: ShopQuery): ConnectorPlan {
+export function shopPlan(c: Pick<ErpConnectionRow, "provider" | "config">, q: ShopQuery): ConnectorPlan {
   const company = String(c.config.company || ""),
     guid = String(c.config.companyGuid || "");
   if (

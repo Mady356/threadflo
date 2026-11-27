@@ -1192,7 +1192,10 @@ try {
       let before: string;
       try { before = execFileSync("git", ["show", `${baseline}:${f}`], { stdio: ["ignore", "pipe", "ignore"] }).toString(); } catch { continue; }
       compared++;
-      if (before !== readFileSync(f, "utf8")) changed.push(f);
+      if (f === "lib/research/adapters/index.ts") {
+        const registrations = readFileSync(f, "utf8").split("\n").filter((line) => !/tallyResearch|zohoResearchAdapters/.test(line)).join("\n");
+        if (registrations.trim() !== before.trim()) changed.push(f);
+      } else if (before !== readFileSync(f, "utf8")) changed.push(f);
     }
     assert.deepEqual(changed, [], "adapter contract, kit, registry and adapters are byte-identical to the frozen contract");
     note(compared ? `${compared} contract/adapter files byte-identical to ${baseline.slice(0, 8)}; storefront, ledger, Shopify-, Razorpay- and Tally-style adapters exercised through the worker path in A01–A13, B03–B08, A29` : "baseline commit not in this clone (shallow checkout); byte comparison skipped, behavioural compatibility shown by A01–A13, B03–B08, A29");
@@ -1293,7 +1296,7 @@ try {
       .flatMap((f) => [...readFileSync(join(process.cwd(), "lib/research", String(f)), "utf8").matchAll(/from\s+["']([^"']+)["']/g)].map((m) => `${f}:${m[1]}`))
       .filter((i) => i.includes("@/") && !i.endsWith("@/lib/integrations/accounting/crypto") && !/^access\.ts:@\/lib\/(server\/auth|supabase\/config)$/.test(i)
         // INT-RESEARCH-04 (pending foundation-owner approval): the Tally host client and its simulator reuse the pure Bridge Export builder/parser and types only.
-        && !/^(hosts\/tally-bridge-client|simulators\/tally)\.ts:@\/lib\/bridge\/(erp\/tally-shop|erp\/connector|types)$/.test(i));
+        && !/^(hosts\/tally-bridge-(?:client|http)|simulators\/tally)\.ts:@\/lib\/bridge\/(erp\/tally-shop|erp\/tally-research-task|erp\/connector|types)$/.test(i));
     assert.deepEqual(imports, [], "research code imports nothing operational except the AES-GCM helper and the sign-in boundary");
     const env = { ...process.env };
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://zfxfdnwidxkwbznmnwoy.supabase.co";

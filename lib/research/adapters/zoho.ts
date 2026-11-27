@@ -12,7 +12,7 @@
  */
 import {
   AuthorizationRequired, InvalidProviderResponse, RateLimited, RESEARCH_CONTRACT_VERSION, TransientProviderError,
-  type AdapterContext, type DatasetDescriptor, type EndpointRule, type HttpResponse, type ResearchAdapter, type SourceRecordInput,
+  type AccountIdentity, type AdapterContext, type DatasetDescriptor, type EndpointRule, type HttpResponse, type ResearchAdapter, type SourceRecordInput,
 } from "../contract";
 import { isPlainObject, parseLossless, RawNumber, type JsonValue } from "../json";
 
@@ -62,6 +62,34 @@ export const ZOHO_DATASETS: Ds[] = [
   { key: "banktransactions", label: "Bank transactions", path: "/banktransactions", list: "banktransactions", id: "transaction_id", range: true, listTier: "detail" },
 ];
 
+type ZohoOAuth = NonNullable<ResearchAdapter["oauth"]> & {
+  listAccounts(ctx: AdapterContext): Promise<AccountIdentity[]>;
+};
+const ZOHO_ID = /^\d{1,30}$/;
+
+function verifiedPermissions(scope: unknown): string[] {
+  if (typeof scope !== "string" || !scope.trim()) throw new AuthorizationRequired("Zoho did not return verifiable granted scopes");
+  const found = [...new Set(scope.split(/[,\s]+/).filter(Boolean))];
+  if (found.some((permission) => !ZOHO_READ_SCOPES.includes(permission))) {
+    throw new AuthorizationRequired("Zoho granted write access or permissions outside the research READ allowlist");
+  }
+  if (ZOHO_READ_SCOPES.some((permission) => !found.includes(permission))) throw new AuthorizationRequired("Zoho granted incomplete research READ scopes");
+  return found;
+}
+
+function confirmApiDomain(value: unknown, host: string) {
+  if (value !== `https://${host}` && value !== `https://${host}/`) {
+    throw new AuthorizationRequired(value ? "token identifies another Zoho data centre or API environment" : "Zoho did not confirm the regional API domain");
+  }
+}
+
+function oauthClient(dc: ZohoDc) {
+  const suffix = dc.toUpperCase();
+  const clientId = process.env[`ZOHO_RESEARCH_CLIENT_ID_${suffix}`] ?? process.env.ZOHO_RESEARCH_CLIENT_ID;
+  if (!clientId || clientId === process.env.ZOHO_CLIENT_ID) throw new AuthorizationRequired("A separate Zoho research OAuth client must be registered");
+  return { clientId, secret: process.env[`ZOHO_RESEARCH_CLIENT_SECRET_${suffix}`] ?? process.env.ZOHO_RESEARCH_CLIENT_SECRET };
+}
+
 const LIST_QUERY = ["organization_id", "page", "per_page", "date_start", "date_end"];
 
 function endpoints(dc: ZohoDc): EndpointRule[] {
@@ -74,8 +102,9 @@ function endpoints(dc: ZohoDc): EndpointRule[] {
   for (const d of ZOHO_DATASETS) {
     if (d.key === "organization") continue;
     rules.push({ host: api, method: "GET", path: `/books/v3${d.path}`, query: d.range ? LIST_QUERY : LIST_QUERY.slice(0, 3) });
-    // The shared guard applies the first rule matching a path, so the PDF form (accept=pdf) shares the detail rule.
-    if (d.detail) rules.push({ host: api, method: "GET", path: `/books/v3${d.path}/{id}`, query: d.doc === "pdf" ? ["organization_id", "accept"] : ["organization_id"], ...(d.doc === "pdf" ? { maxBytes: 25 * 1024 * 1024 } : {}) });
+    // Put the literal PDF route before the generic detail path for the v1 endpoint guard.
+    if (d.doc === "pdf") rules.push({ host: api, method: "GET", path: "/books/v3/invoices/pdf", query: ["organization_id", "invoice_ids"], purpose: "document", maxBytes: 25 * 1024 * 1024 });
+    if (d.detail) rules.push({ host: api, method: "GET", path: `/books/v3${d.path}/{id}`, query: ["organization_id"] });
     if (d.doc === "attachment") rules.push({ host: api, method: "GET", path: `/books/v3${d.path}/{id}/attachment`, query: ["organization_id"], purpose: "document", maxBytes: 25 * 1024 * 1024 });
   }
   return rules;
@@ -108,17 +137,56 @@ function check(res: HttpResponse) {
   return body as Record<string, any>;
 }
 
-function zohoAdapter(dc: ZohoDc): ResearchAdapter {
+function zohoAdapter(dc: ZohoDc): ResearchAdapter & { oauth: ZohoOAuth } {
   const { api, accounts, name } = ZOHO_DATA_CENTRES[dc];
   const base = `https://${api}/books/v3`;
   const org = (ctx: AdapterContext) => {
     const id = ctx.connection.externalAccountId;
-    if (!/^\d{1,30}$/.test(id)) throw new InvalidProviderResponse("connection is not bound to a Zoho organization");
+    if (!ZOHO_ID.test(id)) throw new InvalidProviderResponse("connection is not bound to a Zoho organization");
     return id;
   };
   const get = (ctx: AdapterContext, path: string, query: Record<string, string> = {}) =>
     ctx.http({ url: `${base}${path}?${new URLSearchParams(query)}`, headers: { authorization: `Zoho-oauthtoken ${ctx.credentials.access_token}`, accept: "application/json" } });
   const idText = (v: unknown) => (v instanceof RawNumber ? v.source : String(v ?? ""));
+  const fenceOrg = (raw: Record<string, unknown>, expected: string) => {
+    if (Object.hasOwn(raw, "organization_id") && idText(raw.organization_id) !== expected)
+      throw new InvalidProviderResponse("Zoho response belongs to a different organization");
+  };
+  const accountsFor = async (ctx: AdapterContext): Promise<AccountIdentity[]> => {
+    const grantedPermissions = verifiedPermissions(ctx.credentials.scope);
+    const body = check(await get(ctx, "/organizations"));
+    if (!Array.isArray(body.organizations)) throw new InvalidProviderResponse("Zoho organizations list is missing");
+    const seen = new Set<string>();
+    return body.organizations.flatMap((entry: unknown) => {
+      if (!isPlainObject(entry)) throw new InvalidProviderResponse("Zoho organization entry is invalid");
+      const id = idText(entry.organization_id);
+      if (!ZOHO_ID.test(id) || seen.has(id)) throw new InvalidProviderResponse("Zoho organization identity is missing or duplicated");
+      seen.add(id);
+      if (entry.is_org_active === false) return [];
+      return [{
+        externalAccountId: id, displayName: String(entry.name ?? "Zoho organization"), grantedPermissions,
+        metadata: {
+          dataCentre: dc,
+          currency: typeof entry.currency_code === "string" ? entry.currency_code : null,
+          plan: typeof entry.plan_name === "string" ? entry.plan_name : null,
+          fiscalYearStartMonth: typeof entry.fiscal_year_start_month === "number" ? entry.fiscal_year_start_month : null,
+        },
+      }];
+    });
+  };
+  const readDetail = async (ctx: AdapterContext, d: Ds, externalId: string) => {
+    if (!d.detail || !ZOHO_ID.test(externalId)) throw new InvalidProviderResponse("Invalid Zoho detail identity");
+    const organizationId = org(ctx);
+    const response = await get(ctx, `${d.path}/${externalId}`, { organization_id: organizationId });
+    if (response.status === 404) return null;
+    const body = check(response);
+    const detail = body[d.detail];
+    if (!isPlainObject(detail) || idText(detail[d.id]) !== externalId)
+      throw new InvalidProviderResponse("Zoho detail identity does not match the requested record");
+    fenceOrg(body, organizationId);
+    fenceOrg(detail, organizationId);
+    return detail;
+  };
   const toRecord = (d: Ds, raw: Record<string, any>, completeness: SourceRecordInput["completeness"]): SourceRecordInput => {
     const status = String(raw.status ?? "").toLowerCase();
     return {
@@ -140,15 +208,15 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter {
       kind: "api",
       auth: {
         method: "oauth2", requiredPermissions: ZOHO_READ_SCOPES, forbiddenPermissions: ZOHO_FORBIDDEN_SCOPES, readOnlyCredentials: "yes",
-        notes: "Research-only OAuth client and READ scopes; separate from the accounting connector. Granted scopes are checked when Zoho reports them in the token response (unverified live).",
+        notes: "Research-only OAuth client and READ scopes; separate from the accounting connector. Connect requires provider-reported granted scopes matching the exact research allowlist.",
       },
       endpoints: endpoints(dc),
       rateLimit: { requestsPerSecond: 1.5, maxRetries: 4, baseBackoffMs: 1000 },
-      capabilities: { oauth: true, fetchRecord: true, documents: true, health: false, revoke: true, discoverDatasets: false },
+      capabilities: { oauth: true, fetchRecord: true, documents: true, health: true, revoke: true, discoverDatasets: false },
       datasets: ZOHO_DATASETS.map(descriptor),
       sensitivePaths: ["email", "phone", "mobile", "contact_persons", "billing_address", "shipping_address", "address", "bank_account_number", "account_number", "ifsc", "pan_no", "gst_no", "customer_name", "vendor_name", "card"],
       limitations: [
-        "Multiple organizations under one grant are refused (contract v1 has no post-OAuth account selection).",
+        "Organization selection requires the shared worker-backed OAuth account chooser.",
         "No incremental reads: a last-modified filter could not be confirmed in current documentation.",
         "Financial reports (P&L, balance sheet, trial balance, aging) have no confirmed Books API; merchant-exported files are the supported route.",
         "Warehouse batches, serials, transfer orders and inventory adjustments belong to Zoho Inventory (separate API, not built).",
@@ -157,16 +225,21 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter {
     },
 
     async validate(ctx) {
-      const body = check(await get(ctx, "/organizations"));
-      const orgs = Array.isArray(body.organizations) ? body.organizations : [];
-      const pinned = /^\d+$/.test(ctx.connection.externalAccountId) ? orgs.filter((o: any) => idText(o.organization_id) === ctx.connection.externalAccountId) : orgs;
-      if (pinned.length !== 1) throw new InvalidProviderResponse(pinned.length === 0 ? "the grant has no access to the connected organization" : "the grant covers several organizations; connect one organization per grant");
-      const o = pinned[0];
-      return {
-        externalAccountId: idText(o.organization_id), displayName: String(o.name ?? "Zoho organization"),
-        grantedPermissions: String(ctx.credentials.scope ?? "").split(/[,\s]+/).filter(Boolean),
-        metadata: { dataCentre: dc, currency: o.currency_code ?? null, plan: o.plan_name ?? null, fiscalYearStartMonth: o.fiscal_year_start_month ?? null },
-      };
+      const accounts = await accountsFor(ctx);
+      const pinned = ZOHO_ID.test(ctx.connection.externalAccountId);
+      if (pinned) {
+        const account = accounts.find((entry) => entry.externalAccountId === ctx.connection.externalAccountId);
+        if (!account) throw new AuthorizationRequired("the grant has no access to the connected organization");
+        return account;
+      }
+      if (accounts.length !== 1) throw new AuthorizationRequired(accounts.length ? "the grant covers several organizations; select an authorized organization" : "the grant has no authorized organization");
+      return accounts[0];
+    },
+
+    async health(ctx) {
+      const accounts = await accountsFor(ctx);
+      const ok = accounts.some((a) => a.externalAccountId === org(ctx));
+      return { ok, detail: ok ? "Bound Zoho organization is authorized" : "Bound Zoho organization is unavailable" };
     },
 
     async fetchPage(ctx, req) {
@@ -175,6 +248,7 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter {
       if (d.key === "organization") {
         const body = check(await get(ctx, "/organizations"));
         const mine = (body.organizations ?? []).filter((o: any) => idText(o.organization_id) === org(ctx));
+        if (mine.length !== 1 || mine[0].is_org_active === false) throw new AuthorizationRequired("the connected Zoho organization is unavailable");
         return { records: mine.map((o: any) => toRecord(d, o, "detail")), nextCursor: null, expectedTotal: mine.length };
       }
       const page = typeof req.cursor === "number" ? req.cursor : 1;
@@ -185,11 +259,15 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter {
         if (req.until) q.date_end = req.until.slice(0, 10);
       }
       const body = check(await get(ctx, d.path, q));
+      fenceOrg(body, q.organization_id);
       const items = body[d.list];
       if (!Array.isArray(items)) throw new InvalidProviderResponse(`Zoho page missing ${d.list}[]`);
       const pc = body.page_context;
       if (!isPlainObject(pc) || typeof pc.has_more_page !== "boolean") throw new InvalidProviderResponse("Zoho pagination could not be verified (page_context.has_more_page)");
-      for (const r of items) if (!isPlainObject(r) || !idText(r[d.id])) throw new InvalidProviderResponse(`Zoho ${d.key} object without ${d.id}`);
+      for (const row of items) {
+        if (!isPlainObject(row) || !ZOHO_ID.test(idText(row[d.id]))) throw new InvalidProviderResponse(`Zoho ${d.key} object without ${d.id}`);
+        fenceOrg(row, q.organization_id);
+      }
       return {
         records: items.map((r: any) => toRecord(d, r, d.listTier ?? "summary")),
         nextCursor: pc.has_more_page ? page + 1 : null,
@@ -199,27 +277,27 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter {
 
     async fetchRecord(ctx, dataset, externalId) {
       const d = requireDs(dataset);
-      if (!d.detail) throw new InvalidProviderResponse(`${dataset} has no detail endpoint`);
-      if (!/^\d{1,30}$/.test(externalId)) throw new InvalidProviderResponse("Zoho ids are numeric");
-      const res = await get(ctx, `${d.path}/${externalId}`, { organization_id: org(ctx) });
-      if (res.status === 404) return null;
-      const body = check(res);
-      if (!isPlainObject(body[d.detail])) throw new InvalidProviderResponse(`Zoho detail missing ${d.detail}`);
-      return toRecord(d, body[d.detail], "detail");
+      const detail = await readDetail(ctx, d, externalId);
+      return detail ? toRecord(d, detail, "detail") : null;
     },
 
     async fetchDocument(ctx, ref) {
       const d = requireDs(ref.dataset);
-      if (!d.doc || !/^\d{1,30}$/.test(ref.externalId)) return null;
+      if (!d.doc || !ZOHO_ID.test(ref.externalId)) return null;
+      if (!(await readDetail(ctx, d, ref.externalId))) return null;
+      const boundOrg = org(ctx);
       const res = d.doc === "pdf"
-        ? await get(ctx, `${d.path}/${ref.externalId}`, { organization_id: org(ctx), accept: "pdf" })
-        : await get(ctx, `${d.path}/${ref.externalId}/attachment`, { organization_id: org(ctx) });
+        ? await get(ctx, "/invoices/pdf", { organization_id: boundOrg, invoice_ids: ref.externalId })
+        : await get(ctx, `${d.path}/${ref.externalId}/attachment`, { organization_id: boundOrg });
+      if ((res.headers["x-organization-id"] !== undefined && res.headers["x-organization-id"] !== boundOrg) ||
+        (res.headers["x-record-id"] !== undefined && res.headers["x-record-id"] !== ref.externalId))
+        throw new InvalidProviderResponse("Zoho document identity does not match the requested record");
       if (res.status === 404) return null;
       if (res.status !== 200) check(res);
       const type = String(res.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
       if (type === "application/json") { check(res); return null; } // JSON instead of bytes: no attachment
       const allowed: Record<string, string> = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg" };
-      if (!allowed[type]) throw new InvalidProviderResponse(`unexpected document type ${type || "(none)"}`);
+      if (!res.bytes?.length || (d.doc === "pdf" && type !== "application/pdf") || !allowed[type]) throw new InvalidProviderResponse(`unexpected document type ${type || "(none)"}`);
       const sha = res.headers["x-content-sha256"];
       return {
         filename: `${objectTypeOf(d.key)}-${ref.externalId}${d.doc === "pdf" ? "-provider-generated" : "-original-attachment"}.${allowed[type]}`,
@@ -230,34 +308,48 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter {
 
     async revoke(ctx) {
       if (!ctx.credentials.refresh_token) return;
-      await ctx.http({ method: "POST", purpose: "auth", url: `https://${accounts}/oauth/v2/token/revoke?${new URLSearchParams({ token: ctx.credentials.refresh_token })}` });
+      const result = await ctx.http({ method: "POST", purpose: "auth", url: `https://${accounts}/oauth/v2/token/revoke?${new URLSearchParams({ token: ctx.credentials.refresh_token })}` });
+      if (result.status < 200 || result.status >= 300 || (result.text && JSON.parse(result.text).error)) throw new AuthorizationRequired("Zoho did not confirm token revocation");
     },
 
     async refreshCredentials(ctx) {
-      if (!ctx.credentials.refresh_token) throw new AuthorizationRequired("no refresh token");
+      const refreshToken = ctx.credentials.refresh_token;
+      if (!refreshToken) throw new AuthorizationRequired("no refresh token");
+      const { clientId, secret } = oauthClient(dc);
+      if (!secret) throw new AuthorizationRequired("Zoho research client secret is unavailable");
       const res = await ctx.http({ method: "POST", purpose: "auth", url: `https://${accounts}/oauth/v2/token`, headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: ctx.credentials.refresh_token, client_id: process.env.ZOHO_RESEARCH_CLIENT_ID ?? "", client_secret: process.env.ZOHO_RESEARCH_CLIENT_SECRET ?? "" }).toString() });
+        body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refreshToken, client_id: clientId, client_secret: secret }).toString() });
       if (res.status !== 200) throw new AuthorizationRequired("refresh rejected");
       const t = JSON.parse(res.text);
-      if (!t.access_token) throw new AuthorizationRequired("refresh returned no access token");
-      if (t.api_domain && new URL(t.api_domain).hostname !== api) throw new AuthorizationRequired("refresh returned a different data centre");
-      return { credentials: { ...ctx.credentials, access_token: t.access_token }, expiresAt: t.expires_in ? new Date(Date.now() + Number(t.expires_in) * 1000).toISOString() : undefined };
+      if (typeof t.access_token !== "string" || !t.access_token) throw new AuthorizationRequired("refresh returned no access token");
+      confirmApiDomain(t.api_domain, api);
+      // Zoho documents replacement of the access token using the existing refresh token.
+      // A replacement refresh grant requires independent evidence of its permissions.
+      const rotated = t.refresh_token !== undefined && t.refresh_token !== refreshToken;
+      if (rotated && (typeof t.refresh_token !== "string" || !t.refresh_token)) throw new AuthorizationRequired("invalid Zoho refresh grant");
+      const scope = verifiedPermissions(t.scope ?? (rotated ? undefined : ctx.credentials.scope)).join(",");
+      const credentials = { ...ctx.credentials, access_token: t.access_token, refresh_token: rotated ? t.refresh_token : refreshToken, scope };
+      const allowed = await accountsFor({ ...ctx, credentials });
+      if (!allowed.some((account) => account.externalAccountId === org(ctx))) throw new AuthorizationRequired("the refreshed grant does not cover the bound Zoho organization");
+      return { credentials, expiresAt: t.expires_in ? new Date(Date.now() + Number(t.expires_in) * 1000).toISOString() : undefined };
     },
 
     oauth: {
+      listAccounts: accountsFor,
       authorizationUrl: ({ state, redirectUri, codeChallenge }) =>
-        `https://${accounts}/oauth/v2/auth?${new URLSearchParams({ scope: ZOHO_READ_SCOPES.join(","), client_id: process.env.ZOHO_RESEARCH_CLIENT_ID ?? "", response_type: "code", access_type: "offline", prompt: "consent", redirect_uri: redirectUri, state, code_challenge: codeChallenge, code_challenge_method: "S256" })}`,
+        `https://${accounts}/oauth/v2/auth?${new URLSearchParams({ scope: ZOHO_READ_SCOPES.join(","), client_id: oauthClient(dc).clientId, response_type: "code", access_type: "offline", prompt: "consent", redirect_uri: redirectUri, state, code_challenge: codeChallenge, code_challenge_method: "S256" })}`,
       async exchangeCode({ code, redirectUri, codeVerifier, http }) {
         // The research OAuth client is distinct from ZOHO_CLIENT_ID (accounting); its secret stays server-side.
-        const clientId = process.env.ZOHO_RESEARCH_CLIENT_ID ?? "", clientSecret = process.env.ZOHO_RESEARCH_CLIENT_SECRET ?? "";
+        const { clientId, secret } = oauthClient(dc);
+        if (!secret) throw new AuthorizationRequired("Zoho research client secret is unavailable");
         const res = await http({ method: "POST", purpose: "auth", url: `https://${accounts}/oauth/v2/token`, headers: { "content-type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: redirectUri, client_id: clientId, client_secret: clientSecret, code_verifier: codeVerifier }).toString() });
+          body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: redirectUri, client_id: clientId, client_secret: secret, code_verifier: codeVerifier }).toString() });
         if (res.status !== 200) throw new AuthorizationRequired("authorization code rejected");
         const t = JSON.parse(res.text);
-        if (!t.access_token || !t.refresh_token) throw new AuthorizationRequired("Zoho did not return offline tokens");
-        if (t.api_domain && new URL(t.api_domain).hostname !== api) throw new AuthorizationRequired(`the account belongs to another Zoho data centre (${new URL(t.api_domain).hostname})`);
+        if (typeof t.access_token !== "string" || !t.access_token || typeof t.refresh_token !== "string" || !t.refresh_token) throw new AuthorizationRequired("Zoho did not return offline tokens");
+        confirmApiDomain(t.api_domain, api);
         // Only tokens are stored; the OAuth client secret stays in server configuration.
-        return { credentials: { access_token: t.access_token, refresh_token: t.refresh_token, scope: String(t.scope ?? "") }, expiresAt: t.expires_in ? new Date(Date.now() + Number(t.expires_in) * 1000).toISOString() : undefined };
+        return { credentials: { access_token: t.access_token, refresh_token: t.refresh_token, scope: verifiedPermissions(t.scope).join(",") }, expiresAt: t.expires_in ? new Date(Date.now() + Number(t.expires_in) * 1000).toISOString() : undefined };
       },
     },
   };

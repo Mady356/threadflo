@@ -4,12 +4,12 @@
  * Writes docs/integrations/research/tally-zoho/evidence/{acceptance,experiments}.json.
  */
 import assert from "node:assert/strict";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { startCluster } from "../security-pg17-harness";
+import { PLATFORM, startCluster } from "../security-pg17-harness";
 
-process.env.RESEARCH_CREDENTIAL_KEY ||= randomBytes(32).toString("base64");
+process.env.RESEARCH_FIXTURE_TESTING = "1";
 process.env.ZOHO_RESEARCH_CLIENT_ID = "synthetic-research-client";
 process.env.ZOHO_RESEARCH_CLIENT_SECRET = "synthetic-research-secret";
 for (const k of ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_DB_URL", "DATABASE_URL"]) delete process.env[k];
@@ -17,7 +17,7 @@ for (const k of ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_DB_URL", "DATABASE_URL"])
 const { createResearchPool, migrate, withActor } = await import("../../lib/research/db");
 await import("../../lib/research/adapters/index");
 const { enqueueRun, workOnce } = await import("../../lib/research/engine");
-const { connectWithCredentials, beginOAuth, completeOAuth, fetchProviderDocument, checkHealth } = await import("../../lib/research/connections");
+const { connectWithCredentials, beginOAuth, completeOAuth, fetchProviderDocument, checkHealth, useWorkerPool } = await import("../../lib/research/testing");
 const { runComparison } = await import("../../lib/research/compare");
 const svc = await import("../../lib/research/service");
 const { getAdapter, registerAdapter } = await import("../../lib/research/registry");
@@ -44,6 +44,9 @@ async function check(id: string, title: string, fn: () => Promise<void>) {
 const cluster = await startCluster("research_tally_zoho");
 if (typeof cluster === "string") { console.error(`BLOCKED: ${cluster}`); process.exit(2); }
 const db = createResearchPool(`postgresql://postgres@127.0.0.1:${cluster.port}/research_tally_zoho`, 12);
+const webDb = createResearchPool(`postgresql://research_web@127.0.0.1:${cluster.port}/research_tally_zoho`, 4);
+const workerDb = createResearchPool(`postgresql://research_collector@127.0.0.1:${cluster.port}/research_tally_zoho`, 4);
+useWorkerPool(workerDb);
 const owner = (sql: string, p: unknown[] = []) => db.query(sql, p);
 const one = async (sql: string, p: unknown[] = []) => (await owner(sql, p)).rows[0];
 let experimentEvidence: unknown = null;
@@ -68,7 +71,7 @@ try {
   bridge.loaded.set("dev-1", co1); bridge.loaded.set("dev-2", co2); bridge.loaded.set("dev-3", co3);
   const bizOf = new Map([[T1, "biz-1"], [T2, "biz-2"]]);
   const localFor = (c: { tenantId: string }) => createTallyBridgeResearchClient(bridge, { operationalBusinessId: bizOf.get(c.tenantId)! });
-  const W = { db, workerId: "w", sleep: async () => undefined, leaseSeconds: 30, localConnector: localFor };
+  const W = { db: workerDb, workerId: "w", sleep: async () => undefined, leaseSeconds: 30, localConnector: localFor };
   const runOf = async (id: string) => one("select * from research.import_runs where id = $1", [id]);
   const dsId = async (conn: string, key: string) => (await one("select id from research.datasets where connection_id = $1 and dataset_key = $2", [conn, key]))?.id;
   /** Drive a run to a terminal state, advancing simulated time across pending waits. */
@@ -82,7 +85,7 @@ try {
     return runOf(runId);
   }
   const collect = async (actor: string, conn: string, dataset: string, mode: any = "full", extra: Record<string, unknown> = {}, opts: Record<string, unknown> = {}) => {
-    const { run } = await enqueueRun(db, actor, { connectionId: conn, dataset, mode, ...extra });
+    const { run } = await enqueueRun(webDb, actor, { connectionId: conn, dataset, mode, ...extra });
     return finish(run.id, opts);
   };
   const tallyCreds = (erp: string, dev: string, guid: string) => ({ erp_connection_id: erp, device_id: dev, company_guid: guid, as_of: "2026-03-31" });
@@ -94,9 +97,9 @@ try {
   const zt = zohoTransport(zoho);
   const readScope = ZOHO_READ_SCOPES.join(",");
   const zohoConnect = async (actor: string, tenantId: string, provider: string, code: string) => {
-    const { state, url } = await beginOAuth(db, actor, { tenantId, provider, redirectUri: "https://research.local/cb" });
+    const { state, url } = await beginOAuth(webDb, actor, { tenantId, provider, redirectUri: "https://research.local/cb" });
     note(`authorize URL scopes: ${new URL(url).searchParams.get("scope")?.split(",").length} READ scopes`);
-    return completeOAuth(db, actor, { state, code }, zt);
+    return completeOAuth(webDb, actor, { state, code }, zt);
   };
   let tallyConn = "", zohoConn = "";
 
@@ -111,7 +114,7 @@ try {
   });
 
   await check("TZ02", "Tally connect and full collection preserves native nested allocations, identifiers and decimals", async () => {
-    const c = await connectWithCredentials(db, ALICE, { tenantId: T1, provider: "tally.bridge", credentials: tallyCreds("erp-1", "dev-1", co1.guid) }, zt, localFor({ tenantId: T1 }));
+    const c = await connectWithCredentials(webDb, ALICE, { tenantId: T1, provider: "tally.bridge", credentials: tallyCreds("erp-1", "dev-1", co1.guid) }, zt, localFor({ tenantId: T1 }));
     tallyConn = c.connection.id;
     assert.equal(c.connection.external_account_id, co1.guid);
     const datasets = tallyResearch.manifest.datasets.map((d) => d.key);
@@ -140,10 +143,10 @@ try {
     // Another business's Bridge connection cannot be named from this tenant.
     // (The core reports these as rejected credentials; the fence detail is checked directly on the host client.)
     const plans0 = bridge.plansSeen.length;
-    await assert.rejects(connectWithCredentials(db, ALICE, { tenantId: T1, provider: "tally.bridge", credentials: tallyCreds("erp-3", "dev-3", co3.guid) }, zt, localFor({ tenantId: T1 })), /rejected/);
+    await assert.rejects(connectWithCredentials(webDb, ALICE, { tenantId: T1, provider: "tally.bridge", credentials: tallyCreds("erp-3", "dev-3", co3.guid) }, zt, localFor({ tenantId: T1 })), /rejected/);
     // Device or company GUID that does not match the Bridge record.
-    await assert.rejects(connectWithCredentials(db, ALICE, { tenantId: T1, provider: "tally.bridge", credentials: tallyCreds("erp-1", "dev-2", co1.guid) }, zt, localFor({ tenantId: T1 })), /rejected/);
-    await assert.rejects(connectWithCredentials(db, ALICE, { tenantId: T1, provider: "tally.bridge", credentials: tallyCreds("erp-1", "dev-1", co2.guid) }, zt, localFor({ tenantId: T1 })), /rejected/);
+    await assert.rejects(connectWithCredentials(webDb, ALICE, { tenantId: T1, provider: "tally.bridge", credentials: tallyCreds("erp-1", "dev-2", co1.guid) }, zt, localFor({ tenantId: T1 })), /rejected/);
+    await assert.rejects(connectWithCredentials(webDb, ALICE, { tenantId: T1, provider: "tally.bridge", credentials: tallyCreds("erp-1", "dev-1", co2.guid) }, zt, localFor({ tenantId: T1 })), /rejected/);
     assert.equal(bridge.plansSeen.length, plans0, "no read reached Bridge for a mismatched scope");
     const base = { asOf: "2026-03-31", dataset: "units", from: 0, to: 0 };
     await assert.rejects(localFor({ tenantId: T1 }).submit({ kind: "tally.read_summary", idempotencyKey: "a", payload: { ...base, erpConnectionId: "erp-3", deviceId: "dev-3", companyGuid: co3.guid } }), /business/);
@@ -151,21 +154,21 @@ try {
     await assert.rejects(localFor({ tenantId: T1 }).submit({ kind: "tally.read_summary", idempotencyKey: "c", payload: { ...base, erpConnectionId: "erp-1", deviceId: "dev-1", companyGuid: co2.guid } }), /company GUID/);
     // The device has a different company open: the device refuses, nothing is read.
     bridge.loaded.set("dev-1", co2);
-    const { run } = await enqueueRun(db, ALICE, { connectionId: tallyConn, dataset: "ledgers", mode: "full" });
+    const { run } = await enqueueRun(webDb, ALICE, { connectionId: tallyConn, dataset: "ledgers", mode: "full" });
     const st = await finish(run.id);
     bridge.loaded.set("dev-1", co1);
     assert.equal(st.status, "authorization_required");
     assert.equal((await one("select status from research.connections where id = $1", [tallyConn])).status, "authorization_required");
     // Reauthorize (same credentials, company loaded again) and continue.
-    await connectWithCredentials(db, ALICE, { tenantId: T1, provider: "tally.bridge", credentials: tallyCreds("erp-1", "dev-1", co1.guid) }, zt, localFor({ tenantId: T1 }));
+    await connectWithCredentials(webDb, ALICE, { tenantId: T1, provider: "tally.bridge", credentials: tallyCreds("erp-1", "dev-1", co1.guid) }, zt, localFor({ tenantId: T1 }));
     // A second company of the same business is a separate account with separate records, even with identical voucher GUID patterns.
-    const c2 = await connectWithCredentials(db, ALICE, { tenantId: T1, provider: "tally.bridge", credentials: tallyCreds("erp-2", "dev-2", co2.guid) }, zt, localFor({ tenantId: T1 }));
+    const c2 = await connectWithCredentials(webDb, ALICE, { tenantId: T1, provider: "tally.bridge", credentials: tallyCreds("erp-2", "dev-2", co2.guid) }, zt, localFor({ tenantId: T1 }));
     assert.notEqual(c2.connection.id, tallyConn);
     assert.equal((await collect(ALICE, c2.connection.id, "vouchers")).status, "completed");
     const dup = await one(`select count(*)::int n from research.source_records where external_id = 'syn-vch-pur-001'`);
     assert.equal(dup.n, 2, "same native GUID in two companies → two records");
     // Bob (other business) connects his own company; cannot see Alice's.
-    const cb = await connectWithCredentials(db, BOB, { tenantId: T2, provider: "tally.bridge", credentials: tallyCreds("erp-3", "dev-3", co3.guid) }, zt, localFor({ tenantId: T2 }));
+    const cb = await connectWithCredentials(webDb, BOB, { tenantId: T2, provider: "tally.bridge", credentials: tallyCreds("erp-3", "dev-3", co3.guid) }, zt, localFor({ tenantId: T2 }));
     assert.ok(cb.connection.id);
     await assert.rejects(svc.listRecords(db, BOB, await dsId(tallyConn, "vouchers"), {}), /Not authorized/);
     note("cross-business ERP connection, wrong device, wrong company GUID refused before any device call; device with another company open → authorization_required; second company separate; Bob cannot read Alice's records");
@@ -174,7 +177,7 @@ try {
   await check("TZ04", "Asynchronous Bridge reads: pending, crash/resume, idempotent tasks", async () => {
     bridge.polls = 3;
     const before = bridge.jobs.size;
-    const { run } = await enqueueRun(db, ALICE, { connectionId: tallyConn, dataset: "ledgers", mode: "full" });
+    const { run } = await enqueueRun(webDb, ALICE, { connectionId: tallyConn, dataset: "ledgers", mode: "full" });
     let parks = 0;
     for (let i = 0; i < 6; i++) { const r = await workOnce({ ...W, pageSize: 10 } as any); if (r?.status === "queued") parks++; await owner("update research.import_runs set next_attempt_at = now() where id = $1 and status = 'queued'", [run.id]); }
     const mid = await runOf(run.id);
@@ -233,7 +236,7 @@ try {
       assert.match(r.error, /rejected|exceeds|summary reply oversized/i, fault);
     }
     bridge.fault = "offline";
-    const { run } = await enqueueRun(db, ALICE, { connectionId: tallyConn, dataset: "units", mode: "full" });
+    const { run } = await enqueueRun(webDb, ALICE, { connectionId: tallyConn, dataset: "units", mode: "full" });
     for (let i = 0; i < 4; i++) { await workOnce(W as any); await owner("update research.import_runs set next_attempt_at = now() where id = $1 and status = 'queued'", [run.id]); }
     const off = await runOf(run.id);
     assert.ok(off.issues.some((i: any) => i.code === "transient_retry"), "offline device → transient retry");
@@ -248,7 +251,7 @@ try {
     const vds = await dsId(tallyConn, "vouchers");
     const before = (await one("select last_complete_run_id from research.datasets where id = $1", [vds])).last_complete_run_id;
     let touched = false;
-    const { run } = await enqueueRun(db, ALICE, { connectionId: tallyConn, dataset: "vouchers", mode: "full" });
+    const { run } = await enqueueRun(webDb, ALICE, { connectionId: tallyConn, dataset: "vouchers", mode: "full" });
     const st = await finish(run.id, { pageSize: 30, onPage: async () => { if (!touched) { touched = true; co1.alterObject("Voucher", "syn-vch-rct-002", { NARRATION: "Edited during scan" }); } } });
     assert.equal(st.status, "partially_completed", JSON.stringify(st.issues));
     assert.ok(st.issues.some((i: any) => i.code === "unexpected_termination"));
@@ -293,7 +296,7 @@ try {
     // If the grant loses the organization, health flags the connection.
     const grants = [...new Set([...zoho.tokens.values()].filter((v) => v.dc === "in" && v.orgs.length === 1 && v.orgs[0] === orgA.orgId))];
     for (const g of grants) g.orgs = [orgB.orgId];
-    const h = await checkHealth(db, ALICE, zohoConn, zt);
+    const h = await checkHealth(webDb, ALICE, zohoConn, zt);
     for (const g of grants) g.orgs = [orgA.orgId];
     assert.equal(h.ok, false);
     await owner("update research.connections set status = 'active' where id = $1", [zohoConn]);
@@ -329,7 +332,7 @@ try {
     const range = await collect(ALICE, zohoConn, "invoices", "range", { since: "2025-05-20", until: "2025-05-31" }, { transport: zt });
     assert.equal(range.status, "completed");
     assert.equal(range.distinct_count, 3, "date_start/date_end subset (21, 23 and 31 May)");
-    await assert.rejects(enqueueRun(db, ALICE, { connectionId: zohoConn, dataset: "invoices", mode: "incremental" }), /does not support incremental/);
+    await assert.rejects(enqueueRun(webDb, ALICE, { connectionId: zohoConn, dataset: "invoices", mode: "incremental" }), /does not support incremental/);
     note("all 20 Zoho datasets collected with page_context pagination; per-minute 429 retried; daily limit → interrupted; expired token refreshed; revoked → authorization_required; missing page_context → failed; date range returned the 3 invoices in range; incremental refused (not documented)");
   });
 
@@ -357,8 +360,8 @@ try {
   await check("TZ11", "Original and provider-generated documents keep exact bytes and checksums", async () => {
     const bill = (await one(`select id from research.source_records where external_id = '4600000000009001'`)).id;
     const inv = (await one(`select id from research.source_records where external_id = '4600000000005001'`)).id;
-    const a = await fetchProviderDocument(db, ALICE, bill, zt);
-    const p = await fetchProviderDocument(db, ALICE, inv, zt);
+    const a = await fetchProviderDocument(webDb, ALICE, bill, zt);
+    const p = await fetchProviderDocument(webDb, ALICE, inv, zt);
     assert.equal(a!.sha256, createHash("sha256").update(syntheticAttachment("jpeg", "4600000000009001")).digest("hex"));
     assert.equal(p!.sha256, createHash("sha256").update(syntheticAttachment("pdf", "4600000000005001")).digest("hex"));
     const docs = await svc.listDocuments(db, ALICE, T1);
@@ -367,10 +370,10 @@ try {
     const dl = await svc.downloadDocument(db, ALICE, a!.documentId);
     assert.ok(Buffer.compare(Buffer.from(dl.content), syntheticAttachment("jpeg", "4600000000009001")) === 0);
     const noAttachment = (await one(`select id from research.source_records where external_id = '4600000000009002'`)).id;
-    assert.equal(await fetchProviderDocument(db, ALICE, noAttachment, zt), null);
+    assert.equal(await fetchProviderDocument(webDb, ALICE, noAttachment, zt), null);
     const corrupt: typeof zt = async (req, l) => { const r = await zt(req, l); return req.url.includes("/attachment") ? { ...r, bytes: new Uint8Array([...r.bytes].map((b, i) => (i === 3 ? b ^ 1 : b))) } : r; };
     await owner("delete from research.audit_events where false");
-    await assert.rejects(fetchProviderDocument(db, ALICE, bill, corrupt), /checksum/);
+    await assert.rejects(fetchProviderDocument(webDb, ALICE, bill, corrupt), /checksum/);
     note("supplier bill attachment (JPEG, original evidence) and invoice PDF (provider-generated) stored byte-identical with sha256; download identical; missing attachment → none; corrupted bytes rejected by provider checksum");
   });
 
@@ -418,15 +421,117 @@ try {
     assert.deepEqual(pub, ["research_migrations"]);
     const src = readFileSync(join(process.cwd(), "lib/research/hosts/tally-bridge-client.ts"), "utf8");
     const imports = [...src.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]);
-    assert.deepEqual(imports.filter((i) => i.startsWith("@/")).sort(), ["@/lib/bridge/erp/connector", "@/lib/bridge/erp/tally-shop", "@/lib/bridge/types"]);
+    assert.deepEqual(imports.filter((i) => i.startsWith("@/")).sort(), ["@/lib/bridge/erp/tally-research-task", "@/lib/bridge/erp/tally-shop"]);
     const shop = readFileSync(join(process.cwd(), "lib/bridge/erp/tally-shop.ts"), "utf8") + readFileSync(join(process.cwd(), "lib/bridge/erp/xml.ts"), "utf8");
     assert.ok(!/supabase|from\s+["']pg["']|\bfetch\(|getBridgeStore|from\s+["']\.\.?\/(store|service|context)["']/.test(shop), "reused Bridge modules are pure (no store, database or network)");
     for (const f of ["lib/research/adapters/tally.ts", "lib/research/adapters/zoho.ts"]) assert.ok(!/@\/lib\/(bridge|supabase|integrations)|from\s+["']pg["']|\bfetch\(/.test(readFileSync(join(process.cwd(), f), "utf8")), f);
     assert.ok(!/posting|post_|enqueue.*(sales|purchase|financial)/i.test(src.replace(/no activation[^\n]*/gi, "")), "host client references no posting path");
     note("research DB holds only research schema; host client imports only the pure Export builder/parser and types; adapters import nothing operational; no posting path referenced");
   });
+  await check("TZ15", "Bridge-owned SQL queue and authorized device transport", async () => {
+    const { createTallyResearchService, checkTallyResearchGrant } = await import("../../lib/bridge/tally-research-service");
+    const bridgeDb = await cluster.connect("bridge_tally_research_fixture");
+    const businessId = randomUUID(), otherBusiness = randomUUID(), deviceId = randomUUID(), otherDevice = randomUUID(), erpConnectionId = randomUUID();
+    const token = randomBytes(32).toString("base64url"), grantId = randomUUID(), approval = "SYNTHETIC-BRIDGE-CONSENT";
+    const hash = createHash("sha256").update(token).digest("hex");
+    await bridgeDb.query(PLATFORM);
+    await bridgeDb.query(`
+      create table public.businesses (id uuid primary key);
+      create table public.bridge_devices (id uuid primary key, business_id uuid, revoked_at timestamptz, token_version int);
+      create table public.erp_connections (id uuid primary key, business_id uuid, device_id uuid, provider text, connection_mode text,
+        status text, disconnected_at timestamptz, config jsonb);
+      create table public.sync_jobs (id uuid primary key);
+      create table public.bridge_financial_outbox (id uuid primary key);
+    `);
+    await bridgeDb.query(readFileSync(new URL("../../supabase/migrations/20261127200000_bridge_tally_research_reads.sql", import.meta.url), "utf8"));
+    await bridgeDb.query("insert into businesses values ($1),($2)", [businessId, otherBusiness]);
+    await bridgeDb.query("insert into bridge_devices values ($1,$2,null,1),($3,$2,null,1)", [deviceId, businessId, otherDevice]);
+    await bridgeDb.query("insert into erp_connections values ($1,$2,$3,'tally','bridge_local_http','connected',null,$4)", [erpConnectionId, businessId, deviceId, { company: co1.name, companyGuid: co1.guid }]);
+    await bridgeDb.query(`insert into bridge_tally_research_grants(id,token_hash,approval_reference,research_tenant_id,researcher_id,business_id,device_id,erp_connection_id,company_guid,expires_at)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,now()+interval '1 hour')`, [grantId, hash, approval, T1, ALICE, businessId, deviceId, erpConnectionId, co1.guid]);
+    await owner("update research.tenants set operational_business_id = $1 where id = $2", [businessId, T1]);
+    await owner("insert into research.store_meta(key,value) values ('live_authorization',$1) on conflict (key) do update set value = excluded.value", [approval]);
+
+    const rpcDb = await cluster.connect("bridge_tally_research_fixture");
+    await rpcDb.query("set role service_role");
+    await assert.rejects(rpcDb.query("select token_hash from bridge_tally_research_grants"), /permission denied/);
+    const appDb = await cluster.connect("bridge_tally_research_fixture");
+    await appDb.query("set role authenticated");
+    await assert.rejects(appDb.query("select bridge_tally_research_rpc('poll','{}')"), /permission denied/);
+    await assert.rejects(appDb.query("select reply_xml from bridge_tally_research_reads"), /permission denied/);
+    await assert.rejects(withActor(webDb, ALICE, (tx) => tx.query("select credential_ciphertext from research.connections")), /permission denied/);
+    const service = createTallyResearchService({
+      reference: () => approval,
+      rpc: async (action, input) => (await rpcDb.query("select bridge_tally_research_rpc($1,$2) as result", [action, input])).rows[0].result,
+      checkGrant: (scope, ref) => checkTallyResearchGrant(webDb, scope, ref),
+    });
+    const device = { id: deviceId, business_id: businessId, token_version: 1 };
+    const ref = { erpConnectionId, deviceId, companyGuid: co1.guid };
+    const payload = { ...ref, dataset: "vouchers", from: 0, to: 100, asOf: "2026-03-31" };
+    const submit = { action: "submit", kind: "tally.read_collection", payload, ref, tenantId: T1, businessId, idempotencyKey: "f".repeat(64) };
+    const worker = (input: Record<string, unknown>) => service.worker(`Bearer ${token}`, input);
+    const poll = async () => (await service.device(device, { action: "poll" }) as { task: { jobId: string; lease: string } }).task;
+    const status = (jobId: string) => worker({ ...submit, action: "status", jobId });
+    await assert.rejects(worker({ ...submit, tenantId: T2 }), /scope_mismatch/);
+    await assert.rejects(worker({ ...submit, businessId: otherBusiness }), /scope_mismatch/);
+    await assert.rejects(worker({ ...submit, ref: { ...ref, deviceId: otherDevice }, payload: { ...payload, deviceId: otherDevice } }), /scope_mismatch/);
+    await assert.rejects(worker({ ...submit, ref: { ...ref, companyGuid: co2.guid }, payload: { ...payload, companyGuid: co2.guid } }), /scope_mismatch/);
+    await assert.rejects(worker({ ...submit, kind: "tally.post_voucher" }), /invalid_request/);
+    await assert.rejects(worker({ ...submit, payload: { ...payload, xml: "<TALLYREQUEST>Import</TALLYREQUEST>" } }), /invalid_request/);
+    const { jobId } = await worker(submit) as { jobId: string };
+    assert.deepEqual(await worker(submit), { jobId });
+    assert.equal((await status(jobId) as any).state, "queued");
+    assert.equal((await service.device({ ...device, id: otherDevice }, { action: "poll" }) as any).task, null);
+    assert.equal((await service.device({ ...device, token_version: 2 }, { action: "poll" }) as any).task, null);
+    const first = await poll();
+    assert.equal(first.jobId, jobId);
+    assert.equal(await poll(), null);
+    await assert.rejects(service.device({ ...device, business_id: otherBusiness }, { action: "authorize", ...first }), /scope_mismatch/);
+    await bridgeDb.query("update bridge_tally_research_reads set lease_until = now() - interval '1 second' where id = $1", [jobId]);
+    const second = await poll();
+    assert.notEqual(first.lease, second.lease);
+    await assert.rejects(service.device(device, { action: "authorize", ...first }), /scope_mismatch/);
+    const issued = await service.device(device, { action: "authorize", ...second }) as { xml: string; companyGuid: string };
+    assert.equal(issued.companyGuid, co1.guid);
+    assert.match(issued.xml, /<TALLYREQUEST>Export<\/TALLYREQUEST>/);
+    assert.match(issued.xml, /\$MasterID &lt;= 100/);
+    await assert.rejects(service.device(device, { action: "authorize", ...second }), /scope_mismatch/);
+    await service.device(device, { action: "complete", ...second, errorCode: "tally_unavailable" });
+    assert.equal((await status(jobId) as any).state, "queued");
+    await bridgeDb.query("update bridge_tally_research_reads set available_at = now() where id = $1", [jobId]);
+    const third = await poll();
+    await service.device(device, { action: "authorize", ...third });
+    const encodedXml = Buffer.from(co1.answer(issued.xml)).toString("base64");
+    assert.deepEqual(await service.device(device, { action: "complete", ...third, encodedXml }), { ok: true });
+    assert.deepEqual(await service.device(device, { action: "complete", ...third, encodedXml }), { ok: true });
+    assert.deepEqual(await status(jobId), { state: "done", errorCode: null, encodedXml });
+    assert.equal(await worker({ ...submit, action: "status", jobId, payload: { ...payload, to: 99 } }), null);
+
+    const makePending = async (key: string) => {
+      await worker({ ...submit, idempotencyKey: key.repeat(64) });
+      return poll();
+    };
+    const malformed = await makePending("a");
+    await service.device(device, { action: "authorize", ...malformed });
+    await service.device(device, { action: "complete", ...malformed, encodedXml: Buffer.from("<broken>").toString("base64") });
+    assert.equal((await status(malformed.jobId) as any).errorCode, "malformed");
+    const pending = await makePending("e");
+    await owner("update research.grants set revoked_at = now() where tenant_id = $1 and researcher_id = $2", [T1, ALICE]);
+    await assert.rejects(service.device(device, { action: "authorize", ...pending }), /scope_mismatch/);
+    await assert.rejects(status(jobId), /scope_mismatch/);
+    await owner("update research.grants set revoked_at = null where tenant_id = $1 and researcher_id = $2", [T1, ALICE]);
+    const changed = await makePending("b");
+    await bridgeDb.query("update erp_connections set config = jsonb_set(config, '{companyGuid}', to_jsonb($2::text)) where id = $1", [erpConnectionId, co2.guid]);
+    await assert.rejects(service.device(device, { action: "authorize", ...changed }), /scope_mismatch/);
+    await bridgeDb.query("update bridge_tally_research_grants set revoked_at = now() where id = $1", [grantId]);
+    await rpcDb.query("select bridge_tally_research_prune()");
+    assert.equal((await bridgeDb.query("select count(*)::int as n from bridge_tally_research_reads")).rows[0].n, 0);
+    for (const table of ["sync_jobs", "bridge_financial_outbox"]) assert.equal((await bridgeDb.query(`select count(*)::int as n from ${table}`)).rows[0].n, 0);
+    note("Real PostgreSQL migration and Bridge service, synthetic device, separate research web and worker roles. Scoped access, revocation, stale attempts, binding, offline recovery, malformed reply and retention exercised.");
+  });
+
 } finally {
-  await db.end().catch(() => undefined);
+  await Promise.all([db.end(), webDb.end(), workerDb.end()]).catch(() => undefined);
   await cluster.stop();
   const dir = join(process.cwd(), "docs/integrations/research/tally-zoho/evidence");
   mkdirSync(dir, { recursive: true });

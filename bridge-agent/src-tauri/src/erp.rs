@@ -83,6 +83,58 @@ pub async fn execute(instruction: &Instruction, cfg: &LocalConfig) -> Instructio
     }
 }
 
+// The Bridge API creates this XML only after authorizing the structured task.
+fn is_research_export(xml: &str) -> bool {
+    use quick_xml::{events::Event, Reader};
+    const PREFIX: &str = "<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>";
+    if xml.len() > 32_768 || !["BridgeShopSource", "BridgeShopSummary"].iter().any(|id| {
+        xml.starts_with(&format!("{PREFIX}{id}</ID></HEADER><BODY>"))
+    }) || !xml.ends_with("</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>") {
+        return false;
+    }
+    let mut reader = Reader::from_str(xml);
+    let mut headers = 0;
+    let mut requests = 0;
+    loop {
+        match reader.read_event() {
+            Ok(Event::Start(e)) => match e.name().as_ref() {
+                "HEADER" => headers += 1,
+                "TALLYREQUEST" => requests += 1,
+                "ENVELOPE" | "VERSION" | "TYPE" | "ID" | "BODY" | "DESC" |
+                "STATICVARIABLES" | "SVCURRENTCOMPANY" | "SVEXPORTFORMAT" |
+                "SVFROMDATE" | "SVTODATE" | "TDL" | "TDLMESSAGE" | "COLLECTION" |
+                "FETCH" | "SEARCHKEY" | "FILTERS" | "SYSTEM" | "CHILDOF" |
+                "SOURCECOLLECTION" | "BY" | "AGGRCOMPUTE" => {}
+                _ => return false,
+            },
+            Ok(Event::End(_) | Event::Text(_) | Event::GeneralRef(_)) => {}
+            Ok(Event::Eof) => return headers == 1 && requests == 1,
+            _ => return false,
+        }
+    }
+}
+
+pub(crate) async fn execute_research_export(export: &crate::model::ResearchExport, cfg: &LocalConfig) -> InstructionResult {
+    if !is_research_export(&export.xml) {
+        return InstructionResult::fail("not_permitted", false, "Unsupported research export");
+    }
+    let target = cfg.cloud.as_ref().and_then(|cloud| cloud.erp_targets.iter().find(|target| {
+        target.connection_id == export.connection_id && target.provider == "tally" &&
+        target.company.as_deref() == Some(export.company.as_str()) &&
+        target.company_guid.as_deref() == Some(export.company_guid.as_str())
+    }));
+    let Some(target) = target else {
+        return InstructionResult::fail("tally_company_mismatch", false, "Research target is absent from the verified device configuration");
+    };
+    let before = tally_health(target).await;
+    if !before.ok { return before; }
+    let result = local_http(&target.host, target.port, "POST", "/", Some("text/xml; charset=utf-8"), Some(&export.xml), 60_000).await;
+    if !result.ok { return result; }
+    let after = tally_health(target).await;
+    if !after.ok { return after; }
+    result
+}
+
 pub(crate) fn company_matches(xml: &str, wanted_name: &str, wanted_guid: &str) -> bool {
     use quick_xml::{Reader, events::Event};
     if xml.len()>2_000_000 || wanted_name.is_empty() || wanted_guid.is_empty() { return false; }
@@ -135,6 +187,15 @@ pub(crate) async fn tally_health(target: &crate::model::ErpTarget) -> Instructio
 
 #[cfg(test)] mod company_tests {
     use super::*;
+    #[test]
+    fn research_accepts_only_the_export_envelope() {
+        let xml = "<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>BridgeShopSource</ID></HEADER><BODY><DESC><TDL><TDLMESSAGE><COLLECTION NAME=\"BridgeShopSource\"><TYPE>Ledger</TYPE><FETCH>GUID</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>";
+        assert!(is_research_export(xml));
+        assert!(!is_research_export(&xml.replace(">Export<", ">Import<")));
+        assert!(!is_research_export(&xml.replace("<FETCH>GUID</FETCH>", "<ACTION>Post</ACTION>")));
+        assert!(!is_research_export(&xml.replace("<FETCH>GUID</FETCH>", "<TALLYREQUEST>Import</TALLYREQUEST>")));
+    }
+
     #[test] fn fences_company_replacement_and_unsafe_xml() {
         let xml="<ENVELOPE><COMPANY NAME=\"Shop &amp; Co\"><GUID>abc</GUID></COMPANY></ENVELOPE>";
         assert!(company_matches(xml,"Shop & Co","abc"));

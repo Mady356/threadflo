@@ -1,3 +1,5 @@
+import { parseTallyReadTask, tallyTaskPayload, type TallyReadRef, type TallyReadTask } from "@/lib/bridge/erp/tally-research-task";
+import { shopPlan } from "@/lib/bridge/erp/tally-shop";
 /**
  * SYNTHETIC TallyPrime company and Bridge device for research tests. Nothing here is a real merchant.
  * The device answers the exact XML produced by the existing Bridge builder (lib/bridge/erp/tally-shop.ts → shopRequest)
@@ -219,7 +221,7 @@ const envelope = (body: string, status: number) => `<ENVELOPE><HEADER><VERSION>1
 /** A synthetic Bridge: an ERP connection row, a device with a loaded company, async jobs, and fault injection. */
 export class SyntheticBridgeChannel implements BridgeReadChannel {
   connections = new Map<string, BridgeConnectionFacts>();
-  jobs = new Map<string, { plan: ConnectorPlan; device: string; polls: number; key: string }>();
+  jobs = new Map<string, { plan: ConnectorPlan; device: string; polls: number; key: string; task: TallyReadTask }>();
   byKey = new Map<string, string>();
   plansSeen: ConnectorPlan[] = [];
   polls = 1;
@@ -227,19 +229,29 @@ export class SyntheticBridgeChannel implements BridgeReadChannel {
   loaded = new Map<string, TallyCompanySim>();
   fault: null | "oversized" | "malformed" | "line_error" | "offline" | "oversized_once" = null;
   constructor() {}
-  async describeConnection(id: string) { return this.connections.get(id) ?? null; }
-  async enqueueRead(input: { erpConnectionId: string; deviceId: string; idempotencyKey: string; plan: ConnectorPlan }) {
-    this.plansSeen.push(input.plan);
+  async describeConnection(ref: TallyReadRef) { return this.connections.get(ref.erpConnectionId) ?? null; }
+  async enqueueRead(input: Parameters<BridgeReadChannel["enqueueRead"]>[0]) {
+    const task = parseTallyReadTask(input.kind, input.payload);
+    const { ref, query } = task;
+    const connection = this.connections.get(ref.erpConnectionId);
+    if (!connection || connection.deviceId !== ref.deviceId || connection.companyGuid !== ref.companyGuid || connection.status !== "connected")
+      throw new Error("Bridge connection scope mismatch");
+    const plan = shopPlan({ provider: "tally", config: { company: connection.company, companyGuid: connection.companyGuid } }, query);
+    this.plansSeen.push(plan);
     const existing = this.byKey.get(input.idempotencyKey);
     if (existing) return { jobId: existing };
     const jobId = `bridge-job-${this.jobs.size + 1}`;
-    this.jobs.set(jobId, { plan: input.plan, device: input.deviceId, polls: 0, key: input.idempotencyKey });
+    this.jobs.set(jobId, { plan, device: ref.deviceId, polls: 0, key: input.idempotencyKey, task });
     this.byKey.set(input.idempotencyKey, jobId);
     return { jobId };
   }
-  async jobStatus(jobId: string) {
+  async jobStatus(jobId: string, task: TallyReadTask) {
+    const ref = task.ref;
     const j = this.jobs.get(jobId);
-    if (!j) return null;
+    if (!j || j.task.kind !== task.kind || JSON.stringify(tallyTaskPayload(j.task)) !== JSON.stringify(tallyTaskPayload(task))) return null;
+    const connection = this.connections.get(ref.erpConnectionId);
+    if (!connection || connection.deviceId !== ref.deviceId || connection.companyGuid !== ref.companyGuid || connection.status !== "connected")
+      return { state: "failed" as const, errorCode: "scope_mismatch" };
     if (j.polls++ < this.polls) return { state: (j.polls === 1 ? "queued" : "running") as "queued" | "running" };
     if (this.fault === "offline") return { state: "failed" as const, errorCode: "device_offline", error: "Bridge device did not respond" };
     const instr = j.plan.instruction as Record<string, any>;

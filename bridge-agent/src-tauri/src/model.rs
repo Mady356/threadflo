@@ -120,6 +120,27 @@ pub struct PollResponse {
     pub discover_printers: bool,
 }
 
+#[derive(Deserialize)]
+pub struct ResearchPoll {
+    pub task: Option<ResearchClaim>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ResearchClaim {
+    pub job_id: String,
+    pub lease: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ResearchExport {
+    pub connection_id: String,
+    pub company: String,
+    pub company_guid: String,
+    pub xml: String,
+}
+
 #[derive(Debug, Deserialize, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct PrintJob {

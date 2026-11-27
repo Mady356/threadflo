@@ -192,8 +192,8 @@ export const tallyResearch: ResearchAdapter = {
     kind: "local_connector",
     auth: {
       method: "local_device", requiredPermissions: [], readOnlyCredentials: "yes",
-      credentialFields: ["erp_connection_id", "device_id", "company_guid", "as_of"],
-      notes: "No Tally secret is stored. The fields name an existing paired Bridge ERP connection, its device and the pinned company GUID; the host checks them against the research tenant's operational business on every task.",
+      credentialFields: ["erp_connection_id", "device_id", "company_guid", "as_of", "bridge_read_token"],
+      notes: "The optional-in-fixtures Bridge research grant token is sealed for the research worker. The ERP connection, paired device and company GUID are verified against the tenant's operational business.",
     },
     endpoints: [],
     localTasks: [INFO, SUMMARY, READ],
@@ -214,7 +214,7 @@ export const tallyResearch: ResearchAdapter = {
       "No incremental (AlterID) reads, no native report exports (Trial Balance/Stock Summary report IDs unverified), no attachments: Tally does not store purchase documents.",
       "Deletions are invisible; only cancellation (ISCANCELLED) is source evidence.",
       "Fields not returned by the pinned FETCH lists (e.g. some UDFs) are absent, not empty.",
-      "Production Bridge read channel is not implemented in this branch; only the synthetic channel is.",
+      "Live Bridge research requires a separately approved grant and a research-enabled device and server.",
     ],
   },
 

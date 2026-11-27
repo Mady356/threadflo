@@ -140,6 +140,11 @@ export class ZohoBooksSim {
     const o = this.orgs.get(orgId);
     if (!o || o.dc !== dc || !tok.orgs.includes(orgId)) return json(401, { code: 57, message: "You are not authorized to access this organization" });
     const org = o.org;
+    if (path === "/invoices/pdf") {
+      const invoiceId = url.searchParams.get("invoice_ids") ?? "";
+      if (!org.data.invoices.some((invoice) => invoice.invoice_id === invoiceId)) return json(404, { code: 1002, message: "Invoice does not exist" });
+      return { status: 200, headers: { "content-type": "application/pdf", "x-organization-id": orgId, "x-record-id": invoiceId }, bytes: syntheticAttachment("pdf", invoiceId) };
+    }
     const listPath = Object.keys(LISTS).find((p) => path === p || path.startsWith(`${p}/`));
     if (!listPath) return json(404, { code: 5, message: "Invalid URL" });
     const key = LISTS[listPath];
@@ -152,10 +157,6 @@ export class ZohoBooksSim {
         if (!rec.has_attachment) return json(200, { code: 0, message: "No attachment" });
         const b = syntheticAttachment("jpeg", rest[0]);
         return { status: 200, headers: { "content-type": "image/jpeg", "x-content-sha256": createHash("sha256").update(b).digest("hex") }, bytes: new Uint8Array(b) };
-      }
-      if (url.searchParams.get("accept") === "pdf") {
-        const b = syntheticAttachment("pdf", rest[0]);
-        return { status: 200, headers: { "content-type": "application/pdf" }, bytes: new Uint8Array(b) };
       }
       return { status: 200, headers: { "content-type": "application/json" }, bytes: enc(serialize({ code: 0, message: "success", [detail[0]]: rec })) };
     }
