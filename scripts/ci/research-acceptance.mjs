@@ -18,6 +18,7 @@ for (const key of Object.keys(env)) if (/^(?:RESEARCH_.*CLIENT_(?:ID|SECRET)|ZOH
 env.RESEARCH_LIVE_MODE = 'disabled';
 const output = resolve(process.env.RESEARCH_ACCEPTANCE_OUTPUT_DIR || '.research-ci');
 mkdirSync(output, { recursive: true });
+env.RESEARCH_ACCEPTANCE_OUTPUT_DIR = output;
 const node = (script, args = []) => [process.execPath, ['--import', 'tsx', script, ...args]];
 const suites = [
   ['registry-coverage', ...node('scripts/ci/research-registry.mts', ['--json'])],
@@ -40,6 +41,7 @@ if (checks) suites.push(
 const results = [];
 const providerSuites = {
   'tally-zoho': [['tally-zoho', ...node('scripts/research/tally-zoho-tests.mts')]],
+  meta: [['meta-ads', ...node('scripts/research/meta-ads/tests.mts')]],
   commerce: [['shopify-razorpay', ...node('scripts/research/commerce-tests.ts')]],
   shiprocket: [['shiprocket', ...node('scripts/research/shiprocket-tests.ts')]],
   delhivery: [

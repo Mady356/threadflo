@@ -18,6 +18,7 @@ const suites: Array<[RegExp, string]> = [
   [/^(?:shopify|razorpay)\.research$/, 'commerce'],
   [/^(?:synthetic\.)?shiprocket$/, 'shiprocket'],
   [/^(?:synthetic\.)?delhivery$/, 'delhivery'],
+  [/^meta\.ads$/, 'meta'],
 ];
 const adapters = listAdapters();
 assert.ok(adapters.length >= 3, 'foundation registrations must be present');
