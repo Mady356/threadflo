@@ -12,7 +12,7 @@
   "source_identity_checks": [
     {
       "path": "lib/research/adapters/meta-ads.ts",
-      "sha256": "d65725c6be6063f88ac5120dafe248ef77ff073b7537cc815edb744f19fff2e5",
+      "sha256": "71ba158339d1b3cb2778de27dddfda73dec3a0674be134564cbac130dee66786",
       "identical": true
     },
     {
@@ -51,13 +51,13 @@
     "interpretation": "The endpoint boundary held. Only constructor-identity assertion failed after worker queue serialization; stable error code remained mutation_blocked."
   },
   "final_run": {
-    "ran_at": "2026-11-27T21:05:33.162Z",
+    "ran_at": "2026-11-27T21:12:08.388Z",
     "synthetic": true,
     "live_api_calls": 0,
     "API_version": "v27.0",
     "node": "v22.22.0",
     "database": "throwaway PostgreSQL cluster",
-    "passed": 26,
+    "passed": 27,
     "failed": 0,
     "results": [
       {
@@ -327,7 +327,7 @@
         "title": "Shared comparisons keep synthetic campaign references separate from verified sales",
         "status": "PASS",
         "evidence": {
-          "comparison_id": "bc26b579-4c42-47f1-8417-651edc0490c9",
+          "comparison_id": "5b4a3bbd-3ac2-4df1-ba21-ac977222ce05",
           "counts": {
             "one_to_one": 0,
             "one_to_many": 0,
@@ -339,6 +339,27 @@
             "right_missing_key": 0
           },
           "no_attribution_reconciliation_claimed": true
+        }
+      },
+      {
+        "id": "M27",
+        "title": "Untrusted provider errors and permission names never reach stored errors or logs",
+        "status": "PASS",
+        "evidence": {
+          "adversarial_error_envelopes": 5,
+          "direct_and_worker_paths_checked": true,
+          "hostile_document_urls_and_transport_errors_checked": 4,
+          "unknown_and_malicious_permissions_refused": true,
+          "raw_provider_messages_persisted": false,
+          "private_values_in_console_audit_or_status": false,
+          "source_records_versions_observations_created": 0,
+          "failed_run_ids": [
+            "06a47d8f-2ffa-4d7d-956c-cbb74740def6",
+            "29af6e18-9d1f-42a9-9011-9078836726b4",
+            "10c5018d-a389-4a49-822d-94d025cc6993",
+            "94c7028a-b385-44d9-902f-4f653e9c6089",
+            "1487ad26-fa3b-4357-9617-9db14597d2d5"
+          ]
         }
       },
       {
@@ -373,5 +394,26 @@
     "This provider suite uses the foundation test lifecycle shim and an owner pool; it does not independently establish web/worker process isolation or replace foundation security acceptance.",
     "No live merchant credentials, provider API access, merge or deployment.",
     "Original requested branch remains pinned to its original foundation; no rebase performed."
-  ]
+  ],
+  "prior_final_run_before_privacy_regression": {
+    "ran_at": "2026-11-27T21:05:33.162Z",
+    "passed": 26,
+    "failed": 0
+  },
+  "provider_head_sha_at_verification": "6655d9b13eac9e3e89ed4251648a2ebb4d341a55",
+  "provider_source_state": "Security-hardened working tree; exact file SHA256 values below identify the tested source independently of the later commit.",
+  "harness_source_sha256": "1c2aed67656121c31de34bd38c0418271a94a14eff94ee6145c753d74adb626e",
+  "harness_compatibility_sha256": "8745cdb5b82075e0093d8842b9722b19c09beca10305e5768da078867266825c",
+  "privacy_error_review": {
+    "status": "reviewed and synthetic verified",
+    "fixed_paths": [
+      "Untrusted Graph error.message is not read for diagnostics.",
+      "Unrecognized granted-permission names are not echoed.",
+      "Creative document guard and transport errors are replaced by constant diagnostics.",
+      "Health status diagnostics accept numeric values only."
+    ],
+    "regression_id": "M27",
+    "shared_worker_persistence_and_logs": true,
+    "provider_source_changed_for_compatibility": false
+  }
 }

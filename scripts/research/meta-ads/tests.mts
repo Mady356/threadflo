@@ -260,6 +260,103 @@ if (typeof cluster === "string") {
       return { comparison_id: comparison.id, counts: comparison.summary.counts, no_attribution_reconciliation_claimed: true };
     });
 
+    await check("M27", "Untrusted provider errors and permission names never reach stored errors or logs", async () => {
+      const privateMarkers = ["SYN-TOKEN-A", "syn-token-a", "synthetic-meta-private@example.test", "SYN_UNTRUSTED_PERMISSION_VALUE"];
+      const privateText = privateMarkers.join(" ");
+      const assertPrivateAbsent = (value: unknown, boundary: string) => {
+        const serialized = typeof value === "string" ? value : JSON.stringify(value);
+        assert.ok(privateMarkers.every((marker) => !serialized.includes(marker)), `private provider data crossed ${boundary}`);
+      };
+      const assertRejectedSafely = async (work: () => Promise<unknown>, boundary: string, forbidden: string[] = []) => {
+        let rejected = false;
+        try { await work(); } catch (error) {
+          rejected = true;
+          assertPrivateAbsent({ message: (error as Error).message, code: (error as any).code }, boundary);
+          assert.ok(forbidden.every((value) => !(error as Error).message.includes(value)), `untrusted input crossed ${boundary}`);
+        }
+        assert.ok(rejected, `${boundary} must reject the adversarial response`);
+      };
+      const logged: string[] = [];
+      const originals = Object.fromEntries((["log", "warn", "error", "info"] as const).map((level) => [level, console[level]]));
+      for (const level of ["log", "warn", "error", "info"] as const) {
+        console[level] = (...args: unknown[]) => { logged.push(args.map(String).join(" ")); originals[level](...args); };
+      }
+      try {
+        const before = await one("select (select count(*) from research.source_records)::int records, (select count(*) from research.record_versions)::int versions, (select count(*) from research.record_observations)::int observations");
+        const envelopes = [
+          { status: 400, code: 100, subcode: 0 },
+          { status: 400, code: privateText, subcode: { value: privateText } },
+          { status: 401, code: 190, subcode: privateText },
+          { status: 403, code: { value: privateText }, subcode: [privateText] },
+          { status: 500, code: privateText, subcode: "NaN" },
+        ];
+        const runIds: string[] = [];
+        for (const envelope of envelopes) {
+          const hostile: Transport = async (req, limits) => new URL(req.url).pathname.endsWith("/campaigns")
+            ? { status: envelope.status, headers: { "content-type": "application/json" }, bytes: Buffer.from(JSON.stringify({ error: { message: privateText, code: envelope.code, error_subcode: envelope.subcode, error_user_msg: privateText, fbtrace_id: privateText } })) }
+            : transport(req, limits);
+          await assertRejectedSafely(() => metaAds.fetchPage(ctx(a, hostile), request("campaigns")), "direct adapter error");
+          // Reauthorization restores the same synthetic connection after an authorization-error case.
+          await connect();
+          const { run: created } = await enqueueRun(db, actor, { connectionId: primary.connection.id, dataset: "campaigns", mode: "full" });
+          runIds.push(created.id);
+          await db.query("update research.import_runs set max_attempts=1 where id=$1", [created.id]);
+          await drain({ db, workerId: "SYN-META-ERROR-REDACTION", transport: hostile, pageSize: 13, sleep: async () => undefined });
+          const persisted = await one("select status,error,issues,retrieved_count from research.import_runs where id=$1", [created.id]);
+          assert.ok(["failed", "authorization_required"].includes(persisted.status));
+          assert.equal(persisted.retrieved_count, 0);
+          assertPrivateAbsent(persisted, "import_runs error/issues");
+          assert.equal((await one("select count(*)::int n from research.import_checkpoints where run_id=$1", [created.id])).n, 0);
+        }
+        for (const permission of ["unused_read_scope", privateText]) {
+          const hostilePermissions: Transport = async (req, limits) => new URL(req.url).pathname.endsWith("/me/permissions")
+            ? { status: 200, headers: { "content-type": "application/json" }, bytes: Buffer.from(JSON.stringify({ data: [{ permission: "ads_read", status: "granted" }, { permission, status: "granted" }] })) }
+            : transport(req, limits);
+          await assertRejectedSafely(() => metaAds.validate(ctx(a, hostilePermissions)), "direct permission validation", [permission]);
+          await assertRejectedSafely(() => connectWithCredentials(db, actor, { tenantId: tenant, provider: "meta.ads", credentials: credentials() }, hostilePermissions), "shared connection validation", [permission]);
+        }
+        const imageHash = [...a.images.keys()][0];
+        const imageRecord = await one("select r.id from research.source_records r join research.datasets d on d.id=r.dataset_id where r.connection_id=$1 and d.dataset_key='adimages' and r.external_id=$2", [primary.connection.id, imageHash]);
+        const documentsBefore = (await one("select count(*)::int n from research.documents")).n;
+        const hostileUrls = [
+          "https://syn-token-a.evil.test/v/private/file.png",
+          "https://scontent.xx.fbcdn.net/SYN-TOKEN-A/synthetic-meta-private@example.test",
+          "https://scontent.xx.fbcdn.net/v/t45.1600-4/file.png?SYN-TOKEN-A=value&synthetic-meta-private@example.test=value",
+        ];
+        for (const url of hostileUrls) {
+          const hostileDocument: Transport = async (req, limits) => {
+            const raw = await transport(req, limits);
+            if (new URL(req.url).pathname.endsWith('/adimages')) {
+              const body = JSON.parse(Buffer.from(raw.bytes).toString());
+              for (const image of body.data) image.url = url;
+              return { ...raw, bytes: Buffer.from(JSON.stringify(body)) };
+            }
+            return raw;
+          };
+          await assertRejectedSafely(() => metaAds.fetchDocument!(ctx(a, hostileDocument), { dataset: 'adimages', externalId: imageHash }), 'direct document URL guard');
+          await assertRejectedSafely(() => fetchProviderDocument(db, actor, imageRecord.id, hostileDocument), 'shared document URL guard');
+        }
+        const hostileDocumentTransport: Transport = async (req, limits) => {
+          if (new URL(req.url).hostname.endsWith('fbcdn.net')) throw new Error(privateText);
+          return transport(req, limits);
+        };
+        await assertRejectedSafely(() => metaAds.fetchDocument!(ctx(a, hostileDocumentTransport), { dataset: 'adimages', externalId: imageHash }), 'direct document transport error');
+        await assertRejectedSafely(() => fetchProviderDocument(db, actor, imageRecord.id, hostileDocumentTransport), 'shared document transport error');
+        assert.equal((await one("select count(*)::int n from research.documents")).n, documentsBefore, 'failed documents must not create stored artifacts');
+        const after = await one("select (select count(*) from research.source_records)::int records, (select count(*) from research.record_versions)::int versions, (select count(*) from research.record_observations)::int observations");
+        assert.deepEqual(after, before, "failed provider responses must not store source evidence");
+        const audits = (await db.query("select action,detail from research.audit_events where tenant_id=$1", [tenant])).rows;
+        assertPrivateAbsent(audits, "audit records");
+        const connection = await one("select status,status_reason from research.connections where id=$1", [primary.connection.id]);
+        assertPrivateAbsent(connection, "connection status reason");
+        assertPrivateAbsent(logged, "console output");
+        await connect();
+        return { adversarial_error_envelopes: envelopes.length, direct_and_worker_paths_checked: true, hostile_document_urls_and_transport_errors_checked: 4, unknown_and_malicious_permissions_refused: true, raw_provider_messages_persisted: false, private_values_in_console_audit_or_status: false, source_records_versions_observations_created: 0, failed_run_ids: runIds };
+      } finally {
+        for (const level of ["log", "warn", "error", "info"] as const) console[level] = originals[level];
+      }
+    });
+
     await check("M24", "Rate-limit retries and expired token handling run through shared engine", async () => {
       sim.faults.rateLimitNext = 2; const ok = await run("promote_pages"); assert.equal(ok.status, "completed");
       const token = sim.tokens.get("SYN-TOKEN-C")!; token.expired = true;

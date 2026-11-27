@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-11-27T21:04:49.628Z",
+  "ran_at": "2026-11-27T21:11:36.731Z",
   "synthetic": true,
   "live_verified_experiments": 0,
   "experiments": [
@@ -403,8 +403,8 @@
           "unchanged_versions_created": 0,
           "revised_versions_created": 24,
           "preserved_versions": 2,
-          "old_purchase": 3,
-          "revised_purchase": 5,
+          "old_purchase": 1,
+          "revised_purchase": 3,
           "source_interval_and_retrieval_distinct": true
         }
       },

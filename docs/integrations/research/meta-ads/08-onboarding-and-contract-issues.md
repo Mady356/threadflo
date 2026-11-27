@@ -5,7 +5,7 @@
 This checklist is future work, not an instruction to connect an advertiser during this fixture phase.
 
 1. Keep written business-owner authorization, research tenant and consent reference; separate merchant, advertiser, agency and billing identities.
-2. Integrate the newer reviewed foundation worker-only credential design and verify its security gates in the combined candidate. The Meta provider suite passed 26/26 against exact `dd2622ab` in a separate worktree with documented harness adaptations ([evidence](evidence/foundation-compatibility.json)); this branch remains pinned to `d5d44629`. That test does not place the newer design in this branch or authorize live access.
+2. Integrate the newer reviewed foundation worker-only credential design and verify its security gates in the combined candidate. The Meta provider suite passed 27/27 against exact `dd2622ab` in a separate worktree with documented harness adaptations ([evidence](evidence/foundation-compatibility.json)); this branch remains pinned to `d5d44629`. That test does not place the newer design in this branch or authorize live access.
 3. Provision a separately authorized research database and least-privilege researcher grants through `research:admin`. Verify web hosts cannot decrypt credentials and lifecycle operations use the worker boundary.
 4. Review the Meta app's actual approved permissions, business verification, access level/tier, policies, deletion process and data handling obligations. Use `ads_read`, an account task limited to viewing performance where supported, and no write-capable additions.
 5. Select each owning business/ad account explicitly. Record currency and reporting time zone. Recheck token access, owning-business match, account identity/status, account revocation/expiry and cross-account isolation. A token seeing several accounts does not consent all of them.
@@ -20,9 +20,9 @@ This checklist is future work, not an instruction to connect an advertiser durin
 
 | Issue | Current behavior | Narrow future proposal |
 | --- | --- | --- |
-| Newer foundation compatibility | 26/26 Meta checks pass on exact `dd2622ab` with its worker-backed test harness; provider source unchanged | Agent 1 still owns combined-provider integration and standard worker fixture dispatch; do not change shared contracts independently |
+| Newer foundation compatibility | 27/27 Meta checks pass on exact `dd2622ab` with its worker-backed test harness; provider source unchanged | Agent 1 still owns combined-provider integration and standard worker fixture dispatch; do not change shared contracts independently |
 | Asynchronous Insights submission | POST not declared, large sync reports fail/split | Review exact report-generation action/body schema and reuse pending/resume semantics with account/job binding |
-| OAuth account selection | Manual token + business/account inputs; no OAuth method claimed | Foundation-owned post-login business/account selection and per-account consent, without importing every accessible account |
+| OAuth account selection | Manual token + business/account inputs; no OAuth method claimed | Implement Meta's OAuth/account-listing methods against the reviewed shared selector, with per-account consent; the shared selector does not implement Meta authorization for this adapter |
 | Token introspection/lifecycle | Permissions endpoint and authorization errors exercised; no app-secret debugger/refresh/revoke route | Review worker-only trusted expiry/app binding and safe lifecycle operations before live onboarding |
 | CDN document diversity | One exact host and path shape; arbitrary asset hosts rejected | Shared reviewed document policy for verified signed URLs, redirects, byte caps and secret-free transport |
 | Catalog/billing authority | Broader permissions refused | Separate least-privilege evidence route or owner exports; never add ads_management for convenience |

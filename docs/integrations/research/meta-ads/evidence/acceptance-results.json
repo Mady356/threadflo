@@ -1,11 +1,11 @@
 {
-  "ran_at": "2026-11-27T21:04:49.627Z",
+  "ran_at": "2026-11-27T21:11:36.727Z",
   "synthetic": true,
   "live_api_calls": 0,
   "API_version": "v27.0",
   "node": "v22.22.0",
   "database": "throwaway PostgreSQL cluster",
-  "passed": 26,
+  "passed": 27,
   "failed": 0,
   "results": [
     {
@@ -231,8 +231,8 @@
         "unchanged_versions_created": 0,
         "revised_versions_created": 24,
         "preserved_versions": 2,
-        "old_purchase": 3,
-        "revised_purchase": 5,
+        "old_purchase": 1,
+        "revised_purchase": 3,
         "source_interval_and_retrieval_distinct": true
       }
     },
@@ -275,7 +275,7 @@
       "title": "Shared comparisons keep synthetic campaign references separate from verified sales",
       "status": "PASS",
       "evidence": {
-        "comparison_id": "de4681dc-9854-4d34-b56a-90b52639b280",
+        "comparison_id": "a3623345-db07-4756-bf9f-f3abf66bfd47",
         "counts": {
           "one_to_one": 0,
           "one_to_many": 0,
@@ -287,6 +287,27 @@
           "right_missing_key": 0
         },
         "no_attribution_reconciliation_claimed": true
+      }
+    },
+    {
+      "id": "M27",
+      "title": "Untrusted provider errors and permission names never reach stored errors or logs",
+      "status": "PASS",
+      "evidence": {
+        "adversarial_error_envelopes": 5,
+        "direct_and_worker_paths_checked": true,
+        "hostile_document_urls_and_transport_errors_checked": 4,
+        "unknown_and_malicious_permissions_refused": true,
+        "raw_provider_messages_persisted": false,
+        "private_values_in_console_audit_or_status": false,
+        "source_records_versions_observations_created": 0,
+        "failed_run_ids": [
+          "d02031f0-e378-4961-9db8-4b3b8d4b1807",
+          "d2c43b94-7334-44ad-85af-f5c5922aa5f6",
+          "51ba9630-53ba-4873-a62f-613e51aee7dd",
+          "5fa4516f-9da6-4ef6-bab0-be23180882c7",
+          "803d914f-4af3-4da1-a3cd-0d9baf8d5df5"
+        ]
       }
     },
     {

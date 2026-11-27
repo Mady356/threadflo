@@ -15,18 +15,20 @@ All three required Brain documents were accessible and reviewed, including INT-R
 
 | Command/check | Result | Evidence |
 | --- | --- | --- |
-| `npm run test:research:meta-ads` | 26/26 provider checks PASS, including shared collection/versioning/profiling/comparison/document storage | [Provider acceptance](evidence/acceptance-results.json) |
+| `npm run test:research:meta-ads` | 27/27 provider checks PASS, including shared collection/versioning/profiling/comparison/document storage | [Provider acceptance](evidence/acceptance-results.json) |
 | `runAdapterContract` within provider suite | 28 checks, zero failures; 23 datasets | M01 in provider acceptance |
 | E01–E15 fixture/discovery analyses | 15/15 reported; 13 synthetic verified, two documented only; zero live-verified experiments | [Experiment results](evidence/experiments.json) |
 | `npm run test:research` | 37/37 shared foundation checks PASS after final adapter registration | [Foundation acceptance](evidence/foundation-acceptance-results.json) |
 | `npx tsc --noEmit --pretty false` | PASS, whole repository | Executed from provider worktree |
 | `npx eslint lib/research/adapters/meta-ads.ts lib/research/adapters/index.ts scripts/research/meta-ads --ext .ts,.mts,.cjs` | PASS | Executed from provider worktree |
 | `git diff --check` | PASS | Executed before commit |
-| Provider suite on newer foundation `dd2622ab10237f0591039d7d216effeafe3affe5` | 26/26 PASS; adapter and simulator byte-identical | [Compatibility run and exact harness diff](evidence/foundation-compatibility.json) |
+| Provider suite on newer foundation `dd2622ab10237f0591039d7d216effeafe3affe5` | 27/27 PASS; adapter and simulator byte-identical | [Compatibility run and exact harness diff](evidence/foundation-compatibility.json) |
 
-The newer-foundation verification used a separate temporary worktree and its worker-backed `testing.ts` lifecycle harness. Three copied-test adjustments were needed: fixture-test mode instead of the legacy credential key; lifecycle imports routed through `testing.ts`; and assertion of the stable `mutation_blocked` code because queued errors are rehydrated as `ResearchError`. The first run passed 25/26 with only that error-class assertion differing; the corrected harness passed all 26. This verifies the Meta adapter against that exact foundation, not integration of every provider or the normal web/worker fixture dispatcher.
+The newer-foundation verification used a separate temporary worktree and its worker-backed `testing.ts` lifecycle harness. Three copied-test adjustments were needed: fixture-test mode instead of the legacy credential key; lifecycle imports routed through `testing.ts`; and assertion of the stable `mutation_blocked` code because queued errors are rehydrated as `ResearchError`. The original delivery first passed 25/26 with only that error-class assertion differing, then 26/26 with the corrected harness. After the security follow-up, all 27 checks pass with the same documented harness adaptations. This verifies the Meta adapter against that exact foundation, not integration of every provider or the normal web/worker fixture dispatcher.
 
 The database suites use disposable local PostgreSQL clusters. The desktop sandbox refuses PostgreSQL shared-memory initialization, so these commands ran with sandbox escalation; no hosted database was used. Relative fixture dates are deliberate. The generated evidence is synthetic and cannot establish merchant coverage, app approval or production API compatibility.
+
+Independent review prompted an additional security fix: Meta errors now contain fixed diagnostics and bounded numeric codes, never raw provider messages or unknown permission strings. Rejected creative URLs and document transport errors are similarly replaced with fixed messages; health diagnostics normalize account status. M27 injects synthetic secrets and email addresses into five error-envelope variants, permission names, three URL components and transport exceptions. It exercises direct calls and the shared worker/lifecycle, checks persisted errors/status/audit and captured logs, and confirms rejected responses produce no source records, versions, observations, checkpoints or documents.
 
 ## Explorer verification
 

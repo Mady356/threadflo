@@ -14,7 +14,7 @@
  * they create a report job through POST outside this adapter's reviewed read-only allowlist. See docs/integrations/research/meta-ads/05-insights-and-attribution.md.
  */
 import {
-  AuthorizationRequired, InvalidProviderResponse, RateLimited, RESEARCH_CONTRACT_VERSION, ResearchError, TransientProviderError,
+  AuthorizationRequired, InvalidProviderResponse, MutationBlocked, RateLimited, RESEARCH_CONTRACT_VERSION, ResearchError, TransientProviderError,
   type AdapterContext, type DatasetDescriptor, type HttpResponse, type PageResult, type ResearchAdapter, type SourceRecordInput,
 } from "../contract";
 import { canonicalJson, isPlainObject, parseLossless, RawNumber, type JsonValue } from "../json";
@@ -102,6 +102,11 @@ export function insightsRowId(account: string, d: ReportDefinition, row: Record<
 
 // ---------- HTTP ----------
 const text = (v: JsonValue | undefined) => (v instanceof RawNumber ? v.source : v === null || v === undefined ? "" : String(v));
+/** Only bounded decimal codes may enter diagnostics; provider text can contain credentials or PII. */
+function diagnosticCode(value: JsonValue | undefined): number | null {
+  const raw = value instanceof RawNumber ? value.source : typeof value === "number" || typeof value === "string" ? String(value) : "";
+  return /^[0-9]{1,10}$/.test(raw) ? Number(raw) : null;
+}
 function regainMs(headers: Record<string, string>) {
   try {
     const buc = JSON.parse(headers["x-business-use-case-usage"] ?? "{}");
@@ -122,13 +127,15 @@ function check(res: HttpResponse): Record<string, JsonValue> {
   }
   if (res.status === 200 && isPlainObject(body) && !("error" in body)) return body as Record<string, JsonValue>;
   const err = (isPlainObject(body) && isPlainObject(body.error) ? body.error : {}) as Record<string, JsonValue>;
-  const code = Number(text(err.code)), sub = Number(text(err.error_subcode));
-  if (code === 190 || code === 102 || res.status === 401) throw new AuthorizationRequired(`Meta token rejected (code ${code}${sub ? `/${sub}` : ""}): expired, revoked or deauthorized`);
-  if (RATE_LIMIT_CODES.has(code) || res.status === 429) throw new RateLimited(regainMs(res.headers));
-  if (code === 10 || code === 200 || (code >= 200 && code < 300) || res.status === 403) throw new AuthorizationRequired(`Meta permission error (code ${code}): the token cannot read this object`);
-  if (code === 1 || code === 2 || res.status >= 500) throw new TransientProviderError(`Meta ${res.status} code ${code}`);
+  const code = diagnosticCode(err.code), sub = diagnosticCode(err.error_subcode);
+  const status = Number.isInteger(res.status) && res.status >= 100 && res.status <= 599 ? res.status : "unknown";
+  const diagnostic = `Meta request failed (status ${status}, code ${code ?? "unknown"}, subcode ${sub ?? "unknown"})`;
+  if (code === 190 || code === 102 || res.status === 401) throw new AuthorizationRequired(`Meta token rejected (code ${code ?? "unknown"}${sub === null ? "" : `/${sub}`}): expired, revoked or deauthorized`);
+  if ((code !== null && RATE_LIMIT_CODES.has(code)) || res.status === 429) throw new RateLimited(regainMs(res.headers));
+  if (code === 10 || code === 200 || (code !== null && code >= 200 && code < 300) || res.status === 403) throw new AuthorizationRequired(`Meta permission error (code ${code ?? "unknown"}): the token cannot read this object`);
+  if (code === 1 || code === 2 || res.status >= 500) throw new TransientProviderError(diagnostic);
   if (code === 100 && sub === 1487534) throw new InvalidProviderResponse("Meta: too much data for one synchronous request; narrow the window or breakdowns");
-  throw new InvalidProviderResponse(`Meta returned ${res.status} code ${code || "?"}: ${text(err.message).slice(0, 200)}`);
+  throw new InvalidProviderResponse(diagnostic);
 }
 const get = (ctx: AdapterContext, path: string, q: Record<string, string> = {}) =>
   ctx.http({ url: `${BASE}${path}${Object.keys(q).length ? `?${new URLSearchParams(q)}` : ""}`, headers: { authorization: `Bearer ${ctx.credentials.access_token}`, accept: "application/json" } }).then(check);
@@ -339,7 +346,7 @@ export const metaAds: ResearchAdapter = {
       "Requested attribution windows select per-window action columns; the generic value follows the ad-set attribution setting and is not a total of requested windows.",
       "Reach, frequency and ratios are not additive across days, breakdowns or attribution windows.",
       "Image CDN URLs vary by host and path; only one CDN host shape is declared.",
-      "OAuth (Facebook Login for Business) is not wired: the core has no post-OAuth ad-account selection step.",
+      "Meta OAuth and account selection are not implemented by this adapter; live onboarding requires its own reviewed worker-only app/token lifecycle.",
     ],
   },
 
@@ -359,7 +366,7 @@ export const metaAds: ResearchAdapter = {
     }
     const unexpected = granted.filter((p) => !META_ALLOWED_PERMISSIONS.includes(p) && !META_FORBIDDEN_PERMISSIONS.includes(p));
     if (granted.some((p) => META_FORBIDDEN_PERMISSIONS.includes(p))) throw new ResearchError("Token grants write-capable or private-data permissions", "write_permission_refused", 403);
-    if (unexpected.length) throw new ResearchError(`Token carries permissions outside the research allowlist (${unexpected.join(", ")})`, "write_permission_refused", 403);
+    if (unexpected.length) throw new ResearchError("Token carries permissions outside the research allowlist", "write_permission_refused", 403);
     if (!granted.includes("ads_read")) throw new AuthorizationRequired("Token lacks ads_read");
     const a = await get(ctx, `/${act}`, { fields: ACCOUNT_FIELDS.join(",") });
     if (text(a.id) !== act || text(a.account_id) !== act.slice(4)) throw new InvalidProviderResponse("Meta returned a different ad account");
@@ -373,7 +380,8 @@ export const metaAds: ResearchAdapter = {
 
   async health(ctx) {
     const id = await metaAds.validate(ctx);
-    return { ok: id.metadata?.account_status === "1", detail: `account_status ${text(id.metadata?.account_status)}` };
+    const status = diagnosticCode(id.metadata?.account_status);
+    return { ok: status === 1, detail: `account_status ${status ?? "unknown"}` };
   },
 
   async fetchPage(ctx, req): Promise<PageResult> {
@@ -428,7 +436,15 @@ export const metaAds: ResearchAdapter = {
     const body = await get(ctx, `/${account(ctx)}/adimages`, { hashes: JSON.stringify([rec.externalId]), fields: "hash,name,url" });
     const img = pageOf(body).data.find((i) => text(i.hash) === rec.externalId);
     if (!img || typeof img.url !== "string") return null;
-    const res = await ctx.http({ url: img.url, headers: {} }); // guard: exact CDN host and path shape, no token sent
+    let res: HttpResponse;
+    try {
+      res = await ctx.http({ url: img.url, headers: {} }); // guard: exact CDN host and path shape, no token sent
+    } catch (error) {
+      // Guard errors can echo the provider-controlled URL, host or query name. Keep diagnostics source-free.
+      if (typeof error === "object" && error !== null && "code" in error && error.code === "mutation_blocked")
+        throw new MutationBlocked("Meta creative document URL is outside the approved read policy");
+      throw new TransientProviderError("Meta creative document request failed");
+    }
     if (res.status !== 200) throw new TransientProviderError(`image CDN returned ${res.status}`);
     const mediaType = (res.headers["content-type"] ?? "application/octet-stream").split(";")[0];
     return { filename: `${text(img.name) || rec.externalId}`, mediaType, bytes: res.bytes };
