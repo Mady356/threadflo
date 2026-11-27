@@ -1,0 +1,157 @@
+{
+  "ran_at": "2026-11-27T08:36:10.292Z",
+  "node": "v22.22.0",
+  "machine": "darwin/arm64",
+  "postgres": "17 local throwaway, default settings",
+  "synthetic": true,
+  "note": "single process: simulator + worker + profiler share one Node heap",
+  "results": [
+    {
+      "orders": 1000,
+      "vouchers": 1000,
+      "initial_import": {
+        "ms": 146,
+        "records_per_s": 6849,
+        "peak_rss_mb": 121,
+        "storage_growth_mb": 2.3
+      },
+      "repeat_unchanged_import": {
+        "ms": 103,
+        "new_versions": 0,
+        "storage_growth_mb": 0.4,
+        "peak_rss_mb": 123
+      },
+      "incremental_1pct_changed": {
+        "changed": 10,
+        "ms": 12,
+        "peak_rss_mb": 124
+      },
+      "ledger_page_import": {
+        "ms": 133
+      },
+      "profile_full": {
+        "ms": 59,
+        "paths": 31,
+        "peak_rss_mb": 134
+      },
+      "comparison": {
+        "ms": 63,
+        "counts": {
+          "one_to_one": 594,
+          "one_to_many": 131,
+          "many_to_one": 0,
+          "many_to_many": 0,
+          "left_only": 217,
+          "right_only": 46,
+          "left_missing_key": 0,
+          "right_missing_key": 90
+        },
+        "peak_rss_mb": 135
+      },
+      "totals": {
+        "records": 2000,
+        "versions": 2010,
+        "observations": 3010,
+        "research_schema_mb": 5.6
+      }
+    },
+    {
+      "orders": 10000,
+      "vouchers": 10000,
+      "initial_import": {
+        "ms": 1250,
+        "records_per_s": 8000,
+        "peak_rss_mb": 188,
+        "storage_growth_mb": 20.6
+      },
+      "repeat_unchanged_import": {
+        "ms": 998,
+        "new_versions": 0,
+        "storage_growth_mb": 4.1,
+        "peak_rss_mb": 216
+      },
+      "incremental_1pct_changed": {
+        "changed": 100,
+        "ms": 45,
+        "peak_rss_mb": 216
+      },
+      "ledger_page_import": {
+        "ms": 1474
+      },
+      "profile_full": {
+        "ms": 792,
+        "paths": 31,
+        "peak_rss_mb": 271
+      },
+      "comparison": {
+        "ms": 977,
+        "counts": {
+          "one_to_one": 7228,
+          "one_to_many": 664,
+          "many_to_one": 0,
+          "many_to_many": 0,
+          "left_only": 1520,
+          "right_only": 493,
+          "left_missing_key": 0,
+          "right_missing_key": 909
+        },
+        "peak_rss_mb": 273
+      },
+      "totals": {
+        "records": 20000,
+        "versions": 20100,
+        "observations": 30100,
+        "research_schema_mb": 48.2
+      }
+    },
+    {
+      "orders": 25000,
+      "vouchers": 25000,
+      "initial_import": {
+        "ms": 3173,
+        "records_per_s": 7879,
+        "peak_rss_mb": 320,
+        "storage_growth_mb": 51.2
+      },
+      "repeat_unchanged_import": {
+        "ms": 3507,
+        "new_versions": 0,
+        "storage_growth_mb": 10.7,
+        "peak_rss_mb": 292
+      },
+      "incremental_1pct_changed": {
+        "changed": 250,
+        "ms": 94,
+        "peak_rss_mb": 268
+      },
+      "ledger_page_import": {
+        "ms": 3704
+      },
+      "profile_full": {
+        "ms": 3442,
+        "paths": 31,
+        "peak_rss_mb": 266
+      },
+      "comparison": {
+        "ms": 4284,
+        "counts": {
+          "one_to_one": 18284,
+          "one_to_many": 1553,
+          "many_to_one": 0,
+          "many_to_many": 0,
+          "left_only": 3693,
+          "right_only": 1241,
+          "left_missing_key": 0,
+          "right_missing_key": 2272
+        },
+        "peak_rss_mb": 260
+      },
+      "totals": {
+        "records": 50000,
+        "versions": 50250,
+        "observations": 75250,
+        "research_schema_mb": 114.4
+      }
+    }
+  ]
+}

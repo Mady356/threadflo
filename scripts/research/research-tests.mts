@@ -1,0 +1,684 @@
+/**
+ * Research foundation acceptance tests (A01–A25, A29, A30) against a throwaway local PostgreSQL 17 cluster.
+ * All providers and data are SYNTHETIC. Run: npm run test:research
+ * A26–A27 (Explorer UI) and A28 (existing regressions) are run separately; see docs/integrations/research/14-acceptance.md.
+ */
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { startCluster } from "../security-pg17-harness";
+
+process.env.RESEARCH_CREDENTIAL_KEY ||= randomBytes(32).toString("base64");
+for (const k of ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_DB_URL", "DATABASE_URL"]) delete process.env[k];
+
+const { createResearchPool, migrate, verifyStore, withActor } = await import("../../lib/research/db");
+await import("../../lib/research/adapters/index");
+const { enqueueRun, cancelRun, retryRun, workOnce, drain } = await import("../../lib/research/engine");
+const { connectWithCredentials, beginOAuth, completeOAuth, disconnect, checkHealth, fetchProviderDocument } = await import("../../lib/research/connections");
+const { computeProfile } = await import("../../lib/research/profile");
+const { runComparison } = await import("../../lib/research/compare");
+const { ingestFile } = await import("../../lib/research/files/ingest");
+const svc = await import("../../lib/research/service");
+const { StorefrontSim, LedgerSim, simulatorTransport } = await import("../../lib/research/simulators/index");
+const { createGuardedHttp } = await import("../../lib/research/http");
+const { registerAdapter, getAdapter } = await import("../../lib/research/registry");
+const { runAdapterContract } = await import("../../lib/research/contract-kit");
+const { RESEARCH_CONTRACT_VERSION, MutationBlocked, AccessDenied } = await import("../../lib/research/contract");
+const { canonicalJson, RawNumber, parseLossless } = await import("../../lib/research/json");
+const fx = await import("./fixtures");
+
+type Result = { id: string; title: string; status: "PASS" | "FAIL"; evidence: string[]; error?: string };
+const results: Result[] = [];
+let evidence: string[] = [];
+const note = (s: string) => evidence.push(s);
+async function acceptance(id: string, title: string, fn: () => Promise<void>) {
+  evidence = [];
+  const t = Date.now();
+  try { await fn(); results.push({ id, title, status: "PASS", evidence: [...evidence, `${Date.now() - t} ms`] }); console.log(`PASS ${id} ${title}`); }
+  catch (e) { results.push({ id, title, status: "FAIL", evidence, error: (e as Error).stack?.split("\n").slice(0, 4).join(" | ") }); console.log(`FAIL ${id} ${title}\n  ${(e as Error).stack}`); }
+}
+
+// Capture all console output so A22 can prove no credential reached logs.
+const logged: string[] = [];
+for (const level of ["log", "error", "warn", "info"] as const) {
+  const orig = console[level].bind(console);
+  console[level] = (...a: unknown[]) => { logged.push(a.map(String).join(" ")); orig(...a); };
+}
+
+const cluster = await startCluster("research_acceptance");
+if (typeof cluster === "string") { console.error(`BLOCKED: ${cluster}`); process.exit(2); }
+const url = `postgresql://postgres@127.0.0.1:${cluster.port}/research_acceptance`;
+const db = createResearchPool(url, 12);
+const owner = (sql: string, p: unknown[] = []) => db.query(sql, p);
+const one = async (sql: string, p: unknown[] = []) => (await owner(sql, p)).rows[0];
+
+try {
+  await migrate(db);
+  await verifyStore(db);
+
+  // ---- Seed: researchers, tenants (with recorded consent) and explicit grants. Admin operations, done as the DB owner.
+  const ALICE = (await one(`insert into research.researchers(external_user_id, display_name) values ('user-alice', 'Alice (synthetic)') returning id`)).id;
+  const BOB = (await one(`insert into research.researchers(external_user_id, display_name) values ('user-bob', 'Bob (synthetic)') returning id`)).id;
+  const T1 = (await one(`insert into research.tenants(label, consent_reference, consent_recorded_at) values ('Synthetic Merchant One', 'SYNTHETIC-CONSENT-1', now()) returning id`)).id;
+  const T2 = (await one(`insert into research.tenants(label, consent_reference, consent_recorded_at) values ('Synthetic Merchant Two', 'SYNTHETIC-CONSENT-2', now()) returning id`)).id;
+  const grant = (r: string, t: string, scopes: string[]) => owner(`insert into research.grants(researcher_id, tenant_id, scopes, granted_by, reason) values ($1,$2,$3,'acceptance-test','synthetic acceptance')`, [r, t, scopes]);
+  await grant(ALICE, T1, ["read", "import", "export", "sensitive", "manage", "delete"]);
+  await grant(ALICE, T2, ["read"]);
+  await grant(BOB, T2, ["read", "import", "manage", "export"]);
+
+  const shop = new StorefrontSim();
+  const books = new LedgerSim();
+  const transport = simulatorTransport({ storefront: shop, ledger: books });
+  const W = { db, workerId: "w", transport, sleep: async () => undefined, leaseSeconds: 30, pageSize: 50 };
+  const runAll = () => drain({ ...W, concurrency: 2 });
+  const runOf = async (id: string) => one("select * from research.import_runs where id = $1", [id]);
+  let storeConn = "", ledgerConn = "";
+  const datasetId = async (conn: string, key: string) => (await one("select id from research.datasets where connection_id = $1 and dataset_key = $2", [conn, key])).id;
+  const fullRun = async (conn: string, dataset: string, mode: any = "full", extra = {}) => {
+    const { run } = await enqueueRun(db, ALICE, { connectionId: conn, dataset, mode, ...extra });
+    await runAll();
+    return runOf(run.id);
+  };
+
+  await acceptance("A01", "Valid authorized connection succeeds", async () => {
+    const res = await connectWithCredentials(db, ALICE, { tenantId: T1, provider: "synthetic.ledger", credentials: { api_key: "synthetic-ledger-key", company_code: "SYNCO" } }, transport);
+    ledgerConn = res.connection.id;
+    assert.equal(res.connection.status, "active");
+    assert.equal(res.connection.external_account_id, "syn-company-0001");
+    assert.ok(res.extraPermissions.includes("books.write"), "write-capable key is surfaced as a risk");
+    note(`API-key connection ${ledgerConn} active; extra permissions flagged: ${res.extraPermissions}`);
+    const { url: authUrl, state } = await beginOAuth(db, ALICE, { tenantId: T1, provider: "synthetic.storefront", redirectUri: "https://research.local/callback" });
+    assert.match(authUrl, /code_challenge_method=S256/);
+    const o = await completeOAuth(db, ALICE, { state, code: "synthetic-auth-code" }, transport);
+    storeConn = o.connection.id;
+    assert.equal(o.connection.external_account_id, "9007199254740993", "account id > 2^53 preserved exactly");
+    await assert.rejects(completeOAuth(db, ALICE, { state, code: "synthetic-auth-code" }, transport), /invalid, expired or already used/);
+    note(`OAuth+PKCE connection ${storeConn}; state is single-use`);
+    assert.deepEqual(await checkHealth(db, ALICE, storeConn, transport), { ok: true, detail: "shop endpoint reachable" });
+  });
+
+  await acceptance("A02", "Invalid or expired authorization fails safely", async () => {
+    await assert.rejects(connectWithCredentials(db, ALICE, { tenantId: T1, provider: "synthetic.ledger", credentials: { api_key: "wrong", company_code: "SYNCO" } }, transport), /rejected these credentials/);
+    assert.equal((await one("select count(*)::int n from research.connections where provider = 'synthetic.ledger'")).n, 1, "no connection stored for bad key");
+    const { state } = await beginOAuth(db, ALICE, { tenantId: T1, provider: "synthetic.storefront", redirectUri: "https://research.local/callback" });
+    await assert.rejects(completeOAuth(db, BOB, { state, code: "synthetic-auth-code" }, transport), /invalid, expired/);
+    note("bad key rejected without storing; OAuth state bound to its researcher");
+    // Expiry with successful refresh: the current access token stops working, the refresh token still works.
+    shop.tokens.clear();
+    let r = await fullRun(storeConn, "products");
+    assert.equal(r.status, "completed", "refresh token renewed access");
+    note(`expired access token refreshed automatically; products run ${r.status}`);
+    // Expiry that refresh cannot fix.
+    shop.faults.expireTokens = true;
+    r = await fullRun(storeConn, "customers");
+    assert.equal(r.status, "authorization_required");
+    assert.equal((await one("select status from research.connections where id = $1", [storeConn])).status, "authorization_required");
+    await assert.rejects(enqueueRun(db, ALICE, { connectionId: storeConn, dataset: "orders", mode: "full" }), /authorization_required/);
+    note("unrecoverable 401 → run authorization_required, connection authorization_required, new runs refused");
+    shop.faults.expireTokens = false;
+    shop.codes.add("synthetic-auth-code-2");
+    const { state: s2 } = await beginOAuth(db, ALICE, { tenantId: T1, provider: "synthetic.storefront", redirectUri: "https://research.local/callback" });
+    const re = await completeOAuth(db, ALICE, { state: s2, code: "synthetic-auth-code-2" }, transport);
+    assert.equal(re.connection.id, storeConn, "reauthorization reuses the same connection identity");
+    await retryRun(db, ALICE, r.id);
+    await runAll();
+    assert.equal((await runOf(r.id)).status, "completed");
+    note("reauthorized and resumed the same run to completion");
+  });
+
+  await acceptance("A04", "Nested source data is preserved", async () => {
+    const r = await fullRun(storeConn, "orders");
+    assert.equal(r.status, "completed", JSON.stringify(r.issues));
+    assert.equal(r.distinct_count, 120);
+    const id = [...shop.orders.keys()][4];
+    const rec = await one(`select v.payload from research.source_records s join research.record_versions v on v.id = s.current_version_id where s.external_id = $1`, [id]);
+    const o = shop.orders.get(id)!;
+    const expected = { ...o, line_items: o.line_items.map(({ tax_lines: _t, ...l }: any) => l) };
+    assert.equal(canonicalJson(rec.payload), canonicalJson(expected), "stored payload equals source summary exactly");
+    assert.ok(rec.payload.id?.constructor?.name === "RawNumber" && rec.payload.id.source === id, "order id above 2^53 kept exact");
+    assert.equal(rec.payload.total_price.source, o.total_price.source, "decimal scale preserved");
+    const raw = await one(`select v.payload::text as t from research.source_records s join research.record_versions v on v.id = s.current_version_id where s.external_id = $1`, [id]);
+    assert.ok(raw.t.includes(`"id": ${id}`), "jsonb holds the exact digits");
+    note(`order ${id}: canonical payload identical, nested line_items/customer/shipping_address preserved, big id and "${o.total_price.source}" exact`);
+  });
+
+  await acceptance("A03", "Different provider and account IDs do not collide", async () => {
+    // The same storefront account connected for another business, and the same external ids in another dataset.
+    const bobShop = new StorefrontSim();
+    const t2 = simulatorTransport({ storefront: bobShop });
+    const { state } = await beginOAuth(db, BOB, { tenantId: T2, provider: "synthetic.storefront", redirectUri: "https://research.local/callback" });
+    const c = await completeOAuth(db, BOB, { state, code: "synthetic-auth-code" }, t2);
+    assert.notEqual(c.connection.id, storeConn);
+    const { run } = await enqueueRun(db, BOB, { connectionId: c.connection.id, dataset: "orders", mode: "full" });
+    await drain({ ...W, transport: t2 });
+    assert.equal((await runOf(run.id)).status, "completed");
+    const id = [...shop.orders.keys()][0];
+    const rows = (await owner("select tenant_id, connection_id, dataset_id from research.source_records where external_id = $1", [id])).rows;
+    assert.equal(rows.length, 2, "same external id in two businesses → two scoped records");
+    assert.notEqual(rows[0].tenant_id, rows[1].tenant_id);
+    // Identical ids in different datasets of one account.
+    await ingestFile(db, ALICE, { tenantId: T1, filename: "ids.json", bytes: Buffer.from(JSON.stringify([...shop.orders.keys()].slice(0, 3).map((x) => ({ id: x })))) });
+    const t1Count = (await one("select count(*)::int n from research.source_records where tenant_id = $1 and dataset_id = $2", [T1, await datasetId(storeConn, "orders")])).n;
+    assert.equal(t1Count, 120);
+    note("same provider account in two tenants and same ids across datasets stay separate (unique key: dataset, object_type, external_id; dataset ⊂ connection ⊂ tenant)");
+  });
+
+  await acceptance("A05", "Repeated unchanged imports create no duplicate records or versions", async () => {
+    const before = await one("select (select count(*) from research.source_records)::int r, (select count(*) from research.record_versions)::int v");
+    const r = await fullRun(storeConn, "orders");
+    const after = await one("select (select count(*) from research.source_records)::int r, (select count(*) from research.record_versions)::int v");
+    assert.equal(r.status, "completed");
+    assert.equal(r.versions_created, 0);
+    assert.deepEqual(after, before);
+    const obs = await one("select count(*)::int n from research.record_observations where run_id = $1", [r.id]);
+    assert.equal(obs.n, 120, "each unchanged record still gets scan provenance");
+    note(`re-import: 0 new versions, records ${after.r}, versions ${after.v}, 120 observations linked to run ${r.id}`);
+  });
+
+  const orderId = [...shop.orders.keys()][9];
+  await acceptance("A06", "Modified records produce correct version history", async () => {
+    shop.touchOrder(orderId, { financial_status: "partially_refunded", note_attributes: [{ name: "gift", value: "no" }] });
+    const r = await fullRun(storeConn, "orders", "incremental");
+    assert.equal(r.status, "completed", JSON.stringify(r.issues));
+    assert.equal(r.versions_created, 1, "only the changed order is versioned");
+    const rec = await one("select id from research.source_records where external_id = $1 and dataset_id = $2", [orderId, await datasetId(storeConn, "orders")]);
+    const d = await svc.recordDetail(db, ALICE, rec.id);
+    assert.equal(d.versions.length, 2);
+    assert.ok(d.versions[1].changed_paths.includes("financial_status") && d.versions[1].changed_paths.includes("updated_at"));
+    assert.equal(d.versions[1].previous_version_id, d.versions[0].id);
+    note(`incremental run since sync token → version 2 with changed paths ${d.versions[1].changed_paths.join(", ")}`);
+  });
+
+  await acceptance("A07", "A record returning to an earlier value retains temporal history", async () => {
+    await fullRun(ledgerConn, "vouchers");
+    const v = books.vouchers[2];
+    const original = v.narration;
+    v.narration = "Synthetic narration EDITED";
+    await fullRun(ledgerConn, "vouchers");
+    v.narration = original;
+    const r = await fullRun(ledgerConn, "vouchers");
+    assert.equal(r.versions_created, 1);
+    const versions = (await owner(`select version_no, payload_hash, changed_paths from research.record_versions x join research.source_records s on s.id = x.record_id where s.external_id = $1 order by version_no`, [v.guid])).rows;
+    assert.equal(versions.length, 3);
+    assert.equal(versions[2].payload_hash, versions[0].payload_hash, "v3 content equals v1");
+    assert.notEqual(versions[1].payload_hash, versions[0].payload_hash);
+    note(`A→B→A kept as versions 1,2,3 (v3 hash = v1 hash); intermediate states only as observed`);
+  });
+
+  await acceptance("A08", "Interrupted collection resumes without duplicate or missing records", async () => {
+    const big = new StorefrontSim({ orders: 5, products: 5, customers: 50 }, 99);
+    const tr = simulatorTransport({ storefront: shop });
+    // Use the main shop: customers dataset, 10 per page → 5 pages.
+    const { run } = await enqueueRun(db, ALICE, { connectionId: storeConn, dataset: "customers", mode: "full" });
+    void big;
+    const ac = new AbortController();
+    await workOnce({ ...W, transport: tr, pageSize: 10, signal: ac.signal, onPage: ({ seq }) => { if (seq === 2) ac.abort(); } });
+    let st = await runOf(run.id);
+    assert.equal(st.status, "running", "process death leaves the run leased, not failed");
+    assert.equal(st.pages, 2);
+    assert.equal((await workOnce({ ...W, workerId: "w-other", pageSize: 10 })), null, "lease still held: nobody else may take it");
+    await owner("update research.import_runs set lease_expires_at = now() - interval '1 second' where id = $1", [run.id]);
+    const resumed = await workOnce({ ...W, workerId: "w-recovery", pageSize: 10 });
+    assert.equal(resumed?.status, "completed");
+    st = await runOf(run.id);
+    const cps = (await owner("select seq from research.import_checkpoints where run_id = $1 order by seq", [run.id])).rows.map((r) => r.seq);
+    assert.deepEqual(cps, [1, 2, 3, 4, 5]);
+    assert.equal(st.distinct_count, 50);
+    assert.equal(st.expected_count, 50);
+    assert.ok(st.issues.some((i: any) => i.code === "lease_expired_recovered"));
+    const dup = await one("select count(*)::int n from (select external_id from research.source_records where dataset_id = $1 group by external_id having count(*) > 1) x", [st.dataset_id]);
+    assert.equal(dup.n, 0);
+    note(`aborted after page 2; stale lease recovered by another worker; checkpoints ${cps.join(",")}; 50/50 distinct, no duplicates`);
+  });
+
+  await acceptance("A09", "Concurrent workers cannot corrupt checkpoints or duplicate records", async () => {
+    const big = new StorefrontSim({ orders: 300, products: 1, customers: 1 }, 5);
+    const c2 = new StorefrontSim();
+    void c2;
+    const tr = simulatorTransport({ storefront: big, ledger: books });
+    // Fresh tenant-1 connection to the larger shop requires a distinct account id.
+    big.shop = { ...big.shop, id: new RawNumber("9007199254999999"), name: "Synthetic Big Shop (SIMULATED)" };
+    const { state } = await beginOAuth(db, ALICE, { tenantId: T1, provider: "synthetic.storefront", redirectUri: "https://research.local/callback" });
+    const conn = (await completeOAuth(db, ALICE, { state, code: "synthetic-auth-code" }, tr)).connection.id;
+    const a = await enqueueRun(db, ALICE, { connectionId: conn, dataset: "orders", mode: "full" });
+    const b = await enqueueRun(db, ALICE, { connectionId: conn, dataset: "orders", mode: "full" });
+    assert.equal(b.existing, true);
+    assert.equal(b.run.id, a.run.id, "double request returns the live run");
+    let takeover: any = null, rb: any = "unset";
+    const first = workOnce({ ...W, transport: tr, workerId: "A", pageSize: 25, onPage: async ({ seq }) => {
+      if (seq === 1) rb = await workOnce({ ...W, transport: tr, workerId: "C" });
+      if (seq === 2 && !takeover) {
+        await owner("update research.import_runs set lease_expires_at = now() - interval '1 second' where id = $1", [a.run.id]);
+        takeover = await workOnce({ ...W, transport: tr, workerId: "B", pageSize: 25 });
+      }
+    } });
+    const ra = await first;
+    assert.equal(rb, null, "a second worker cannot claim a leased run");
+    assert.equal(takeover?.status, "completed");
+    assert.equal(ra?.status, "running", "the stale worker stopped at its fence without writing");
+    const st = await runOf(a.run.id);
+    const cps = (await owner("select seq from research.import_checkpoints where run_id = $1 order by seq", [a.run.id])).rows.map((r) => r.seq);
+    assert.deepEqual(cps, Array.from({ length: 12 }, (_, i) => i + 1));
+    assert.equal(st.distinct_count, 300);
+    const counts = await one("select count(*)::int r, count(distinct external_id)::int d, (select count(*)::int from research.record_versions v where v.record_id in (select id from research.source_records where dataset_id = $1)) v from research.source_records where dataset_id = $1", [st.dataset_id]);
+    if (counts.v !== 300) console.log("DEBUG A09", JSON.stringify((await owner("select v.version_no, v.changed_paths, v.first_run_id, v.out_of_order from research.record_versions v join research.source_records s on s.id = v.record_id where s.dataset_id = $1 and v.version_no > 1 limit 3", [st.dataset_id])).rows));
+    assert.deepEqual(counts, { r: 300, d: 300, v: 300 });
+    note(`worker A lost its lease after page 2; worker B finished; A's late page was fenced out. 12 contiguous checkpoints, 300 records, 300 versions`);
+  });
+
+  await acceptance("A10", "Provider rate limits are handled safely", async () => {
+    shop.faults.rateLimitNext = 2;
+    const ok = await fullRun(storeConn, "products");
+    assert.equal(ok.status, "completed");
+    note("2 consecutive 429s retried with backoff → completed");
+    shop.faults.rateLimitNext = 100;
+    const bad = await fullRun(storeConn, "products");
+    assert.equal(bad.status, "interrupted");
+    assert.ok(bad.issues.some((i: any) => i.code === "rate_limit_exhausted"));
+    const ds = await one("select last_complete_run_id from research.datasets where id = $1", [bad.dataset_id]);
+    assert.equal(ds.last_complete_run_id, ok.id, "interrupted run did not replace the complete evidence set");
+    shop.faults.rateLimitNext = 0;
+    await retryRun(db, ALICE, bad.id);
+    await runAll();
+    assert.equal((await runOf(bad.id)).status, "completed");
+    note("persistent 429 → interrupted (rate_limit_exhausted), evidence pointer unchanged; manual retry resumed to completed");
+  });
+
+  await acceptance("A11", "Incomplete pagination is detected and not reported as complete", async () => {
+    const complete = (await one("select last_complete_run_id from research.datasets where id = $1", [await datasetId(ledgerConn, "vouchers")])).last_complete_run_id;
+    const cases: Array<[string, () => void, () => void, string, string, string]> = [
+      ["ledger skipped page", () => { books.faults.skipPage = 2; }, () => { books.faults.skipPage = undefined; }, ledgerConn, "vouchers", "missing_page"],
+      ["ledger overstated total", () => { books.faults.overstateCount = 5; }, () => { books.faults.overstateCount = undefined; }, ledgerConn, "vouchers", "count_mismatch"],
+      ["repeated cursor", () => { shop.pagesServed = 0; shop.faults.repeatCursorAfter = 1; }, () => { shop.faults.repeatCursorAfter = undefined; }, storeConn, "orders", "repeated_cursor"],
+      ["provider truncation", () => { shop.pagesServed = 0; shop.faults.truncateAfter = 1; }, () => { shop.faults.truncateAfter = undefined; }, storeConn, "orders", "provider_truncated"],
+      ["early termination with has_more", () => { shop.pagesServed = 0; shop.faults.stopEarlyAfterPages = 1; }, () => { shop.faults.stopEarlyAfterPages = undefined; }, storeConn, "orders", "unexpected_termination"],
+    ];
+    for (const [name, on, off, conn, ds, code] of cases) {
+      on();
+      const r = await fullRun(conn, ds);
+      off();
+      assert.equal(r.status, "partially_completed", `${name}: ${r.status}`);
+      assert.ok(r.issues.some((i: any) => i.code === code), `${name}: missing ${code} in ${JSON.stringify(r.issues)}`);
+      note(`${name} → partially_completed (${code})`);
+    }
+    assert.equal((await one("select last_complete_run_id from research.datasets where id = $1", [await datasetId(ledgerConn, "vouchers")])).last_complete_run_id, complete, "complete evidence set unchanged");
+  });
+
+  await acceptance("A12", "Partial record responses do not overwrite richer observations", async () => {
+    const id = [...shop.orders.keys()][20];
+    const r = await fullRun(storeConn, "orders", "single", { externalId: id });
+    assert.equal(r.status, "completed");
+    const rec = await one("select id, current_version_id from research.source_records where external_id = $1 and dataset_id = $2", [id, await datasetId(storeConn, "orders")]);
+    const cur = await one("select completeness, payload from research.record_versions where id = $1", [rec.current_version_id]);
+    assert.equal(cur.completeness, "detail");
+    assert.ok(cur.payload.line_items[0].tax_lines, "detail has tax lines");
+    shop.touchOrder(id, { tags: "synthetic-change" });
+    await fullRun(storeConn, "orders");
+    const after = await one("select current_version_id from research.source_records where id = $1", [rec.id]);
+    assert.equal(after.current_version_id, rec.current_version_id, "a newer summary did not replace the detail view");
+    const vrows = (await owner("select completeness, version_no, changed_paths, first_run_id, out_of_order, payload_hash from research.record_versions where record_id = $1 order by version_no", [rec.id])).rows;
+    const tiers = vrows.map((x) => x.completeness);
+    assert.deepEqual(tiers, ["summary", "detail", "summary"]);
+    note("detail fetch became current; later summary list recorded as its own version but did not overwrite detail");
+  });
+
+  await acceptance("A13", "Missing records in a failed scan are not treated as deleted", async () => {
+    books.faults.skipPage = 1;
+    const r = await fullRun(ledgerConn, "vouchers");
+    books.faults.skipPage = undefined;
+    assert.equal(r.status, "partially_completed");
+    const nonPresent = await one("select count(*)::int n from research.source_records where dataset_id = $1 and source_state <> 'present'", [r.dataset_id]);
+    assert.equal(nonPresent.n, 0, "vouchers absent from the partial scan stay present");
+    const gone = [...shop.orders.keys()][30];
+    shop.deleteOrder(gone);
+    const inc = await fullRun(storeConn, "orders", "incremental");
+    assert.equal(inc.status, "completed");
+    const del = await one("select source_state, state_version_id from research.source_records where external_id = $1 and dataset_id = $2", [gone, inc.dataset_id]);
+    assert.equal(del.source_state, "deleted");
+    const ev = await one("select completeness, source_state, payload from research.record_versions where id = $1", [del.state_version_id]);
+    assert.equal(ev.source_state, "deleted");
+    assert.equal(ev.payload.deleted, true);
+    note("skipped page left vouchers unseen but none marked deleted; provider tombstone recorded as deletion evidence version");
+  });
+
+  await acceptance("A14", "Field profiling: missing/null/empty and uniqueness", async () => {
+    await fullRun(storeConn, "customers");
+    const p = await computeProfile(db, ALICE, await datasetId(storeConn, "customers"));
+    const f = (path: string) => p.fields.find((x) => x.path === path)!;
+    assert.equal(p.coverage, "full");
+    assert.equal(p.recordsScanned, 50);
+    assert.deepEqual([f("note").nullCount, f("note").emptyCount, f("note").missingCount, f("note").recordsPresent], [12, 13, 25, 25]);
+    assert.equal(f("email").distinct.value, 50);
+    assert.equal(f("email").uniqueness, 1);
+    assert.equal(f("email").topValues, null, "sensitive field: no common values");
+    assert.equal(f("tags").emptyCount, 34);
+    assert.ok(f("id").identifierCandidate);
+    const v = await computeProfile(db, ALICE, await datasetId(ledgerConn, "vouchers"));
+    const n = v.fields.find((x) => x.path === "narration")!;
+    assert.deepEqual([n.nullCount, n.emptyCount, n.missingCount, n.recordsPresent], [26, 26, 26, 104]);
+    const vn = v.fields.find((x) => x.path === "voucher_number")!;
+    assert.deepEqual(vn.formats, { digits_leading_zero: 130 });
+    note(`customers.note null=12 empty=13 missing=25 of 50; vouchers.narration null=26 empty=26 missing=26 of 130; voucher_number all leading-zero text`);
+  });
+
+  await acceptance("A15", "Nested arrays are profiled with documented denominators", async () => {
+    const p = await computeProfile(db, ALICE, await datasetId(storeConn, "orders"));
+    const live = (await owner(`select v.payload from research.source_records s join research.record_versions v on v.id = s.current_version_id where s.dataset_id = $1`, [await datasetId(storeConn, "orders")])).rows.map((r) => r.payload);
+    const lines = live.reduce((n, o) => n + (o.line_items?.length ?? 0), 0);
+    const withTax = live.reduce((n, o) => n + (o.line_items ?? []).filter((l: any) => "tax_lines" in l).length, 0);
+    const f = (path: string) => p.fields.find((x) => x.path === path)!;
+    assert.deepEqual(f("line_items[]").denominator, { kind: "array_elements", parent: "line_items[]", value: lines });
+    assert.equal(f("line_items[].sku").occurrences, lines);
+    assert.equal(f("line_items[].sku").denominator.value, lines);
+    assert.equal(f("line_items[].tax_lines").occurrences, withTax);
+    assert.equal(f("line_items[].tax_lines").missingCount, lines - withTax);
+    assert.equal(f("line_items").recordsPresent, live.filter((o) => "line_items" in o).length);
+    const disc = f("discount_codes[].code");
+    assert.equal(disc.denominator.kind, "array_elements");
+    note(`line_items[] elements=${lines}; line_items[].tax_lines present in ${withTax} elements (detail versions only), missing ${lines - withTax}; record-level vs element-level denominators reported`);
+  });
+
+  let cmpId = "";
+  await acceptance("A16", "Cross-provider comparison classifies unique, ambiguous and unmatched", async () => {
+    await fullRun(ledgerConn, "vouchers");
+    const left = await datasetId(storeConn, "orders"), right = await datasetId(ledgerConn, "vouchers");
+    const res = await runComparison(db, ALICE, { left: { datasetId: left, keyPath: "name" }, right: { datasetId: right, keyPath: "reference" }, normalize: ["trim"], fields: [{ left: "total_price", right: "entries[].amount", normalize: ["decimal_2"] }] });
+    cmpId = res.id;
+    // Independent oracle from the simulators' current state (present, non-cancelled orders).
+    const orders = [...shop.orders.values()].filter((o) => !o.cancelled_at).map((o) => o.name as string);
+    const refs = books.vouchers.map((v) => (v.reference === null ? null : String(v.reference).trim()));
+    const L = new Map<string, number>(), R = new Map<string, number>();
+    orders.forEach((k) => L.set(k, (L.get(k) ?? 0) + 1));
+    refs.forEach((k) => k && R.set(k, (R.get(k) ?? 0) + 1));
+    const exp = { one_to_one: 0, one_to_many: 0, many_to_one: 0, many_to_many: 0, left_only: 0, right_only: 0, left_missing_key: 0, right_missing_key: refs.filter((r) => !r).length };
+    for (const [k, n] of L) { const m = R.get(k); if (!m) exp.left_only++; else (exp as any)[n === 1 ? (m === 1 ? "one_to_one" : "one_to_many") : m === 1 ? "many_to_one" : "many_to_many"]++; }
+    for (const k of R.keys()) if (!L.has(k)) exp.right_only++;
+    if (JSON.stringify(res.summary.counts) !== JSON.stringify(exp)) console.log("DEBUG A16", (await one("select count(*)::int n from research.source_records where dataset_id = $1 and source_state = 'present'", [left])).n, orders.length, JSON.stringify((await svc.comparisonDetail(db, ALICE, res.id, { category: "left_only" })).rows.slice(0, 3)));
+    assert.deepEqual(res.summary.counts, exp);
+    assert.ok(exp.one_to_many > 0 && exp.left_only > 0 && exp.right_only > 0 && exp.right_missing_key > 0, "fixture exercises every class");
+    assert.equal(res.summary.duplicates.right, exp.one_to_many + exp.many_to_many);
+    assert.equal(res.summary.fields[0].compared, exp.one_to_one);
+    const sample = await svc.comparisonDetail(db, ALICE, res.id, { category: "one_to_many" });
+    assert.equal(sample.rows[0].right_record_ids.length, 2);
+    note(`counts ${JSON.stringify(res.summary.counts)} match an independent oracle; ${res.durationMs} ms`);
+  });
+
+  await acceptance("A17", "Comparisons and profiles do not modify source records", async () => {
+    const snap = async () => one(`select md5(string_agg(x, '|' order by x)) h, count(*)::int n from (
+        select s.id::text || s.current_version_id::text || s.source_state || s.last_seen_at::text as x from research.source_records s
+        union all select v.id::text || v.payload_hash from research.record_versions v) q`);
+    const before = await snap();
+    await runComparison(db, ALICE, { left: { datasetId: await datasetId(storeConn, "products"), keyPath: "variants[].sku" }, right: { datasetId: await datasetId(ledgerConn, "vouchers"), keyPath: "inventory[].item" }, normalize: ["lowercase"] });
+    await computeProfile(db, ALICE, await datasetId(storeConn, "products"));
+    assert.deepEqual(await snap(), before);
+    note(`hash over all records/versions unchanged (${before.n} rows) after comparison + profile`);
+  });
+
+  let csvDoc = "";
+  await acceptance("A18", "CSV, XLSX and JSON ingestion preserve provenance and identifiers", async () => {
+    const csv = await ingestFile(db, ALICE, { tenantId: T1, filename: "synthetic-vouchers.csv", bytes: Buffer.from(fx.syntheticCsv) });
+    csvDoc = csv.documentId;
+    const rows = (await owner(`select s.external_id, v.payload, v.provenance from research.source_records s join research.record_versions v on v.id = s.current_version_id where s.dataset_id = $1 order by s.external_id`, [csv.datasets[0]])).rows;
+    const cell = (row: number, col: number) => rows.find((r) => r.payload.row === row)!.payload.cells.find((c: any) => c.col === col);
+    assert.equal(cell(2, 0).raw, "000123");
+    assert.equal(cell(2, 0).type, "digits_leading_zero");
+    assert.equal(cell(3, 1).raw, "Synthetic, Party 2");
+    assert.equal(cell(3, 4).raw, "multi\r\nline note");
+    assert.equal(cell(4, 2).raw, '=HYPERLINK("http://example.test")');
+    assert.ok(cell(4, 2).warnings.some((w: string) => /formula trigger/.test(w)));
+    assert.equal(cell(4, 4).raw, "  padded  ");
+    assert.equal(cell(6, 2).type, "integer_text");
+    assert.equal(cell(2, 3).header, "party");
+    const desc = await one("select descriptor from research.datasets where id = $1", [csv.datasets[0]]);
+    assert.ok(desc.descriptor.headers.some((h: any) => h.duplicateOf === 1), "duplicate header kept by position");
+    assert.ok(desc.descriptor.warnings.some((w: string) => /quote inside unquoted/.test(w)));
+    assert.equal(rows[0].provenance.file_sha256.length, 64);
+    note(`CSV: ${rows.length} rows, leading zeros/quoted newlines/padding/formula text/large integers preserved; duplicate header kept positionally`);
+    const again = await ingestFile(db, ALICE, { tenantId: T1, filename: "renamed.csv", bytes: Buffer.from(fx.syntheticCsv) });
+    assert.equal(again.duplicate, true);
+    const x = await ingestFile(db, ALICE, { tenantId: T1, filename: "synthetic-stock.xlsm", bytes: fx.syntheticXlsx({ macro: true }) });
+    assert.equal(x.datasets.length, 2);
+    assert.ok(x.notes!.some((n) => /macro project/.test(n)));
+    const xr = (await owner(`select v.payload from research.source_records s join research.record_versions v on v.id = s.current_version_id where s.dataset_id = $1`, [x.datasets[0]])).rows.map((r) => r.payload);
+    const xc = (row: number, col: number) => xr.find((r) => r.row === row)!.cells.find((c: any) => c.col === col);
+    assert.equal(xc(2, 0).raw, "00123");
+    assert.equal(xc(2, 2).raw, "SYN-0001");
+    assert.equal(xc(2, 3).formula, "B2*399.9");
+    assert.equal(xc(2, 3).raw, "1999.5", "cached value, formula not evaluated");
+    assert.equal(xc(3, 0).raw, "=cmd|' /C calc'!A0");
+    assert.equal(xc(3, 1).raw, "12345678901234567890");
+    assert.equal(xc(3, 3).type, "error");
+    note("XLSX: shared/inline/rich strings, formula text + cached value, error cell, 20-digit integer and macro warning preserved; no evaluation");
+    const j = await ingestFile(db, ALICE, { tenantId: T1, filename: "synthetic.json", bytes: Buffer.from(fx.syntheticJson) });
+    const jr = (await owner(`select s.external_id, v.payload from research.source_records s join research.record_versions v on v.id = s.current_version_id where s.dataset_id = $1 order by s.external_id`, [j.datasets[0]])).rows;
+    assert.equal(jr[0].payload.id.source, "9007199254740993");
+    assert.equal(jr[0].payload.amount.source, "10.50");
+    assert.equal(jr[0].payload.code, "007");
+    assert.equal(jr[0].payload.nested.nothing, null);
+    note("JSON: $[i] positional ids; 2^53+1, 10.50, \"007\", explicit null preserved");
+    await assert.rejects(ingestFile(db, ALICE, { tenantId: T1, filename: "bomb.xlsx", bytes: fx.zipBomb() }), /unsafe or malformed archive/);
+    await assert.rejects(ingestFile(db, ALICE, { tenantId: T1, filename: "x.csv", bytes: Buffer.concat([Buffer.from("MZ"), Buffer.alloc(10)]) }), /executable/);
+    await assert.rejects(ingestFile(db, ALICE, { tenantId: T1, filename: "big.csv", bytes: Buffer.alloc(26 * 1024 * 1024, 0x41) }), /exceeds/);
+    const pdf = await ingestFile(db, ALICE, { tenantId: T1, filename: "invoice.pdf", bytes: Buffer.from("%PDF-1.4\n% SYNTHETIC\n%%EOF") });
+    assert.equal(pdf.status, "not_extracted");
+    note("zip bomb, executable and oversize uploads rejected; PDF stored as not_extracted");
+  });
+
+  await acceptance("A19", "Unauthorized researchers cannot access restricted records", async () => {
+    const ds = await datasetId(storeConn, "orders");
+    const rec = (await one("select id from research.source_records where dataset_id = $1 limit 1", [ds])).id;
+    await assert.rejects(svc.tenantOverview(db, BOB, T1), AccessDenied);
+    await assert.rejects(svc.listRecords(db, BOB, ds, {}), AccessDenied);
+    await assert.rejects(svc.recordDetail(db, BOB, rec), AccessDenied);
+    await assert.rejects(computeProfile(db, BOB, ds), AccessDenied);
+    // Alice is read-only on T2: no unmasking, no export, no imports.
+    const t2ds = (await one("select id from research.datasets where tenant_id = $1 limit 1", [T2])).id;
+    const t2rec = (await one("select id from research.source_records where dataset_id = $1 limit 1", [t2ds])).id;
+    await svc.recordDetail(db, ALICE, t2rec);
+    await assert.rejects(svc.recordDetail(db, ALICE, t2rec, { unmask: true }), /sensitive scope/);
+    await assert.rejects(svc.exportReport(db, ALICE, T2, "json"), /export scope/);
+    const t2conn = (await one("select id from research.connections where tenant_id = $1 and provider = 'synthetic.storefront'", [T2])).id;
+    await assert.rejects(enqueueRun(db, ALICE, { connectionId: t2conn, dataset: "orders", mode: "full" }));
+    // Expired grant.
+    await owner("update research.grants set expires_at = now() - interval '1 minute' where researcher_id = $1 and tenant_id = $2", [ALICE, T2]);
+    await assert.rejects(svc.recordDetail(db, ALICE, t2rec), AccessDenied);
+    await owner("update research.grants set expires_at = null where researcher_id = $1 and tenant_id = $2", [ALICE, T2]);
+    note("no-grant, read-only and expired-grant researchers denied at service layer (RLS-backed)");
+  });
+
+  await acceptance("A20", "Cross-business access fails across API, database and documents", async () => {
+    const t1ds = await datasetId(storeConn, "orders");
+    const t2ds = (await one("select id from research.datasets where tenant_id = $1 and dataset_key = 'orders'", [T2])).id;
+    await assert.rejects(runComparison(db, BOB, { left: { datasetId: t2ds, keyPath: "name" }, right: { datasetId: t1ds, keyPath: "name" }, normalize: [] }), AccessDenied);
+    await assert.rejects(runComparison(db, ALICE, { left: { datasetId: t2ds, keyPath: "name" }, right: { datasetId: t1ds, keyPath: "name" }, normalize: [] }), /one research tenant/);
+    await assert.rejects(svc.downloadDocument(db, BOB, csvDoc), AccessDenied);
+    await assert.rejects(enqueueRun(db, BOB, { connectionId: storeConn, dataset: "orders", mode: "full" }), AccessDenied);
+    await assert.rejects(disconnect(db, BOB, storeConn, transport), AccessDenied);
+    // Database layer: as research_app with Bob's identity, T1 rows are invisible and unwritable.
+    await withActor(db, BOB, async (tx) => {
+      for (const t of ["source_records", "record_versions", "documents", "connections", "import_runs", "field_profiles", "comparisons", "audit_events"])
+        assert.equal((await tx.query(`select count(*)::int n from research.${t} where tenant_id = $1`, [T1])).rows[0].n, 0, t);
+    });
+    await assert.rejects(withActor(db, BOB, (tx) => tx.query("insert into research.datasets(tenant_id, connection_id, dataset_key, descriptor) values ($1, $2, 'x', '{}')", [T1, storeConn])), /row-level security/);
+    await assert.rejects(withActor(db, BOB, (tx) => tx.query("select research.purge($1)", [T1])), /not authorized/);
+    note("comparison across tenants, document download, enqueue, disconnect, direct SELECT/INSERT and purge all fail for the other business");
+  });
+
+  await acceptance("A21", "Sensitive data is masked in default views and exports", async () => {
+    const ds = await datasetId(storeConn, "customers");
+    const list = await svc.listRecords(db, ALICE, ds, { pageSize: 50 });
+    const text = JSON.stringify(list);
+    assert.ok(!text.includes("@example.test") && !/\+91 9000/.test(text), "no email/phone in default list");
+    const rec = await svc.recordDetail(db, ALICE, list.records[0].id);
+    assert.match(String((rec.versions[0].payload as any).email), /^‹masked/);
+    const un = await svc.recordDetail(db, ALICE, list.records[0].id, { unmask: true });
+    assert.match(String((un.versions[0].payload as any).email), /@example\.test$/);
+    assert.ok((await one("select count(*)::int n from research.audit_events where action = 'sensitive_record_viewed' and target = $1", [list.records[0].id])).n >= 1);
+    const orders = await svc.listRecords(db, ALICE, await datasetId(storeConn, "orders"), { pageSize: 5 });
+    assert.ok(!JSON.stringify(orders).includes("Synthetic Lane"), "shipping address masked");
+    for (const fmt of ["json", "csv"] as const) {
+      const out = await svc.exportReport(db, ALICE, T1, fmt);
+      assert.ok(!out.body.includes("@example.test") && !out.body.includes("Synthetic Lane") && !out.body.includes("+91 9000"), `${fmt} export leaks`);
+      if (fmt === "csv") assert.ok(!/(^|,)=/.test(out.body.split("\n").slice(1).join("\n")), "csv cells formula-safe");
+    }
+    note("default list/detail/export masked; unmask needs 'sensitive' scope and writes an audit event");
+  });
+
+  await acceptance("A22", "Credentials cannot be extracted from client responses or logs", async () => {
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query("select credential_ciphertext from research.connections")), /permission denied/);
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query("select * from research.connections")), /permission denied/);
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query("select research.connection_secret($1)", [storeConn])), /permission denied/);
+    const surfaces = JSON.stringify([await svc.tenantOverview(db, ALICE, T1), svc.providers(), await svc.auditLog(db, ALICE, T1), await svc.exportReport(db, ALICE, T1, "json")]);
+    const secrets = ["synthetic-ledger-key", "synthetic-refresh-token", "synthetic-access", "v1:"];
+    for (const s of secrets) assert.ok(!surfaces.includes(s), `client surface contains ${s}`);
+    for (const s of secrets) assert.ok(!logged.some((l) => l.includes(s)), `log contains ${s}`);
+    const stored = await one("select credential_ciphertext c from research.connections where id = $1", [ledgerConn]);
+    assert.ok(stored.c.startsWith("v1:") && !stored.c.includes("synthetic-ledger-key"), "encrypted at rest");
+    note(`ciphertext column unreadable by research_app; ${secrets.length} secret markers absent from overview/providers/audit/export and ${logged.length} log lines`);
+  });
+
+  await acceptance("A23", "Provider business-data mutation attempts are rejected", async () => {
+    const http = createGuardedHttp(getAdapter("synthetic.storefront").manifest, transport);
+    const base = "https://api.synthetic-storefront.test";
+    await assert.rejects(http({ method: "POST", url: `${base}/v2/orders`, body: "{}" }), MutationBlocked);
+    await assert.rejects(http({ method: "POST", url: `${base}/v2/orders`, body: "{}", purpose: "auth" }), MutationBlocked);
+    await assert.rejects(http({ method: "PUT" as any, url: `${base}/v2/orders/1` }), MutationBlocked);
+    await assert.rejects(http({ method: "DELETE" as any, url: `${base}/v2/orders/1` }), MutationBlocked);
+    await assert.rejects(http({ url: "https://evil.test/v2/orders" }), MutationBlocked);
+    await assert.rejects(http({ url: "http://api.synthetic-storefront.test/v2/orders" }), MutationBlocked);
+    await assert.rejects(http({ url: "https://169.254.169.254/latest/meta-data" }), MutationBlocked);
+    await assert.rejects(http({ url: `https://user:pw@api.synthetic-storefront.test/v2/shop` }), MutationBlocked);
+    await assert.rejects(http({ url: `${base}:8443/v2/shop` }), MutationBlocked);
+    const gql = createGuardedHttp({ ...getAdapter("synthetic.storefront").manifest, readPostEndpoints: [{ host: "api.synthetic-storefront.test", path: "/graphql", assertReadOnly: (b) => { if (/\bmutation\b/i.test(b)) throw new MutationBlocked("GraphQL mutation"); } }] }, transport);
+    await assert.rejects(gql({ method: "POST", url: `${base}/graphql`, body: '{"query":"mutation { orderCancel(id: 1) { id } }"}' }), MutationBlocked);
+    // A rogue adapter that tries to write during collection fails the run; nothing reaches the provider.
+    const before = shop.requests.length;
+    registerAdapter({ ...getAdapter("synthetic.storefront"), manifest: { ...getAdapter("synthetic.storefront").manifest, id: "synthetic.rogue" },
+      async fetchPage(ctx) { await ctx.http({ method: "POST", url: `${base}/v2/orders/1/cancel`, body: "{}" }); return { records: [], nextCursor: null }; } });
+    await owner("insert into research.connections(tenant_id, provider, adapter_version, contract_version, external_account_id, display_name, auth_method, credential_ciphertext, created_by) select tenant_id, 'synthetic.rogue', '1', '1', 'rogue', 'rogue', 'oauth2', credential_ciphertext, created_by from research.connections where id = $1", [storeConn]);
+    const rogue = (await one("select id from research.connections where provider = 'synthetic.rogue'")).id;
+    const r = await fullRun(rogue, "orders");
+    assert.equal(r.status, "failed");
+    assert.equal(r.issues.at(-1).code, "mutation_blocked");
+    assert.equal(shop.requests.length, before, "the blocked request never reached the provider");
+    const nonRead = [...shop.requests, ...books.requests].filter((q) => q.method !== "GET" && !q.path.startsWith("/oauth/"));
+    assert.deepEqual(nonRead, []);
+    note(`POST/PUT/DELETE, foreign host, http, metadata IP, userinfo, odd port and GraphQL mutation blocked; rogue adapter run failed (mutation_blocked); simulators saw ${shop.requests.length + books.requests.length} requests, all GET or OAuth`);
+  });
+
+  await acceptance("A24", "Disconnecting a provider prevents further collection", async () => {
+    const { run } = await enqueueRun(db, ALICE, { connectionId: storeConn, dataset: "orders", mode: "full" });
+    let result: any;
+    await workOnce({ ...W, pageSize: 10, onPage: async ({ seq }) => { if (seq === 1) result = await disconnect(db, ALICE, storeConn, transport); } });
+    assert.equal(result.revoke, "revoked");
+    const st = await runOf(run.id);
+    assert.equal(st.status, "cancelled");
+    assert.equal(st.pages, 1, "no page committed after disconnect");
+    const c = await one("select status, credential_ciphertext from research.connections where id = $1", [storeConn]);
+    assert.deepEqual(c, { status: "disconnected", credential_ciphertext: null });
+    await assert.rejects(enqueueRun(db, ALICE, { connectionId: storeConn, dataset: "orders", mode: "full" }), /disconnected/);
+    await owner("update research.import_runs set status = 'queued', lease_token = null, next_attempt_at = now() where id = $1", [run.id]);
+    const w = await workOnce(W);
+    assert.equal(w?.status, "cancelled", "a forced-requeued run still cannot collect");
+    assert.ok(shop.requests.some((q) => q.method === "POST" && q.path === "/oauth/revoke"), "provider-side revoke called");
+    note("mid-run disconnect: provider token revoked, credentials destroyed, in-flight run cancelled at its next fence, new runs refused");
+  });
+
+  await acceptance("A25", "Retention and deletion behave as documented", async () => {
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query("delete from research.record_versions")), /permission denied/);
+    await assert.rejects(owner("update research.record_versions set payload_hash = 'x' where true"), /immutable/);
+    await assert.rejects(owner("delete from research.record_versions where true"), /immutable/);
+    await assert.rejects(svc.purge(db, BOB, T1), AccessDenied);
+    const before = await one("select count(*)::int n from research.source_records where connection_id = $1", [ledgerConn]);
+    const res = await svc.purge(db, ALICE, T1, ledgerConn);
+    assert.equal(res.records, before.n);
+    assert.equal((await one("select count(*)::int n from research.source_records where connection_id = $1", [ledgerConn])).n, 0);
+    assert.ok((await one("select count(*)::int n from research.source_records where tenant_id = $1", [T1])).n > 0, "other connections untouched");
+    assert.equal((await one("select count(*)::int n from research.audit_events where action = 'purge_connection'")).n, 1);
+    const T3 = (await one(`insert into research.tenants(label, consent_reference, consent_recorded_at, retention_until) values ('Synthetic Expired', 'SYNTHETIC-3', now(), current_date - 1) returning id`)).id;
+    await grant(ALICE, T3, ["read", "import"]);
+    await ingestFile(db, ALICE, { tenantId: T3, filename: "old.json", bytes: Buffer.from("[1,2,3]") });
+    const n = (await withActor(db, ALICE, (tx) => tx.query("select research.apply_retention() as n"), "research_worker")).rows[0].n;
+    assert.equal(n, 1);
+    assert.equal((await one("select count(*)::int n from research.source_records where tenant_id = $1", [T3])).n, 0);
+    assert.equal((await one("select count(*)::int n from research.audit_events where tenant_id = $1 and action = 'retention_purge'", [T3])).n, 1);
+    note(`versions immutable (update/delete refused); scoped purge removed ${res.records} records/${res.versions} versions of one connection; retention purge removed an expired tenant; audit rows retained`);
+  });
+
+  await acceptance("A29", "A new adapter registers without modifying core infrastructure", async () => {
+    // A third synthetic provider (offset pagination, basic auth) defined entirely here.
+    const parcels = Array.from({ length: 37 }, (_, i) => ({ awb: `SYN${String(i).padStart(8, "0")}`, status: i % 4 ? "delivered" : "rto", weight_g: 500 + i, events: [{ at: "2026-01-01T00:00:00Z", code: "PICKED" }] }));
+    const host = "api.synthetic-courier.test";
+    const tr = async (req: any) => {
+      const u = new URL(req.url);
+      if (req.headers?.authorization !== "Basic c3ludGg6cHc=") return { status: 401, headers: {}, text: "{}" };
+      if (u.pathname === "/me") return { status: 200, headers: {}, text: JSON.stringify({ account: "SYN-COURIER-1" }) };
+      const off = Number(u.searchParams.get("offset")), lim = Number(u.searchParams.get("limit"));
+      return { status: 200, headers: {}, text: JSON.stringify({ total: parcels.length, data: parcels.slice(off, off + lim) }) };
+    };
+    const courier = registerAdapter({
+      manifest: {
+        id: "synthetic.courier", displayName: "Synthetic Courier", adapterVersion: "0.1.0", contractVersion: RESEARCH_CONTRACT_VERSION, synthetic: true, kind: "api",
+        auth: { method: "basic", requiredPermissions: [], readOnlyCredentials: "unknown" }, allowedHosts: [host], rateLimit: { requestsPerSecond: 1000, maxRetries: 1, baseBackoffMs: 1 },
+        capabilities: { oauth: false, fetchRecord: false, documents: false, health: false, revoke: false, discoverDatasets: false },
+        datasets: [{ key: "shipments", label: "Shipments", objectTypes: ["shipment"], identity: { field: "awb", semantics: "air waybill", scope: "account" }, pagination: { kind: "offset", maxPageSize: 10, reportsTotal: true },
+          history: { available: false, note: "90 days" }, incremental: { supported: false, note: "none" }, deletion: { semantics: "unknown", note: "unknown" }, listCompleteness: "detail", consistency: "none" }],
+        sensitivePaths: [], limitations: ["synthetic"],
+      },
+      async validate(ctx) { const r = await ctx.http({ url: `https://${host}/me`, headers: { authorization: `Basic ${Buffer.from(`${ctx.credentials.user}:${ctx.credentials.password}`).toString("base64")}` } }); if (r.status !== 200) throw new (await import("../../lib/research/contract")).AuthorizationRequired(); return { externalAccountId: JSON.parse(r.text).account, displayName: "Synthetic Courier", grantedPermissions: [] }; },
+      async fetchPage(ctx, req) {
+        const off = typeof req.cursor === "number" ? req.cursor : 0;
+        const r = await ctx.http({ url: `https://${host}/shipments?offset=${off}&limit=${req.pageSize}`, headers: { authorization: `Basic ${Buffer.from(`${ctx.credentials.user}:${ctx.credentials.password}`).toString("base64")}` } });
+        const b = parseLossless(r.text) as any;
+        return { records: b.data.map((p: any) => ({ objectType: "shipment", externalId: p.awb, payload: p, completeness: "detail" as const })), nextCursor: off + req.pageSize < b.total ? off + req.pageSize : null, expectedTotal: b.total };
+      },
+    });
+    const kit = await runAdapterContract(courier, { transport: tr, credentials: { user: "synth", password: "pw" } });
+    assert.deepEqual(kit.failures, []);
+    for (const a of ["synthetic.storefront", "synthetic.ledger"]) {
+      const k = await runAdapterContract(getAdapter(a), { transport: simulatorTransport({ storefront: new StorefrontSim(), ledger: new LedgerSim() }), credentials: a === "synthetic.ledger" ? { api_key: "synthetic-ledger-key", company_code: "SYNCO" } : { access_token: "synthetic-access-token" }, sourceFile: join(process.cwd(), `lib/research/adapters/${a.replace("synthetic.", "synthetic-")}.ts`) });
+      assert.deepEqual(k.failures, [], a);
+    }
+    const c = await connectWithCredentials(db, ALICE, { tenantId: T1, provider: "synthetic.courier", credentials: { user: "synth", password: "pw" } }, tr);
+    const { run } = await enqueueRun(db, ALICE, { connectionId: c.connection.id, dataset: "shipments", mode: "full" });
+    await drain({ ...W, transport: tr });
+    const st = await runOf(run.id);
+    assert.equal(st.status, "completed");
+    assert.equal(st.distinct_count, 37);
+    const p = await computeProfile(db, ALICE, st.dataset_id);
+    assert.equal(p.fields.find((f) => f.path === "events[].code")!.occurrences, 37);
+    note(`courier adapter registered at runtime, passed contract kit (${kit.checks.length} checks), collected 37/37 and profiled with zero core changes; existing adapters also pass the kit`);
+  });
+
+  await acceptance("A30", "No operational stock, payment, sales, purchase or accounting records are touched", async () => {
+    const pub = (await owner("select table_name from information_schema.tables where table_schema = 'public' order by 1")).rows.map((r) => r.table_name);
+    assert.deepEqual(pub, ["research_migrations"], "research DB holds no operational tables");
+    const imports = readdirSync(join(process.cwd(), "lib/research"), { recursive: true }).filter((f) => String(f).endsWith(".ts"))
+      .flatMap((f) => [...readFileSync(join(process.cwd(), "lib/research", String(f)), "utf8").matchAll(/from\s+["']([^"']+)["']/g)].map((m) => `${f}:${m[1]}`))
+      .filter((i) => i.includes("@/") && !i.endsWith("@/lib/integrations/accounting/crypto") && !/^access\.ts:@\/lib\/(server\/auth|supabase\/config)$/.test(i));
+    assert.deepEqual(imports, [], "research code imports nothing operational except the AES-GCM helper and the sign-in boundary");
+    const env = { ...process.env };
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://zfxfdnwidxkwbznmnwoy.supabase.co";
+    assert.throws(() => createResearchPool("postgresql://postgres@db.zfxfdnwidxkwbznmnwoy.supabase.co:5432/postgres"), /operational database/);
+    process.env.NEXT_PUBLIC_SUPABASE_URL = env.NEXT_PUBLIC_SUPABASE_URL;
+    if (!env.NEXT_PUBLIC_SUPABASE_URL) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const op = new (await import("pg")).default.Client({ host: "127.0.0.1", port: cluster.port, user: "postgres", database: "postgres" });
+    await op.connect();
+    await op.query("create table if not exists public.businesses(id int)");
+    await op.end();
+    const opPool = createResearchPool(`postgresql://postgres@127.0.0.1:${cluster.port}/postgres`);
+    await assert.rejects(verifyStore(opPool), /not a Threadflo research store/);
+    await opPool.end();
+    note("research DB contains only research schema; code has no operational imports; pool refuses the operational Supabase host and any non-research database");
+  });
+} finally {
+  await db.end().catch(() => undefined);
+  await cluster.stop();
+  const dir = join(process.cwd(), "docs/integrations/research/evidence");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "acceptance-results.json"), JSON.stringify({ ran_at: new Date().toISOString(), node: process.version, postgres: "17 (throwaway local cluster)", synthetic: true, results }, null, 2) + "\n");
+  const failed = results.filter((r) => r.status !== "PASS");
+  console.log(`\n${results.length - failed.length}/${results.length} passed`);
+  process.exitCode = failed.length ? 1 : 0;
+}

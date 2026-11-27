@@ -1,0 +1,43 @@
+import { RawNumber, isPlainObject } from "./json";
+
+// Field names that are masked by default wherever they appear. Matched against the last path segment.
+const SENSITIVE_NAME = /(^|_|\b)(e?mail|phone|mobile|contact_no|whatsapp|address(_?line\d?)?|street|pin_?code|zip|postal|pan|aadhaa?r|gstin|tax_?id|vat|ifsc|iban|account_?(no|number)|bank_?account|card(_?number)?|cvv|upi|vpa|password|secret|token|api_?key|authorization|cookie|ssn|dob|date_of_birth|first_name|last_name|full_name|customer_name|billing|shipping|ip_?address|latitude|longitude)($|_)/i;
+// Values that look personal regardless of field name.
+const SENSITIVE_VALUE = [
+  /[^\s@]+@[^\s@]+\.[^\s@]+/, // email
+  /^\+?\d[\d\s-]{9,14}$/, // phone
+  /^[A-Z]{5}\d{4}[A-Z]$/, // PAN
+  /^\d{4}\s?\d{4}\s?\d{4}$/, // Aadhaar
+  /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, // GSTIN
+  /^(?:\d[ -]?){13,19}$/, // card
+];
+
+const norm = (path: string) => path.replace(/\[\d*\]/g, "[]");
+
+export function isSensitivePath(path: string, declared: string[] = []) {
+  const p = norm(path);
+  if (declared.some((d) => p === d || p.startsWith(`${d}.`) || p.startsWith(`${d}[]`))) return true;
+  // Any sensitive ancestor (e.g. shipping_address.city) masks the leaf.
+  return p.split(".").some((seg) => SENSITIVE_NAME.test(seg.replace(/\[\]$/, "")));
+}
+
+const NOT_PERSONAL = /^\d{4}-\d{2}-\d{2}([T ][\d:.]+)?(Z|[+-]\d{2}:?\d{2})?$/; // ISO dates/times look like phone digits
+
+export function isSensitiveValue(v: unknown) {
+  return typeof v === "string" && !NOT_PERSONAL.test(v.trim()) && SENSITIVE_VALUE.some((re) => re.test(v.trim()));
+}
+
+export function maskScalar(v: unknown): unknown {
+  if (v === null || typeof v === "boolean") return v;
+  const s = v instanceof RawNumber ? v.source : String(v);
+  return `‹masked ${typeof v === "string" ? "text" : "number"} · ${s.length} chars›`;
+}
+
+/** Deep copy with sensitive fields and personal-looking values replaced. Structure, nulls and key presence are preserved. */
+export function maskPayload(value: unknown, declared: string[] = [], path = ""): unknown {
+  if (Array.isArray(value)) return value.map((v, i) => maskPayload(v, declared, `${path}[${i}]`));
+  if (isPlainObject(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, maskPayload(v, declared, path ? `${path}.${k}` : k)]));
+  if (value === null || value === undefined) return value;
+  if (isSensitivePath(path, declared) || isSensitiveValue(value)) return maskScalar(value);
+  return value;
+}

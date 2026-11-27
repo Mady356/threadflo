@@ -1,0 +1,355 @@
+import { asOwner, openCredentials, sealCredentials, withActor, type Db, type Tx } from "./db";
+import {
+  AccessDenied, AuthorizationRequired, InvalidProviderResponse, RateLimited, ResearchError, TransientProviderError,
+  type AdapterContext, type HttpClient, type PageResult, type ResearchAdapter, type SourceRecordInput,
+} from "./contract";
+import { createGuardedHttp, pinnedHttpsTransport, type Transport } from "./http";
+import { canonicalJson, sha256 } from "./json";
+import { persistRecords } from "./records";
+import { getAdapter } from "./registry";
+import { audit } from "./audit";
+
+export type RunMode = "full" | "incremental" | "range" | "single";
+export type RunStatus = "queued" | "running" | "completed" | "partially_completed" | "failed" | "interrupted" | "cancelled" | "authorization_required";
+export interface Issue { code: string; detail?: string; at?: string; [k: string]: unknown }
+
+export const MAX_PAGE_RECORDS = 1000;
+const LIVE = ["queued", "running"];
+
+export async function ensureDataset(tx: Tx, connection: { id: string; tenant_id: string; provider: string }, key: string) {
+  const d = getAdapter(connection.provider).manifest.datasets.find((x) => x.key === key);
+  if (!d) throw new ResearchError(`dataset ${key} is not declared by ${connection.provider}`, "unknown_dataset", 404);
+  return (await tx.query(
+    `insert into research.datasets(tenant_id, connection_id, dataset_key, descriptor) values ($1, $2, $3, $4)
+     on conflict (connection_id, dataset_key) do update set descriptor = excluded.descriptor returning *`,
+    [connection.tenant_id, connection.id, key, JSON.stringify(d)],
+  )).rows[0];
+}
+
+/** Queue a collection. Repeating the request while one is live returns the live run instead of a second one. */
+export async function enqueueRun(db: Db, actor: string, input: { connectionId: string; dataset: string; mode: RunMode; since?: string; until?: string; externalId?: string }) {
+  return withActor(db, actor, async (tx) => {
+    const conn = (await tx.query("select id, tenant_id, provider, status from research.connections where id = $1", [input.connectionId])).rows[0];
+    if (!conn) throw new AccessDenied();
+    if (conn.status !== "active") throw new ResearchError(`connection is ${conn.status}`, "connection_inactive", 409);
+    const adapter = getAdapter(conn.provider);
+    const ds = await ensureDataset(tx, conn, input.dataset);
+    const desc = ds.descriptor;
+    if (input.mode === "incremental" && !desc.incremental?.supported) throw new ResearchError(`${input.dataset} does not support incremental collection`, "unsupported", 422);
+    if (input.mode === "single" && (!adapter.fetchRecord || !input.externalId)) throw new ResearchError("single-record retrieval needs fetchRecord and an externalId", "unsupported", 422);
+    if (input.mode === "range" && !input.since) throw new ResearchError("range collection needs a start", "invalid", 422);
+    const live = (await tx.query("select * from research.import_runs where dataset_id = $1 and status = any($2)", [ds.id, LIVE])).rows[0];
+    if (live) return { run: live, existing: true };
+    const params = { since: input.mode === "incremental" ? input.since ?? ds.sync_token ?? undefined : input.since, until: input.until, externalId: input.externalId };
+    const run = (await tx.query(
+      `insert into research.import_runs(tenant_id, connection_id, dataset_id, mode, params, requested_by, max_attempts) values ($1, $2, $3, $4, $5, $6, $7) returning *`,
+      [conn.tenant_id, conn.id, ds.id, input.mode, JSON.stringify(params), actor, 5],
+    )).rows[0];
+    await audit(tx, actor, conn.tenant_id, "import_requested", run.id, { dataset: input.dataset, mode: input.mode });
+    return { run, existing: false };
+  });
+}
+
+export async function cancelRun(db: Db, actor: string, runId: string) {
+  return withActor(db, actor, async (tx) => {
+    const r = (await tx.query(
+      `update research.import_runs set cancel_requested = true,
+         status = case when status = 'queued' then 'cancelled' else status end,
+         finished_at = case when status = 'queued' then now() else finished_at end
+       where id = $1 and status = any($2) returning id, tenant_id, status`, [runId, LIVE])).rows[0];
+    if (!r) throw new ResearchError("run is not live or not visible", "not_live", 409);
+    await audit(tx, actor, r.tenant_id, "import_cancel_requested", runId, {});
+    return r;
+  });
+}
+
+/** Resume an interrupted/failed/authorization-required run from its last durable checkpoint. */
+export async function retryRun(db: Db, actor: string, runId: string) {
+  return withActor(db, actor, async (tx) => {
+    const r = (await tx.query(
+      `update research.import_runs set status = 'queued', next_attempt_at = now(), attempt = 0, error = null, cancel_requested = false, finished_at = null,
+         issues = issues || jsonb_build_array(jsonb_build_object('code', 'manual_retry', 'at', now()))
+       where id = $1 and status in ('interrupted','failed','authorization_required') returning id, tenant_id`, [runId])).rows[0];
+    if (!r) throw new ResearchError("only interrupted, failed or authorization-required runs can be retried", "not_retryable", 409);
+    await audit(tx, actor, r.tenant_id, "import_retry", runId, {});
+    return r;
+  });
+}
+
+export interface WorkerOptions {
+  db: Db;
+  workerId: string;
+  transport?: Transport;
+  leaseSeconds?: number;
+  pageSize?: number;
+  sleep?: (ms: number) => Promise<void>;
+  /** Aborting stops the worker without changing run state (like a process exit); the lease then expires and another worker resumes. */
+  signal?: AbortSignal;
+  onPage?: (info: { runId: string; seq: number; records: number }) => void | Promise<void>;
+}
+
+class LostLease extends Error {}
+class Stopped extends Error {}
+
+const realSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Bounded per-connection pacing. */
+const lastRequest = new Map<string, number>();
+function throttled(transport: Transport, key: string, rps: number, sleep: (ms: number) => Promise<void>): Transport {
+  return async (req, limits) => {
+    const gap = 1000 / rps;
+    const wait = (lastRequest.get(key) ?? 0) + gap - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastRequest.set(key, Date.now());
+    return transport(req, limits);
+  };
+}
+
+/** Claim and process at most one run. Returns null when nothing is runnable. */
+export async function workOnce(opts: WorkerOptions): Promise<{ runId: string; status: RunStatus } | null> {
+  const lease = opts.leaseSeconds ?? 60;
+  const claim = await asOwner(opts.db, async (tx) => {
+    await tx.query("begin");
+    try {
+      await tx.query("set local role research_worker");
+      const row = (await tx.query("select * from research.claim_run($1, $2)", [opts.workerId, lease])).rows[0];
+      await tx.query("commit");
+      return row;
+    } catch (e) { await tx.query("rollback"); throw e; }
+  });
+  if (!claim) return null;
+  try {
+    return { runId: claim.run_id, status: await processRun(opts, claim.run_id, claim.requested_by, claim.lease_token) };
+  } catch (e) {
+    if (e instanceof Stopped || e instanceof LostLease) return { runId: claim.run_id, status: "running" };
+    throw e;
+  }
+}
+
+/** Process runs until none are runnable, with at most `concurrency` in flight. */
+export async function drain(opts: WorkerOptions & { concurrency?: number; maxRuns?: number }) {
+  const results: Array<{ runId: string; status: RunStatus }> = [];
+  let budget = opts.maxRuns ?? Infinity;
+  const lane = async (i: number) => {
+    while (budget-- > 0 && !opts.signal?.aborted) {
+      const r = await workOnce({ ...opts, workerId: `${opts.workerId}:${i}` });
+      if (!r) return;
+      results.push(r);
+    }
+  };
+  await Promise.all(Array.from({ length: opts.concurrency ?? 2 }, (_, i) => lane(i)));
+  return results;
+}
+
+async function processRun(opts: WorkerOptions, runId: string, actor: string, token: string): Promise<RunStatus> {
+  const sleep = opts.sleep ?? realSleep;
+  const W = (fn: (tx: Tx) => Promise<any>) => withActor(opts.db, actor, fn, "research_worker");
+  const loaded = await W(async (tx) => {
+    const run = (await tx.query("select * from research.import_runs where id = $1", [runId])).rows[0];
+    const conn = run && (await tx.query("select id, tenant_id, provider, external_account_id, status from research.connections where id = $1", [run.connection_id])).rows[0];
+    const ds = run && (await tx.query("select * from research.datasets where id = $1", [run.dataset_id])).rows[0];
+    let secret: string | null = null;
+    if (conn?.status === "active") secret = (await tx.query("select research.connection_secret($1) as s", [conn.id])).rows[0].s;
+    const cps = run ? (await tx.query("select seq, cursor_out, cursor_hash, page_number from research.import_checkpoints where run_id = $1 order by seq", [runId])).rows : [];
+    return { run, conn, ds, secret, cps };
+  }).catch((e) => ({ error: e }));
+  if ("error" in loaded) {
+    // The requester lost access (grant revoked/expired): the run cannot continue under their authority.
+    await finishOwner(opts.db, runId, token, "failed", "requester is no longer authorized", { code: "authorization_revoked" });
+    return "failed";
+  }
+  const { run, conn, ds, cps } = loaded;
+  if (!run || !conn || conn.status !== "active") {
+    await finishOwner(opts.db, runId, token, conn?.status === "authorization_required" ? "authorization_required" : "cancelled", `connection is ${conn?.status ?? "missing"}`, { code: "connection_inactive" });
+    return "cancelled";
+  }
+  const adapter = getAdapter(conn.provider);
+  const m = adapter.manifest;
+  let credentials = loaded.secret ? openCredentials(loaded.secret) : {};
+  const http: HttpClient = createGuardedHttp(m, throttled(opts.transport ?? pinnedHttpsTransport, conn.id, m.rateLimit.requestsPerSecond, sleep));
+  const ctx = (): AdapterContext => ({ connection: { id: conn.id, tenantId: conn.tenant_id, externalAccountId: conn.external_account_id }, credentials, http, signal: opts.signal });
+  const desc = ds.descriptor;
+  const params = run.params ?? {};
+  const pageSize = Math.min(opts.pageSize ?? desc.pagination.maxPageSize, desc.pagination.maxPageSize, MAX_PAGE_RECORDS);
+  let refreshed = false;
+
+  // Retries for rate limits and transient faults within the page; exhaustion is surfaced, never swallowed.
+  const call = async <T>(fn: () => Promise<T>): Promise<T> => {
+    for (let attempt = 0; ; attempt++) {
+      if (opts.signal?.aborted) throw new Stopped();
+      try {
+        return await fn();
+      } catch (e) {
+        if (e instanceof AuthorizationRequired && adapter.refreshCredentials && !refreshed) {
+          refreshed = true;
+          const next = await adapter.refreshCredentials(ctx());
+          credentials = next.credentials;
+          // Never re-store credentials for a connection that was disconnected meanwhile.
+          const stored = await W((tx) => tx.query("update research.connections set credential_ciphertext = $2, credential_expires_at = $3, updated_at = now() where id = $1 and status = 'active'", [conn.id, sealCredentials(credentials), next.expiresAt ?? null]));
+          if (!stored.rowCount) throw new AuthorizationRequired("connection is no longer active");
+          continue;
+        }
+        const retryable = e instanceof RateLimited || e instanceof TransientProviderError;
+        if (!retryable || attempt >= m.rateLimit.maxRetries) throw e;
+        const backoff = Math.min(60_000, m.rateLimit.baseBackoffMs * 2 ** attempt);
+        await sleep(e instanceof RateLimited ? Math.max(e.retryAfterMs, backoff) : backoff);
+      }
+    }
+  };
+
+  let seq = cps.length;
+  let cursor = cps.at(-1)?.cursor_out ?? null;
+  let pageNo: number | null = cps.at(-1)?.page_number ?? null;
+  const seen = new Set<string>(cps.map((c: any) => c.cursor_hash));
+  if (seq > 0 && cursor === null) return finalize(opts.db, actor, runId, token, { issues: [] });
+  const issues: Issue[] = [];
+  let lastPage: PageResult | null = null;
+
+  try {
+    if (run.mode === "single") {
+      const rec = await call(() => adapter.fetchRecord!(ctx(), ds.dataset_key, params.externalId));
+      await commitPage(opts, actor, runId, token, conn, ds, seq, null, null, rec ? [rec] : [], { records: rec ? [rec] : [], nextCursor: null }, rec ? [] : [{ code: "record_not_found", detail: params.externalId }]);
+      return finalize(opts.db, actor, runId, token, { issues: rec ? [] : [{ code: "record_not_found" }] });
+    }
+    for (;;) {
+      if (opts.signal?.aborted) throw new Stopped();
+      const page = await call(() => adapter.fetchPage(ctx(), { dataset: ds.dataset_key, mode: run.mode, cursor, since: params.since, until: params.until, pageSize }));
+      const pageIssues = validatePage(page, desc.pagination.kind, pageNo, pageSize);
+      const nextHash = page.nextCursor === null ? "END" : sha256(canonicalJson(page.nextCursor));
+      const repeated = page.nextCursor !== null && (seen.has(nextHash) || canonicalJson(page.nextCursor) === canonicalJson(cursor));
+      if (repeated) pageIssues.push({ code: "repeated_cursor", detail: "provider returned a cursor already visited; collection stopped to avoid a loop", gap: true });
+      await commitPage(opts, actor, runId, token, conn, ds, seq, cursor, page.nextCursor, page.records, page, pageIssues, repeated ? `${nextHash}:repeat:${seq}` : nextHash);
+      seq++;
+      seen.add(nextHash);
+      issues.push(...pageIssues);
+      lastPage = page;
+      pageNo = page.page?.number ?? pageNo;
+      await opts.onPage?.({ runId, seq, records: page.records.length });
+      if (page.nextCursor === null || pageIssues.some((i) => i.code === "repeated_cursor")) break;
+      cursor = page.nextCursor;
+    }
+    if (lastPage?.hasMore) issues.push({ code: "unexpected_termination", detail: "provider ended the cursor while reporting more data", gap: true });
+    if (lastPage?.page?.totalPages && (lastPage.page.number ?? 0) < lastPage.page.totalPages) issues.push({ code: "unexpected_termination", detail: `stopped at page ${lastPage.page.number} of ${lastPage.page.totalPages}`, gap: true });
+    return finalize(opts.db, actor, runId, token, { issues, syncToken: lastPage?.syncToken });
+  } catch (e) {
+    if (e instanceof Stopped || e instanceof LostLease) throw e;
+    if (e instanceof AuthorizationRequired) {
+      const flagged = await W((tx) => tx.query("update research.connections set status = 'authorization_required', status_reason = $2, updated_at = now() where id = $1 and status = 'active'", [conn.id, e.message]));
+      if (!flagged.rowCount) {
+        // Disconnected (or already flagged) while collecting: stop without touching the connection.
+        await finishOwner(opts.db, runId, token, "cancelled", "connection is no longer active", { code: "connection_inactive" });
+        return "cancelled";
+      }
+      await finishOwner(opts.db, runId, token, "authorization_required", e.message, { code: "authorization_required" });
+      return "authorization_required";
+    }
+    if (e instanceof RateLimited) {
+      await finishOwner(opts.db, runId, token, "interrupted", "provider rate limit persisted after retries; resume later", { code: "rate_limit_exhausted" });
+      return "interrupted";
+    }
+    if (e instanceof TransientProviderError && run.attempt < run.max_attempts) {
+      await requeue(opts.db, runId, token, run.attempt, e.message);
+      return "queued";
+    }
+    const msg = e instanceof ResearchError ? e.message : "collection failed";
+    await finishOwner(opts.db, runId, token, "failed", msg, { code: e instanceof ResearchError ? e.code : "internal_error" });
+    if (!(e instanceof ResearchError)) console.error("[research] run failed", runId, (e as Error)?.name);
+    return "failed";
+  }
+}
+
+function validatePage(page: PageResult, kind: string, prevPage: number | null, pageSize: number): Issue[] {
+  if (!page || !Array.isArray(page.records) || page.nextCursor === undefined) throw new InvalidProviderResponse("adapter returned an invalid page shape");
+  if (page.records.length > Math.max(pageSize, MAX_PAGE_RECORDS)) throw new InvalidProviderResponse(`page has ${page.records.length} records, more than requested`);
+  const issues: Issue[] = [];
+  if (kind === "page" && page.page) {
+    const expected = (prevPage ?? 0) + 1;
+    if (page.page.number !== expected) issues.push({ code: "missing_page", detail: `expected page ${expected}, received ${page.page.number}`, gap: true });
+  }
+  if (page.truncated) issues.push({ code: "provider_truncated", detail: "provider marked the response as truncated", gap: true });
+  return issues;
+}
+
+async function commitPage(opts: WorkerOptions, actor: string, runId: string, token: string, conn: any, ds: any, seq: number, cursorIn: unknown, cursorOut: unknown, records: SourceRecordInput[], page: PageResult, issues: Issue[], cursorHash = "END") {
+  await withActor(opts.db, actor, async (tx) => {
+    // Fence: lease still ours, run not cancelled, connection still active. All in the same transaction as the data.
+    const fence = (await tx.query(
+      `update research.import_runs r set lease_expires_at = now() + make_interval(secs => $3), heartbeat_at = now()
+        where r.id = $1 and r.lease_token = $2 and r.status = 'running'
+          and exists (select 1 from research.connections c where c.id = r.connection_id and c.status = 'active')
+        returning r.cancel_requested`, [runId, token, opts.leaseSeconds ?? 60])).rows[0];
+    if (!fence) throw new LostLease();
+    if (fence.cancel_requested) throw new LostLease();
+    const res = await persistRecords(tx, { tenantId: conn.tenant_id, connectionId: conn.id, datasetId: ds.id, runId, apiVersion: page.apiVersion }, records);
+    if (res.changedDuringRun.length) issues.push({ code: "source_changed_during_run", detail: `${res.changedDuringRun.length} records changed while collecting`, sample: res.changedDuringRun.slice(0, 5) });
+    if (res.outOfOrder) issues.push({ code: "out_of_order_observations", detail: `${res.outOfOrder} observations older than held evidence` });
+    await tx.query(
+      `insert into research.import_checkpoints(run_id, tenant_id, seq, cursor_in, cursor_out, cursor_hash, page_number, record_count, page_hash)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [runId, conn.tenant_id, seq + 1, JSON.stringify(cursorIn ?? null), cursorOut === null ? null : JSON.stringify(cursorOut), cursorHash,
+        page.page?.number ?? null, records.length, sha256(records.map((r) => `${r.externalId}:${canonicalJson(r.payload)}`).join("\n"))],
+    );
+    await tx.query(
+      `update research.import_runs set pages = pages + 1, retrieved_count = retrieved_count + $2, versions_created = versions_created + $3,
+         expected_count = coalesce($4, expected_count), issues = issues || $5::jsonb where id = $1`,
+      [runId, records.length, res.versionsCreated, page.expectedTotal ?? null, JSON.stringify(issues.map((i) => ({ ...i, at: new Date().toISOString() })))],
+    );
+  }, "research_worker").catch(async (e) => {
+    if (e instanceof LostLease) {
+      // Distinguish a cancellation/disconnect (finish it) from a lease taken over by another worker (leave it alone).
+      const state = await withActor(opts.db, actor, async (tx) => (await tx.query(
+        `select r.lease_token = $2 as mine, r.cancel_requested, c.status from research.import_runs r join research.connections c on c.id = r.connection_id where r.id = $1`, [runId, token])).rows[0], "research_worker").catch(() => null);
+      if (state?.mine && (state.cancel_requested || state.status !== "active")) {
+        await finishOwner(opts.db, runId, token, state.cancel_requested ? "cancelled" : state.status === "authorization_required" ? "authorization_required" : "cancelled",
+          state.cancel_requested ? "cancelled by researcher" : `connection ${state.status}`, { code: state.cancel_requested ? "cancelled" : "connection_inactive" });
+      }
+    }
+    throw e;
+  });
+}
+
+async function finalize(db: Db, actor: string, runId: string, token: string, input: { issues: Issue[]; syncToken?: string }): Promise<RunStatus> {
+  return withActor(db, actor, async (tx) => {
+    const run = (await tx.query("select * from research.import_runs where id = $1 and lease_token = $2 and status = 'running'", [runId, token])).rows[0];
+    if (!run) throw new LostLease();
+    const distinct = Number((await tx.query("select count(distinct record_id) as n from research.record_observations where run_id = $1", [runId])).rows[0].n);
+    const all: Issue[] = [...(run.issues ?? []), ...input.issues];
+    if (run.mode === "full" && run.expected_count != null && distinct < run.expected_count) {
+      const issue = { code: "count_mismatch", detail: `provider reported ${run.expected_count}, retrieved ${distinct} distinct`, gap: true };
+      all.push(issue); input.issues.push(issue);
+    }
+    const status: RunStatus = all.some((i) => i.gap) ? "partially_completed" : "completed";
+    await tx.query(
+      `update research.import_runs set status = $2, distinct_count = $3, finished_at = now(), lease_token = null, lease_expires_at = null,
+         issues = issues || $4::jsonb where id = $1`,
+      [runId, status, distinct, JSON.stringify(input.issues.map((i) => ({ ...i, at: new Date().toISOString() })))],
+    );
+    // Only a complete full scan becomes the dataset's reference evidence set; partial/failed runs never replace it.
+    await tx.query(
+      `update research.datasets set last_run_id = $2,
+         last_complete_run_id = case when $3 then $2 else last_complete_run_id end,
+         last_complete_at = case when $3 then now() else last_complete_at end,
+         sync_token = case when $4::text is not null and $5 then to_jsonb($4::text) else sync_token end
+       where id = $1`,
+      [run.dataset_id, runId, status === "completed" && run.mode === "full", input.syncToken ?? null, status === "completed"],
+    );
+    if (status === "completed") await tx.query("update research.connections set last_success_at = now() where id = $1", [run.connection_id]);
+    await audit(tx, actor, run.tenant_id, "import_finished", runId, { status, distinct, pages: run.pages });
+    return status;
+  }, "research_worker");
+}
+
+/** Terminal (or requeued) state written through the fenced security-definer function; works even after the requester lost access. */
+async function asWorker(db: Db, sql: string, params: unknown[]) {
+  await asOwner(db, async (tx) => {
+    await tx.query("begin");
+    try { await tx.query("set local role research_worker"); await tx.query(sql, params); await tx.query("commit"); }
+    catch (e) { await tx.query("rollback"); throw e; }
+  });
+}
+async function finishOwner(db: Db, runId: string, token: string, status: RunStatus, error: string, issue: Issue) {
+  await asWorker(db, "select research.finish_run($1, $2, $3, $4, $5::jsonb, null)", [runId, token, status, error, JSON.stringify({ ...issue, at: new Date().toISOString() })]);
+}
+async function requeue(db: Db, runId: string, token: string, attempt: number, error: string) {
+  await asWorker(db, "select research.finish_run($1, $2, 'queued', $3, $4::jsonb, $5)", [runId, token, error, JSON.stringify({ code: "transient_retry", detail: error, at: new Date().toISOString() }), Math.min(15 * 60, 5 * 2 ** attempt)]);
+}

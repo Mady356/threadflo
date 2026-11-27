@@ -1,0 +1,175 @@
+import { withActor, type Db } from "./db";
+import { AccessDenied, ResearchError } from "./contract";
+import { toClientJson } from "./json";
+import { maskPayload } from "./sensitive";
+import { getAdapter, listAdapters } from "./registry";
+import { audit } from "./audit";
+import { csvCell } from "./files/tabular";
+
+const declaredSensitive = (provider: string) => { try { return getAdapter(provider).manifest.sensitivePaths; } catch { return []; } };
+const masked = (payload: unknown, provider: string) => toClientJson(maskPayload(payload, declaredSensitive(provider)));
+
+export async function whoami(db: Db, actor: string) {
+  return withActor(db, actor, async (tx) => {
+    const me = (await tx.query("select id, display_name from research.researchers where id = $1 and disabled_at is null", [actor])).rows[0];
+    if (!me) throw new AccessDenied("No research access");
+    const tenants = (await tx.query(
+      `select t.id, t.label, t.consent_reference, t.retention_until, g.scopes, g.expires_at from research.grants g join research.tenants t on t.id = g.tenant_id
+        where g.researcher_id = $1 and g.revoked_at is null and (g.expires_at is null or g.expires_at > now()) order by t.label`, [actor])).rows;
+    return { researcher: me, tenants };
+  });
+}
+
+export function providers() {
+  return listAdapters().map((a) => ({ ...a.manifest, readPostEndpoints: undefined, oauth: !!a.oauth }));
+}
+
+export async function tenantOverview(db: Db, actor: string, tenantId: string) {
+  return withActor(db, actor, async (tx) => {
+    const t = (await tx.query("select id, label, consent_reference, consent_recorded_at, retention_until from research.tenants where id = $1", [tenantId])).rows[0];
+    if (!t) throw new AccessDenied();
+    const scopes = (await tx.query("select scopes from research.grants where tenant_id = $1 and researcher_id = $2", [tenantId, actor])).rows[0]?.scopes ?? [];
+    const connections = (await tx.query(
+      `select id, provider, adapter_version, external_account_id, display_name, auth_method, granted_permissions, status, status_reason, credential_expires_at,
+              last_validated_at, last_success_at, disconnected_at, created_at from research.connections where tenant_id = $1 order by created_at`, [tenantId])).rows;
+    const datasets = (await tx.query(
+      `select d.id, d.connection_id, d.dataset_key, d.descriptor, d.last_complete_at, d.last_complete_run_id, d.sync_token,
+              (select count(*) from research.source_records r where r.dataset_id = d.id) as records,
+              (select count(*) from research.source_records r where r.dataset_id = d.id and r.source_state <> 'present') as non_present,
+              (select min(v.source_created_at) from research.record_versions v join research.source_records r on r.id = v.record_id where r.dataset_id = d.id) as earliest_source,
+              (select max(v.source_updated_at) from research.record_versions v join research.source_records r on r.id = v.record_id where r.dataset_id = d.id) as latest_source,
+              (select row_to_json(x) from (select id, status, mode, retrieved_count, distinct_count, expected_count, pages, issues, error, created_at, finished_at from research.import_runs where id = d.last_run_id) x) as last_run,
+              (select count(*) from research.source_records r where r.dataset_id = d.id and d.last_complete_run_id is not null
+                  and not exists (select 1 from research.record_observations o where o.record_id = r.id and o.run_id = d.last_complete_run_id)) as absent_from_last_complete
+         from research.datasets d where d.tenant_id = $1 order by d.dataset_key`, [tenantId])).rows;
+    const runs = (await tx.query(
+      `select r.id, r.dataset_id, d.dataset_key, r.connection_id, r.mode, r.status, r.attempt, r.retrieved_count, r.distinct_count, r.expected_count, r.pages, r.versions_created,
+              r.issues, r.error, r.cancel_requested, r.created_at, r.started_at, r.finished_at, r.heartbeat_at
+         from research.import_runs r join research.datasets d on d.id = r.dataset_id where r.tenant_id = $1 order by r.created_at desc limit 50`, [tenantId])).rows;
+    return { tenant: t, scopes, connections, datasets, runs };
+  });
+}
+
+export async function listRecords(db: Db, actor: string, datasetId: string, q: { search?: string; state?: string; page?: number; pageSize?: number }) {
+  const pageSize = Math.min(Math.max(q.pageSize ?? 50, 1), 200);
+  const page = Math.max(q.page ?? 1, 1);
+  return withActor(db, actor, async (tx) => {
+    const ds = (await tx.query("select d.id, d.tenant_id, c.provider from research.datasets d join research.connections c on c.id = d.connection_id where d.id = $1", [datasetId])).rows[0];
+    if (!ds) throw new AccessDenied();
+    const search = q.search?.trim().slice(0, 100) || null;
+    const where = `r.dataset_id = $1 and ($2::text is null or r.external_id ilike '%' || $2 || '%' or v.payload::text ilike '%' || $2 || '%') and ($3::text is null or r.source_state = $3)`;
+    const total = Number((await tx.query(`select count(*) as n from research.source_records r join research.record_versions v on v.id = r.current_version_id where ${where}`, [datasetId, search, q.state || null])).rows[0].n);
+    const rows = (await tx.query(
+      `select r.id, r.object_type, r.external_id, r.source_state, r.first_seen_at, r.last_seen_at, v.version_no, v.completeness, v.source_updated_at, v.payload,
+              (select count(*) from research.record_versions x where x.record_id = r.id) as versions
+         from research.source_records r join research.record_versions v on v.id = r.current_version_id where ${where}
+        order by r.external_id limit $4 offset $5`, [datasetId, search, q.state || null, pageSize, (page - 1) * pageSize])).rows;
+    if (search) await audit(tx, actor, ds.tenant_id, "records_searched", datasetId, { length: search.length });
+    return { total, page, pageSize, records: rows.map((r) => ({ ...r, payload: masked(r.payload, ds.provider) })) };
+  });
+}
+
+/** Record detail with full version history. Unmasked payloads need the 'sensitive' scope and are audited. */
+export async function recordDetail(db: Db, actor: string, recordId: string, opts: { unmask?: boolean } = {}) {
+  return withActor(db, actor, async (tx) => {
+    const r = (await tx.query(
+      `select r.*, d.dataset_key, c.provider, c.external_account_id, c.display_name as connection_name from research.source_records r
+         join research.datasets d on d.id = r.dataset_id join research.connections c on c.id = r.connection_id where r.id = $1`, [recordId])).rows[0];
+    if (!r) throw new AccessDenied();
+    if (opts.unmask) {
+      if (!(await tx.query("select research.can($1, 'sensitive') as ok", [r.tenant_id])).rows[0].ok) throw new AccessDenied("Viewing unmasked values needs the sensitive scope");
+      await audit(tx, actor, r.tenant_id, "sensitive_record_viewed", recordId, {});
+    } else await audit(tx, actor, r.tenant_id, "record_viewed", recordId, {});
+    const versions = (await tx.query(
+      `select v.id, v.version_no, v.completeness, v.payload_hash, v.payload_bytes, v.source_state, v.source_created_at, v.source_updated_at, v.source_version, v.api_version,
+              v.changed_paths, v.previous_version_id, v.out_of_order, v.first_run_id, v.first_observed_at, v.provenance, v.payload,
+              (select count(*) from research.record_observations o where o.version_id = v.id) as observations,
+              (select max(o.observed_at) from research.record_observations o where o.version_id = v.id) as last_observed_at
+         from research.record_versions v where v.record_id = $1 order by v.version_no`, [recordId])).rows;
+    const view = (p: unknown) => (opts.unmask ? toClientJson(p) : masked(p, r.provider));
+    const documents = (await tx.query("select id, filename, media_type, byte_size, sha256, origin, extraction_status, created_at from research.documents where record_id = $1", [recordId])).rows;
+    return {
+      record: { id: r.id, object_type: r.object_type, external_id: r.external_id, source_state: r.source_state, dataset_key: r.dataset_key, provider: r.provider, account: r.external_account_id,
+        connection: r.connection_name, current_version_id: r.current_version_id, first_seen_at: r.first_seen_at, last_seen_at: r.last_seen_at },
+      versions: versions.map((v) => ({ ...v, payload: view(v.payload) })),
+      documents,
+      masked: !opts.unmask,
+    };
+  });
+}
+
+export async function listProfiles(db: Db, actor: string, datasetId: string) {
+  return withActor(db, actor, async (tx) => (await tx.query(
+    `select id, coverage, records_scanned, total_records, dataset_marker, paths, schema_diff, duration_ms, created_at from research.field_profiles where dataset_id = $1 order by created_at desc limit 10`, [datasetId])).rows);
+}
+
+export async function comparisonDetail(db: Db, actor: string, comparisonId: string, q: { category?: string; page?: number }) {
+  return withActor(db, actor, async (tx) => {
+    const c = (await tx.query("select * from research.comparisons where id = $1", [comparisonId])).rows[0];
+    if (!c) throw new AccessDenied();
+    const page = Math.max(q.page ?? 1, 1);
+    const rows = (await tx.query(
+      `select seq, category, match_key, left_record_ids, right_record_ids, discrepancies from research.comparison_results where comparison_id = $1 and ($2::text is null or category = $2)
+        order by seq limit 50 offset $3`, [comparisonId, q.category || null, (page - 1) * 50])).rows;
+    const keySensitive = [c.config.left.keyPath, c.config.right.keyPath].some((p: string) => (maskPayload({ [p]: "x" }) as any)[p] !== "x");
+    return { comparison: c, page, rows: keySensitive ? rows.map((r) => ({ ...r, match_key: r.match_key && "‹masked key›" })) : rows };
+  });
+}
+
+export async function listComparisons(db: Db, actor: string, tenantId: string) {
+  return withActor(db, actor, async (tx) => (await tx.query(
+    `select c.id, c.config, c.summary, c.left_marker, c.right_marker, c.duration_ms, c.created_at from research.comparisons c where c.tenant_id = $1 order by c.created_at desc limit 20`, [tenantId])).rows);
+}
+
+export async function listDocuments(db: Db, actor: string, tenantId: string) {
+  return withActor(db, actor, async (tx) => (await tx.query(
+    `select id, connection_id, record_id, filename, media_type, sha256, byte_size, origin, provenance, extraction_status, extraction_notes, created_at from research.documents where tenant_id = $1 order by created_at desc`, [tenantId])).rows);
+}
+
+/** Original bytes. Requires 'export' because the file leaves the system unmasked. */
+export async function downloadDocument(db: Db, actor: string, documentId: string) {
+  return withActor(db, actor, async (tx) => {
+    const d = (await tx.query("select id, tenant_id, filename, media_type, content from research.documents where id = $1", [documentId])).rows[0];
+    if (!d) throw new AccessDenied();
+    if (!(await tx.query("select research.can($1, 'export') as ok", [d.tenant_id])).rows[0].ok) throw new AccessDenied("Downloading originals needs the export scope");
+    await audit(tx, actor, d.tenant_id, "document_downloaded", documentId, {});
+    return d as { filename: string; media_type: string; content: Buffer };
+  });
+}
+
+/** Redacted research report: dataset coverage, profiles and comparison summaries. Always masked; CSV cells formula-safe. */
+export async function exportReport(db: Db, actor: string, tenantId: string, format: "json" | "csv") {
+  return withActor(db, actor, async (tx) => {
+    if (!(await tx.query("select research.can($1, 'export') as ok", [tenantId])).rows[0].ok) throw new AccessDenied("Exports need the export scope");
+    const datasets = (await tx.query(
+      `select d.id, d.dataset_key, c.provider, c.external_account_id, (select count(*) from research.source_records r where r.dataset_id = d.id) as records, d.last_complete_at
+         from research.datasets d join research.connections c on c.id = d.connection_id where d.tenant_id = $1 order by d.dataset_key`, [tenantId])).rows;
+    const profiles = (await tx.query(
+      `select distinct on (dataset_id) dataset_id, coverage, records_scanned, total_records, paths->'fields' as fields, created_at from research.field_profiles where tenant_id = $1 order by dataset_id, created_at desc`, [tenantId])).rows;
+    const comparisons = (await tx.query("select id, config, summary, created_at from research.comparisons where tenant_id = $1 order by created_at desc limit 20", [tenantId])).rows;
+    await audit(tx, actor, tenantId, "report_exported", tenantId, { format });
+    // Profiles already exclude sensitive top values; strip any remaining value samples for sensitive paths defensively.
+    const fieldRows = profiles.flatMap((p) => (p.fields as any[]).map((f) => ({ dataset: datasets.find((d) => d.id === p.dataset_id)?.dataset_key, coverage: p.coverage, ...f, topValues: f.sensitive ? null : f.topValues, min: f.sensitive ? undefined : f.min, max: f.sensitive ? undefined : f.max })));
+    if (format === "json") return { contentType: "application/json", body: JSON.stringify({ generated_at: new Date().toISOString(), redacted: true, datasets, fields: fieldRows, comparisons }, null, 2) };
+    const header = ["dataset", "coverage", "path", "denominator", "present", "missing", "null", "empty", "distinct", "distinct_exact", "uniqueness", "types", "formats", "identifier_candidate", "sensitive", "top_values"];
+    const lines = [header.join(",")].concat(fieldRows.map((f) => [f.dataset, f.coverage, f.path, `${f.denominator.kind}:${f.denominator.value}`, f.inArray ? f.occurrences : f.recordsPresent, f.missingCount, f.nullCount, f.emptyCount,
+      f.distinct.value, f.distinct.exact, f.uniqueness?.toFixed(4) ?? "", JSON.stringify(f.types), JSON.stringify(f.formats), f.identifierCandidate ?? "", f.sensitive, f.topValues ? f.topValues.map((t: any) => `${t.value} (${t.count})`).join("; ") : ""].map(csvCell).join(",")));
+    return { contentType: "text/csv", body: lines.join("\n") };
+  });
+}
+
+export async function auditLog(db: Db, actor: string, tenantId: string) {
+  return withActor(db, actor, async (tx) => (await tx.query("select id, at, actor, action, target, detail from research.audit_events where tenant_id = $1 order by at desc limit 200", [tenantId])).rows);
+}
+
+export async function purge(db: Db, actor: string, tenantId: string, connectionId?: string) {
+  return withActor(db, actor, async (tx) => {
+    try { return (await tx.query("select research.purge($1, $2) as r", [tenantId, connectionId ?? null])).rows[0].r; }
+    catch (e: any) { if (e?.code === "42501") throw new AccessDenied("Deletion needs the delete scope"); throw e; }
+  });
+}
+
+export function assertUuid(v: unknown, name = "id"): string {
+  if (typeof v !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)) throw new ResearchError(`invalid ${name}`, "invalid", 422);
+  return v;
+}
