@@ -1,6 +1,6 @@
 {
   "synthetic": true,
-  "foundation": "d5d4462969862c7f8bd4ca2fed9d52edaf62201b",
+  "foundation": "dd2622ab10237f0591039d7d216effeafe3affe5",
   "contract": "1",
   "node": "v22.22.0",
   "postgres": "disposable local 17",
@@ -103,7 +103,7 @@
             "left": 0,
             "right": 0
           },
-          "basis": "last_complete_run",
+          "basis": "current",
           "coverage": {
             "leftRecords": 5,
             "rightRecords": 3,
@@ -118,7 +118,7 @@
             "keyValuesLookPersonal": true
           },
           "snapshot": {
-            "at": "2026-11-27T19:20:10.280Z",
+            "at": "2026-11-27T20:48:27.063Z",
             "isolation": "repeatable read",
             "concurrentRuns": []
           },
@@ -150,7 +150,7 @@
       "detail": {
         "records": 75,
         "datasets": [
-          "b804f045-0812-406f-a147-e2b7f3ffd9c0"
+          "ac42cbec-f9e0-4921-8748-63f97d703919"
         ],
         "providerApiAvailabilityImplied": false
       }
@@ -161,6 +161,48 @@
       "detail": {
         "outboundRequests": 43,
         "operationalTables": 0
+      }
+    },
+    {
+      "check": "L14 Report enrollment rejects supplied cohort JSON, wrong consent and foreign originals",
+      "status": "PASS",
+      "detail": {
+        "arbitraryAwbAuthorization": false
+      }
+    },
+    {
+      "check": "L15 Six financial report types use original-byte intake and shared derived datasets",
+      "status": "PASS",
+      "detail": {
+        "compatibility": "unverified_explicit_mapping",
+        "operationalAccountingRecords": 0
+      }
+    },
+    {
+      "check": "L16 Unknown personal columns and bank references stay masked in default Explorer records",
+      "status": "PASS",
+      "detail": {
+        "originalBytesRetained": true,
+        "sensitiveScope": false
+      }
+    },
+    {
+      "check": "L18 Sensitive source headers cannot be laundered into public money, quantities or dates",
+      "status": "PASS",
+      "detail": {
+        "originalSensitiveValuesRetainedOnlyUnderMask": true
+      }
+    },
+    {
+      "check": "L17 Transient worker login persists no password, even in sealed operation input",
+      "status": "PASS",
+      "detail": {
+        "queuedFields": [
+          "access_token",
+          "company_id",
+          "write_access_exception_reference"
+        ],
+        "browserHasPrivateKey": false
       }
     }
   ]

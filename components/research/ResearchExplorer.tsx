@@ -1,6 +1,7 @@
 "use client";
 /* Internal Research Data Explorer. Founder/researcher tool; every number shown comes from the research API. */
 import { Fragment, useCallback, useEffect, useState } from "react";
+import { LogisticsReports } from "./LogisticsReports";
 
 type Any = any;
 const API = "/api/internal/research";
@@ -100,7 +101,7 @@ export function ResearchExplorer() {
           {tab === "Records" && <Records ov={ov} dataset={dataset} setDataset={setDataset} can={can} act={act} providers={providers} />}
           {tab === "Profiles" && <Profiles ov={ov} dataset={dataset} setDataset={setDataset} />}
           {tab === "Compare" && <Compare ov={ov} tenant={tenant} />}
-          {tab === "Documents" && <Documents tenant={tenant} can={can} />}
+          {tab === "Documents" && <Documents tenant={tenant} can={can} consentReference={ov.tenant.consent_reference} fixture={me.devIdentity} onChanged={refresh} />}
           {tab === "Audit" && <Audit tenant={tenant} can={can} />}
         </main>
       ) : tenant && !ovErr ? <p className="rx-muted" role="status">Loading…</p> : null}
@@ -167,6 +168,7 @@ function Connections({ ov, providers, tenant, can, act, devFaults }: Any) {
 function Capabilities({ m, conn, ov, can, act }: Any) {
   const [mode, setMode] = useState("full");
   const [since, setSince] = useState("");
+  const [until, setUntil] = useState("");
   const [extId, setExtId] = useState("");
   return <div className="rx-caps">
     <p><b>{m.displayName}</b> adapter {m.adapterVersion} (contract v{m.contractVersion}) · auth {m.auth.method} · rate {m.rateLimit.requestsPerSecond}/s, {m.rateLimit.maxRetries} retries · {m.endpoints.length} declared endpoint(s){m.connectionHost ? ` · host ${conn.account_host}` : ""}</p>
@@ -176,11 +178,11 @@ function Capabilities({ m, conn, ov, can, act }: Any) {
     <table className="rx-table"><thead><tr><th>Dataset</th><th>Identity</th><th>Pagination</th><th>History</th><th>Incremental</th><th>Deletion</th><th>Consistency</th><th>Collect</th></tr></thead><tbody>
       {m.datasets.map((d: Any) => <tr key={d.key}><td>{d.label}</td><td>{d.identity.field}<div className="rx-muted">{d.identity.semantics}</div></td><td>{d.pagination.kind} ≤{d.pagination.maxPageSize}{d.pagination.reportsTotal ? ", totals" : ""}</td>
         <td>{d.history.note}</td><td>{d.incremental.supported ? `${d.incremental.kind}; deletions: ${d.incremental.deletions}` : "not supported"}</td><td>{d.deletion.semantics}</td><td>{d.consistency}</td>
-        <td>{conn.status === "active" && can("import") ? <button onClick={() => act(() => post({ op: "import", connection: conn.id, dataset: d.key, mode, since: since || undefined, externalId: extId || undefined }), "Collection queued.")}>Collect ({mode})</button> : <span className="rx-muted">{conn.status !== "active" ? conn.status : "no import scope"}</span>}</td></tr>)}
+        <td>{conn.status === "active" && can("import") ? <button onClick={() => act(() => post({ op: "import", connection: conn.id, dataset: d.key, mode, since: since || undefined, until: until || undefined, externalId: extId || undefined }), "Collection queued.")}>Collect ({mode})</button> : <span className="rx-muted">{conn.status !== "active" ? conn.status : "no import scope"}</span>}</td></tr>)}
     </tbody></table>
     {m.capabilities.discoverDatasets && conn.status === "active" && can("import") ? <div className="rx-form"><button onClick={() => act(() => post({ op: "discover", connection: conn.id }), "Account datasets discovered.")}>Discover account datasets</button>{(conn.discovered_datasets ?? []).length ? <span className="rx-muted">{conn.discovered_datasets.length} discovered: {conn.discovered_datasets.map((d: Any) => d.key).join(", ")}</span> : null}</div> : null}
     <div className="rx-form">Mode <select value={mode} onChange={(e) => setMode(e.target.value)}><option value="full">full scan</option><option value="incremental">incremental (since last complete)</option><option value="range">date range</option>{m.capabilities.fetchRecord ? <option value="single">single record</option> : null}</select>
-      {mode === "range" ? <input placeholder="since (ISO date)" value={since} onChange={(e) => setSince(e.target.value)} /> : null}
+      {mode === "range" ? <><input aria-label="Collection range start" placeholder="since (ISO date)" value={since} onChange={(e) => setSince(e.target.value)} /><input aria-label="Collection range end" placeholder="until (ISO date)" value={until} onChange={(e) => setUntil(e.target.value)} /></> : null}
       {mode === "single" ? <input placeholder="external id" value={extId} onChange={(e) => setExtId(e.target.value)} /> : null}</div>
     <p className="rx-muted">Limitations: {m.limitations.join(" ")}</p>
     {void ov}
@@ -368,7 +370,7 @@ function FieldPair({ onAdd }: Any) {
   return <span><input placeholder="left path" value={l} onChange={(e) => setL(e.target.value)} /><input placeholder="right path" value={r} onChange={(e) => setR(e.target.value)} /><button disabled={!l || !r} onClick={() => { onAdd({ left: l, right: r, normalize: ["trim"] }); setL(""); setR(""); }}>Add</button></span>;
 }
 
-function Documents({ tenant, can }: Any) {
+function Documents({ tenant, can, consentReference, fixture, onChanged }: Any) {
   const [docs, setDocs] = useState<Any[] | null>(null);
   const [err, setErr] = useState<Any>(null);
   const [busy, setBusy] = useState(false);
@@ -379,10 +381,11 @@ function Documents({ tenant, can }: Any) {
     setBusy(true); setErr(null); setResult(null);
     const fd = new FormData(); fd.set("tenant", tenant); fd.set("file", file);
     const r = await fetch(API, { method: "POST", body: fd }); const body = await r.json().catch(() => ({}));
-    if (!r.ok) setErr(Object.assign(new Error(body.error || `HTTP ${r.status}`), { status: r.status })); else { setResult(body); load(); }
+    if (!r.ok) setErr(Object.assign(new Error(body.error || `HTTP ${r.status}`), { status: r.status })); else { setResult(body); load(); onChanged(); }
     setBusy(false);
   };
   return <>
+    <LogisticsReports key={tenant} tenant={tenant} consentReference={consentReference} canImport={can("import")} fixture={fixture === true} onChanged={() => { load(); onChanged(); }} />
     <section className="rx-card"><h2>Upload a source file</h2>
       {can("import") ? <input type="file" accept=".csv,.xlsx,.xlsm,.json,.pdf" disabled={busy} aria-label="Upload file" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /> : <p className="rx-muted">Uploading needs the import scope.</p>}
       <p className="rx-muted">CSV, XLSX, JSON and PDF up to 25 MB. Rows are kept positionally with original headers and raw cell text; columns are not mapped to Threadflo fields. Formulas, macros and external links are never executed. PDFs are stored, not extracted.</p>

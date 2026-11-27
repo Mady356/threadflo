@@ -1,5 +1,7 @@
 {
   "synthetic": true,
+  "standardWorker": true,
+  "providerConnectionsPreseeded": false,
   "url": "http://127.0.0.1:3194/internal/research",
   "title": "threadflo",
   "browser": "installed Chrome via Playwright 1.63.0",
@@ -12,16 +14,22 @@
     "pageIdentity": "PASS",
     "meaningfulContent": "PASS",
     "frameworkOverlay": "none observed",
-    "researchApiErrors": [],
     "pageErrors": [],
-    "interaction": "login → datasets → masked record/version history → existing profile → stored comparison and candidate filter → original documents → mobile connections"
+    "expectedGenuineGateRefusal": {
+      "url": "http://127.0.0.1:3194/api/internal/research",
+      "status": 403
+    },
+    "interaction": "normal login → token connect → ten Shiprocket collections → original report upload/mapping → report-based Delhivery connect → collect → interrupted/retry → masked record → profile/comparison → COD report ingestion"
   },
   "screenshots": [
     "explorer-connections.png",
+    "explorer-report-shipment.png",
+    "explorer-recovery.png",
     "explorer-datasets.png",
     "explorer-record-masked.png",
     "explorer-profile.png",
     "explorer-comparison.png",
+    "explorer-report-cod.png",
     "explorer-documents.png",
     "explorer-mobile.png"
   ],
@@ -41,6 +49,10 @@
     {
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
     }
   ],
   "failedResponses": [
@@ -59,12 +71,16 @@
     {
       "url": "http://127.0.0.1:3194/api/item-naming",
       "status": 503
+    },
+    {
+      "url": "http://127.0.0.1:3194/api/internal/research",
+      "status": 403
     }
   ],
   "blockedExternal": [],
   "limitations": [
-    "The existing operational workspace bootstrap and item-naming APIs can return 503 because no operational database is connected; research requests use the disposable research database.",
-    "Explorer tables retain the existing horizontal layout on narrow screens; no shared UI was modified.",
-    "Logistics health/collection actions require the harness fixture transport; ordinary Explorer actions are not an enabled live connector."
+    "Operational app-shell bootstrap/item-naming APIs return503 because no operational database is connected.",
+    "Native export-column compatibility remains unverified; explicit fixture mappings do not establish merchant live evidence.",
+    "Existing narrow-screen tables retain horizontal scrolling."
   ]
 }

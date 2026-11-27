@@ -1,54 +1,73 @@
-# INT-RESEARCH-06: Shiprocket and Delhivery
+# INT-RESEARCH-06: logistics research completion
 
-Fixture-only implementation based on foundation `d5d4462969862c7f8bd4ca2fed9d52edaf62201b`, contract v1. No merchant connection, operational record, hosted migration, purchase or deployment is authorized or performed by this work.
+PR [#46](https://github.com/Mady356/threadflo/pull/46), branch `codex/research-shiprocket-delhivery`, now integrates reviewed foundation `dd2622ab10237f0591039d7d216effeafe3affe5`. The frozen adapter contract remains v1. Genuine provider request construction and parsing are separate from synthetic fixtures. **No live merchant evidence exists.** The shared authorization/egress gates remain closed.
 
-## Review map
+## Implemented code and review map
 
-- [Shiprocket API and dataset dictionary](shiprocket-api.md)
-- [Delhivery API, historical limits and MCP discovery](delhivery-api.md)
-- [E01–E15 executable evidence](experiments.md)
-- [Merchant authorization and shared-contract handoff](authorization-and-handoff.md)
-- [Verification and Explorer evidence](verification.md)
-- [Proposed Brain update](brain-update.md)
+- `lib/research/adapters/shiprocket.ts`: genuine `shiprocket` on `apiv2.shiprocket.in`, plus local `synthetic.shiprocket` on a `.test` host using the same parser.
+- `lib/research/adapters/delhivery.ts`: genuine `delhivery` on `track.delhivery.com`, plus local `synthetic.delhivery`; only report-authorized AWB cohorts, never invented account-wide enumeration.
+- `lib/research/adapters/logistics-reports.ts` and `logistics-report-fields.ts`: seven report interpretations, explicit mappings and source-preserving, masked derivatives. No independent storage or operational normalization.
+- `lib/research/logistics-report-ingestion.ts`: authorized original intake, report interpretation and report-partition enrollment through shared file storage and the standard worker queue.
+- `lib/research/shiprocket-enrollment.ts` and `scripts/research/shiprocket-enroll.mts`: transient worker login; passwords never enter stored operations or connection credentials.
+- `scripts/research/logistics-dev.mts`: disposable database with separate web/collector processes; the **standard** `research-worker.mts` performs ordinary Explorer operations. Provider connections are not pre-seeded.
 
-The adapters are registered with the existing synthetic-provider gate. They intentionally allow only `shiprocket.synthetic.test` and `delhivery.synthetic.test`; documented production hosts are reference constants, never reachable through these manifests. Transport injection supplies synthetic responses. Ordinary Explorer provider actions have no logistics transport in the foundation: use the logistics review runner for collection, then inspect the collected data in the unchanged Explorer. This is an explicit integration limitation, not evidence of a live connector.
+Details: [Shiprocket endpoints/auth/history](shiprocket-api.md), [Delhivery discovery/MCP/finance](delhivery-api.md), [report mechanisms and interpretation](reports.md), [E01–E15 matrix](experiments.md), [verification and screenshots](verification.md), [authorization/shared handoff](authorization-and-handoff.md), [proposed Brain update](brain-update.md).
 
-`synthetic: true` describes implementation validation. Official API availability is **documented only**, even when its response shape passes fixture tests. No capability is **live verified**. A missing API in the reviewed public documentation is **unavailable in this implementation**, not a claim that the provider has no private or contracted API. Merchant-only schemas, permissions, history and pricing remain **access blocked** pending consent. The five evidence classifications are synthetic verified, documented only, unavailable, access blocked and live verified.
+## Shiprocket dataset matrix
 
-## Coverage matrix
+All genuine API availability below is **documented only**; request/parser behavior is **synthetic verified**. No row is live verified. Each manifest descriptor states account identity, pagination, history, completeness, incremental/deletion semantics and consistency; sensitive paths are declared on the adapter.
 
-| Required domain | Shiprocket | Delhivery | Evidence / remaining limit |
+| Dataset | Implemented read mechanism | Coverage and limits |
+|---|---|---|
+| Orders | `/v1/external/orders`, numeric pages | Native order/channel references and nested products/parcels. No universal shipment identity. Archived details may require original date. |
+| Shipments | `/shipments`, `/shipments/{id}` | Native shipment/company/AWB, package fields and reported charges. Date range is AWB-assignment based, at most 30 days. |
+| Tracking | Enumerate accessible shipments, then `/courier/track/shipment/{id}` | Native arrays, duplicate/out-of-order scans and missing tracking preserved. Exposed IDs/AWBs must match requested parcel. |
+| Returns | `/orders/processing/return` | Return-order data and exposed forward links; documented page cap, no invented replacement links. |
+| NDR | `/ndr/all` | Provider reasons/attempt evidence only; no NDR actions or independent customer-behavior claims. |
+| Channels | `/channels` | Account-visible native channel configuration; multiple stores remain channel scoped. |
+| Pickup locations | `/settings/company/pickup` | Authorized pickup/return location fields; page cap and user restrictions apply. |
+| Wallet balance | `/account/details/wallet-balance` | Current balance only, never a transaction ledger. |
+| Statement balance | `/account/details/statement` | Current balance singleton under October documentation correction; no legacy fake date/pagination support. |
+| Weight discrepancies | `/billing/discrepancy` | Native applied/charged weight and applied/charged forward/RTO fields when exposed; default recent window and page cap. Dispute documents/outcomes not guaranteed. |
+
+Unbounded genuine history reads report partial coverage rather than a complete merchant history. Explicit ranges are bounded source windows, not a global snapshot or guaranteed retention. Empty intermediate pages, inconsistent pagination, capped/truncated responses, unavailable endpoints and access denial are distinguished. Full-range comparisons use current version-pinned observations; a completed date window is not promoted to the foundation's last complete **full** scan.
+
+Authentication: documented API-user login returns a bearer token and a company ID separate from API-user ID. The worker enrollment helper checks that identity, then queues token-only validation. No invented refresh grant. Revocation uses the documented auth logout response. Dedicated/restricted API users are preferred, but complete read-only privilege introspection is not established; an explicit approved broader-token exception reference is mandatory. Empty-account token enrollment remains blocked when the standard validation path cannot independently repeat company proof.
+
+## Delhivery dataset and historical-discovery matrix
+
+| Dataset/mechanism | Implementation | Verdict |
+|---|---|---|
+| Report-authorized AWB tracking | Supported B2C tracking path, batches at most 50, explicit account/client and token authorization references | Genuine parser implemented; synthetic verified. Returned Client is checked if exposed, never fabricated as a required field. |
+| Shipment history from merchant reports | Existing original upload → reviewed column mapping → source-row AWBs → bounded partitions → standard worker enrichment | Practical implemented workflow. Original hash, period, account, timezone, currency, row references and coverage travel with each observation. |
+| Conventional account-wide REST enumeration | No supported complete account/date enumeration verified in reviewed public B2C references | Unavailable in this adapter. Known AWBs and report rows are not proof of complete merchant history. |
+| Official report/export or enterprise access | Public report/listing download mechanisms documented; enterprise account-specific rights and historical limits require samples | Documented only/access blocked. No private dashboard scraping or guessed endpoints. |
+| Delhivery One MCP search | Official shipment/order search and scan-history operations discovered alongside operational exception updates | Discovery only. Tool schemas, identity, pagination, retention, financial scope and read isolation are not approved for execution. |
+
+Historical discovery is therefore **report based and explicitly bounded**, not an API-wide historical importer. The supported workflow refuses arbitrary cohort JSON submitted through generic connect, wrong tenant originals and mismatched consent. Each partition reconnect and collection is serialized against queued/running imports; connection epochs fence old queued/interrupted runs. Multiple partitions do not silently become a single complete-history scan. Missing AWBs remain missing; source absence is never deletion.
+
+## Financial API versus report coverage
+
+| Required evidence | Shiprocket API | Delhivery conventional API | Implemented report path |
 |---|---|---|---|
-| A Account/configuration | Shipment company scope, channel and pickup-location reads; wallet snapshot | Known-AWB Client scope when exposed | Synthetic verified; API-only token privilege introspection and full contracted configuration access blocked |
-| B Shipment identity | Orders, shipments, carrier AWB and company; separate parcels | AWB plus Client and reference number | Synthetic verified; order IDs never universal parcel IDs |
-| C Products/packages | Native product/SKU, quantity, value, dimensions/weight fields retained when returned | Tracking response package fields retained when returned | Synthetic verified; field population and units need merchant evidence |
-| D Tracking history | Shipment discovery plus tracking reads | Explicit known-AWB cohort tracking | Synthetic verified; arrays preserve duplicates/order/native timestamps; no unobserved scan reconstruction |
-| E NDR/RTO | Read NDR and native shipment/tracking states | Native tracking claims; no NDR action | Synthetic verified; courier claims remain claims, not customer facts |
-| F Returns/replacements | Return list and explicit source links | Known reverse AWBs only | Synthetic verified; no inferred physical receipt, QC, replacement or saleability |
-| G Actual costs | Shipment fields and weight discrepancies where exposed | No implemented billing API | Synthetic export analyses; quote, billed component, tax, credit and overlap evidence remain separate |
-| H Weight disputes | Discrepancy read; native assessed/charged fields | Export fallback investigation | Synthetic verified for declared API shape and export analysis; merchant dispute documents access blocked |
-| I COD | COD order amount does not establish collection, remittance or bank receipt | Tracking delivery does not establish COD settlement | Synthetic export reconciliation; complete remittance/UTR API unavailable in adapters |
-| J Wallet/billing | Balance and statement snapshot; no invented ledger pagination | No implemented wallet REST read | Synthetic export reconciliation; recharge never automatically expensed |
-| K Original documents | No documented, isolated original freight-document retrieval enabled | No isolated POD/invoice endpoint enabled | Exact synthetic binary upload/download verified through shared document store; provider originals access blocked |
+| Estimates / final forward, reverse, RTO freight / COD fees / surcharges / taxes | Preserve native shipment/discrepancy fields where exposed; these do not establish final complete billing | Tracking and rate quotes do not establish final billing | Explicit freight and invoice-transaction mappings; keep estimates, charge components, adjustments and documentary overlap distinct |
+| Declared/assessed/charged/volumetric weight and dimensions | Discrepancy/parcel fields where exposed, missing measurements retained | No implemented complete weight-dispute read | Explicit units and measurements, additional charges, dispute/reference/resolution fields; missing evidence remains unavailable |
+| COD order value / collection / outstanding / batch / deduction / payout date / UTR / failure | Order COD amount is not collection or settlement; complete batch API not established | Delivery/COD amount is not collection, remittance or bank receipt | COD remittance interpretation retains partial allocations/status/date/UTR/deductions as source claims |
+| Wallet recharge / deduction / refund / credit / balance | Balance endpoints only | No implemented wallet-history REST interface | Wallet transaction interpretation; funding is not an incurred expense and charge references do not create extra expense |
+| Original freight invoice / statement / credit note / POD | No isolated original-byte API route enabled | Document API catalogue exists, exact authorized route/host behavior not verified | Authorized originals use exact shared binary storage; CSV/XLSX/JSON can be interpreted explicitly. PDFs are retained, not parsed. |
 
-See the provider documents for endpoint-specific sources, scopes, pagination, history, deletion, consistency, sensitive paths and response dictionaries. See the experiment document for numerical outcomes; these are intentionally synthetic and cannot support merchant performance or courier recommendations.
+[Report evidence metadata](reports.md) distinguishes documented downloads, dashboard-only concepts and unverified file availability **per provider and type**. No native export-column schema has been verified against an authorized original. All seven parsers therefore report `unverified_explicit_mapping`; realistic synthetic headers are not asserted as provider-native headers. Provider denied/unavailable evidence, unsupported formats/columns and absent generation timestamps remain explicit.
 
-## Relationships and duplicate evidence
+## Identity, custody and financial boundaries
 
-Source identity is `(tenant, provider, external account, dataset, native object type, native id)`. Shipment IDs, order IDs, channel order IDs, AWBs, package IDs and client IDs remain different references. A shared AWB is a comparison candidate only after account/carrier/custody scope is checked. A direct Delhivery merchant account is not presumed to own a Shiprocket-booked AWB. An aggregator's delivery observation and a carrier's observation may describe one parcel without being the same source record.
+Source identity remains `(tenant, provider, external account, dataset, native type, native id)`. Orders, shipments, AWBs, packages, channel orders, reverse shipments and replacements retain distinct references. A Shiprocket/Delhivery overlap is a review candidate, never an automatic link or extra customer delivery. A separate direct Delhivery account is not presumed to own aggregator-booked shipments.
 
-Charge overlap requires explicit billing relationship evidence. A carrier observation may substantiate an aggregator's billed freight; it is not automatically a second merchant expense. Estimates, original debit, additional weight adjustment, RTO/reverse freight, taxes, refunds and credit notes retain their own amount, currency, basis and source reference. Ambiguous candidate matches remain unresolved. No automatic merge, stock adoption, financial posting or predictive model exists.
+The research retains source-reported charges without adopting an accounting expense. Estimates, original debit, weight adjustment, RTO/reverse freight, tax, refunds and credits are distinct evidence. Repeated scoped charge evidence counts once; conflicting versions require review. An aggregator bill and underlying carrier charge are not added as two merchant expenses. Delivery, cash collection, remittance and independently matched bank receipt remain different facts.
 
-Timestamps are source event time, source update time and retrieval time, each with its native timezone/precision. A scan array is observed evidence, not necessarily a complete event log. Reverse pickup after successful delivery differs from failed-delivery RTO. Courier return-delivered status does not establish Threadflo physical receipt or QC.
+NDR reasons remain courier claims. RTO differs from a customer return after successful delivery. No courier return-delivered status creates physical receipt, QC, saleable inventory or an operational return. No sale, refund, payment, stock movement, prediction or recommendation is produced.
 
-## Further carrier discovery
+## Additional carriers and costs
 
-The [official Shiprocket courier list](https://apidocs.shiprocket.in/) names Blue Dart, DTDC, Xpressbees and others with separate service IDs (for example surface versus reverse). Preserve both provider-native ID and label; names alone cannot identify a stable service. The [carrier integrations page](https://www.shiprocket.in/carrier-integrations/) also describes partner tracking and service differences. These are documented only; the fixture carrier labels are not a measurement of present account availability.
+The [official courier reference](https://apidocs.shiprocket.in/) and [partner descriptions](https://www.shiprocket.in/carrier-integrations/) document Blue Dart, DTDC, Xpressbees and other service variants. Preserve native carrier/service IDs with labels and account scope. Aggregator records may supply booking, channel reference, selected service, tracking and intermediary billing. A future direct adapter is justified only by authorized evidence of additional scans/reasons, POD, direct billing, weight proof, reverse-package relationships or missing history. No additional adapter is built and no carrier ranking is made.
 
-Aggregator evidence can supply booking, channel reference, selected service and its own billing. A future direct adapter would add value only if authorized samples demonstrate richer scan reasons/times, POD, package relationships, direct-account costs, weight evidence or missing history. Account entitlements, overlap rates and field completeness have not been measured. No additional courier adapter is built, and no carrier ranking is produced.
-
-## Cost and history
-
-No paid provider calls or new runtime dependencies were used. API charges, plan entitlements, retained history and export fees are not verified for any merchant. Shipping rate quotes are neither API subscription costs nor actual billed freight. Delhivery's documented conventional tracking limits are recorded in its provider document; no unlimited throughput or history is claimed. Fixture timings measure local software only. Repeated snapshots detect observed changes; absent records are never deletion proof.
-
-Reviewed Brain context: Start Here, Engineering, Decisions, INT-RESEARCH-01–06, and the source-faithful handover/physical-stock boundaries. The accepted INT-RESEARCH-06 boundary explicitly preserves physical receipt/QC authority, separate delivery/collection/remittance/bank facts and ambiguous overlaps. INT-CORE-003 remains open.
+No paid provider calls or new dependency was used. Merchant API/plan/export prices and contracted rates remain unverified. Local fixture timings are not provider performance/cost measurements. The branch is explicitly disabled in Vercel `git.deploymentEnabled`; no deployment, hosted migration or merge is part of this work.

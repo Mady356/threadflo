@@ -1,10 +1,10 @@
 /** Entirely invented fixtures. Native-looking keys do not establish populated live fields. */
-import { SHIPROCKET_HOST } from "../../lib/research/adapters/shiprocket";
+import { SHIPROCKET_HOST, SHIPROCKET_FIXTURE_HOST } from "../../lib/research/adapters/shiprocket";
 import { canonicalJson, RawNumber, type JsonValue } from "../../lib/research/json";
 import { textBytes, type Transport } from "../../lib/research/http";
 import type { Credentials, HttpRequest } from "../../lib/research/contract";
 
-export const shiprocketFixtureCredentials = (account: "A" | "B" = "A"): Credentials => ({ access_token: `fixture-shiprocket-${account}`, company_id: `SYN-SR-${account}` });
+export const shiprocketFixtureCredentials = (account: "A" | "B" = "A"): Credentials => ({ access_token: `fixture-shiprocket-${account}`, company_id: `SYN-SR-${account}`, write_access_exception_reference: `SYNTHETIC-WRITE-ACCESS-EXCEPTION-${account}` });
 export const shiprocketFixtureRows = (account: "A" | "B" = "A") => {
   const company_id = `SYN-SR-${account}`;
   const shipments: Record<string, JsonValue>[] = [
@@ -55,13 +55,14 @@ export function shiprocketFixtureTransport(options: ShiprocketFixtureOptions = {
   return async (req) => {
     options.requests?.push({ ...req });
     const url = new URL(req.url);
-    if (url.hostname !== SHIPROCKET_HOST) throw new Error("Fixture transport refuses non-synthetic Shiprocket host");
+    if (![SHIPROCKET_HOST, SHIPROCKET_FIXTURE_HOST].includes(url.hostname)) throw new Error("Fixture transport refuses undeclared Shiprocket hosts");
     const response = (status: number, body: unknown, headers: Record<string, string> = {}) => ({ status, headers, bytes: textBytes(canonicalJson(body)) });
     if (req.method === "POST" && url.pathname === "/v1/external/auth/login") {
       const body = JSON.parse(req.body ?? "{}");
       if (body.password !== "fixture-password" || !/^fixture-[ab]@shiprocket\.test$/.test(body.email ?? "")) return response(401, { message: "Unauthorized" });
-      return response(200, { id: body.email.includes("-a@") ? 71 : 72, token: `fixture-shiprocket-${body.email.includes("-a@") ? "A" : "B"}`, created_at: "2026-11-01 10:00:00" });
+      return response(200, { id: body.email.includes("-a@") ? 71 : 72, company_id: body.email.includes("-a@") ? "SYN-SR-A" : "SYN-SR-B", token: `fixture-shiprocket-${body.email.includes("-a@") ? "A" : "B"}`, created_at: "2026-11-01 10:00:00" });
     }
+    if (req.method === "POST" && url.pathname === "/v1/external/auth/logout" && req.purpose === "auth") return { status: 202, headers: { "content-type": "text/plain" }, bytes: textBytes("Token is invalidated. User is logout successfully") };
     if (req.method !== "GET") throw new Error("Fixture transport received mutation");
     const token = req.headers?.authorization?.replace(/^Bearer /, "");
     if (!/^fixture-shiprocket-[AB]$/.test(token ?? "")) return response(401, { message: "Expired token" });

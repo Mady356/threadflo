@@ -10,6 +10,7 @@ import { canonicalJson, sha256 } from "./json";
 import { persistRecords } from "./records";
 import { getAdapter } from "./registry";
 import { audit } from "./audit";
+import { assertNoPendingReportConnection, isReportCohortProvider, lockReportAccount } from "./logistics-report-attestation";
 
 export type RunMode = "full" | "incremental" | "range" | "single";
 export type RunStatus = "queued" | "running" | "completed" | "partially_completed" | "failed" | "interrupted" | "cancelled" | "authorization_required";
@@ -37,8 +38,14 @@ export async function ensureDataset(tx: Tx, connection: { id: string; tenant_id:
 /** Queue a collection. Repeating the request while one is live returns the live run instead of a second one. */
 export async function enqueueRun(db: Db, actor: string, input: { connectionId: string; dataset: string; mode: RunMode; since?: string; until?: string; externalId?: string }) {
   return withActor(db, actor, async (tx) => {
-    const conn = (await tx.query("select id, tenant_id, provider, status, discovered_datasets from research.connections where id = $1", [input.connectionId])).rows[0];
+    let conn = (await tx.query("select id, tenant_id, provider, status, discovered_datasets, external_account_id, credential_epoch from research.connections where id = $1", [input.connectionId])).rows[0];
     if (!conn) throw new AccessDenied();
+    if (isReportCohortProvider(conn.provider)) {
+      await lockReportAccount(tx, conn.tenant_id, conn.provider, conn.external_account_id);
+      conn = (await tx.query("select id, tenant_id, provider, status, discovered_datasets, external_account_id, credential_epoch from research.connections where id = $1", [input.connectionId])).rows[0];
+      if (!conn) throw new AccessDenied();
+      await assertNoPendingReportConnection(tx, conn.tenant_id, conn.provider, conn.external_account_id);
+    }
     if (conn.status !== "active") throw new ResearchError(`connection is ${conn.status}`, "connection_inactive", 409);
     const adapter = getAdapter(conn.provider);
     assertProviderPermitted(adapter.manifest);
@@ -49,7 +56,8 @@ export async function enqueueRun(db: Db, actor: string, input: { connectionId: s
     if (input.mode === "range" && !input.since) throw new ResearchError("range collection needs a start", "invalid", 422);
     const live = (await tx.query("select * from research.import_runs where dataset_id = $1 and status = any($2)", [ds.id, LIVE])).rows[0];
     if (live) return { run: live, existing: true };
-    const params = { since: input.mode === "incremental" ? input.since ?? ds.sync_token ?? undefined : input.since, until: input.until, externalId: input.externalId };
+    const params = { since: input.mode === "incremental" ? input.since ?? ds.sync_token ?? undefined : input.since, until: input.until, externalId: input.externalId,
+      ...(isReportCohortProvider(conn.provider) ? { report_credential_epoch: conn.credential_epoch } : {}) };
     const run = (await tx.query(
       `insert into research.import_runs(tenant_id, connection_id, dataset_id, mode, params, requested_by, max_attempts) values ($1, $2, $3, $4, $5, $6, $7) returning *`,
       [conn.tenant_id, conn.id, ds.id, input.mode, JSON.stringify(params), actor, 5],
@@ -75,6 +83,14 @@ export async function cancelRun(db: Db, actor: string, runId: string) {
 /** Resume an interrupted/failed/authorization-required run from its last durable checkpoint. */
 export async function retryRun(db: Db, actor: string, runId: string) {
   return withActor(db, actor, async (tx) => {
+    let reportRun = (await tx.query("select r.id, r.params, c.id connection_id, c.tenant_id, c.provider, c.external_account_id, c.credential_epoch from research.import_runs r join research.connections c on c.id=r.connection_id where r.id=$1", [runId])).rows[0];
+    if (reportRun && isReportCohortProvider(reportRun.provider)) {
+      await lockReportAccount(tx, reportRun.tenant_id, reportRun.provider, reportRun.external_account_id);
+      reportRun = (await tx.query("select r.id, r.params, c.id connection_id, c.tenant_id, c.provider, c.external_account_id, c.credential_epoch from research.import_runs r join research.connections c on c.id=r.connection_id where r.id=$1", [runId])).rows[0];
+      if (!reportRun) throw new AccessDenied();
+      await assertNoPendingReportConnection(tx, reportRun.tenant_id, reportRun.provider, reportRun.external_account_id);
+      if (reportRun.params?.report_credential_epoch !== reportRun.credential_epoch) throw new ResearchError("This run belongs to a previous report cohort; start a new full run", "cohort_connection_changed", 409);
+    }
     const r = (await tx.query(
       `update research.import_runs set status = 'queued', next_attempt_at = now(), attempt = 0, error = null, cancel_requested = false, finished_at = null,
          issues = issues || jsonb_build_array(jsonb_build_object('code', 'manual_retry', 'at', now()))
@@ -204,6 +220,10 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
   const ctx = (): AdapterContext => ({ connection: { id: conn.id, tenantId: conn.tenant_id, externalAccountId: conn.external_account_id, host: conn.account_host ?? null }, credentials, http, local, signal: opts.signal });
   const desc = ds.descriptor;
   const params = run.params ?? {};
+  if (isReportCohortProvider(conn.provider) && params.report_credential_epoch !== conn.credential_epoch) {
+    await finishOwner(opts.db, runId, token, "failed", "Run belongs to a previous report cohort; start a new full run", { code: "cohort_connection_changed" });
+    return "failed";
+  }
   const pageSize = Math.min(opts.pageSize ?? desc.pagination.maxPageSize, desc.pagination.maxPageSize, MAX_PAGE_RECORDS);
   let refreshed = false;
 

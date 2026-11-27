@@ -1,8 +1,13 @@
 {
+  "recordedAt": "2026-11-27T20:52:13.856533+00:00",
   "synthetic": true,
+  "foundation": "dd2622ab10237f0591039d7d216effeafe3affe5",
+  "liveMerchantEvidence": false,
+  "realProviderNetworkRequests": 0,
+  "operationalWrites": 0,
   "shiprocket": {
     "command": "node --import tsx scripts/research/shiprocket-tests.ts",
-    "passed": 14,
+    "passed": 21,
     "checks": [
       "PASS SR01 runAdapterContract validates every dataset and declared capability",
       "PASS SR02 separate merchants and provider-observed company identity",
@@ -17,7 +22,14 @@
       "PASS SR11 history limits and malformed dataset/ID inputs fail safely",
       "PASS SR12 documented page cap reports truncation instead of completeness",
       "PASS SR13 exposed tracking shipment and AWB identities must match the requested parcel",
-      "PASS SR14 detail identity mismatch is rejected in validation and all detail reads"
+      "PASS SR14 detail identity mismatch is rejected in validation and all detail reads",
+      "PASS SR15 genuine opaque bearer credentials and native numeric company identity use documented host",
+      "PASS SR16 separate synthetic adapter contract and transient login stay on fixture host",
+      "PASS SR17 documented logout is auth only and preserves endpoint restrictions",
+      "PASS SR18 dataset unavailable, access denied and expired authorization remain distinct",
+      "PASS SR19 full accessible scans never claim complete genuine merchant history",
+      "PASS SR20 multiple store channels are locally sliced without inventing remote pagination",
+      "PASS SR21 transient login verifies native company identity rather than API-user id"
     ]
   },
   "delhivery": {
@@ -25,7 +37,7 @@
     "adapter": "delhivery",
     "evidence": "synthetic",
     "checks": [
-      "runAdapterContract",
+      "runAdapterContract for genuine endpoint parser and separate synthetic variant",
       "multiple accounts keep identical AWBs distinct by connection/client",
       "pagination resumes supplied cohort without claiming provider historical total",
       "cohort changes and reordering cannot resume an earlier checkpoint",
@@ -34,16 +46,63 @@
       "split parcels, RTO and post-delivery reverse relationships stay separate",
       "enumeration, incremental and unknown AWB lookups are refused",
       "exact endpoint/method/query and official-host restrictions block operational actions",
-      "real tokens, token renewal and missing/mismatched client evidence fail closed",
+      "synthetic token restriction, token renewal and optional native Client semantics",
       "rate limit/provider failures preserve retry position and never report completeness",
       "native large numeric AWB remains exact",
-      "personal fields are masked and no finance/document facts are fabricated"
+      "personal fields are masked and no finance/document facts are fabricated",
+      "ordinary arbitrary AWBs and incomplete authorization cannot form a tracking cohort",
+      "report provenance and partition invariants fail closed before provider access",
+      "wrong merchant token and report order reference conflicts are rejected without invented Client",
+      "shared live-provider and egress gates keep genuine requests disabled"
     ],
-    "passed": 13
+    "passed": 17
+  },
+  "reports": {
+    "command": "node --import tsx scripts/research/logistics-report-tests.ts",
+    "passed": 22,
+    "evidence": "report-results.json"
+  },
+  "cohortConcurrency": {
+    "command": "node --import tsx scripts/research/logistics-cohort-race-tests.mts",
+    "passed": 9,
+    "evidence": "cohort-results.json"
+  },
+  "integration": {
+    "command": "node --import tsx scripts/research/logistics-integration.mts",
+    "passed": 18,
+    "evidence": "integration-results.json"
+  },
+  "foundationAcceptance": {
+    "command": "npm run test:research",
+    "passed": 45,
+    "evidence": "foundation-results.json"
+  },
+  "experiments": {
+    "passed": 15,
+    "evidence": "../experiment-results.json"
   },
   "typescript": {
     "command": "npx tsc --noEmit --pretty false",
     "exitCode": 0,
     "diagnostics": ""
+  },
+  "lint": {
+    "command": "npm run lint",
+    "exitCode": 0,
+    "errors": 0,
+    "warnings": 163,
+    "warningScope": "existing unrelated repository files"
+  },
+  "changedFilesLint": {
+    "command": "npx eslint (changed research TS/TSX/MTS files)",
+    "exitCode": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "ordinaryExplorer": {
+    "standardWorker": true,
+    "providerConnectionsPreseeded": false,
+    "status": "PASS",
+    "evidence": "browser-results.json"
   }
 }

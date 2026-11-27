@@ -1,31 +1,45 @@
-# Merchant authorization and Agent 1 handoff
+# Merchant onboarding and shared-contract handoff
 
-This checklist describes a future authorization gate. It is not consent, and checking it does not enable live access in these fixture adapters.
+This is a future authorization checklist, not merchant consent. Genuine adapters are implemented; their real execution remains blocked by foundation `gate.ts` unless server configuration, recorded database authorization, provider allowlist and non-preview context all agree. This work never opens that gate.
 
-## Merchant authorization checklist
+## Merchant onboarding
 
-- Record the business owner, exact merchant/client/company accounts, provider, consent reference, authorized researcher, purpose, datasets, date windows, retention and deletion date in the shared research tenant/grant process.
-- Obtain separate consent for a direct Delhivery account versus Shiprocket-mediated carrier evidence. Confirm that a token is authorized for the specific account, host and shipment cohort; possession of an AWB is not authorization.
-- Use a dedicated restricted Shiprocket API user where supported, document enabled modules, and verify actual grants. The authentication login is a narrowly allowed credential exchange, never an operational POST. Obtain/store only the authorized token; never persist email/password through the non-OAuth credential form. Expiry requires a fresh transient login and reconnect, with no invented refresh-token API.
-- For Delhivery, confirm production versus testing account/token, native client identity, account manager approved read access and permission to retrieve the requested AWBs. The static token can be write capable. Read-only scope introspection is not established; a write-capable exception would require explicit acceptance plus exact read endpoint guards before future live work.
-- Implement and independently review the foundation's [worker-only credential design](../15-credential-isolation.md). Keep the web process unable to decrypt stored credentials, with a separately authorized isolated database and worker identities. This is a required existing gate, not implemented by Agent 4.
-- Verify API versions, response envelopes, empty-account identity behavior, pagination ceilings, rate-limit headers, date filters and source history with consented samples. Compare fetched counts to authorized merchant exports before describing historical completeness.
-- Minimize data before retrieval where possible. Justify necessary region granularity. Restrict customer names, addresses, contacts, GPS, POD signatures and financial account details; use shared masking, sensitive-view audit and export permissions. Raw original documents are unmasked downloads and need explicit authorized scope.
-- For export alternatives, have an authorized merchant user supply existing reports/PDFs through shared upload. Preserve original filename, bytes, hash, report range/timezone, account and generating source in provenance/sidecar evidence. Do not scrape hidden endpoints, configure report schedules, fetch arbitrary signed URLs, or alter provider settings.
-- Agree reconciliation review with merchant accounting evidence: delivery versus collection versus remittance versus bank receipt; wallet top-up versus fee; estimate versus actual charge; underlying courier versus aggregator invoice; RTO versus customer return. No canonical posting, automatic linking, operational stock or saleable status changes.
+1. Record tenant/business consent, provider accounts, client/company IDs, permitted datasets/date windows, researcher grants, retention and deletion. Separate Shiprocket-mediated courier evidence from a direct Delhivery account. An AWB alone grants no access.
+2. Prefer a dedicated restricted Shiprocket API user. Verify enabled modules, pickup restrictions and multi-store/channel scope. Read-only token scope is not independently introspectable; record an explicitly approved broader-token exception. Delhivery's static client/environment token can authorize writes and likewise needs an explicit exception. Missing exception references are refused.
 
-## Shared-contract issues for Agent 1
+   These references document manual approval; this implementation does not resolve them through a separate approval registry. Provider-account ownership and broader-token approval must be reviewed before enabling the shared live gate.
+3. Keep Shiprocket passwords out of web forms, logs, arguments, environment variables and persisted operations. The worker enrollment command receives one JSON login object on stdin, checks worker role/manage grant/live authorization before HTTP, verifies login/company evidence and queues only token/company/exception-reference. Subsequent connection validation runs in the standard worker. Reauthorization is a new transient login; no refresh-token grant is invented.
+4. Empty Shiprocket accounts remain an onboarding blocker where token validation cannot independently repeat company proof through a supported read. Empty Delhivery reports can be inspected but cannot validate a token by tracking. No `/me` endpoint, signed login proof or API-user/company equivalence is invented.
+5. Have the authorized merchant supply original report/export files. Inspect actual account/client columns and report filters; explicitly supply period, timezone, currency, units and generation timestamp when present. The period is supplied report coverage, not complete merchant history. Exact native file compatibility is unverified until an authorized original is examined.
+6. Use Documents → Logistics reports. The original is stored byte-for-byte without raw unclassified row datasets; reviewed mappings generate a derived source artifact. Unknown text/PII and original values stay under existing sensitive-data controls. Raw originals require export permission; unmasked research values require sensitive permission and audit.
+7. For Delhivery, use the report's AWB column and verified account/consent reference. The server rechecks the stored original's tenant/hash and derives bounded partitions; generic connect refuses supplied cohort JSON. The standard worker validates permitted token/AWB access and any exposed client/order references. Missing native Client is not presented as API-verified account identity.
+8. Collect each selected partition through Connections. Finish/cancel the current run before replacing its cohort. Pending replacements and old run credential epochs are checked transactionally. Retain source row references and compare historical counts to the original report. Do not interpret a partition's completion as global historical completeness.
+9. Obtain independent bank, freight invoice and report evidence for reconciliation. Delivery/collection/remittance/bank receipt, quote/charge, wallet funding/expense, aggregator/carrier overlap and RTO/customer return stay separate. No automatic matching, financial posting or saleable stock adoption.
+10. Confirm research database/worker host isolation, key custody, backup/retention, callback logging and account-specific permissions under foundation [16](../16-credential-operations-runbook.md) and [17](../17-live-research-checklist.md). No hosted resources or merchant rights were provisioned by this PR.
 
-No shared collection, persistence, security, auth, profiling, comparison or Explorer file was modified. Only the permitted adapter registry receives registration lines. Provider fixtures use the shared services with an injected fixture transport.
+## Shared changes coordinated for review
 
-| Issue | Current handling | Future owner decision |
-|---|---|---|
-| Credential isolation proposal remains incomplete | Fixture credentials only; synthetic hosts and production registry gate | Agent 1: implement/review worker-only lifecycle before live access |
-| Conventional Delhivery lacks verified historical enumeration and self-account endpoint | Explicit known-AWB cohort; fail closed on missing/mismatched Client; no historical importer | Obtain authorized schema/account identity evidence, or extend contract only after review |
-| Non-OAuth connect persists submitted credential fields verbatim | Shiprocket rejects password-bearing credentials; transient login returns token-only values | Agent 1: optional worker-side ephemeral auth operation, preserving contract version discipline |
-| Delhivery MCP exposes both reads and operational exception updates | Discovery only; no MCP client, tool registration, server subprocess or credentials | Agent 1: reviewed tool-schema allowlists, pinned server/hosts, bounded pagination, account identity and read-body validation needed |
-| Foundation dev transport knows only its original two simulators | Logistics review script injects fixture transports and seeds unchanged Explorer | Agent 1: optional agreed simulator registration seam; ordinary Explorer collect/health for logistics is currently unsupported |
-| Document URLs can be dynamic/hosted elsewhere | No broad document GET rule or arbitrary URL fetch; exact-byte upload fallback tested | Agree fixed provider document hosts/paths and redirect/authorization semantics from authorized samples |
-| Missing history/export provenance is not native API completeness | Explicit file-upload origin and synthetic labels | Consider optional dataset/report completeness metadata, without changing shared contract here |
+The foundation's worker-only credential design is now implemented; it is no longer described as an unfinished proposal. This branch integrates `dd2622ab10237f0591039d7d216effeafe3affe5` and preserves contract v1, registry API and legacy adapters. Shared changes beyond provider files are narrowly recorded for Agent 1/reviewer:
 
-The foundation PR remains [#45](https://github.com/Mady356/threadflo/pull/45); this PR is stacked against `codex/integration-research-foundation`. The outstanding issues are handed off in the PR and this document; no owner approval or shared-contract implementation is implied. Fixtures can be reviewed now. Live merchant work remains blocked on authorization and the credential-isolation implementation.
+| Change | Purpose / safeguards |
+|---|---|
+| Standard worker dev fixture registration | Inject logistics `.test` transports in the existing non-production simulator branch; no real transport fallback or alternate worker |
+| Provider registry additions | Genuine adapters always registered; synthetic variants retain the existing development/explicit synthetic gate |
+| Connect input checks | Shiprocket login/non-token fields rejected before sealing; Delhivery report credentials require a one-use server preparation marker after shared consent/original checks |
+| Existing operations/import queue fencing | Account transaction locks and existing credential epochs prevent pending, queued or interrupted runs from silently collecting a replacement cohort; no schema or new queue |
+| `ingestFile(..., documentOnly: true)` | Additive original-only mode prevents raw, unclassified report text from being exposed as generic row datasets; default ingestion behavior unchanged |
+| Explorer Documents integration / range end | Provider-owned report controls mounted in existing Documents view; date-range requests can send both boundaries; no separate Explorer |
+| B18 compatibility check | The original checksum test rejected the documented adapter-index extension point. Only exact new logistics import/register lines are normalized; original gate/entries, contract, kit, registry and legacy source remain byte protected |
+
+Coordination is posted on [foundation PR #45](https://github.com/Mady356/threadflo/pull/45); completion is in [PR #46](https://github.com/Mady356/threadflo/pull/46). Independent reviews reproduced privacy and cohort-race bugs; fixes have focused regressions. Neither coordination nor a sub-review implies Agent 1/owner merge approval.
+
+## Remaining dependencies and threat-model limits
+
+- Live merchant consent, API user/client rights, broader-token exception approval, authoritative account/client proof, retained historical coverage and real billing/report/document samples.
+- Shiprocket empty-account validation and archive-detail date context; missing provider document routes; exact report headers/date/number conventions; account-specific enterprise capabilities.
+- MCP remains discovery-only. Mixed operational tools, account-specific auth/server URLs, schemas, pagination and read-only isolation require Agent 1/reviewer approval before implementation.
+- Report preparation markers protect supported API callers from fabricating a supplied AWB cohort. They are not a cryptographic assertion against a compromised web process or raw SQL producer. As in foundation doc 15, a compromised web process can impersonate existing researchers within grants. Stronger worker-side report re-derivation/signed actor assertions remain a live security review item.
+- Multiple report partitions retain separate scoped collection observations; they are not a native complete-history snapshot. An empty or missing scan does not establish deletion.
+- Native originals remain unmasked downloads gated by export permission. The system cannot independently certify that a merchant-supplied report is authentic or complete.
+
+No live merchant access, unrestricted MCP, business mutation, hosted migration, deployment or PR merge is authorized by these changes. INT-CORE-003 remains open.

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { shiprocket, authenticateShiprocket, SHIPROCKET_HOST, SHIPROCKET_OFFICIAL_HOST } from "../../lib/research/adapters/shiprocket";
+import { shiprocket, syntheticShiprocket, authenticateShiprocket, authenticateSyntheticShiprocket, SHIPROCKET_HOST, SHIPROCKET_FIXTURE_HOST } from "../../lib/research/adapters/shiprocket";
 import { runAdapterContract } from "../../lib/research/contract-kit";
-import { AuthorizationRequired, InvalidProviderResponse, MutationBlocked, RateLimited, type AdapterContext, type HttpRequest } from "../../lib/research/contract";
+import { AuthorizationRequired, InvalidProviderResponse, MutationBlocked, RateLimited, ResearchError, type AdapterContext, type HttpRequest } from "../../lib/research/contract";
 import { createGuardedHttp, textBytes, type Transport } from "../../lib/research/http";
 import { canonicalJson, parseLossless, RawNumber } from "../../lib/research/json";
 import { maskPayload } from "../../lib/research/sensitive";
@@ -22,7 +22,7 @@ test("SR02", "separate merchants and provider-observed company identity", async 
   assert.equal((await shiprocket.validate(ctx("A"))).externalAccountId, "SYN-SR-A");
   assert.equal((await shiprocket.validate(ctx("B"))).externalAccountId, "SYN-SR-B");
   await assert.rejects(shiprocket.validate(ctx("A", shiprocketFixtureTransport({ foreignCompany: true }))), AuthorizationRequired);
-  await assert.rejects(shiprocket.validate(ctx("A", shiprocketFixtureTransport({ emptyAccount: true }))), AuthorizationRequired);
+  await assert.rejects(shiprocket.validate(ctx("A", shiprocketFixtureTransport({ emptyAccount: true }))), (e: unknown) => e instanceof ResearchError && e.code === "identity_unverified");
   const mismatched = ctx("A"); mismatched.connection.externalAccountId = "SYN-SR-B";
   await assert.rejects(shiprocket.fetchPage(mismatched, page("orders")), AuthorizationRequired);
   const wrongHost = ctx("A"); wrongHost.connection.host = "evil.example";
@@ -44,7 +44,7 @@ test("SR03", "book, cancel, NDR, recharge, documents and host/query escape refus
     { method: "POST", url: `${base}/auth/login`, body: "{}" },
     { url: `${base}/orders?export=1` },
     { url: `${base}/orders?token=secret` },
-    { url: `https://${SHIPROCKET_OFFICIAL_HOST}/v1/external/orders` },
+    { url: `https://${SHIPROCKET_FIXTURE_HOST}/v1/external/orders` },
     { url: `${base}/shipments/2001?cancel=true` },
   ];
   for (const req of forbidden) await assert.rejects(http(req), MutationBlocked);
@@ -55,11 +55,11 @@ test("SR04", "transient login and explicit renewal retain token only", async () 
   c.credentials.access_token = "fixture-shiprocket-A-expired";
   await assert.rejects(shiprocket.validate(c), AuthorizationRequired);
   assert.equal(shiprocket.refreshCredentials, undefined);
-  const exchanged = await authenticateShiprocket(c, { email: "fixture-a@shiprocket.test", password: "fixture-password", companyId: "SYN-SR-A" });
-  assert.deepEqual(Object.keys(exchanged.credentials).sort(), ["access_token", "company_id"]);
+  const exchanged = await authenticateShiprocket(c, { email: "fixture-a@shiprocket.test", password: "fixture-password", companyId: "SYN-SR-A", writeAccessExceptionReference: "SYNTHETIC-ACCESS-APPROVAL" });
+  assert.deepEqual(Object.keys(exchanged.credentials).sort(), ["access_token", "company_id", "write_access_exception_reference"]);
   c.credentials = exchanged.credentials;
   assert.equal((await shiprocket.validate(c)).externalAccountId, "SYN-SR-A");
-  await assert.rejects(authenticateShiprocket(c, { email: "merchant@example.com", password: "real", companyId: "SYN-SR-A" }), AuthorizationRequired);
+  await assert.rejects(authenticateShiprocket(c, { email: "merchant@example.com", password: "real", companyId: "SYN-SR-A", writeAccessExceptionReference: "SYNTHETIC-ACCESS-APPROVAL" }), AuthorizationRequired);
   await assert.rejects(shiprocket.validate({ ...c, credentials: { ...c.credentials, password: "fixture-password" } }), AuthorizationRequired);
 });
 test("SR05", "bounded pagination preserves unsafe IDs and monetary source digits", async () => {
@@ -171,6 +171,99 @@ test("SR14", "detail identity mismatch is rejected in validation and all detail 
   await assert.rejects(shiprocket.validate(c), InvalidProviderResponse);
   for (const dataset of ["shipments", "tracking", "orders"]) {
     await assert.rejects(shiprocket.fetchRecord!(c, dataset, dataset === "orders" ? "1001" : "9007199254740993"), InvalidProviderResponse);
+  }
+});
+test("SR15", "genuine opaque bearer credentials and native numeric company identity use documented host", async () => {
+  const observed: HttpRequest[] = [];
+  const base = shiprocketFixtureTransport();
+  const providerFixture: Transport = async (req, limits) => {
+    observed.push({ ...req });
+    assert.equal(new URL(req.url).hostname, "apiv2.shiprocket.in");
+    const adapted = { ...req, headers: { ...req.headers, authorization: req.headers?.authorization === "Bearer opaque-authorized-token" ? "Bearer fixture-shiprocket-A" : req.headers?.authorization ?? "" } };
+    const result = await base(adapted, limits);
+    const text = new TextDecoder().decode(result.bytes).replaceAll('"SYN-SR-A"', '67216');
+    return { ...result, bytes: textBytes(text) };
+  };
+  const c = ctx("A", providerFixture);
+  c.connection.externalAccountId = "67216";
+  c.credentials = { access_token: "opaque-authorized-token", company_id: "67216", write_access_exception_reference: "APPROVED-CREDENTIAL-EXCEPTION-EXAMPLE" };
+  assert.equal(shiprocket.manifest.synthetic, false);
+  assert.equal((await shiprocket.validate(c)).externalAccountId, "67216");
+  assert.equal((await shiprocket.fetchPage(c, page("orders"))).records[0].provenance!.evidence_class, "provider_response");
+  assert(observed.every((r) => r.headers?.authorization === "Bearer opaque-authorized-token"));
+  const requests: HttpRequest[] = [];
+  const missing = ctx("A", shiprocketFixtureTransport({ requests }));
+  delete missing.credentials.write_access_exception_reference;
+  await assert.rejects(shiprocket.validate(missing), AuthorizationRequired);
+  assert.equal(requests.length, 0);
+});
+test("SR16", "separate synthetic adapter contract and transient login stay on fixture host", async () => {
+  const requests: HttpRequest[] = [];
+  const transport = shiprocketFixtureTransport({ requests });
+  const report = await runAdapterContract(syntheticShiprocket, { credentials: shiprocketFixtureCredentials(), transport, sourceFile: join(process.cwd(), "lib/research/adapters/shiprocket.ts") });
+  assert.deepEqual(report.failures, []);
+  const http = createGuardedHttp(syntheticShiprocket.manifest, transport);
+  const login = await authenticateSyntheticShiprocket({ http }, { email: "fixture-a@shiprocket.test", password: "fixture-password", companyId: "SYN-SR-A", writeAccessExceptionReference: "SYNTHETIC-ACCESS-APPROVAL" });
+  assert.equal(login.credentials.access_token, "fixture-shiprocket-A");
+  assert(!("email" in login.credentials)); assert(!("password" in login.credentials));
+  assert(requests.every((r) => new URL(r.url).hostname === SHIPROCKET_FIXTURE_HOST));
+  await assert.rejects(http({ url: `https://${SHIPROCKET_HOST}/v1/external/orders` }), MutationBlocked);
+});
+test("SR17", "documented logout is auth only and preserves endpoint restrictions", async () => {
+  const requests: HttpRequest[] = [];
+  const c = ctx("A", shiprocketFixtureTransport({ requests }));
+  await shiprocket.revoke!(c);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].purpose, "auth"); assert.equal(requests[0].method, "POST");
+  assert.equal(new URL(requests[0].url).pathname, "/v1/external/auth/logout");
+  await assert.rejects(c.http({ method: "POST", url: `https://${SHIPROCKET_HOST}/v1/external/auth/logout` }), MutationBlocked);
+  assert.equal(shiprocket.refreshCredentials, undefined);
+});
+test("SR18", "dataset unavailable, access denied and expired authorization remain distinct", async () => {
+  for (const [status, code] of [[403, "provider_access_denied"], [404, "provider_dataset_unavailable"], [410, "provider_dataset_unavailable"]] as const) {
+    const c = ctx("A", shiprocketFixtureTransport({ fail: { path: "/v1/external/ndr/all", status, times: 1 } }));
+    await assert.rejects(shiprocket.fetchPage(c, page("ndr")), (e: unknown) => e instanceof ResearchError && !(e instanceof AuthorizationRequired) && e.code === code);
+  }
+  const unauthorized: Transport = async () => ({ status: 403, headers: {}, bytes: textBytes('{"message":"Token is invalid"}') });
+  await assert.rejects(shiprocket.fetchPage(ctx("A", unauthorized), page("ndr")), AuthorizationRequired);
+});
+test("SR19", "full accessible scans never claim complete genuine merchant history", async () => {
+  for (const dataset of ["orders", "shipments", "tracking", "returns", "ndr", "weight_discrepancies"]) {
+    const p = await shiprocket.fetchPage(ctx(), page(dataset, null, 25));
+    assert.equal(p.truncated, true);
+    assert.equal(p.records[0].provenance!.history_coverage, dataset === "weight_discrepancies" ? "provider_default_recent_window" : "accessible_listing_only_not_complete_history");
+  }
+  const range = await shiprocket.fetchPage(ctx(), { ...page("weight_discrepancies"), mode: "range", since: "2026-11-01", until: "2026-11-27" });
+  assert.equal(range.truncated, false);
+  assert.equal(range.records[0].provenance!.history_coverage, "explicit_provider_date_window");
+  await assert.rejects(shiprocket.fetchPage(ctx(), { ...page("shipments"), mode: "range", since: "2026-02-31", until: "2026-03-03" }), InvalidProviderResponse);
+  const gap: Transport = async () => ({ status: 200, headers: {}, bytes: textBytes('{"data":[],"meta":{"pagination":{"total":10,"current_page":1,"total_pages":2}}}') });
+  await assert.rejects(shiprocket.fetchPage(ctx("A", gap), page("orders")), (e: unknown) => e instanceof ResearchError && e.code === "provider_pagination_gap");
+});
+test("SR20", "multiple store channels are locally sliced without inventing remote pagination", async () => {
+  const requests: HttpRequest[] = [];
+  const c = ctx("A", shiprocketFixtureTransport({ requests }));
+  const first = await shiprocket.fetchPage(c, page("channels", null, 1));
+  const second = await shiprocket.fetchPage(c, { ...page("channels", null, 1), cursor: first.nextCursor });
+  assert.equal(first.records[0].externalId, "501"); assert.equal(second.records[0].externalId, "502"); assert.equal(second.nextCursor, null);
+  assert(requests.every((r) => new URL(r.url).search === ""));
+  assert.equal(first.records[0].provenance!.company_id, second.records[0].provenance!.company_id);
+});
+test("SR21", "transient login verifies native company identity rather than API-user id", async () => {
+  const input = { email: "fixture-a@shiprocket.test", password: "fixture-password", companyId: "SYN-SR-A", writeAccessExceptionReference: "SYNTHETIC-ACCESS-APPROVAL" };
+  for (const replacement of ["SYN-SR-B", undefined]) {
+    const base = shiprocketFixtureTransport();
+    const mutate: Transport = async (req, limits) => {
+      const result = await base(req, limits);
+      if (new URL(req.url).pathname === "/v1/external/auth/login") {
+        const body = parseLossless(new TextDecoder().decode(result.bytes)) as any;
+        body.id = "SYN-SR-A"; // A coincidentally matching user id must never establish company scope.
+        if (replacement === undefined) delete body.company_id; else body.company_id = replacement;
+        return { ...result, bytes: textBytes(canonicalJson(body)) };
+      }
+      return result;
+    };
+    await assert.rejects(authenticateShiprocket(ctx("A", mutate), input), (e: unknown) => e instanceof AuthorizationRequired || e instanceof InvalidProviderResponse);
   }
 });
 

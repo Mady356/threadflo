@@ -1,6 +1,6 @@
 # Shiprocket: implemented fixture surface and official-reference findings
 
-Research date: 27 November 2026. **No live merchant evidence.** Implementation is `synthetic_verified`; production API capability is `documented_only` unless the table says otherwise. The adapter intentionally declares `shiprocket.synthetic.test`, accepts only fixture tokens, and cannot target the production host. `apiv2.shiprocket.in` below is documentation, not an enabled connection.
+Research date: 27 November 2026. **No live merchant evidence.** `shiprocket` now constructs provider-compatible requests for `apiv2.shiprocket.in` and parses responses without fixture credential restrictions. It declares `synthetic: false`. The separate `syntheticShiprocket` variant uses `shiprocket.synthetic.test` and fixture credentials for ordinary local worker/Explorer demonstrations. Both share the same parsing and endpoint rules. Injected fixture transports emulate genuine requests entirely in process; the shared authorization gate keeps real provider execution disabled. Provider behavior remains `documented_only`; fixture execution is `synthetic_verified`.
 
 ## Source verification and uncertainty
 
@@ -10,6 +10,7 @@ Primary references inspected through current web search indexing:
 - [Official API v1 developer portal](https://apidocs-test.shiprocket.in/api/v1/).
 - [Official October 2026 documentation release](https://apidocs-test.shiprocket.in/releases/2026-10/).
 - [Authentication guide](https://apidocs-test.shiprocket.in/guides/authentication/).
+- [API-user permission setup](https://apidocs-test.shiprocket.in/guides/getting-started/).
 - [NDR guide](https://apidocs-test.shiprocket.in/guides/ndr-workflow/).
 - [Official scheduled reports support page](https://support.shiprocket.in/support/solutions/articles/152000000844).
 
@@ -17,15 +18,15 @@ The new portal uses the provider's `apidocs-test.shiprocket.in` hostname. The re
 
 ## Authentication and identity
 
-The documented login is `POST /v1/external/auth/login` using an API user's email and password; subsequent requests use the returned bearer token. Public documentation describes roughly ten-day validity and re-login after expiry, without a refresh-token grant. The fixture helper performs that transient exchange, returns only `access_token` and the separately expected `company_id`, and never stores email/password. The helper's synthetic login input must match the fixture pattern. The manifest marks login solely as `purpose: auth`; there are no other POST rules.
+The documented login is `POST /v1/external/auth/login` using an API user's email and password; subsequent requests use the returned bearer token. Public documentation describes roughly ten-day validity and re-login after expiry, without a refresh-token grant. The exported transient helpers perform that exchange and return only `access_token`, verified expected `company_id`, and `write_access_exception_reference`. They never modify `ctx.credentials` or return/persist email/password. The genuine helper accepts provider-compatible inputs; the synthetic helper uses the separate fixture adapter. Login and logout are the only POST rules, both strictly `purpose: auth`. The documented logout returns HTTP 202 with plain text; it is not parsed as JSON and no refresh-token mechanism is invented.
 
-Use a dedicated API user with the narrowest account-supported access. API-user restrictions can limit visible pickup locations and operations. No OAuth scopes or independently introspectable read-only token scope are claimed. A token may possess write privileges; the endpoint boundary therefore remains necessary.
+Use a dedicated API user with the narrowest account-supported access. The official setup exposes Modules to Access and Buyer's Details Access controls; pickup-location restrictions can further limit visibility. These controls do not establish a separately introspectable read-only credential. No OAuth scopes are invented. Every credential requires a nonempty `write_access_exception_reference` identifying a separately approved broader-token exception. This reference is evidence to review, not self-granting authorization; the shared live gate still controls execution. API tokens may possess write privileges, so exact endpoint isolation remains necessary.
 
-The login `id` identifies an API user and must **not** silently become merchant company identity. This adapter verifies expected `company_id` using an authenticated shipment detail. It refuses a company mismatch and an account with no shipment from which to establish that evidence. This is a deliberate limitation requiring a separate supported identity method before any future empty-account connection. Connection identity and returned `company_id` are checked where exposed. The contract's tenant/provider/account/dataset scope retains separation even where two accounts reuse order IDs.
+The current official login schema exposes separate `id` (API user) and `company_id` (merchant company) fields. The transient helper compares the returned `company_id` with the expected merchant and refuses missing/mismatched company identity; a matching API-user `id` cannot substitute. Token-only connection validation additionally proves `company_id` through an authenticated shipment detail, with exact requested/detail shipment identity checks. An empty merchant can expose company identity during login, but the current queued token-connect/health path has no trusted persisted login-proof contract and therefore returns `identity_unverified` when there is no shipment. It does not accept a caller-asserted proof or invent an account endpoint. This remaining empty-account enrollment limitation is explicit. Company/account remains separate from channel/store IDs; multiple store channels are locally sliced without pretending the remote channel collection is paginated.
 
 ## Exact implemented read matrix
 
-Every path below is relative to `/v1/external`. Unknown paths, extra query keys, production-host requests and GET bodies are rejected by the shared guard. Allowed keys are deliberately a subset of all documented filters.
+Every path below is relative to `/v1/external`. Unknown paths, extra query keys, mismatched adapter-host requests and GET bodies are rejected by the shared guard. Allowed keys are deliberately a subset of all documented filters.
 
 | Dataset / detail | Read path | Allowed query keys | Scope and completeness |
 |---|---|---|---|
@@ -36,7 +37,7 @@ Every path below is relative to `/v1/external`. Unknown paths, extra query keys,
 | Tracking | `GET /courier/track/shipment/{id}` | None | One original response per enumerated shipment ID; partial lifecycle evidence |
 | Returns | `GET /orders/processing/return` | `page`, `per_page`, `from`, `to` | Native return order ID; source forward-link fields kept when present |
 | NDR | `GET /ndr/all` | `page`, `per_page`, `from`, `to` | Native NDR ID; courier reasons retained as claims |
-| Channels | `GET /channels` | None | Native channel ID; configuration collection, no fake pagination |
+| Channels | `GET /channels` | None | Native channel ID; bounded local slices of the current configuration collection, no remote pagination claimed |
 | Pickup / linked return locations | `GET /settings/company/pickup` | `page`, `per_page` | Native pickup ID; paged response uses `data.shipping_address` |
 | Wallet balance | `GET /account/details/wallet-balance` | None | Current authorized balance; no transaction history |
 | Statement balance | `GET /account/details/statement` | None | Conservative singleton balance; **not** a passbook importer |
@@ -51,7 +52,8 @@ No booking, cancellation, pickup request, NDR action, recharge, rate purchase, i
 - Shipment date filtering applies to AWB assignment, requires both dates, and supports at most a 30-day interval. Orders have different date semantics. The implementation requires explicit paired date bounds for range reads.
 - Specific order retrieval for records older than one year may require the original order date. A full list does not establish indefinite archive coverage. The shared `fetchRecord(dataset,id)` shape has no date parameter, so the implementation does not pretend it can recover every archived record.
 - Weight discrepancy listing defaults to a recent window in the new documentation. Use explicit authorized ranges where available. Missing old rows are not proof that no discrepancy existed.
-- No complete incremental feed or deletion feed is claimed. Repeated reads use shared immutable versions; source disappearance never deletes operational stock or accounting records.
+- No complete incremental feed or deletion feed is claimed. Genuine unbounded full scans of historical datasets are explicitly marked truncated/partial even when all currently accessible listing pages terminate. Explicit paired date ranges can complete only their requested provider window; each record states that window in provenance. Discrepancies without dates explicitly retain the default recent-window label. Empty intermediate pages with more reported records fail as a pagination gap. Repeated reads use shared immutable versions; source disappearance never deletes operational stock or accounting records.
+- HTTP 401 and explicit invalid/expired-token 403 bodies require reauthorization. Other 403 responses remain `provider_access_denied`, rather than falsely invalidating a token across all datasets; unavailable list endpoints retain `provider_dataset_unavailable` for 404/410. Missing individual detail records return null. Empty valid result arrays are distinct from these access/error outcomes.
 - Native status domains differ: order status codes and shipment status codes must not be interchanged. Examples in the public shipment table include 7 delivered, 8 cancelled, 9 RTO initiated, 10 RTO delivered, 12 lost, 17 out for delivery, 18 in transit, 21 undelivered, 22 delayed, 25 damaged and 42 picked up. Keep the accompanying native string/code rather than synthesizing events.
 - Tracking arrays retain provider order, duplicate scans, corrections and original timestamps. Native locale/IST date strings are not silently interpreted as UTC. Missing tracking (`track_status: 0`) remains a missing-data observation, not a delivery or cancellation event.
 
@@ -69,4 +71,15 @@ Contract price cards, account-specific COD settings, credit terms, historical fe
 
 The synthetic samples deliberately include a split order, RTO, post-delivery return, replacement, NDR claims, a weight adjustment and absent tracking. Fields such as fixture `forward_shipment_id`, `replacement_for_shipment_id` and `dispute_status` are **invented test relationships**, not promises that Shiprocket will populate the same keys for a merchant. Native source IDs remain intact. No source record produces a sale, payment, refund, stock movement or saleable return.
 
-`node --import tsx scripts/research/shiprocket-tests.ts` passes SR01–SR14, including `runAdapterContract`, account mismatch/empty-account refusal, malicious endpoints and queries, expiry plus explicit reauthorization, lossless IDs/amounts, pagination, rate limit retry, duplicate/out-of-order scans, parcel/return distinctions, balance semantics, masking, truncation, exact detail ID checks and tracking shipment/AWB mismatch refusal. Targeted TypeScript compilation also passes. Root integration tests exercise the same adapter with the shared PostgreSQL collector/Explorer; refer to the final test evidence for their results.
+`node --import tsx scripts/research/shiprocket-tests.ts` passes SR01–SR21, including `runAdapterContract`, account mismatch/empty-account refusal, malicious endpoints and queries, expiry plus explicit reauthorization, lossless IDs/amounts, pagination, rate limit retry, duplicate/out-of-order scans, parcel/return distinctions, balance semantics, masking, truncation, exact detail ID checks, tracking shipment/AWB mismatch refusal, genuine opaque credentials/numeric company IDs, both genuine/synthetic contracts, auth-only 202 logout, permission-versus-unavailable status handling, historical coverage, multiple channels and login-user/company separation. Targeted TypeScript compilation also passes. Root integration tests exercise the same adapter with the shared PostgreSQL collector/Explorer; refer to the final test evidence for their results.
+
+
+## Worker-side transient enrollment contract
+
+```ts
+authenticateShiprocket({ http }, {
+  email, password, companyId, writeAccessExceptionReference
+}) // -> { credentials: { access_token, company_id, write_access_exception_reference } }
+```
+
+`authenticateSyntheticShiprocket` has the same signature with the synthetic adapter's guarded HTTP context. The caller must check the existing manage grant, provider gate and explicit credential exception before supplying password input. Password input stays only in process memory and the auth request; it must never be submitted to `requestConnect` or sealed into a connection operation. Only returned token credentials enter the existing worker-backed connection queue. No separate authentication store, password renewal job or shared-contract mutation is introduced by this adapter. Expiry requires a new authorized transient login. Ordinary Explorer connection fields accept token/company/exception reference only.

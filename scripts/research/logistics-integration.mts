@@ -1,22 +1,25 @@
 /** Fixture-only end-to-end verification using the existing research store and services. */
 import assert from "node:assert/strict";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { startCluster } from "../security-pg17-harness";
 import { shiprocket, SHIPROCKET_HOST } from "../../lib/research/adapters/shiprocket";
 import { delhivery, DELHIVERY_HOST } from "../../lib/research/adapters/delhivery";
 import { shiprocketFixtureCredentials, shiprocketFixtureTransport } from "./shiprocket-fixtures";
-import { delhiveryCredentialsA, delhiveryCredentialsB, DelhiveryFixture } from "./delhivery-fixtures";
+import { delhiveryCredentialsA, delhiveryFixtureReport, DelhiveryFixture } from "./delhivery-fixtures";
 import type { Transport } from "../../lib/research/http";
 
 // Never inherit an operational database or hosted application configuration.
 for (const k of ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_DB_URL", "DATABASE_URL", "NEXT_PUBLIC_OPERATIONAL_BACKEND"]) delete process.env[k];
-process.env.RESEARCH_CREDENTIAL_KEY = randomBytes(32).toString("base64");
-const { createResearchPool, migrate, verifyStore, withActor } = await import("../../lib/research/db");
+process.env.RESEARCH_FIXTURE_TESTING = "1";
+delete process.env.RESEARCH_CREDENTIAL_KEY;
+const { createResearchPool, migrate, verifyStore, withActor, assertLoginRole } = await import("../../lib/research/db");
 await import("../../lib/research/adapters/index");
-const { connectWithCredentials } = await import("../../lib/research/connections");
+const { connectWithCredentials, useWorkerPool: setFixtureWorkerPool } = await import("../../lib/research/testing");
+const { operationStatus, operationError, requestConnect } = await import("../../lib/research/connections");
+const { drainOps } = await import("../../lib/research/operations");
+const { prepareLogisticsReport, ingestLogisticsInterpretation, connectLogisticsReport } = await import("../../lib/research/logistics-report-ingestion");
 const { enqueueRun, workOnce, retryRun } = await import("../../lib/research/engine");
 const svc = await import("../../lib/research/service");
 const { computeProfile } = await import("../../lib/research/profile");
@@ -27,8 +30,11 @@ const { canonicalJson } = await import("../../lib/research/json");
 const cluster = await startCluster("logistics_fixtures");
 if (typeof cluster === "string") throw new Error(cluster);
 const url = `postgresql://postgres@127.0.0.1:${cluster.port}/logistics_fixtures`;
-const db = createResearchPool(url);
-const one = async (sql: string, params: unknown[] = []) => (await db.query(sql, params)).rows[0];
+const ownerDb = createResearchPool(url);
+const db = createResearchPool(url.replace("postgres@", "research_web@"));
+const workerDb = createResearchPool(url.replace("postgres@", "research_collector@"));
+setFixtureWorkerPool(workerDb);
+const one = async (sql: string, params: unknown[] = []) => (await ownerDb.query(sql, params)).rows[0];
 const evidence: Array<{ check: string; status: "PASS"; detail: unknown }> = [];
 const passed = (check: string, detail: unknown) => { evidence.push({ check, status: "PASS", detail }); console.log(`PASS ${check}`); };
 const dv = new DelhiveryFixture();
@@ -42,23 +48,34 @@ const transport: Transport = (req, limits) => {
   throw new Error("No network fallback is permitted in logistics fixtures");
 };
 
-let server: ReturnType<typeof spawn> | undefined;
 try {
-  await migrate(db); await verifyStore(db);
+  await migrate(ownerDb); await verifyStore(db); await assertLoginRole(db, "web"); await assertLoginRole(workerDb, "worker");
   const alice = (await one("insert into research.researchers(external_user_id,display_name) values ('user-alice','Logistics fixture researcher') returning id")).id;
   const bob = (await one("insert into research.researchers(external_user_id,display_name) values ('user-bob','Second fixture merchant researcher') returning id")).id;
   await one("insert into research.researchers(external_user_id,display_name) values ('user-nobody','No logistics grants') returning id");
   const t1 = (await one("insert into research.tenants(label,consent_reference,consent_recorded_at) values ('SYNTHETIC logistics merchant A','SYNTHETIC-INT-RESEARCH-06-A',now()) returning id")).id;
   const t2 = (await one("insert into research.tenants(label,consent_reference,consent_recorded_at) values ('SYNTHETIC logistics merchant B','SYNTHETIC-INT-RESEARCH-06-B',now()) returning id")).id;
-  for (const [actor, tenant] of [[alice, t1], [bob, t2]]) await db.query("insert into research.grants(researcher_id,tenant_id,scopes,granted_by,reason) values ($1,$2,$3,'logistics-fixture-harness','synthetic only')", [actor, tenant, ["read", "import", "export", "manage", "delete"]]);
+  for (const [actor, tenant] of [[alice, t1], [bob, t2]]) await ownerDb.query("insert into research.grants(researcher_id,tenant_id,scopes,granted_by,reason) values ($1,$2,$3,'logistics-fixture-harness','synthetic only')", [actor, tenant, ["read", "import", "export", "manage", "delete"]]);
   const a = await connectWithCredentials(db, alice, { tenantId: t1, provider: shiprocket.manifest.id, credentials: shiprocketFixtureCredentials("A") }, transport);
   const b = await connectWithCredentials(db, bob, { tenantId: t2, provider: shiprocket.manifest.id, credentials: shiprocketFixtureCredentials("B") }, transport);
-  const da = await connectWithCredentials(db, alice, { tenantId: t1, provider: delhivery.manifest.id, credentials: delhiveryCredentialsA }, transport);
-  const dbb = await connectWithCredentials(db, bob, { tenantId: t2, provider: delhivery.manifest.id, credentials: delhiveryCredentialsB }, transport);
+  const reportConnection = async (actor: string, tenantId: string, account: "A" | "B") => {
+    const fixture = delhiveryFixtureReport(account, tenantId);
+    const prepared = await prepareLogisticsReport(db, actor, { tenantId, filename: fixture.interpretation.provenance.filename, bytes: fixture.bytes });
+    const spec = { ...fixture.interpretation.provenance, documentId: prepared.original.documentId, provider: "delhivery" as const, kind: "shipment_history" as const, mapping: fixture.interpretation.mapping, authorizationReference: `SYNTHETIC-INT-RESEARCH-06-${account}` };
+    await ingestLogisticsInterpretation(db, actor, spec);
+    const queued = await connectLogisticsReport(db, actor, { spec, partitionIndex: 1, apiToken: `synthetic-delhivery-${account.toLowerCase()}`, writeAccessExceptionReference: `SYN-WRITE-EXCEPTION-${account}`, synthetic: false });
+    await drainOps({ db: workerDb, workerId: "report-enrollment", transport });
+    const op = await operationStatus(db, actor, queued.operation);
+    if (op.status !== "succeeded") throw operationError(op);
+    return { result: op.result, spec };
+  };
+  const reportA = await reportConnection(alice, t1, "A"), reportB = await reportConnection(bob, t2, "B");
+  const da = reportA.result, dbb = reportB.result;
   passed("L01 Shared encrypted connections bind separate merchants/accounts", { providers: 2, merchants: 2, accounts: 4 });
-  const worker = { db, workerId: "logistics-fixture-worker", transport, sleep: async () => undefined, pageSize: 2, leaseSeconds: 30 };
+  const worker = { db: workerDb, workerId: "logistics-fixture-worker", transport, sleep: async () => undefined, pageSize: 2, leaseSeconds: 30 };
   const run = async (actor: string, connection: string, dataset: string, pageSize = 2) => {
-    const { run: queued } = await enqueueRun(db, actor, { connectionId: connection, dataset, mode: "full" });
+    const historical = shiprocket.manifest.datasets.find(d => d.key === dataset)?.history.available === true;
+    const { run: queued } = await enqueueRun(db, actor, { connectionId: connection, dataset, mode: historical ? "range" : "full", ...(historical ? { since: "2026-11-01", until: "2026-11-27" } : {}) });
     await workOnce({ ...worker, pageSize });
     const result = await one("select * from research.import_runs where id=$1", [queued.id]);
     assert.equal(result.status, "completed", `${dataset}: ${result.error ?? canonicalJson(result.issues)}`);
@@ -76,7 +93,7 @@ try {
   assert.equal(repeat.versions_created, 0);
   assert.equal((await one("select count(*)::int n from research.record_versions")).n, prior.n);
   passed("L03 Unchanged provider replay preserves immutable versions", { newVersions: repeat.versions_created });
-  const ids = (await db.query("select tenant_id,connection_id,external_id from research.source_records where external_id in ('9007199254740993','1234567890123')")).rows;
+  const ids = (await ownerDb.query("select tenant_id,connection_id,external_id from research.source_records where external_id in ('9007199254740993','1234567890123')")).rows;
   assert.equal(new Set(ids.map(r => r.tenant_id)).size, 2);
   assert.ok(ids.filter(r => r.external_id === "1234567890123").length === 2);
   await assert.rejects(svc.listRecords(db, bob, shipDs, {}), /authorized/i);
@@ -97,12 +114,12 @@ try {
   passed("L06 Native repeated and out-of-order scan arrays survive storage", { shiprocketScans: 4, delhiveryScans: 5 });
 
   // Crash after a committed page; expire its lease, then recover using the same checkpoint.
-  const { run: interrupted } = await enqueueRun(db, alice, { connectionId: a.connection.id, dataset: "shipments", mode: "full" });
+  const { run: interrupted } = await enqueueRun(db, alice, { connectionId: a.connection.id, dataset: "shipments", mode: "range", since: "2026-11-01", until: "2026-11-27" });
   const ac = new AbortController();
   await workOnce({ ...worker, signal: ac.signal, onPage: async () => ac.abort() });
   const checkpoint = await one("select * from research.import_runs where id=$1", [interrupted.id]);
   assert.equal(checkpoint.status, "running"); assert.equal(checkpoint.pages, 1);
-  await db.query("update research.import_runs set lease_expires_at=now()-interval '1 minute' where id=$1", [interrupted.id]);
+  await ownerDb.query("update research.import_runs set lease_expires_at=now()-interval '1 minute' where id=$1", [interrupted.id]);
   await workOnce(worker);
   const resumed = await one("select * from research.import_runs where id=$1", [interrupted.id]);
   assert.equal(resumed.status, "completed"); assert.equal(resumed.distinct_count, 6); assert.equal(resumed.versions_created, 0);
@@ -116,7 +133,7 @@ try {
   passed("L08 Rate-limit exhaustion is visible and safely resumable", { initial: "interrupted", resumed: "completed" });
   const profile = await computeProfile(db, alice, shipDs);
   assert.equal(profile.coverage, "full");
-  const comparison = await runComparison(db, alice, { left: { datasetId: shipDs, keyPath: "awb" }, right: { datasetId: delDs, keyPath: "Shipment.AWB" }, normalize: [], basis: "last_complete_run" });
+  const comparison = await runComparison(db, alice, { left: { datasetId: shipDs, keyPath: "awb" }, right: { datasetId: delDs, keyPath: "Shipment.AWB" }, normalize: [], basis: "current" });
   assert.equal(comparison.summary.counts.one_to_one, 1, "same parcel has two provider observations; comparison must retain the candidate");
   passed("L09 Shared profiling and comparison execute without identity adoption", { coverage: profile.coverage, comparison: comparison.summary });
 
@@ -145,19 +162,63 @@ try {
   const operational = await one("select count(*)::int n from information_schema.tables where table_schema='public' and table_name not in ('research_migrations')");
   assert.equal(operational.n, 0);
   passed("L13 No live host, business mutation or operational table exists", { outboundRequests: requests.length, operationalTables: operational.n });
-  const report = { synthetic: true, foundation: "d5d4462969862c7f8bd4ca2fed9d52edaf62201b", contract: "1", node: process.version, postgres: "disposable local 17", results: evidence };
+  await assert.rejects(requestConnect(db, alice, { tenantId: t1, provider: "delhivery", credentials: { api_token: "synthetic-delhivery-a", report_cohort: "{}" } }), /stored-report workflow/);
+  await assert.rejects(ingestLogisticsInterpretation(db, alice, { ...reportA.spec, authorizationReference: "UNAPPROVED" }), /recorded tenant consent/);
+  await assert.rejects(ingestLogisticsInterpretation(db, bob, { ...reportA.spec, tenantId: t2, authorizationReference: "SYNTHETIC-INT-RESEARCH-06-B" }), /authorized original/);
+  passed("L14 Report enrollment rejects supplied cohort JSON, wrong consent and foreign originals", { arbitraryAwbAuthorization: false });
+  const { loadSyntheticLogisticsReport } = await import("./logistics-report-fixtures");
+  for (const kind of ["freight", "cod_remittance", "wallet_transactions", "weight_discrepancy", "billing_invoice", "credit_note"] as const) {
+    const fixture = loadSyntheticLogisticsReport(kind);
+    const prepared = await prepareLogisticsReport(db, alice, { tenantId: t1, filename: fixture.provenance.filename, bytes: fixture.bytes });
+    assert.equal(prepared.original.datasets.length, 0, "Raw report columns must not create unclassified source datasets");
+    const interpreted = await ingestLogisticsInterpretation(db, alice, { ...fixture.provenance, tenantId: t1, documentId: prepared.original.documentId, provider: "delhivery", kind, mapping: fixture.mapping, authorizationReference: "SYNTHETIC-INT-RESEARCH-06-A" });
+    assert.equal(interpreted.summary.compatibility, "unverified_explicit_mapping");
+    assert.ok(interpreted.summary.rows > 0);
+    assert.equal(interpreted.original.sha256, createHash("sha256").update(fixture.bytes).digest("hex"));
+    const derivativeDs = interpreted.derivative.datasets[0] ?? (await one("select id from research.datasets where descriptor->'source'->>'document_id'=$1 limit 1", [interpreted.derivative.documentId])).id;
+    const safeRecords = await svc.listRecords(db, alice, derivativeDs, {});
+    assert.ok(!JSON.stringify(safeRecords).includes("recipient@example.test"));
+  }
+  passed("L15 Six financial report types use original-byte intake and shared derived datasets", { compatibility: "unverified_explicit_mapping", operationalAccountingRecords: 0 });
+  const privateCsv = Buffer.from("Private Receiver,Bank Reference,Charge\nPRIVATE-UNKNOWN-PERSON,UTRPRIVATEABC,12.00\n");
+  const privatePrepared = await prepareLogisticsReport(db, alice, { tenantId: t1, filename: "synthetic-private-columns.csv", bytes: privateCsv });
+  const privateEvidence = await ingestLogisticsInterpretation(db, alice, { tenantId: t1, documentId: privatePrepared.original.documentId, provider: "delhivery", kind: "wallet_transactions", accountId: "SYN-DELHIVERY-A", clientName: "SYN-DELHIVERY-A", period: { from: "2026-11-01", to: "2026-11-27" }, timezone: "Asia/Kolkata", currency: "INR", generatedAt: null, mapping: { description: { header: "Private Receiver" }, bank_utr: { header: "Bank Reference" }, wallet_debit_amount: { header: "Charge" } }, authorizationReference: "SYNTHETIC-INT-RESEARCH-06-A" });
+  assert.ok(!JSON.stringify(privateEvidence).includes("PRIVATE-UNKNOWN-PERSON"));
+  assert.ok(!JSON.stringify(privateEvidence).includes("UTRPRIVATEABC"));
+  const privateRecords = await svc.listRecords(db, alice, privateEvidence.derivative.datasets[0], {});
+  assert.ok(!JSON.stringify(privateRecords).includes("PRIVATE-UNKNOWN-PERSON"));
+  assert.ok(!JSON.stringify(privateRecords).includes("UTRPRIVATEABC"));
+  passed("L16 Unknown personal columns and bank references stay masked in default Explorer records", { originalBytesRetained: true, sensitiveScope: false });
+  const numericPrivate = Buffer.from("Customer Phone,Bank Account,Date of Birth\n9999900001,12345,1990-01-01\n");
+  const numericPrepared = await prepareLogisticsReport(db, alice, { tenantId: t1, filename: "synthetic-sensitive-numeric-columns.csv", bytes: numericPrivate });
+  const numericEvidence = await ingestLogisticsInterpretation(db, alice, { ...reportA.spec, documentId: numericPrepared.original.documentId, kind: "freight", mapping: { estimated_freight: { header: "Customer Phone" }, quantity: { header: "Bank Account" }, shipment_date: { header: "Date of Birth" } } });
+  const numericRecords = await svc.listRecords(db, alice, numericEvidence.derivative.datasets[0], {});
+  for (const value of ["9999900001", "9999900001.00", "12345", "1990-01-01"]) {
+    assert.ok(!JSON.stringify(numericEvidence).includes(value), "Normalized sensitive source must not escape in preview");
+    assert.ok(!JSON.stringify(numericRecords).includes(value), "Normalized sensitive source must not escape stored default view");
+  }
+  passed("L18 Sensitive source headers cannot be laundered into public money, quantities or dates", { originalSensitiveValuesRetainedOnlyUnderMask: true });
+  const opCount = (await one("select count(*)::int n from research.connection_ops")).n;
+  await assert.rejects(requestConnect(db, alice, { tenantId: t1, provider: "shiprocket", credentials: { ...shiprocketFixtureCredentials(), password: "DO-NOT-PERSIST" } }), /token-only/);
+  assert.equal((await one("select count(*)::int n from research.connection_ops")).n, opCount);
+  const { enrollShiprocketInWorker } = await import("../../lib/research/shiprocket-enrollment");
+  const login = { email: "fixture-a@shiprocket.test", password: "fixture-password", companyId: "SYN-SR-A", writeAccessExceptionReference: "SYN-APPROVED-BROADER-TOKEN" };
+  const enrolled = await enrollShiprocketInWorker({ db: workerDb, actor: alice, tenantId: t1, login, transport });
+  assert.equal(login.password, "");
+  const pendingOp = await one("select * from research.connection_ops where id=$1", [enrolled.operation]);
+  const { open, operationBinding, workerKeys } = await import("../../lib/research/sealing");
+  const queuedFields = open(pendingOp.sealed_input, operationBinding(pendingOp), workerKeys());
+  assert.deepEqual(Object.keys(queuedFields).sort(), ["access_token", "company_id", "write_access_exception_reference"]);
+  await drainOps({ db: workerDb, workerId: "transient-enrollment", transport });
+  assert.equal((await operationStatus(db, alice, enrolled.operation)).status, "succeeded");
+  passed("L17 Transient worker login persists no password, even in sealed operation input", { queuedFields: Object.keys(queuedFields), browserHasPrivateKey: false });
+  const report = { synthetic: true, foundation: "dd2622ab10237f0591039d7d216effeafe3affe5", contract: "1", node: process.version, postgres: "disposable local 17", results: evidence };
   const out = join(process.cwd(), "docs/integrations/research/shiprocket-delhivery/evidence");
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, "integration-results.json"), JSON.stringify(report, null, 2) + "\n");
   console.log(`${evidence.length}/${evidence.length} integration groups passed`);
-  if (process.argv.includes("--explorer")) {
-    const port = process.env.LOGISTICS_EXPLORER_PORT ?? "3194";
-    const env = { ...process.env, RESEARCH_DATABASE_URL: url, RESEARCH_EXPLORER_ENABLED: "1", RESEARCH_DEV_IDENTITY: "1", RESEARCH_DEV_USER: "user-alice", RESEARCH_SIMULATORS: "1", NEXT_DIST_DIR: ".next-logistics", SATVASEEKR_APP_ENV: "development", NEXT_PUBLIC_SATVASEEKR_APP_ENV: "development", BRIDGE_USE_MEMORY: "1", NODE_ENV: "development" };
-    console.log(`SYNTHETIC seeded Explorer: http://127.0.0.1:${port}/internal/research (read-only review; logistics transport stays in this harness)`);
-    server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "-p", port, "--hostname", "127.0.0.1"], { stdio: "inherit", env });
-    await new Promise<void>(resolve => { server!.once("exit", () => resolve()); for (const signal of ["SIGINT", "SIGTERM"] as const) process.once(signal, () => { server!.kill("SIGTERM"); resolve(); }); });
-  }
+
 } finally {
-  server?.kill("SIGTERM");
-  await db.end(); await cluster.stop();
+  setFixtureWorkerPool(null);
+  await db.end(); await workerDb.end(); await ownerDb.end(); await cluster.stop();
 }
