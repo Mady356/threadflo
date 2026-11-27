@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { shopify, SHOPIFY_API, SHOPIFY_QUERIES } from "../../lib/research/adapters/shopify";
 import { razorpay, RAZORPAY_API } from "../../lib/research/adapters/razorpay";
-import { AuthorizationRequired, InvalidProviderResponse, MutationBlocked, RateLimited, type Credentials, type ResearchAdapter, type PageRequest } from "../../lib/research/contract";
+import { AuthorizationRequired, InvalidProviderResponse, MutationBlocked, RateLimited, type AdapterContext, type Credentials, type ResearchAdapter, type PageRequest } from "../../lib/research/contract";
 import { localSimulatorMode, liveStatus } from "../../lib/research/gate";
 import { runAdapterContract } from "../../lib/research/contract-kit";
 import { beginOAuth, checkHealth, completeOAuth, disconnect } from "../../lib/research/testing";
@@ -83,11 +83,68 @@ async function verifyFixtureRestart() {
   console.log("PASS CommerceFixtures restart, source edit, generation validation and durable Razorpay revocation");
 }
 
+async function verifyUnifiedScenario() {
+  const fixture = new CommerceFixtures();
+  const shop: AdapterContext = {
+    connection: { id: "unified-shop", tenantId: "fixture", externalAccountId: shopAccount, host: shopHost },
+    credentials: shopCredentials, http: createGuardedHttp(shopify.manifest, fixture.transport, { connectionHost: shopHost }),
+  };
+  const razor: AdapterContext = {
+    connection: { id: "unified-razor", tenantId: "fixture", externalAccountId: razorpayAccount, host: null },
+    credentials: razorCredentials, http: createGuardedHttp(razorpay.manifest, fixture.transport),
+  };
+
+  async function collect(adapter: ResearchAdapter, context: AdapterContext, dataset: string) {
+    const rows = [];
+    let cursor: JsonValue = null;
+    do {
+      const page = await adapter.fetchPage(context, { dataset, mode: "full", cursor, positionKey: "unified", pageSize: 2 });
+      rows.push(...page.records);
+      cursor = page.nextCursor;
+    } while (cursor !== null);
+    return rows;
+  }
+
+  const shopOrder = "gid://shopify/Order/7001";
+  const paymentId = "pay_SYNab12cd34ef56";
+  assert.equal((await collect(shopify, shop, "orders")).some((row) => row.externalId === shopOrder), false);
+  assert.equal((await collect(razorpay, razor, "payments")).some((row) => row.externalId === paymentId), false);
+  fixture.enableUnifiedScenario();
+  fixture.enableUnifiedScenario();
+
+  const shopOrders = (await collect(shopify, shop, "orders")).filter((row) => row.externalId === shopOrder);
+  assert.equal(shopOrders.length, 1);
+  assert.equal((shopOrders[0].payload as { name: string }).name, "#1001");
+  assert.match(JSON.stringify(shopOrders[0].payload), /"paymentId":"pay_SYNab12cd34ef56"/);
+  assert.match(JSON.stringify(shopOrders[0].payload), /"sku":"SAR-RED-01"/);
+  const fulfillment = (await collect(shopify, shop, "order_fulfillments")).find((row) => row.externalId === shopOrder);
+  assert.match(JSON.stringify(fulfillment?.payload), /"number":"1234567890123"/);
+  const variants = await collect(shopify, shop, "variants");
+  assert.equal((variants.find((row) => row.externalId === "gid://shopify/ProductVariant/7001")?.payload as { sku: string }).sku, "SAR-RED-01");
+
+  const orders = await collect(razorpay, razor, "orders");
+  const candidates = orders.map((row) => row.payload as {
+    id: string; receipt: string; amount: number; notes?: { shopify_order_id: string };
+  }).filter((row) => row.notes?.shopify_order_id === shopOrder);
+  assert.deepEqual(candidates.map(({ receipt, amount }) => [receipt, amount]), [["SHOPIFY #1001", 480000], ["SHOPIFY #1001 RETRY", 480000]]);
+  const payments = await collect(razorpay, razor, "payments");
+  const linked = payments.find((row) => row.externalId === paymentId)?.payload as { order_id: string | null; notes?: unknown; amount: number };
+  assert.equal(linked.order_id, candidates[0].id);
+  assert.deepEqual(linked.notes, { shopify_order_id: shopOrder });
+  assert.equal(linked.amount, 480000);
+  const standalone = payments.find((row) => row.externalId === "pay_SYNstandalone01")?.payload as typeof linked;
+  assert.equal(standalone.amount, linked.amount);
+  assert.equal(standalone.order_id, null);
+  assert.equal(standalone.notes, undefined);
+  console.log("PASS opt-in commerce scenario retains explicit, ambiguous and missing references");
+}
+
 async function main() {
   Object.assign(process.env, commerceFixtureAppIds, commerceFixtureAppSecrets, {
     RESEARCH_FIXTURE_TESTING: "1", RESEARCH_SHOPIFY_ALL_ORDERS: "0", RESEARCH_SHOPIFY_METAOBJECT_TYPE: "textile_spec",
   });
   await verifyFixtureRestart();
+  await verifyUnifiedScenario();
   const fixture = new CommerceFixtures();
   const { transport } = fixture;
   const isShopify = (adapter: ResearchAdapter) => adapter.manifest.id === shopify.manifest.id;

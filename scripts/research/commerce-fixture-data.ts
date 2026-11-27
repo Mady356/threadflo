@@ -60,6 +60,39 @@ const mainOrder = order(orderId, {
   refunds: [refund],
 });
 
+const unifiedOrderId = gid("Order", 7001);
+const unifiedOrderName = "#1001";
+const unifiedPaymentId = "pay_SYNab12cd34ef56";
+const unifiedAmount = "4800.00";
+const unifiedAmountMinor = 480000;
+const unifiedProductId = gid("Product", 7001);
+const unifiedVariant = {
+  id: gid("ProductVariant", 7001), sku: "SAR-RED-01", price: "2400.00", updatedAt: originalAt,
+  inventoryPolicy: "DENY", inventoryItem: { id: gid("InventoryItem", 7001), tracked: false },
+};
+const unifiedLine = { id: gid("LineItem", 7001), title: "Banarasi Silk Saree Red", sku: unifiedVariant.sku,
+  quantity: 2, currentQuantity: 2, variant: { id: unifiedVariant.id }, originalUnitPriceSet: bag(unifiedVariant.price), discountAllocations: [] };
+const unifiedFulfillment = { id: gid("Fulfillment", 7001), status: "SUCCESS", deliveredAt: changedAt,
+  trackingInfo: [{ company: "Delhivery", number: "1234567890123" }] };
+const unifiedShopRows: Record<string, unknown[]> = {
+  products: [{ id: unifiedProductId, title: unifiedLine.title, updatedAt: originalAt,
+    variants: child([unifiedVariant]), collections: child([]), media: child([]), metafields: child([]) }],
+  variants: [{ ...unifiedVariant, product: { id: unifiedProductId }, barcodes: child([]), media: child([]),
+    productVariantComponents: child([]), metafields: child([]) }],
+  inventory: [{ ...unifiedVariant.inventoryItem, updatedAt: originalAt, inventoryLevels: child([]) }],
+  orders: [order(unifiedOrderId, {
+    name: unifiedOrderName, displayFinancialStatus: "PAID", displayFulfillmentStatus: "FULFILLED", paymentGatewayNames: ["Razorpay"],
+    updatedAt: changedAt, totalPriceSet: bag(unifiedAmount), currentTotalPriceSet: bag(unifiedAmount),
+    lineItems: child([unifiedLine]), fulfillments: [unifiedFulfillment],
+    transactions: [{ id: gid("OrderTransaction", 7001), paymentId: unifiedPaymentId, kind: "SALE", status: "SUCCESS", gateway: "razorpay",
+      amountSet: bag(unifiedAmount), processedAt: originalAt }],
+  })],
+  order_fulfillments: [{ id: unifiedOrderId, updatedAt: changedAt, fulfillments: [{ ...unifiedFulfillment,
+    location: { id: loc1 }, events: child([]),
+    fulfillmentLineItems: child([{ id: gid("FulfillmentLineItem", 7001), quantity: 2, lineItem: { id: unifiedLine.id } }]),
+  }] }],
+};
+
 export const rootNames: Record<string, string> = {
   shop: "shop", locations: "locations", publications: "publications", markets: "markets", products: "products",
   variants: "productVariants", collections: "collections", metaobjects: "metaobjects", inventory: "inventoryItems",
@@ -69,7 +102,7 @@ export const rootNames: Record<string, string> = {
 export const fulfillmentEvents = Array.from({ length: 12 }, (_, index) => ({
   id: gid("FulfillmentEvent", index + 1), status: index ? "IN_TRANSIT" : "DELIVERED", happenedAt: changedAt,
 }));
-export function shopRows(key: string, edited: boolean): unknown[] {
+export function shopRows(key: string, edited: boolean, unified: boolean): unknown[] {
   const data: Record<string, unknown[]> = {
     locations: [{ id: loc1, name: "Warehouse" }, { id: loc2, name: "Shop counter" }],
     publications: [{ id: gid("Publication", 1), channels: child([{ id: gid("Channel", 1), name: "POS", handle: "pos" }]) }],
@@ -115,7 +148,8 @@ export function shopRows(key: string, edited: boolean): unknown[] {
       { id: gid("DiscountAutomaticNode", 2), discount: { __typename: "DiscountAutomaticBasic", title: "Automatic launch", status: "ACTIVE" } },
     ],
   };
-  return data[key] ?? [];
+  const rows = data[key] ?? [];
+  return unified ? rows.concat(unifiedShopRows[key] ?? []) : rows;
 }
 
 export const settlementDay = new Date(time * 1000).toISOString().slice(0, 10);
@@ -163,4 +197,23 @@ export const razorRows: Record<string, Record<string, unknown>[]> = {
   "/v1/payments/qr_codes/qr_counter/payments": payments.filter((row) => row.id === "pay_direct"),
   "/v1/invoices": [{ id: "inv_offline", payment_id: "pay_direct", status: "paid", amount: 25000, currency: "INR" }],
   "/v1/subscriptions": [{ id: "sub_membership", plan_id: "plan_monthly", status: "active", paid_count: 2, created_at: time }],
+};
+
+const unifiedRazorOrder = "order_SYNab12cd34ef56";
+const unifiedReceipt = "SHOPIFY " + unifiedOrderName;
+const unifiedOrderNote = { shopify_order_id: unifiedOrderId };
+const unifiedRazorOrderFields = { entity: "order", amount: unifiedAmountMinor, currency: "INR", created_at: time };
+export const unifiedRazorRows: Record<string, Record<string, unknown>[]> = {
+  "/v1/orders": [
+    { ...unifiedRazorOrderFields, id: unifiedRazorOrder, receipt: unifiedReceipt, status: "paid",
+      amount_paid: unifiedAmountMinor, amount_due: 0, attempts: 1, notes: unifiedOrderNote },
+    // Distinct provider receipts with the same merchant GID hint and amount.
+    { ...unifiedRazorOrderFields, id: "order_SYNduplicate01", receipt: unifiedReceipt + " RETRY", status: "created",
+      amount_paid: 0, amount_due: unifiedAmountMinor, attempts: 0, notes: unifiedOrderNote },
+  ],
+  "/v1/payments": [
+    pay(unifiedPaymentId, unifiedAmountMinor, { status: "captured", captured: true, order_id: unifiedRazorOrder,
+      method: "upi", notes: unifiedOrderNote }),
+    pay("pay_SYNstandalone01", unifiedAmountMinor, { status: "captured", captured: true, order_id: null, method: "upi" }),
+  ],
 };
