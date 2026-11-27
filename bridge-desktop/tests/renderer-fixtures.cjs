@@ -15,6 +15,7 @@ const { pathToFileURL } = require("node:url");
   });
   page.on("dialog", (d) => d.accept());
   await page.addInitScript(() => {
+    let connectionNeedsAttention = false, failSetup = false;
     let paired = false,
       added = false,
       connected = false,
@@ -59,6 +60,8 @@ const { pathToFileURL } = require("node:url");
       deviceId: "device",
     };
     window.fixtureCalls = [];
+    window.fixtureSetupFailure = () => { failSetup = true; };
+    window.fixtureConnectionAttention = () => { connectionNeedsAttention = true; };
     window.fixtureFailure = () => {
       failRead = true;
     };
@@ -94,7 +97,9 @@ const { pathToFileURL } = require("node:url");
                   company: "Threadflo Test Textiles",
                   companyGuid: "private-company-guid",
                 },
-                statusLabel: "Connected",
+                statusLabel: connectionNeedsAttention ? "Needs attention" : "Connected",
+                status: connectionNeedsAttention ? "needs_attention" : "connected",
+                syncEnabled: automation,
                 setupComplete: automation,
                 pendingReview: rows.filter((r) => r.decision === "pending")
                   .length,
@@ -153,6 +158,8 @@ const { pathToFileURL } = require("node:url");
               }[p.kind],
             },
           ];
+        if (operation === "read" && failSetup) { failSetup = false; throw Error("Fixture ledger read unavailable"); }
+        if (operation === "shopRead") return { run: null, runs: [], rows: [], tasks: [], branches: [] };
         if (operation === "masters") read = true;
         if (operation === "identity" || operation === "createIdentity") {
           if (!p.confirm || p.note.trim().length < 3)
@@ -212,14 +219,15 @@ const { pathToFileURL } = require("node:url");
     };
   });
   const shot = async (name) =>
-    page.screenshot({ path: path.join(os.tmpdir(), `bridge-${name}.png`) });
+    page.screenshot({ path: path.join(process.env.BRIDGE_SCREENSHOT_DIR || os.tmpdir(), `bridge-${name}.png`) });
   try {
     await page.goto(
       pathToFileURL(path.resolve(__dirname, "../dist/index.html")).href,
     );
     assert.equal(await page.title(), "Threadflo Bridge");
+    await page.getByRole("button", { name: "Pair this computer", exact: true }).click();
     await page
-      .getByRole("heading", { name: "Connect this computer", exact: true })
+      .getByRole("heading", { name: "Pair this computer", exact: true })
       .waitFor();
     assert.equal(await page.getByRole("navigation").count(), 0);
     assert.equal(await page.getByRole("textbox").count(), 1);
@@ -227,16 +235,18 @@ const { pathToFileURL } = require("node:url");
     await page.getByLabel("Pairing code").fill("TF-7XQ-9MP");
     await page.getByRole("button", { name: "Connect", exact: true }).click();
     await page
-      .getByRole("heading", { name: "Computer connected", exact: true })
+      .getByRole("heading", { name: "Bridge connected", exact: true })
       .waitFor();
     await shot("paired");
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await page.getByRole("button", { name: "ERP Connections", exact: true }).click();
     await page
       .getByRole("heading", { name: "ERP Connections", exact: true })
       .waitFor();
-    await shot("erp");
+    await shot("2908-51395");
+    await page.getByRole("button", { name: /^Zoho Books/ }).click();
     const zoho = page.getByRole("link", {
-      name: "Connect or manage Zoho Books",
+      name: "Open Threadflo settings",
       exact: true,
     });
     assert.equal(
@@ -249,13 +259,16 @@ const { pathToFileURL } = require("node:url");
       await page.getByText("QuickBooks", { exact: true }).count(),
       0,
     );
-    await page.getByRole("button", { name: "Connect", exact: true }).click();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: /^TallyPrime/ }).click();
+    await shot("2915-9850");
+    await page.getByRole("button", { name: "Test connection", exact: true }).click();
     await page
-      .getByRole("heading", { name: "Connect TallyPrime", exact: true })
+      .getByRole("status").filter({ hasText: "Finding TallyPrime" })
       .waitFor();
     await shot("discovery");
     await page
-      .getByRole("heading", { name: "Select Tally company", exact: true })
+      .getByRole("heading", { name: "Select company", exact: true })
       .waitFor();
     assert.equal(await page.getByRole("radio", { checked: true }).count(), 0);
     assert.equal(
@@ -263,8 +276,13 @@ const { pathToFileURL } = require("node:url");
       0,
     );
     await page.getByRole("radio").first().check();
-    await shot("company");
+    await shot("2915-9881");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("heading", { name: "Preparing accounting setup", exact: true }).waitFor();
+    await shot("2923-9960");
+    await page.getByRole("button", { name: /^Customers, suppliers and items/ }).waitFor();
+    await shot("2915-9916");
+    await page.getByRole("button", { name: /^Customers, suppliers and items/ }).click();
     await page
       .getByRole("heading", { name: "Customers", exact: true })
       .waitFor();
@@ -301,28 +319,31 @@ const { pathToFileURL } = require("node:url");
     await reason.fill("Item is outside this store");
     await shot("products");
     await next.click();
-    await page
-      .getByRole("heading", { name: "Accounting mappings", exact: true })
-      .waitFor();
-    await shot("mappings");
-    await page
-      .getByRole("combobox", { name: "Sales account", exact: true })
-      .selectOption("");
-    assert.equal(
-      await page
-        .getByRole("button", { name: "Connect", exact: true })
-        .isDisabled(),
-      true,
-    );
-    await page
-      .getByRole("combobox", { name: "Sales account", exact: true })
-      .selectOption("Sales Accounts");
-    await page.getByRole("button", { name: "Connect", exact: true }).click();
-    await page
-      .getByRole("heading", { name: "ERP Connections", exact: true })
-      .waitFor();
+    await shot("2923-9984");
+    await page.getByRole("button", { name: "Review & continue", exact: true }).click();
+    await page.getByRole("heading", { name: "Review all mappings", exact: true }).waitFor();
+    await shot("2923-10017");
+    await page.getByRole("button", { name: /^Sales account/ }).click();
+    await shot("2915-9973");
+    await page.getByRole("button", { name: /^Sales Accounts/ }).click();
+    await page.getByRole("button", { name: "Confirm selection", exact: true }).click();
+    await page.getByRole("button", { name: "Review synchronization", exact: true }).click();
+    await page.getByRole("heading", { name: "Review synchronization", exact: true }).waitFor();
+    await shot("2915-10101");
+    await page.getByRole("button", { name: /^Historical records/ }).click();
+    await page.getByRole("heading", { name: "Historical records", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Read existing shop", exact: true }).waitFor();
+    await shot("2915-10011");
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.getByRole("heading", { name: "Review synchronization", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Enable sync", exact: true }).click();
+    await page.getByRole("heading", { name: "TallyPrime", exact: true }).waitFor();
     await page.getByText("Connected", { exact: true }).waitFor();
-    await shot("connected");
+    await shot("2915-10145");
+    await page.getByRole("button", { name: /^Payment accounts/ }).click();
+    await page.getByRole("button", { name: /^Cash/ }).waitFor();
+    await shot("2923-10315");
+    await page.getByRole("button", { name: "Back", exact: true }).click();
     assert.equal(await page.getByRole("combobox").count(), 0);
     assert.equal(
       await page.getByText("Sync & reconciliation", { exact: true }).count(),
@@ -337,11 +358,21 @@ const { pathToFileURL } = require("node:url");
       false,
     );
     await page.setViewportSize({ width: 1080, height: 740 });
-    await page.getByLabel("TallyPrime actions").click();
+    await page.evaluate(() => window.fixtureSetupFailure());
+    await page.getByRole("button", { name: /^Accounting setup/ }).click();
+    await page.getByRole("heading", { name: "Could not read accounting setup", exact: true }).waitFor();
+    await shot("2923-10288");
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.evaluate(() => window.fixtureConnectionAttention());
+    await page.getByRole("heading", { name: "Check your connection", exact: true }).waitFor({ timeout: 15000 });
+    await shot("2908-51423");
+    await page.getByRole("button", { name: "Disconnect", exact: true }).click();
+    await page.getByRole("heading", { name: "Disconnect TallyPrime" }).waitFor();
     await page.getByRole("button", { name: "Disconnect", exact: true }).click();
     await page.getByText("Not connected", { exact: true }).waitFor();
     await page.evaluate(() => window.fixtureDiscoveryFailure());
-    await page.getByRole("button", { name: "Connect", exact: true }).click();
+    await page.getByRole("button", { name: /^TallyPrime/ }).click();
+    await page.getByRole("button", { name: "Test connection", exact: true }).click();
     await page
       .getByRole("heading", { name: "TallyPrime not found", exact: true })
       .waitFor();
@@ -354,33 +385,25 @@ const { pathToFileURL } = require("node:url");
       false,
     );
     await shot("not-found");
-    await page.getByRole("button", { name: "Retry", exact: true }).click();
+    await page.getByRole("button", { name: "Try again", exact: true }).click();
     await page
-      .getByRole("heading", { name: "Select Tally company", exact: true })
+      .getByRole("heading", { name: "Select company", exact: true })
       .waitFor();
     assert.equal(await page.getByRole("radio", { checked: true }).count(), 1);
-    await page.getByLabel("Back to ERP connections").click();
     await page
       .getByRole("button", { name: "Printers & Queue", exact: true })
       .click();
-    await page
-      .getByRole("button", { name: "Add printer", exact: true })
-      .first()
-      .click();
-    await page.getByRole("dialog").waitFor();
-    await page.getByRole("radio").check();
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Add printer", exact: true })
-      .click();
+    await page.getByRole("button", { name: "+ Add printer", exact: true }).click();
+    await page.getByRole("button", { name: /^Fixture ZDesigner/ }).click();
+    await page.getByRole("button", { name: /^Barcode labels/ }).click();
+    await page.getByText("Added", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
     await page.getByText("Fixture Zebra ZD420", { exact: true }).waitFor();
-    await page.getByRole("tab", { name: /Failed/ }).click();
-    await page
-      .getByRole("heading", { name: "No matching jobs", exact: true })
-      .waitFor();
+    await page.getByText("No pending print jobs", { exact: true }).waitFor();
     await page
       .getByRole("button", { name: "Bridge settings", exact: true })
       .click();
+    await page.getByText("Diagnostics & startup", { exact: true }).click();
     await page.getByText("Native engine version", { exact: true }).waitFor();
     assert.deepEqual(errors, []);
     const calls = await page.evaluate(() => window.fixtureCalls);

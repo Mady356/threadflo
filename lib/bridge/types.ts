@@ -181,6 +181,7 @@ export type PrintJobRow = {
   payload: LabelRow[];
   document_snapshot?: import("./document-layout").BridgeDocument | null;
   quantity: number;
+  operator_outcome?: "printed" | "missing" | "closed" | null;
   labels_printed: number;
   status: PrintJobStatus;
   held_reason: string | null;

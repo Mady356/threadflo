@@ -5,8 +5,9 @@ import {
   BridgeError,
   createErpConnection,
   listErpConnections,
-  listJobs,
   listPrinters,
+  getSettings,
+  detectPrinterProfile,
   removePrinter,
   testPrint,
   disconnectErp,
@@ -18,6 +19,8 @@ import {
   type AgentDevice,
 } from "./service";
 import type { BridgeContext, ErpConnectionRow, SyncJobRow } from "./types";
+import { readZohoStatus } from "./zoho/connection-status";
+import { desktopPrintPage, desktopPrintReview, desktopPrinters } from "./desktop-print";
 import { connectionScope } from "./connection-scope";
 import {
   identityReviewState,
@@ -29,6 +32,7 @@ import { getBridgeStore } from "./store";
 import {
   resolvePairedStore,
   tallyMappingFields,
+  tallyPaymentMethods,
   type TallyLedger,
 } from "./tally-setup";
 
@@ -227,6 +231,27 @@ export async function desktopWorkspace(
         );
       case "identity":
         return reviewIdentity(ctx, c.id, p);
+      case "paymentMappings": {
+        await pairedStore();
+        if (p.confirm !== true || !Array.isArray(p.mappings) || p.mappings.length !== tallyPaymentMethods.length)
+          throw new BridgeError("Review the exact payment accounts and confirm.");
+        const [ledgerJob] = await s.select<SyncJobRow>("sync_jobs", {
+          business_id: ctx.businessId, connection_id: c.id, connection_scope: scope,
+          operation: "get_ledgers", status: "completed",
+        }, { limit: 1, order: [{ column: "completed_at", ascending: false }] });
+        const ledgers = (ledgerJob?.result?.data as { ledgers?: TallyLedger[] } | undefined)?.ledgers || [];
+        if (!ledgers.length) throw new BridgeError("Read the selected company's ledgers first.", 409);
+        const records = p.mappings as { localKey?: string; remoteValue?: string }[];
+        const exact = tallyPaymentMethods.map((method) => {
+          const matches = records.filter((record) => record?.localKey === method);
+          if (matches.length !== 1 || typeof matches[0].remoteValue !== "string" ||
+            (matches[0].remoteValue && !ledgers.some((ledger) => ledger.name === matches[0].remoteValue)))
+            throw new BridgeError("Choose an exact ledger from the selected Tally company.", 409);
+          return { kind: "payment_ledger", localKey: method, remoteValue: matches[0].remoteValue };
+        });
+        await saveMappings(ctx, c.id, exact);
+        return { ok: true };
+      }
       case "mappings":
         await saveMappings(ctx, c.id, p.mappings);
         return { ok: true };
@@ -463,65 +488,82 @@ export async function desktopWorkspace(
         throw new BridgeError("Unsupported review action");
     }
   }
+  if (body.action === "printQueue") return desktopPrintPage(device, input.view, input.cursor);
+  if (body.action === "printReview") return desktopPrintReview(ctx, device, input);
   if (body.action === "read") {
-    const [data, jobs, erp] = await Promise.all([
+    const [data, queue, erp, zoho] = await Promise.all([
       listPrinters(ctx),
-      listJobs(ctx, "printing", 100),
+      desktopPrintPage(device, "pending", "first"),
       listErpConnections(ctx),
+      readZohoStatus(ctx.businessId).catch(() => null),
     ]);
-    const printerIds = data.printers
-      .filter((p) => p.deviceId === device.id)
-      .map((p) => p.id);
-    const ownJobs = printerIds.length
-      ? await getBridgeStore().select<{ id: string }>(
-          "print_jobs",
-          { business_id: device.business_id, printer_id: printerIds },
-          { order: [{ column: "created_at", ascending: false }], limit: 100 },
-        )
-      : [];
-    const ids = new Set(ownJobs.map((job) => job.id));
     return {
-      printers: data.printers.filter((p) => p.deviceId === device.id),
-      jobs: jobs.filter((job) => ids.has(job.id)),
+      printers: data.printers.filter((p) => p.deviceId === device.id &&
+        (!device.location_id || !p.locationId || p.locationId === device.location_id)),
+      ...queue,
+      zoho,
       connections: await Promise.all(
         erp.connections
-          .filter((c) => c.deviceId === device.id)
+          .filter((c) => c.deviceId === device.id && c.provider === "tally")
           .map(async (c) => {
-            if (c.provider !== "tally") return c;
             const identity = await identityReviewState(ctx, c.id);
             const automation = await getBridgeStore().select<{
               enabled: boolean;
+              connection_scope: string;
             }>("bridge_automation", {
               business_id: ctx.businessId,
               connection_id: c.id,
             });
+            const expectedScope = JSON.stringify([c.provider, c.mode, c.deviceId,
+              c.config.host ?? "127.0.0.1", c.config.port ?? 9000,
+              c.config.company ?? null, c.config.companyGuid ?? c.config.expectedCompanyGuid ?? null]);
             return {
               ...c,
-              setupComplete: Boolean(
-                identity.baseline && automation[0]?.enabled,
-              ),
+              setupComplete: Boolean(identity.baseline),
+              syncEnabled: automation.find((row) => row.connection_scope === expectedScope)?.enabled ?? null,
               pendingReview: identity.pending,
             };
           }),
       ),
     };
   }
-  if (body.action === "printerAction") {
-    const id = String(input.id || "");
-    const printer = (
-      await getBridgeStore().select("printers", {
-        id,
-        business_id: device.business_id,
-        device_id: device.id,
-        archived_at: null,
-      })
-    )[0];
+  if (body.action === "printerAction" || body.action === "printerEdit") {
+    const printer = (await desktopPrinters(device)).find((p) => p.id === input.id && !p.archived_at);
     if (!printer)
       throw new BridgeError("Printer is not assigned to this device.", 403);
+    if (body.action === "printerEdit") {
+      if (typeof input.value !== "string") throw new BridgeError("Choose a valid printer value.");
+      const value = input.value.trim();
+      let patch: Record<string, unknown>;
+      if (input.field === "name" && value && value.length <= 60 && !/[\x00-\x1f]/.test(value)) {
+        patch = { display_name: value };
+      } else if (input.field === "purpose" && (value === "labels" || value === "documents")) {
+        const driver = device.discovered_printers?.find((p) => p.systemName === printer.system_name)?.driver;
+        const profile = detectPrinterProfile(printer.system_name, driver, value);
+        if (value === "documents" ? profile.language !== "driver" : !["zpl", "tspl"].includes(profile.language)) {
+          throw new BridgeError("This printer's installed driver is incompatible with the selected use.", 409);
+        }
+        const defaults = (await getSettings(ctx.businessId)).defaultPrinters;
+        if (value !== printer.purpose && Object.values(defaults).includes(printer.id))
+          throw new BridgeError("Choose a replacement default printer in Threadflo before changing the purpose.", 409);
+        const unresolved = await getBridgeStore().count("print_jobs", {
+          business_id: ctx.businessId, printer_id: printer.id,
+          status: ["queued", "held", "claimed", "printing", "failed"], operator_outcome: null,
+        });
+        if (unresolved) throw new BridgeError("Resolve this printer's pending jobs before changing its purpose.", 409);
+        patch = { purpose: value, language: profile.language, profile_id: profile.profileId, dpi: profile.dpi };
+      } else throw new BridgeError("Choose a valid printer name or purpose.");
+      const [updated] = await getBridgeStore().update("printers", {
+        id: printer.id, business_id: device.business_id, device_id: device.id,
+        archived_at: null, updated_at: printer.updated_at,
+      }, patch);
+      if (!updated) throw new BridgeError("Printer changed. Refresh and try again.", 409);
+      return { ok: true };
+    }
     if (input.operation === "test")
-      return { jobId: (await testPrint(ctx, id)).id };
+      return { jobId: (await testPrint(ctx, printer.id)).id };
     if (input.operation === "remove") {
-      await removePrinter(ctx, id);
+      await removePrinter(ctx, printer.id, { preservePending: true, deviceId: device.id });
       return { ok: true };
     }
     throw new BridgeError("Unsupported printer operation.");
@@ -542,17 +584,18 @@ export async function desktopWorkspace(
     return { ok: true };
   }
   if (body.action === "addPrinter") {
-    if (!["labels", "documents"].includes(String(input.purpose)))
+    const purpose = input.purpose;
+    if (purpose !== "labels" && purpose !== "documents")
       throw new BridgeError("Choose label or document printing.");
-    return {
-      id: (
-        await addPrinter(ctx, {
-          deviceId: device.id,
-          systemName: input.systemName,
-          purpose: input.purpose,
-        })
-      ).id,
-    };
+    const systemName = typeof input.systemName === "string" ? input.systemName.trim() : "";
+    const installed = device.discovered_printers?.find((p) => p.systemName === systemName);
+    if (!installed)
+      throw new BridgeError("Refresh the installed printer list before adding this printer.", 409);
+    const profile = detectPrinterProfile(systemName, installed.driver, purpose);
+    if (purpose === "documents" ? profile.language !== "driver" : !["zpl", "tspl"].includes(profile.language))
+      throw new BridgeError("This printer's installed driver is incompatible with the selected use.", 409);
+    const printer = await addPrinter(ctx, { deviceId: device.id, systemName, purpose });
+    return { id: printer.id };
   }
   if (body.action === "tallyConnect") {
     const company = String(input.company || "").trim(),

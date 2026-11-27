@@ -8,6 +8,8 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Application type checks failed' }
   npm run test:bridge
   if ($LASTEXITCODE -ne 0) { throw 'Bridge regression tests failed' }
+  node --import tsx scripts/bridge-desktop-print-tests.ts
+  if ($LASTEXITCODE -ne 0) { throw 'Desktop print review tests failed' }
   node scripts/bridge-automation-tests.mjs
   if ($LASTEXITCODE -ne 0) { throw 'Automatic sync database tests failed' }
   cargo test --locked --manifest-path bridge-agent/src-tauri/Cargo.toml

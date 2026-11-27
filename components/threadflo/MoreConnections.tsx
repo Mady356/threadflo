@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
@@ -37,10 +38,28 @@ export function useMoreConnections() {
           );
         if (!Array.isArray(body.connections))
           throw Error("Connection status unavailable. Refresh to retry.");
+        const rows: MoreConnection[] = body.connections;
+        const zoho = body.zoho;
+        const current = zoho
+          ? [
+              ...rows.filter((row) => row.provider !== "zoho_books"),
+              {
+                id: "zoho-books",
+                name: "Zoho Books",
+                provider: "zoho_books",
+                status: zoho.label,
+                statusLabel: zoho.label,
+                company: zoho.company,
+                syncLabel: zoho.sync,
+                deviceName: null,
+                manageHref: "/more/settings/bridge/zoho",
+              },
+            ]
+          : rows;
         if (!controller.signal.aborted)
           setState({
             scope,
-            rows: body.connections,
+            rows: current,
             loading: false,
             error: "",
           });
@@ -69,16 +88,30 @@ export function ConnectionRows({
         <Link
           key={row.id}
           className="more-connection-row"
-          href={`/more/integrations/${encodeURIComponent(row.id)}${back ? `?return=${encodeURIComponent(back)}` : ""}`}
+          href={
+            row.manageHref ||
+            `/more/integrations/${encodeURIComponent(row.id)}${back ? `?return=${encodeURIComponent(back)}` : ""}`
+          }
         >
           <span>
             <strong>{row.name}</strong>
             <small>
-              {[row.company, row.statusLabel].filter(Boolean).join(" · ") ||
-                "Status not recorded"}
+              {[row.company, row.statusLabel, row.syncLabel]
+                .filter(Boolean)
+                .join(" · ") || "Status not recorded"}
             </small>
           </span>
-          <span aria-hidden="true">›</span>
+          {["tally", "zoho_books"].includes(row.provider) ? (
+            <Image
+              src="/approved/icons/people-chevron.svg"
+              width={20}
+              height={20}
+              alt=""
+              unoptimized
+            />
+          ) : (
+            <span aria-hidden="true">›</span>
+          )}
         </Link>
       ))}
     </>

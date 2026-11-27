@@ -4,6 +4,9 @@ const methods = new Set([
   "unpair",
   "discover",
   "workspace",
+  "printQueue",
+  "printReview",
+  "printerEdit",
   "addPrinter",
   "printerAction",
   "disconnectErp",
@@ -25,6 +28,9 @@ function validateRequest(method, input = {}) {
     {
       pair: ["code", "name"],
       addPrinter: ["systemName", "purpose"],
+      printQueue: ["view", "cursor"],
+      printReview: ["id", "token", "operation"],
+      printerEdit: ["id", "field", "value"],
       printerAction: ["id", "operation"],
       disconnectErp: ["id"],
       tallyConnect: ["company", "companyGuid"],
@@ -50,6 +56,13 @@ function validateRequest(method, input = {}) {
     !["test", "remove"].includes(input.operation)
   )
     throw Error("Invalid printer action");
+  if (method === "printQueue" && !["pending", "history", "test"].includes(input.view))
+    throw Error("Invalid print view");
+  if (method === "printReview" && !["printed", "missing", "closed", "retryAll", "retryRemaining"].includes(input.operation))
+    throw Error("Invalid print review");
+  if (method === "printerEdit" && (!["name", "purpose"].includes(input.field) ||
+    (input.field === "purpose" && !["labels", "documents"].includes(input.value))))
+    throw Error("Invalid printer edit");
   return input;
 }
 // Only this fixed account-settings page can leave the sandbox, in the system browser.

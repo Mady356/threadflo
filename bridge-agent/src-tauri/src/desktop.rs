@@ -57,6 +57,21 @@ async fn dispatch(agent: &std::sync::Arc<Agent>, request: &Value) -> Result<Valu
         "unpair" => { agent.unpair().await; Ok(json!({"ok":true})) },
         "discover" => { agent.request_discovery(); Ok(json!({"ok":true})) },
         "workspace" => agent.cloud.desktop("read", &json!({})).await.map_err(|e| e.to_string()),
+        "printQueue" => {
+            let view = text("view")?;
+            if !["pending", "history", "test"].contains(&view.as_str()) { return Err("Unsupported print view".into()); }
+            agent.cloud.desktop("printQueue", &json!({"view":view,"cursor":text("cursor")?})).await.map_err(|e| e.to_string())
+        },
+        "printReview" => {
+            let operation = text("operation")?;
+            if !["printed", "missing", "closed", "retryAll", "retryRemaining"].contains(&operation.as_str()) { return Err("Unsupported print review".into()); }
+            agent.cloud.desktop("printReview", &json!({"id":text("id")?,"token":text("token")?,"operation":operation})).await.map_err(|e| e.to_string())
+        },
+        "printerEdit" => {
+            let field = text("field")?;
+            if !["name", "purpose"].contains(&field.as_str()) { return Err("Unsupported printer field".into()); }
+            agent.cloud.desktop("printerEdit", &json!({"id":text("id")?,"field":field,"value":text("value")?})).await.map_err(|e| e.to_string())
+        },
         "tallyReview" => {
             let payload = input["payload"].as_str().unwrap_or("{}");
             if payload.len()>6000 { return Err("Review payload too large".into()); }

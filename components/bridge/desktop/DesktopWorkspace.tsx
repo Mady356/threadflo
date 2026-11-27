@@ -1,26 +1,13 @@
 "use client";
-import { TallySetup } from "./TallySetup";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ShopImport } from "../ShopImport";
+import { BridgeAction, BridgeBrand, BridgeRow, ScreenTitle } from "./Chrome";
+import { PrintersWorkspace } from "./PrintersWorkspace";
+import { TallyPaymentAccounts } from "./TallyPaymentAccounts";
 import { TallyReview } from "./TallyReview";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import {
-  ArrowLeft,
-  BookOpenText,
-  Check,
-  FileText,
-  Plus,
-  Printer,
-  RefreshCw,
-  Search,
-  Settings,
-  X,
-} from "lucide-react";
+import { TallySetup } from "./TallySetup";
+import { ZohoWorkspace } from "./ZohoWorkspace";
 import {
   tallyCompanies,
   type DesktopAdapter,
@@ -31,47 +18,809 @@ import "../bridge.css";
 import "./desktop.css";
 
 const empty: Workspace = { printers: [], jobs: [], connections: [] };
-const filters = ["All", "Printing", "Completed", "Failed"] as const;
-const ActionError = createContext("");
-function TallyMark() {
-  return (
-    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-      <rect
-        x="1"
-        y="14"
-        width="8"
-        height="17"
-        rx="2"
-        fill="var(--br-brand-200)"
-        stroke="var(--br-brand-700)"
-      />
-      <rect
-        x="12"
-        y="2"
-        width="8"
-        height="29"
-        rx="2"
-        fill="var(--br-brand)"
-        stroke="var(--br-brand-700)"
-      />
-      <rect
-        x="23"
-        y="8"
-        width="8"
-        height="23"
-        rx="2"
-        fill="var(--br-brand-100)"
-        stroke="var(--br-brand-700)"
-      />
-    </svg>
+type Tally = Workspace["connections"][number];
+type Area = "printers" | "erp";
+type Screen =
+  | "home"
+  | "settings"
+  | "unpair"
+  | "zoho"
+  | "tally"
+  | "discover"
+  | "company"
+  | "setup"
+  | "setupHistory"
+  | "history"
+  | "activity"
+  | "disconnect"
+  | "payments";
+function needsAttention(tally: Tally) {
+  return Boolean(
+    tally.error ||
+    tally.pendingReview ||
+    tally.status === "needs_attention" ||
+    tally.deviceOnline === false,
   );
 }
-function group(status: string) {
-  return ["completed", "success"].includes(status)
-    ? "Completed"
-    : ["failed", "uncertain", "interrupted"].includes(status)
-      ? "Failed"
-      : "Printing";
+function tallyStatus(tally?: Tally) {
+  if (!tally) return "Not connected";
+  if (needsAttention(tally)) return "Needs attention";
+  if (!tally.setupComplete || tally.status === "pending_setup")
+    return "Setup incomplete";
+  if (tally.syncEnabled === false) return "Sync paused";
+  return tally.statusLabel || "Status unavailable";
+}
+
+export function DesktopWorkspace({
+  adapter,
+  initialTab = "printers",
+}: {
+  adapter: DesktopAdapter;
+  initialTab?: Area;
+}) {
+  const [area, setArea] = useState(initialTab);
+  const [screen, setScreen] = useState<Screen>("home");
+  const [status, setStatus] = useState<NativeStatus | null>(null);
+  const [data, setData] = useState<Workspace>(empty);
+  const [read, setRead] = useState(false);
+  const [readError, setReadError] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [pairScreen, setPairScreen] = useState<"welcome" | "code" | "done">(
+    "welcome",
+  );
+  const [code, setCode] = useState("");
+  const [connectionId, setConnectionId] = useState("");
+  const [companies, setCompanies] = useState<ReturnType<typeof tallyCompanies>>(
+    [],
+  );
+  const [company, setCompany] = useState("");
+  const [connectionNote, setConnectionNote] = useState("");
+  const mounted = useRef(false);
+  const working = useRef(false);
+  const activeRead = useRef<Promise<void> | null>(null);
+  const generation = useRef(0);
+
+  const refresh = useCallback((): Promise<void> => {
+    if (activeRead.current) return activeRead.current;
+    const request = (async () => {
+      try {
+        const next = await adapter.status();
+        if (!mounted.current) return;
+        setStatus(next);
+        if (next.paired) {
+          const workspace = await adapter.workspace();
+          if (!mounted.current) return;
+          setData(workspace);
+          setRead(true);
+        } else {
+          setData(empty);
+          setRead(false);
+        }
+        setReadError("");
+      } catch (e) {
+        if (mounted.current)
+          setReadError(e instanceof Error ? e.message : "Bridge unavailable.");
+      } finally {
+        activeRead.current = null;
+      }
+    })();
+    activeRead.current = request;
+    return request;
+  }, [adapter]);
+
+  const refreshAfterAction = useCallback(async () => {
+    await activeRead.current;
+    await refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    mounted.current = true;
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 10000);
+    return () => {
+      mounted.current = false;
+      window.clearInterval(timer);
+    };
+  }, [refresh]);
+
+  useEffect(() => {
+    if (!status?.initializing) return;
+    const timer = window.setInterval(() => void refresh(), 1000);
+    return () => window.clearInterval(timer);
+  }, [refresh, status?.initializing]);
+
+  const action = async (work: () => Promise<void>) => {
+    if (working.current) return;
+    working.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await work();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Bridge operation failed.");
+    } finally {
+      working.current = false;
+      setBusy(false);
+    }
+  };
+  const open = (target: Screen) => {
+    generation.current++;
+    setError("");
+    setScreen(target);
+  };
+  const goHome = () => open("home");
+  const navigate = (target: Area) => {
+    setArea(target);
+    goHome();
+  };
+  const tally = data.connections.find((row) => row.provider === "tally");
+  const activeId = connectionId || tally?.id || "";
+
+  const findTally = async () => {
+    open("discover");
+    setConnectionNote("");
+    const ticket = generation.current;
+    try {
+      const found = tallyCompanies((await adapter.tallyDiscover()).xml);
+      if (generation.current !== ticket) return;
+      if (!found.length)
+        throw Error(
+          "No identified companies are open. Open your company in TallyPrime and try again.",
+        );
+      if (tally) {
+        const guid =
+          tally.config.companyGuid || tally.config.expectedCompanyGuid;
+        const selected = found.find(
+          (row) => row.guid === guid && row.name === tally.config.company,
+        );
+        if (!selected)
+          throw Error(
+            "The saved company was not found. Open the same company in TallyPrime.",
+          );
+        setConnectionNote("The saved company responded.");
+        setScreen("tally");
+        await refreshAfterAction();
+        return;
+      }
+      setCompanies(found);
+      setCompany(found.length === 1 ? found[0].guid : "");
+      setScreen("company");
+    } catch (e) {
+      if (generation.current === ticket)
+        setError(e instanceof Error ? e.message : "TallyPrime is unavailable.");
+    }
+  };
+
+  if (
+    !status ||
+    status.initializing ||
+    !status.paired ||
+    pairScreen === "done"
+  ) {
+    return (
+      <div className="br-root bd-root bd-pair-root">
+        <BridgeBrand />
+        <main className="bd-pair-panel">
+          {!status || status.initializing ? (
+            <>
+              <h1>
+                {readError
+                  ? "Bridge couldn’t open"
+                  : "Opening Threadflo Bridge…"}
+              </h1>
+              {readError && (
+                <>
+                  <p role="alert">{readError}</p>
+                  <BridgeAction onClick={() => void refresh()}>
+                    Try again
+                  </BridgeAction>
+                </>
+              )}
+            </>
+          ) : pairScreen === "done" ? (
+            <>
+              <h1>Bridge connected</h1>
+              {status.businessName && <strong>{status.businessName}</strong>}
+              <p>This computer is paired with your workspace.</p>
+              <BridgeAction
+                role="primary"
+                className="bd-wide"
+                disabled={!status.paired}
+                onClick={() => {
+                  setPairScreen("welcome");
+                  navigate("printers");
+                }}
+              >
+                Done
+              </BridgeAction>
+            </>
+          ) : pairScreen === "welcome" ? (
+            <>
+              <h1>Set up this computer</h1>
+              <p>Connect this computer to your Threadflo workspace.</p>
+              <BridgeAction
+                role="primary"
+                className="bd-wide"
+                onClick={() => setPairScreen("code")}
+              >
+                Pair this computer
+              </BridgeAction>
+            </>
+          ) : (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void action(async () => {
+                  await adapter.pair(code, "Shop computer");
+                  setCode("");
+                  setPairScreen("done");
+                  await refreshAfterAction();
+                });
+              }}
+            >
+              <h1>Pair this computer</h1>
+              <p>
+                Enter the pairing code generated by your Threadflo workspace.
+              </p>
+              <label className="bd-field">
+                Pairing code
+                <input
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                  placeholder="TF - ___ - ___"
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={30}
+                  autoFocus
+                  required
+                  disabled={busy}
+                />
+              </label>
+              {error && (
+                <>
+                  <p role="alert" className="bd-warning">
+                    {/code|expired/i.test(error)
+                      ? "This code is invalid or expired."
+                      : error}
+                  </p>
+                  <p>Generate a new code from your workspace and try again.</p>
+                </>
+              )}
+              <div className="bd-actions">
+                <BridgeAction
+                  role="primary"
+                  type="submit"
+                  className="bd-wide"
+                  disabled={!code.trim() || busy || adapter.preview}
+                >
+                  {busy ? "Connecting…" : error ? "Try again" : "Connect"}
+                </BridgeAction>
+                <BridgeAction
+                  role="contextual"
+                  disabled={busy}
+                  onClick={() => {
+                    setError("");
+                    setCode("");
+                    setPairScreen("welcome");
+                  }}
+                >
+                  Back
+                </BridgeAction>
+              </div>
+              {!error && (
+                <p className="bd-muted">
+                  Ask a workspace administrator for a new code if needed.
+                </p>
+              )}
+            </form>
+          )}
+        </main>
+      </div>
+    );
+  }
+
+  let content;
+  switch (screen) {
+    case "settings":
+      content = (
+        <>
+          <ScreenTitle title="Bridge settings" back={goHome} />
+          <BridgeRow
+            title="Workspace"
+            detail={status.businessName || "Workspace name unavailable"}
+            status="Paired"
+          />
+          <BridgeRow
+            title="Device"
+            detail={status.deviceName || "This computer"}
+            status={status.online ? "Connected" : "Offline"}
+          />
+          <BridgeRow
+            title="Bridge version"
+            detail={`v${status.desktopVersion || status.version}`}
+            status="Installed"
+          />
+          <div className="bd-actions">
+            <BridgeAction
+              role="contextual"
+              disabled={adapter.preview}
+              onClick={() => open("unpair")}
+            >
+              Unpair this computer
+            </BridgeAction>
+          </div>
+          <p className="bd-muted">
+            Unpairing removes this device connection. Workspace records are
+            retained.
+          </p>
+          <details className="bd-diagnostic-detail">
+            <summary>Diagnostics & startup</summary>
+            <p>
+              Use the system tray to quit Bridge or change launch at Windows
+              login.
+            </p>
+            <BridgeDiagnostics status={status} tally={tally} />
+          </details>
+        </>
+      );
+      break;
+    case "unpair":
+      content = (
+        <>
+          <ScreenTitle
+            title="Unpair this computer"
+            back={() => open("settings")}
+          />
+          <h2>Unpair this Windows computer?</h2>
+          <p>Local printer and Tally work will stop on this device.</p>
+          <p>Workspace records and Zoho Books cloud sync are retained.</p>
+          <div className="bd-actions">
+            <BridgeAction
+              role="destructive"
+              disabled={busy}
+              onClick={() =>
+                void action(async () => {
+                  await adapter.unpair();
+                  setPairScreen("welcome");
+                  setConnectionId("");
+                  goHome();
+                  await refreshAfterAction();
+                })
+              }
+            >
+              Unpair
+            </BridgeAction>
+            <BridgeAction onClick={() => open("settings")}>Cancel</BridgeAction>
+          </div>
+        </>
+      );
+      break;
+    case "zoho":
+      content = <ZohoWorkspace back={goHome} status={data.zoho} />;
+      break;
+    case "discover":
+      content = (
+        <>
+          <ScreenTitle
+            title={error ? "TallyPrime not found" : "TallyPrime"}
+            back={() => open("tally")}
+          />
+          {error ? (
+            <>
+              <p>Open TallyPrime and the company you want to connect.</p>
+              <BridgeAction role="primary" onClick={() => void findTally()}>
+                Try again
+              </BridgeAction>
+              <details className="bd-diagnostic-detail">
+                <summary>View diagnostics</summary>
+                <p>{error}</p>
+              </details>
+            </>
+          ) : (
+            <p role="status">Finding TallyPrime on this computer…</p>
+          )}
+        </>
+      );
+      break;
+    case "company":
+      content = (
+        <>
+          <ScreenTitle title="Select company" back={() => open("tally")} />
+          <p className="bd-muted">
+            Choose the Tally company for this workspace.
+          </p>
+          <div
+            className="bd-radio-list"
+            role="radiogroup"
+            aria-label="Tally company"
+          >
+            {companies.map((row) => (
+              <label className="bd-row" key={row.guid}>
+                <span className="bd-row-copy">
+                  <strong>{row.name}</strong>
+                  <small>{row.year || "Company available in TallyPrime"}</small>
+                </span>
+                <span className="bd-row-status">
+                  {company === row.guid ? "Selected" : "Select"}
+                  <input
+                    type="radio"
+                    name="company"
+                    checked={company === row.guid}
+                    onChange={() => setCompany(row.guid)}
+                    disabled={busy}
+                  />
+                </span>
+              </label>
+            ))}
+          </div>
+          <div className="bd-actions">
+            <BridgeAction
+              role="primary"
+              className="bd-wide"
+              disabled={!company || busy}
+              onClick={() =>
+                void action(async () => {
+                  const chosen = companies.find((row) => row.guid === company);
+                  if (!chosen) return;
+                  const reply = (await adapter.tallyConnect(
+                    chosen.name,
+                    chosen.guid,
+                  )) as { id?: string };
+                  if (!reply?.id)
+                    throw Error(
+                      "The connection was not confirmed. Check ERP Connections before trying again.",
+                    );
+                  setConnectionId(reply.id);
+                  open("setup");
+                  await refreshAfterAction();
+                })
+              }
+            >
+              Continue
+            </BridgeAction>
+          </div>
+        </>
+      );
+      break;
+    case "tally":
+      content = (
+        <>
+          <ScreenTitle title="TallyPrime" back={goHome} />
+          {tally ? (
+            <>
+              <BridgeRow
+                title={needsAttention(tally) ? "Status" : "Connection"}
+                detail={String(
+                  tally.config.company || "Company awaiting verification",
+                )}
+                status={tallyStatus(tally)}
+              />
+              {needsAttention(tally) && (
+                <>
+                  <BridgeRow
+                    title="Company"
+                    detail={String(
+                      tally.config.company || "Company awaiting verification",
+                    )}
+                  />
+                  <h2>Check your connection</h2>
+                  <p>
+                    Open TallyPrime and the saved company, then test the
+                    connection.
+                  </p>
+                  <BridgeAction
+                    role="primary"
+                    className="bd-wide"
+                    onClick={() => void findTally()}
+                  >
+                    Test connection
+                  </BridgeAction>
+                </>
+              )}
+              {connectionNote && <p role="status">{connectionNote}</p>}
+              <BridgeRow
+                title="Accounting sync"
+                detail={
+                  tally.lastSyncAt
+                    ? `Last sync ${new Date(tally.lastSyncAt).toLocaleString()}`
+                    : "New transactions"
+                }
+                status={
+                  tally.syncEnabled
+                    ? "Active"
+                    : tally.syncEnabled === false
+                      ? "Paused"
+                      : "Setup incomplete"
+                }
+              />
+              <BridgeRow
+                title="Accounting setup"
+                detail={
+                  tally.pendingReview
+                    ? `${tally.pendingReview} records need review`
+                    : "Accounts and identity mappings"
+                }
+                status={tally.setupComplete ? "Manage" : "Continue setup"}
+                onClick={() => {
+                  setConnectionId(tally.id);
+                  open("setup");
+                }}
+              />
+              <BridgeRow
+                title="Payment accounts"
+                detail="Exact ledgers for payment methods"
+                status="Review"
+                onClick={() => open("payments")}
+              />
+              <BridgeRow
+                title="Historical records"
+                detail="Review source records and reconciliation"
+                status="View"
+                onClick={() => open("history")}
+              />
+              <BridgeRow
+                title="Sync activity"
+                detail="Inspect exports, receipts and issues"
+                status="View"
+                onClick={() => open("activity")}
+              />
+              <div className="bd-actions">
+                {tally.setupComplete && adapter.tallyReview && (
+                  <BridgeAction
+                    disabled={busy}
+                    onClick={() => {
+                      if (
+                        !window.confirm(
+                          tally.syncEnabled
+                            ? "Pause automatic sync for this paired store?"
+                            : "Enable automatic sync for this paired store?",
+                        )
+                      )
+                        return;
+                      void action(async () => {
+                        await adapter.tallyReview!(
+                          tally.id,
+                          "automation",
+                          JSON.stringify({
+                            enabled: !tally.syncEnabled,
+                            confirm: true,
+                          }),
+                        );
+                        await refreshAfterAction();
+                      });
+                    }}
+                  >
+                    {tally.syncEnabled ? "Pause sync" : "Enable sync"}
+                  </BridgeAction>
+                )}
+                <BridgeAction
+                  role="contextual"
+                  disabled={adapter.preview}
+                  onClick={() => open("disconnect")}
+                >
+                  Disconnect
+                </BridgeAction>
+              </div>
+            </>
+          ) : (
+            <>
+              <h2>Connect TallyPrime</h2>
+              <p>
+                Open TallyPrime on this computer and enable its HTTP service.
+              </p>
+              <BridgeAction
+                role="primary"
+                className="bd-wide"
+                disabled={adapter.preview}
+                onClick={() => void findTally()}
+              >
+                Test connection
+              </BridgeAction>
+              <p className="bd-muted">
+                Bridge searches on this computer using port 9000.
+              </p>
+            </>
+          )}
+        </>
+      );
+      break;
+    case "setup":
+      break;
+    case "payments":
+      content = tally && (
+        <>
+          <ScreenTitle title="Payment accounts" back={() => open("tally")} />
+          <TallyPaymentAccounts
+            adapter={adapter}
+            id={tally.id}
+            back={() => open("tally")}
+          />
+        </>
+      );
+      break;
+    case "setupHistory":
+    case "history":
+      content = activeId && (
+        <>
+          <ScreenTitle
+            title="Historical records"
+            back={() => open(screen === "setupHistory" ? "setup" : "tally")}
+          />
+          <ShopImport adapter={adapter} id={activeId} />
+        </>
+      );
+      break;
+    case "activity":
+      content = tally && (
+        <>
+          <ScreenTitle title="Sync activity" back={() => open("tally")} />
+          <BridgeAction
+            role="contextual"
+            disabled={busy || !adapter.tallyReview}
+            onClick={() =>
+              void action(async () => {
+                await adapter.tallyReview!(tally.id, "sync", "{}");
+                setConnectionNote("Sync requested.");
+              })
+            }
+          >
+            Sync now
+          </BridgeAction>
+          {connectionNote && <p role="status">{connectionNote}</p>}
+          <TallyReview adapter={adapter} id={tally.id} showShop={false} />
+        </>
+      );
+      break;
+    case "disconnect":
+      content = tally && (
+        <>
+          <ScreenTitle
+            title="Disconnect TallyPrime"
+            back={() => open("tally")}
+          />
+          <h2>Disconnect {String(tally.config.company || "this company")}?</h2>
+          <p>
+            Automatic sync will stop. Existing records and mappings are
+            retained.
+          </p>
+          <div className="bd-actions">
+            <BridgeAction
+              role="destructive"
+              disabled={busy}
+              onClick={() =>
+                void action(async () => {
+                  await adapter.disconnectErp(tally.id);
+                  setConnectionId("");
+                  goHome();
+                  await refreshAfterAction();
+                })
+              }
+            >
+              Disconnect
+            </BridgeAction>
+            <BridgeAction onClick={() => open("tally")}>Cancel</BridgeAction>
+          </div>
+        </>
+      );
+      break;
+    case "home":
+      content =
+        area === "erp" ? (
+          <>
+            <ScreenTitle title="ERP Connections" />
+            <p className="bd-muted">
+              Connect the accounting system for this workspace.
+            </p>
+            <BridgeRow
+              title="TallyPrime"
+              detail={
+                tally
+                  ? String(tally.config.company || "")
+                  : read
+                    ? "Not connected"
+                    : "Checking status"
+              }
+              status={tally ? tallyStatus(tally) : "Connect"}
+              onClick={() => {
+                setConnectionNote("");
+                open("tally");
+              }}
+            />
+            <BridgeRow
+              title="Zoho Books"
+              detail={data.zoho?.company || "Cloud accounting"}
+              status={data.zoho?.sync || data.zoho?.label || "Open"}
+              onClick={() => open("zoho")}
+            />
+          </>
+        ) : (
+          <PrintersWorkspace
+            adapter={adapter}
+            data={data}
+            status={status}
+            refresh={refreshAfterAction}
+          />
+        );
+      break;
+  }
+
+  return (
+    <div className="br-root bd-root">
+      <aside className="bd-side">
+        <BridgeBrand />
+        <nav aria-label="Bridge navigation">
+          <button
+            aria-current={area === "printers" ? "page" : undefined}
+            onClick={() => navigate("printers")}
+          >
+            Printers &amp; Queue
+          </button>
+          <button
+            aria-current={area === "erp" ? "page" : undefined}
+            onClick={() => navigate("erp")}
+          >
+            ERP Connections
+          </button>
+        </nav>
+        <footer>
+          <span>
+            <i className={status.online ? "online" : ""} />
+            {adapter.preview
+              ? "Internal preview"
+              : status.online
+                ? "Bridge connected"
+                : "Bridge offline"}
+          </span>
+          <div>
+            <small>v{status.desktopVersion || status.version}</small>
+            <button
+              aria-label="Bridge settings"
+              onClick={() => open("settings")}
+            >
+              Settings
+            </button>
+          </div>
+        </footer>
+      </aside>
+      <main className="bd-content">
+        {adapter.preview && (
+          <p className="bd-muted">
+            {adapter.previewLabel || "Development preview"}
+          </p>
+        )}
+        {readError && (
+          <p role="alert" className="bd-error-text">
+            Could not refresh workspace data.{" "}
+            <button onClick={() => void refresh()}>Retry</button>
+          </p>
+        )}
+        {error && screen !== "discover" && (
+          <p role="alert" className="bd-error-text">
+            {error}
+          </p>
+        )}
+        <div className="bd-screen">
+          {activeId && (screen === "setup" || screen === "setupHistory") && (
+            <div hidden={screen === "setupHistory"}>
+              <TallySetup
+                key={activeId}
+                adapter={adapter}
+                id={activeId}
+                finishLater={() => open("tally")}
+                history={() => open("setupHistory")}
+                done={() => {
+                  open("tally");
+                  void refreshAfterAction();
+                }}
+              />
+            </div>
+          )}
+          {content}
+        </div>
+      </main>
+    </div>
+  );
 }
 
 function environmentLabel(server?: string) {
@@ -97,937 +846,82 @@ function serverLabel(server?: string) {
   }
 }
 
-function Dialog({
-  title,
-  children,
-  close,
+function BridgeDiagnostics({
+  status,
+  tally,
 }: {
-  title: string;
-  children: React.ReactNode;
-  close(): void;
+  status: NativeStatus;
+  tally?: Tally;
 }) {
-  const error = useContext(ActionError);
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    d?.showModal();
-    return () => d?.close();
-  }, []);
   return (
-    <dialog
-      ref={ref}
-      aria-label={title}
-      className="bd-dialog"
-      onCancel={(event) => {
-        event.preventDefault();
-        close();
-      }}
-    >
-      <header>
-        <h2>{title}</h2>
-        <button aria-label="Close dialog" onClick={close}>
-          <X size={19} />
-        </button>
-      </header>
-      {error && (
-        <p role="alert" className="bd-error-text">
-          {error}
-        </p>
-      )}
-      {children}
-    </dialog>
-  );
-}
-
-/** Shared renderer: packaged locally by Electron and used unchanged by the internal preview. */
-export function DesktopWorkspace({
-  adapter,
-  initialTab = "printers",
-}: {
-  adapter: DesktopAdapter;
-  initialTab?: "printers" | "erp";
-}) {
-  const [tab, setTab] = useState<"printers" | "erp">(initialTab);
-  const [status, setStatus] = useState<NativeStatus | null>(null),
-    [data, setData] = useState<Workspace>(empty);
-  const [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  const [modal, setModal] = useState<"printer" | "settings" | "erp" | null>(
-    null,
-  );
-  const [filter, setFilter] = useState<(typeof filters)[number]>("All"),
-    [query, setQuery] = useState("");
-  const [selected, setSelected] = useState(""),
-    [purpose, setPurpose] = useState("labels");
-  const [code, setCode] = useState(""),
-    [pairSuccess, setPairSuccess] = useState(false);
-  const [connectionId, setConnectionId] = useState("");
-  const [stage, setStage] = useState<0 | 1 | 2 | 3>(0),
-    [companies, setCompanies] = useState<
-      { name: string; guid: string; year?: string }[]
-    >([]),
-    [company, setCompany] = useState("");
-  const live = useRef(true),
-    loading = useRef(false),
-    discovery = useRef(0);
-  const refresh = useCallback(async () => {
-    if (loading.current) return;
-    loading.current = true;
-    try {
-      const next = await adapter.status();
-      if (!live.current) return;
-      setStatus(next);
-      if (next.paired) {
-        const w = await adapter.workspace();
-        if (live.current) setData(w);
-      } else setData(empty);
-    } catch (e) {
-      if (live.current)
-        setError(e instanceof Error ? e.message : "Bridge unavailable");
-    } finally {
-      loading.current = false;
-    }
-  }, [adapter]);
-  useEffect(() => {
-    live.current = true;
-    void refresh();
-    const timer = setInterval(() => void refresh(), 10_000);
-    return () => {
-      live.current = false;
-      clearInterval(timer);
-    };
-  }, [refresh]);
-  useEffect(() => {
-    if (!status?.initializing) return;
-    const timer = setInterval(() => void refresh(), 1000);
-    return () => clearInterval(timer);
-  }, [status?.initializing, refresh]);
-  const action = async (work: () => Promise<unknown>, done?: () => void) => {
-    setBusy(true);
-    setError("");
-    try {
-      await work();
-      if (live.current) {
-        done?.();
-        void refresh();
-      }
-    } catch (e) {
-      if (live.current)
-        setError(e instanceof Error ? e.message : "Action failed");
-    } finally {
-      if (live.current) setBusy(false);
-    }
-  };
-  const findTally = async () => {
-    const generation = ++discovery.current;
-    setStage(1);
-    setError("");
-    setCompanies([]);
-    setCompany("");
-    try {
-      const reply = await adapter.tallyDiscover();
-      if (!live.current || generation !== discovery.current) return;
-      const found = tallyCompanies(reply.xml);
-      if (!found.length)
-        throw Error(
-          "No identified companies are open. Open a company in TallyPrime and retry.",
-        );
-      setCompanies(found);
-      if (found.length === 1) setCompany(found[0].guid);
-      setStage(2);
-    } catch (e) {
-      if (live.current && generation === discovery.current)
-        setError(e instanceof Error ? e.message : "Tally unavailable");
-    }
-  };
-  const openPrinter = () => {
-    if (!status?.paired) {
-      return;
-    }
-    setModal("printer");
-    setSelected("");
-    void action(() => adapter.discover());
-  };
-  const navigate = (next: "printers" | "erp") => {
-    const start = performance.now();
-    setTab(next);
-    requestAnimationFrame(() =>
-      console.info(
-        "bridge_navigation_ms",
-        Math.round(performance.now() - start),
-      ),
-    );
-  };
-  const jobs = data.jobs.filter(
-    (j) =>
-      (filter === "All" || group(j.rawStatus) === filter) &&
-      `${j.title} ${j.subtitle}`.toLowerCase().includes(query.toLowerCase()),
-  );
-  const tally = data.connections.find((c) => c.provider === "tally");
-  if (!status || status.initializing || !status.paired || pairSuccess)
-    return (
-      <div className="br-root bd-pair-root">
-        <div className="bd-pair-brand">
-          <span className="br-wordmark">
-            thread<span>flo</span>
-          </span>
-          <span className="br-wordmark-sub">BRIDGE</span>
+    <>
+      <dl className="bd-diagnostics" aria-label="Bridge diagnostics">
+        <div>
+          <dt>Bridge desktop version</dt>
+          <dd>{status?.desktopVersion || "Unavailable"}</dd>
         </div>
-        <main className="bd-pair-panel">
-          {!status || status.initializing ? (
-            <>
-              <RefreshCw className="bd-spin" size={28} />
-              <h1>Opening Threadflo Bridge…</h1>
-              {error && <p role="alert">Bridge couldn’t open. Try again.</p>}
-            </>
-          ) : pairSuccess ? (
-            <>
-              <span className="bd-pair-check">
-                <Check size={34} />
-              </span>
-              <h1>Computer connected</h1>
-              <p>This computer is now linked to Threadflo.</p>
-              <button
-                className="br-btn primary"
-                onClick={() => {
-                  setPairSuccess(false);
-                  setTab("erp");
-                }}
-              >
-                Continue
-              </button>
-            </>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void action(
-                  () => adapter.pair(code, "Shop computer"),
-                  () => {
-                    setCode("");
-                    setPairSuccess(true);
-                  },
-                );
-              }}
-            >
-              <h1>Connect this computer</h1>
-              <p>Enter the pairing code from Threadflo.</p>
-              <label className="bd-field">
-                Pairing code
-                <input
-                  autoFocus
-                  placeholder="TF - ___ - ___"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  maxLength={30}
-                  autoComplete="off"
-                  spellCheck={false}
-                  disabled={busy}
-                  required
-                />
-              </label>
-              {error && (
-                <div className="bd-pair-error" role="alert">
-                  <p>
-                    We couldn’t connect this computer. Check the code and try
-                    again.
-                  </p>
-                  <details>
-                    <summary>View diagnostics</summary>
-                    <p>{error}</p>
-                  </details>
-                </div>
+        <div>
+          <dt>Native engine version</dt>
+          <dd>{status?.version || "Unavailable"}</dd>
+        </div>
+        <div>
+          <dt>Threadflo environment</dt>
+          <dd>{environmentLabel(status?.server)}</dd>
+        </div>
+        <div>
+          <dt>Threadflo server</dt>
+          <dd>{serverLabel(status?.server)}</dd>
+        </div>
+        <div>
+          <dt>Paired device ID</dt>
+          <dd>{status?.deviceId || "Not paired"}</dd>
+        </div>
+        <div>
+          <dt>Windows version</dt>
+          <dd>{status?.osVersion || "Unavailable"}</dd>
+        </div>
+        <div>
+          <dt>TallyPrime</dt>
+          <dd>
+            {status?.tallyReachable === true
+              ? status.tallyStatusCode === "tally_company_mismatch"
+                ? "Reachable · company GUID mismatch"
+                : "Reachable"
+              : status?.tallyReachable === false
+                ? "Unreachable"
+                : tally
+                  ? "Awaiting native check"
+                  : "Not configured"}
+          </dd>
+        </div>
+        <div>
+          <dt>Selected Tally company</dt>
+          <dd>
+            {status?.tallyCompany ||
+              String(tally?.config.company || "Not selected")}
+          </dd>
+        </div>
+        <div>
+          <dt>Selected company GUID</dt>
+          <dd>
+            {status?.tallyCompanyGuid ||
+              String(
+                tally?.config.companyGuid ||
+                  tally?.config.expectedCompanyGuid ||
+                  "Not verified",
               )}
-              <button
-                className="br-btn primary"
-                type="submit"
-                disabled={!code.trim() || busy || adapter.preview}
-              >
-                {busy ? "Connecting…" : "Connect"}
-              </button>
-            </form>
-          )}
-        </main>
-      </div>
-    );
-  return (
-    <ActionError.Provider value={error}>
-      <div className="br-root bd-root">
-        <aside className="bd-side">
-          <div>
-            <span className="br-wordmark">
-              thread<span>flo</span>
-            </span>
-            <span className="br-wordmark-sub">BRIDGE</span>
-          </div>
-          <nav aria-label="Bridge navigation">
-            <button
-              aria-current={tab === "printers" ? "page" : undefined}
-              onClick={() => navigate("printers")}
-            >
-              <Printer />
-              Printers &amp; Queue
-            </button>
-            <button
-              aria-current={tab === "erp" ? "page" : undefined}
-              onClick={() => navigate("erp")}
-            >
-              <BookOpenText />
-              ERP Connections
-            </button>
-          </nav>
-          <footer>
-            <span>
-              <i className={status?.online ? "online" : ""} />
-              {adapter.preview
-                ? "Internal preview"
-                : status?.online
-                  ? "Bridge connected"
-                  : status?.paired
-                    ? "Bridge offline"
-                    : "Not registered"}
-            </span>
-            <div>
-              <small>v{status?.desktopVersion || "0.2.0"}</small>
-              <button
-                aria-label="Bridge settings"
-                onClick={() => setModal("settings")}
-              >
-                <Settings size={15} />
-              </button>
-            </div>
-          </footer>
-        </aside>
-        <main className="bd-content">
-          {adapter.preview && (
-            <p className="bd-preview">
-              {adapter.previewLabel ||
-                "Internal development preview · native hardware unavailable · no simulated connections"}
-            </p>
-          )}
-          {error && !stage && (
-            <div role="alert" className="bd-error">
-              {tab === "erp" ? (
-                <div>
-                  <p>
-                    We couldn’t update the TallyPrime connection. Try again.
-                  </p>
-                  <details className="bd-diagnostic-detail">
-                    <summary>View diagnostics</summary>
-                    <p>{error}</p>
-                  </details>
-                </div>
-              ) : (
-                error
-              )}
-              <button aria-label="Dismiss error" onClick={() => setError("")}>
-                <X size={16} />
-              </button>
-            </div>
-          )}
-          {status?.initializing && (
-            <p role="status" className="bd-preview">
-              {status.lastError}
-            </p>
-          )}
-          {tab === "printers" ? (
-            <>
-              <header className="bd-heading">
-                <div>
-                  <h1>Printers &amp; Queue</h1>
-                  <p>Choose a printer and view print jobs from Threadflo.</p>
-                </div>
-                <button className="br-btn" onClick={openPrinter}>
-                  <Plus />
-                  Add printer
-                </button>
-              </header>
-              {data.printers.length ? (
-                <div className="bd-printers">
-                  {data.printers.map((p) => (
-                    <article className="bd-printer" key={p.id}>
-                      <Printer size={36} />
-                      <div>
-                        <strong>{p.name}</strong>
-                        <p>
-                          {p.systemName} · {p.purposeLabel}
-                        </p>
-                        {p.statusDetail && <p>{p.statusDetail}</p>}
-                      </div>
-                      <span className={`bd-status ${p.online ? "good" : ""}`}>
-                        {p.online ? "Connected" : p.statusLabel}
-                      </span>
-                      <details className="bd-context">
-                        <summary aria-label={`Actions for ${p.name}`}>
-                          ⋮
-                        </summary>
-                        <div>
-                          <button
-                            disabled={busy}
-                            onClick={() => {
-                              if (
-                                window.confirm(
-                                  "Send one physical test print to this printer?",
-                                )
-                              )
-                                void action(() =>
-                                  adapter.printerAction(p.id, "test"),
-                                );
-                            }}
-                          >
-                            Test print
-                          </button>
-                          <button onClick={openPrinter}>Add replacement</button>
-                          <button
-                            disabled={busy}
-                            onClick={() => {
-                              if (
-                                window.confirm(
-                                  "Remove this printer? Waiting jobs for it will be cancelled.",
-                                )
-                              )
-                                void action(() =>
-                                  adapter.printerAction(p.id, "remove"),
-                                );
-                            }}
-                          >
-                            Remove printer
-                          </button>
-                        </div>
-                      </details>
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                <section className="bd-empty-printer">
-                  <Printer size={44} />
-                  <h2>No printer connected</h2>
-                  <p>
-                    Select a printer installed on this computer to start
-                    <br /> printing labels, job slips and invoices.
-                  </p>
-                  <button className="br-btn primary" onClick={openPrinter}>
-                    <Plus />
-                    Add printer
-                  </button>
-                </section>
-              )}
-              <section className="bd-queue">
-                <header>
-                  <h2>Print queue</h2>
-                  <label className="bd-search">
-                    <Search size={18} />
-                    <input
-                      aria-label="Search print queue"
-                      placeholder="Search queue"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                    />
-                  </label>
-                </header>
-                <div
-                  className="bd-tabs"
-                  role="tablist"
-                  aria-label="Queue status"
-                >
-                  {filters.map((f) => (
-                    <button
-                      key={f}
-                      role="tab"
-                      aria-selected={f === filter}
-                      onClick={() => setFilter(f)}
-                    >
-                      {f}{" "}
-                      <span>
-                        {
-                          data.jobs.filter(
-                            (j) => f === "All" || group(j.rawStatus) === f,
-                          ).length
-                        }
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                {jobs.length ? (
-                  jobs.map((j) => (
-                    <article className="bd-job" key={j.id}>
-                      <FileText />
-                      <div>
-                        <strong>{j.title}</strong>
-                        <p>
-                          {j.subtitle} ·{" "}
-                          {new Date(j.startedAt).toLocaleString()}
-                        </p>
-                        {j.error && (
-                          <p className="bd-error-text">
-                            {j.error.title}: {j.error.body}
-                          </p>
-                        )}
-                      </div>
-                      <span
-                        className={`bd-status ${group(j.rawStatus) === "Completed" ? "good" : ""}`}
-                      >
-                        {j.rawStatus === "completed"
-                          ? "OS queue accepted"
-                          : j.status}
-                      </span>
-                    </article>
-                  ))
-                ) : (
-                  <div className="bd-empty-queue">
-                    <FileText size={42} />
-                    <h3>
-                      {query || filter !== "All"
-                        ? "No matching jobs"
-                        : "No jobs in queue"}
-                    </h3>
-                    <p>
-                      Jobs from Threadflo will appear here automatically
-                      <br /> once a printer is connected.
-                    </p>
-                  </div>
-                )}
-                <p className="bd-caption">
-                  OS queue acceptance does not confirm physical output.
-                  Uncertain batches require review before reprinting.
-                </p>
-              </section>
-            </>
-          ) : stage ? (
-            <>
-              <button
-                className="bd-back"
-                aria-label="Back to ERP connections"
-                onClick={() => {
-                  discovery.current++;
-                  setStage(0);
-                  setError("");
-                }}
-              >
-                <ArrowLeft size={18} /> ERP Connections
-              </button>
-              {stage === 1 ? (
-                <section className="bd-setup">
-                  <h1>
-                    {error ? "TallyPrime not found" : "Connect TallyPrime"}
-                  </h1>
-                  <p>
-                    {error
-                      ? "Open TallyPrime and try again."
-                      : "Finding TallyPrime on this computer…"}
-                  </p>
-                  {!error && (
-                    <div className="bd-discovery" role="status">
-                      <RefreshCw className="bd-spin" size={32} />
-                      <span>Searching…</span>
-                    </div>
-                  )}
-                  {error && (
-                    <>
-                      <button
-                        className="br-btn primary"
-                        onClick={() => void findTally()}
-                      >
-                        Retry
-                      </button>
-                      <details className="bd-diagnostic-detail">
-                        <summary>View diagnostics</summary>
-                        <p>{error}</p>
-                      </details>
-                    </>
-                  )}
-                </section>
-              ) : stage === 2 ? (
-                <section className="bd-setup">
-                  <h1>Select Tally company</h1>
-                  <div className="bd-options bd-companies">
-                    {companies.map((c) => (
-                      <label key={c.guid}>
-                        <input
-                          type="radio"
-                          name="company"
-                          checked={company === c.guid}
-                          onChange={() => setCompany(c.guid)}
-                          disabled={busy}
-                        />
-                        <span>
-                          <strong>{c.name}</strong>
-                          {c.year && <small>{c.year}</small>}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                  {error && (
-                    <div role="alert">
-                      <p>TallyPrime setup isn’t complete. Try again.</p>
-                      <details className="bd-diagnostic-detail">
-                        <summary>View diagnostics</summary>
-                        <p>{error}</p>
-                      </details>
-                    </div>
-                  )}
-                  <div className="bd-actions">
-                    <button
-                      className="br-btn primary"
-                      disabled={!company || busy || !status?.paired}
-                      onClick={() => {
-                        const c = companies.find((c) => c.guid === company)!;
-                        void action(async () => {
-                          const reply = (await adapter.tallyConnect(
-                            c.name,
-                            c.guid,
-                          )) as { id?: string };
-                          if (!reply?.id)
-                            throw Error(
-                              "Tally connection was not confirmed. Refresh ERP Connections before trying again.",
-                            );
-                          setConnectionId(reply.id);
-                          setStage(3);
-                        });
-                      }}
-                    >
-                      {busy ? "Connecting…" : "Continue"}
-                    </button>
-                  </div>
-                </section>
-              ) : (
-                <TallySetup
-                  key={connectionId}
-                  adapter={adapter}
-                  id={connectionId}
-                  done={() => {
-                    setStage(0);
-                    void refresh();
-                  }}
-                />
-              )}
-            </>
-          ) : (
-            <>
-              <header className="bd-heading">
-                <h1>ERP Connections</h1>
-              </header>
-              <div className="bd-erp-list">
-                <article className="bd-erp">
-                  <TallyMark />
-                  <div>
-                    <strong>TallyPrime</strong>
-                    <p
-                      className={`bd-connection-status ${tally?.setupComplete && !tally.error && !tally.pendingReview ? "good" : tally ? "attention" : ""}`}
-                    >
-                      {tally ? (
-                        <>
-                          <i />
-                          {tally.pendingReview || tally.error
-                            ? "Needs attention"
-                            : tally.setupComplete
-                              ? "Connected"
-                              : "Setup incomplete"}
-                        </>
-                      ) : (
-                        "Not connected"
-                      )}
-                    </p>
-                    {tally && <p>{String(tally.config.company || "")}</p>}
-                    {Boolean(tally?.pendingReview) && (
-                      <p>{tally!.pendingReview} records need review</p>
-                    )}
-                  </div>
-                  {tally ? (
-                    <>
-                      {(!tally.setupComplete ||
-                        Boolean(tally.pendingReview)) && (
-                        <button
-                          className="br-btn primary"
-                          disabled={busy}
-                          onClick={() => {
-                            setConnectionId(tally.id);
-                            setStage(3);
-                          }}
-                        >
-                          {tally.pendingReview ? "Review" : "Continue setup"}
-                        </button>
-                      )}
-                      <details className="bd-context">
-                        <summary aria-label="TallyPrime actions">⋮</summary>
-                        <div>
-                          <button
-                            disabled={busy}
-                            onClick={() =>
-                              void action(() =>
-                                adapter.tallyReview!(tally.id, "sync", "{}"),
-                              )
-                            }
-                          >
-                            Sync now
-                          </button>
-                          <button
-                            onClick={() => {
-                              setConnectionId(tally.id);
-                              setStage(3);
-                            }}
-                          >
-                            Review issues
-                          </button>
-                          <button onClick={() => setModal("erp")}>
-                            Connection details
-                          </button>
-                          <button
-                            disabled={busy}
-                            onClick={() => {
-                              if (
-                                window.confirm(
-                                  "Disconnect this Tally company? Historical mappings are retained.",
-                                )
-                              )
-                                void action(() =>
-                                  adapter.disconnectErp(tally.id),
-                                );
-                            }}
-                          >
-                            Disconnect
-                          </button>
-                        </div>
-                      </details>
-                    </>
-                  ) : (
-                    <button
-                      className="br-btn primary"
-                      disabled={busy}
-                      onClick={() => void findTally()}
-                    >
-                      Connect
-                    </button>
-                  )}
-                </article>
-              </div>
-              <article className="br-card pad" style={{ marginTop: 16 }}>
-                <h2 className="br-h2">Zoho Books</h2>
-                <p>Cloud accounting · managed in Threadflo Bridge settings.</p>
-                <a
-                  className="br-btn"
-                  href="https://app.threadflo.in/more/settings/bridge/zoho"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Connect or manage Zoho Books
-                </a>
-              </article>
-            </>
-          )}
-        </main>
-        {modal === "erp" && tally && (
-          <Dialog title="TallyPrime connection" close={() => setModal(null)}>
-            <p>
-              {String(tally.config.company || "Company not verified")} ·{" "}
-              {tally.statusLabel}
-            </p>
-            <details className="bd-diagnostic-detail">
-              <summary>Diagnostics &amp; reconciliation</summary>
-              <TallyReview adapter={adapter} id={tally.id} />
-              <p>
-                Company identity:{" "}
-                {String(
-                  tally.config.companyGuid ||
-                    tally.config.expectedCompanyGuid ||
-                    "Pending",
-                )}
-              </p>
-              <p>
-                {tally.error?.body ||
-                  "Background processing is automatic. Connection health alone does not verify accounting writes. Incoming receipts require verified allocations before application."}
-              </p>
-            </details>
-            <footer>
-              <button
-                className="br-btn"
-                disabled={busy}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      "Disconnect this Tally company? Historical mappings are retained.",
-                    )
-                  )
-                    void action(
-                      () => adapter.disconnectErp(tally.id),
-                      () => setModal(null),
-                    );
-                }}
-              >
-                Disconnect
-              </button>
-              <button className="br-btn" onClick={() => setModal(null)}>
-                Close
-              </button>
-            </footer>
-          </Dialog>
-        )}
-        {modal === "printer" && (
-          <Dialog title="Add printer" close={() => setModal(null)}>
-            <div className="bd-modal-sub">
-              <p>Select a printer installed on this computer.</p>
-              <button
-                aria-label="Refresh installed printers"
-                disabled={busy}
-                onClick={() => void action(() => adapter.discover())}
-              >
-                <RefreshCw size={18} />
-              </button>
-            </div>
-            <div className="bd-options">
-              {status?.printers.map((p) => (
-                <label key={p.systemName}>
-                  <input
-                    type="radio"
-                    name="printer"
-                    checked={selected === p.systemName}
-                    onChange={() => setSelected(p.systemName)}
-                  />
-                  <span>
-                    <strong>{p.systemName}</strong>
-                    <small>{p.driver || p.status}</small>
-                  </span>
-                </label>
-              ))}
-              {!status?.printers.length && (
-                <p>
-                  No installed printers reported yet. Refresh or check your
-                  operating system’s printer settings.
-                </p>
-              )}
-            </div>
-            <label className="bd-purpose">
-              Used for
-              <select
-                value={purpose}
-                onChange={(e) => setPurpose(e.target.value)}
-              >
-                <option value="labels">Product labels</option>
-                <option value="documents">Documents (A4/A5)</option>
-              </select>
-            </label>
-            <footer>
-              <button className="br-btn" onClick={() => setModal(null)}>
-                Cancel
-              </button>
-              <button
-                className="br-btn primary"
-                disabled={!selected || busy}
-                onClick={() =>
-                  void action(
-                    () => adapter.addPrinter(selected, purpose),
-                    () => setModal(null),
-                  )
-                }
-              >
-                Add printer
-              </button>
-            </footer>
-          </Dialog>
-        )}
-        {modal === "settings" && (
-          <Dialog title="Bridge settings" close={() => setModal(null)}>
-            <p>
-              {status?.deviceName || "This computer"} ·{" "}
-              {status?.businessName ||
-                (status?.paired
-                  ? "Paired · business name unavailable"
-                  : "Not paired")}
-            </p>
-            <p>
-              Closing the window keeps the engine running. Use the system tray
-              to quit or configure launch at Windows login. Printing cannot
-              continue while the computer is shut down.
-            </p>
-            <dl className="bd-diagnostics" aria-label="Bridge diagnostics">
-              <div>
-                <dt>Bridge desktop version</dt>
-                <dd>{status?.desktopVersion || "Unavailable"}</dd>
-              </div>
-              <div>
-                <dt>Native engine version</dt>
-                <dd>{status?.version || "Unavailable"}</dd>
-              </div>
-              <div>
-                <dt>Threadflo environment</dt>
-                <dd>{environmentLabel(status?.server)}</dd>
-              </div>
-              <div>
-                <dt>Threadflo server</dt>
-                <dd>{serverLabel(status?.server)}</dd>
-              </div>
-              <div>
-                <dt>Paired device ID</dt>
-                <dd>{status?.deviceId || "Not paired"}</dd>
-              </div>
-              <div>
-                <dt>Windows version</dt>
-                <dd>{status?.osVersion || "Unavailable"}</dd>
-              </div>
-              <div>
-                <dt>TallyPrime</dt>
-                <dd>
-                  {status?.tallyReachable === true
-                    ? status.tallyStatusCode === "tally_company_mismatch"
-                      ? "Reachable · company GUID mismatch"
-                      : "Reachable"
-                    : status?.tallyReachable === false
-                      ? "Unreachable"
-                      : tally
-                        ? "Awaiting native check"
-                        : "Not configured"}
-                </dd>
-              </div>
-              <div>
-                <dt>Selected Tally company</dt>
-                <dd>
-                  {status?.tallyCompany ||
-                    String(tally?.config.company || "Not selected")}
-                </dd>
-              </div>
-              <div>
-                <dt>Selected company GUID</dt>
-                <dd>
-                  {status?.tallyCompanyGuid ||
-                    String(
-                      tally?.config.companyGuid ||
-                        tally?.config.expectedCompanyGuid ||
-                        "Not verified",
-                    )}
-                </dd>
-              </div>
-              <div>
-                <dt>Last successful heartbeat</dt>
-                <dd>
-                  {status?.lastContact
-                    ? new Date(status.lastContact * 1000).toLocaleString()
-                    : "None"}
-                </dd>
-              </div>
-            </dl>
-            {status?.lastError && <p>{status.lastError}</p>}
-            <footer>
-              <button
-                className="br-btn"
-                disabled={!status?.paired || busy}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      "Disconnect this computer? Pending work will remain in Threadflo.",
-                    )
-                  )
-                    void action(
-                      () => adapter.unpair(),
-                      () => setModal(null),
-                    );
-                }}
-              >
-                Disconnect device
-              </button>
-            </footer>
-          </Dialog>
-        )}
-      </div>
-    </ActionError.Provider>
+          </dd>
+        </div>
+        <div>
+          <dt>Last successful heartbeat</dt>
+          <dd>
+            {status?.lastContact
+              ? new Date(status.lastContact * 1000).toLocaleString()
+              : "None"}
+          </dd>
+        </div>
+      </dl>
+      {status?.lastError && <p>{status.lastError}</p>}
+    </>
   );
 }

@@ -5,8 +5,14 @@ import { ConnectionRows, useMoreConnections } from "./MoreConnections";
 import { Button } from "./ui";
 export function Connections() {
   const connections = useMoreConnections();
+  const accounting = connections.rows.filter((row) =>
+    ["tally", "zoho_books"].includes(row.provider),
+  );
+  const other = connections.rows.filter(
+    (row) => !["tally", "zoho_books"].includes(row.provider),
+  );
   return (
-    <MoreSurface title="Connections">
+    <MoreSurface title="Connections" node="2910:9713">
       <div>
         {connections.loading ? (
           <p role="status">Checking connections…</p>
@@ -16,7 +22,22 @@ export function Connections() {
             <Button onClick={connections.retry}>Retry</Button>
           </div>
         ) : connections.rows.length ? (
-          <ConnectionRows rows={connections.rows} back="/more/integrations" />
+          <>
+            {accounting.length > 0 && (
+              <section aria-label="Accounting connections">
+                <h2 className="more-section-label">
+                  Accounting managed in Bridge
+                </h2>
+                <ConnectionRows rows={accounting} back="/more/integrations" />
+              </section>
+            )}
+            {other.length > 0 && (
+              <section aria-label="Other connections">
+                <h2 className="more-section-label">Other connections</h2>
+                <ConnectionRows rows={other} back="/more/integrations" />
+              </section>
+            )}
+          </>
         ) : (
           <p>No connections configured.</p>
         )}

@@ -12,7 +12,7 @@ type State = {
   mappings:{kind:string;local_key:string;remote_value:string}[];
 };
 type Sale = {id:string;revision:number;customer:string;date:string;total:number;paid:number};
-export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
+export function TallyReview({adapter,id,showShop=true}:{adapter:DesktopAdapter;id:string;showShop?:boolean}) {
   const [state,setState] = useState<State|null>(null), [error,setError] = useState(""), [busy,setBusy] = useState(false);
   const [record,setRecord] = useState<SourceRecord|null>(null), [query,setQuery] = useState(""), [choices,setChoices] = useState<{id:string;name:string}[]>([]);
   const [decision,setDecision] = useState<"linked"|"excluded">("linked"), [note,setNote] = useState("");
@@ -50,7 +50,7 @@ export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
     confirm(message,"identity",{action:"review",recordId:record.id,decision,canonicalId:decision==="linked"?choice!.id:null,note:note.trim()});
   }
   return <section className="bd-review" aria-label="Tally reconciliation">
-    <ShopImport id={id} adapter={adapter}/>
+    {showShop && <ShopImport id={id} adapter={adapter}/>}
     <h3>Sync & reconciliation</h3>
     {error && <p role="alert">{error}</p>}
     <p>Automation exports newly confirmed sales and newly posted purchases. Payments need a reviewed bill/customer/payment-ledger link. Receipts, supplier payments and returns use the same queue. Historical transactions are not backfilled.</p>

@@ -7,6 +7,9 @@ contextBridge.exposeInMainWorld(
   Object.freeze({
     status: () => invoke("status"),
     workspace: () => invoke("workspace"),
+    printQueue: (view, cursor) => invoke("printQueue", { view, cursor }),
+    printReview: (id, token, operation) => invoke("printReview", { id, token, operation }),
+    printerEdit: (id, field, value) => invoke("printerEdit", { id, field, value }),
     tallyReview: (id, operation, payload) => invoke("tallyReview", {id, operation, payload}),
     pair: (code, name) => invoke("pair", { code, name }),
     unpair: () => invoke("unpair"),

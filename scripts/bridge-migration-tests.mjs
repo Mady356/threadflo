@@ -106,3 +106,15 @@ const ids = [...x, ...y].map((r) => r.id);
 assert.equal(new Set(ids).size, ids.length, "a job was claimed twice");
 
 console.log("bridge migration tests passed");
+
+// Physical observations start empty for old jobs and cannot rewrite native status.
+await db.exec(readFileSync(new URL("../supabase/migrations/20261127073827_bridge_desktop_print_review.sql", import.meta.url), "utf8"));
+const testObservation = await one(`insert into print_jobs (business_id, printer_id, title, quantity, kind, status)
+  values ($1, $2, 'Sample', 1, 'test', 'completed') returning id, operator_outcome`, [a, p1]);
+assert.equal(testObservation.operator_outcome, null);
+assert.deepEqual(await one(`update print_jobs set operator_outcome = 'missing', operator_reviewed_at = now()
+  where business_id = $1 and id = $2 returning status, operator_outcome`, [a, testObservation.id]),
+  { status: "completed", operator_outcome: "missing" });
+await assert.rejects(db.query(`update print_jobs set operator_outcome = 'requeued' where id = $1`, [testObservation.id]), /check constraint/);
+assert.ok(await one("select 1 from pg_indexes where indexname = 'print_jobs_desktop_order_idx'"));
+console.log("Desktop print migration preserves native outcomes and validates operator evidence.");
