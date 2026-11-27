@@ -3,17 +3,21 @@
  *   npm run research:bench [-- 1000,10000,50000]
  * Writes docs/integrations/research/evidence/benchmark-results.json.
  */
-import { randomBytes } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { startCluster } from "../security-pg17-harness";
 
-process.env.RESEARCH_CREDENTIAL_KEY ||= randomBytes(32).toString("base64");
+// The benchmark plays both tiers in one process, so it holds a throwaway key pair.
+const { generateSealingKeyPair } = await import("../../lib/research/sealing");
+const kp = generateSealingKeyPair();
+process.env.RESEARCH_CREDENTIAL_PUBLIC_KEY = kp.publicKey;
+process.env.RESEARCH_CREDENTIAL_PRIVATE_KEYS = kp.privateKey;
 for (const k of ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_DB_URL", "DATABASE_URL"]) delete process.env[k];
 const { createResearchPool, migrate } = await import("../../lib/research/db");
 await import("../../lib/research/adapters/index");
 const { enqueueRun, drain } = await import("../../lib/research/engine");
-const { connectWithCredentials, beginOAuth, completeOAuth } = await import("../../lib/research/connections");
+const { requestConnect, beginOAuth, completeOAuth, awaitOperation } = await import("../../lib/research/connections");
+const { drainOps } = await import("../../lib/research/operations");
 const { computeProfile } = await import("../../lib/research/profile");
 const { runComparison } = await import("../../lib/research/compare");
 const { StorefrontSim, LedgerSim, simulatorTransport } = await import("../../lib/research/simulators/index");
@@ -41,8 +45,9 @@ try {
     const books = new LedgerSim({ vouchers: n }, 4);
     const transport = simulatorTransport({ storefront: shop, ledger: books });
     const { state } = await beginOAuth(db, actor, { tenantId: tenant, provider: "synthetic.storefront", redirectUri: "https://bench.local/cb" });
-    const sc = (await completeOAuth(db, actor, { state, code: "synthetic-auth-code" }, transport)).connection.id;
-    const lc = (await connectWithCredentials(db, actor, { tenantId: tenant, provider: "synthetic.ledger", credentials: { api_key: "synthetic-ledger-key", company_code: "SYNCO" } }, transport)).connection.id;
+    const viaWorker = async (q: Promise<{ operation: string }>) => { const { operation } = await q; await drainOps({ db, workerId: "bench-ops", transport }); return (await awaitOperation(db, actor, operation, { timeoutMs: 0 })) as any; };
+    const sc = (await viaWorker(completeOAuth(db, actor, { state, code: "synthetic-auth-code" }))).connection.id;
+    const lc = (await viaWorker(requestConnect(db, actor, { tenantId: tenant, provider: "synthetic.ledger", credentials: { api_key: "synthetic-ledger-key", company_code: "SYNCO" } }))).connection.id;
     const W = { db, workerId: "bench", transport, sleep: async () => undefined, concurrency: 2 };
     const timed = async <T>(fn: () => Promise<T>) => { peakRss = process.memoryUsage().rss; const t = performance.now(); const r = await fn(); return { ms: Math.round(performance.now() - t), peakRssMb: Math.round(peakRss / 1048576), r }; };
     const collect = async (conn: string, dataset: string, mode: any = "full") => { await enqueueRun(db, actor, { connectionId: conn, dataset, mode }); const out = await drain({ ...W, pageSize: dataset === "orders" ? 250 : 100 }); return out; };

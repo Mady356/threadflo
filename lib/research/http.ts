@@ -3,6 +3,7 @@ import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
 import type { AdapterManifest, EndpointRule, HttpClient, HttpRequest, HttpResponse } from "./contract";
 import { InvalidProviderResponse, MutationBlocked, ResearchError } from "./contract";
+import { assertEgressPermitted } from "./gate";
 
 export const MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
 export const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024;
@@ -30,6 +31,8 @@ export function isPrivateAddress(ip: string): boolean {
  */
 export const pinnedHttpsTransport: Transport = (req, limits) =>
   new Promise((resolve, reject) => {
+    // Fixture-only gate: no real egress until live research is separately authorized.
+    try { assertEgressPermitted(); } catch (e) { return reject(e); }
     const url = new URL(req.url);
     const r = httpsRequest(
       {
