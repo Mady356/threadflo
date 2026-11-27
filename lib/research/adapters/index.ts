@@ -2,6 +2,8 @@
 import { registerAdapter } from "../registry";
 import { fileUpload } from "./file-upload";
 import { syntheticLedger } from "./synthetic-ledger";
+import { shopify } from "./shopify";
+import { razorpay } from "./razorpay";
 import { syntheticStorefront } from "./synthetic-storefront";
 import { shiprocket, syntheticShiprocket } from "./shiprocket";
 import { delhivery, syntheticDelhivery } from "./delhivery";
@@ -16,3 +18,5 @@ if (process.env.NODE_ENV !== "production" || process.env.RESEARCH_ENABLE_SYNTHET
   registerAdapter(syntheticShiprocket);
   registerAdapter(syntheticDelhivery);
 }
+registerAdapter(shopify);
+registerAdapter(razorpay);

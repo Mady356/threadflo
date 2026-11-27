@@ -145,7 +145,7 @@ function Connections({ ov, providers, tenant, can, act, devFaults }: Any) {
             <td>{c.granted_permissions.join(", ") || "—"}{missing.length ? <div className="rx-warn-text">missing: {missing.join(", ")}</div> : null}{extra.length ? <div className="rx-warn-text">broader than needed: {extra.join(", ")}</div> : null}</td>
             <td>{fmt(c.last_validated_at)}</td><td>{fmt(c.last_success_at)}</td>
             <td className="rx-actions">{c.provider !== "file.upload" && c.status === "active" && can("import") ? <button onClick={() => act(() => post({ op: "health", connection: c.id }).then((h) => { alert(`${h.ok ? "Healthy" : "Unhealthy"}: ${h.detail}`); }))}>Health</button> : null}
-              {c.status === "authorization_required" && m?.auth.method === "oauth2" && can("manage") ? <button onClick={() => { setProvider(c.provider); act(() => post({ op: "oauth_begin", tenant, provider: c.provider })).then((r: Any) => r && setConsent(r)); }}>Reauthorize</button> : null}
+              {c.status === "authorization_required" && m?.auth.method === "oauth2" && can("manage") ? <button onClick={() => { setProvider(c.provider); act(() => post({ op: "oauth_begin", tenant, provider: c.provider, host: c.account_host || undefined })).then((r: Any) => r && setConsent(r)); }}>Reauthorize</button> : null}
               {c.provider !== "file.upload" && c.status !== "disconnected" && can("manage") ? <button className="rx-danger" onClick={() => confirm("Disconnect, revoke where supported, and destroy stored credentials?") && act(() => post({ op: "disconnect", connection: c.id }), "Disconnected.")}>Disconnect</button> : null}
               <button onClick={() => setOpen(open === c.id ? "" : c.id)}>{open === c.id ? "Hide" : "Capabilities"}</button></td></tr>
           {open === c.id && m ? <tr><td colSpan={8}><Capabilities m={m} conn={c} ov={ov} can={can} act={act} /></td></tr> : null}
@@ -158,7 +158,7 @@ function Connections({ ov, providers, tenant, can, act, devFaults }: Any) {
         {p && p.auth.method !== "oauth2" ? (p.auth.credentialFields ?? ["api_key"]).map((f: string) => <input key={f} type="password" autoComplete="off" placeholder={f} aria-label={f} value={creds[f] ?? ""} onChange={(e) => setCreds({ ...creds, [f]: e.target.value })} />) : null}
         {p ? <button className="rx-primary" onClick={connect}>{p.auth.method === "oauth2" ? "Start authorization" : "Validate and connect"}</button> : null}</div>
       {p ? <p className="rx-muted">Requests read permissions: {p.auth.requiredPermissions.join(", ") || "none"} · read-only credentials available: {p.auth.readOnlyCredentials}. {p.auth.notes}</p> : null}
-      {consent ? <div className="rx-note">{p?.synthetic ? <>Simulated provider consent screen: <button className="rx-primary" onClick={() => approveSimulated(consent.state)}>Approve (synthetic)</button></> : <a href={consent.url}>Continue to provider authorization →</a>}</div> : null}
+      {consent ? <div className="rx-note">{consent.simulated ? <a className="rx-primary" href={consent.url}>Approve (synthetic)</a> : p?.synthetic ? <>Simulated provider consent screen: <button className="rx-primary" onClick={() => approveSimulated(consent.state)}>Approve (synthetic)</button></> : <a href={consent.url}>Continue to provider authorization →</a>}</div> : null}
     </section> : null}
     <Runs ov={ov} can={can} act={act} />
     {devFaults ? <DevFaults act={act} /> : null}

@@ -83,7 +83,15 @@ export async function beginOAuth(db: Db, actor: string, input: { tenantId: strin
  * OAuth callback. State is single-use, expires in 10 minutes and is bound to the researcher, tenant, provider and host.
  * The authorization code is sealed at once and exchanged by the worker; provider tokens never enter the web process.
  */
-export async function completeOAuth(db: Db, actor: string, input: { state: string; code: string }) {
+export async function completeOAuth(db: Db, actor: string, input: { state: string; code: string; callbackQuery?: string }) {
+  if (!input.state || input.state.length > 512 || !input.code || input.code.length > 4096 || (input.callbackQuery?.length ?? 0) > 8192)
+    throw new ResearchError("Invalid OAuth callback", "invalid_callback", 400);
+  if (input.callbackQuery !== undefined) {
+    const params = new URLSearchParams(input.callbackQuery);
+    if (params.getAll("state").length !== 1 || params.get("state") !== input.state ||
+        params.getAll("code").length !== 1 || params.get("code") !== input.code)
+      throw new ResearchError("Invalid OAuth callback", "invalid_callback", 400);
+  }
   const stateHash = sha256(String(input.state));
   return withActor(db, actor, async (tx) => {
     const st = (await tx.query(
@@ -92,7 +100,7 @@ export async function completeOAuth(db: Db, actor: string, input: { state: strin
     if (!st) throw new ResearchError("OAuth state is invalid, expired or already used", "invalid_state", 400);
     assertProviderPermitted(getAdapter(st.provider).manifest);
     const id = randomUUID();
-    const sealedInput = seal({ code: String(input.code).slice(0, 4096) }, operationBinding({ id, tenant_id: st.tenant_id, provider: st.provider, requested_by: actor }));
+    const sealedInput = seal({ code: input.code, ...(input.callbackQuery ? { callbackQuery: input.callbackQuery } : {}) }, operationBinding({ id, tenant_id: st.tenant_id, provider: st.provider, requested_by: actor }));
     return insertOp(tx, actor, { id, tenantId: st.tenant_id, connectionId: null, provider: st.provider, kind: "oauth_connect", params: { state_hash: stateHash }, sealedInput });
   });
 }
