@@ -1,5 +1,5 @@
 import { lookup } from "node:dns";
-import { request as httpsRequest } from "node:https";
+import { request as httpsRequest, type RequestOptions } from "node:https";
 import { isIP } from "node:net";
 import type { AdapterManifest, EndpointRule, HttpClient, HttpRequest, HttpResponse } from "./contract";
 import { InvalidProviderResponse, MutationBlocked, ResearchError } from "./contract";
@@ -17,7 +17,14 @@ export type Transport = (request: Required<Pick<HttpRequest, "method" | "url">> 
 export function isPrivateAddress(ip: string): boolean {
   if (isIP(ip) === 6) {
     const v = ip.toLowerCase();
-    if (v.startsWith("::ffff:")) return isPrivateAddress(v.slice(7));
+    if (v.startsWith("::ffff:")) {
+      const mapped = v.slice(7);
+      if (isIP(mapped) === 4) return isPrivateAddress(mapped);
+      const hex = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(mapped);
+      if (!hex) return true;
+      const high = parseInt(hex[1], 16), low = parseInt(hex[2], 16);
+      return isPrivateAddress([high >> 8, high & 255, low >> 8, low & 255].join("."));
+    }
     return v === "::1" || v === "::" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe8") || v.startsWith("fe9") || v.startsWith("fea") || v.startsWith("feb");
   }
   const [a, b] = ip.split(".").map(Number);
@@ -34,20 +41,21 @@ export const pinnedHttpsTransport: Transport = (req, limits) =>
     // Fixture-only gate: no real egress until live research is separately authorized.
     try { assertEgressPermitted(); } catch (e) { return reject(e); }
     const url = new URL(req.url);
-    const r = httpsRequest(
-      {
-        method: req.method,
-        host: url.hostname,
-        path: `${url.pathname}${url.search}`,
-        headers: req.headers,
-        timeout: limits.timeoutMs,
-        lookup: (host, options, callback) =>
-          lookup(host, { ...options, all: false }, (error, address, family) => {
-            if (error) return callback(error, address, family);
-            if (isPrivateAddress(String(address))) return callback(new Error("provider host resolved to a private address"), address, family);
-            callback(null, address, family);
-          }),
-      },
+    const options: RequestOptions & { autoSelectFamily: boolean } = {
+      method: req.method,
+      host: url.hostname,
+      path: `${url.pathname}${url.search}`,
+      headers: req.headers,
+      timeout: limits.timeoutMs,
+      autoSelectFamily: false, // the validated lookup intentionally returns one pinned address
+      lookup: (host, options, callback) =>
+        lookup(host, { ...options, all: false }, (error, address, family) => {
+          if (error) return callback(error, address, family);
+          if (isPrivateAddress(String(address))) return callback(new Error("provider host resolved to a private address"), address, family);
+          callback(null, address, family);
+        }),
+    };
+    const r = httpsRequest(options,
       (res) => {
         const declared = Number(res.headers["content-length"] ?? NaN);
         if (declared > limits.maxBytes) { res.destroy(); return reject(new InvalidProviderResponse("provider response exceeds the size limit")); }

@@ -2,7 +2,7 @@
 
 ## Zoho Books (`zoho.books.<dc>`)
 
-Data centres: `in` (zohoapis.in / accounts.zoho.in), `com`, `eu`, `au` (.com.au), `jp`, `ca` (zohoapis.ca / accounts.zohocloud.ca), `sa`, `ae`. Each one is a separate adapter registration, so the shared guard refuses any host of another data centre (test TZ08). The organization is the connection's external account. Every request carries exactly that `organization_id`, and multi-organization grants are refused.
+Data centres: `in` (zohoapis.in / accounts.zoho.in), `com`, `eu`, `au` (.com.au), `jp`, `ca` (zohoapis.ca / accounts.zohocloud.ca), `sa`, `ae`. Each one is a separate adapter registration, so the shared guard refuses any host of another data centre (test TZ08). The organization is the connection's external account. Every record request carries exactly that `organization_id`. Multi-organization grants require choosing one provider-authorized organization through the shared worker.
 
 **Requested scopes (READ only):** `ZohoBooks.{settings,contacts,invoices,customerpayments,creditnotes,salesorders,purchaseorders,bills,debitnotes,vendorpayments,expenses,banking,accountants}.READ`.
 
@@ -13,27 +13,27 @@ Data centres: `in` (zohoapis.in / accounts.zoho.in), `com`, `eu`, `au` (.com.au)
 | organization | `/organizations` | — | settings (UC) | detail | — | — | — | SV, DO |
 | currencies | `/settings/currencies` | org, page, per_page | settings | detail | — | — | — | SV, DO |
 | taxes | `/settings/taxes` | " | settings | detail | — | — | — | SV, DO |
-| locations | `/locations` | " | settings (UC) | detail | — | — | — | SV, UC (path) |
+| locations | `/locations` | " | settings | detail | — | — | — | SV, DO |
 | chart_of_accounts | `/chartofaccounts`, `/{id}` | " | accountants | summary | yes | — | — | SV, DO |
 | items | `/items`, `/{id}` | " | settings (UC) | summary | yes (custom fields, locations) | — | — | SV, DO |
-| pricebooks | `/pricebooks` | " | settings (UC) | detail | — | — | — | SV, UC (path) |
+| pricebooks | `/pricebooks` | " | settings | detail | — | — | — | SV, DO |
 | contacts | `/contacts`, `/{id}` | " | contacts | summary | yes | — | — | SV, DO |
 | salesorders | `/salesorders`, `/{id}` | + date_start, date_end | salesorders | summary | yes | yes | — | SV, DO |
-| invoices | `/invoices`, `/{id}` (`accept=pdf` for PDF) | + date_start, date_end; accept on detail | invoices | summary | yes | yes | provider-generated PDF | SV; PDF UC |
+| invoices | `/invoices`, `/{id}`, `/pdf` | + date_start, date_end for list; invoice_ids on PDF | invoices | summary | yes | yes | provider-generated PDF | SV, DO |
 | creditnotes | `/creditnotes`, `/{id}` | + date | creditnotes | summary | yes (invoices_credited) | yes | — | SV, DO |
 | customerpayments | `/customerpayments`, `/{id}` | + date | customerpayments | summary | yes (invoice allocations, bank_charges) | yes | — | SV, DO |
 | purchaseorders | `/purchaseorders`, `/{id}` | + date | purchaseorders | summary | yes | yes | — | SV, DO |
 | bills | `/bills`, `/{id}`, `/{id}/attachment` | + date | bills | summary | yes | yes | **original uploaded attachment** | SV, DO |
-| vendorcredits | `/vendorcredits`, `/{id}` | + date | bills (UC) | summary | yes | yes | — | SV, UC (detail key) |
+| vendorcredits | `/vendorcredits`, `/{id}` | + date | debitnotes | summary | yes | yes | — | SV, UC (detail key) |
 | vendorpayments | `/vendorpayments`, `/{id}` | + date | vendorpayments | summary | yes (bill allocations) | yes | — | SV, DO |
-| expenses | `/expenses`, `/{id}` | + date | expenses | summary | yes | yes | — | SV, DO |
+| expenses | `/expenses`, `/{id}`, `/{id}/receipt` | + date | expenses | summary | yes | yes | original receipt | SV, DO |
 | journals | `/journals`, `/{id}` | + date | accountants | summary | yes | yes | — | SV, DO |
 | bankaccounts | `/bankaccounts` | org, page, per_page | banking | detail | — | — | — | SV, DO |
 | banktransactions | `/banktransactions` | + date | banking | detail | — | yes | — | SV, DO |
 
 **Auth endpoints** (POST, purpose `auth`): `accounts.<dc>/oauth/v2/token` and `/oauth/v2/token/revoke` (`token` query).
 
-Everything else is unreachable. That includes every POST, PUT and DELETE, `/email`, `/status/*`, `/approve` and bulk endpoints, plus any query name not listed above (TZ08).
+Everything else is unreachable. That includes every POST, PUT and DELETE, `/email`, `/status/*`, `/approve` and other bulk endpoints, plus any query name not listed above (TZ08).
 
 **Not built, and why:**
 

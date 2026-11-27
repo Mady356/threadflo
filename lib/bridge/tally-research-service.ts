@@ -19,6 +19,7 @@ const denied = () => new ChannelError("scope_mismatch", 403);
 type Grant = {
   tenantId: string;
   researcherId: string;
+  requesterId?: string;
   businessId: string;
   erpConnectionId: string;
   deviceId: string;
@@ -37,7 +38,7 @@ function approvalReference() {
 }
 
 export async function checkTallyResearchGrant(db: Db, grant: Grant, reference: string) {
-  return withActor(db, grant.researcherId, async (tx) => Boolean((await tx.query(
+  const canImport = (actor: string) => withActor(db, actor, async (tx) => Boolean((await tx.query(
     `select 1 from research.tenants
       where id = $1 and operational_business_id = $2
         and (retention_until is null or retention_until >= current_date)
@@ -45,6 +46,9 @@ export async function checkTallyResearchGrant(db: Db, grant: Grant, reference: s
         and exists (select 1 from research.store_meta where key = 'live_authorization' and value = $3)`,
     [grant.tenantId, grant.businessId, reference],
   )).rowCount));
+  return (await canImport(grant.researcherId)) && (
+    !grant.requesterId || grant.requesterId === grant.researcherId || await canImport(grant.requesterId)
+  );
 }
 
 const liveGrant = async (grant: Grant, reference: string) => checkTallyResearchGrant(await researchPool(), grant, reference);
@@ -69,7 +73,7 @@ export function createTallyResearchService({
 }: { rpc?: Rpc; checkGrant?: typeof liveGrant; reference?: () => string } = {}) {
   async function grantFor(input: Record<string, unknown>) {
     const grant = await rpc("describe", input) as Grant | null;
-    if (!grant || !(await checkGrant(grant, String(input.approvalReference)))) throw denied();
+    if (!grant || !(await checkGrant({ ...grant, requesterId: String(input.actorId) }, String(input.approvalReference)))) throw denied();
     return grant;
   }
 
@@ -83,7 +87,7 @@ export function createTallyResearchService({
       const ref = parse(() => parseTallyReadRef(body.ref));
       readId(ref.erpConnectionId); readId(ref.deviceId);
       const input = {
-        ...ref, tenantId: readId(body.tenantId), businessId: readId(body.businessId),
+        ...ref, tenantId: readId(body.tenantId), businessId: readId(body.businessId), actorId: readId(body.actorId),
         approvalReference: approval, tokenHash: createHash("sha256").update(token).digest("hex"),
       };
       const task = action !== "describe" ? parse(() => parseTallyReadTask(body.kind, body.payload)) : null;

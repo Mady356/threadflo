@@ -1,34 +1,34 @@
-# 05 History, incremental, reports and documents
+# Historical collection, reports and documents
 
-## Historical and incremental coverage
-
-| | Tally | Zoho Books |
+| Area | TallyPrime | Zoho Books |
 |---|---|---|
-| Historical depth | Everything in the loaded company as of `as_of` (`SVTODATE`). Split or archived companies need their own connection. | Everything the plan retains (plan-dependent; UC). Daily API limits bound the volume per day. |
-| Full scans | Yes, with a fingerprinted before/after summary | Yes, with `page_context` pagination |
-| Date range | No (`as_of` only) | `date_start` / `date_end` on documents and payments (SV; DO for invoices and bills) |
-| Incremental | **Not supported.** AlterID windows would need a new builder query; not done, to avoid changing operational code. | **Not supported.** A last-modified filter could not be confirmed. |
-| Edits | New version when AlterID or content changes | New version when content or `last_modified_time` changes |
-| Cancellations | `ISCANCELLED=Yes` → source state cancelled. `ISOPTIONAL` vouchers stay present but are excluded from books by the experiments. | `status=void` → source state cancelled |
-| Deletions | **Not observable**: the object disappears | **Not observable** through lists |
-| Event vs retrieval time | Voucher `DATE` (event) and MasterID (entry order) are kept in the payload; retrieval time is `first_observed_at` and the observations. There is no native modified timestamp in the FETCH list. | `created_time` / `last_modified_time` become source timestamps; retrieval time is separate |
-| Backdating | Detected: DATE earlier than the latest DATE among vouchers with a lower MasterID (E09) | Inferred only by comparing `date` with `created_time` (not built) |
+| Full collection | Verify company around each Export. Use a fixed as-of date, bounded MasterID windows and before/after fingerprints. Read one parent at a time for bills and batches. Split or archived companies require their own connection. | Use organization-scoped pages and record `page_context`. Collect detail for records that need allocations, balances or custom fields. Run quiet-period repeats to check overlap and counts. Offset pagination can drift. |
+| Change evidence | Retain GUID, MasterID, AlterID, content versions and observations. Tally documents AlterID changes on re-acceptance or alteration, including backdated vouchers. Its native synchronisation feature does not establish a portable read-only feed across companies, restores or splits. | Retain content versions and the provider's creation/modification fields when present. Zoho documents an invoice `last_modified_time` lower-bound filter. Stable tie ordering, an upper bound, page snapshot and durable watermark behaviour are unverified. Transaction dates remain business dates. |
+| Missing records | Absence in a later complete scan is an observation. Cancelled vouchers can remain present with `ISCANCELLED`. | Absence in a later complete scan is an observation. Void invoices and bills can remain present with their status. |
 
-## Native reports
+No dataset advances a modification watermark. Reconcile Zoho invoices periodically with full scans even if a later test verifies overlapping modification windows. Tally flat scan cost is two summaries plus at least `ceil(max MasterID / window width)` collection calls per nonempty dataset. Each Bridge task adds two company checks, and sparse IDs and window splits can add requests. For Tally bills and batches, add one child collection per parent. Zoho cost is at least one call per listed module, roughly `ceil(rows / supported page size)` calls per module, one request per detail record, plus one detail identity check and one binary request per document. Include authorization, retries and quota errors in measured usage.
 
-| Report | Tally | Zoho Books |
+## Native reports and manual evidence
+
+| Report | TallyPrime | Zoho Books |
 |---|---|---|
-| Trial balance / P&L / balance sheet | Report export (`TYPE Data`, report ID) **not built**: report IDs unverified. Ledger `CLOSINGBALANCE` (Tally's own computed balance) is collected and reconciled instead (E10). | **No reports API confirmed.** Merchant exports go through file ingestion (CSV/XLSX). |
-| Stock summary / valuation | Item `CLOSINGBALANCE`/`CLOSINGVALUE`/`CLOSINGRATE` and batch balances collected (native computed values) | Per-location stock on items; valuation needs Inventory or exports |
-| Receivable/payable aging | Bill-wise `bills` per ledger (outstanding per bill with dates) | Invoice/bill `balance`, contact outstanding fields; aging report: exports |
+| Trial balance, P&L, balance sheet, cash flow | Native report exports through Tally. The channel currently reads ledger balances and voucher allocations. | Native reports available in the Books UI where entitled. No supported public Reports API verified for this read path. |
+| Closing stock, godowns, stock valuation | Item and batch closing values and godown references from collections. Export Stock Summary, godown and valuation reports separately when required. | Item stock and locations where populated. Export Inventory Valuation Summary and FIFO Cost Lot Tracking where entitled. |
+| Receivable/payable aging | Bill-wise native balances and dates. Export separate receivables/payables aging reports when bucket definitions matter. | Invoice and bill balances plus payment allocations. Export Aging Summary or Aging Details. |
+| Job work, voucher relationships and merchant fields | Native voucher types and Material Out/In evidence. Use a UI export for job-work reports, configurations and explicitly authorized UDFs whose collection exposure is unverified. | Job-work evidence requires another authorized source. Preserve native item, invoice and bill fields in detail. |
 
-## Documents
+Use the existing Research Explorer **Documents** upload for authorized CSV or XLSX exports. Upload the original export plus a companion JSON manifest under the same research tenant. Record the export filename and SHA-256, provider, exact company GUID or organization ID and data centre, report title, as-of or period, currency, basis, location, stock valuation method or aging basis when relevant, filters, exporting role and generation time. Use the file and manifest checksums to identify the comparison evidence. Document totals remain source assertions. Keep different report bases and periods distinct. The importer preserves workbook, sheet, row and file provenance. Report-to-connection linking and automatic interpretation remain manual.
 
-| Document | Origin | Status |
+Tally supports UI export of a voucher, invoice or report, including PDF or Excel. An exported voucher print is a provider rendering. An original supplier scan needs its own authorized file and provenance. The existing file importer keeps PDF bytes when disclosed as document evidence.
+
+## Zoho document retrieval
+
+| Source | Approved GET | Evidence |
 |---|---|---|
-| Zoho bill attachment (`GET /bills/{id}/attachment`) | **Original uploaded evidence** (scan or photo of the supplier bill) | SV; filename suffix `-original-attachment` |
-| Zoho invoice PDF (`GET /invoices/{id}?accept=pdf`) | **Provider-generated rendering** | SV; endpoint form UC; filename suffix `-provider-generated` |
-| Zoho invoice/expense attachments and `documents[]` | Original uploads | DO, not built (same pattern as bills) |
-| Tally | Tally keeps no attachments | UA. Merchants can upload purchase documents through the shared file ingestion. |
+| Invoice | `/invoices/pdf?organization_id=…&invoice_ids=…` with one invoice ID | Provider-generated PDF |
+| Bill | `/bills/{id}/attachment` | Original uploaded attachment |
+| Expense | `/expenses/{id}/receipt` | Original uploaded receipt |
 
-All documents are stored byte-for-byte with sha256. A provider checksum is verified when present. The size limit is 25 MB.
+Each route is organization-scoped and preceded by a detail identity check. If the provider supplies a differing resource or organization ID, the adapter rejects it. It preserves bytes and verifies a checksum when the provider supplies one. The shared contract supports one document per source record request. Last invoice attachment and named document lists are documented, pending a shared document selector and isolated verification.
+
+Sources [Tally export formats and reports](https://help.tallysolutions.com/data-management/export-data-in-tally/), [Tally synchronisation and AlterID](https://help.tallysolutions.com/synchronisation-faq-tally/), [Zoho invoices and modification filter](https://www.zoho.com/books/api/v3/invoices/), [Zoho expense receipts](https://www.zoho.com/books/api/v3/expenses/), [Zoho report catalogue](https://www.zoho.com/in/books/help/reports/), [Zoho valuation and cost lots](https://www.zoho.com/us/books/help/reports/inventory.html).

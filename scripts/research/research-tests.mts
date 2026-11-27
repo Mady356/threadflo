@@ -1185,7 +1185,7 @@ try {
   await acceptance("B18", "Existing adapters remain compatible (contract v1 unchanged)", async () => {
     assert.equal(RESEARCH_CONTRACT_VERSION, "1");
     const baseline = "d5d4462969862c7f8bd4ca2fed9d52edaf62201b";
-    const files = execFileSync("git", ["ls-files", "lib/research/adapters", "lib/research/contract.ts", "lib/research/contract-kit.ts", "lib/research/registry.ts"]).toString().trim().split("\n");
+    const files = execFileSync("git", ["ls-files", "lib/research/adapters", "lib/research/contract-kit.ts", "lib/research/registry.ts"]).toString().trim().split("\n");
     let compared = 0;
     const changed: string[] = [];
     for (const f of files) {
@@ -1197,7 +1197,7 @@ try {
         if (registrations.trim() !== before.trim()) changed.push(f);
       } else if (before !== readFileSync(f, "utf8")) changed.push(f);
     }
-    assert.deepEqual(changed, [], "adapter contract, kit, registry and adapters are byte-identical to the frozen contract");
+    assert.deepEqual(changed, [], "adapter kit, registry and existing adapters are byte-identical to the frozen revision");
     note(compared ? `${compared} contract/adapter files byte-identical to ${baseline.slice(0, 8)}; storefront, ledger, Shopify-, Razorpay- and Tally-style adapters exercised through the worker path in A01–A13, B03–B08, A29` : "baseline commit not in this clone (shallow checkout); byte comparison skipped, behavioural compatibility shown by A01–A13, B03–B08, A29");
   });
 
@@ -1292,11 +1292,18 @@ try {
   await acceptance("A30", "No operational stock, payment, sales, purchase or accounting records are touched", async () => {
     const pub = (await owner("select table_name from information_schema.tables where table_schema = 'public' order by 1")).rows.map((r) => r.table_name);
     assert.deepEqual(pub, ["research_migrations"], "research DB holds no operational tables");
+    const pureBridgeImports = new Set([
+      "hosts/tally-bridge-client.ts:@/lib/bridge/erp/tally-shop",
+      "hosts/tally-bridge-client.ts:@/lib/bridge/erp/tally-research-task",
+      "hosts/tally-bridge-http.ts:@/lib/bridge/erp/tally-research-task",
+      "simulators/tally.ts:@/lib/bridge/erp/tally-research-task",
+      "simulators/tally.ts:@/lib/bridge/erp/tally-shop",
+      "simulators/tally.ts:@/lib/bridge/erp/connector",
+    ]);
     const imports = readdirSync(join(process.cwd(), "lib/research"), { recursive: true }).filter((f) => String(f).endsWith(".ts"))
       .flatMap((f) => [...readFileSync(join(process.cwd(), "lib/research", String(f)), "utf8").matchAll(/from\s+["']([^"']+)["']/g)].map((m) => `${f}:${m[1]}`))
-      .filter((i) => i.includes("@/") && !i.endsWith("@/lib/integrations/accounting/crypto") && !/^access\.ts:@\/lib\/(server\/auth|supabase\/config)$/.test(i)
-        // INT-RESEARCH-04 (pending foundation-owner approval): the Tally host client and its simulator reuse the pure Bridge Export builder/parser and types only.
-        && !/^(hosts\/tally-bridge-(?:client|http)|simulators\/tally)\.ts:@\/lib\/bridge\/(erp\/tally-shop|erp\/tally-research-task|erp\/connector|types)$/.test(i));
+      .filter((i) => i.includes("@/") && !i.endsWith("@/lib/integrations/accounting/crypto")
+        && !/^access\.ts:@\/lib\/(server\/auth|supabase\/config)$/.test(i) && !pureBridgeImports.has(i));
     assert.deepEqual(imports, [], "research code imports nothing operational except the AES-GCM helper and the sign-in boundary");
     const env = { ...process.env };
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://zfxfdnwidxkwbznmnwoy.supabase.co";

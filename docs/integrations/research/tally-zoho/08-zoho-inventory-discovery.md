@@ -1,21 +1,17 @@
-# 08 Zoho Inventory discovery (no adapter built)
+# Zoho Inventory discovery
 
-Discovery only, as instructed. The sources are the Zoho Inventory API v1 introduction, OAuth, transfer orders and inventory adjustments pages, read 2026-11-27 as extracted summaries. See [01](01-sources.md).
+Discovery only. This change registers Zoho Books adapters. Zoho Inventory needs separate scopes, entitlements and approval.
 
-| Question | Finding | Status |
+| Research question | Documented Inventory evidence | What an authorized sample still needs to establish |
 |---|---|---|
-| Separate API? | Yes. `https://www.zohoapis.<dc>/inventory/v1/…`, with its own scopes `ZohoInventory.<family>.<OP>`. The page also shows `/v3` in examples. | DO; version UC |
-| What Books exposes on its own | Items (sku, rates, HSN, custom fields, per-location stock), contacts, sales and purchase documents, payments, expenses, banking | DO/SV |
-| What needs Zoho Inventory | Transfer orders between locations; inventory adjustments (quantity and value, with reasons and approvals); packages and shipments (fulfilment); purchase receives (goods receipt separate from the bill); move orders and putaways; bins | DO |
-| Additional warehouse, batch and cost-lot information | Multi-warehouse `from/to_warehouse_id` when enabled. Batches, serial numbers and bin locations are listed in the summary but their endpoints were not confirmed. | DO (transfer/adjust), UC (batch/serial) |
-| Do overlapping records share native IDs with Books? | **Not confirmed.** Zoho markets Books and Inventory as one "Finance" organization, and items appear in both. The pages read do not state that `item_id`, `invoice_id` or `organization_id` are identical across the two APIs. | UC |
-| Permissions | READ per family (items, compositeitems, inventoryadjustments, transferorders, salesorders, packages, shipmentorders, purchaseorders, purchasereceives, bills). The documented example scope is `ZohoInventory.FullAccess.all`, which **must not** be used. | DO |
-| Plan requirements | Rate limits mirror Books: 100/min per org, plan-based daily limits. Multi-warehouse, batch and serial tracking are plan or feature dependent. | DO (limits), UC (features) |
-| Duplication risks | Sales orders, invoices, purchase orders and bills exist in both APIs. If both adapters are built, the same document could be collected twice under two providers. Identity overlap must be confirmed live, and the comparison engine used to detect it, before any merge decision. | Assessment |
+| Warehouse, bin and opening stock | Item and variant opening-stock retrieval can include locations, rates, batches, serials and storage bins where tracking is enabled. | Which fields are returned for the merchant's plan, disabled tracking and zero stock. Identify the exact stock measure and date for each quantity. |
+| Item and variant identity | The provider distinguishes item IDs, variant IDs and item group or attribute options. SKU is a merchant field. | Pair exact IDs from both products on the same organization and record absent or divergent items. Never join unrelated organizations by SKU. |
+| Batches and serials | The Batches API documents manufacture and expiry data. Receipt, transfer and adjustment lines can carry warehouse, batch, bin or serial references. | Overlap, reused batch labels, serial linkage and return replay. Batch references can associate lots with movements. Accounting FIFO valuation establishes no physical serial identity. |
+| Purchase receipts | Purchase Receives includes its own receive ID, PO ID, quantity, warehouse or location and optional bill-line allocations and documents. | Distinguish ordered, physically received, billed and paid quantities. Test split receipts and bill overlap. |
+| Fulfillment | Packages and shipment orders document independent IDs, sales order relationships, quantities, tracking and shipping status. | Distinguish packed, shipped, delivered and returned evidence. Check how split shipments and partial returns appear. |
+| Transfers and adjustments | Transfer orders document source/destination locations and batch identities. Inventory adjustments expose quantity or value changes, reason, item and optional storage detail. | Establish transfer in-transit behaviour and movement dates. Do not double count inter-warehouse moves or treat value-only adjustments as quantity changes. |
+| Costing | Opening-stock rates, purchase receipt rates, quantity/value adjustments and Books UI valuation reports provide different cost evidence. | Link assessed cost to currency, valuation method, time, location and report. No general Inventory valuation report API was verified. |
 
-**Recommendation.** Before deciding on a `zoho.inventory.<dc>` adapter:
+Zoho documents that connected Books and Inventory share the organization ID and synchronize items, orders, bills and common reports. This supports a scoped comparison, while per-object ID equality, ownership, sync lag and duplicate risk still need observed pairwise checks. Integration or catalog settings can affect which item records appear. Do not union overlapping snapshots into operational counts.
 
-1. With authorization, read one test organization's item and invoice through both APIs, and confirm whether the ids match.
-2. Confirm the batch, serial and transfer endpoints, and the plan gates.
-
-An Inventory adapter would fill E01, E03 and part of E07 for Zoho merchants. It needs approval first.
+Sources [Items and variants](https://www.zoho.com/inventory/api/v1/items/), [Batches](https://www.zoho.com/inventory/api/v1/batches/), [Purchase Receives](https://www.zoho.com/inventory/api/v1/purchasereceives/), [Packages](https://www.zoho.com/inventory/api/v1/packages/), [Shipment Orders](https://www.zoho.com/inventory/api/v1/shipmentorders/), [Transfer Orders](https://www.zoho.com/inventory/api/v1/transferorders/), [Inventory Adjustments](https://www.zoho.com/inventory/api/v1/inventoryadjustments/), [Books synchronization](https://www.zoho.com/us/books/kb/integrations/data-sync.html), [shared organization ID](https://www.zoho.com/us/inventory/help/integrations/accounting-integrations.html).

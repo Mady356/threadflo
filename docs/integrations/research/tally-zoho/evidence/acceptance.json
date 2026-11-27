@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-11-27T19:25:11.990Z",
+  "ran_at": "2026-11-27T21:26:53.185Z",
   "synthetic": true,
   "results": [
     {
@@ -39,7 +39,7 @@
       "title": "Accounting write tasks and request injection are refused before any device",
       "status": "PASS",
       "evidence": [
-        "7 write/injection attempts refused at the host client; rogue adapter run failed; all 173 plans that ever reached Bridge were read-only get_shop_data Export collections pinned to a company GUID"
+        "7 write/injection attempts refused at the host client; rogue adapter run failed; all 177 plans that ever reached Bridge were read-only get_shop_data Export collections pinned to a company GUID"
       ]
     },
     {
@@ -70,7 +70,8 @@
         "authorize URL scopes: 13 READ scopes",
         "authorize URL scopes: 13 READ scopes",
         "authorize URL scopes: 13 READ scopes",
-        "cross-DC code and api_domain refused; multi-org grant refused; CREATE/DELETE/full-access grants refused and nothing stored; India client cannot reach .com, undeclared query names, POST or email endpoints; lost organization access flagged by health check"
+        "authorize URL scopes: 13 READ scopes",
+        "cross-DC code and api_domain refused; multi-org grant allows only authenticated, single-use organization selection; wrong reauth account and missing, write or excessive scopes refused; India client cannot reach .com, undeclared query names, POST or email endpoints; lost organization access flagged by health check"
       ]
     },
     {
@@ -94,7 +95,7 @@
       "title": "Original and provider-generated documents keep exact bytes and checksums",
       "status": "PASS",
       "evidence": [
-        "supplier bill attachment (JPEG, original evidence) and invoice PDF (provider-generated) stored byte-identical with sha256; download identical; missing attachment → none; corrupted bytes rejected by provider checksum"
+        "supplier bill attachment (JPEG, original evidence), expense receipt (JPEG, original evidence) and invoice PDF (provider-generated) stored byte-identical with sha256; download identical; missing attachment → none; corrupted bytes rejected by provider checksum"
       ]
     },
     {
@@ -120,6 +121,22 @@
       "status": "PASS",
       "evidence": [
         "research DB holds only research schema; host client imports only the pure Export builder/parser and types; adapters import nothing operational; no posting path referenced"
+      ]
+    },
+    {
+      "id": "TZ15",
+      "title": "Tally cursors cannot relay another tenant or relabel Bridge work",
+      "status": "PASS",
+      "evidence": [
+        "The cursor is checked against both the host business and the exact Bridge-owned task before any result can be read."
+      ]
+    },
+    {
+      "id": "TZ16",
+      "title": "Bridge-owned SQL queue and authorized device transport",
+      "status": "PASS",
+      "evidence": [
+        "Real PostgreSQL migration and Bridge service, synthetic device, separate research web and worker roles. Scoped access, revocation, stale attempts, binding, offline recovery, malformed reply and retention exercised."
       ]
     }
   ]

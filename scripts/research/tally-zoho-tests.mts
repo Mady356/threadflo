@@ -16,7 +16,7 @@ for (const k of ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_DB_URL", "DATABASE_URL"])
 
 const { createResearchPool, migrate, withActor } = await import("../../lib/research/db");
 await import("../../lib/research/adapters/index");
-const { enqueueRun, workOnce } = await import("../../lib/research/engine");
+const { enqueueRun, workOnce, retryRun } = await import("../../lib/research/engine");
 const { connectWithCredentials, beginOAuth, completeOAuth, fetchProviderDocument, checkHealth, useWorkerPool } = await import("../../lib/research/testing");
 const { runComparison } = await import("../../lib/research/compare");
 const svc = await import("../../lib/research/service");
@@ -192,6 +192,14 @@ try {
     const keys = [...bridge.jobs.values()].slice(before).map((j) => j.key);
     assert.equal(new Set(keys).size, keys.length, "no duplicate Bridge job for one task");
     assert.ok(pendingTask);
+    const retry = await enqueueRun(webDb, ALICE, { connectionId: tallyConn, dataset: "ledgers", mode: "full" });
+    await workOnce(W);
+    assert.ok((await runOf(retry.run.id)).pending_cursor);
+    await owner("update research.import_runs set status = 'interrupted', pending_since = now() - interval '1 hour' where id = $1", [retry.run.id]);
+    await retryRun(webDb, ALICE, retry.run.id);
+    const retried = await finish(retry.run.id);
+    assert.equal(retried.status, "completed");
+    assert.ok(retried.issues.some((issue: { code: string }) => issue.code === "pending_reset_after_retry"));
     note(`${parks} worker releases while tasks ran; lost pending cursor re-attached to the same job; ${keys.length} distinct Bridge jobs for the scan, none duplicated`);
   });
 
@@ -254,7 +262,7 @@ try {
     const { run } = await enqueueRun(webDb, ALICE, { connectionId: tallyConn, dataset: "vouchers", mode: "full" });
     const st = await finish(run.id, { pageSize: 30, onPage: async () => { if (!touched) { touched = true; co1.alterObject("Voucher", "syn-vch-rct-002", { NARRATION: "Edited during scan" }); } } });
     assert.equal(st.status, "partially_completed", JSON.stringify(st.issues));
-    assert.ok(st.issues.some((i: any) => i.code === "unexpected_termination"));
+    assert.ok(st.issues.some((i: any) => i.code === "source_changed_during_scan"));
     assert.equal((await one("select last_complete_run_id from research.datasets where id = $1", [vds])).last_complete_run_id, before, "changed scan never becomes the complete set");
     co1.deleteObject("Voucher", "syn-vch-jv-salary");
     const clean = await collect(ALICE, tallyConn, "vouchers");
@@ -278,9 +286,33 @@ try {
     zoho.grant("c-dom", "in", [orgA.orgId], readScope); zoho.returnApiDomain = "https://www.zohoapis.com";
     await assert.rejects(zohoConnect(ALICE, T1, "zoho.books.in", "c-dom"), /another Zoho data centre/);
     zoho.returnApiDomain = undefined;
-    // Several organizations in one grant are refused rather than guessed.
+    // Choices come only from the authenticated provider, and stay sealed until a selection is made.
+    const { listOAuthAccounts, requestOAuthAccountSelection, operationStatus } = await import("../../lib/research/connections");
+    const { drainOps } = await import("../../lib/research/operations");
     zoho.grant("c-multi", "in", [orgA.orgId, orgB.orgId], readScope);
-    await assert.rejects(zohoConnect(ALICE, T1, "zoho.books.in", "c-multi"), /several organizations/);
+    const multi = await zohoConnect(ALICE, T1, "zoho.books.in", "c-multi");
+    assert.equal(multi.status, "account_selection_required");
+    const selection = multi.accountSelection;
+    assert.deepEqual(selection.choices.map((choice: any) => choice.externalAccountId), [orgA.orgId, orgB.orgId]);
+    assert.equal((await listOAuthAccounts(webDb, ALICE, T1)).length, 1);
+    await assert.rejects(requestOAuthAccountSelection(webDb, BOB, selection.id, selection.choices[0].id), /authorized by this OAuth grant/i);
+    await assert.rejects(requestOAuthAccountSelection(webDb, ALICE, selection.id, randomUUID()), /choose an account/i);
+    const selected = await requestOAuthAccountSelection(webDb, ALICE, selection.id, selection.choices[0].id);
+    await drainOps({ db: workerDb, workerId: "tz-account-selection", transport: zt });
+    assert.equal((await operationStatus(webDb, ALICE, selected.operation)).result.connection.external_account_id, orgA.orgId);
+    assert.equal((await listOAuthAccounts(webDb, ALICE, T1)).length, 0);
+    await assert.rejects(requestOAuthAccountSelection(webDb, ALICE, selection.id, selection.choices[0].id), /authorized by this OAuth grant/i);
+    const staleState = await beginOAuth(webDb, ALICE, { tenantId: T1, provider: "zoho.books.in", redirectUri: "https://research.local/cb", connectionId: zohoConn });
+    zoho.grant("c-other-org", "in", [orgB.orgId], readScope);
+    await assert.rejects(completeOAuth(webDb, ALICE, { state: staleState.state, code: "c-other-org" }, zt), /does not authorize/);
+    const wrongDc = await beginOAuth(webDb, ALICE, { tenantId: T1, provider: "zoho.books.in", redirectUri: "https://research.local/cb" });
+    zoho.grant("c-wrong-callback", "in", [orgA.orgId], readScope);
+    await assert.rejects(completeOAuth(webDb, ALICE, {
+      state: wrongDc.state, code: "c-wrong-callback",
+      callbackQuery: new URLSearchParams({ state: wrongDc.state, code: "c-wrong-callback", location: "eu", "accounts-server": "https://accounts.zoho.in" }).toString(),
+    }, zt), /another Zoho data centre/);
+    zoho.grant("c-scope-missing", "in", [orgA.orgId], "");
+    await assert.rejects(zohoConnect(ALICE, T1, "zoho.books.in", "c-scope-missing"), /verifiable granted scopes/);
     // Write-capable or full-access grants.
     for (const extra of ["ZohoBooks.invoices.CREATE", "ZohoBooks.fullaccess.all", "ZohoBooks.bills.DELETE"]) {
       zoho.grant(`c-${extra}`, "in", [orgB.orgId], `${readScope},${extra}`);
@@ -294,13 +326,13 @@ try {
     await assert.rejects(http({ method: "POST", url: "https://www.zohoapis.in/books/v3/invoices", body: "{}" }), MutationBlocked);
     await assert.rejects(http({ url: `https://www.zohoapis.in/books/v3/invoices/4600000000005001/email?organization_id=${orgA.orgId}` }), MutationBlocked);
     // If the grant loses the organization, health flags the connection.
-    const grants = [...new Set([...zoho.tokens.values()].filter((v) => v.dc === "in" && v.orgs.length === 1 && v.orgs[0] === orgA.orgId))];
+    const grants = [...new Set([...zoho.tokens.values()].filter((v) => v.dc === "in" && v.orgs.includes(orgA.orgId)))];
     for (const g of grants) g.orgs = [orgB.orgId];
     const h = await checkHealth(webDb, ALICE, zohoConn, zt);
     for (const g of grants) g.orgs = [orgA.orgId];
     assert.equal(h.ok, false);
     await owner("update research.connections set status = 'active' where id = $1", [zohoConn]);
-    note("cross-DC code and api_domain refused; multi-org grant refused; CREATE/DELETE/full-access grants refused and nothing stored; India client cannot reach .com, undeclared query names, POST or email endpoints; lost organization access flagged by health check");
+    note("cross-DC code and api_domain refused; multi-org grant allows only authenticated, single-use organization selection; wrong reauth account and missing, write or excessive scopes refused; India client cannot reach .com, undeclared query names, POST or email endpoints; lost organization access flagged by health check");
   });
 
   await check("TZ09", "Zoho collection: pagination, rate limits, retries, expired credentials, ranges", async () => {
@@ -339,7 +371,7 @@ try {
   await check("TZ10", "Zoho partial vs detail records, edits and voids", async () => {
     const ds = await dsId(zohoConn, "invoices");
     const ids = (await owner("select external_id from research.source_records where dataset_id = $1 order by external_id", [ds])).rows.map((r) => r.external_id);
-    for (const key of ["invoices", "customerpayments", "creditnotes", "items"]) {
+    for (const key of ["invoices", "customerpayments", "creditnotes", "items", "vendorpayments", "vendorcredits"]) {
       const d = await dsId(zohoConn, key);
       for (const { external_id } of (await owner("select external_id from research.source_records where dataset_id = $1", [d])).rows)
         assert.equal((await collect(ALICE, zohoConn, key, "single", { externalId: external_id }, { transport: zt })).status, "completed");
@@ -364,17 +396,36 @@ try {
     const p = await fetchProviderDocument(webDb, ALICE, inv, zt);
     assert.equal(a!.sha256, createHash("sha256").update(syntheticAttachment("jpeg", "4600000000009001")).digest("hex"));
     assert.equal(p!.sha256, createHash("sha256").update(syntheticAttachment("pdf", "4600000000005001")).digest("hex"));
+    const expense = (await one("select id,external_id from research.source_records where external_id = '460000000001101'"));
+    const receipt = await fetchProviderDocument(webDb, ALICE, expense.id, zt);
+    assert.equal(receipt!.sha256, createHash("sha256").update(syntheticAttachment("jpeg", expense.external_id)).digest("hex"));
     const docs = await svc.listDocuments(db, ALICE, T1);
     assert.ok(docs.some((d: any) => d.filename.endsWith("-original-attachment.jpg") && d.media_type === "image/jpeg"));
     assert.ok(docs.some((d: any) => d.filename.endsWith("-provider-generated.pdf")));
+    assert.ok(docs.some((d: any) => d.filename.endsWith("-original-receipt.jpg")));
     const dl = await svc.downloadDocument(db, ALICE, a!.documentId);
     assert.ok(Buffer.compare(Buffer.from(dl.content), syntheticAttachment("jpeg", "4600000000009001")) === 0);
     const noAttachment = (await one(`select id from research.source_records where external_id = '4600000000009002'`)).id;
     assert.equal(await fetchProviderDocument(webDb, ALICE, noAttachment, zt), null);
     const corrupt: typeof zt = async (req, l) => { const r = await zt(req, l); return req.url.includes("/attachment") ? { ...r, bytes: new Uint8Array([...r.bytes].map((b, i) => (i === 3 ? b ^ 1 : b))) } : r; };
+    const wrongDoc: typeof zt = async (req, limits) => {
+      const response = await zt(req, limits);
+      return req.url.includes("/invoices/pdf") ? { ...response, headers: { ...response.headers, "x-record-id": "4600000000005002" } } : response;
+    };
+    await assert.rejects(fetchProviderDocument(webDb, ALICE, inv, wrongDoc), /document identity/);
+    const wrongDetail: typeof zt = async (req, limits) => {
+      const response = await zt(req, limits);
+      if (!req.url.includes("/invoices/4600000000005001?")) return response;
+      const body = JSON.parse(Buffer.from(response.bytes).toString());
+      body.invoice.organization_id = orgB.orgId;
+      return { ...response, bytes: Buffer.from(JSON.stringify(body)) };
+    };
+    const requestsBefore = zoho.requests.filter(req => req.path.endsWith("/invoices/pdf")).length;
+    await assert.rejects(fetchProviderDocument(webDb, ALICE, inv, wrongDetail), /different organization/);
+    assert.equal(zoho.requests.filter(req => req.path.endsWith("/invoices/pdf")).length, requestsBefore, "a mismatched detail must never reach the document route");
     await owner("delete from research.audit_events where false");
     await assert.rejects(fetchProviderDocument(webDb, ALICE, bill, corrupt), /checksum/);
-    note("supplier bill attachment (JPEG, original evidence) and invoice PDF (provider-generated) stored byte-identical with sha256; download identical; missing attachment → none; corrupted bytes rejected by provider checksum");
+    note("supplier bill attachment (JPEG, original evidence), expense receipt (JPEG, original evidence) and invoice PDF (provider-generated) stored byte-identical with sha256; download identical; missing attachment → none; corrupted bytes rejected by provider checksum");
   });
 
   await check("TZ12", "Sensitive fields masked in views, comparisons and exports", async () => {
@@ -400,7 +451,9 @@ try {
     assert.deepEqual(mism.map((i: any) => [i.item, i.difference]), [["Cotton Dupatta Indigo", -1]], "only the unrecorded adjustment differs");
     assert.deepEqual(by(t, "E02").evidence.table.find((r: any) => r.field === "alias").duplicates, ["SYN-CD-004"]);
     assert.ok(by(t, "E03").evidence.lotIdentified > 0 && by(t, "E03").evidence.unattributed > 0);
+    assert.ok(by(t, "E03").evidence.purchaseCostCohorts.some((row: any) => row.sourcePurchaseRate && row.receivedQuantity));
     assert.equal(by(t, "E05").status, "evidence_supported");
+    assert.ok(by(t, "E05").evidence.bills.some((row: any) => row.kind === "payable" && row.status === "match"));
     assert.equal(by(t, "E07").evidence.orders[0].order, "JW-ORD-01");
     assert.ok(by(t, "E08").evidence.counts.shopify >= 3 && by(t, "E08").evidence.counts.razorpay_payment >= 2);
     assert.ok(by(t, "E09").evidence.backdated.some((b: string) => b.startsWith("syn-vch-pur-003")));
@@ -409,6 +462,7 @@ try {
     assert.deepEqual(by(z, "E02").evidence.table.find((r: any) => r.field === "sku").duplicates, ["DUP-IND-04"]);
     assert.equal(by(z, "E05").status, "discrepancy_found");
     assert.deepEqual(by(z, "E05").evidence.invoices.filter((i: any) => i.status === "mismatch").map((i: any) => i.invoice), ["INV-00005"]);
+    assert.deepEqual(by(z, "E05").evidence.supplierBills.map((row: any) => [row.nativeBalance, row.status]).sort(), [[5960, "match"], [6300, "match"]]);
     assert.equal(by(z, "E07").status, "insufficient_evidence");
     assert.equal(by(z, "E10").status, "insufficient_evidence");
     experimentEvidence = { synthetic: true, note: "Fixture results only; no live merchant experiment has been run.", tally: t, zoho: z };
@@ -428,8 +482,25 @@ try {
     assert.ok(!/posting|post_|enqueue.*(sales|purchase|financial)/i.test(src.replace(/no activation[^\n]*/gi, "")), "host client references no posting path");
     note("research DB holds only research schema; host client imports only the pure Export builder/parser and types; adapters import nothing operational; no posting path referenced");
   });
-  await check("TZ15", "Bridge-owned SQL queue and authorized device transport", async () => {
-    const { createTallyResearchService, checkTallyResearchGrant } = await import("../../lib/bridge/tally-research-service");
+  await check("TZ15", "Tally cursors cannot relay another tenant or relabel Bridge work", async () => {
+    const task = { kind: "tally.read_collection", idempotencyKey: "status-binding", payload: { erpConnectionId: "erp-3", deviceId: "dev-3", companyGuid: co3.guid, dataset: "vouchers", from: 0, to: 100, asOf: "2026-03-31" } };
+    const legitimate = localFor({ tenantId: T2 });
+    const taskId = (await legitimate.submit(task)).taskId;
+    assert.match((await localFor({ tenantId: T1 }).status(taskId)).error ?? "", /scope_mismatch/);
+    const [jobId] = taskId.split(".");
+    const forged = (patch: Record<string, unknown>) => `${jobId}.${Buffer.from(JSON.stringify({ kind: task.kind, payload: { ...task.payload, ...patch } })).toString("base64url")}`;
+    for (const patch of [{ deviceId: "dev-1" }, { companyGuid: co1.guid }, { erpConnectionId: "erp-1" }, { to: 99 }]) {
+      assert.equal((await legitimate.status(forged(patch))).state, "failed");
+    }
+    assert.equal((await legitimate.status(taskId)).state, "queued");
+    assert.equal((await legitimate.status(taskId)).state, "done");
+    note("The cursor is checked against both the host business and the exact Bridge-owned task before any result can be read.");
+  });
+
+  await check("TZ16", "Bridge-owned SQL queue and authorized device transport", async () => {
+    const { createTallyResearchService, checkTallyResearchGrant, tallyResearchRoute } = await import("../../lib/bridge/tally-research-service");
+    const disabled = await tallyResearchRoute("worker")(new Request("https://bridge.fixture.invalid/api/bridge/research/tally", { method: "POST", body: "{}" }));
+    assert.equal(disabled.status, 404);
     const bridgeDb = await cluster.connect("bridge_tally_research_fixture");
     const businessId = randomUUID(), otherBusiness = randomUUID(), deviceId = randomUUID(), otherDevice = randomUUID(), erpConnectionId = randomUUID();
     const token = randomBytes(32).toString("base64url"), grantId = randomUUID(), approval = "SYNTHETIC-BRIDGE-CONSENT";
@@ -468,10 +539,11 @@ try {
     const device = { id: deviceId, business_id: businessId, token_version: 1 };
     const ref = { erpConnectionId, deviceId, companyGuid: co1.guid };
     const payload = { ...ref, dataset: "vouchers", from: 0, to: 100, asOf: "2026-03-31" };
-    const submit = { action: "submit", kind: "tally.read_collection", payload, ref, tenantId: T1, businessId, idempotencyKey: "f".repeat(64) };
+    const submit = { action: "submit", kind: "tally.read_collection", payload, ref, tenantId: T1, businessId, actorId: ALICE, idempotencyKey: "f".repeat(64) };
     const worker = (input: Record<string, unknown>) => service.worker(`Bearer ${token}`, input);
     const poll = async () => (await service.device(device, { action: "poll" }) as { task: { jobId: string; lease: string } }).task;
     const status = (jobId: string) => worker({ ...submit, action: "status", jobId });
+    await assert.rejects(worker({ ...submit, actorId: BOB }), /scope_mismatch/);
     await assert.rejects(worker({ ...submit, tenantId: T2 }), /scope_mismatch/);
     await assert.rejects(worker({ ...submit, businessId: otherBusiness }), /scope_mismatch/);
     await assert.rejects(worker({ ...submit, ref: { ...ref, deviceId: otherDevice }, payload: { ...payload, deviceId: otherDevice } }), /scope_mismatch/);
@@ -515,11 +587,26 @@ try {
     await service.device(device, { action: "authorize", ...malformed });
     await service.device(device, { action: "complete", ...malformed, encodedXml: Buffer.from("<broken>").toString("base64") });
     assert.equal((await status(malformed.jobId) as any).errorCode, "malformed");
+    const exhausted = await makePending("c");
+    await bridgeDb.query("update bridge_tally_research_reads set attempts = 5, lease_until = now() - interval '1 second' where id = $1", [exhausted.jobId]);
+    assert.equal((await status(exhausted.jobId) as any).errorCode, "device_offline");
+    assert.deepEqual(await worker({ ...submit, idempotencyKey: "c".repeat(64) }), { jobId: exhausted.jobId });
+    const restarted = await poll();
+    assert.equal(restarted.jobId, exhausted.jobId);
+    assert.notEqual(restarted.lease, exhausted.lease);
+    await assert.rejects(service.device(device, { action: "authorize", ...exhausted }), /scope_mismatch/);
     const pending = await makePending("e");
     await owner("update research.grants set revoked_at = now() where tenant_id = $1 and researcher_id = $2", [T1, ALICE]);
     await assert.rejects(service.device(device, { action: "authorize", ...pending }), /scope_mismatch/);
     await assert.rejects(status(jobId), /scope_mismatch/);
     await owner("update research.grants set revoked_at = null where tenant_id = $1 and researcher_id = $2", [T1, ALICE]);
+    const { jobId: otherActorJob } = await worker({ ...submit, actorId: CAROL, idempotencyKey: "d".repeat(64) }) as { jobId: string };
+    assert.equal(await status(otherActorJob), null, "the same grant cannot expose a different requester's job");
+    const requesterLease = await poll();
+    assert.equal(requesterLease.jobId, otherActorJob);
+    await owner("update research.grants set revoked_at = now() where tenant_id = $1 and researcher_id = $2", [T1, CAROL]);
+    await assert.rejects(service.device(device, { action: "authorize", ...requesterLease }), /scope_mismatch/);
+    await owner("update research.grants set revoked_at = null where tenant_id = $1 and researcher_id = $2", [T1, CAROL]);
     const changed = await makePending("b");
     await bridgeDb.query("update erp_connections set config = jsonb_set(config, '{companyGuid}', to_jsonb($2::text)) where id = $1", [erpConnectionId, co2.guid]);
     await assert.rejects(service.device(device, { action: "authorize", ...changed }), /scope_mismatch/);

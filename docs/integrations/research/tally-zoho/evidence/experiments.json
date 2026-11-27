@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-11-27T19:25:11.991Z",
+  "ran_at": "2026-11-27T21:26:53.185Z",
   "synthetic": true,
   "note": "Fixture results only; no live merchant experiment has been run.",
   "tally": [
@@ -9,7 +9,7 @@
       "provider": "tally",
       "status": "discrepancy_found",
       "reasons": [
-        "1 item(s) differ: native closing includes movements not present as book vouchers (e.g. unrecorded physical adjustments)",
+        "1 item(s) differ: native closing differs from the collected opening and movement evidence",
         "Reconstruction is research evidence only; it is not adopted as physical stock."
       ],
       "evidence": {
@@ -188,7 +188,7 @@
       "provider": "tally",
       "status": "evidence_supported",
       "reasons": [
-        "Lot identity exists only where batches are maintained; CLOSINGVALUE is a valuation estimate and is reported separately."
+        "Purchase rates and batch allocations are source evidence. Unallocated freight and discounts do not become landed lot costs. A batch association does not identify individual physical pieces."
       ],
       "evidence": {
         "lots": [
@@ -197,98 +197,124 @@
             "godown": "Main Location",
             "batch": "SW1/INV/0091",
             "qty": 4,
-            "provenance": "source lot: purchase PUR-001 SW1/INV/0091 20250410"
+            "provenance": "source lot: one matching purchase batch",
+            "candidateVouchers": [
+              "syn-vch-pur-001"
+            ]
           },
           {
             "item": "Banarasi Silk Saree Green",
             "godown": "Main Location",
             "batch": "SW1/INV/0088",
             "qty": 2,
-            "provenance": "source lot: purchase PUR-003 SW1/INV/0088 (late entry) 20250405"
+            "provenance": "source lot: one matching purchase batch",
+            "candidateVouchers": [
+              "syn-vch-pur-003"
+            ]
           },
           {
             "item": "Banarasi Silk Saree Green",
             "godown": "Main Location",
             "batch": "Primary Batch",
             "qty": 7,
-            "provenance": "opening/unattributed batch"
+            "provenance": "unattributed batch",
+            "candidateVouchers": []
           },
           {
             "item": "Banarasi Silk Saree Red",
             "godown": "Shop Floor",
             "batch": "Primary Batch",
             "qty": 3,
-            "provenance": "opening/unattributed batch"
+            "provenance": "unattributed batch",
+            "candidateVouchers": []
           },
           {
             "item": "Banarasi Silk Saree Red",
             "godown": "Main Location",
             "batch": "SW1/INV/0091",
             "qty": 6,
-            "provenance": "source lot: purchase PUR-001 SW1/INV/0091 20250410"
+            "provenance": "source lot: one matching purchase batch",
+            "candidateVouchers": [
+              "syn-vch-pur-001"
+            ]
           },
           {
             "item": "Banarasi Silk Saree Red",
             "godown": "Main Location",
             "batch": "Primary Batch",
             "qty": 5,
-            "provenance": "opening/unattributed batch"
+            "provenance": "unattributed batch",
+            "candidateVouchers": []
           },
           {
             "item": "Cotton Dupatta Indigo",
             "godown": "Main Location",
             "batch": "SW2-77",
             "qty": 20,
-            "provenance": "source lot: purchase PUR-002 SW2-77 20250502"
+            "provenance": "source lot: one matching purchase batch",
+            "candidateVouchers": [
+              "syn-vch-pur-002"
+            ]
           },
           {
             "item": "Cotton Dupatta Indigo",
             "godown": "Main Location",
             "batch": "Primary Batch",
             "qty": 25,
-            "provenance": "opening/unattributed batch"
+            "provenance": "unattributed batch",
+            "candidateVouchers": []
           },
           {
             "item": "Kanjeevaram Saree Cream",
             "godown": "Main Location",
             "batch": "Primary Batch",
             "qty": 3,
-            "provenance": "opening/unattributed batch"
+            "provenance": "unattributed batch",
+            "candidateVouchers": []
           },
           {
             "item": "Kanjeevaram Saree Cream",
             "godown": "Damaged Goods",
             "batch": "Primary Batch",
             "qty": 1,
-            "provenance": "opening/unattributed batch"
+            "provenance": "unattributed batch",
+            "candidateVouchers": []
           },
           {
             "item": "Patola Saree (job work output)",
             "godown": "Main Location",
             "batch": "JW-ORD-01",
             "qty": 2,
-            "provenance": "batch without a matching purchase in collected vouchers"
+            "provenance": "unattributed batch",
+            "candidateVouchers": []
           },
           {
             "item": "Raw Silk Fabric",
             "godown": "Main Location",
             "batch": "SW2-77",
             "qty": 18,
-            "provenance": "source lot: purchase PUR-002 SW2-77 20250502"
+            "provenance": "source lot: one matching purchase batch",
+            "candidateVouchers": [
+              "syn-vch-pur-002"
+            ]
           },
           {
             "item": "Raw Silk Fabric",
             "godown": "Karigar - Synthetic Weaver A",
             "batch": "SW2-77",
             "qty": 2,
-            "provenance": "source lot: purchase PUR-002 SW2-77 20250502"
+            "provenance": "source lot: one matching purchase batch",
+            "candidateVouchers": [
+              "syn-vch-pur-002"
+            ]
           },
           {
             "item": "Raw Silk Fabric",
             "godown": "Main Location",
             "batch": "Primary Batch",
             "qty": 40,
-            "provenance": "opening/unattributed batch"
+            "provenance": "unattributed batch",
+            "candidateVouchers": []
           }
         ],
         "lotIdentified": 6,
@@ -336,6 +362,63 @@
             "closingRate": "900.00/mtr",
             "basis": "Tally valuation method output (accounting estimate, not a lot cost)"
           }
+        ],
+        "purchaseCostCohorts": [
+          {
+            "voucherId": "syn-vch-pur-001",
+            "supplierReference": "SW1/INV/0091",
+            "date": "20250410",
+            "item": "Banarasi Silk Saree Red",
+            "batch": "SW1/INV/0091",
+            "receiptGodown": "Main Location",
+            "receivedQuantity": "6 pcs",
+            "sourcePurchaseRate": "1500.00/pcs",
+            "allocatedLineAmount": "-9000.00"
+          },
+          {
+            "voucherId": "syn-vch-pur-001",
+            "supplierReference": "SW1/INV/0091",
+            "date": "20250410",
+            "item": "Banarasi Silk Saree Green",
+            "batch": "SW1/INV/0091",
+            "receiptGodown": "Main Location",
+            "receivedQuantity": "4 pcs",
+            "sourcePurchaseRate": "1550.00/pcs",
+            "allocatedLineAmount": "-6200.00"
+          },
+          {
+            "voucherId": "syn-vch-pur-002",
+            "supplierReference": "SW2-77",
+            "date": "20250502",
+            "item": "Raw Silk Fabric",
+            "batch": "SW2-77",
+            "receiptGodown": "Main Location",
+            "receivedQuantity": "30 mtr",
+            "sourcePurchaseRate": "900.00/mtr",
+            "allocatedLineAmount": "-27000.00"
+          },
+          {
+            "voucherId": "syn-vch-pur-002",
+            "supplierReference": "SW2-77",
+            "date": "20250502",
+            "item": "Cotton Dupatta Indigo",
+            "batch": "SW2-77",
+            "receiptGodown": "Main Location",
+            "receivedQuantity": "20 pcs",
+            "sourcePurchaseRate": "300.00/pcs",
+            "allocatedLineAmount": "-6000.00"
+          },
+          {
+            "voucherId": "syn-vch-pur-003",
+            "supplierReference": "SW1/INV/0088 (late entry)",
+            "date": "20250405",
+            "item": "Banarasi Silk Saree Green",
+            "batch": "SW1/INV/0088",
+            "receiptGodown": "Main Location",
+            "receivedQuantity": "2 pcs",
+            "sourcePurchaseRate": "1550.00/pcs",
+            "allocatedLineAmount": "-3100.00"
+          }
         ]
       }
     },
@@ -367,13 +450,23 @@
           {
             "party": "Synthetic Customer 4",
             "bill": "OS-1004",
+            "kind": "receivable",
             "fromVouchers": -336,
             "native": -336,
             "status": "match"
           },
           {
+            "party": "Synthetic Weaver Supplier 3",
+            "bill": "JW-ORD-01",
+            "kind": "payable",
+            "fromVouchers": 2400,
+            "native": 2400,
+            "status": "match"
+          },
+          {
             "party": "Synthetic Customer 1",
             "bill": "OS-1001",
+            "kind": "receivable",
             "fromVouchers": 0,
             "native": 0,
             "status": "match"
@@ -381,13 +474,39 @@
           {
             "party": "Synthetic Customer 2",
             "bill": "OS-1002",
+            "kind": "receivable",
             "fromVouchers": -1020,
             "native": -1020,
             "status": "match"
           },
           {
+            "party": "Synthetic Weaver Supplier 1",
+            "bill": "SW1/INV/0091",
+            "kind": "payable",
+            "fromVouchers": 6160,
+            "native": 6160,
+            "status": "match"
+          },
+          {
+            "party": "Synthetic Weaver Supplier 2",
+            "bill": "SW2-77",
+            "kind": "payable",
+            "fromVouchers": 34650,
+            "native": 34650,
+            "status": "match"
+          },
+          {
+            "party": "Synthetic Weaver Supplier 1",
+            "bill": "SW1/INV/0088",
+            "kind": "payable",
+            "fromVouchers": 3255,
+            "native": 3255,
+            "status": "match"
+          },
+          {
             "party": "Synthetic Customer 3",
             "bill": "S-0003",
+            "kind": "receivable",
             "fromVouchers": -2604,
             "native": -2604,
             "status": "match"
@@ -602,6 +721,7 @@
         "Native report exports (Trial Balance, Stock Summary) are not read: their report IDs are unverified; ledger CLOSINGBALANCE is Tally's own computed balance and is used instead."
       ],
       "evidence": {
+        "nativeReport": "insufficient_evidence",
         "unbalancedVouchers": [],
         "ledgers": [
           {
@@ -905,6 +1025,21 @@
             "gatewayFee": "0.00"
           }
         ],
+        "supplierBills": [
+          {
+            "bill": "MILL1/0091",
+            "expectedBalance": 5960,
+            "nativeBalance": 5960,
+            "status": "match"
+          },
+          {
+            "bill": "MILL2-77",
+            "expectedBalance": 6300,
+            "nativeBalance": 6300,
+            "status": "match"
+          }
+        ],
+        "supplierMissing": [],
         "settlements": 2
       }
     },
@@ -1028,17 +1163,17 @@
           {
             "id": "4600000000005001",
             "lastModified": "2025-05-13T00:00:00+0530",
-            "firstObserved": "2026-11-27T19:25:10.907Z"
+            "firstObserved": "2026-11-27T21:26:52.106Z"
           },
           {
             "id": "4600000000005002",
             "lastModified": "2025-05-17T00:00:00+0530",
-            "firstObserved": "2026-11-27T19:25:10.907Z"
+            "firstObserved": "2026-11-27T21:26:52.106Z"
           },
           {
             "id": "4600000000005003",
             "lastModified": "2025-05-22T00:00:00+0530",
-            "firstObserved": "2026-11-27T19:25:10.909Z"
+            "firstObserved": "2026-11-27T21:26:52.109Z"
           }
         ]
       }

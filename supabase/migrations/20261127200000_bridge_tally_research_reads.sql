@@ -21,6 +21,7 @@ create index bridge_tally_research_device on public.bridge_tally_research_grants
 create table public.bridge_tally_research_reads (
   id uuid primary key default gen_random_uuid(),
   grant_id uuid not null references public.bridge_tally_research_grants(id) on delete cascade,
+  requester_id uuid not null,
   idempotency_key text not null check (idempotency_key ~ '^[0-9a-f]{64}$'),
   kind text not null check (kind in ('tally.company_info', 'tally.read_summary', 'tally.read_collection')),
   payload jsonb not null check (jsonb_typeof(payload) = 'object' and octet_length(payload::text) <= 4096),
@@ -33,7 +34,7 @@ create table public.bridge_tally_research_reads (
   expires_at timestamptz not null default (now() + interval '30 minutes'),
   reply_xml text check (octet_length(reply_xml) <= 2097152),
   error_code text,
-  unique (grant_id, idempotency_key)
+  unique (grant_id, requester_id, idempotency_key)
 );
 create index bridge_tally_research_ready on public.bridge_tally_research_reads(grant_id, available_at) where state in ('queued', 'running');
 create index bridge_tally_research_expiry on public.bridge_tally_research_reads(expires_at);
@@ -102,15 +103,22 @@ begin
 
   if p_action = 'submit' then
     delete from public.bridge_tally_research_reads where grant_id = g.id and expires_at <= current_timepoint;
-    select * into j from public.bridge_tally_research_reads where grant_id = g.id and idempotency_key = p_input->>'idempotencyKey';
+    select * into j from public.bridge_tally_research_reads where grant_id = g.id and requester_id::text = p_input->>'actorId' and idempotency_key = p_input->>'idempotencyKey';
     if found then
       if j.kind <> p_input->>'kind' or j.payload <> p_input->'payload' then return null; end if;
+      -- A resumed read can reuse its idempotency key after its previous attempt budget is exhausted.
+      if (j.state = 'failed' and j.error_code in ('device_offline', 'tally_unavailable'))
+        or (j.state = 'running' and j.attempts >= 5 and j.lease_until <= current_timepoint) then
+        update public.bridge_tally_research_reads set state = 'queued', attempts = 0, lease = null, lease_until = null,
+          authorized = false, error_code = null, available_at = current_timepoint,
+          expires_at = current_timepoint + interval '30 minutes' where id = j.id returning * into j;
+      end if;
     else
       if (select count(*) from public.bridge_tally_research_reads
         where grant_id = g.id and state in ('queued', 'running') and attempts < 5) >= 16
         then return jsonb_build_object('queueFull', true); end if;
-      insert into public.bridge_tally_research_reads(grant_id, idempotency_key, kind, payload)
-      values (g.id, p_input->>'idempotencyKey', p_input->>'kind', p_input->'payload')
+      insert into public.bridge_tally_research_reads(grant_id, requester_id, idempotency_key, kind, payload)
+      values (g.id, (p_input->>'actorId')::uuid, p_input->>'idempotencyKey', p_input->>'kind', p_input->'payload')
       returning * into j;
     end if;
     return jsonb_build_object('jobId', j.id);
@@ -132,7 +140,10 @@ begin
     where grant_id = g.id and id::text = p_input->>'jobId' for update;
   if not found then return null; end if;
 
+  grant_info := grant_info || jsonb_build_object('requesterId', j.requester_id);
+
   if p_action = 'status' then
+    if j.requester_id::text is distinct from p_input->>'actorId' then return null; end if;
     if j.kind is distinct from p_input->>'kind' or j.payload is distinct from p_input->'payload' then return null; end if;
     if j.expires_at <= current_timepoint or (j.state = 'running' and j.attempts >= 5 and j.lease_until <= current_timepoint)
       then return jsonb_build_object('state', 'failed', 'errorCode', 'device_offline'); end if;

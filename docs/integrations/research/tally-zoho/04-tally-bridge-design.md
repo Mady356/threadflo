@@ -1,51 +1,17 @@
-# 04 Tally host-side Bridge integration design
+# Tally Bridge research reads
 
-```
-research worker ──(ctx.local: 3 read task kinds)──▶ TallyBridgeResearchClient (lib/research/hosts/tally-bridge-client.ts)
-                                                     │ 1. parse + allowlist task fields
-                                                     │ 2. fence: tenant.operational_business_id = Bridge connection business,
-                                                     │           provider tally, device id, company GUID, status connected
-                                                     │ 3. plan = shopPlan(row, query)  ← existing Bridge Export builder
-                                                     │    assert get_shop_data · pull · TALLYREQUEST Export · expectedCompanyGuid
-                                                     ▼
-                                              BridgeReadChannel (interface)
-                                                     │ enqueueRead(plan, idempotencyKey) / jobStatus(jobId) / describeConnection
-                                                     ▼
-                                    [production: Bridge-owned read-only API]   [tests: SyntheticBridgeChannel]
-                                                     ▼
-                                     paired Bridge device ─ company-GUID probe ─▶ TallyPrime :9000 (Export only)
-                                                     │ raw XML reply
-                                                     ▼
-                         parseShopReply + validateShopPage  ← existing bounded parser (2 MB, no DTD, ≤10k objects, range/type checks)
-```
+The standard research worker reads its sealed Bridge grant through the shared credential lifecycle. The worker takes the research tenant, requesting researcher and operational business from its validated store context. Its connector sends only structured tasks to the fixed HTTPS Bridge origin. It uses no operational Supabase credentials.
 
-## Guarantees
+## Request and execution
 
-| Requirement | How it is met | Test |
-|---|---|---|
-| Approved read-only task kinds | `tally.company_info`, `tally.read_summary`, `tally.read_collection`. No other kind, no XML field, no operation names. | TZ05 |
-| No arbitrary XML endpoint | XML is produced only by `shopRequest`. Every plan is asserted to be `get_shop_data`/pull/Export, pinned to the company GUID. | TZ05 |
-| Stable pending cursors, `positionKey` idempotency | The adapter submits with `positionKey:<dataset>:<window>`. The client derives a sha256 job key from (ERP connection, key, query), and the channel dedupes by key. Pending positions live in `import_runs.pending_cursor`. | TZ04 |
-| Identity fencing | The business comes from the host (research tenant), never from the adapter. Device and company GUID are checked against Bridge's record for every task. The device re-probes the open company before sending. | TZ03 |
-| Complete native nested allocations | The existing FETCH lists include `ALLLEDGERENTRIES.*`, `ALLINVENTORYENTRIES.*` and `LEDGERENTRIES.*`, giving batch, bill, accounting and cost-centre allocations. | TZ02 |
-| Bounded retrieval | MasterID windows ≤ 500 (adapter page size), halved on an oversized reply down to one object; bills and batches read per parent; replies ≤ 2 MB and ≤ 10k objects. | TZ06 |
-| Recovery after interruption | Pending runs release the worker; lease expiry and resume are handled by the shared engine; job keys are idempotent. | TZ04 |
-| Source change and incomplete scans | A before/after summary (count, max MasterID, sum of AlterIDs) changing means `hasMore`, so the run is partial. A count below the provider total gives `count_mismatch`. | TZ07 |
-| No posting queues | The client only calls `shopPlan` (an operation that already exists and is read-only). No accounting operation is reachable. | TZ05, TZ14 |
-| No direct operational writes | The research worker writes only the research database. Bridge is reached only through the channel interface. | TZ14 |
+1. The Bridge service checks its enablement flag, live approval reference, provider allowlist and scoped bearer grant. The grant binds a research tenant, sponsor, operational business, paired device, ERP connection and the verified company GUID. The sponsor and actual requester need current research import access in the separate research store. The same store must hold the live approval reference.
+2. `tally.company_info`, `tally.read_summary` and `tally.read_collection` are the complete task allowlist. A collection uses at most 500 MasterIDs in `(from, to]`, or one parent GUID for bills or batches. Bridge builds the XML from the existing collection Export builder after authorizing a lease.
+3. A research-enabled native agent checks the separate research endpoint using its regular paired-device token. A 120-second lease pins the device, its current token version, the request and its attempt. The agent obtains the Export only after a second authorization request. It takes the local target from its own current ERP config and verifies the exact company name and GUID immediately before and after the read. Neither the worker nor the task supplies a network target.
+4. The Bridge service bounds the reply to 2 MiB and validates the XML. The worker binds the reply to the exact original kind, scope and query and verifies its collection type, range and parent as applicable. The research engine commits evidence through the existing isolated store.
+5. Pending jobs can survive an offline device or process restart. A lease that expires becomes claimable again, up to five attempts. A temporarily unavailable Tally target is retried with bounded backoff. Exact duplicate submissions return the original job ID during its 30-minute lifetime. A superseded attempt cannot replace a current result. An explicit worker retry starts from the last committed checkpoint and can renew an exhausted read lease without changing the job ID while it is retained.
 
-## Production `BridgeReadChannel`: NOT implemented here, and it needs the Bridge owner's agreement
+The SQL queue lives in Bridge-owned tables with no anonymous, authenticated or service-role direct table access. The Bridge server role can invoke the scoped RPC. The queue retains temporary raw response XML inside its bounded result window. Provisioning must arrange frequent calls to `bridge_tally_research_prune()` so raw replies are purged even during device or worker downtime. Delete or revoke the Bridge grant and prune when access ends.
 
-The proposal is the smallest change to Bridge:
+The agent calls a distinct route and runs a distinct loop. The research queue never invokes the operational poll, shop-import pump, financial automation, printing, or the native operational job journal. PR #43 and PR #44 are separate open changes. This transport requires neither change. Native Windows packaging and verification on an authorized test installation remain prerequisites.
 
-1. **Server endpoint** `POST /api/bridge/research/reads` and `GET /api/bridge/research/reads/{id}`. These are machine-authenticated with a research-worker service credential, never browser sessions. Inputs are `{erpConnectionId, deviceId, idempotencyKey, plan}`. Bridge **revalidates** that the plan equals `shopPlan(connection, query)` for an allowlisted query, rather than trusting the plan. The read joins the device's existing job queue as a `get_shop_data` pull job, deduplicated by `idempotencyKey`. The raw reply is returned once, and the job is retained for 24 h.
-2. **No new device code.** Devices already execute `get_shop_data` with the company-GUID probe.
-3. **No posting queue involvement and no operational table writes** except Bridge's own job row, which Bridge owns. The research worker never writes Bridge tables.
-4. **Scheduling.** Research reads run at the lowest priority behind print and financial jobs. This mirrors how shop import runs after the poll response.
-5. **Regression coverage.** The existing `test:bridge` suites, plus new tests: unknown-plan refusal, cross-business refusal, idempotent replay, and print/financial job delivery unaffected.
-
-Until this exists, `tally.bridge` connects only with the synthetic channel. The live gate is in [07](07-onboarding-live-checklist.md).
-
-## Relationship to the existing operational shop import
-
-The research client **reuses, unchanged**, `shopRequest`, `shopPlan`, `parseShopReply`, `validateShopPage` and the device's company probe. It does **not** use `bridge_shop_runs`, `bridge_shop_tasks`, snapshot approval, master linking or any operational write. Shop-import behaviour is unchanged, and `test:bridge` still passes.
+For flat datasets, compare count, max MasterID and sum of AlterIDs before and after the scan. A changed fingerprint marks the run incomplete. Equal aggregates can miss changes. The totals do not cover mutations confined to parent-scoped child collections.

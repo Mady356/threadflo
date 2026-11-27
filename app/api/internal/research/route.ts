@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { writeFileSync } from "node:fs";
 import { requireResearcher, devIdentityAllowed } from "@/lib/research/access";
+import { getAdapter } from "@/lib/research/registry";
 import { ResearchError } from "@/lib/research/contract";
 import { enqueueRun, cancelRun, retryRun } from "@/lib/research/engine";
-import { requestConnect, beginOAuth, completeOAuth, disconnect, requestHealth, requestDocument, requestDiscovery, awaitOperation, operationStatus } from "@/lib/research/connections";
+import { requestConnect, beginOAuth, completeOAuth, disconnect, requestHealth, requestDocument, requestDiscovery, awaitOperation, operationStatus, listOAuthAccounts, requestOAuthAccountSelection } from "@/lib/research/connections";
 import { computeProfile } from "@/lib/research/profile";
 import { runComparison, type CompareConfig } from "@/lib/research/compare";
 import { ingestFile } from "@/lib/research/files/ingest";
@@ -44,6 +45,7 @@ export async function GET(request: Request) {
       switch (op) {
         case "whoami": return { ...(await svc.whoami(db, actor)), devIdentity: devIdentityAllowed() };
         case "providers": return svc.providers();
+        case "oauth_accounts": return listOAuthAccounts(db, actor, id(q.get("tenant"), "tenant"));
         case "overview": return svc.tenantOverview(db, actor, id(q.get("tenant"), "tenant"));
         case "records": return svc.listRecords(db, actor, id(q.get("dataset"), "dataset"), { search: q.get("search") ?? undefined, state: q.get("state") ?? undefined, page: num(q.get("page")), pageSize: num(q.get("pageSize")) });
         case "version": return svc.versionDetail(db, actor, id(q.get("version"), "version"), { unmask: q.get("unmask") === "1" });
@@ -62,9 +64,9 @@ export async function GET(request: Request) {
           return { id: o.id, kind: o.kind, status: o.status, result: o.result, error: o.error, code: o.error_code };
         }
         case "oauth_callback": {
-          const { operation } = await completeOAuth(db, actor, { state: q.get("state") ?? "", code: q.get("code") ?? "" });
+          const { operation } = await completeOAuth(db, actor, { state: q.get("state") ?? "", code: q.get("code") ?? "", callbackQuery: q.toString() });
           const done = await awaitOperation(db, actor, operation);
-          return NextResponse.redirect(new URL(done === null ? `/internal/research?pending=${operation}` : "/internal/research?connected=1", request.url));
+          return NextResponse.redirect(new URL(done === null ? `/internal/research?pending=${operation}` : done?.accountSelection?.id ? `/internal/research?select=${done.accountSelection.id}` : "/internal/research?connected=1", request.url));
         }
         default: throw new ResearchError("Unknown operation", "invalid", 400);
       }
@@ -90,7 +92,26 @@ export async function POST(request: Request) {
     const out = await (async () => {
       switch (body.op) {
         case "connect": return viaWorker(db, actor, requestConnect(db, actor, { tenantId: id(body.tenant, "tenant"), provider: String(body.provider), credentials: body.credentials ?? {}, host: body.host ? String(body.host) : undefined }));
-        case "oauth_begin": return beginOAuth(db, actor, { tenantId: id(body.tenant, "tenant"), provider: String(body.provider), host: body.host ? String(body.host) : undefined, redirectUri: new URL("/api/internal/research?op=oauth_callback", request.url).toString() });
+        case "oauth_select": return viaWorker(db, actor, requestOAuthAccountSelection(db, actor, id(body.selection, "selection"), id(body.choice, "choice")));
+        case "oauth_begin": {
+          const provider = String(body.provider);
+          const adapter = getAdapter(provider);
+          const tenantId = id(body.tenant, "tenant");
+          const host = body.host ? String(body.host) : undefined;
+          const connectionId = body.connection ? id(body.connection, "connection") : undefined;
+          let redirectUri = new URL("/api/internal/research?op=oauth_callback", request.url);
+          if (!adapter.manifest.synthetic) {
+            const configured = process.env.RESEARCH_OAUTH_CALLBACK_URL;
+            try {
+              redirectUri = new URL(configured ?? "");
+              if (redirectUri.protocol !== "https:" || redirectUri.username || redirectUri.password || redirectUri.port ||
+                redirectUri.search || redirectUri.hash || redirectUri.pathname !== "/api/internal/research/oauth/callback") throw new Error("invalid callback");
+            } catch {
+              throw new ResearchError("Research OAuth callback is not configured", "provider_not_configured", 503);
+            }
+          }
+          return beginOAuth(db, actor, { tenantId, provider, host, connectionId, redirectUri: redirectUri.href });
+        }
         case "discover": return viaWorker(db, actor, requestDiscovery(db, actor, id(body.connection, "connection")));
         case "disconnect": return disconnect(db, actor, id(body.connection, "connection"));
         case "health": return viaWorker(db, actor, requestHealth(db, actor, id(body.connection, "connection")));

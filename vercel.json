@@ -7,7 +7,8 @@
       "codex/purchase-consolidated-figma": false,
       "codex/post-phase7-release-readiness": false,
       "codex/production-stock-security-remediation": false,
-      "codex/ci-cost-storage-optimization": false
+      "codex/ci-cost-storage-optimization": false,
+      "codex/research-tally-zoho": false
     }
   }
 }

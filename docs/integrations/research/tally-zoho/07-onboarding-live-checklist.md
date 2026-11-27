@@ -1,43 +1,22 @@
-# 07 Account plans, permissions, onboarding and the live-research checklist
+# Authorization and connection prerequisites
 
-## Verified facts versus assumptions
+Live provider access remains disabled by default. Complete the foundation's [authorization and environment requirements](../17-live-research-checklist.md) before enabling an isolated test installation.
 
-| Item | Status | Basis |
-|---|---|---|
-| Zoho Books API needs `organization_id` on every call | DO | API introduction |
-| Rate limits: 100/min per org; daily 1,000 (Free) to 10,000 (Premium and above); concurrency 5/10 | DO | API introduction |
-| READ scopes per module exist (`ZohoBooks.<module>.READ`) | DO | OAuth page |
-| Items, locations and currencies are covered by `ZohoBooks.settings.READ` | **Assumption** (UC) | Module list has no `items` module |
-| The token response reports granted scopes | **Assumption** (UC) | Not stated in the docs read |
-| `GET /invoices/{id}?accept=pdf` returns the invoice PDF | **Assumption** (UC) | Bulk PDF documented; single form not confirmed |
-| Per-location stock on items requires locations or inventory tracking to be enabled | **Assumption** (UC) | Field documented on items; the enabling condition is not |
-| Tally HTTP server, port 9000, Export envelope | DO | TallyPrime XML integration page |
-| Bridge Export builder reads the listed collections from a real TallyPrime | Accepted live for operational shop import 2026-10-24; **not LV for research** | Repository acceptance record |
+## TallyPrime
 
-**Live verified (LV): 0.**
+- Confirm operational business identity and research tenant linkage, consent and retention. The Bridge grant sponsor and collecting researchers need current research import grants. Preserve the separate worker and web database logins.
+- Pair the authorized test device through existing Bridge device authentication and verify the Tally ERP connection and exact GUID. The company must be open and the Tally HTTP target must match the device's approved configuration.
+- Once the Bridge migration is reviewed and applied in the approved isolated environment, provision the Bridge grant using the schema in [Bridge design](04-tally-bridge-design.md). Generate a random 32-byte token and store only its SHA-256 in the grant. Record the same approval reference as the research store, an expiration, the sponsor, tenant, business, device, company GUID and ERP connection. Enter the raw token through the authorized Explorer credential form so it is sealed for the worker. Bind its operational business through the research tenant record.
+- Configure `BRIDGE_TALLY_RESEARCH_ENABLED=1` for the Bridge server and `RESEARCH_TALLY_BRIDGE_ORIGIN` for the worker. Put `tally.bridge` on the shared research provider allowlist. Launch the new native engine with `THREADFLO_BRIDGE_TALLY_RESEARCH=1` and schedule result cleanup on the Bridge side.
+- Verify connect, interrupted collection and resumed collection on a local test company. Revoke the Bridge grant and exercise the denial paths before opening any live research. Open PRs [#43](https://github.com/Mady356/threadflo/pull/43) and [#44](https://github.com/Mady356/threadflo/pull/44) carry separate operational work. Use an isolated Windows build that contains reviewed code for the intended release.
 
-## Merchant onboarding (when separately authorized)
+## Zoho Books
 
-### Tally
+- Register a separate server-based OAuth client for research. Use `ZOHO_RESEARCH_CLIENT_ID` on the web process and the corresponding secret on the worker only. Per-region overrides are `ZOHO_RESEARCH_CLIENT_ID_<DC>` and `ZOHO_RESEARCH_CLIENT_SECRET_<DC>`. Enable the relevant regions if sharing one client ID. Set `RESEARCH_OAUTH_CALLBACK_URL` to the fixed HTTPS callback ending in `/api/internal/research/oauth/callback`.
+- Use a pinned adapter. Supported accounts/API pairs are .in, .com, .eu, .com.au, .jp, Canada (`accounts.zohocloud.ca`, `www.zohoapis.ca`), .sa and .ae. The regional accounts server owns exchange, refresh and revocation. If callback `location` or `accounts-server` is supplied, it must agree with the pinned adapter. The token response must confirm the exact HTTPS Books API origin. China appears in the API reference and has no adapter registration in this change.
+- The Books and Zoho Accounts token response examples omit `scope`. No supported Books introspection endpoint verifying the full grant was found. A successful read demonstrates one operation's access and cannot rule out extra permissions. The adapter requires provider-supplied proof of the exact research READ scope set before storing a grant. This may block all real authorization until Zoho supplies a documented proof mechanism accepted for research. Do not supply the requested scopes as fallback.
+- The worker retrieves authorized organizations, seals a short-lived pending grant when there is a choice, and rechecks the chosen organization before binding it. Reauthorization of an existing connection requires the same region and exact organization. An inactive or unavailable organization is refused.
+- Zoho documents refreshing the access token with the existing refresh token. The worker keeps established scope proof for that grant when a refresh omits it. A rotated grant requires fresh scope proof and the selected organization must still be authorized. The Books revocation endpoint is `POST /oauth/v2/token/revoke` on the regional accounts server. Verify any revocation error through the account's Connected Apps controls before treating the provider grant as invalidated.
+- Capture the selected organization's `plan_name`, locale, entitlement for the actual datasets and reports, and quota behaviour in an authorized test organization. Plan names or successful organization reads do not establish endpoint permissions.
 
-1. The merchant has a paired, connected Bridge device and an ERP connection with the company GUID pinned (existing Bridge onboarding).
-2. The research tenant is created with the merchant's consent reference, and its `operational_business_id` is set to the merchant's business.
-3. A researcher with `manage` connects `tally.bridge` with `erp_connection_id`, `device_id`, `company_guid` and `as_of`. No Tally password is stored.
-4. TallyPrime is open with the company loaded while reads run. Reads queue behind print and financial jobs.
-
-### Zoho Books
-
-1. Threadflo registers a **separate research OAuth client** (`ZOHO_RESEARCH_CLIENT_ID`/`_SECRET`) with the research callback URL, with multi-data-centre access as needed. It must not reuse the accounting client.
-2. The merchant chooses the data centre adapter (e.g. "Zoho Books (India)"), consents to the READ scopes, and grants **one organization** per connection.
-3. Check the plan's daily API limit before a historical scan. Large histories may need several days, or range reads.
-
-## Live research checklist (all must be true before the first real connection)
-
-- [ ] Worker-only credential isolation merged (Agent 1; foundation doc 15).
-- [ ] Production `BridgeReadChannel` agreed and built by the Bridge owner, with its regression suite ([04](04-tally-bridge-design.md)).
-- [ ] Research Zoho OAuth client registered; secret stored only in worker configuration.
-- [ ] Separately authorized research database environment provisioned (foundation doc 10).
-- [ ] Written merchant consent recorded on the research tenant, with a retention date.
-- [ ] Explicit authorization from the business owner for the specific test company or organization (this task is **not** that authorization).
-- [ ] First run on a merchant-provided **test** company or organization, to confirm every UC item above. Update statuses to LV only for what was actually observed.
-- [ ] Researcher grants issued per merchant, with `sensitive` and `export` scopes withheld unless required.
+Sources [Books OAuth and revocation](https://www.zoho.com/books/api/v3/oauth/), [Books API domains](https://www.zoho.com/books/api/v3/introduction/), [Zoho refresh contract](https://www.zoho.com/developer/oauth/web-server-apps/refresh-access-token.html), [Zoho multi-DC callback](https://www.zoho.com/developer/oauth/multi-dc.html).

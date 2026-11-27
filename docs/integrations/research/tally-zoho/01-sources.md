@@ -17,11 +17,11 @@ Reviewed 2026-11-27. The Threadflo Brain Google Docs (00 Start Here, 06 Engineer
 
 | Source | URL | Read | What it confirmed |
 |---|---|---|---|
-| Zoho Books API v3 OAuth | https://www.zoho.com/books/api/v3/oauth/ | 2026-11-27, extracted summary | Scope format `ZohoBooks.<module>.<OP>` (CREATE/READ/UPDATE/DELETE/ALL). Module list: contacts, settings, estimates, invoices, customerpayments, creditnotes, projects, expenses, salesorders, purchaseorders, bills, debitnotes, vendorpayments, banking, accountants. `access_type=offline` returns a refresh token; refresh tokens are permanent until revoked. `ZohoBooks.fullaccess.all` not listed (UC). |
+| Zoho Books API v3 OAuth | https://www.zoho.com/books/api/v3/oauth/ | 2026-11-27, extracted summary | Scope format `ZohoBooks.<module>.<OP>` (CREATE/READ/UPDATE/DELETE/ALL). Module list: contacts, settings, estimates, invoices, customerpayments, creditnotes, projects, expenses, salesorders, purchaseorders, bills, debitnotes, vendorpayments, banking, accountants. `access_type=offline` returns a refresh token; refresh tokens can be revoked by provider, application or user controls. `ZohoBooks.fullaccess.all` not listed (UC). |
 | Zoho Books API v3 introduction | https://www.zoho.com/books/api/v3/introduction/ | same | Base `https://www.zohoapis.<dc>/books/v3`. `organization_id` required on every call. Rate limits: 100 requests per minute per organization. Daily limits: Free 1,000; Standard 2,000; Professional 5,000; Premium, Elite and Ultimate 10,000. Concurrency: 5 on Free, 10 on paid (soft). Error codes: 44 per-minute, 45 daily, 1070 concurrency. |
 | Zoho Books pagination | https://www.zoho.com/books/api/v3/pagination/ | same | `page`, `per_page` (default 200), and `page_context.has_more_page`. |
 | Zoho Books items | https://www.zoho.com/books/api/v3/items/ | same, partial | `item_id`, `sku` (uniqueness advised), `hsn_or_sac`, `rate`, `custom_fields`. Per-location stock: `location_stock_on_hand`, `location_available_stock`. `purchase_rate` is input-only in the example. No EAN/UPC field, except `item_code.gtin` in the UAE edition. No `last_modified_time` filter found. |
-| Zoho Books invoices | https://www.zoho.com/books/api/v3/invoices/ | same, partial | Filters `date`/`due_date` with `_start`/`_end`/`_before`/`_after`. Attachment and documents endpoints exist. Bulk `/invoices/pdf` exists. A single-invoice `accept=pdf` download could not be confirmed (UC). |
+| Zoho Books invoices | https://www.zoho.com/books/api/v3/invoices/ | same, partial | Filters `date`/`due_date` with `_start`/`_end`/`_before`/`_after`. Attachment and documents endpoints exist. Bulk `/invoices/pdf` exists. The bulk PDF endpoint accepts a single invoice ID. The list API now documents a `last_modified_time` lower-bound filter. |
 | Zoho Books bills | https://www.zoho.com/books/api/v3/bills/ | same, partial | `GET /bills/{id}/attachment`. Fields include `bill_number`, `documents[]`, `purchaseorder_ids`. |
 | Zoho Books organizations | https://www.zoho.com/books/api/v3/organizations/ | same | `organization_id`, `name`, `currency_code`, `fiscal_year_start_month`, `plan_name`. No inventory flag in the example. |
 | Zoho Books reports | https://www.zoho.com/books/api/v3/reports/ | redirected to the introduction | **No reports API confirmed** (UA/UC). |
@@ -31,9 +31,9 @@ Reviewed 2026-11-27. The Threadflo Brain Google Docs (00 Start Here, 06 Engineer
 | Threadflo Bridge (repository) | `lib/bridge/erp/tally-shop.ts`, `docs/bridge/SHOP_IMPORT.md`, `docs/bridge/ACCEPTANCE_SHOP_IMPORT_2026-10-24.md` | code | The Export collection builder (MasterID windows, GUID-resolved parents, company GUID filter, summaries) and the bounded parser were accepted against a live Tally VM on 2026-10-24 for operational shop import. That is the research path's strongest real-provider evidence, but it is **not** LV for this research path. |
 | Threadflo Zoho connector (repository) | `lib/integrations/accounting/providers/zoho-books/*`, `lib/bridge/zoho/*` | code | Data-centre host table, `Zoho-oauthtoken` header, `page_context` handling, 429 retry. Its CREATE/UPDATE scope list is **not** reused. |
 
-Not read or not confirmed:
+Remaining verification:
 
 - Tally report IDs for Trial Balance, Balance Sheet, P&L and Stock Summary (UC). The "Understanding Tally XML tags" and "Sample XML" pages were not fetched.
-- Zoho Books `last_modified_time` list filters (UC).
-- Whether the Zoho token response includes `scope` (UC).
-- Whether Zoho Books and Zoho Inventory share item and organization ids (UC; see [08](08-zoho-inventory-discovery.md)).
+- Zoho Books `last_modified_time` outside invoices, exact inclusive/exclusive boundaries and snapshot behaviour (UC).
+- Authorized token grant proof. Books and Accounts examples omit `scope`, and no documented Books introspection endpoint was found.
+- Connected Books and Inventory share the organization ID as documented. Object ID equality and overlap still require comparison. See [08](08-zoho-inventory-discovery.md).

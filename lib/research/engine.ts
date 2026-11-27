@@ -1,3 +1,4 @@
+import type { LocalConnectorResolver } from "./local-connectors";
 import { asOwner, withActor, type Db, type Tx } from "./db";
 import { assertLiveRecorded, assertProviderPermitted } from "./gate";
 import { connectionBinding, open, seal, workerKeys, workerPublicKey } from "./sealing";
@@ -98,7 +99,7 @@ export interface WorkerOptions {
   /** Worker private keys; defaults to RESEARCH_CREDENTIAL_PRIVATE_KEYS. */
   keys?: ReturnType<typeof workerKeys>;
   /** Host-supplied asynchronous local reader (Tally via Bridge). Only declared read task kinds pass. */
-  localConnector?: (connection: { id: string; tenantId: string }) => LocalConnectorClient;
+  localConnector?: LocalConnectorResolver;
 }
 
 class LostLease extends Error {}
@@ -200,7 +201,18 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
     return "failed";
   }
   const http: HttpClient = createGuardedHttp(m, throttled(opts.transport ?? pinnedHttpsTransport, conn.id, m.rateLimit.requestsPerSecond, sleep), { connectionHost: conn.account_host });
-  const local = m.kind === "local_connector" && opts.localConnector ? guardLocal(m, opts.localConnector({ id: conn.id, tenantId: conn.tenant_id })) : undefined;
+  let local: LocalConnectorClient | undefined;
+  if (m.kind === "local_connector" && opts.localConnector) {
+    try {
+      const resolved = await opts.localConnector({ id: conn.id, tenantId: conn.tenant_id, provider: m.id, actor, credentials });
+      if (resolved) local = guardLocal(m, resolved);
+    } catch (error) {
+      const reason = error instanceof ResearchError ? error.message : "Local connector unavailable";
+      const status = error instanceof AuthorizationRequired ? "authorization_required" : "failed";
+      await finishOwner(opts.db, runId, token, status, reason, { code: "local_connector_unavailable" });
+      return status;
+    }
+  }
   const ctx = (): AdapterContext => ({ connection: { id: conn.id, tenantId: conn.tenant_id, externalAccountId: conn.external_account_id, host: conn.account_host ?? null }, credentials, http, local, signal: opts.signal });
   const desc = ds.descriptor;
   const params = run.params ?? {};
@@ -238,6 +250,21 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
       }
     }
   };
+
+  // Manual retry restarts the uncommitted asynchronous task. The worker owns pending cursor columns.
+  if (run.pending_cursor && run.issues?.at(-1)?.code === "manual_retry") {
+    await W(async (tx) => {
+      const updated = await tx.query(
+        `update research.import_runs set pending_cursor = null, pending_since = null,
+           issues = issues || jsonb_build_array(jsonb_build_object('code', 'pending_reset_after_retry'))
+         where id = $1 and lease_token = $2 and status = 'running' and not cancel_requested`,
+        [runId, token],
+      );
+      if (!updated.rowCount) throw new LostLease();
+    });
+    run.pending_cursor = null;
+    run.pending_since = null;
+  }
 
   let seq = cps.length;
   // A pending asynchronous read resumes at its stored position; otherwise at the last committed page.
@@ -311,6 +338,11 @@ function validatePage(page: PageResult, kind: string, prevPage: number | null, p
     if (page.page.number !== expected) issues.push({ code: "missing_page", detail: `expected page ${expected}, received ${page.page.number}`, gap: true });
   }
   if (page.truncated) issues.push({ code: "provider_truncated", detail: "provider marked the response as truncated", gap: true });
+  if (page.sourceChanged !== undefined) {
+    if (!page.sourceChanged || typeof page.sourceChanged.reason !== "string" || !page.sourceChanged.reason.trim() || page.sourceChanged.reason.length > 1000)
+      throw new InvalidProviderResponse("sourceChanged requires a nonempty bounded reason");
+    issues.push({ code: "source_changed_during_scan", detail: page.sourceChanged.reason, gap: true });
+  }
   return issues;
 }
 

@@ -38,7 +38,7 @@ export const ZOHO_FORBIDDEN_SCOPES = [
   "ZohoBooks.fullaccess.all", "ZohoBooks.FullAccess.all", "ZohoInventory.FullAccess.all",
 ];
 
-type Ds = { key: string; label: string; path: string; list: string; id: string; detail?: string; range?: boolean; doc?: "pdf" | "attachment"; listTier?: "summary" | "detail"; note?: string };
+type Ds = { key: string; label: string; path: string; list: string; id: string; detail?: string; range?: boolean; doc?: "pdf" | "attachment" | "receipt"; listTier?: "summary" | "detail"; note?: string };
 export const ZOHO_DATASETS: Ds[] = [
   { key: "organization", label: "Organization profile (currency, fiscal year, plan, GSTIN)", path: "/organizations", list: "organizations", id: "organization_id", listTier: "detail" },
   { key: "currencies", label: "Currencies", path: "/settings/currencies", list: "currencies", id: "currency_id", listTier: "detail" },
@@ -56,7 +56,7 @@ export const ZOHO_DATASETS: Ds[] = [
   { key: "bills", label: "Vendor bills (with original uploaded attachment)", path: "/bills", list: "bills", id: "bill_id", detail: "bill", range: true, doc: "attachment" },
   { key: "vendorcredits", label: "Vendor credits", path: "/vendorcredits", list: "vendor_credits", id: "vendor_credit_id", detail: "vendor_credit", range: true },
   { key: "vendorpayments", label: "Vendor payments and bill allocations", path: "/vendorpayments", list: "vendorpayments", id: "payment_id", detail: "vendorpayment", range: true },
-  { key: "expenses", label: "Expenses", path: "/expenses", list: "expenses", id: "expense_id", detail: "expense", range: true },
+  { key: "expenses", label: "Expenses", path: "/expenses", list: "expenses", id: "expense_id", detail: "expense", range: true, doc: "receipt" },
   { key: "journals", label: "Manual journals", path: "/journals", list: "journals", id: "journal_id", detail: "journal", range: true },
   { key: "bankaccounts", label: "Bank and gateway clearing accounts", path: "/bankaccounts", list: "bankaccounts", id: "account_id", listTier: "detail" },
   { key: "banktransactions", label: "Bank transactions", path: "/banktransactions", list: "banktransactions", id: "transaction_id", range: true, listTier: "detail" },
@@ -105,7 +105,7 @@ function endpoints(dc: ZohoDc): EndpointRule[] {
     // Put the literal PDF route before the generic detail path for the v1 endpoint guard.
     if (d.doc === "pdf") rules.push({ host: api, method: "GET", path: "/books/v3/invoices/pdf", query: ["organization_id", "invoice_ids"], purpose: "document", maxBytes: 25 * 1024 * 1024 });
     if (d.detail) rules.push({ host: api, method: "GET", path: `/books/v3${d.path}/{id}`, query: ["organization_id"] });
-    if (d.doc === "attachment") rules.push({ host: api, method: "GET", path: `/books/v3${d.path}/{id}/attachment`, query: ["organization_id"], purpose: "document", maxBytes: 25 * 1024 * 1024 });
+    if (d.doc === "attachment" || d.doc === "receipt") rules.push({ host: api, method: "GET", path: `/books/v3${d.path}/{id}/${d.doc}`, query: ["organization_id"], purpose: "document", maxBytes: 25 * 1024 * 1024 });
   }
   return rules;
 }
@@ -116,7 +116,7 @@ const descriptor = (d: Ds): DatasetDescriptor => ({
   identity: { field: d.id, semantics: "Zoho record id (string), unique within the organization", scope: "account" },
   pagination: { kind: "page", maxPageSize: 200, reportsTotal: false },
   history: { available: true, note: d.range ? "all history the plan retains; date_start/date_end range reads supported" : "current list" },
-  incremental: { supported: false, note: "a documented last-modified filter could not be confirmed; changes are detected by repeated scans and version comparison" },
+  incremental: { supported: false, note: d.key === "invoices" ? "Zoho documents last_modified_time filtering, but a snapshot or advancing cursor has not been verified. Repeated full scans preserve observations." : "No reliable modification feed verified. Repeated full scans preserve observations." },
   deletion: { semantics: d.key === "invoices" || d.key === "bills" ? "status_field" : "invisible", note: "voided documents keep status 'void'; deleted records disappear and are not reported" },
   listCompleteness: d.listTier ?? "summary",
   consistency: "none",
@@ -212,12 +212,12 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter & { oauth: ZohoOAuth } {
       },
       endpoints: endpoints(dc),
       rateLimit: { requestsPerSecond: 1.5, maxRetries: 4, baseBackoffMs: 1000 },
-      capabilities: { oauth: true, fetchRecord: true, documents: true, health: true, revoke: true, discoverDatasets: false },
+      capabilities: { oauth: true, fetchRecord: true, documents: true, health: false, revoke: true, discoverDatasets: false },
       datasets: ZOHO_DATASETS.map(descriptor),
       sensitivePaths: ["email", "phone", "mobile", "contact_persons", "billing_address", "shipping_address", "address", "bank_account_number", "account_number", "ifsc", "pan_no", "gst_no", "customer_name", "vendor_name", "card"],
       limitations: [
         "Organization selection requires the shared worker-backed OAuth account chooser.",
-        "No incremental reads: a last-modified filter could not be confirmed in current documentation.",
+        "Invoice modification filtering is documented. Safe watermark advancement across mutable pages and deletion evidence remain unverified.",
         "Financial reports (P&L, balance sheet, trial balance, aging) have no confirmed Books API; merchant-exported files are the supported route.",
         "Warehouse batches, serials, transfer orders and inventory adjustments belong to Zoho Inventory (separate API, not built).",
         "Daily API limits by plan (1,000–10,000 calls) bound how much history one connection can read per day.",
@@ -234,12 +234,6 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter & { oauth: ZohoOAuth } {
       }
       if (accounts.length !== 1) throw new AuthorizationRequired(accounts.length ? "the grant covers several organizations; select an authorized organization" : "the grant has no authorized organization");
       return accounts[0];
-    },
-
-    async health(ctx) {
-      const accounts = await accountsFor(ctx);
-      const ok = accounts.some((a) => a.externalAccountId === org(ctx));
-      return { ok, detail: ok ? "Bound Zoho organization is authorized" : "Bound Zoho organization is unavailable" };
     },
 
     async fetchPage(ctx, req) {
@@ -288,7 +282,7 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter & { oauth: ZohoOAuth } {
       const boundOrg = org(ctx);
       const res = d.doc === "pdf"
         ? await get(ctx, "/invoices/pdf", { organization_id: boundOrg, invoice_ids: ref.externalId })
-        : await get(ctx, `${d.path}/${ref.externalId}/attachment`, { organization_id: boundOrg });
+        : await get(ctx, `${d.path}/${ref.externalId}/${d.doc}`, { organization_id: boundOrg });
       if ((res.headers["x-organization-id"] !== undefined && res.headers["x-organization-id"] !== boundOrg) ||
         (res.headers["x-record-id"] !== undefined && res.headers["x-record-id"] !== ref.externalId))
         throw new InvalidProviderResponse("Zoho document identity does not match the requested record");
@@ -300,7 +294,7 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter & { oauth: ZohoOAuth } {
       if (!res.bytes?.length || (d.doc === "pdf" && type !== "application/pdf") || !allowed[type]) throw new InvalidProviderResponse(`unexpected document type ${type || "(none)"}`);
       const sha = res.headers["x-content-sha256"];
       return {
-        filename: `${objectTypeOf(d.key)}-${ref.externalId}${d.doc === "pdf" ? "-provider-generated" : "-original-attachment"}.${allowed[type]}`,
+        filename: `${objectTypeOf(d.key)}-${ref.externalId}${d.doc === "pdf" ? "-provider-generated" : d.doc === "receipt" ? "-original-receipt" : "-original-attachment"}.${allowed[type]}`,
         mediaType: type, bytes: res.bytes,
         ...(sha ? { checksum: { algorithm: "sha256" as const, value: sha } } : {}),
       };
@@ -335,10 +329,15 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter & { oauth: ZohoOAuth } {
     },
 
     oauth: {
+      callbackKind: "zoho",
       listAccounts: accountsFor,
       authorizationUrl: ({ state, redirectUri, codeChallenge }) =>
         `https://${accounts}/oauth/v2/auth?${new URLSearchParams({ scope: ZOHO_READ_SCOPES.join(","), client_id: oauthClient(dc).clientId, response_type: "code", access_type: "offline", prompt: "consent", redirect_uri: redirectUri, state, code_challenge: codeChallenge, code_challenge_method: "S256" })}`,
-      async exchangeCode({ code, redirectUri, codeVerifier, http }) {
+      async exchangeCode({ code, callback, redirectUri, codeVerifier, http }) {
+        if (callback && (callback.kind !== "zoho" || (callback.location && callback.location !== dc) ||
+          (callback.accountsServer && new URL(callback.accountsServer).origin !== `https://${accounts}`))) {
+          throw new AuthorizationRequired("the OAuth callback identifies another Zoho data centre");
+        }
         // The research OAuth client is distinct from ZOHO_CLIENT_ID (accounting); its secret stays server-side.
         const { clientId, secret } = oauthClient(dc);
         if (!secret) throw new AuthorizationRequired("Zoho research client secret is unavailable");

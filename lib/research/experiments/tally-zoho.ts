@@ -47,24 +47,33 @@ export async function tallyExperiments(db: Db, actor: string, conn: string): Pro
     // E01 expected stock from opening + movements vs native closing.
     {
       const missing = need({ items: S.items, vouchers: S.vouchers });
+      const unconverted = new Set<string>();
+      const expectedUnits = new Map(S.items.rows.map((row) => [text(row.payload.NAME), text(row.payload.BASEUNITS)]));
       const moves = new Map<string, number>(), godown = new Map<string, number>();
       for (const v of books) for (const e of invEntries(v)) {
-        const qv = qtyOf(e.ACTUALQTY); if (!qv) continue;
+        const item = text(e.STOCKITEMNAME), qv = qtyOf(e.ACTUALQTY);
+        if (!qv || !Number.isFinite(qv.q) || !expectedUnits.get(item) || qv.unit !== expectedUnits.get(item)) {
+          unconverted.add(item || "(unknown item)");
+          continue;
+        }
         const sign = text(e.ISDEEMEDPOSITIVE) === "Yes" ? 1 : -1;
         moves.set(text(e.STOCKITEMNAME), (moves.get(text(e.STOCKITEMNAME)) ?? 0) + sign * qv.q);
         for (const b of arr(e["BATCHALLOCATIONS.LIST"])) { const k = `${text(e.STOCKITEMNAME)}|${text(b.GODOWNNAME)}`; godown.set(k, (godown.get(k) ?? 0) + sign * (qtyOf(b.ACTUALQTY)?.q ?? 0)); }
       }
       const items = S.items.rows.map((r: Row) => {
         const name = text(r.payload.NAME), open = qtyOf(r.payload.OPENINGBALANCE), close = qtyOf(r.payload.CLOSINGBALANCE);
-        if (!open || !close) return { item: name, status: "insufficient: opening or closing not reported" };
+        if (!open || !close || !open.unit || open.unit !== close.unit || !Number.isFinite(open.q) || !Number.isFinite(close.q) || unconverted.has(name))
+          return { item: name, status: "insufficient_evidence" };
         const reconstructed = r2(open.q + (moves.get(name) ?? 0));
         return { item: name, unit: close.unit, opening: open.q, movements: r2(moves.get(name) ?? 0), reconstructed, nativeClosing: close.q, status: reconstructed === close.q ? "match" : "mismatch", difference: r2(close.q - reconstructed) };
       });
       const byGodown = [...godown.entries()].map(([k, n]) => ({ item: k.split("|")[0], godown: k.split("|")[1], movement: r2(n) }));
-      const mism = items.filter((i: any) => i.status === "mismatch");
+      const mism = items.filter((i) => i.status === "mismatch");
+      const missingQuantities = items.filter((i) => i.status === "insufficient_evidence").length;
+      if (missingQuantities || unconverted.size) missing.push("Opening, closing or movement quantities are missing or use an unverified unit");
       out.push({ id: "E01", title: "Expected stock reconstruction vs native closing", provider: "tally",
         status: missing.length ? "insufficient_evidence" : mism.length ? "discrepancy_found" : "evidence_supported",
-        reasons: [...missing, ...(mism.length ? [`${mism.length} item(s) differ: native closing includes movements not present as book vouchers (e.g. unrecorded physical adjustments)`] : []), "Reconstruction is research evidence only; it is not adopted as physical stock."],
+        reasons: [...missing, ...(mism.length ? [`${mism.length} item(s) differ: native closing differs from the collected opening and movement evidence`] : []), "Reconstruction is research evidence only; it is not adopted as physical stock."],
         evidence: { items, godownMovements: byGodown, excludedVouchers: S.vouchers.rows.length - books.length } });
     }
     // E02 identifier completeness and uniqueness.
@@ -80,15 +89,32 @@ export async function tallyExperiments(db: Db, actor: string, conn: string): Pro
     }
     // E03 remaining-stock purchase provenance vs valuation estimates.
     {
-      const purchases = new Map<string, string>();
-      for (const v of books.filter((v: any) => text(v.VOUCHERTYPENAME) === "Purchase")) for (const e of invEntries(v)) for (const b of arr(e["BATCHALLOCATIONS.LIST"])) purchases.set(`${text(e.STOCKITEMNAME)}|${text(b.BATCHNAME)}`, `${text(v.VOUCHERNUMBER)} ${text(v.REFERENCE)} ${text(v.DATE)}`);
-      const lots = S.batches.rows.filter((r: Row) => (qtyOf(r.payload.CLOSINGBALANCE)?.q ?? 0) > 0).map((r: Row) => {
-        const k = `${text(r.payload.STOCKITEMNAME)}|${text(r.payload.BATCHNAME)}`;
-        return { item: text(r.payload.STOCKITEMNAME), godown: text(r.payload.GODOWNNAME), batch: text(r.payload.BATCHNAME), qty: qtyOf(r.payload.CLOSINGBALANCE)?.q, provenance: purchases.get(k) ? `source lot: purchase ${purchases.get(k)}` : text(r.payload.BATCHNAME) === "Primary Batch" ? "opening/unattributed batch" : "batch without a matching purchase in collected vouchers" };
+      const cohorts = books.filter((voucher) => text(voucher.VOUCHERTYPENAME) === "Purchase").flatMap((voucher) =>
+        invEntries(voucher).flatMap((entry) => arr(entry["BATCHALLOCATIONS.LIST"]).map((batch) => ({
+          voucherId: text(voucher.GUID), supplierReference: text(voucher.REFERENCE), date: text(voucher.DATE),
+          item: text(entry.STOCKITEMNAME), batch: text(batch.BATCHNAME), receiptGodown: text(batch.GODOWNNAME),
+          receivedQuantity: text(batch.ACTUALQTY), sourcePurchaseRate: text(entry.RATE), allocatedLineAmount: text(batch.AMOUNT),
+        }))));
+      const purchases = new Map<string, typeof cohorts>();
+      for (const row of cohorts) {
+        if (!row.batch || row.batch === "Primary Batch") continue;
+        const key = JSON.stringify([row.item, row.batch]);
+        const existing = purchases.get(key) ?? [];
+        existing.push(row);
+        purchases.set(key, existing);
+      }
+      const lots = S.batches.rows.filter((r) => (qtyOf(r.payload.CLOSINGBALANCE)?.q ?? 0) > 0).map((r) => {
+        const item = text(r.payload.STOCKITEMNAME), batch = text(r.payload.BATCHNAME);
+        const candidates = purchases.get(JSON.stringify([item, batch])) ?? [];
+        return {
+          item, godown: text(r.payload.GODOWNNAME), batch, qty: qtyOf(r.payload.CLOSINGBALANCE)?.q,
+          provenance: candidates.length === 1 ? "source lot: one matching purchase batch" : candidates.length > 1 ? "ambiguous purchase batch" : "unattributed batch",
+          candidateVouchers: candidates.map((c) => c.voucherId),
+        };
       });
       const valuation = S.items.rows.map((r: Row) => ({ item: text(r.payload.NAME), closingValue: text(r.payload.CLOSINGVALUE), closingRate: text(r.payload.CLOSINGRATE), basis: "Tally valuation method output (accounting estimate, not a lot cost)" }));
       out.push({ id: "E03", title: "Remaining-stock purchase provenance vs valuation", provider: "tally", status: need({ batches: S.batches, vouchers: S.vouchers }).length ? "insufficient_evidence" : "evidence_supported",
-        reasons: [...need({ batches: S.batches, vouchers: S.vouchers }), "Lot identity exists only where batches are maintained; CLOSINGVALUE is a valuation estimate and is reported separately."], evidence: { lots, lotIdentified: lots.filter((l: any) => l.provenance.startsWith("source lot")).length, unattributed: lots.filter((l: any) => !l.provenance.startsWith("source lot")).length, valuation } });
+        reasons: [...need({ batches: S.batches, vouchers: S.vouchers }), "Purchase rates and batch allocations are source evidence. Unallocated freight and discounts do not become landed lot costs. A batch association does not identify individual physical pieces."], evidence: { lots, lotIdentified: lots.filter((l: any) => l.provenance.startsWith("source lot")).length, unattributed: lots.filter((l: any) => !l.provenance.startsWith("source lot")).length, valuation, purchaseCostCohorts: cohorts } });
     }
     // E04 stable customer references.
     {
@@ -106,12 +132,21 @@ export async function tallyExperiments(db: Db, actor: string, conn: string): Pro
         const k = `${text(e.LEDGERNAME)}|${text(b.NAME)}`; expected.set(k, r2((expected.get(k) ?? 0) + num(b.AMOUNT)));
       }
       const native = new Map(S.bills.rows.map((r: Row) => [`${text(r.payload.PARENT)}|${text(r.payload.NAME)}`, num(r.payload.CLOSINGBALANCE)]));
-      const debtors = new Set(S.ledgers.rows.filter((r: Row) => text(r.payload.PARENT) === "Sundry Debtors").map((r: Row) => text(r.payload.NAME)));
-      const bills = [...expected.entries()].filter(([k]) => debtors.has(k.split("|")[0])).map(([k, n]) => ({ party: k.split("|")[0], bill: k.split("|")[1], fromVouchers: n, native: native.get(k) ?? 0, status: Math.abs((native.get(k) ?? 0) - n) < 0.01 ? "match" : "mismatch" }));
+      const parties = new Map(S.ledgers.rows.flatMap((row) => {
+        const group = text(row.payload.PARENT);
+        return group === "Sundry Debtors" || group === "Sundry Creditors" ? [[text(row.payload.NAME), group === "Sundry Debtors" ? "receivable" : "payable"]] : [];
+      }));
+      const bills = [...new Set([...expected.keys(), ...native.keys()])].flatMap((key) => {
+        const [party, bill] = key.split("|");
+        const kind = parties.get(party);
+        if (!kind) return [];
+        const fromVouchers = expected.get(key) ?? 0, sourceBalance = native.get(key) ?? 0;
+        return [{ party, bill, kind, fromVouchers, native: sourceBalance, status: Math.abs(sourceBalance - fromVouchers) < 0.01 ? "match" : "mismatch" }];
+      });
       const gateway = books.filter((v: any) => /razorpay|setl_/i.test(text(v.NARRATION)) && text(v.VOUCHERTYPENAME) === "Journal").map((v: any) => ({ voucher: text(v.VOUCHERNUMBER), entries: ledEntries(v).map((e: any) => ({ ledger: text(e.LEDGERNAME), amount: text(e.AMOUNT) })) }));
       const mism = bills.filter((b) => b.status === "mismatch");
-      out.push({ id: "E05", title: "Invoices, allocations, credit notes, outstanding", provider: "tally", status: need({ vouchers: S.vouchers, bills: S.bills }).length ? "insufficient_evidence" : mism.length ? "discrepancy_found" : "evidence_supported",
-        reasons: [...need({ vouchers: S.vouchers, bills: S.bills }), "Invoice recognition (sales bill), collection (receipt Agst Ref), gateway deduction (fee ledger) and bank settlement (journal to bank) are separate vouchers."],
+      out.push({ id: "E05", title: "Invoices, allocations, credit notes, outstanding", provider: "tally", status: need({ ledgers: S.ledgers, vouchers: S.vouchers, bills: S.bills }).length ? "insufficient_evidence" : mism.length ? "discrepancy_found" : "evidence_supported",
+        reasons: [...need({ ledgers: S.ledgers, vouchers: S.vouchers, bills: S.bills }), "Invoice recognition (sales bill), collection (receipt Agst Ref), gateway deduction (fee ledger) and bank settlement (journal to bank) are separate vouchers."],
         evidence: { bills, gatewaySettlements: gateway } });
     }
     // E06 expense classification and allocation granularity.
@@ -150,7 +185,7 @@ export async function tallyExperiments(db: Db, actor: string, conn: string): Pro
       const ordered = [...S.vouchers.rows].sort((a: Row, b: Row) => num(a.payload.MASTERID) - num(b.payload.MASTERID));
       let maxDate = ""; const backdated: string[] = [];
       for (const r of ordered) { const d = text(r.payload.DATE); if (maxDate && d < maxDate) backdated.push(`${r.external_id} dated ${d}, entered after ${maxDate}`); if (d > maxDate) maxDate = d; }
-      out.push({ id: "E09", title: "Edits, cancellations, backdating, stable identities", provider: "tally", status: "evidence_supported",
+      out.push({ id: "E09", title: "Edits, cancellations, backdating, stable identities", provider: "tally", status: S.vouchers.complete && ordered.length ? "evidence_supported" : "insufficient_evidence",
         reasons: ["Edits are visible as new versions (AlterID); intermediate edits between scans are not observable.", "Deleted vouchers disappear without trace in Tally collections: deletion is not observable.", "Event time (voucher DATE) is distinct from entry order (MasterID) and from retrieval time."],
         evidence: { editedSinceFirstSeen: [...edited], cancelled: S.vouchers.rows.filter((r: Row) => r.source_state === "cancelled").map((r: Row) => r.external_id), optional: S.vouchers.rows.filter((r: Row) => text(r.payload.ISOPTIONAL) === "Yes").map((r: Row) => r.external_id), backdated } });
     }
@@ -164,7 +199,7 @@ export async function tallyExperiments(db: Db, actor: string, conn: string): Pro
       const missing = need({ ledgers: S.ledgers, vouchers: S.vouchers });
       out.push({ id: "E10", title: "Reconcile extracted vouchers with native ledger balances", provider: "tally", status: missing.length ? "insufficient_evidence" : unbalanced.length || mism.length ? "discrepancy_found" : "evidence_supported",
         reasons: [...missing, "Native report exports (Trial Balance, Stock Summary) are not read: their report IDs are unverified; ledger CLOSINGBALANCE is Tally's own computed balance and is used instead."],
-        evidence: { unbalancedVouchers: unbalanced, ledgers, sumOfClosing: r2(ledgers.reduce((t, l) => t + l.native, 0)) } });
+        evidence: { nativeReport: "insufficient_evidence", unbalancedVouchers: unbalanced, ledgers, sumOfClosing: r2(ledgers.reduce((t, l) => t + l.native, 0)) } });
     }
     return out;
   }, "research_app", "repeatable read");
@@ -173,7 +208,7 @@ export async function tallyExperiments(db: Db, actor: string, conn: string): Pro
 // ---------------------------------- Zoho ----------------------------------
 export async function zohoExperiments(db: Db, actor: string, conn: string): Promise<ExperimentResult[]> {
   return withActor(db, actor, async (tx) => {
-    const keys = ["items", "invoices", "customerpayments", "creditnotes", "contacts", "expenses", "bills", "journals", "banktransactions", "salesorders", "vendorpayments"];
+    const keys = ["items", "invoices", "customerpayments", "creditnotes", "contacts", "expenses", "bills", "journals", "banktransactions", "salesorders", "vendorpayments", "vendorcredits"];
     const S: Record<string, Awaited<ReturnType<typeof dataset>>> = {};
     for (const k of keys) S[k] = await dataset(tx, conn, k); // one client: sequential
     const out: ExperimentResult[] = [];
@@ -195,9 +230,24 @@ export async function zohoExperiments(db: Db, actor: string, conn: string): Prom
         reasons: ["contact_id is the stable reference; names, email, phone and GSTIN are attributes. Values are not shown."], evidence: { customers: customers.length, withEmail: customers.filter((r: Row) => text(r.payload.email)).length, withPhone: customers.filter((r: Row) => text(r.payload.phone)).length, withGstin: customers.filter((r: Row) => text(r.payload.gst_no)).length } });
     }
     {
+      const supplierMissing = need({ bills: S.bills, vendorpayments: S.vendorpayments, vendorcredits: S.vendorcredits });
+      const paid = new Map<string, number>();
+      for (const row of S.vendorpayments.rows) {
+        if (!Array.isArray(row.payload.bills)) { supplierMissing.push("Vendor payment allocation detail is missing"); break; }
+        for (const a of row.payload.bills) paid.set(text(a.bill_id), (paid.get(text(a.bill_id)) ?? 0) + num(a.amount_applied));
+      }
+      for (const row of S.vendorcredits.rows) {
+        if (!Array.isArray(row.payload.bills_credited)) { supplierMissing.push("Vendor credit allocation detail is missing"); break; }
+        for (const a of row.payload.bills_credited) paid.set(text(a.bill_id), (paid.get(text(a.bill_id)) ?? 0) + num(a.amount_applied));
+      }
+      const supplierBills = supplierMissing.length ? [] : S.bills.rows.filter((row) => row.source_state !== "cancelled").map((row) => {
+        const expectedBalance = r2(num(row.payload.total) - (paid.get(row.external_id) ?? 0));
+        const nativeBalance = num(row.payload.balance);
+        return { bill: text(row.payload.bill_number), expectedBalance, nativeBalance, status: Math.abs(expectedBalance - nativeBalance) < 0.01 ? "match" : "mismatch" };
+      });
       const payDetail = S.customerpayments.rows.every((r: Row) => r.payload.invoices !== undefined) && S.customerpayments.rows.length > 0;
       const cnDetail = S.creditnotes.rows.every((r: Row) => r.payload.invoices_credited !== undefined);
-      if (!payDetail || !cnDetail) out.push({ id: "E05", title: "Invoices, allocations, credit notes, outstanding", provider: "zoho", status: "insufficient_evidence", reasons: ["payment and credit-note allocations are present only on detail records; list summaries cannot reconcile balances"], evidence: { paymentDetail: payDetail, creditNoteDetail: cnDetail } });
+      if (!payDetail || !cnDetail) out.push({ id: "E05", title: "Invoices, allocations, credit notes, outstanding", provider: "zoho", status: "insufficient_evidence", reasons: ["payment and credit-note allocations are present only on detail records; list summaries cannot reconcile balances"], evidence: { paymentDetail: payDetail, creditNoteDetail: cnDetail, supplierBills, supplierMissing } });
       else {
         const applied = new Map<string, number>();
         for (const r of S.customerpayments.rows) for (const a of arr(r.payload.invoices)) applied.set(text(a.invoice_id), (applied.get(text(a.invoice_id)) ?? 0) + num(a.amount_applied));
@@ -205,8 +255,8 @@ export async function zohoExperiments(db: Db, actor: string, conn: string): Prom
         const invoices = S.invoices.rows.filter((r: Row) => r.source_state !== "cancelled").map((r: Row) => { const exp = r2(num(r.payload.total) - (applied.get(text(r.payload.invoice_id)) ?? 0)); return { invoice: text(r.payload.invoice_number), expectedBalance: exp, nativeBalance: num(r.payload.balance), status: Math.abs(exp - num(r.payload.balance)) < 0.01 ? "match" : "mismatch" }; });
         const fees = S.customerpayments.rows.map((r: Row) => ({ payment: text(r.payload.payment_number), mode: text(r.payload.payment_mode), amount: text(r.payload.amount), gatewayFee: text(r.payload.bank_charges) }));
         const mism = invoices.filter((i) => i.status === "mismatch");
-        out.push({ id: "E05", title: "Invoices, allocations, credit notes, outstanding", provider: "zoho", status: mism.length ? "discrepancy_found" : "evidence_supported",
-          reasons: ["Recognition (invoice), collection (customer payment allocation), gateway deduction (bank_charges) and settlement (bank transaction/journal) are separate records."], evidence: { invoices, payments: fees, settlements: S.banktransactions.rows.length + S.journals.rows.length } });
+        out.push({ id: "E05", title: "Invoices, allocations, credit notes, outstanding", provider: "zoho", status: mism.length || supplierBills.some((row) => row.status === "mismatch") ? "discrepancy_found" : supplierMissing.length ? "insufficient_evidence" : "evidence_supported",
+          reasons: ["Recognition (invoice), collection (customer payment allocation), gateway deduction (bank_charges) and settlement (bank transaction/journal) are separate records."], evidence: { invoices, payments: fees, supplierBills, supplierMissing, settlements: S.banktransactions.rows.length + S.journals.rows.length } });
       }
     }
     out.push({ id: "E06", title: "Expense classification and allocation granularity", provider: "zoho", status: S.expenses.rows.length ? "evidence_supported" : "insufficient_evidence",
@@ -223,7 +273,7 @@ export async function zohoExperiments(db: Db, actor: string, conn: string): Prom
     ]));
     {
       const hist = await history(tx, conn, "invoices");
-      out.push({ id: "E09", title: "Edits, cancellations, stable identities", provider: "zoho", status: "evidence_supported",
+      out.push({ id: "E09", title: "Edits, cancellations, stable identities", provider: "zoho", status: S.invoices.complete && S.invoices.rows.length ? "evidence_supported" : "insufficient_evidence",
         reasons: ["last_modified_time (source event time) is kept separately from first_observed_at (retrieval time).", "Voided invoices remain with status 'void'; deleted records disappear and are not observable through list APIs."],
         evidence: { editedSinceFirstSeen: [...new Set(hist.filter((h: any) => h.version_no > 1).map((h: any) => h.external_id))], voided: S.invoices.rows.filter((r: Row) => r.source_state === "cancelled").map((r: Row) => r.external_id),
           sourceVsRetrieval: S.invoices.rows.slice(0, 3).map((r: Row) => ({ id: r.external_id, lastModified: text(r.payload.last_modified_time), firstObserved: r.first_seen_at })) } });

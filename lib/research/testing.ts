@@ -34,7 +34,7 @@ async function viaWorker(db: Db, actor: string, q: Promise<{ operation: string }
 
 export const connectWithCredentials = (db: Db, actor: string, input: { tenantId: string; provider: string; credentials: Credentials; host?: string }, transport?: Transport, local?: LocalConnectorClient) =>
   viaWorker(db, actor, web.requestConnect(db, actor, input), transport, local);
-export const completeOAuth = (db: Db, actor: string, input: { state: string; code: string }, transport?: Transport) => viaWorker(db, actor, web.completeOAuth(db, actor, input), transport);
+export const completeOAuth = (db: Db, actor: string, input: Parameters<typeof web.completeOAuth>[2], transport?: Transport) => viaWorker(db, actor, web.completeOAuth(db, actor, input), transport);
 export const checkHealth = (db: Db, actor: string, connectionId: string, transport?: Transport) => viaWorker(db, actor, web.requestHealth(db, actor, connectionId), transport);
 export const discoverDatasets = (db: Db, actor: string, connectionId: string, transport?: Transport, local?: LocalConnectorClient) => viaWorker(db, actor, web.requestDiscovery(db, actor, connectionId), transport, local);
 export const fetchProviderDocument = (db: Db, actor: string, recordId: string, transport?: Transport) => viaWorker(db, actor, web.requestDocument(db, actor, recordId), transport);

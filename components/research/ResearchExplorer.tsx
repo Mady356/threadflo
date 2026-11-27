@@ -95,7 +95,7 @@ export function ResearchExplorer() {
       <ErrorBox e={ovErr} />
       {tenant && ov ? (
         <main>
-          {tab === "Connections" && <Connections ov={ov} providers={providers} tenant={tenant} can={can} act={act} devFaults={me.devIdentity} />}
+          {tab === "Connections" && <Connections ov={ov} providers={providers} tenant={tenant} can={can} act={act} refresh={refresh} devFaults={me.devIdentity} />}
           {tab === "Datasets" && <Datasets ov={ov} can={can} act={act} open={(id: string, t: Tab) => { setDataset(id); setTab(t); }} />}
           {tab === "Records" && <Records ov={ov} dataset={dataset} setDataset={setDataset} can={can} act={act} providers={providers} />}
           {tab === "Profiles" && <Profiles ov={ov} dataset={dataset} setDataset={setDataset} />}
@@ -118,7 +118,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   return <div className="rx-root"><style>{CSS}</style>{children}</div>;
 }
 
-function Connections({ ov, providers, tenant, can, act, devFaults }: Any) {
+function Connections({ ov, providers, tenant, can, act, refresh, devFaults }: Any) {
   const [provider, setProvider] = useState("");
   const [creds, setCreds] = useState<Record<string, string>>({});
   const [host, setHost] = useState("");
@@ -144,7 +144,7 @@ function Connections({ ov, providers, tenant, can, act, devFaults }: Any) {
             <td>{c.granted_permissions.join(", ") || "—"}{missing.length ? <div className="rx-warn-text">missing: {missing.join(", ")}</div> : null}{extra.length ? <div className="rx-warn-text">broader than needed: {extra.join(", ")}</div> : null}</td>
             <td>{fmt(c.last_validated_at)}</td><td>{fmt(c.last_success_at)}</td>
             <td className="rx-actions">{c.provider !== "file.upload" && c.status === "active" && can("import") ? <button onClick={() => act(() => post({ op: "health", connection: c.id }).then((h) => { alert(`${h.ok ? "Healthy" : "Unhealthy"}: ${h.detail}`); }))}>Health</button> : null}
-              {c.status === "authorization_required" && m?.auth.method === "oauth2" && can("manage") ? <button onClick={() => { setProvider(c.provider); act(() => post({ op: "oauth_begin", tenant, provider: c.provider })).then((r: Any) => r && setConsent(r)); }}>Reauthorize</button> : null}
+              {c.status === "authorization_required" && m?.auth.method === "oauth2" && can("manage") ? <button onClick={() => { setProvider(c.provider); act(() => post({ op: "oauth_begin", tenant, provider: c.provider, connection: c.id, host: c.account_host || undefined })).then((r: Any) => r && setConsent(r)); }}>Reauthorize</button> : null}
               {c.provider !== "file.upload" && c.status !== "disconnected" && can("manage") ? <button className="rx-danger" onClick={() => confirm("Disconnect, revoke where supported, and destroy stored credentials?") && act(() => post({ op: "disconnect", connection: c.id }), "Disconnected.")}>Disconnect</button> : null}
               <button onClick={() => setOpen(open === c.id ? "" : c.id)}>{open === c.id ? "Hide" : "Capabilities"}</button></td></tr>
           {open === c.id && m ? <tr><td colSpan={8}><Capabilities m={m} conn={c} ov={ov} can={can} act={act} /></td></tr> : null}
@@ -159,9 +159,70 @@ function Connections({ ov, providers, tenant, can, act, devFaults }: Any) {
       {p ? <p className="rx-muted">Requests read permissions: {p.auth.requiredPermissions.join(", ") || "none"} · read-only credentials available: {p.auth.readOnlyCredentials}. {p.auth.notes}</p> : null}
       {consent ? <div className="rx-note">{p?.synthetic ? <>Simulated provider consent screen: <button className="rx-primary" onClick={() => approveSimulated(consent.state)}>Approve (synthetic)</button></> : <a href={consent.url}>Continue to provider authorization →</a>}</div> : null}
     </section> : null}
+    {can("manage") ? <OAuthChoices key={tenant} tenant={tenant} act={act} onComplete={refresh} /> : null}
     <Runs ov={ov} can={can} act={act} />
     {devFaults ? <DevFaults act={act} /> : null}
   </>;
+}
+
+type OAuthChoice = { id: string; externalAccountId: string; displayName: string };
+type OAuthSelection = { id: string; provider: string; expires_at: string; choices: OAuthChoice[] };
+
+async function waitForOAuthOperation(operation: string, cancelled: () => boolean = () => false) {
+  for (let attempt = 0; attempt < 120 && !cancelled(); attempt++) {
+    const result = await get({ op: "operation", id: operation });
+    if (result.status === "succeeded") return result.result;
+    if (result.status === "failed" || result.status === "cancelled") throw new Error(result.error || "Authorization did not complete.");
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
+  if (!cancelled()) throw new Error("Authorization is still pending. Reload this page to check its status.");
+}
+
+function OAuthChoices({ tenant, act, onComplete }: Any) {
+  const [pending, setPending] = useState<OAuthSelection[]>([]);
+  const [error, setError] = useState<unknown>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+
+  useEffect(() => {
+    let current = true;
+    async function loadChoices() {
+      const operation = new URLSearchParams(location.search).get("pending");
+      if (operation && /^[a-f0-9-]{36}$/.test(operation)) {
+        await waitForOAuthOperation(operation, () => !current);
+        if (current) await onComplete();
+      }
+      if (!current) return;
+      const rows = await get({ op: "oauth_accounts", tenant });
+      if (current) setPending(rows);
+    }
+    void loadChoices().catch((cause) => { if (current) setError(cause); });
+    return () => { current = false; };
+  }, [tenant, onComplete]);
+
+  async function choose(selection: OAuthSelection, choice: OAuthChoice) {
+    setSelected(selection.id);
+    try {
+      const result = await act(async () => {
+        const response = await post({ op: "oauth_select", selection: selection.id, choice: choice.id });
+        return response.operation ? waitForOAuthOperation(response.operation) : response;
+      }, "Organization connected.");
+      if (result) setPending((rows) => rows.filter((row) => row.id !== selection.id));
+    } finally { setSelected(null); }
+  }
+
+  if (!pending.length && !error) return null;
+  return <section className="rx-card" aria-label="Authorized account selection">
+    <h2>Select an authorized provider account</h2>
+    <ErrorBox e={error} />
+    {pending.map((selection) => <div key={selection.id}>
+      <p>{selection.provider} · expires {fmt(selection.expires_at)}</p>
+      <div className="rx-form">
+        {selection.choices.map((choice) => <button key={choice.id} disabled={selected === selection.id} onClick={() => { void choose(selection, choice); }}>
+          Select {choice.displayName} ({choice.externalAccountId})
+        </button>)}
+      </div>
+    </div>)}
+  </section>;
 }
 
 function Capabilities({ m, conn, ov, can, act }: Any) {
