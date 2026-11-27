@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-11-27T19:32:16.999Z",
+  "ran_at": "2026-11-27T19:35:12.097Z",
   "node": "v22.22.0",
   "postgres": "17 (throwaway local cluster)",
   "synthetic": true,
@@ -9,9 +9,9 @@
       "title": "Valid authorized connection succeeds",
       "status": "PASS",
       "evidence": [
-        "API-key connection 94bbb71b-cc31-4391-a6f4-e886f403bcfd active; extra permissions flagged: books.write",
-        "OAuth+PKCE connection e46f7a8f-069f-4ec4-ad74-8e6ee77d135c; state is single-use",
-        "26 ms"
+        "API-key connection e7ab2bef-e10c-42b4-82a6-241df2924823 active; extra permissions flagged: books.write",
+        "OAuth+PKCE connection 39eb1ba0-72b1-4056-ab38-d82466521918; state is single-use",
+        "28 ms"
       ]
     },
     {
@@ -23,7 +23,7 @@
         "expired access token refreshed automatically; products run completed",
         "unrecoverable 401 → run authorization_required, connection authorization_required, new runs refused",
         "reauthorized and resumed the same run to completion",
-        "52 ms"
+        "54 ms"
       ]
     },
     {
@@ -41,7 +41,7 @@
       "status": "PASS",
       "evidence": [
         "same provider account in two tenants and same ids across datasets stay separate (unique key: dataset, object_type, external_id; dataset ⊂ connection ⊂ tenant)",
-        "41 ms"
+        "43 ms"
       ]
     },
     {
@@ -49,8 +49,8 @@
       "title": "Repeated unchanged imports create no duplicate records or versions",
       "status": "PASS",
       "evidence": [
-        "re-import: 0 new versions, records 333, versions 333, 120 observations linked to run 5e9473c3-2239-4bf1-ba3e-23e07476e58b",
-        "25 ms"
+        "re-import: 0 new versions, records 333, versions 333, 120 observations linked to run 2d7f28ae-4fc7-4e02-b0b2-e6abab502355",
+        "30 ms"
       ]
     },
     {
@@ -59,7 +59,7 @@
       "status": "PASS",
       "evidence": [
         "incremental run since sync token → version 2 with changed paths updated_at, +note_attributes[0], financial_status",
-        "12 ms"
+        "14 ms"
       ]
     },
     {
@@ -68,7 +68,7 @@
       "status": "PASS",
       "evidence": [
         "A→B→A kept as versions 1,2,3 (v3 hash = v1 hash); intermediate states only as observed",
-        "78 ms"
+        "81 ms"
       ]
     },
     {
@@ -77,7 +77,7 @@
       "status": "PASS",
       "evidence": [
         "aborted after page 2; stale lease recovered by another worker; checkpoints 1,2,3,4,5; 50/50 distinct, no duplicates",
-        "26 ms"
+        "29 ms"
       ]
     },
     {
@@ -86,7 +86,7 @@
       "status": "PASS",
       "evidence": [
         "worker A lost its lease after page 2; worker B finished; A's late page was fenced out. 12 contiguous checkpoints, 300 records, 300 versions",
-        "84 ms"
+        "100 ms"
       ]
     },
     {
@@ -96,7 +96,7 @@
       "evidence": [
         "2 consecutive 429s retried with backoff → completed",
         "persistent 429 → interrupted (rate_limit_exhausted), evidence pointer unchanged; manual retry resumed to completed",
-        "28 ms"
+        "72 ms"
       ]
     },
     {
@@ -109,7 +109,7 @@
         "repeated cursor → partially_completed (repeated_cursor)",
         "provider truncation → partially_completed (provider_truncated)",
         "early termination with has_more → partially_completed (unexpected_termination)",
-        "91 ms"
+        "107 ms"
       ]
     },
     {
@@ -118,7 +118,7 @@
       "status": "PASS",
       "evidence": [
         "detail fetch became current; later summary list recorded as its own version but did not overwrite detail",
-        "32 ms"
+        "38 ms"
       ]
     },
     {
@@ -127,7 +127,7 @@
       "status": "PASS",
       "evidence": [
         "skipped page left vouchers unseen but none marked deleted; provider tombstone recorded as deletion evidence version",
-        "24 ms"
+        "28 ms"
       ]
     },
     {
@@ -136,7 +136,7 @@
       "status": "PASS",
       "evidence": [
         "customers.note null=12 empty=13 missing=25 of 50; vouchers.narration null=26 empty=26 missing=26 of 130; voucher_number all leading-zero text",
-        "27 ms"
+        "29 ms"
       ]
     },
     {
@@ -145,7 +145,7 @@
       "status": "PASS",
       "evidence": [
         "line_items[] elements=240; line_items[].tax_lines present in 1 elements (detail versions only), missing 239; record-level vs element-level denominators reported",
-        "14 ms"
+        "15 ms"
       ]
     },
     {
@@ -153,8 +153,8 @@
       "title": "Cross-provider comparison classifies unique, ambiguous and unmatched",
       "status": "PASS",
       "evidence": [
-        "counts {\"one_to_one\":94,\"one_to_many\":8,\"many_to_one\":0,\"many_to_many\":0,\"left_only\":10,\"right_only\":9,\"left_missing_key\":0,\"right_missing_key\":11} match an independent oracle; 12 ms",
-        "37 ms"
+        "counts {\"one_to_one\":94,\"one_to_many\":8,\"many_to_one\":0,\"many_to_many\":0,\"left_only\":10,\"right_only\":9,\"left_missing_key\":0,\"right_missing_key\":11} match an independent oracle; 13 ms",
+        "42 ms"
       ]
     },
     {
@@ -163,7 +163,7 @@
       "status": "PASS",
       "evidence": [
         "hash over all records/versions unchanged (1532 rows) after comparison + profile",
-        "15 ms"
+        "16 ms"
       ]
     },
     {
@@ -175,7 +175,7 @@
         "XLSX: shared/inline/rich strings, formula text + cached value, error cell, 20-digit integer and macro warning preserved; no evaluation",
         "JSON: $[i] positional ids; 2^53+1, 10.50, \"007\", explicit null preserved",
         "zip bomb, executable and oversize uploads rejected; PDF stored as not_extracted",
-        "74 ms"
+        "77 ms"
       ]
     },
     {
@@ -184,7 +184,7 @@
       "status": "PASS",
       "evidence": [
         "no-grant, read-only and expired-grant researchers denied at service layer (RLS-backed)",
-        "8 ms"
+        "10 ms"
       ]
     },
     {
@@ -202,7 +202,7 @@
       "status": "PASS",
       "evidence": [
         "default list/detail/export masked; unmask needs 'sensitive' scope and writes an audit event",
-        "18 ms"
+        "19 ms"
       ]
     },
     {
@@ -211,7 +211,7 @@
       "status": "PASS",
       "evidence": [
         "ciphertext column unreadable by research_app; 5 secret markers absent from overview/providers/audit/export and 21 log lines",
-        "27 ms"
+        "28 ms"
       ]
     },
     {
@@ -220,7 +220,7 @@
       "status": "PASS",
       "evidence": [
         "POST/PUT/DELETE, foreign host, http, metadata IP, userinfo, odd port and GraphQL mutation blocked; rogue adapter run failed (mutation_blocked); simulators saw 66 requests, all GET or OAuth",
-        "11 ms"
+        "10 ms"
       ]
     },
     {
@@ -229,7 +229,7 @@
       "status": "PASS",
       "evidence": [
         "Carol (no sensitive scope): comparison keys, discrepancy values and filter values masked, including declared path customer.id; sensitive filters refused; content search limited to external ids; value-detected and header-detected columns have no common values; exports clean for Alice too",
-        "67 ms"
+        "69 ms"
       ]
     },
     {
@@ -247,7 +247,7 @@
       "status": "PASS",
       "evidence": [
         "8 spoofed or malformed hosts refused; provider-confirmed host must equal requested host; cross-host requests blocked; an account cannot move hosts; silk-house collected 7/7 own orders",
-        "36 ms"
+        "46 ms"
       ]
     },
     {
@@ -256,7 +256,7 @@
       "status": "PASS",
       "evidence": [
         "PDF with 0xFF/0x00 bytes stored and downloaded byte-identical (sha256 72f81901d9fe…); checksum mismatch, oversize and non-PDF content rejected",
-        "22 ms"
+        "24 ms"
       ]
     },
     {
@@ -274,7 +274,7 @@
       "status": "PASS",
       "evidence": [
         "ledgers 23/23 in 3 windows with 9 worker releases while Bridge tasks ran; lost pending cursor reused the same task; undeclared write task refused before the device; pending timeout → interrupted; discovered custom_godowns collected; undeclared/invalid discovered datasets refused",
-        "126 ms"
+        "134 ms"
       ]
     },
     {
@@ -292,7 +292,7 @@
       "status": "PASS",
       "evidence": [
         "read_write grant refused and not stored; read_only grant collected 12/12 payments; refund and capture endpoints unreachable; payer details masked",
-        "21 ms"
+        "27 ms"
       ]
     },
     {
@@ -301,7 +301,7 @@
       "status": "PASS",
       "evidence": [
         "last-complete-run comparison identical before and during an import (95 1:1); current-basis comparison records concurrent run; old results keep exact version ids whose payloads predate the change",
-        "78 ms"
+        "84 ms"
       ]
     },
     {
@@ -310,7 +310,7 @@
       "status": "PASS",
       "evidence": [
         "research_web cannot read connection, operation or OAuth envelopes, cannot execute run_secret/op_secret/claim/finish/complete_revoke, cannot write or plant credentials or revoke ops, cannot SET ROLE/GRANT/CREATE ROLE/SET SESSION AUTHORIZATION; research_worker has no direct envelope access; misconfigured web login/env and this private-key-holding process are refused; the public key opens nothing",
-        "12 ms"
+        "15 ms"
       ]
     },
     {
@@ -319,7 +319,7 @@
       "status": "PASS",
       "evidence": [
         "envelope moved between connections → run failed credential_unreadable with zero provider requests; T2 envelope will not open under T1 or another connection id; cross-tenant op refused by RLS and, when forced, by op_secret; copied operation input refused",
-        "15 ms"
+        "19 ms"
       ]
     },
     {
@@ -328,7 +328,7 @@
       "status": "PASS",
       "evidence": [
         "revoked grant → queued operation failed access_denied without provider contact; expired grant → queued import failed; expired operation never ran (attempt 0)",
-        "6 ms"
+        "11 ms"
       ]
     },
     {
@@ -337,7 +337,7 @@
       "status": "PASS",
       "evidence": [
         "duplicate request joined the live op; crashed claim recovered on lease expiry (attempt 2) and completed once; stale lease cannot finish; finished ops hold no sealed input",
-        "8 ms"
+        "10 ms"
       ]
     },
     {
@@ -346,7 +346,7 @@
       "status": "PASS",
       "evidence": [
         "disconnect during an in-flight refresh: new tokens discarded, connection stayed disconnected; status revival refused by trigger (owner included) and reconnect refused while revocation pending; revoke then destroyed the envelope; a fresh OAuth re-established it; queued health cancelled by a second disconnect",
-        "19 ms"
+        "26 ms"
       ]
     },
     {
@@ -354,8 +354,8 @@
       "title": "Key rotation re-seals without plaintext exposure",
       "status": "PASS",
       "evidence": [
-        "rotated 9 envelopes to key 9dd607839711d4c2; second pass rekeyed 0; pre-rotation operation completed with the retained key; old key retired and health + full collection succeeded; rotation output, logs and audit contain no secret or key material",
-        "31 ms"
+        "rotated 9 envelopes to key 0d82c2ab68bc97b5; second pass rekeyed 0; pre-rotation operation completed with the retained key; old key retired and health + full collection succeeded; rotation output, logs and audit contain no secret or key material",
+        "36 ms"
       ]
     },
     {
@@ -364,7 +364,7 @@
       "status": "PASS",
       "evidence": [
         "non-synthetic adapter refused by default; real HTTPS transport refuses all egress; preview/PR/CI builds refused even when configured; provider allow-list and store-recorded approval both required; fixture-testing mode admits the adapter against fixtures but never opens egress and is ignored in hosted builds; withdrawing approval refuses new requests and fails queued work at the worker",
-        "15 ms"
+        "16 ms"
       ]
     },
     {
@@ -373,7 +373,7 @@
       "status": "PASS",
       "evidence": [
         "33 operation results, overviews, providers, audit and JSON/CSV exports, and 39 log lines contain no token, key, auth code, envelope or private-key material",
-        "50 ms"
+        "53 ms"
       ]
     },
     {
@@ -382,7 +382,7 @@
       "status": "PASS",
       "evidence": [
         "10 contract/adapter files byte-identical to d5d44629; storefront, ledger, Shopify-, Razorpay- and Tally-style adapters exercised through the worker path in A01–A13, B03–B08, A29",
-        "118 ms"
+        "124 ms"
       ]
     },
     {
@@ -391,7 +391,7 @@
       "status": "PASS",
       "evidence": [
         "mid-run disconnect: collection fenced before the next provider call, in-flight run cancelled, new runs refused; worker then revoked the provider token and destroyed the envelope",
-        "15 ms"
+        "16 ms"
       ]
     },
     {
@@ -400,7 +400,7 @@
       "status": "PASS",
       "evidence": [
         "versions immutable (update/delete refused); scoped purge removed 130 records/132 versions of one connection; retention purge removed an expired tenant; audit rows retained",
-        "21 ms"
+        "24 ms"
       ]
     },
     {
@@ -409,7 +409,7 @@
       "status": "PASS",
       "evidence": [
         "courier adapter registered at runtime, passed contract kit (4 checks), collected 37/37 and profiled with zero core changes; existing adapters also pass the kit",
-        "34 ms"
+        "38 ms"
       ]
     },
     {
@@ -418,7 +418,7 @@
       "status": "PASS",
       "evidence": [
         "research DB contains only research schema; code has no operational imports; pool refuses the operational Supabase host and any non-research database",
-        "9 ms"
+        "10 ms"
       ]
     }
   ]

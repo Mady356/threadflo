@@ -23,10 +23,11 @@ Grants are administered only with `npm run research:admin -- grant|revoke` again
 
 ## Credentials
 
-- Encrypted with AES-256-GCM (`RESEARCH_CREDENTIAL_KEY`, 32 random bytes in base64). This key is separate from `ZOHO_TOKEN_ENCRYPTION_KEY`.
-- `research_app` has column privileges that exclude `credential_ciphertext`, so `SELECT *` on connections fails. Decryption input comes only from `research.connection_secret()`, which `research_worker` can execute and which requires an active connection plus the `import` scope.
+- Sealed to the worker with `rs2` envelopes (ephemeral X25519, HKDF-SHA256, AES-256-GCM), bound to tenant, connection or operation, provider and account. The web tier holds only the public key; only the worker holds private keys. Details: [15](15-credential-isolation.md).
+- Neither `research_app` nor `research_worker` can select `credential_ciphertext`, `connection_ops.sealed_input` or `oauth_states.verifier_ciphertext`. Envelopes leave the database only through `run_secret(run, lease)` and `op_secret(op, lease)`, executable by `research_worker` and re-checking the requester's grant, the binding, expiry and connection state.
 - Credentials are never returned in API responses, exports or audit details, and never logged. A22 checks overview, providers, audit and export payloads and every captured log line for credential markers.
-- Disconnecting revokes at the provider where supported, sets `credential_ciphertext = null`, cancels queued runs and fences running ones. A token refresh racing a disconnect cannot re-store credentials.
+- Disconnecting stops collection in the same transaction (runs fenced before every provider call, queued work cancelled), then the worker revokes at the provider and destroys the envelope. A refresh or reconnect cannot revive a disconnected connection (B14).
+- All provider calls with credentials (connect, OAuth exchange, health, discovery, documents, refresh, revoke) run in the worker as durable operations.
 - OAuth uses PKCE S256. The state is single-use, expires after 10 minutes, is bound to the researcher, tenant and provider, and only its hash is stored.
 
 ## Provider mutation boundary (enforced in code)
@@ -80,18 +81,22 @@ The following actions are recorded with actor, tenant and target, without payloa
 ## Production configuration (not applied by this branch)
 
 ```
+# web process (refuses to serve with any worker or owner material):
 RESEARCH_EXPLORER_ENABLED=1
-RESEARCH_DATABASE_URL=postgresql://research_web@<research-host>/<research-db>   # LOGIN role granted research_app (+ research_worker only if the web process performs connect/disconnect/health)
-RESEARCH_CREDENTIAL_KEY=<openssl rand -base64 32>
+RESEARCH_WEB_DATABASE_URL=postgresql://research_web@<research-host>/<research-db>
+RESEARCH_CREDENTIAL_PUBLIC_KEY=<from research:admin keygen>
 # worker process:
-RESEARCH_DATABASE_URL=postgresql://research_collector@…   # LOGIN role granted research_worker
+RESEARCH_WORKER_DATABASE_URL=postgresql://research_collector@<research-host>/<research-db>
+RESEARCH_CREDENTIAL_PRIVATE_KEYS=<current>[,<retained>]
+# admin/operator host only:
+RESEARCH_DATABASE_URL=postgresql://<owner>@<research-host>/<research-db>
 ```
 
-Never point `RESEARCH_DATABASE_URL` at the operational Supabase project; `db.ts` refuses it.
+Never point any research URL at the operational Supabase project; `db.ts` refuses it. Migration, rotation and recovery: [16](16-credential-operations-runbook.md).
 
-## Credential isolation
+## Credential isolation and live access
 
-The current gap (a `research_worker` holder can decrypt for any researcher with `import`) and the worker-only design required before live research are in [15](15-credential-isolation.md).
+Worker-only credential isolation is implemented ([15](15-credential-isolation.md)). Real provider access stays off behind a server-side fixture-only gate until the separate approvals in [17](17-live-research-checklist.md) are complete.
 
 ## Remaining risks
 

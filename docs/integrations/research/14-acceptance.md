@@ -2,6 +2,8 @@
 
 Run on 2026-11-27, macOS arm64, Node 22.22.0, PostgreSQL 17.11 (throwaway local clusters). All providers, merchants and data are **synthetic**.
 
+**Revision 3 (worker-only credential isolation):** **45/45 PASS** (A01–A25, A29, A30, B01–B18) on three consecutive runs of the final code on 2026-11-27 (earlier runs during development are not counted), with every web-tier call made through the real `research_web` login and every worker call through `research_collector`. B10 was rewritten (the documented gap is closed) and B11–B18 added; see [the isolation cases](#credential-isolation-cases-revision-3). Operational regressions `test:zoho`, `test:accounting`, `test:bridge` pass; whole-repo `tsc` passes; whole-repo `eslint` reports 0 errors (163 pre-existing warnings, none in research code).
+
 **Revision 2 (review response):** the full suite was re-run after the contract and security revision: **37/37 PASS** (A01–A25, A29, A30 plus adversarial B01–B10), on two consecutive runs. A26–A28 were re-verified as described below.
 
 - Machine-readable results: [`evidence/acceptance-results.json`](evidence/acceptance-results.json), [`evidence/benchmark-results.json`](evidence/benchmark-results.json).
@@ -30,15 +32,15 @@ Run on 2026-11-27, macOS arm64, Node 22.22.0, PostgreSQL 17.11 (throwaway local 
 | A19 | Unauthorized researchers blocked | PASS | No grant, read-only grant (no unmask, export or import) and expired grant all denied. In the browser, Bob gets 403 on Merchant One for overview, records, export and profile; an unknown account gets 403; `user-nobody` sees the no-grants state. | same + browser |
 | A20 | Cross-business blocked (UI, API, DB, documents) | PASS | Cross-tenant comparison, document download, enqueue, disconnect and purge refused. Direct SELECT as `research_app` with Bob's identity returns 0 rows in 8 tables. INSERT violates RLS. Malformed ids get 422. | same + browser |
 | A21 | Masking in views and exports | PASS | Lists, details and exports contain no emails, phones or addresses. Unmask needs `sensitive` and is audited. CSV export is formula-safe. | same |
-| A22 | Credentials not extractable | PASS | `credential_ciphertext` and `SELECT *` are denied for `research_app`; `connection_secret()` is denied for the app role. 4 secret markers absent from overview, providers, audit, export and all 21 captured log lines. Ciphertext is AES-GCM. Same check on the live API in the browser. | same |
+| A22 | Credentials not extractable | PASS | `credential_ciphertext` and `SELECT *` are denied for `research_app`; `run_secret()` is denied for the web login. Secret markers (tokens, keys, `rs2.` envelopes, private-key fragments) absent from overview, providers, audit, export and all captured log lines. Stored values are `rs2` sealed envelopes. Same check on the live API in the browser. | same |
 | A23 | Mutation attempts rejected | PASS | Now enforced by explicit endpoint rules (see B02, B07). Blocked: POST/PUT/DELETE, foreign host, `http:`, metadata IP, userinfo, odd port, GraphQL mutation. A rogue adapter's run failed with `mutation_blocked`, and the request never reached the simulator. Simulators saw only GET plus OAuth POSTs. | same |
-| A24 | Disconnect stops collection | PASS | Mid-run disconnect: provider revoke called, ciphertext set to null, run cancelled at its next fence (1 page committed), new runs refused. A forced requeue also cancels. | same |
+| A24 | Disconnect stops collection | PASS | Mid-run disconnect returns `revoke: pending`; zero provider requests after it (fence before every provider call); run cancelled with 1 page committed; new runs refused; a forced requeue also cancels. The worker then revoked at the provider and destroyed the envelope. | same |
 | A25 | Retention and deletion as documented | PASS | Version UPDATE and DELETE refused (even as owner). Purge needs `delete`; a connection-scoped purge removed 130 records and 132 versions only; audit kept. Retention purge removed an expired tenant. | same |
 | A26 | Explorer shows database-backed results | PASS | In-browser session on a local cluster: connections, datasets (counts and coverage), records with versions, profile, comparison, documents and audit all came from the API ([screenshots](evidence/screenshots/)). No hard-coded figures. | `npm run research:dev` + browser |
 | A27 | Progress, partial failure, retry and recovery through the UI | PASS | Collections queued from the UI were processed by the background worker. An injected persistent 429 → Interrupted with the reason shown → Clear faults → Resume → Completed (0 new versions, issue history kept). | same |
 | A28 | Existing Tally/Zoho/Bridge and operational regressions | PASS | **Local:** `test:zoho`, `test:accounting`, `test:bridge` (TypeScript suite, migrations, bootstrap, shop-import SQL and orchestration) and `test:final-redesign` (Production/Sales SQL regressions) pass. `test:zoho:db` passes against the full migration chain installed in a throwaway loopback database (`scripts/intelligence-local-db.ts`). **CI on PR #45** (`isolated-acceptance` job) passes: full-schema `test:zoho:db`, whole-repo `tsc`, `bridge-desktop` UI and unit tests, and the Zoho Playwright browser suite `test:zoho:e2e` against a credential-free server. CI also re-runs on this revision's commit. | listed |
 | A29 | New adapter without core changes | PASS | A courier adapter (offset pagination, basic auth) defined in the test, registered at runtime, passed the contract kit, collected 37/37 and was profiled. Both shipped adapters pass the kit, including the "only ctx.http" source check. | `npm run test:research` |
-| A30 | No operational records touched | PASS | The research database's `public` schema holds only `research_migrations`. Static check: research code imports nothing operational except the AES-GCM helper and the sign-in boundary. The pool refuses the operational Supabase host and any non-research database. | same |
+| A30 | No operational records touched | PASS | The research database's `public` schema holds only `research_migrations`. Static check: research code imports nothing operational except the sign-in boundary (the AES helper import was removed in revision 3). The pool refuses the operational Supabase host and any non-research database. | same |
 
 ## Adversarial cases added for the review findings
 
@@ -53,7 +55,30 @@ Run on 2026-11-27, macOS arm64, Node 22.22.0, PostgreSQL 17.11 (throwaway local 
 | B07 | 6. Shopify GraphQL | PASS | The contract kit passes on the shop host. 7 non-declared GraphQL bodies were refused: mutation, appended mutation, batch, `extensions`, wrong `operationName`, altered query, nested variables. The simulator executed 0 mutations. A `write_orders` grant refuses the connection. |
 | B08 | 6. Razorpay partner OAuth | PASS | A `read_write` grant was refused and nothing was stored. A `read_only` grant collected 12/12 payments. Refund and capture endpoints are unreachable. Payer email, contact and VPA are masked. |
 | B09 | 7. Snapshot and reproducibility | PASS | A `last_complete_run` comparison gave identical counts before and during an import that renamed 12 orders, and recorded the concurrent run. The `current` basis reflects the change afterwards. Old result rows keep version ids whose payloads predate the change (`isCurrent=false`). |
-| B10 | 8. Credential isolation | PASS (gap documented) | `research_app` cannot read ciphertext or call `connection_secret`; under `research_worker`, a read-only researcher is refused. **Confirmed interim gap:** a process holding `research_worker` can decrypt for any researcher with `import`. The worker-only design is in [15](15-credential-isolation.md) and is required before live research. |
+| B10 | 8. Credential isolation | PASS (revision 3; gap closed) | See below. |
+
+## Credential isolation cases (revision 3)
+
+| # | Requirement | Result | Evidence |
+|---|---|---|---|
+| B10 | Web role cannot access ciphertext, execute secret functions or assume the worker role; fail closed; public key opens nothing | PASS | `research_web`: SELECT on all three envelope columns, `run_secret`/`op_secret`/`claim_op`/`claim_run`/`finish_op`/`complete_revoke`, credential and status writes, planted connections, revoke ops, run lease/re-attribution, `SET ROLE` worker/collector/owner, `GRANT`, `CREATE ROLE`, `ALTER ROLE … BYPASSRLS`, `SET SESSION AUTHORIZATION` all refused. `research_worker` itself has no direct envelope access. `assertLoginRole` refuses worker, owner and superuser logins for the web tier; `assertWebEnvironment` refuses private keys, legacy key, owner/worker URLs and the fixture-testing flag; `researchPool()` refuses to serve inside this key-holding process. With only the public key, neither stored envelopes nor an envelope it sealed itself can be opened. |
+| B11 | Cross-connection and cross-tenant substitution fails | PASS | Storefront envelope on the ledger connection → run `failed` `credential_unreadable`, 0 provider requests, health refused; T2 envelope will not open as T1 or under another connection id; cross-tenant op refused by RLS, and by `op_secret` (`access_denied`) when forced; copied op input → `credential_unreadable`. |
+| B12 | Stale, revoked or expired grants prevent execution | PASS | Grant revoked after request → op `failed` `access_denied`, 0 provider requests. Grant expired after enqueue → import `failed` "requester is no longer authorized". Expired op → `failed` `expired`, attempt 0. |
+| B13 | Worker operations idempotent and recoverable | PASS | Duplicate request joined the live op; crashed claim recovered after lease expiry (attempt 2) and completed once; stale lease cannot finish it; claims never return envelopes; finished ops hold no sealed input. |
+| B14 | Disconnect fences active work; refresh cannot restore | PASS | Disconnect during an in-flight refresh: refreshed tokens discarded, connection stayed `disconnected`; status revival refused by trigger even for the owner; reconnect refused while revocation pending; revocation destroyed the envelope; a fresh OAuth re-established the connection (new epoch); queued health cancelled by a second disconnect. A24 shows the fence on a running import. |
+| B15 | Rotation without plaintext exposure | PASS | All stored envelopes re-sealed to the new key id; second pass re-sealed 0; an operation sealed before rotation completed via the retained key; after retiring the old key, health and a full collection succeeded; rotation output, logs and audit contain no secret or key material. |
+| B16 | Fixture-only gate blocks real provider access | PASS | Non-synthetic adapter refused by default; real HTTPS transport refuses all egress; preview, PR and CI builds refused even when configured; provider allow-list and store-recorded approval both required; fixture-testing mode admits the adapter against fixtures but never opens egress and is ignored in hosted builds; withdrawing approval refuses new requests and fails queued work at the worker. |
+| B17 | API responses, logs and exports contain no credential material | PASS | Every operation result, both tenants' overviews, provider list, audit and JSON/CSV exports, and all captured log lines free of tokens, keys, auth codes, envelopes and private-key fragments. |
+| B18 | Existing reference adapters remain compatible | PASS | Contract, contract kit, registry and every adapter file byte-identical to `d5d44629` (frozen v1). Storefront, ledger, Shopify-, Razorpay- and Tally-style adapters pass A01–A13, B03–B08 and A29 through the worker path. |
+
+### Adapter compatibility beyond this repository's tests
+
+- **Agent 2 (Tally, Zoho, commit `6eb2794a`):** their `tally.ts`, `zoho.ts`, simulators, host client and `tally-zoho-tests.mts` were copied unchanged into a disposable worktree of revision 3. With only the two harness lines from [12](12-agent-handoff.md#revision-3-credential-isolation-what-changes-for-you), **TZ01–TZ14 pass 14/14**. No adapter change.
+- **Agent 3 (Shopify, Razorpay, uncommitted):** `shopify.ts` and `razorpay.ts` import only the contract and guard helpers, none of which changed. No suite exists yet to run.
+
+### Live check (revision 3)
+
+`npm run research:dev` with separate web (`research_web`, public key) and worker (`research_collector`, private key) processes, on the revision-2 development database: migration 003 destroyed the old v1 envelopes and flagged both connections for re-authorization; API-key connect through the worker in 0.8 s; wrong key 401; health ok; OAuth completed by the worker; 120/120 orders; disconnect → `revoke: pending` → `revoked` within a second ([screenshot](evidence/screenshots/10-disconnect-revoked-worker.jpg)); further import and health 409. Worker logs held operation ids and outcomes only. Finding: the Next.js request log records the OAuth callback URL including the single-use code (see [15, risk 3](15-credential-isolation.md#remaining-risks-not-closed-by-this-work)).
 
 Explorer (A26/A27) re-check on the revised build, against the migrated local database:
 
@@ -64,6 +89,12 @@ Explorer (A26/A27) re-check on the revised build, against the migrated local dat
 The A26/A27 screenshots from revision 1 still describe the same screens.
 
 ## Defects found and fixed during verification
+
+Revision 3 (credential isolation):
+
+9. A queued import whose requester's grant expired was recorded as `cancelled` ("connection is missing") because the run became invisible under the requester. It is now `failed` with "requester is no longer authorized" (B12).
+10. The web role could update any `import_runs` column (including `requested_by` and lease fields) and insert runs attributed to another researcher. Now limited to cancel/retry columns plus the file-ingest counter, and a restrictive policy pins `requested_by` to the actor (B10).
+11. Provider agents' end-to-end tests would have been refused by the new fixture-only gate (their adapters are `synthetic: false`). Added the test-only `RESEARCH_FIXTURE_TESTING` switch (never opens egress; refused by deployed processes) and the `lib/research/testing.ts` signature shim.
 
 Revision 2 (review response):
 
@@ -99,23 +130,14 @@ No paid service or new runtime dependency was added: `pg` was already installed 
 
 ## Brain update (INT-RESEARCH-03)
 
-Proposed text. The Brain could not be written from this session.
+Proposed text, revision 3. The Brain could not be written from this session.
 
-> **INT-RESEARCH-03: research foundation implemented (branch `codex/integration-research-foundation`, PR linked below).** A separate research PostgreSQL database (schema `research`) holds source-native evidence:
-> - records keyed by dataset, then connection (tenant, provider, account), then external id;
-> - immutable content versions with lossless JSON and completeness tiers;
-> - scan observations, checkpoints, documents, profiles and comparisons, all under RLS keyed to explicit per-tenant research grants.
+> **INT-RESEARCH-03: research foundation with worker-only credential isolation (branch `codex/integration-research-foundation`, PR #45, not merged).** A separate research PostgreSQL database (schema `research`) holds source-native evidence under RLS keyed to explicit per-tenant research grants: records, immutable versions, scan observations, checkpoints, documents, profiles and comparisons. Adapter contract v1 (`lib/research/contract.ts`) is frozen and unchanged since `d5d44629`; a contract kit verifies adapters. Provider traffic goes only through a guarded read-only HTTP client.
 >
-> Adapter contract v1 (`lib/research/contract.ts`) with a contract test kit. Provider network access is limited to a guarded read-only HTTP client: GET/HEAD plus declared auth and read-POST endpoints, exact host allowlist, DNS-pinned SSRF guard.
+> **Credential isolation (revision 3, closes B10):** the web tier holds only an X25519 public key and the `research_web` login (member of `research_app` only). It seals submitted credentials and OAuth codes into `rs2` envelopes (ephemeral X25519, HKDF-SHA256, AES-256-GCM) bound to tenant, connection or operation, provider and account, and queues durable `connection_ops`. Only the worker (`research_collector`, private keys) opens envelopes, received through lease-bound `run_secret`/`op_secret`, which re-check the requester's grant, the binding, expiry and connection state at execution time. Connect, OAuth exchange, health, discovery, documents, refresh and revocation run in the worker. Disconnect fences immediately (before every provider call), keeps the envelope only for revocation, then destroys it; a trigger refuses revival without a new authorization. Key rotation (`research:admin rekey`), keygen, fail-closed start-up checks and a migration runbook are in place. Legacy v1 envelopes are destroyed on upgrade.
 >
-> A durable worker does fenced lease plus atomic page/checkpoint commits. It detects missing pages, repeated cursors, truncation, early termination and count mismatches; partial runs never replace the last complete scan. Absence is never treated as deletion; only provider tombstones or status fields are.
+> **Fixture-only gate:** non-synthetic providers and all real HTTPS egress are refused unless the live mode, approval reference, provider allow-list and a store-recorded approval are all present, in a process that is not a preview, PR or CI build.
 >
-> Profiling reports record-level and array-element denominators separately for missing/null/empty, plus uniqueness, formats, identifier candidates and schema drift. Comparisons are read-only and classify 1:1, 1:n, n:1, n:m, one-sided and missing-key candidates. They never merge; supplier-scoped designs remain separate.
+> Evidence: 45/45 acceptance (A01–A30 subset, B01–B18) on synthetic providers with real separate logins; Agent 2's Tally/Zoho suite 14/14 on revision 3 with unchanged adapters; `test:zoho`, `test:accounting`, `test:bridge`, whole-repo `tsc` and `eslint` (0 errors) pass.
 >
-> Internal Explorer at `/internal/research`, behind a feature flag.
->
-> Revised before freeze after review: explicit endpoint rules, provider-confirmed connection hosts, byte-exact checksummed documents, dataset discovery with declared-vs-implemented enforcement, asynchronous local-connector reads (`pending`), GraphQL persisted-query guard, forbidden-permission refusal, read-time redaction of comparison keys, values and filters, sensitive-only content search, value- and header-based profile sensitivity, snapshot-isolated and version-pinned comparisons. Worker-only credential access is proposed and required before live research.
->
-> Evidence: A01–A30 plus adversarial B01–B10 all PASS on synthetic providers. A28 is complete: Zoho DB and browser suites pass locally and in CI. Throughput about 8k records/s, linear to 25k orders plus 25k vouchers; 50k not measured (disk).
->
-> Not done: live providers, a research environment, a production grant process, INT-CORE-003 and all canonical/source-of-truth decisions. Docs: `docs/integrations/research/`.
+> **Not live-ready.** Live research still requires: environment approval, grant procedure, provider-specific security review and written merchant consent ([17](docs/integrations/research/17-live-research-checklist.md)). Open risks: a compromised web tier can impersonate researchers within their grants (cannot decrypt); worker host compromise; OAuth code in request logs; research tests not yet in CI. No hosted migration applied; production hold unchanged. Not done: live providers, a research environment, INT-CORE-003 and all canonical/source-of-truth decisions.
