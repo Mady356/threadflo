@@ -1,6 +1,11 @@
 # 03 Database schema and identity model
 
-Migration: [`lib/research/migrations/001_research_foundation.sql`](../../../lib/research/migrations/001_research_foundation.sql). It applies **only** to the database named by `RESEARCH_DATABASE_URL`. It is deliberately not in `supabase/migrations`, and no hosted migration was applied.
+Migrations: [`001_research_foundation.sql`](../../../lib/research/migrations/001_research_foundation.sql) and [`002_hosts_pending_versions.sql`](../../../lib/research/migrations/002_hosts_pending_versions.sql). Migration 002 adds:
+
+- `connections.account_host`, unique per tenant and provider;
+- `connections.discovered_datasets`;
+- `import_runs.pending_cursor` and `pending_since`;
+- `comparison_results.left_version_ids` and `right_version_ids`. It applies **only** to the database named by `RESEARCH_DATABASE_URL`. It is deliberately not in `supabase/migrations`, and no hosted migration was applied.
 
 ## Isolation
 
@@ -34,6 +39,8 @@ Migration: [`lib/research/migrations/001_research_foundation.sql`](../../../lib/
 Every tenant-owned table carries `tenant_id` so row-level security can filter it without a join.
 
 ## Identity model
+
+Connection-specific hosts, such as a Shopify shop domain, are part of a connection's identity. A host is unique per tenant and provider. An account cannot be re-bound to a different host, and the provider must confirm the host on every validation.
 
 `external_id` is unique within its **dataset**. A dataset belongs to exactly one connection, and a connection is one `(tenant, provider, external account)`. So the same external id in two businesses, two accounts, two providers or two datasets gives separate logical records. Test A03 covers this with the same storefront account connected to two tenants.
 

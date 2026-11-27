@@ -3,14 +3,20 @@
  * All data is generated from a seed; nothing here is or resembles a real merchant's records.
  */
 import { readFileSync } from "node:fs";
-import type { HttpResponse } from "../contract";
-import type { Transport } from "../http";
+import { createHash } from "node:crypto";
+import type { RawResponse, Transport } from "../http";
 import { canonicalJson, RawNumber } from "../json";
 import { LEDGER_HOST } from "../adapters/synthetic-ledger";
 import { STOREFRONT_HOST } from "../adapters/synthetic-storefront";
 
 type Obj = Record<string, any>;
-const json = (status: number, body: unknown, headers: Record<string, string> = {}): HttpResponse => ({ status, headers: { "content-type": "application/json", ...headers }, text: canonicalJson(body) });
+type HttpResponse = RawResponse;
+const json = (status: number, body: unknown, headers: Record<string, string> = {}): HttpResponse => ({ status, headers: { "content-type": "application/json", ...headers }, bytes: new TextEncoder().encode(canonicalJson(body)) });
+
+/** A small binary PDF: header, a binary comment line (bytes ≥ 0x80 that are invalid UTF-8), id text, EOF. */
+export function syntheticPdf(id: string) {
+  return Buffer.concat([Buffer.from("%PDF-1.7\n%"), Buffer.from([0xe2, 0xe3, 0xcf, 0xd3, 0xff, 0x00, 0x80]), Buffer.from(`\n% SYNTHETIC invoice ${id}\n%%EOF\n`)]);
+}
 
 export function rng(seed: number) {
   let s = seed >>> 0;
@@ -40,6 +46,8 @@ export class StorefrontSim {
   refresh = new Map<string, string>([["synthetic-refresh-token", "synthetic-access-token"]]);
   codes = new Set<string>(["synthetic-auth-code"]);
   faults: Faults = {};
+  corruptChecksum = false;
+  mutationsViaGet = 0;
   pagesServed = 0;
   requests: Array<{ method: string; path: string }> = [];
   clock = 1000;
@@ -129,8 +137,11 @@ export class StorefrontSim {
     if (!store || !["orders", "products", "customers"].includes(parts[0])) return json(404, { error: "not found" });
     if (parts.length === 3 && parts[2] === "invoice.pdf") {
       if (!store.has(parts[1])) return json(404, {});
-      return { status: 200, headers: { "content-type": "application/pdf" }, text: Buffer.from(`%PDF-1.4\n% SYNTHETIC invoice for ${parts[1]}\n%%EOF\n`).toString("base64") };
+      const pdf = syntheticPdf(parts[1]);
+      return { status: 200, headers: { "content-type": "application/pdf", "x-content-sha256": this.corruptChecksum ? "0".repeat(64) : createHash("sha256").update(pdf).digest("hex") }, bytes: new Uint8Array(pdf) };
     }
+    // A provider endpoint that mutates on GET: never declared by the adapter, so the guard must refuse it.
+    if (parts.length === 3 && parts[2] === "cancel") { const o = store.get(parts[1]); if (o) o.cancelled_at = iso(this.clock); this.mutationsViaGet++; return json(200, { cancelled: true }); }
     if (parts.length === 2) return store.has(parts[1]) ? json(200, { object: store.get(parts[1]) }) : json(404, {});
     const since = url.searchParams.get("updated_since");
     let all = this.sorted(parts[0], store);

@@ -5,54 +5,60 @@
  *   assert.deepEqual(report.failures, []);
  */
 import { readFileSync } from "node:fs";
-import { COMPLETENESS_RANK, validateManifest, type Credentials, type ResearchAdapter } from "./contract";
-import { createGuardedHttp, type Transport } from "./http";
+import { COMPLETENESS_RANK, validateAdapter, validateDataset, type Credentials, type LocalConnectorClient, type ResearchAdapter } from "./contract";
+import { createGuardedHttp, validateConnectionHost, type Transport } from "./http";
 import { canonicalJson } from "./json";
 
 export interface ContractReport { adapter: string; checks: string[]; failures: string[] }
 
-export async function runAdapterContract(adapter: ResearchAdapter, opts: { transport: Transport; credentials: Credentials; maxPages?: number; sourceFile?: string }): Promise<ContractReport> {
+export async function runAdapterContract(adapter: ResearchAdapter, opts: {
+  transport: Transport; credentials: Credentials; host?: string; local?: LocalConnectorClient; maxPages?: number; maxPendingPolls?: number; sourceFile?: string; documentRecord?: { dataset: string; externalId: string };
+}): Promise<ContractReport> {
   const checks: string[] = [], failures: string[] = [];
   const check = async (name: string, fn: () => Promise<void> | void) => {
     try { await fn(); checks.push(name); } catch (e) { failures.push(`${name}: ${(e as Error).message}`); }
   };
-  const methods: string[] = [];
-  const recording: Transport = async (req, limits) => { methods.push(`${req.method} ${new URL(req.url).pathname}`); return opts.transport(req, limits); };
-  const http = createGuardedHttp(adapter.manifest, recording);
-  const ctx = { connection: { id: "contract", tenantId: "contract", externalAccountId: "contract" }, credentials: opts.credentials, http };
   const m = adapter.manifest;
+  await check("adapter is valid (declared capabilities match implemented methods)", () => { const p = validateAdapter(adapter); if (p.length) throw new Error(p.join("; ")); });
+  let host: string | null = null;
+  await check("connection host validates against the declared pattern", () => { host = validateConnectionHost(m, opts.host); });
+  const http = createGuardedHttp(m, opts.transport, { connectionHost: host });
+  const ctx = { connection: { id: "contract", tenantId: "contract", externalAccountId: "contract", host }, credentials: opts.credentials, http, local: opts.local };
 
-  await check("manifest is valid", () => { const p = validateManifest(m); if (p.length) throw new Error(p.join("; ")); });
-  await check("declared capabilities match implemented methods", () => {
-    if (m.capabilities.fetchRecord !== !!adapter.fetchRecord) throw new Error("fetchRecord capability mismatch");
-    if (m.capabilities.documents !== !!adapter.fetchDocument && m.kind !== "file") throw new Error("documents capability mismatch");
-    if (m.capabilities.oauth !== !!adapter.oauth) throw new Error("oauth capability mismatch");
-    if (m.capabilities.revoke !== !!adapter.revoke) throw new Error("revoke capability mismatch");
-    if (m.capabilities.health !== !!adapter.health) throw new Error("health capability mismatch");
-  });
-  if (opts.sourceFile) await check("adapter source uses only ctx.http", () => {
+  if (opts.sourceFile) await check("adapter source uses only ctx.http / ctx.local", () => {
     const src = readFileSync(opts.sourceFile!, "utf8");
-    if (/\bfetch\s*\(|node:https?|from\s+["'](https?|axios|undici|node-fetch)["']|XMLHttpRequest/.test(src)) throw new Error("adapter must not perform network I/O except through ctx.http");
+    if (/\bfetch\s*\(|node:(https?|net|tls|dgram|child_process|fs)|from\s+["'](https?|axios|undici|node-fetch|pg|@supabase\/[^"']+)["']|XMLHttpRequest|@\/lib\/(bridge|supabase|integrations)/.test(src)) throw new Error("adapters may not perform I/O except through ctx.http and ctx.local");
   });
   let account = "";
   await check("validate returns an account identity", async () => {
     const id = await adapter.validate(ctx);
     if (!id.externalAccountId) throw new Error("empty externalAccountId");
+    if (m.connectionHost && id.accountHost?.toLowerCase() !== host) throw new Error("accountHost must equal the connection host");
     account = id.externalAccountId;
   });
-  for (const d of m.datasets) {
+  let datasets = m.datasets;
+  if (adapter.discoverDatasets) await check("discovered datasets are valid", async () => {
+    const found = await adapter.discoverDatasets!(ctx);
+    for (const d of found) { const p = validateDataset(d); if (p.length) throw new Error(p.join("; ")); }
+    datasets = [...datasets, ...found];
+  });
+  for (const d of datasets) {
     await check(`${d.key}: full collection pages are well formed and terminate`, async () => {
-      let cursor: unknown = null;
-      const seen = new Set<string>(), ids = new Set<string>();
+      let cursor: unknown = null, polls = 0;
+      const seen = new Set<string>();
       for (let i = 0; i < (opts.maxPages ?? 50); i++) {
-        const page = await adapter.fetchPage({ ...ctx, connection: { ...ctx.connection, externalAccountId: account } }, { dataset: d.key, mode: "full", cursor: cursor as any, pageSize: Math.min(d.pagination.maxPageSize, 50) });
+        const page = await adapter.fetchPage({ ...ctx, connection: { ...ctx.connection, externalAccountId: account } }, { dataset: d.key, mode: "full", cursor: cursor as any, pageSize: Math.min(d.pagination.maxPageSize, 50), positionKey: `contract:${d.key}:${i}` });
         if (!Array.isArray(page.records) || page.nextCursor === undefined) throw new Error("invalid page shape");
+        if (page.pending) {
+          if (page.records.length || page.nextCursor === null) throw new Error("pending pages must have no records and a resumable cursor");
+          if (++polls > (opts.maxPendingPolls ?? 20)) throw new Error("still pending after the poll budget");
+          cursor = page.nextCursor; i--; continue;
+        }
         for (const r of page.records) {
           if (!d.objectTypes.includes(r.objectType)) throw new Error(`undeclared objectType ${r.objectType}`);
           if (!r.externalId || typeof r.externalId !== "string") throw new Error("externalId must be a non-empty string");
           if (!(r.completeness in COMPLETENESS_RANK)) throw new Error("invalid completeness");
           canonicalJson(r.payload);
-          ids.add(`${r.objectType}:${r.externalId}`);
         }
         if (d.pagination.reportsTotal && page.expectedTotal === undefined && page.nextCursor === null) throw new Error("manifest says reportsTotal but no expectedTotal");
         if (page.nextCursor === null) return;
@@ -63,11 +69,10 @@ export async function runAdapterContract(adapter: ResearchAdapter, opts: { trans
       }
       throw new Error(`did not terminate within ${opts.maxPages ?? 50} pages`);
     });
-    if (!d.incremental.supported) await check(`${d.key}: no incremental claim`, () => undefined);
   }
-  await check("all requests were reads or declared auth/read endpoints", () => {
-    const bad = methods.filter((x) => !x.startsWith("GET ") && !x.startsWith("HEAD ") && !(m.authEndpoints ?? []).concat(m.readPostEndpoints ?? []).some((e) => x === `POST ${e.path}`));
-    if (bad.length) throw new Error(bad.join(", "));
+  if (adapter.fetchDocument && opts.documentRecord) await check("documents are returned as exact bytes", async () => {
+    const doc = await adapter.fetchDocument!(ctx, opts.documentRecord!);
+    if (doc && !(doc.bytes instanceof Uint8Array)) throw new Error("document bytes must be a Uint8Array");
   });
   return { adapter: m.id, checks, failures };
 }

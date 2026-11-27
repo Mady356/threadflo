@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { withActor, type Db, type Tx } from "./db";
 import { AccessDenied } from "./contract";
 import { canonicalJson, isPlainObject, RawNumber } from "./json";
-import { isSensitivePath } from "./sensitive";
+import { isSensitiveValue, pathIsSensitive } from "./sensitive";
 import { audit } from "./audit";
 import { getAdapter } from "./registry";
 
@@ -31,6 +31,7 @@ export interface PathProfile {
   formats: Record<string, number>;
   arrayLength?: { min: number; max: number; total: number };
   sensitive: boolean;
+  sensitiveReason?: "name" | "values";
   identifierCandidate?: string;
 }
 
@@ -73,8 +74,9 @@ class Acc {
   min?: string; max?: string; minText?: string; maxText?: string;
   arr?: { min: number; max: number; total: number };
   idHashes = new Set<string>();
+  sensitiveValues = 0;
   lastRecord = -1;
-  constructor(readonly sensitive: boolean) {}
+  constructor(public sensitive: boolean) {}
 
   add(v: unknown, record: number) {
     this.occurrences++;
@@ -89,6 +91,7 @@ class Acc {
     }
     if (k === "object") return;
     this.nonNull++;
+    if (typeof v === "string" && isSensitiveValue(v)) this.sensitiveValues++;
     const f = format(v);
     this.formats[f] = (this.formats[f] ?? 0) + 1;
     const key = v instanceof RawNumber ? v.source : typeof v === "string" ? v : canonicalJson(v);
@@ -131,10 +134,11 @@ class Acc {
 function walk(v: unknown, path: string, record: number, accs: Map<string, Acc>, declared: string[]) {
   if (path) {
     let a = accs.get(path);
-    if (!a) accs.set(path, (a = new Acc(isSensitivePath(path, declared))));
+    if (!a) accs.set(path, (a = new Acc(pathIsSensitive(path, declared))));
     a.add(v, record);
   }
-  if (Array.isArray(v)) for (const el of v) walk(el, `${path}[]`, record, accs, declared);
+  // Tabular cells are profiled per column: cells[header=SKU].raw rather than one mixed cells[].raw.
+  if (Array.isArray(v)) for (const el of v) walk(el, isPlainObject(el) && typeof el.header === "string" && "raw" in el && /^[^\].]{1,80}$/.test(el.header) ? `${path}[header=${el.header}]` : `${path}[]`, record, accs, declared);
   else if (isPlainObject(v)) for (const [k, child] of Object.entries(v)) walk(child, path ? `${path}.${k}` : k, record, accs, declared);
 }
 
@@ -166,6 +170,8 @@ export async function computeProfile(db: Db, actor: string, datasetId: string, o
     }
     const total = Number(ds.total);
     const paths: PathProfile[] = [...accs.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([path, a]) => {
+      // Personal-looking values make the whole path sensitive, whatever it is called.
+      if (a.sensitiveValues > 0 || accs.get(path.replace(/\.[^.]+$/, ""))?.sensitiveValues) a.sensitive = true;
       const inArray = path.includes("[]");
       const parent = inArray ? path.slice(0, path.lastIndexOf("[]") + 2) : undefined;
       const parentElements = parent ? (path === parent ? accs.get(path.slice(0, -2))?.arr?.total ?? 0 : accs.get(parent)?.types.object ?? 0) : n;
@@ -179,7 +185,7 @@ export async function computeProfile(db: Db, actor: string, datasetId: string, o
         missingCount: Math.max(0, denom - presence),
         types: a.types, distinct,
         uniqueness: a.nonNull ? distinct.value / a.nonNull : null,
-        topValues: null, formats: a.formats, sensitive: a.sensitive,
+        topValues: null, formats: a.formats, sensitive: a.sensitive, ...(a.sensitive ? { sensitiveReason: a.sensitiveValues > 0 ? "values" as const : "name" as const } : {}),
         ...(a.arr ? { arrayLength: a.arr } : {}),
       };
       if (a.sensitive) p.topValuesNote = "masked: sensitive field";
@@ -211,7 +217,7 @@ export async function computeProfile(db: Db, actor: string, datasetId: string, o
     )).rows[0];
     await audit(tx, actor, ds.tenant_id, "profile_computed", datasetId, { coverage, records: n });
     return { id: row.id, createdAt: row.created_at, coverage, recordsScanned: n, totalRecords: total, fields: paths, relationships, schemaDiff, durationMs: Date.now() - started };
-  });
+  }, "research_app", "repeatable read"); // one snapshot: counts and payloads agree even while an import commits pages
 }
 
 function diffSchemas(before: PathProfile[], after: PathProfile[]) {

@@ -58,10 +58,11 @@ export async function verifyStore(db: Db) {
 }
 
 /** Every research read/write runs inside a transaction as a non-owner role with the actor set, so RLS applies. */
-export async function withActor<T>(db: Db, actor: string, fn: (tx: Tx) => Promise<T>, role: Role = "research_app"): Promise<T> {
+export async function withActor<T>(db: Db, actor: string, fn: (tx: Tx) => Promise<T>, role: Role = "research_app", isolation: "read committed" | "repeatable read" = "read committed"): Promise<T> {
   const tx = await db.connect();
   try {
-    await tx.query("begin");
+    // Repeatable read gives multi-query reads (profiles, comparisons) one consistent snapshot even while imports commit.
+    await tx.query(isolation === "repeatable read" ? "begin isolation level repeatable read" : "begin");
     await tx.query(`set local role ${role}`);
     await tx.query("select set_config('research.actor', $1, true)", [actor]);
     const out = await fn(tx);

@@ -10,9 +10,9 @@ export const fileUpload: ResearchAdapter = {
     synthetic: false,
     kind: "file",
     auth: { method: "file_upload", requiredPermissions: [], readOnlyCredentials: "yes" },
-    allowedHosts: [],
+    endpoints: [],
     rateLimit: { requestsPerSecond: 1, maxRetries: 0, baseBackoffMs: 0 },
-    capabilities: { oauth: false, fetchRecord: false, documents: true, health: false, revoke: false, discoverDatasets: false },
+    capabilities: { oauth: false, fetchRecord: false, documents: false, health: false, revoke: false, discoverDatasets: false }, // uploads are stored by ingest, not fetched
     datasets: [],
     sensitivePaths: [],
     limitations: ["Rows are positional evidence; headers are not mapped to Threadflo fields.", "PDFs are stored, not extracted."],

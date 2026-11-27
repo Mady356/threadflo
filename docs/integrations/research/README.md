@@ -20,6 +20,7 @@ This is Threadflo's shared foundation for collecting, keeping, inspecting and co
 | 12 | [Agent 2–5 handoff guide](12-agent-handoff.md) |
 | 13 | [Known limitations and unresolved decisions](13-limitations-and-decisions.md) |
 | 14 | [Acceptance matrix and evidence](14-acceptance.md) |
+| 15 | [Credential isolation: current state and worker-only proposal](15-credential-isolation.md) |
 
 ## 01 Architecture overview
 
@@ -49,7 +50,11 @@ Principles that shape the code:
 
 - **Research before normalization.** Payloads are stored exactly as the provider returned them, as lossless JSON (large integers and decimal scale kept as source text). Nothing is mapped to Threadflo's schema.
 - **Observations are not operational truth.** Nothing here writes stock, sales, purchases, payments or accounting. The research store is a different database. The code imports no operational module (A30 checks this).
-- **Read-only provider access, enforced in code.** Adapters get only `ctx.http`. It allows GET/HEAD. It allows POST only to declared auth endpoints, or to declared read endpoints whose body passes the adapter's own read-only assertion. Hosts are allowlisted exactly, private IPs are blocked after DNS resolution, and redirects are not followed.
+- **Read-only provider access, enforced in code.** Adapters get only `ctx.http`, plus `ctx.local` for local connectors.
+  - Every call must match a declared endpoint rule: exact host or the connection's validated host, method, path template and query parameter names.
+  - POST is allowed only for authentication or with a body assertion (GraphQL persisted queries).
+  - Private IPs are blocked after DNS resolution, and redirects are not followed.
+  - Write-capable grants are refused.
 - **Evidence is versioned, never overwritten.** Each content change becomes an immutable version. A partial or failed scan never replaces richer or complete evidence.
 - **Deny by default.** Signing in to Threadflo grants nothing here. Data access needs an explicit grant per research tenant with scopes, and PostgreSQL row-level security enforces it.
 

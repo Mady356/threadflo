@@ -28,6 +28,25 @@ Dot notation, with `[]` for "every element of an array". For example: `customer.
 - **arrayLength**: min, max and total for array paths.
 - **identifierCandidate**: either (a) scalar, ≥ 95% populated and ≥ 0.99 uniqueness, or (b) an identifier-like name (`id`, `sku`, `guid`, `code`, `number`, `ref`, `barcode`, `alias`, `name`) with uniqueness ≥ 0.5. These are **observations, not approved matching rules**.
 
+## Spreadsheet columns
+
+Uploaded CSV and XLSX rows are profiled per column. Paths look like `cells[header=SKU].raw`, with records as the denominator, so "missing" means a blank cell. Without this, all columns would mix into one `cells[].raw`. Duplicate headers share a path. Headers with `.` or `]` fall back to `cells[]`.
+
+## Sensitivity
+
+A path is sensitive when any of these hold:
+
+- its name, or any ancestor's name, matches the masking patterns;
+- the adapter declares it;
+- its column header names personal data;
+- **any of its values** looks personal (email, phone, PAN, Aadhaar, GSTIN, card). This is reported as `sensitiveReason: "values"`.
+
+Sensitive paths get no common values and no min/max.
+
+## Snapshot
+
+Each profile is computed in one REPEATABLE READ transaction. Counts and payloads come from the same snapshot even while an import commits pages.
+
 ## Schema change over time
 
 Each profile is compared with the previous profile of the same dataset: added paths, removed paths, and paths whose non-null type set changed.

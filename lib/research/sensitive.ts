@@ -27,17 +27,38 @@ export function isSensitiveValue(v: unknown) {
   return typeof v === "string" && !NOT_PERSONAL.test(v.trim()) && SENSITIVE_VALUE.some((re) => re.test(v.trim()));
 }
 
+/** Masks one comparison/profile value when its field is sensitive or the value itself looks personal. */
+export function redactValue(v: string | null, fieldSensitive: boolean): string | null {
+  if (v === null) return v;
+  return fieldSensitive || v.split(" | ").some((x) => isSensitiveValue(x)) ? String(maskScalar(v)) : v;
+}
+
 export function maskScalar(v: unknown): unknown {
   if (v === null || typeof v === "boolean") return v;
   const s = v instanceof RawNumber ? v.source : String(v);
   return `‹masked ${typeof v === "string" ? "text" : "number"} · ${s.length} chars›`;
 }
 
+/** A column header or free-form label ("Customer Email", "Mobile No.") that names personal data. */
+export function isSensitiveName(name: string) {
+  const n = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  return n.length > 0 && n.split("_").some((_, i, parts) => parts.slice(i).some((__, j) => SENSITIVE_NAME.test(parts.slice(i, i + j + 1).join("_"))));
+}
+
 /** Deep copy with sensitive fields and personal-looking values replaced. Structure, nulls and key presence are preserved. */
 export function maskPayload(value: unknown, declared: string[] = [], path = ""): unknown {
   if (Array.isArray(value)) return value.map((v, i) => maskPayload(v, declared, `${path}[${i}]`));
+  // Tabular cells ({header, raw, parsed, …}) are sensitive by their column header, not by the generic "raw" key.
+  if (isPlainObject(value) && typeof value.header === "string" && "raw" in value && isSensitiveName(value.header))
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, ["raw", "parsed", "formula"].includes(k) && v !== null && v !== undefined ? maskScalar(v) : v]));
   if (isPlainObject(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, maskPayload(v, declared, path ? `${path}.${k}` : k)]));
   if (value === null || value === undefined) return value;
   if (isSensitivePath(path, declared) || isSensitiveValue(value)) return maskScalar(value);
   return value;
+}
+
+/** A path is sensitive by field name, adapter declaration, or (for tabular cells) by its selected column header. */
+export function pathIsSensitive(path: string, declared: string[] = []) {
+  const headers = [...path.matchAll(/\[header=([^\]]*)\]/g)].map((m) => m[1]);
+  return isSensitivePath(path.replace(/\[[A-Za-z0-9_]+=[^\]]*\]/g, "[]"), declared) || headers.some(isSensitiveName);
 }

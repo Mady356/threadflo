@@ -30,6 +30,10 @@ Assumptions and limits: duplicate keys in a source JSON object keep the last val
 8. **Absence is not deletion.** A record missing from a partial, failed or even complete scan is never marked deleted. The Explorer shows "absent from last complete scan" as a computed observation, explicitly labelled as not evidence of deletion. (A13)
 9. **No invented history.** Versions exist only for states we observed. The UI says that intermediate provider changes are not implied.
 
+## Historical interpretability
+
+Comparison result rows keep the exact `left_version_ids` and `right_version_ids` they compared. The Explorer opens those versions, not the record's current state, and badges "record changed since" when they are no longer current. Because versions are immutable, a historical comparison stays explainable after the source changes (B09).
+
 ## Evidence sets
 
 `datasets.last_complete_run_id` points to the most recent **completed full** run. Partial, failed, interrupted, cancelled, incremental and range runs never move it (A10, A11). Comparisons and profiles record the dataset marker they used: total records, last complete run and latest version time.

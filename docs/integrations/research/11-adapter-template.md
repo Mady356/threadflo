@@ -1,6 +1,15 @@
 # 11 Provider adapter implementation template
 
-Copy this into `lib/research/adapters/<provider>.ts`, then add one import and one `registerAdapter(...)` line to `lib/research/adapters/index.ts`. Working references: [`synthetic-storefront.ts`](../../../lib/research/adapters/synthetic-storefront.ts) (OAuth, cursor, incremental, tombstones, documents) and [`synthetic-ledger.ts`](../../../lib/research/adapters/synthetic-ledger.ts) (API key, page numbers, no incremental). A third, offset-paginated example is defined inline in test A29.
+Copy this into `lib/research/adapters/<provider>.ts`, then add one import and one `registerAdapter(...)` line to `lib/research/adapters/index.ts`. Working references, all synthetic:
+
+| Reference | Shows |
+|---|---|
+| [`synthetic-storefront.ts`](../../../lib/research/adapters/synthetic-storefront.ts) | OAuth, cursor pagination, incremental, tombstones, binary documents with checksum |
+| [`synthetic-ledger.ts`](../../../lib/research/adapters/synthetic-ledger.ts) | API key, page numbers, no incremental |
+| [`examples/shopify-graphql.ts`](../../../lib/research/adapters/examples/shopify-graphql.ts) | per-shop host, GraphQL persisted queries, write scopes refused |
+| [`examples/razorpay-partner.ts`](../../../lib/research/adapters/examples/razorpay-partner.ts) | partner OAuth, `read_only` required, `read_write` refused |
+| [`examples/tally-bridge.ts`](../../../lib/research/adapters/examples/tally-bridge.ts) | asynchronous Bridge tasks, `pending`, `positionKey`, dataset discovery |
+| Test A29 | an offset-paginated adapter defined inline |
 
 ```ts
 import {
@@ -9,7 +18,7 @@ import {
 } from "../contract";
 import { isPlainObject, parseLossless, RawNumber, type JsonValue } from "../json";
 
-const HOST = "api.example-provider.com";              // exact host; add every host you call to allowedHosts
+const HOST = "api.example-provider.com";              // exact host; every call must match an endpoints rule
 
 function check(res: HttpResponse) {                     // map provider status codes to contract errors
   if (res.status === 401) throw new AuthorizationRequired();
@@ -23,15 +32,22 @@ function check(res: HttpResponse) {                     // map provider status c
 const get = (ctx: AdapterContext, path: string) =>
   ctx.http({ url: `https://${HOST}${path}`, headers: { authorization: `Bearer ${ctx.credentials.access_token}` } }).then(check);
 const idText = (v: JsonValue) => (v instanceof RawNumber ? v.source : String(v)); // never String(RawNumber object)
+// Binary content (PDFs, images): use res.bytes, never res.text.
 
 export const exampleProvider: ResearchAdapter = {
   manifest: {
     id: "example.provider", displayName: "Example Provider", adapterVersion: "0.1.0",
     contractVersion: RESEARCH_CONTRACT_VERSION, synthetic: false, kind: "api",
-    auth: { method: "oauth2", requiredPermissions: ["read_orders"], readOnlyCredentials: "yes" },
-    allowedHosts: [HOST],
-    authEndpoints: [{ host: HOST, path: "/oauth/token" }],
-    // readPostEndpoints: [{ host: HOST, path: "/graphql", assertReadOnly: (b) => { if (/\bmutation\b/i.test(b)) throw new MutationBlocked("mutation"); } }],
+    auth: { method: "oauth2", requiredPermissions: ["read_orders"], forbiddenPermissions: ["write_orders"], readOnlyCredentials: "yes" },
+    // Every reachable call, and nothing else. GETs are not trusted by default: declare each read path and its query parameter names.
+    endpoints: [
+      { host: HOST, method: "GET", path: "/me" },
+      { host: HOST, method: "GET", path: "/orders", query: ["limit", "cursor", "updated_at_min"] },
+      { host: HOST, method: "GET", path: "/orders/{id}" },
+      { host: HOST, method: "POST", path: "/oauth/token", purpose: "auth" },
+      // GraphQL reads: { host: HOST, method: "POST", path: "/graphql", assertReadOnly: persistedQueries({ Orders: "query Orders(...) { ... }" }) },
+      // Per-merchant hosts: set connectionHost and use host: "{connection}" (see examples/shopify-graphql.ts).
+    ],
     rateLimit: { requestsPerSecond: 2, maxRetries: 5, baseBackoffMs: 500 },
     capabilities: { oauth: true, fetchRecord: true, documents: false, health: false, revoke: false, discoverDatasets: false },
     datasets: [{
@@ -89,7 +105,11 @@ export const exampleProvider: ResearchAdapter = {
 
 ## Checklist
 
-- [ ] Only `ctx.http`: no `fetch`, `https`, axios or SDK clients. The contract kit fails otherwise.
+- [ ] Only `ctx.http` (and `ctx.local` for local connectors): no `fetch`, `https`, axios, SDK clients, `pg`, Supabase or Bridge imports. The contract kit fails otherwise.
+- [ ] Every call matches a declared endpoint rule (exact host or `{connection}`, method, path template, query names). Undeclared calls throw `MutationBlocked`.
+- [ ] Declared capabilities match implemented methods; registration fails otherwise.
+- [ ] Documents come back as `res.bytes`, with the provider checksum when the provider gives one.
+- [ ] Asynchronous sources return `pending` with a resumable cursor and submit with `idempotencyKey: req.positionKey`.
 - [ ] Request **read** scopes only. If the provider cannot issue read-only credentials, set `readOnlyCredentials: "no"` and keep every call on GET or declared read-POST endpoints.
 - [ ] `externalId` is the provider's stable id as **text**. Use `idText` for `RawNumber`.
 - [ ] The payload is the provider object exactly as returned. No trimming, renaming or mapping.

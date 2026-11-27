@@ -5,6 +5,7 @@ import { maskPayload } from "./sensitive";
 import { getAdapter, listAdapters } from "./registry";
 import { audit } from "./audit";
 import { csvCell } from "./files/tabular";
+import { canSeeSensitive, redactComparison } from "./compare";
 
 const declaredSensitive = (provider: string) => { try { return getAdapter(provider).manifest.sensitivePaths; } catch { return []; } };
 const masked = (payload: unknown, provider: string) => toClientJson(maskPayload(payload, declaredSensitive(provider)));
@@ -21,7 +22,11 @@ export async function whoami(db: Db, actor: string) {
 }
 
 export function providers() {
-  return listAdapters().map((a) => ({ ...a.manifest, readPostEndpoints: undefined, oauth: !!a.oauth }));
+  return listAdapters().map((a) => ({
+    ...a.manifest,
+    endpoints: a.manifest.endpoints.map(({ assertReadOnly, ...e }) => ({ ...e, bodyCheck: !!assertReadOnly })),
+    implemented: { oauth: !!a.oauth, fetchRecord: !!a.fetchRecord, documents: !!a.fetchDocument, health: !!a.health, revoke: !!a.revoke, discoverDatasets: !!a.discoverDatasets, refreshCredentials: !!a.refreshCredentials },
+  }));
 }
 
 export async function tenantOverview(db: Db, actor: string, tenantId: string) {
@@ -30,7 +35,7 @@ export async function tenantOverview(db: Db, actor: string, tenantId: string) {
     if (!t) throw new AccessDenied();
     const scopes = (await tx.query("select scopes from research.grants where tenant_id = $1 and researcher_id = $2", [tenantId, actor])).rows[0]?.scopes ?? [];
     const connections = (await tx.query(
-      `select id, provider, adapter_version, external_account_id, display_name, auth_method, granted_permissions, status, status_reason, credential_expires_at,
+      `select id, provider, adapter_version, external_account_id, account_host, discovered_datasets, display_name, auth_method, granted_permissions, status, status_reason, credential_expires_at,
               last_validated_at, last_success_at, disconnected_at, created_at from research.connections where tenant_id = $1 order by created_at`, [tenantId])).rows;
     const datasets = (await tx.query(
       `select d.id, d.connection_id, d.dataset_key, d.descriptor, d.last_complete_at, d.last_complete_run_id, d.sync_token,
@@ -57,15 +62,17 @@ export async function listRecords(db: Db, actor: string, datasetId: string, q: {
     const ds = (await tx.query("select d.id, d.tenant_id, c.provider from research.datasets d join research.connections c on c.id = d.connection_id where d.id = $1", [datasetId])).rows[0];
     if (!ds) throw new AccessDenied();
     const search = q.search?.trim().slice(0, 100) || null;
-    const where = `r.dataset_id = $1 and ($2::text is null or r.external_id ilike '%' || $2 || '%' or v.payload::text ilike '%' || $2 || '%') and ($3::text is null or r.source_state = $3)`;
-    const total = Number((await tx.query(`select count(*) as n from research.source_records r join research.record_versions v on v.id = r.current_version_id where ${where}`, [datasetId, search, q.state || null])).rows[0].n);
+    // Content search can find records by a hidden value (an email, a phone): only researchers with the sensitive scope may search payloads.
+    const contentSearch = !!search && await canSeeSensitive(tx, ds.tenant_id);
+    const where = `r.dataset_id = $1 and ($2::text is null or r.external_id ilike '%' || $2 || '%' or ($6 and v.payload::text ilike '%' || $2 || '%')) and ($3::text is null or r.source_state = $3)`;
+    const total = Number((await tx.query(`select count(*) as n from research.source_records r join research.record_versions v on v.id = r.current_version_id where ${where.replace("$6", "$4")}`, [datasetId, search, q.state || null, contentSearch])).rows[0].n);
     const rows = (await tx.query(
       `select r.id, r.object_type, r.external_id, r.source_state, r.first_seen_at, r.last_seen_at, v.version_no, v.completeness, v.source_updated_at, v.payload,
               (select count(*) from research.record_versions x where x.record_id = r.id) as versions
          from research.source_records r join research.record_versions v on v.id = r.current_version_id where ${where}
-        order by r.external_id limit $4 offset $5`, [datasetId, search, q.state || null, pageSize, (page - 1) * pageSize])).rows;
-    if (search) await audit(tx, actor, ds.tenant_id, "records_searched", datasetId, { length: search.length });
-    return { total, page, pageSize, records: rows.map((r) => ({ ...r, payload: masked(r.payload, ds.provider) })) };
+        order by r.external_id limit $4 offset $5`, [datasetId, search, q.state || null, pageSize, (page - 1) * pageSize, contentSearch])).rows;
+    if (search) await audit(tx, actor, ds.tenant_id, "records_searched", datasetId, { length: search.length, content: contentSearch });
+    return { total, page, pageSize, searchScope: search ? (contentSearch ? "id_and_content" : "external_id_only") : null, records: rows.map((r) => ({ ...r, payload: masked(r.payload, ds.provider) })) };
   });
 }
 
@@ -109,16 +116,33 @@ export async function comparisonDetail(db: Db, actor: string, comparisonId: stri
     if (!c) throw new AccessDenied();
     const page = Math.max(q.page ?? 1, 1);
     const rows = (await tx.query(
-      `select seq, category, match_key, left_record_ids, right_record_ids, discrepancies from research.comparison_results where comparison_id = $1 and ($2::text is null or category = $2)
-        order by seq limit 50 offset $3`, [comparisonId, q.category || null, (page - 1) * 50])).rows;
-    const keySensitive = [c.config.left.keyPath, c.config.right.keyPath].some((p: string) => (maskPayload({ [p]: "x" }) as any)[p] !== "x");
-    return { comparison: c, page, rows: keySensitive ? rows.map((r) => ({ ...r, match_key: r.match_key && "‹masked key›" })) : rows };
+      `select seq, category, match_key, left_record_ids, right_record_ids, left_version_ids, right_version_ids, discrepancies from research.comparison_results
+        where comparison_id = $1 and ($2::text is null or category = $2) order by seq limit 50 offset $3`, [comparisonId, q.category || null, (page - 1) * 50])).rows;
+    return { ...redactComparison(c, rows, await canSeeSensitive(tx, c.tenant_id)), page };
+  });
+}
+
+/** One exact version (used to show the versions a historical comparison actually compared). Masked unless unmask + sensitive scope. */
+export async function versionDetail(db: Db, actor: string, versionId: string, opts: { unmask?: boolean } = {}) {
+  return withActor(db, actor, async (tx) => {
+    const v = (await tx.query(
+      `select v.id, v.record_id, v.version_no, v.completeness, v.payload, v.payload_hash, v.source_state, v.source_updated_at, v.first_observed_at, r.external_id, r.current_version_id, c.provider, r.tenant_id
+         from research.record_versions v join research.source_records r on r.id = v.record_id join research.connections c on c.id = r.connection_id where v.id = $1`, [versionId])).rows[0];
+    if (!v) throw new AccessDenied();
+    const unmask = !!opts.unmask && await canSeeSensitive(tx, v.tenant_id);
+    if (opts.unmask && !unmask) throw new AccessDenied("Viewing unmasked values needs the sensitive scope");
+    if (unmask) await audit(tx, actor, v.tenant_id, "sensitive_record_viewed", v.record_id, { version: v.id });
+    return { ...v, tenant_id: undefined, isCurrent: v.id === v.current_version_id, payload: unmask ? toClientJson(v.payload) : masked(v.payload, v.provider) };
   });
 }
 
 export async function listComparisons(db: Db, actor: string, tenantId: string) {
-  return withActor(db, actor, async (tx) => (await tx.query(
-    `select c.id, c.config, c.summary, c.left_marker, c.right_marker, c.duration_ms, c.created_at from research.comparisons c where c.tenant_id = $1 order by c.created_at desc limit 20`, [tenantId])).rows);
+  return withActor(db, actor, async (tx) => {
+    const rows = (await tx.query(
+      `select c.id, c.config, c.summary, c.left_marker, c.right_marker, c.duration_ms, c.created_at from research.comparisons c where c.tenant_id = $1 order by c.created_at desc limit 20`, [tenantId])).rows;
+    const can = await canSeeSensitive(tx, tenantId);
+    return rows.map((r) => redactComparison(r, [], can).comparison);
+  });
 }
 
 export async function listDocuments(db: Db, actor: string, tenantId: string) {
@@ -146,7 +170,9 @@ export async function exportReport(db: Db, actor: string, tenantId: string, form
          from research.datasets d join research.connections c on c.id = d.connection_id where d.tenant_id = $1 order by d.dataset_key`, [tenantId])).rows;
     const profiles = (await tx.query(
       `select distinct on (dataset_id) dataset_id, coverage, records_scanned, total_records, paths->'fields' as fields, created_at from research.field_profiles where tenant_id = $1 order by dataset_id, created_at desc`, [tenantId])).rows;
-    const comparisons = (await tx.query("select id, config, summary, created_at from research.comparisons where tenant_id = $1 order by created_at desc limit 20", [tenantId])).rows;
+    // Exports leave the system: comparison filter values are always redacted, even for researchers with the sensitive scope.
+    const comparisons = (await tx.query("select id, config, summary, created_at from research.comparisons where tenant_id = $1 order by created_at desc limit 20", [tenantId])).rows
+      .map((r) => redactComparison(r, [], false).comparison);
     await audit(tx, actor, tenantId, "report_exported", tenantId, { format });
     // Profiles already exclude sensitive top values; strip any remaining value samples for sensitive paths defensively.
     const fieldRows = profiles.flatMap((p) => (p.fields as any[]).map((f) => ({ dataset: datasets.find((d) => d.id === p.dataset_id)?.dataset_key, coverage: p.coverage, ...f, topValues: f.sensitive ? null : f.topValues, min: f.sensitive ? undefined : f.min, max: f.sensitive ? undefined : f.max })));

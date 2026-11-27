@@ -22,11 +22,21 @@ const { ingestFile } = await import("../../lib/research/files/ingest");
 const svc = await import("../../lib/research/service");
 const { StorefrontSim, LedgerSim, simulatorTransport } = await import("../../lib/research/simulators/index");
 const { createGuardedHttp } = await import("../../lib/research/http");
+type Transport = import("../../lib/research/http").Transport;
 const { registerAdapter, getAdapter } = await import("../../lib/research/registry");
 const { runAdapterContract } = await import("../../lib/research/contract-kit");
+const { persistedQueries } = await import("../../lib/research/graphql");
 const { RESEARCH_CONTRACT_VERSION, MutationBlocked, AccessDenied } = await import("../../lib/research/contract");
 const { canonicalJson, RawNumber, parseLossless } = await import("../../lib/research/json");
 const fx = await import("./fixtures");
+const ex = await import("../../lib/research/simulators/examples");
+const { syntheticShopifyGraphql } = await import("../../lib/research/adapters/examples/shopify-graphql");
+const { syntheticRazorpayPartner } = await import("../../lib/research/adapters/examples/razorpay-partner");
+const { syntheticTallyBridge } = await import("../../lib/research/adapters/examples/tally-bridge");
+const { syntheticPdf } = await import("../../lib/research/simulators/index");
+const { validateConnectionHost } = await import("../../lib/research/http");
+const { discoverDatasets } = await import("../../lib/research/connections");
+const { createHash } = await import("node:crypto");
 
 type Result = { id: string; title: string; status: "PASS" | "FAIL"; evidence: string[]; error?: string };
 const results: Result[] = [];
@@ -66,6 +76,9 @@ try {
   await grant(ALICE, T1, ["read", "import", "export", "sensitive", "manage", "delete"]);
   await grant(ALICE, T2, ["read"]);
   await grant(BOB, T2, ["read", "import", "manage", "export"]);
+  // Carol can read, import and export Merchant One but has no sensitive scope.
+  const CAROL = (await one(`insert into research.researchers(external_user_id, display_name) values ('user-carol', 'Carol (synthetic, no sensitive scope)') returning id`)).id;
+  await grant(CAROL, T1, ["read", "import", "export"]);
 
   const shop = new StorefrontSim();
   const books = new LedgerSim();
@@ -550,7 +563,8 @@ try {
     await assert.rejects(http({ url: "https://169.254.169.254/latest/meta-data" }), MutationBlocked);
     await assert.rejects(http({ url: `https://user:pw@api.synthetic-storefront.test/v2/shop` }), MutationBlocked);
     await assert.rejects(http({ url: `${base}:8443/v2/shop` }), MutationBlocked);
-    const gql = createGuardedHttp({ ...getAdapter("synthetic.storefront").manifest, readPostEndpoints: [{ host: "api.synthetic-storefront.test", path: "/graphql", assertReadOnly: (b) => { if (/\bmutation\b/i.test(b)) throw new MutationBlocked("GraphQL mutation"); } }] }, transport);
+    const gm = getAdapter("synthetic.storefront").manifest;
+    const gql = createGuardedHttp({ ...gm, endpoints: [...gm.endpoints, { host: "api.synthetic-storefront.test", method: "POST", path: "/graphql", assertReadOnly: persistedQueries({ Q: "query Q { shop { id } }" }) }] }, transport);
     await assert.rejects(gql({ method: "POST", url: `${base}/graphql`, body: '{"query":"mutation { orderCancel(id: 1) { id } }"}' }), MutationBlocked);
     // A rogue adapter that tries to write during collection fails the run; nothing reaches the provider.
     const before = shop.requests.length;
@@ -565,6 +579,307 @@ try {
     const nonRead = [...shop.requests, ...books.requests].filter((q) => q.method !== "GET" && !q.path.startsWith("/oauth/"));
     assert.deepEqual(nonRead, []);
     note(`POST/PUT/DELETE, foreign host, http, metadata IP, userinfo, odd port and GraphQL mutation blocked; rogue adapter run failed (mutation_blocked); simulators saw ${shop.requests.length + books.requests.length} requests, all GET or OAuth`);
+  });
+
+
+  // ---------------- Adversarial cases for the review findings (B01–B10) ----------------
+  const leak = (x: unknown) => /@example\.test|\+91 ?9000|Synthetic Lane|synthetic\.customer/.test(JSON.stringify(x));
+
+  await acceptance("B01", "Sensitive data does not leak through comparisons, search, profiles or exports", async () => {
+    const orders = await datasetId(storeConn, "orders");
+    const emails = [...shop.orders.values()].slice(0, 30).map((o, i) => ({ ref: o.name, contact: o.customer?.email ?? null, buyer: { email: o.customer?.email ?? null }, note: `n${i}` }));
+    const up = await ingestFile(db, ALICE, { tenantId: T1, filename: "synthetic-crm-export.json", bytes: Buffer.from(JSON.stringify(emails)) });
+    const crm = up.datasets[0];
+    // 1. Nested name-sensitive key (customer.email) and a value-sensitive field ("contact").
+    const cmp = await runComparison(db, ALICE, { left: { datasetId: orders, keyPath: "customer.email" }, right: { datasetId: crm, keyPath: "buyer.email" }, normalize: ["lowercase"], fields: [{ left: "customer.email", right: "contact" }, { left: "name", right: "ref" }] });
+    assert.ok(cmp.summary.counts.one_to_one + cmp.summary.counts.many_to_one + cmp.summary.counts.one_to_many > 0, "emails matched");
+    const asCarol = await svc.comparisonDetail(db, CAROL, cmp.id, {});
+    assert.ok(!leak(asCarol), "carol sees no email keys or discrepancy values");
+    assert.ok(asCarol.rows.every((r: any) => r.match_key === null || String(r.match_key).startsWith("‹masked")));
+    const asAlice = await svc.comparisonDetail(db, ALICE, cmp.id, {});
+    assert.ok(leak(asAlice), "alice (sensitive scope) sees raw keys");
+    // 2. Provider-declared sensitive path (storefront declares "customer"): customer.id is not name-sensitive yet must be masked.
+    const byId = await runComparison(db, ALICE, { left: { datasetId: orders, keyPath: "customer.id" }, right: { datasetId: orders, keyPath: "customer.id" }, normalize: [] });
+    const idRows = await svc.comparisonDetail(db, CAROL, byId.id, {});
+    assert.ok(idRows.rows.length && idRows.rows.every((r: any) => r.match_key === null || String(r.match_key).startsWith("‹masked")), "declared sensitive path masked");
+    // 3. Filters: sensitive path or sensitive-looking value need the sensitive scope; stored filter values are redacted.
+    await assert.rejects(runComparison(db, CAROL, { left: { datasetId: orders, keyPath: "name", filter: { path: "customer.email", equals: "synthetic.customer5@example.test" } }, right: { datasetId: crm, keyPath: "ref" }, normalize: [] }), /sensitive scope/);
+    await assert.rejects(runComparison(db, CAROL, { left: { datasetId: orders, keyPath: "name", filter: { path: "note_attributes[].value", equals: "synthetic.customer5@example.test" } }, right: { datasetId: crm, keyPath: "ref" }, normalize: [] }), /sensitive scope/);
+    const filtered = await runComparison(db, ALICE, { left: { datasetId: orders, keyPath: "name", filter: { path: "customer.email", equals: "synthetic.customer5@example.test" } }, right: { datasetId: crm, keyPath: "ref" }, normalize: [] });
+    assert.ok(!leak(await svc.listComparisons(db, CAROL, T1)), "comparison configs listed without filter values");
+    assert.ok(!leak(await svc.comparisonDetail(db, CAROL, filtered.id, {})));
+    // 4. Search: content search would be a lookup oracle without the sensitive scope.
+    const target = "synthetic.customer5@example.test";
+    const carolSearch = await svc.listRecords(db, CAROL, orders, { search: target });
+    const aliceSearch = await svc.listRecords(db, ALICE, orders, { search: target });
+    assert.equal(carolSearch.total, 0);
+    assert.equal(carolSearch.searchScope, "external_id_only");
+    assert.ok(aliceSearch.total > 0, "alice can search contents");
+    // 5. Profiles: value-detected sensitivity and per-column spreadsheet profiling by header.
+    const p = await computeProfile(db, CAROL, crm);
+    const contact = p.fields.find((f) => f.path === "contact")!;
+    assert.equal(contact.sensitive, true);
+    assert.equal(contact.sensitiveReason, "values");
+    assert.equal(contact.topValues, null);
+    assert.equal(contact.min, undefined);
+    const csv = await ingestFile(db, ALICE, { tenantId: T1, filename: "synthetic-customers.csv", bytes: Buffer.from("Customer Email,Mobile No.,SKU\r\na1@example.test,+91 90000 11111,SYN-1\r\na2@example.test,+91 90000 22222,SYN-2\r\n") });
+    const cp = await computeProfile(db, CAROL, csv.datasets[0]);
+    const emailCol = cp.fields.find((f) => f.path === "cells[header=Customer Email].raw")!;
+    const skuCol = cp.fields.find((f) => f.path === "cells[header=SKU].raw")!;
+    assert.ok(emailCol.sensitive && emailCol.topValues === null, "column profiled and masked by header");
+    assert.deepEqual(skuCol.topValues?.map((t) => t.value).sort(), ["SYN-1", "SYN-2"]);
+    assert.ok(!leak(cp) && !leak(p), "profiles carry no personal values");
+    const rows = await svc.listRecords(db, CAROL, csv.datasets[0], {});
+    assert.ok(!leak(rows), "spreadsheet cells masked by column header");
+    // 6. Exports: filter values redacted even for a researcher with the sensitive scope.
+    for (const fmt of ["json", "csv"] as const) assert.ok(!leak((await svc.exportReport(db, ALICE, T1, fmt)).body), `${fmt} export`);
+    note("Carol (no sensitive scope): comparison keys, discrepancy values and filter values masked, including declared path customer.id; sensitive filters refused; content search limited to external ids; value-detected and header-detected columns have no common values; exports clean for Alice too");
+  });
+
+  await acceptance("B02", "Only declared read endpoints are reachable, even with GET on an approved host", async () => {
+    const http = createGuardedHttp(getAdapter("synthetic.storefront").manifest, transport);
+    const base = "https://api.synthetic-storefront.test/v2";
+    const id = [...shop.orders.keys()][3];
+    const cases = [`${base}/orders/${id}/cancel`, `${base}/orders?limit=5&force=1`, `${base}/admin`, `${base}/orders/..%2Fshop`, `${base}/orders/a%2Fb`, `${base}/orders/%2e%2e`, `${base}/shop/`, `${base}/orders/${id}/invoice.pdf/extra`];
+    for (const u of cases) await assert.rejects(http({ url: u }), MutationBlocked, u);
+    await assert.rejects(http({ method: "HEAD", url: `${base}/shop` }), MutationBlocked);
+    await assert.rejects(http({ method: "POST", url: "https://api.synthetic-storefront.test/oauth/token", body: "{}" }), /purpose: auth/);
+    assert.equal(shop.mutationsViaGet, 0, "the mutating GET never reached the provider");
+    assert.equal((await http({ url: `${base}/orders?limit=1` })).status, 401, "declared read reaches the provider (unauthenticated here)");
+    assert.throws(() => registerAdapter({ ...getAdapter("synthetic.storefront"), manifest: { ...getAdapter("synthetic.storefront").manifest, id: "synthetic.bad-rule", endpoints: [{ host: "api.synthetic-storefront.test", method: "POST", path: "/v2/orders" }] } }), /needs purpose "auth" or assertReadOnly/);
+    assert.throws(() => registerAdapter({ ...getAdapter("synthetic.storefront"), manifest: { ...getAdapter("synthetic.storefront").manifest, id: "synthetic.bad-host", endpoints: [{ host: "*.example.test", method: "GET", path: "/x" }] } }), /exact hostname/);
+    note(`${cases.length + 2} undeclared requests refused (mutating GET, extra query param, unknown path, encoded traversal %2F and %2e%2e, trailing slash, HEAD, POST without auth purpose); wildcard hosts and unguarded POST rules refused at registration`);
+  });
+
+  await acceptance("B03", "Connection-specific hosts are validated and bound to the account", async () => {
+    registerAdapter(syntheticShopifyGraphql);
+    const m = syntheticShopifyGraphql.manifest;
+    const sim = new ex.ShopifySim();
+    const tr = ex.exampleTransport({ shopify: sim });
+    for (const bad of ["evil.test", "silk-house.myshopify-synthetic.test.evil.test", "a.b.myshopify-synthetic.test", "silk_house.myshopify-synthetic.test", "-x.myshopify-synthetic.test", "127.0.0.1", "", "myshopify-synthetic.test"])
+      assert.throws(() => validateConnectionHost(m, bad), MutationBlocked, bad);
+    assert.equal(validateConnectionHost(m, "SILK-HOUSE.myshopify-synthetic.test"), "silk-house.myshopify-synthetic.test");
+    const connect = async (host: string) => {
+      const { state } = await beginOAuth(db, ALICE, { tenantId: T1, provider: m.id, host, redirectUri: "https://research.local/cb" });
+      return completeOAuth(db, ALICE, { state, code: "synthetic" }, tr);
+    };
+    const silk = await connect("silk-house.myshopify-synthetic.test");
+    assert.equal(silk.connection.account_host, "silk-house.myshopify-synthetic.test");
+    const cotton = await connect("cotton-co.myshopify-synthetic.test");
+    assert.notEqual(silk.connection.id, cotton.connection.id);
+    // The provider says the account lives elsewhere → refused.
+    sim.shops.get("cotton-co.myshopify-synthetic.test")!.reportedDomain = "silk-house.myshopify-synthetic.test";
+    await assert.rejects(connect("cotton-co.myshopify-synthetic.test"), /does not belong to the requested host/);
+    sim.shops.get("cotton-co.myshopify-synthetic.test")!.reportedDomain = undefined;
+    // A connection's client reaches only its own host.
+    const http = createGuardedHttp(m, tr, { connectionHost: "silk-house.myshopify-synthetic.test" });
+    await assert.rejects(http({ method: "POST", url: "https://cotton-co.myshopify-synthetic.test/admin/api/2026-01/graphql.json", body: JSON.stringify({ query: "query Shop { shop { id name myshopifyDomain currencyCode } currentAppInstallation { accessScopes { handle } } }" }) }), MutationBlocked);
+    await assert.rejects(createGuardedHttp(m, tr)({ method: "POST", url: "https://silk-house.myshopify-synthetic.test/admin/api/2026-01/graphql.json", body: "{}" }), MutationBlocked);
+    // The same account cannot be re-bound to another host (same tenant).
+    sim.shops.get("cotton-co.myshopify-synthetic.test")!.id = "gid://shopify/Shop/1001";
+    await assert.rejects(connect("cotton-co.myshopify-synthetic.test"), /different host|host_mismatch|duplicate key/);
+    sim.shops.get("cotton-co.myshopify-synthetic.test")!.id = "gid://shopify/Shop/1002";
+    const { run } = await enqueueRun(db, ALICE, { connectionId: silk.connection.id, dataset: "orders", mode: "full" });
+    await drain({ ...W, transport: tr, pageSize: 3 });
+    const st = await runOf(run.id);
+    assert.equal(st.status, "completed", JSON.stringify(st.issues));
+    assert.equal(st.distinct_count, 7);
+    assert.ok((await owner("select count(*)::int n from research.source_records where connection_id = $1 and external_id like 'gid://shopify/Order/7%'", [silk.connection.id])).rows[0].n === 0, "no cotton-co orders under silk-house");
+    note("8 spoofed or malformed hosts refused; provider-confirmed host must equal requested host; cross-host requests blocked; an account cannot move hosts; silk-house collected 7/7 own orders");
+  });
+
+  await acceptance("B04", "Binary documents keep exact bytes and checksums", async () => {
+    const id = [...shop.orders.keys()][40];
+    const rec = (await one("select id from research.source_records where external_id = $1 and dataset_id = $2", [id, await datasetId(storeConn, "orders")])).id;
+    const out = await fetchProviderDocument(db, ALICE, rec, transport);
+    const expected = syntheticPdf(id);
+    assert.equal(out!.sha256, createHash("sha256").update(expected).digest("hex"));
+    const dl = await svc.downloadDocument(db, ALICE, out!.documentId);
+    assert.ok(Buffer.compare(Buffer.from(dl.content), expected) === 0, "downloaded bytes identical, including non-UTF-8 bytes");
+    assert.ok(expected.includes(0xff) && expected.includes(0x00));
+    shop.corruptChecksum = true;
+    const other = (await one("select id from research.source_records where external_id = $1 and dataset_id = $2", [[...shop.orders.keys()][41], await datasetId(storeConn, "orders")])).id;
+    await assert.rejects(fetchProviderDocument(db, ALICE, other, transport), /checksum does not match/);
+    shop.corruptChecksum = false;
+    // Oversized responses are cut off at the transport limit.
+    const big: Transport = async (req, limits) => req.url.endsWith("invoice.pdf") ? { status: 200, headers: {}, bytes: new Uint8Array(limits.maxBytes + 1) } : transport(req, limits);
+    await assert.rejects(fetchProviderDocument(db, ALICE, other, big), /size limit|outside/);
+    const fake: Transport = async (req, limits) => req.url.endsWith("invoice.pdf") ? { status: 200, headers: {}, bytes: new TextEncoder().encode("<html>not a pdf</html>") } : transport(req, limits);
+    await assert.rejects(fetchProviderDocument(db, ALICE, other, fake), /not a PDF/);
+    note(`PDF with 0xFF/0x00 bytes stored and downloaded byte-identical (sha256 ${out!.sha256.slice(0, 12)}…); checksum mismatch, oversize and non-PDF content rejected`);
+  });
+
+  await acceptance("B05", "Declared capabilities must match implemented methods; dataset discovery is validated", async () => {
+    const base = getAdapter("synthetic.ledger");
+    assert.throws(() => registerAdapter({ ...base, manifest: { ...base.manifest, id: "synthetic.claims-docs", capabilities: { ...base.manifest.capabilities, documents: true } } }), /documents is declared but not implemented/);
+    assert.throws(() => registerAdapter({ ...base, manifest: { ...base.manifest, id: "synthetic.hides-record" }, fetchRecord: async () => null }), /fetchRecord is implemented but not declared/);
+    assert.throws(() => registerAdapter({ ...base, manifest: { ...base.manifest, id: "synthetic.claims-discovery", capabilities: { ...base.manifest.capabilities, discoverDatasets: true } } }), /discoverDatasets is declared but not implemented/);
+    const providers = svc.providers();
+    const tally = providers.find((x: any) => x.id === "example.tally-bridge");
+    void tally;
+    note("registration refuses declared-but-missing and implemented-but-undeclared capabilities; discovery covered in B06");
+  });
+
+  await acceptance("B06", "Tally-style asynchronous Bridge reads (pending, resume, idempotency, read-only tasks, discovery)", async () => {
+    registerAdapter(syntheticTallyBridge);
+    const bridge = new ex.BridgeSim();
+    const local = () => bridge;
+    const c = await connectWithCredentials(db, ALICE, { tenantId: T1, provider: "example.tally-bridge", credentials: { device_id: "syn-device-1", company_guid: "syn-tally-company-guid" } }, transport, bridge);
+    const conn = c.connection.id;
+    const { run } = await enqueueRun(db, ALICE, { connectionId: conn, dataset: "ledgers", mode: "full" });
+    const advance = () => owner("update research.import_runs set next_attempt_at = now() where id = $1 and status = 'queued'", [run.id]);
+    let parked = 0;
+    for (let i = 0; i < 40; i++) {
+      const r = await workOnce({ ...W, pageSize: 10, localConnector: local });
+      if (!r) { await advance(); continue; }
+      if (r.status === "queued") parked++;
+      if (r.status === "completed") break;
+    }
+    const st = await runOf(run.id);
+    assert.equal(st.status, "completed", JSON.stringify(st.issues));
+    assert.equal(st.distinct_count, 23);
+    assert.equal(st.expected_count, 23);
+    assert.ok(parked >= 3, `worker released while pending (${parked} parks)`);
+    const cps = (await owner("select count(*)::int n from research.import_checkpoints where run_id = $1", [run.id])).rows[0].n;
+    assert.equal(cps, 3, "one checkpoint per window; pending polls create none");
+    // Crash while pending: the same task is reused, not resubmitted.
+    const { run: r2 } = await enqueueRun(db, ALICE, { connectionId: conn, dataset: "vouchers", mode: "full" });
+    const before = bridge.tasks.size;
+    await workOnce({ ...W, pageSize: 50, localConnector: local });
+    const pend = await runOf(r2.id);
+    assert.equal(pend.status, "queued");
+    assert.ok(pend.pending_cursor?.task, "pending position stored durably");
+    await owner("update research.import_runs set pending_cursor = null where id = $1", [r2.id]); // lose the pending cursor: resubmission must be idempotent
+    await owner("update research.import_runs set next_attempt_at = now() where id = $1", [r2.id]);
+    await workOnce({ ...W, pageSize: 50, localConnector: local });
+    assert.equal(bridge.tasks.size, before + 1, "resubmitted with the same position key → same task");
+    for (let i = 0; i < 10 && (await runOf(r2.id)).status !== "completed"; i++) { await owner("update research.import_runs set next_attempt_at = now() where id = $1", [r2.id]); await workOnce({ ...W, pageSize: 50, localConnector: local }); }
+    assert.equal((await runOf(r2.id)).distinct_count, 9);
+    // Only declared read task kinds reach the device.
+    const rogue = { ...syntheticTallyBridge, manifest: { ...syntheticTallyBridge.manifest, id: "example.tally-rogue" }, async fetchPage(ctx: any) { await ctx.local.submit({ kind: "tally.post_voucher", idempotencyKey: "x", payload: {} }); return { records: [], nextCursor: null }; } };
+    registerAdapter(rogue as any);
+    await owner("insert into research.connections(tenant_id, provider, adapter_version, contract_version, external_account_id, display_name, auth_method, credential_ciphertext, created_by) select tenant_id, 'example.tally-rogue', '1', '1', 'rogue-tally', 'rogue', 'local_device', credential_ciphertext, created_by from research.connections where id = $1", [conn]);
+    const rc = (await one("select id from research.connections where provider = 'example.tally-rogue'")).id;
+    const { run: r3 } = await enqueueRun(db, ALICE, { connectionId: rc, dataset: "ledgers", mode: "full" });
+    await workOnce({ ...W, localConnector: local });
+    assert.equal((await runOf(r3.id)).status, "failed");
+    assert.ok(!bridge.submitted.includes("tally.post_voucher"));
+    // Pending forever → interrupted after maxPendingMs.
+    bridge.polls = 10_000;
+    const { run: r4 } = await enqueueRun(db, ALICE, { connectionId: conn, dataset: "vouchers", mode: "full" });
+    await workOnce({ ...W, localConnector: local });
+    await owner("update research.import_runs set pending_since = now() - interval '1 hour', next_attempt_at = now() where id = $1", [r4.id]);
+    await workOnce({ ...W, localConnector: local });
+    const r4s = await runOf(r4.id);
+    assert.equal(r4s.status, "interrupted");
+    assert.ok(r4s.issues.some((i: any) => i.code === "source_pending_timeout"));
+    bridge.polls = 2;
+    // Discovery: account-dependent datasets become collectable.
+    const found = await discoverDatasets(db, ALICE, conn, transport, bridge);
+    assert.deepEqual(found.datasets.map((d: any) => d.key), ["custom_godowns"]);
+    const { run: r5 } = await enqueueRun(db, ALICE, { connectionId: conn, dataset: "custom_godowns", mode: "full" });
+    for (let i = 0; i < 10 && (await runOf(r5.id)).status !== "completed"; i++) { await owner("update research.import_runs set next_attempt_at = now() where id = $1", [r5.id]); await workOnce({ ...W, localConnector: local }); }
+    assert.equal((await runOf(r5.id)).distinct_count, 1);
+    await assert.rejects(enqueueRun(db, ALICE, { connectionId: conn, dataset: "custom_invented", mode: "full" }), /not declared or discovered/);
+    bridge.company.CUSTOM_COLLECTIONS = ["GODOWNS", "GODOWNS"];
+    await assert.rejects(discoverDatasets(db, ALICE, conn, transport, bridge), /invalid discovered dataset|duplicates|dataset key/);
+    note(`ledgers 23/23 in 3 windows with ${parked} worker releases while Bridge tasks ran; lost pending cursor reused the same task; undeclared write task refused before the device; pending timeout → interrupted; discovered custom_godowns collected; undeclared/invalid discovered datasets refused`);
+  });
+
+  await acceptance("B07", "Shopify-style GraphQL is limited to declared read queries", async () => {
+    const m = syntheticShopifyGraphql.manifest;
+    const sim = new ex.ShopifySim();
+    const tr = ex.exampleTransport({ shopify: sim });
+    const host = "silk-house.myshopify-synthetic.test";
+    sim.tokens.set("shpat_kit", host);
+    const kit = await runAdapterContract(syntheticShopifyGraphql, { transport: tr, credentials: { access_token: "shpat_kit" }, host, sourceFile: join(process.cwd(), "lib/research/adapters/examples/shopify-graphql.ts") });
+    assert.deepEqual(kit.failures, []);
+    const http = createGuardedHttp(m, tr, { connectionHost: host });
+    const url = `https://${host}/admin/api/2026-01/graphql.json`;
+    const bodies = [
+      { query: "mutation { orderCancel(orderId: \"1\") { order { id } } }" },
+      { query: "query Shop { shop { id name myshopifyDomain currencyCode } currentAppInstallation { accessScopes { handle } } } mutation X { orderCancel(orderId: \"1\") { order { id } } }" },
+      [{ query: "query Shop { shop { id } }" }],
+      { query: "query Shop { shop { id name myshopifyDomain currencyCode } currentAppInstallation { accessScopes { handle } } }", extensions: { persistedQuery: { sha256Hash: "x" } } },
+      { query: "query Shop { shop { id name myshopifyDomain currencyCode } currentAppInstallation { accessScopes { handle } } }", operationName: "Orders" },
+      { query: "query Orders($first: Int!, $after: String) { orders(first: $first, after: $after, sortKey: ID) { pageInfo { hasNextPage endCursor } nodes { id } } }" },
+      { query: "query Orders($first: Int!, $after: String) { orders(first: $first, after: $after, sortKey: ID) { pageInfo { hasNextPage endCursor } nodes { id name createdAt updatedAt cancelledAt totalPriceSet { shopMoney { amount currencyCode } } customer { id email } lineItems(first: 50) { nodes { id sku quantity } } } } }", variables: { first: { nested: 1 } } },
+    ];
+    for (const b of bodies) await assert.rejects(http({ method: "POST", url, body: JSON.stringify(b) }), MutationBlocked, JSON.stringify(b).slice(0, 60));
+    assert.equal(sim.mutationsExecuted, 0);
+    sim.shops.get(host)!.scopes = ["read_orders", "write_orders"];
+    const { state } = await beginOAuth(db, ALICE, { tenantId: T1, provider: m.id, host, redirectUri: "https://research.local/cb" });
+    await assert.rejects(completeOAuth(db, ALICE, { state, code: "x" }, tr), /write access/);
+    note(`contract kit passed (${kit.checks.length} checks) on the shop host; ${bodies.length} non-declared GraphQL bodies refused (mutation, appended mutation, batch, extensions, wrong operationName, altered query, nested variables); simulator executed 0 mutations; write_orders grant refused`);
+  });
+
+  await acceptance("B08", "Razorpay-style partner OAuth must be read-only", async () => {
+    registerAdapter(syntheticRazorpayPartner);
+    const sim = new ex.RazorpaySim();
+    const tr = ex.exampleTransport({ razorpay: sim });
+    const connect = async () => { const { state, url } = await beginOAuth(db, ALICE, { tenantId: T1, provider: "example.razorpay-partner", redirectUri: "https://research.local/cb" }); assert.match(url, /scope=read_only/); return completeOAuth(db, ALICE, { state, code: "c" }, tr); };
+    sim.grantScope = "read_write";
+    await assert.rejects(connect(), /write access \(read_write\)/);
+    assert.equal((await one("select count(*)::int n from research.connections where provider = 'example.razorpay-partner'")).n, 0, "nothing stored");
+    sim.grantScope = "read_only";
+    const c = await connect();
+    const { run } = await enqueueRun(db, ALICE, { connectionId: c.connection.id, dataset: "payments", mode: "full" });
+    await drain({ ...W, transport: tr, pageSize: 5 });
+    assert.equal((await runOf(run.id)).distinct_count, 12);
+    const http = createGuardedHttp(syntheticRazorpayPartner.manifest, tr);
+    await assert.rejects(http({ method: "POST", url: "https://api.synthetic-razorpay.test/v1/payments/pay_1/refund", body: "{}" }), MutationBlocked);
+    await assert.rejects(http({ url: "https://api.synthetic-razorpay.test/v1/payments/pay_1/capture" }), MutationBlocked);
+    const rows = await svc.listRecords(db, CAROL, (await one("select dataset_id from research.import_runs where id = $1", [run.id])).dataset_id, {});
+    assert.ok(!/@example\.test|@upi|\+9190000/.test(JSON.stringify(rows)), "payer email, contact and VPA masked");
+    note("read_write grant refused and not stored; read_only grant collected 12/12 payments; refund and capture endpoints unreachable; payer details masked");
+  });
+
+  await acceptance("B09", "Comparisons are snapshot-consistent, reproducible and remain interpretable after change", async () => {
+    const orders = await datasetId(storeConn, "orders"), vouchers = await datasetId(ledgerConn, "vouchers");
+    const cfg = { left: { datasetId: orders, keyPath: "name" }, right: { datasetId: vouchers, keyPath: "reference" }, normalize: ["trim"] as any, basis: "last_complete_run" as const };
+    const before = await runComparison(db, ALICE, cfg);
+    // During a running import that changes records, a comparison on the last complete scans is unchanged.
+    const ids = [...shop.orders.keys()].slice(0, 12);
+    for (const id of ids) shop.touchOrder(id, { name: `#CHANGED-${id.slice(-4)}` });
+    const { run } = await enqueueRun(db, ALICE, { connectionId: storeConn, dataset: "orders", mode: "full" });
+    let during: any = null, current: any = null;
+    await workOnce({ ...W, pageSize: 25, onPage: async ({ seq }) => {
+      if (seq === 1) { during = await runComparison(db, ALICE, cfg); current = await runComparison(db, ALICE, { ...cfg, basis: "current" }); }
+    } });
+    assert.equal((await runOf(run.id)).status, "completed");
+    assert.deepEqual(during.summary.counts, before.summary.counts, "last-complete-run basis is reproducible while an import commits");
+    assert.ok(during.summary.snapshot.concurrentRuns.includes(run.id), "concurrent run recorded");
+    assert.ok(current.summary.snapshot.concurrentRuns.includes(run.id));
+    const after = await runComparison(db, ALICE, { ...cfg, basis: "current" });
+    assert.notDeepEqual(after.summary.counts, before.summary.counts, "current basis reflects the new names");
+    // The old comparison still shows exactly what it compared.
+    const old = await svc.comparisonDetail(db, ALICE, before.id, { category: "one_to_one" });
+    const row = old.rows.find((r: any) => ids.some((id) => r.left_version_ids.length && r.match_key && !r.match_key.startsWith("#CHANGED")));
+    const v = await svc.versionDetail(db, ALICE, row.left_version_ids[0]);
+    assert.equal(String(v.payload.name).trim(), row.match_key, "pinned version holds the compared key");
+    const changedRow = old.rows.find((r: any) => ids.includes(""));
+    void changedRow;
+    const changed = (await owner(`select r.left_version_ids[1] as v from research.comparison_results r join research.record_versions x on x.id = r.left_version_ids[1]
+      join research.source_records s on s.id = x.record_id where r.comparison_id = $1 and s.current_version_id <> x.id limit 1`, [before.id])).rows[0];
+    assert.ok(changed, "some compared versions are no longer current");
+    const cv = await svc.versionDetail(db, ALICE, changed.v);
+    assert.equal(cv.isCurrent, false);
+    assert.ok(!String(cv.payload.name).startsWith("#CHANGED"), "historical payload kept");
+    note(`last-complete-run comparison identical before and during an import (${JSON.stringify(before.summary.counts.one_to_one)} 1:1); current-basis comparison records concurrent run; old results keep exact version ids whose payloads predate the change`);
+  });
+
+  await acceptance("B10", "Credentials stay out of reach of the web role", async () => {
+    await assert.rejects(withActor(db, CAROL, (tx) => tx.query("select credential_ciphertext from research.connections")), /permission denied/);
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query("select research.connection_secret($1)", [storeConn])), /permission denied/);
+    // Inside the worker role, decryption input still needs the import scope on that tenant (Alice is read-only on Merchant Two).
+    const t2conn = (await one("select id from research.connections where tenant_id = $1 and provider = 'synthetic.storefront'", [T2])).id;
+    await assert.rejects(withActor(db, ALICE, (tx) => tx.query("select research.connection_secret($1)", [t2conn]), "research_worker"), /not authorized/);
+    // Known gap (finding 8): any process holding research_worker can decrypt for researchers with import scope.
+    const gap = await withActor(db, CAROL, (tx) => tx.query("select research.connection_secret($1) is not null as readable", [storeConn]), "research_worker");
+    assert.equal(gap.rows[0].readable, true, "documents the interim exposure the worker-only design removes");
+    const tokensLeak = JSON.stringify([await svc.tenantOverview(db, CAROL, T1), svc.providers()]);
+    assert.ok(!/shpat_|rzp_synthetic|synthetic-ledger-key|"v1:/.test(tokensLeak));
+    note("research_app cannot read ciphertext or call connection_secret; under research_worker a read-only researcher is refused; INTERIM GAP confirmed: a process holding research_worker can decrypt for any researcher with import scope — removed by the worker-only design in 15-credential-isolation.md");
   });
 
   await acceptance("A24", "Disconnecting a provider prevents further collection", async () => {
@@ -612,15 +927,16 @@ try {
     const host = "api.synthetic-courier.test";
     const tr = async (req: any) => {
       const u = new URL(req.url);
-      if (req.headers?.authorization !== "Basic c3ludGg6cHc=") return { status: 401, headers: {}, text: "{}" };
-      if (u.pathname === "/me") return { status: 200, headers: {}, text: JSON.stringify({ account: "SYN-COURIER-1" }) };
+      const enc = (x: unknown) => new TextEncoder().encode(JSON.stringify(x));
+      if (req.headers?.authorization !== "Basic c3ludGg6cHc=") return { status: 401, headers: {}, bytes: enc({}) };
+      if (u.pathname === "/me") return { status: 200, headers: {}, bytes: enc({ account: "SYN-COURIER-1" }) };
       const off = Number(u.searchParams.get("offset")), lim = Number(u.searchParams.get("limit"));
-      return { status: 200, headers: {}, text: JSON.stringify({ total: parcels.length, data: parcels.slice(off, off + lim) }) };
+      return { status: 200, headers: {}, bytes: enc({ total: parcels.length, data: parcels.slice(off, off + lim) }) };
     };
     const courier = registerAdapter({
       manifest: {
         id: "synthetic.courier", displayName: "Synthetic Courier", adapterVersion: "0.1.0", contractVersion: RESEARCH_CONTRACT_VERSION, synthetic: true, kind: "api",
-        auth: { method: "basic", requiredPermissions: [], readOnlyCredentials: "unknown" }, allowedHosts: [host], rateLimit: { requestsPerSecond: 1000, maxRetries: 1, baseBackoffMs: 1 },
+        auth: { method: "basic", requiredPermissions: [], readOnlyCredentials: "unknown" }, endpoints: [{ host, method: "GET", path: "/me" }, { host, method: "GET", path: "/shipments", query: ["offset", "limit"] }], rateLimit: { requestsPerSecond: 1000, maxRetries: 1, baseBackoffMs: 1 },
         capabilities: { oauth: false, fetchRecord: false, documents: false, health: false, revoke: false, discoverDatasets: false },
         datasets: [{ key: "shipments", label: "Shipments", objectTypes: ["shipment"], identity: { field: "awb", semantics: "air waybill", scope: "account" }, pagination: { kind: "offset", maxPageSize: 10, reportsTotal: true },
           history: { available: false, note: "90 days" }, incremental: { supported: false, note: "none" }, deletion: { semantics: "unknown", note: "unknown" }, listCompleteness: "detail", consistency: "none" }],

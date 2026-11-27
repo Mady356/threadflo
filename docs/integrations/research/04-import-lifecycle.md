@@ -19,6 +19,10 @@ Code: [`lib/research/engine.ts`](../../../lib/research/engine.ts), worker [`scri
 
 `full` (whole dataset), `incremental` (since the dataset's last `syncToken`, only where declared), `range` (`since`/`until`), `single` (`fetchRecord`). `enqueueRun` refuses unsupported modes rather than imitating them. A repeated request while a run is live returns the live run, because the partial unique index allows one live run per dataset.
 
+## Asynchronous (pending) pages
+
+Local connectors such as Tally through Bridge may answer later. A page with `pending` and no records stores its resume position in `import_runs.pending_cursor` and sets the run back to `queued`, with `next_attempt_at = now + retryAfterMs`. That releases the lease. Pending polls create no checkpoints and do not count as pages. The next claim resumes from `pending_cursor`. The first real page clears it in the same fenced commit as its records. If `pending_since` is older than the adapter's `maxPendingMs`, the run becomes `interrupted` (`source_pending_timeout`). Task submission uses `positionKey`, so a lost pending cursor re-attaches to the same device task (B06).
+
 ## The page loop
 
 1. `claim_run(worker, lease)` (security definer) picks one runnable run with `FOR UPDATE SKIP LOCKED`. That is a `queued` run that is due, or a `running` run whose lease expired. It issues a new `lease_token`. Recovery of a stale lease is recorded as issue `lease_expired_recovered`.

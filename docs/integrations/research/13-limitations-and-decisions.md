@@ -20,6 +20,7 @@ The Threadflo Brain Google Docs (00 Start Here, 06 Engineering, 08 Decisions & L
 ## Limitations
 
 - **Synthetic only.** No real provider, merchant or research environment was connected. Provider-specific behaviour (history limits, deletion visibility, rate limits, scope names) must be verified per adapter.
+- **Profiles and comparisons** now read in one REPEATABLE READ snapshot. A *collection* still cannot be a provider snapshot.
 - **Snapshot consistency.** No API provider gives snapshots here. Records changed during a scan show their newer state. Changes are flagged only when the same record is seen twice in one run.
 - **Out-of-order detection** relies on `sourceUpdatedAt`. Without it, arrival order decides.
 - **Absence** is shown as an observation, never as deletion. Real deletion evidence requires provider tombstones or a status field.
@@ -31,9 +32,19 @@ The Threadflo Brain Google Docs (00 Start Here, 06 Engineering, 08 Decisions & L
 - **Dev-only pieces:** the cookie identity and simulator fault endpoint. Both require `NODE_ENV≠production`, no Supabase and a loopback research database.
 - **Credential key rotation** is not implemented. Changing `RESEARCH_CREDENTIAL_KEY` invalidates stored credentials, which then need reconnection.
 
+## Resolved in the review revision (2026-11-27)
+
+1. Sensitive exposure through comparison keys, discrepancy values, filters, content search, profiles and exports. Covered by B01.
+2. GET on any path of an approved host: replaced by explicit endpoint rules (B02).
+3. No connection-specific hosts: added `connectionHost` with provider-confirmed host binding (B03).
+4. Binary documents were UTF-8 decoded by the production transport, which corrupted PDFs. Now byte-exact, with checksum verification (B04).
+5. `discoverDatasets` was declared without a contract method: method added, and declared-versus-implemented is enforced at registration (B05, B06).
+6. Contract fit for Tally asynchronous Bridge reads, Shopify GraphQL and Razorpay partner OAuth, demonstrated with synthetic transports (B06–B08).
+7. Comparisons read across concurrent commits and showed current, not compared, versions. Now snapshot-isolated, with an optional reproducible basis and pinned version ids (B09).
+
 ## Security risks
 
-1. **Web process with the worker role.** For connect, disconnect and health checks, the web process can use `research_worker` to read ciphertext. If production gives the web LOGIN role `research_worker`, a compromised web server could decrypt credentials, given the key. Alternative to decide: move those operations to the worker via a queue.
+1. **Web process with the worker role (open; blocks live research).** Confirmed by B10. The design to fix it is in [15](15-credential-isolation.md). For connect, disconnect and health checks, the web process can use `research_worker` to read ciphertext. If production gives the web LOGIN role `research_worker`, a compromised web server could decrypt credentials, given the key. Alternative to decide: move those operations to the worker via a queue.
 2. **Providers without read-only credentials** (Razorpay keys, the ledger simulator) rely on the GET allowlist alone. A provider that mutates on GET would defeat it. Adapters must document any such endpoint, and none may be used.
 3. **DNS pinning** covers the production transport. Fixtures bypass it by design, and simulators are disabled in production.
 4. **Audit** shows researchers who view or search records, but not which fields they read.

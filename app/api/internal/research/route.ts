@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { requireResearcher, providerTransport, devIdentityAllowed } from "@/lib/research/access";
 import { ResearchError } from "@/lib/research/contract";
 import { enqueueRun, cancelRun, retryRun } from "@/lib/research/engine";
-import { connectWithCredentials, beginOAuth, completeOAuth, disconnect, checkHealth, fetchProviderDocument } from "@/lib/research/connections";
+import { connectWithCredentials, beginOAuth, completeOAuth, disconnect, checkHealth, fetchProviderDocument, discoverDatasets } from "@/lib/research/connections";
 import { computeProfile } from "@/lib/research/profile";
 import { runComparison, type CompareConfig } from "@/lib/research/compare";
 import { ingestFile } from "@/lib/research/files/ingest";
@@ -39,6 +39,7 @@ export async function GET(request: Request) {
         case "providers": return svc.providers();
         case "overview": return svc.tenantOverview(db, actor, id(q.get("tenant"), "tenant"));
         case "records": return svc.listRecords(db, actor, id(q.get("dataset"), "dataset"), { search: q.get("search") ?? undefined, state: q.get("state") ?? undefined, page: num(q.get("page")), pageSize: num(q.get("pageSize")) });
+        case "version": return svc.versionDetail(db, actor, id(q.get("version"), "version"), { unmask: q.get("unmask") === "1" });
         case "record": return svc.recordDetail(db, actor, id(q.get("record"), "record"), { unmask: q.get("unmask") === "1" });
         case "profiles": return svc.listProfiles(db, actor, id(q.get("dataset"), "dataset"));
         case "comparisons": return svc.listComparisons(db, actor, id(q.get("tenant"), "tenant"));
@@ -77,8 +78,9 @@ export async function POST(request: Request) {
     const transport = await providerTransport();
     const out = await (async () => {
       switch (body.op) {
-        case "connect": return connectWithCredentials(db, actor, { tenantId: id(body.tenant, "tenant"), provider: String(body.provider), credentials: body.credentials ?? {} }, transport);
-        case "oauth_begin": return beginOAuth(db, actor, { tenantId: id(body.tenant, "tenant"), provider: String(body.provider), redirectUri: new URL("/api/internal/research?op=oauth_callback", request.url).toString() });
+        case "connect": return connectWithCredentials(db, actor, { tenantId: id(body.tenant, "tenant"), provider: String(body.provider), credentials: body.credentials ?? {}, host: body.host ? String(body.host) : undefined }, transport);
+        case "oauth_begin": return beginOAuth(db, actor, { tenantId: id(body.tenant, "tenant"), provider: String(body.provider), host: body.host ? String(body.host) : undefined, redirectUri: new URL("/api/internal/research?op=oauth_callback", request.url).toString() });
+        case "discover": return discoverDatasets(db, actor, id(body.connection, "connection"), transport);
         case "disconnect": return disconnect(db, actor, id(body.connection, "connection"), transport);
         case "health": return checkHealth(db, actor, id(body.connection, "connection"), transport);
         case "import": return enqueueRun(db, actor, { connectionId: id(body.connection, "connection"), dataset: String(body.dataset), mode: body.mode, since: body.since || undefined, until: body.until || undefined, externalId: body.externalId || undefined });

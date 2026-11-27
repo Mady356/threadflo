@@ -49,8 +49,16 @@ export const syntheticStorefront: ResearchAdapter = {
     synthetic: true,
     kind: "api",
     auth: { method: "oauth2", requiredPermissions: ["read_orders", "read_products", "read_customers"], readOnlyCredentials: "yes" },
-    allowedHosts: [STOREFRONT_HOST],
-    authEndpoints: [{ host: STOREFRONT_HOST, path: "/oauth/token" }, { host: STOREFRONT_HOST, path: "/oauth/revoke" }],
+    endpoints: [
+      { host: STOREFRONT_HOST, method: "GET", path: "/v2/shop" },
+      ...(["orders", "products", "customers"] as const).flatMap((d) => [
+        { host: STOREFRONT_HOST, method: "GET" as const, path: `/v2/${d}`, query: ["limit", "page_info", "updated_since", "updated_until"] },
+        { host: STOREFRONT_HOST, method: "GET" as const, path: `/v2/${d}/{id}` },
+      ]),
+      { host: STOREFRONT_HOST, method: "GET", path: "/v2/orders/{id}/invoice.pdf", purpose: "document", maxBytes: 25 * 1024 * 1024 },
+      { host: STOREFRONT_HOST, method: "POST", path: "/oauth/token", purpose: "auth" },
+      { host: STOREFRONT_HOST, method: "POST", path: "/oauth/revoke", purpose: "auth" },
+    ],
     rateLimit: { requestsPerSecond: 1000, maxRetries: 3, baseBackoffMs: 10 },
     capabilities: { oauth: true, fetchRecord: true, documents: true, health: true, revoke: true, discoverDatasets: false },
     datasets: (["orders", "products", "customers"] as const).map((key) => ({
@@ -108,6 +116,7 @@ export const syntheticStorefront: ResearchAdapter = {
 
   async fetchRecord(ctx, dataset, externalId) {
     if (!/^\d+$/.test(externalId)) throw new InvalidProviderResponse("storefront ids are numeric");
+    if (!(dataset in DATASETS)) throw new InvalidProviderResponse(`unknown dataset ${dataset}`);
     const res = await ctx.http({ url: `${BASE}/${dataset}/${externalId}`, headers: { authorization: `Bearer ${ctx.credentials.access_token}` } });
     if (res.status === 404) return null;
     const body = check(res);
@@ -118,7 +127,8 @@ export const syntheticStorefront: ResearchAdapter = {
     const res = await ctx.http({ url: `${BASE}/${ref.dataset}/${ref.externalId}/invoice.pdf`, headers: { authorization: `Bearer ${ctx.credentials.access_token}` } });
     if (res.status === 404) return null;
     if (res.status !== 200) check(res);
-    return { filename: `invoice-${ref.externalId}.pdf`, mediaType: "application/pdf", bytes: Buffer.from(res.text, "base64") };
+    const sum = res.headers["x-content-sha256"];
+    return { filename: `invoice-${ref.externalId}.pdf`, mediaType: "application/pdf", bytes: res.bytes, ...(sum ? { checksum: { algorithm: "sha256" as const, value: sum } } : {}) };
   },
 
   async health(ctx) {

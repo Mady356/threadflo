@@ -28,6 +28,16 @@ Code: [`lib/research/compare.ts`](../../../lib/research/compare.ts).
 | `decimal_2` | two-decimal text; extra non-zero digits stay visible as `~…` |
 
 - Only records whose source state is `present` take part. Cancelled and deleted records are excluded.
+- **Column selector:** `cells[header=SKU].raw` selects array elements by a field value. Use it to compare uploaded spreadsheet columns.
+- **Basis:**
+  - `current` (default) compares each record's current version, read in one REPEATABLE READ snapshot. Concurrently running imports are recorded in `summary.snapshot.concurrentRuns`.
+  - `last_complete_run` compares the version each record had in its dataset's last **complete** scan. It is reproducible, and unchanged by imports that commit later (B09).
+
+## Sensitive values
+
+- Results are redacted for researchers without `sensitive`, as listed in [05](05-security.md#sensitive-data-revised-for-finding-1).
+- Filters on sensitive paths or values are refused without that scope.
+- `summary.sensitivity` records which keys and fields were sensitive, and whether key values looked personal.
 
 ## Classification
 
@@ -48,7 +58,7 @@ Also reported:
 
 ## Recorded provenance
 
-Each comparison stores the config, plus left and right **dataset markers**: provider, account, dataset key, total records, last complete run and latest version time. Each stores a summary, duration and up to 20,000 result rows. Results can be paged by category in the Explorer, and a row opens the left and right source records side by side.
+Each result row stores the record ids **and the exact version ids** compared. Each comparison stores the config, its basis and snapshot time, plus left and right **dataset markers**: provider, account, dataset key, total records, last complete run and latest version time. Each stores a summary, duration and up to 20,000 result rows. Results can be paged by category in the Explorer, and a row opens the left and right source records side by side.
 
 ## Boundaries
 

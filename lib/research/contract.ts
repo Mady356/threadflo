@@ -1,5 +1,5 @@
 /**
- * Threadflo research adapter contract, version 1.
+ * Threadflo research adapter contract, version 1 (revised before freeze, 2026-11-27).
  *
  * Every provider (Tally, Shopify, Zoho, Razorpay, Shiprocket, Delhivery, Meta Ads, files, …)
  * implements ResearchAdapter. Core collection, storage, profiling and comparison code depends
@@ -22,7 +22,7 @@ export interface DatasetDescriptor {
   objectTypes: string[];
   /** How a record's externalId is formed and what it is unique within. */
   identity: { field: string; semantics: string; scope: "account" | "dataset" | "parent" };
-  pagination: { kind: "cursor" | "page" | "offset" | "collection" | "none"; maxPageSize: number; reportsTotal: boolean };
+  pagination: { kind: "cursor" | "page" | "offset" | "collection" | "async_task" | "none"; maxPageSize: number; reportsTotal: boolean };
   history: { available: boolean; earliest?: string; note: string };
   incremental:
     | { supported: false; note: string }
@@ -33,6 +33,24 @@ export interface DatasetDescriptor {
   /** What a full run can guarantee. Providers without snapshots must say "none". */
   consistency: "snapshot" | "per_page" | "none";
   documents?: boolean;
+}
+
+/**
+ * One allowed network call. Nothing outside the declared rules is reachable, including GETs on an approved host.
+ *  - host: exact hostname, or "{connection}" for the connection's validated host (e.g. a Shopify shop domain)
+ *  - path: template; each {param} matches one safe path segment ([A-Za-z0-9._~-]+, no "%" and no dot-segments)
+ *  - query: allowed query parameter names (none when omitted)
+ *  - GET/HEAD rules are reads. POST rules need purpose "auth" (token lifecycle) or assertReadOnly (e.g. GraphQL persisted queries).
+ */
+export interface EndpointRule {
+  host: string;
+  method: "GET" | "HEAD" | "POST";
+  path: string;
+  query?: string[];
+  purpose?: "read" | "auth" | "document";
+  assertReadOnly?: (body: string) => void;
+  /** Response cap for this rule (documents may raise it up to 25 MB). */
+  maxBytes?: number;
 }
 
 export interface AdapterManifest {
@@ -46,19 +64,24 @@ export interface AdapterManifest {
   auth: {
     method: AuthMethod;
     requiredPermissions: string[];
-    /** Whether the provider can issue credentials that cannot write. If not, the request allowlist is the only guard. */
+    /** Permissions that make a credential unacceptable for research (e.g. "read_write"). Connections granting any are refused. */
+    forbiddenPermissions?: string[];
+    /** Whether the provider can issue credentials that cannot write. If not, the endpoint allowlist is the only guard. */
     readOnlyCredentials: "yes" | "no" | "unknown";
     /** Names of credential inputs for non-OAuth methods (shown as password fields; never echoed back). */
     credentialFields?: string[];
     notes?: string;
   };
-  /** Exact hostnames this adapter may contact. Nothing else is reachable. */
-  allowedHosts: string[];
-  /** POST endpoints used only for authentication lifecycle (token exchange/refresh/revoke). */
-  authEndpoints?: Array<{ host: string; path: string }>;
-  /** POST endpoints that are reads (e.g. GraphQL queries). assertReadOnly must throw for any mutation body. */
-  readPostEndpoints?: Array<{ host: string; path: string; assertReadOnly: (body: string) => void }>;
+  /** Every reachable endpoint. See EndpointRule. */
+  endpoints: EndpointRule[];
+  /** Connection-specific host, e.g. { pattern: "{label}.myshopify.com", label: "^[a-z0-9][a-z0-9-]{0,59}$" }. */
+  connectionHost?: { pattern: string; label: string; description: string };
+  /** Local-connector task kinds this adapter may submit (all must be reads). */
+  localTasks?: string[];
+  /** How long an asynchronous read may stay pending before the run is interrupted. */
+  maxPendingMs?: number;
   rateLimit: { requestsPerSecond: number; maxRetries: number; baseBackoffMs: number };
+  /** Declared capabilities. Registration fails if a declaration and the implemented methods disagree. */
   capabilities: {
     oauth: boolean;
     fetchRecord: boolean;
@@ -67,6 +90,7 @@ export interface AdapterManifest {
     revoke: boolean;
     discoverDatasets: boolean;
   };
+  /** Static datasets. Adapters with discoverDatasets may return more per connection. */
   datasets: DatasetDescriptor[];
   /** Field paths (dot notation, [] for array elements) that are always masked by default. */
   sensitivePaths: string[];
@@ -78,23 +102,37 @@ export interface HttpRequest {
   url: string;
   headers?: Record<string, string>;
   body?: string;
-  /** "auth" is only valid for manifest.authEndpoints. */
+  /** "auth" is required for rules declared with purpose "auth". */
   purpose?: "read" | "auth";
 }
 export interface HttpResponse {
   status: number;
   headers: Record<string, string>;
-  text: string;
+  /** Exact bytes received. Use for documents and any binary content. */
+  bytes: Uint8Array;
+  /** UTF-8 decoding of bytes, for JSON/XML bodies. */
+  readonly text: string;
 }
 export type HttpClient = (request: HttpRequest) => Promise<HttpResponse>;
+
+/**
+ * Asynchronous local reads (Tally through a paired Bridge device). The host supplies this client;
+ * adapters never reach the device or the operational Bridge store directly. Only declared read task kinds are accepted.
+ */
+export interface LocalConnectorClient {
+  submit(task: { kind: string; idempotencyKey: string; payload: JsonValue }): Promise<{ taskId: string }>;
+  status(taskId: string): Promise<{ state: "queued" | "running" | "done" | "failed"; result?: JsonValue; error?: string }>;
+}
 
 export type Credentials = Record<string, string>;
 
 export interface AdapterContext {
-  connection: { id: string; tenantId: string; externalAccountId: string };
+  connection: { id: string; tenantId: string; externalAccountId: string; host: string | null };
   credentials: Credentials;
-  /** The only network path available to adapters. Enforces host allowlist, read-only methods, SSRF and size limits. */
+  /** The only network path available to adapters. Enforces endpoint rules, SSRF and size limits. */
   http: HttpClient;
+  /** Present for local_connector adapters. */
+  local?: LocalConnectorClient;
   signal?: AbortSignal;
 }
 
@@ -102,6 +140,8 @@ export interface AccountIdentity {
   externalAccountId: string;
   displayName: string;
   grantedPermissions: string[];
+  /** For adapters with connectionHost: the host the provider confirms this account lives on. Must equal the requested host. */
+  accountHost?: string;
   metadata?: Record<string, JsonValue>;
   credentialExpiresAt?: string;
 }
@@ -126,12 +166,20 @@ export interface PageRequest {
   since?: string;
   until?: string;
   pageSize: number;
+  /** Stable key for this page position within this run; use as the idempotency key for asynchronous task submission. */
+  positionKey: string;
 }
 
 export interface PageResult {
   records: SourceRecordInput[];
   /** null means the provider says the collection is finished. */
   nextCursor: JsonValue | null;
+  /**
+   * The provider has not produced this page yet (e.g. a Bridge task still running).
+   * The engine stores nextCursor as the pending position, releases the worker and calls again after retryAfterMs.
+   * records must be empty.
+   */
+  pending?: { retryAfterMs: number; reason: string };
   page?: { number: number; totalPages?: number };
   expectedTotal?: number;
   hasMore?: boolean;
@@ -144,7 +192,10 @@ export interface PageResult {
 export interface DocumentResult {
   filename: string;
   mediaType: string;
+  /** Exact original bytes. */
   bytes: Uint8Array;
+  /** Provider-stated checksum, verified before storing when present. */
+  checksum?: { algorithm: "sha256" | "md5"; value: string };
 }
 
 export interface ResearchAdapter {
@@ -154,13 +205,15 @@ export interface ResearchAdapter {
   fetchPage(ctx: AdapterContext, request: PageRequest): Promise<PageResult>;
   fetchRecord?(ctx: AdapterContext, dataset: string, externalId: string): Promise<SourceRecordInput | null>;
   fetchDocument?(ctx: AdapterContext, record: { dataset: string; externalId: string }): Promise<DocumentResult | null>;
+  /** Datasets that depend on the connected account (custom objects, report types, ad accounts). */
+  discoverDatasets?(ctx: AdapterContext): Promise<DatasetDescriptor[]>;
   health?(ctx: AdapterContext): Promise<{ ok: boolean; detail: string }>;
   /** Exchange a refresh token. Returns replacement credentials. */
   refreshCredentials?(ctx: AdapterContext): Promise<{ credentials: Credentials; expiresAt?: string }>;
   revoke?(ctx: AdapterContext): Promise<void>;
   oauth?: {
-    authorizationUrl(input: { state: string; redirectUri: string; codeChallenge: string }): string;
-    exchangeCode(input: { code: string; redirectUri: string; codeVerifier: string; http: HttpClient }): Promise<{ credentials: Credentials; expiresAt?: string }>;
+    authorizationUrl(input: { state: string; redirectUri: string; codeChallenge: string; host: string | null }): string;
+    exchangeCode(input: { code: string; redirectUri: string; codeVerifier: string; http: HttpClient; host: string | null }): Promise<{ credentials: Credentials; expiresAt?: string }>;
   };
 }
 
@@ -189,24 +242,56 @@ export class AccessDenied extends ResearchError {
 }
 
 const KEY = /^[a-z][a-z0-9_.:-]{1,63}$/;
+const HOST = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 
-/** Structural checks run at registration and by the contract test kit. */
-export function validateManifest(m: AdapterManifest): string[] {
+export function validateDataset(d: DatasetDescriptor): string[] {
+  const p: string[] = [];
+  if (!KEY.test(d.key)) p.push(`dataset key "${d.key}" invalid`);
+  if (!d.objectTypes?.length) p.push(`${d.key}: objectTypes required`);
+  if (!(d.pagination?.maxPageSize >= 1 && d.pagination.maxPageSize <= 1000)) p.push(`${d.key}: maxPageSize must be 1..1000`);
+  if (!d.identity?.field || !d.history || !d.incremental || !d.deletion || !d.consistency || !d.listCompleteness) p.push(`${d.key}: identity, history, incremental, deletion, consistency and listCompleteness are required`);
+  return p;
+}
+
+/**
+ * Structural checks run at registration. Declared capabilities must match implemented methods,
+ * so an adapter cannot claim (or hide) incremental, document, discovery or OAuth support.
+ */
+export function validateAdapter(a: ResearchAdapter): string[] {
+  const m = a.manifest;
   const problems: string[] = [];
   if (!KEY.test(m.id)) problems.push(`id "${m.id}" must be lowercase [a-z0-9_.:-]`);
   if (m.contractVersion !== RESEARCH_CONTRACT_VERSION) problems.push(`contractVersion must be ${RESEARCH_CONTRACT_VERSION}`);
-  if (!m.datasets.length && m.kind !== "file") problems.push("declare at least one dataset");
-  if (m.kind === "api" && !m.allowedHosts.length) problems.push("api adapters must declare allowedHosts");
-  for (const h of m.allowedHosts) if (!/^[a-z0-9.-]+$/.test(h) || h.startsWith(".")) problems.push(`allowedHost "${h}" must be an exact hostname`);
+  if (!m.datasets.length && m.kind !== "file" && !m.capabilities.discoverDatasets) problems.push("declare datasets or implement discoverDatasets");
+  if (m.kind === "api" && !m.endpoints.length) problems.push("api adapters must declare endpoints");
+  for (const e of m.endpoints) {
+    if (e.host !== "{connection}" && !HOST.test(e.host)) problems.push(`endpoint host "${e.host}" must be an exact hostname`);
+    if (e.host === "{connection}" && !m.connectionHost) problems.push("{connection} endpoints need a connectionHost declaration");
+    if (!e.path.startsWith("/") || /[?#*]/.test(e.path)) problems.push(`endpoint path "${e.path}" must be an absolute template without query or wildcards`);
+    if (e.method === "POST" && e.purpose !== "auth" && !e.assertReadOnly) problems.push(`POST ${e.path} needs purpose "auth" or assertReadOnly`);
+  }
+  if (m.connectionHost) {
+    const parts = m.connectionHost.pattern.split("{label}");
+    if (parts.length !== 2 || !parts[1].startsWith(".") || !HOST.test(`x${parts[1]}`)) problems.push("connectionHost.pattern must look like {label}.provider-domain.tld");
+    try { new RegExp(m.connectionHost.label); } catch { problems.push("connectionHost.label must be a regular expression"); }
+    if (!m.connectionHost.label.startsWith("^") || !m.connectionHost.label.endsWith("$")) problems.push("connectionHost.label must be anchored (^…$)");
+  }
+  if (m.kind === "local_connector" && !m.localTasks?.length) problems.push("local_connector adapters must declare localTasks");
   if (m.rateLimit.requestsPerSecond <= 0 || m.rateLimit.maxRetries < 0) problems.push("rateLimit must be positive");
   const seen = new Set<string>();
   for (const d of m.datasets) {
-    if (!KEY.test(d.key)) problems.push(`dataset key "${d.key}" invalid`);
+    problems.push(...validateDataset(d));
     if (seen.has(d.key)) problems.push(`duplicate dataset ${d.key}`);
     seen.add(d.key);
-    if (!d.objectTypes.length) problems.push(`${d.key}: objectTypes required`);
-    if (d.pagination.maxPageSize < 1 || d.pagination.maxPageSize > 1000) problems.push(`${d.key}: maxPageSize must be 1..1000`);
+  }
+  const caps: Array<[keyof AdapterManifest["capabilities"], boolean]> = [
+    ["oauth", !!a.oauth], ["fetchRecord", !!a.fetchRecord], ["documents", !!a.fetchDocument], ["health", !!a.health], ["revoke", !!a.revoke], ["discoverDatasets", !!a.discoverDatasets],
+  ];
+  for (const [cap, implemented] of caps) {
+    if (m.capabilities[cap] && !implemented) problems.push(`capability ${cap} is declared but not implemented`);
+    if (!m.capabilities[cap] && implemented) problems.push(`${cap} is implemented but not declared`);
   }
   if (m.capabilities.oauth && m.auth.method !== "oauth2") problems.push("oauth capability requires auth.method oauth2");
+  if (m.datasets.some((d) => d.documents) && !m.capabilities.documents) problems.push("a dataset declares documents but the adapter has no fetchDocument");
   return problems;
 }

@@ -86,16 +86,19 @@ export function changedPaths(before: unknown, after: unknown, limit = 200): stri
 }
 
 export function getPath(value: unknown, path: string): unknown[] {
-  // Dot path with [] meaning "every element". Returns every value reached (empty when absent).
+  // Dot path with [] meaning "every element" and [field=value] selecting elements. Returns every value reached (empty when absent).
   let current: unknown[] = [value];
   for (const part of path.split(".")) {
-    const many = part.endsWith("[]");
-    const key = many ? part.slice(0, -2) : part;
+    // "cells[header=SKU]": array elements whose field equals the given text (column selection in tabular rows).
+    const sel = /^([^[\]]*)\[([A-Za-z0-9_]+)=([^\]]*)\]$/.exec(part);
+    const many = part.endsWith("[]") || !!sel;
+    const key = sel ? sel[1] : many ? part.slice(0, -2) : part;
     const next: unknown[] = [];
     for (const c of current) {
       const v = key === "" ? c : isObj(c) && key in c ? c[key] : undefined;
       if (v === undefined) continue;
-      if (many) { if (Array.isArray(v)) next.push(...v); } else next.push(v);
+      if (!many) next.push(v);
+      else if (Array.isArray(v)) next.push(...(sel ? v.filter((el) => isObj(el) && String(el[sel[2]] ?? "") === sel[3]) : v));
     }
     current = next;
   }

@@ -1,7 +1,7 @@
 import { asOwner, openCredentials, sealCredentials, withActor, type Db, type Tx } from "./db";
 import {
-  AccessDenied, AuthorizationRequired, InvalidProviderResponse, RateLimited, ResearchError, TransientProviderError,
-  type AdapterContext, type HttpClient, type PageResult, type ResearchAdapter, type SourceRecordInput,
+  AccessDenied, AuthorizationRequired, InvalidProviderResponse, MutationBlocked, RateLimited, ResearchError, TransientProviderError,
+  type AdapterContext, type DatasetDescriptor, type HttpClient, type LocalConnectorClient, type PageResult, type ResearchAdapter, type SourceRecordInput,
 } from "./contract";
 import { createGuardedHttp, pinnedHttpsTransport, type Transport } from "./http";
 import { canonicalJson, sha256 } from "./json";
@@ -16,9 +16,15 @@ export interface Issue { code: string; detail?: string; at?: string; [k: string]
 export const MAX_PAGE_RECORDS = 1000;
 const LIVE = ["queued", "running"];
 
-export async function ensureDataset(tx: Tx, connection: { id: string; tenant_id: string; provider: string }, key: string) {
-  const d = getAdapter(connection.provider).manifest.datasets.find((x) => x.key === key);
-  if (!d) throw new ResearchError(`dataset ${key} is not declared by ${connection.provider}`, "unknown_dataset", 404);
+/** Static datasets from the manifest, plus datasets discovered for this connection (validated when discovered). */
+export function datasetDescriptor(connection: { provider: string; discovered_datasets?: DatasetDescriptor[] | null }, key: string) {
+  return getAdapter(connection.provider).manifest.datasets.find((x) => x.key === key)
+    ?? (connection.discovered_datasets ?? []).find((x) => x.key === key);
+}
+
+export async function ensureDataset(tx: Tx, connection: { id: string; tenant_id: string; provider: string; discovered_datasets?: DatasetDescriptor[] | null }, key: string) {
+  const d = datasetDescriptor(connection, key);
+  if (!d) throw new ResearchError(`dataset ${key} is not declared or discovered for ${connection.provider}`, "unknown_dataset", 404);
   return (await tx.query(
     `insert into research.datasets(tenant_id, connection_id, dataset_key, descriptor) values ($1, $2, $3, $4)
      on conflict (connection_id, dataset_key) do update set descriptor = excluded.descriptor returning *`,
@@ -29,7 +35,7 @@ export async function ensureDataset(tx: Tx, connection: { id: string; tenant_id:
 /** Queue a collection. Repeating the request while one is live returns the live run instead of a second one. */
 export async function enqueueRun(db: Db, actor: string, input: { connectionId: string; dataset: string; mode: RunMode; since?: string; until?: string; externalId?: string }) {
   return withActor(db, actor, async (tx) => {
-    const conn = (await tx.query("select id, tenant_id, provider, status from research.connections where id = $1", [input.connectionId])).rows[0];
+    const conn = (await tx.query("select id, tenant_id, provider, status, discovered_datasets from research.connections where id = $1", [input.connectionId])).rows[0];
     if (!conn) throw new AccessDenied();
     if (conn.status !== "active") throw new ResearchError(`connection is ${conn.status}`, "connection_inactive", 409);
     const adapter = getAdapter(conn.provider);
@@ -86,6 +92,8 @@ export interface WorkerOptions {
   /** Aborting stops the worker without changing run state (like a process exit); the lease then expires and another worker resumes. */
   signal?: AbortSignal;
   onPage?: (info: { runId: string; seq: number; records: number }) => void | Promise<void>;
+  /** Host-supplied asynchronous local reader (Tally via Bridge). Only declared read task kinds pass. */
+  localConnector?: (connection: { id: string; tenantId: string }) => LocalConnectorClient;
 }
 
 class LostLease extends Error {}
@@ -146,7 +154,7 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
   const W = (fn: (tx: Tx) => Promise<any>) => withActor(opts.db, actor, fn, "research_worker");
   const loaded = await W(async (tx) => {
     const run = (await tx.query("select * from research.import_runs where id = $1", [runId])).rows[0];
-    const conn = run && (await tx.query("select id, tenant_id, provider, external_account_id, status from research.connections where id = $1", [run.connection_id])).rows[0];
+    const conn = run && (await tx.query("select id, tenant_id, provider, external_account_id, status, account_host from research.connections where id = $1", [run.connection_id])).rows[0];
     const ds = run && (await tx.query("select * from research.datasets where id = $1", [run.dataset_id])).rows[0];
     let secret: string | null = null;
     if (conn?.status === "active") secret = (await tx.query("select research.connection_secret($1) as s", [conn.id])).rows[0].s;
@@ -166,8 +174,9 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
   const adapter = getAdapter(conn.provider);
   const m = adapter.manifest;
   let credentials = loaded.secret ? openCredentials(loaded.secret) : {};
-  const http: HttpClient = createGuardedHttp(m, throttled(opts.transport ?? pinnedHttpsTransport, conn.id, m.rateLimit.requestsPerSecond, sleep));
-  const ctx = (): AdapterContext => ({ connection: { id: conn.id, tenantId: conn.tenant_id, externalAccountId: conn.external_account_id }, credentials, http, signal: opts.signal });
+  const http: HttpClient = createGuardedHttp(m, throttled(opts.transport ?? pinnedHttpsTransport, conn.id, m.rateLimit.requestsPerSecond, sleep), { connectionHost: conn.account_host });
+  const local = m.kind === "local_connector" && opts.localConnector ? guardLocal(m, opts.localConnector({ id: conn.id, tenantId: conn.tenant_id })) : undefined;
+  const ctx = (): AdapterContext => ({ connection: { id: conn.id, tenantId: conn.tenant_id, externalAccountId: conn.external_account_id, host: conn.account_host ?? null }, credentials, http, local, signal: opts.signal });
   const desc = ds.descriptor;
   const params = run.params ?? {};
   const pageSize = Math.min(opts.pageSize ?? desc.pagination.maxPageSize, desc.pagination.maxPageSize, MAX_PAGE_RECORDS);
@@ -198,7 +207,8 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
   };
 
   let seq = cps.length;
-  let cursor = cps.at(-1)?.cursor_out ?? null;
+  // A pending asynchronous read resumes at its stored position; otherwise at the last committed page.
+  let cursor = run.pending_cursor ?? cps.at(-1)?.cursor_out ?? null;
   let pageNo: number | null = cps.at(-1)?.page_number ?? null;
   const seen = new Set<string>(cps.map((c: any) => c.cursor_hash));
   if (seq > 0 && cursor === null) return finalize(opts.db, actor, runId, token, { issues: [] });
@@ -213,7 +223,8 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
     }
     for (;;) {
       if (opts.signal?.aborted) throw new Stopped();
-      const page = await call(() => adapter.fetchPage(ctx(), { dataset: ds.dataset_key, mode: run.mode, cursor, since: params.since, until: params.until, pageSize }));
+      const page = await call(() => adapter.fetchPage(ctx(), { dataset: ds.dataset_key, mode: run.mode, cursor, since: params.since, until: params.until, pageSize, positionKey: `${runId}:${seq}` }));
+      if (page?.pending) return await parkPending(opts, actor, run, token, page, m.maxPendingMs ?? 30 * 60_000);
       const pageIssues = validatePage(page, desc.pagination.kind, pageNo, pageSize);
       const nextHash = page.nextCursor === null ? "END" : sha256(canonicalJson(page.nextCursor));
       const repeated = page.nextCursor !== null && (seen.has(nextHash) || canonicalJson(page.nextCursor) === canonicalJson(cursor));
@@ -291,7 +302,7 @@ async function commitPage(opts: WorkerOptions, actor: string, runId: string, tok
     );
     await tx.query(
       `update research.import_runs set pages = pages + 1, retrieved_count = retrieved_count + $2, versions_created = versions_created + $3,
-         expected_count = coalesce($4, expected_count), issues = issues || $5::jsonb where id = $1`,
+         expected_count = coalesce($4, expected_count), issues = issues || $5::jsonb, pending_cursor = null, pending_since = null where id = $1`,
       [runId, records.length, res.versionsCreated, page.expectedTotal ?? null, JSON.stringify(issues.map((i) => ({ ...i, at: new Date().toISOString() })))],
     );
   }, "research_worker").catch(async (e) => {
@@ -337,6 +348,36 @@ async function finalize(db: Db, actor: string, runId: string, token: string, inp
     await audit(tx, actor, run.tenant_id, "import_finished", runId, { status, distinct, pages: run.pages });
     return status;
   }, "research_worker");
+}
+
+/** Read task kinds outside the manifest's localTasks never reach the device. */
+function guardLocal(m: { id: string; localTasks?: string[] }, client: LocalConnectorClient): LocalConnectorClient {
+  return {
+    submit: async (task) => {
+      if (!m.localTasks?.includes(task.kind)) throw new MutationBlocked(`local task "${task.kind}" is not a declared ${m.id} read task`);
+      return client.submit(task);
+    },
+    status: (taskId) => client.status(taskId),
+  };
+}
+
+/** The provider has not produced the page yet: store the position durably, release the worker, retry later. */
+async function parkPending(opts: WorkerOptions, actor: string, run: any, token: string, page: PageResult, maxPendingMs: number): Promise<RunStatus> {
+  if (page.records.length) throw new InvalidProviderResponse("a pending page must not carry records");
+  if (page.nextCursor === null) throw new InvalidProviderResponse("a pending page needs a cursor to resume from");
+  const since = run.pending_since ? new Date(run.pending_since).getTime() : Date.now();
+  if (Date.now() - since > maxPendingMs) {
+    await finishOwner(opts.db, run.id, token, "interrupted", `source still pending after ${Math.round(maxPendingMs / 1000)} s: ${page.pending!.reason}`, { code: "source_pending_timeout" });
+    return "interrupted";
+  }
+  const wait = Math.min(Math.max(page.pending!.retryAfterMs, 500), 10 * 60_000);
+  const parked = await withActor(opts.db, actor, (tx) => tx.query(
+    `update research.import_runs set pending_cursor = $3, pending_since = coalesce(pending_since, now()), status = 'queued',
+       next_attempt_at = now() + make_interval(secs => $4), lease_token = null, lease_expires_at = null
+     where id = $1 and lease_token = $2 and status = 'running' and not cancel_requested`,
+    [run.id, token, JSON.stringify(page.nextCursor), wait / 1000]), "research_worker");
+  if (!parked.rowCount) throw new LostLease();
+  return "queued";
 }
 
 /** Terminal (or requeued) state written through the fenced security-definer function; works even after the requester lost access. */

@@ -121,15 +121,16 @@ function Frame({ children }: { children: React.ReactNode }) {
 function Connections({ ov, providers, tenant, can, act, devFaults }: Any) {
   const [provider, setProvider] = useState("");
   const [creds, setCreds] = useState<Record<string, string>>({});
+  const [host, setHost] = useState("");
   const [consent, setConsent] = useState<Any>(null);
   const [open, setOpen] = useState<string>("");
   const p = providers.find((x: Any) => x.id === provider);
   const apiProviders = providers.filter((x: Any) => x.kind !== "file");
   const connect = async () => {
     if (p.auth.method === "oauth2") {
-      const r = await act(() => post({ op: "oauth_begin", tenant, provider }));
+      const r = await act(() => post({ op: "oauth_begin", tenant, provider, host: host || undefined }));
       if (r?.url) setConsent(r);
-    } else await act(() => post({ op: "connect", tenant, provider, credentials: creds }), "Connected and validated.");
+    } else await act(() => post({ op: "connect", tenant, provider, credentials: creds, host: host || undefined }), "Connected and validated.");
     setCreds({});
   };
   const approveSimulated = (state: string) => { location.href = `${API}?op=oauth_callback&state=${encodeURIComponent(state)}&code=synthetic-auth-code`; };
@@ -152,6 +153,7 @@ function Connections({ ov, providers, tenant, can, act, devFaults }: Any) {
     </section>
     {can("manage") ? <section className="rx-card"><h2>Connect a provider account</h2>
       <div className="rx-form"><select aria-label="Provider" value={provider} onChange={(e) => { setProvider(e.target.value); setConsent(null); }}><option value="">Choose provider…</option>{apiProviders.map((x: Any) => <option key={x.id} value={x.id}>{x.displayName}</option>)}</select>
+        {p?.connectionHost ? <input placeholder={p.connectionHost.pattern} aria-label="Account host" value={host} onChange={(e) => setHost(e.target.value)} /> : null}
         {p && p.auth.method !== "oauth2" ? (p.auth.credentialFields ?? ["api_key"]).map((f: string) => <input key={f} type="password" autoComplete="off" placeholder={f} aria-label={f} value={creds[f] ?? ""} onChange={(e) => setCreds({ ...creds, [f]: e.target.value })} />) : null}
         {p ? <button className="rx-primary" onClick={connect}>{p.auth.method === "oauth2" ? "Start authorization" : "Validate and connect"}</button> : null}</div>
       {p ? <p className="rx-muted">Requests read permissions: {p.auth.requiredPermissions.join(", ") || "none"} · read-only credentials available: {p.auth.readOnlyCredentials}. {p.auth.notes}</p> : null}
@@ -167,13 +169,16 @@ function Capabilities({ m, conn, ov, can, act }: Any) {
   const [since, setSince] = useState("");
   const [extId, setExtId] = useState("");
   return <div className="rx-caps">
-    <p><b>{m.displayName}</b> adapter {m.adapterVersion} (contract v{m.contractVersion}) · auth {m.auth.method} · rate {m.rateLimit.requestsPerSecond}/s, {m.rateLimit.maxRetries} retries · hosts {m.allowedHosts.join(", ") || "none"}</p>
+    <p><b>{m.displayName}</b> adapter {m.adapterVersion} (contract v{m.contractVersion}) · auth {m.auth.method} · rate {m.rateLimit.requestsPerSecond}/s, {m.rateLimit.maxRetries} retries · {m.endpoints.length} declared endpoint(s){m.connectionHost ? ` · host ${conn.account_host}` : ""}</p>
+    <details><summary>Declared endpoints and capabilities</summary><table className="rx-table rx-dense"><tbody>{m.endpoints.map((e: Any, i: number) => <tr key={i}><td>{e.method}</td><td><code>{e.host}{e.path}</code></td><td>{(e.query ?? []).join(", ")}</td><td>{e.purpose ?? "read"}{e.bodyCheck ? " · body checked" : ""}</td></tr>)}</tbody></table>
+      <p>Declared vs implemented: {Object.keys(m.capabilities).map((k) => <span key={k} className={`rx-badge ${m.capabilities[k] === m.implemented?.[k] ? (m.capabilities[k] ? "rx-ok" : "rx-muted") : "rx-bad"}`}>{k}: {m.capabilities[k] ? "declared" : "not declared"}/{m.implemented?.[k] ? "implemented" : "absent"}</span>)}</p></details>
     <p>Capabilities: {Object.entries(m.capabilities).map(([k, v]) => <span key={k} className={`rx-badge ${v ? "rx-ok" : "rx-muted"}`}>{k}</span>)}</p>
     <table className="rx-table"><thead><tr><th>Dataset</th><th>Identity</th><th>Pagination</th><th>History</th><th>Incremental</th><th>Deletion</th><th>Consistency</th><th>Collect</th></tr></thead><tbody>
       {m.datasets.map((d: Any) => <tr key={d.key}><td>{d.label}</td><td>{d.identity.field}<div className="rx-muted">{d.identity.semantics}</div></td><td>{d.pagination.kind} ≤{d.pagination.maxPageSize}{d.pagination.reportsTotal ? ", totals" : ""}</td>
         <td>{d.history.note}</td><td>{d.incremental.supported ? `${d.incremental.kind}; deletions: ${d.incremental.deletions}` : "not supported"}</td><td>{d.deletion.semantics}</td><td>{d.consistency}</td>
         <td>{conn.status === "active" && can("import") ? <button onClick={() => act(() => post({ op: "import", connection: conn.id, dataset: d.key, mode, since: since || undefined, externalId: extId || undefined }), "Collection queued.")}>Collect ({mode})</button> : <span className="rx-muted">{conn.status !== "active" ? conn.status : "no import scope"}</span>}</td></tr>)}
     </tbody></table>
+    {m.capabilities.discoverDatasets && conn.status === "active" && can("import") ? <div className="rx-form"><button onClick={() => act(() => post({ op: "discover", connection: conn.id }), "Account datasets discovered.")}>Discover account datasets</button>{(conn.discovered_datasets ?? []).length ? <span className="rx-muted">{conn.discovered_datasets.length} discovered: {conn.discovered_datasets.map((d: Any) => d.key).join(", ")}</span> : null}</div> : null}
     <div className="rx-form">Mode <select value={mode} onChange={(e) => setMode(e.target.value)}><option value="full">full scan</option><option value="incremental">incremental (since last complete)</option><option value="range">date range</option>{m.capabilities.fetchRecord ? <option value="single">single record</option> : null}</select>
       {mode === "range" ? <input placeholder="since (ISO date)" value={since} onChange={(e) => setSince(e.target.value)} /> : null}
       {mode === "single" ? <input placeholder="external id" value={extId} onChange={(e) => setExtId(e.target.value)} /> : null}</div>
@@ -244,6 +249,7 @@ function Records({ ov, dataset, setDataset, can, providers }: Any) {
         <table className="rx-table rx-click"><thead><tr><th>External id</th><th>Type</th><th>State</th><th>Current version</th><th>Versions</th><th>Source updated</th><th>Last seen</th></tr></thead><tbody>
           {data.records.map((r: Any) => <tr key={r.id} className={sel === r.id ? "rx-sel" : ""} onClick={() => setSel(r.id)}><td><code>{r.external_id}</code></td><td>{r.object_type}</td><td><Badge s={r.source_state === "present" ? "active" : r.source_state} /></td><td>v{r.version_no} · {r.completeness}</td><td>{r.versions}</td><td>{fmt(r.source_updated_at)}</td><td>{fmt(r.last_seen_at)}</td></tr>)}
         </tbody></table>
+        {data.searchScope === "external_id_only" ? <p className="rx-muted">Search matched external ids only; searching record contents needs the sensitive scope.</p> : null}
         <div className="rx-pager"><button disabled={page <= 1} onClick={() => setPage(page - 1)}>‹ Prev</button> page {page} of {Math.max(1, Math.ceil(data.total / data.pageSize))} · {data.total} records <button disabled={page * data.pageSize >= data.total} onClick={() => setPage(page + 1)}>Next ›</button></div></>}
     </section>
     {sel ? <RecordDetail id={sel} can={can} providers={providers} onClose={() => setSel("")} /> : null}
@@ -309,7 +315,7 @@ function Profiles({ ov, dataset, setDataset }: Any) {
 
 const NORMALIZERS = ["trim", "lowercase", "collapse_whitespace", "strip_hash_prefix", "digits_only", "strip_leading_zeros", "decimal_2"];
 function Compare({ ov, tenant }: Any) {
-  const [cfg, setCfg] = useState<Any>({ left: { datasetId: "", keyPath: "" }, right: { datasetId: "", keyPath: "" }, normalize: ["trim"], fields: [] });
+  const [cfg, setCfg] = useState<Any>({ left: { datasetId: "", keyPath: "" }, right: { datasetId: "", keyPath: "" }, normalize: ["trim"], fields: [], basis: "current" });
   const [paths, setPaths] = useState<Record<string, string[]>>({});
   const [history, setHistory] = useState<Any[]>([]);
   const [cur, setCur] = useState<Any>(null);
@@ -330,9 +336,11 @@ function Compare({ ov, tenant }: Any) {
     <input list={`paths-${s}`} placeholder="key field path, e.g. name or line_items[].sku" value={cfg[s].keyPath} onChange={(e) => setCfg({ ...cfg, [s]: { ...cfg[s], keyPath: e.target.value } })} /><datalist id={`paths-${s}`}>{(paths[cfg[s].datasetId] ?? []).map((p) => <option key={p} value={p} />)}</datalist>
     {cfg[s].datasetId && !(paths[cfg[s].datasetId] ?? []).length ? <p className="rx-muted">Profile this dataset to get path suggestions.</p> : null}</div>;
   const summary = cur?.comparison?.summary;
-  const open = async (row: Any) => setPair({ row, left: await Promise.all(row.left_record_ids.slice(0, 3).map((id: string) => get({ op: "record", record: id }))), right: await Promise.all(row.right_record_ids.slice(0, 3).map((id: string) => get({ op: "record", record: id }))) });
+  // Show the exact versions this comparison used, even if the records changed since.
+  const open = async (row: Any) => setPair({ row, left: await Promise.all((row.left_version_ids ?? []).slice(0, 3).map((id: string) => get({ op: "version", version: id }))), right: await Promise.all((row.right_version_ids ?? []).slice(0, 3).map((id: string) => get({ op: "version", version: id }))) });
   return <>
     <section className="rx-card"><h2>Configure comparison (read-only)</h2><div className="rx-sbs">{side("left")}{side("right")}</div>
+      <div className="rx-form">Compare <select aria-label="Comparison basis" value={cfg.basis} onChange={(e) => setCfg({ ...cfg, basis: e.target.value })}><option value="current">current evidence (one snapshot)</option><option value="last_complete_run">last complete scan of each dataset (reproducible)</option></select></div>
       <div className="rx-form">Normalize keys for comparison only: {NORMALIZERS.map((n) => <label key={n}><input type="checkbox" checked={cfg.normalize.includes(n)} onChange={(e) => setCfg({ ...cfg, normalize: e.target.checked ? [...cfg.normalize, n] : cfg.normalize.filter((x: string) => x !== n) })} /> {n}</label>)}</div>
       <div className="rx-form">Compare fields on unique matches: {cfg.fields.map((f: Any, i: number) => <span key={i} className="rx-chip">{f.left} ↔ {f.right} <button onClick={() => setCfg({ ...cfg, fields: cfg.fields.filter((_: Any, j: number) => j !== i) })}>×</button></span>)}
         <FieldPair onAdd={(f: Any) => setCfg({ ...cfg, fields: [...cfg.fields, f] })} /></div>
@@ -340,11 +348,12 @@ function Compare({ ov, tenant }: Any) {
       <p className="rx-muted">Matches are research candidates. Nothing is merged, linked or assigned a source of truth. Distinct supplier-scoped designs remain separate products regardless of name similarity.</p>
       <ErrorBox e={err} /></section>
     {summary ? <section className="rx-card"><h2>Result</h2>
+      <p className="rx-muted">Basis: {summary.basis === "last_complete_run" ? "each dataset's last complete scan" : "current evidence"} · snapshot {fmt(summary.snapshot?.at)}{summary.snapshot?.concurrentRuns?.length ? ` · ${summary.snapshot.concurrentRuns.length} import(s) were running; the snapshot excludes their later commits` : ""}{summary.sensitivity && (summary.sensitivity.leftKey || summary.sensitivity.rightKey || summary.sensitivity.keyValuesLookPersonal) ? " · keys are sensitive and masked without the sensitive scope" : ""}</p>
       <p className="rx-muted">Left {cur.comparison.left_marker.provider}/{cur.comparison.left_marker.dataset_key} ({cur.comparison.left_marker.total}) vs right {cur.comparison.right_marker.provider}/{cur.comparison.right_marker.dataset_key} ({cur.comparison.right_marker.total}) · normalize [{cur.comparison.config.normalize.join(", ")}] · {fmt(cur.comparison.created_at)}</p>
       <div className="rx-stats">{Object.entries(summary.counts).map(([k, n]: Any) => <button key={k} className={cat === k ? "rx-on" : ""} onClick={() => { setCat(cat === k ? "" : k); setPage(1); }}><b>{n}</b><span>{k.replace(/_/g, " ")}</span></button>)}</div>
       <p>Key coverage: left {summary.coverage.leftWithKey}/{summary.coverage.leftRecords} ({pct(summary.coverage.leftWithKey, summary.coverage.leftRecords)}), right {summary.coverage.rightWithKey}/{summary.coverage.rightRecords} ({pct(summary.coverage.rightWithKey, summary.coverage.rightRecords)}) · duplicate keys: left {summary.duplicates.left}, right {summary.duplicates.right}</p>
       {summary.fields.length ? <table className="rx-table"><thead><tr><th>Field pair</th><th>Compared</th><th>Equal</th><th>Different</th><th>Left missing</th><th>Right missing</th></tr></thead><tbody>{summary.fields.map((f: Any) => <tr key={f.left + f.right}><td>{f.left} ↔ {f.right}</td><td>{f.compared}</td><td>{f.equal}</td><td>{f.different}</td><td>{f.leftMissing}</td><td>{f.rightMissing}</td></tr>)}</tbody></table> : null}
-      {pair ? <div className="rx-sbs rx-pair"><button className="rx-close" onClick={() => setPair(null)}>Close comparison ✕</button>{["left", "right"].map((s) => <div key={s}><h3>{s} ({pair.row[`${s}_record_ids`].length})</h3>{pair[s].map((d: Any) => <div key={d.record.id}><p><code>{d.record.external_id}</code> v{d.versions.at(-1).version_no}</p><JsonView value={d.versions.find((v: Any) => v.id === d.record.current_version_id)?.payload} /></div>)}</div>)}</div> : null}
+      {pair ? <div className="rx-sbs rx-pair"><button className="rx-close" onClick={() => setPair(null)}>Close comparison ✕</button>{["left", "right"].map((s) => <div key={s}><h3>{s} ({pair.row[`${s}_record_ids`].length})</h3>{pair[s].map((v: Any) => <div key={v.id}><p><code>{v.external_id}</code> v{v.version_no} · {v.completeness} {v.isCurrent ? <span className="rx-badge rx-ok">still current</span> : <span className="rx-badge rx-warn">record changed since</span>}</p><JsonView value={v.payload} /></div>)}</div>)}</div> : null}
       <table className="rx-table rx-click"><thead><tr><th>#</th><th>Category</th><th>Key</th><th>Left</th><th>Right</th><th>Discrepancies</th></tr></thead><tbody>
         {cur.rows.map((r: Any) => <tr key={r.seq} onClick={() => open(r)}><td>{r.seq}</td><td>{r.category.replace(/_/g, " ")}</td><td><code>{r.match_key ?? "∅"}</code></td><td>{r.left_record_ids.length}</td><td>{r.right_record_ids.length}</td><td>{r.discrepancies ? r.discrepancies.map((d: Any) => `${d.left}: ${d.leftValue ?? "∅"} ≠ ${d.rightValue ?? "∅"}`).join("; ") : ""}</td></tr>)}
       </tbody></table>

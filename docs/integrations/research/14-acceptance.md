@@ -2,6 +2,8 @@
 
 Run on 2026-11-27, macOS arm64, Node 22.22.0, PostgreSQL 17.11 (throwaway local clusters). All providers, merchants and data are **synthetic**.
 
+**Revision 2 (review response):** the full suite was re-run after the contract and security revision: **37/37 PASS** (A01–A25, A29, A30 plus adversarial B01–B10), on two consecutive runs. A26–A28 were re-verified as described below.
+
 - Machine-readable results: [`evidence/acceptance-results.json`](evidence/acceptance-results.json), [`evidence/benchmark-results.json`](evidence/benchmark-results.json).
 - Explorer screenshots: [`evidence/screenshots/`](evidence/screenshots/).
 
@@ -29,16 +31,46 @@ Run on 2026-11-27, macOS arm64, Node 22.22.0, PostgreSQL 17.11 (throwaway local 
 | A20 | Cross-business blocked (UI, API, DB, documents) | PASS | Cross-tenant comparison, document download, enqueue, disconnect and purge refused. Direct SELECT as `research_app` with Bob's identity returns 0 rows in 8 tables. INSERT violates RLS. Malformed ids get 422. | same + browser |
 | A21 | Masking in views and exports | PASS | Lists, details and exports contain no emails, phones or addresses. Unmask needs `sensitive` and is audited. CSV export is formula-safe. | same |
 | A22 | Credentials not extractable | PASS | `credential_ciphertext` and `SELECT *` are denied for `research_app`; `connection_secret()` is denied for the app role. 4 secret markers absent from overview, providers, audit, export and all 21 captured log lines. Ciphertext is AES-GCM. Same check on the live API in the browser. | same |
-| A23 | Mutation attempts rejected | PASS | Blocked: POST/PUT/DELETE, foreign host, `http:`, metadata IP, userinfo, odd port, GraphQL mutation. A rogue adapter's run failed with `mutation_blocked`, and the request never reached the simulator. Simulators saw only GET plus OAuth POSTs. | same |
+| A23 | Mutation attempts rejected | PASS | Now enforced by explicit endpoint rules (see B02, B07). Blocked: POST/PUT/DELETE, foreign host, `http:`, metadata IP, userinfo, odd port, GraphQL mutation. A rogue adapter's run failed with `mutation_blocked`, and the request never reached the simulator. Simulators saw only GET plus OAuth POSTs. | same |
 | A24 | Disconnect stops collection | PASS | Mid-run disconnect: provider revoke called, ciphertext set to null, run cancelled at its next fence (1 page committed), new runs refused. A forced requeue also cancels. | same |
 | A25 | Retention and deletion as documented | PASS | Version UPDATE and DELETE refused (even as owner). Purge needs `delete`; a connection-scoped purge removed 130 records and 132 versions only; audit kept. Retention purge removed an expired tenant. | same |
 | A26 | Explorer shows database-backed results | PASS | In-browser session on a local cluster: connections, datasets (counts and coverage), records with versions, profile, comparison, documents and audit all came from the API ([screenshots](evidence/screenshots/)). No hard-coded figures. | `npm run research:dev` + browser |
 | A27 | Progress, partial failure, retry and recovery through the UI | PASS | Collections queued from the UI were processed by the background worker. An injected persistent 429 → Interrupted with the reason shown → Clear faults → Resume → Completed (0 new versions, issue history kept). | same |
-| A28 | Existing Tally/Zoho/Bridge regressions | PASS (with NOT RUN items) | `npm run test:zoho` ✓, `npm run test:accounting` ✓, `npm run test:bridge` ✓ (TypeScript bridge suite, migration, bootstrap, shop-import SQL and orchestration). **Not run:** `test:zoho:db` (needs a bootstrapped full-schema database), `test:zoho:e2e`, Windows Bridge builds and the broader module suites. Those code paths are unchanged apart from one condition in `Shell.tsx`. Whole-repo `tsc --noEmit` reports 0 errors; eslint is clean on changed paths. | listed |
+| A28 | Existing Tally/Zoho/Bridge and operational regressions | PASS | **Local:** `test:zoho`, `test:accounting`, `test:bridge` (TypeScript suite, migrations, bootstrap, shop-import SQL and orchestration) and `test:final-redesign` (Production/Sales SQL regressions) pass. `test:zoho:db` passes against the full migration chain installed in a throwaway loopback database (`scripts/intelligence-local-db.ts`). **CI on PR #45** (`isolated-acceptance` job) passes: full-schema `test:zoho:db`, whole-repo `tsc`, `bridge-desktop` UI and unit tests, and the Zoho Playwright browser suite `test:zoho:e2e` against a credential-free server. CI also re-runs on this revision's commit. | listed |
 | A29 | New adapter without core changes | PASS | A courier adapter (offset pagination, basic auth) defined in the test, registered at runtime, passed the contract kit, collected 37/37 and was profiled. Both shipped adapters pass the kit, including the "only ctx.http" source check. | `npm run test:research` |
 | A30 | No operational records touched | PASS | The research database's `public` schema holds only `research_migrations`. Static check: research code imports nothing operational except the AES-GCM helper and the sign-in boundary. The pool refuses the operational Supabase host and any non-research database. | same |
 
+## Adversarial cases added for the review findings
+
+| # | Finding | Result | Evidence |
+|---|---|---|---|
+| B01 | 1. Sensitive exposure | PASS | Carol (read/import/export, no `sensitive`) sees masked keys and discrepancy values for nested `customer.email`, for value-detected `contact`, and for the adapter-declared `customer.id`. Filters on sensitive paths or values are refused for her, and filter values are redacted in listings. Content search for an email returns 0 for her and 1 for Alice. Profiles: `contact` is sensitive by values; spreadsheet columns "Customer Email" and "Mobile No." are sensitive by header and masked in record views. JSON and CSV exports carry no personal values, even for Alice. |
+| B02 | 2. Endpoint allowlist | PASS | 10 undeclared requests refused on an approved host: a mutating GET (never reached the simulator), an extra query parameter, an unknown path, encoded traversal (`%2F`, `%2e%2e`), a trailing slash, HEAD, and POST without the auth purpose. Wildcard hosts and unguarded POST rules are refused at registration. |
+| B03 | 3. Connection hosts | PASS | 8 spoofed or malformed hosts refused (suffix append, nested label, underscore, leading dash, IP, empty, bare domain). Provider-confirmed host must equal the requested host. A connection's client cannot reach another shop's host or use `{connection}` rules without a host. An account cannot be re-bound to another host. Silk-house collected 7/7 of its own orders and none of cotton-co's. |
+| B04 | 4. Binary documents | PASS | A PDF containing 0xFF/0x00 bytes was stored and downloaded byte-identical (sha256 matches the source). Provider checksum mismatch, a response over the size limit, and non-PDF content are all rejected. |
+| B05 | 5. Declared vs implemented | PASS | Registration refuses declared-but-missing documents and discovery, and refuses an implemented-but-undeclared `fetchRecord`. It also caught the shipped `file.upload` adapter declaring documents it does not fetch (fixed). |
+| B06 | 6. Tally async Bridge | PASS | 23/23 ledgers in 3 MasterID windows, with the worker released 9 times while tasks ran; pending polls create no checkpoints. A lost pending cursor re-attached to the same task (idempotent `positionKey`). An undeclared `tally.post_voucher` task was refused before reaching the device. A pending timeout moved the run to `interrupted`. Discovered `custom_godowns` was collected; undeclared and duplicate discovered datasets were refused. |
+| B07 | 6. Shopify GraphQL | PASS | The contract kit passes on the shop host. 7 non-declared GraphQL bodies were refused: mutation, appended mutation, batch, `extensions`, wrong `operationName`, altered query, nested variables. The simulator executed 0 mutations. A `write_orders` grant refuses the connection. |
+| B08 | 6. Razorpay partner OAuth | PASS | A `read_write` grant was refused and nothing was stored. A `read_only` grant collected 12/12 payments. Refund and capture endpoints are unreachable. Payer email, contact and VPA are masked. |
+| B09 | 7. Snapshot and reproducibility | PASS | A `last_complete_run` comparison gave identical counts before and during an import that renamed 12 orders, and recorded the concurrent run. The `current` basis reflects the change afterwards. Old result rows keep version ids whose payloads predate the change (`isCurrent=false`). |
+| B10 | 8. Credential isolation | PASS (gap documented) | `research_app` cannot read ciphertext or call `connection_secret`; under `research_worker`, a read-only researcher is refused. **Confirmed interim gap:** a process holding `research_worker` can decrypt for any researcher with `import`. The worker-only design is in [15](15-credential-isolation.md) and is required before live research. |
+
+Explorer (A26/A27) re-check on the revised build, against the migrated local database:
+
+- a `last_complete_run` comparison over the HTTP API returned `isolation: repeatable read` and sensitivity flags;
+- the compared version was fetched through the new `op=version`, with its email masked;
+- content search reported `id_and_content` for Alice.
+
+The A26/A27 screenshots from revision 1 still describe the same screens.
+
 ## Defects found and fixed during verification
+
+Revision 2 (review response):
+
+7. The production transport decoded responses as UTF-8, which would have corrupted every PDF. It now returns exact bytes (B04).
+8. `file.upload` declared a document capability it did not implement. Caught by the new registration check.
+
+Revision 1:
 
 1. The storefront adapter stringified a lossless account id (`[object Object]`), which merged two shops into one connection. Fixed; A01 and A03 assert the exact id.
 2. A token refresh racing a disconnect could re-store credentials and flag the disconnected connection `authorization_required`. Refresh now writes only to active connections, and the run is cancelled. Covered by A24.
@@ -82,6 +114,8 @@ Proposed text. The Brain could not be written from this session.
 >
 > Internal Explorer at `/internal/research`, behind a feature flag.
 >
-> Evidence: A01–A30 all PASS on synthetic providers. A28 covers zoho, accounting and bridge; zoho DB/e2e not run. Throughput about 8k records/s, linear to 25k orders plus 25k vouchers; 50k not measured (disk).
+> Revised before freeze after review: explicit endpoint rules, provider-confirmed connection hosts, byte-exact checksummed documents, dataset discovery with declared-vs-implemented enforcement, asynchronous local-connector reads (`pending`), GraphQL persisted-query guard, forbidden-permission refusal, read-time redaction of comparison keys, values and filters, sensitive-only content search, value- and header-based profile sensitivity, snapshot-isolated and version-pinned comparisons. Worker-only credential access is proposed and required before live research.
+>
+> Evidence: A01–A30 plus adversarial B01–B10 all PASS on synthetic providers. A28 is complete: Zoho DB and browser suites pass locally and in CI. Throughput about 8k records/s, linear to 25k orders plus 25k vouchers; 50k not measured (disk).
 >
 > Not done: live providers, a research environment, a production grant process, INT-CORE-003 and all canonical/source-of-truth decisions. Docs: `docs/integrations/research/`.

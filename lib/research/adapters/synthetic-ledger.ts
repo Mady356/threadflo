@@ -39,7 +39,10 @@ export const syntheticLedger: ResearchAdapter = {
     synthetic: true,
     kind: "api",
     auth: { method: "api_key", requiredPermissions: ["books.read"], readOnlyCredentials: "no", credentialFields: ["api_key", "company_code"], notes: "Simulated keys are full-access; the request allowlist (GET only) is the enforced read-only boundary." },
-    allowedHosts: [LEDGER_HOST],
+    endpoints: [
+      { host: LEDGER_HOST, method: "GET", path: "/api/company" },
+      ...Object.keys(TYPES).map((d) => ({ host: LEDGER_HOST, method: "GET" as const, path: `/api/${d}`, query: ["page", "per_page"] })),
+    ],
     rateLimit: { requestsPerSecond: 1000, maxRetries: 2, baseBackoffMs: 10 },
     capabilities: { oauth: false, fetchRecord: false, documents: false, health: true, revoke: false, discoverDatasets: false },
     datasets: Object.entries(TYPES).map(([key, t]) => ({
