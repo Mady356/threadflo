@@ -22,11 +22,30 @@ export type NativeStatus = {
   lastError?: string;
   printers: { systemName: string; driver?: string; status: string }[];
 };
+export type PrintJob = JobView & {
+  printerArchived?: boolean;
+  printKind?: string;
+  reviewToken?: string;
+  operatorOutcome?: "printed" | "missing" | "closed" | null;
+  requestedAt?: string;
+};
+export type PrintPage = { jobs: PrintJob[]; nextCursor: string | null };
+export type PrintResolution =
+  "printed" | "missing" | "closed" | "retryAll" | "retryRemaining";
+export type ZohoStatus = {
+  configured: boolean;
+  company: string | null;
+  label: string;
+  sync: string | null;
+};
 export type Workspace = {
+  zoho?: ZohoStatus | null;
   printers: PrinterView[];
-  jobs: JobView[];
+  jobs: PrintJob[];
+  nextCursor?: string | null;
   connections: (ErpConnectionView & {
     setupComplete?: boolean;
+    syncEnabled?: boolean | null;
     pendingReview?: number;
   })[];
 };
@@ -40,6 +59,20 @@ export type DesktopAdapter = {
   previewLabel?: string;
   status(): Promise<NativeStatus>;
   workspace(): Promise<Workspace>;
+  printQueue?(
+    view: "pending" | "history" | "test",
+    cursor: string,
+  ): Promise<PrintPage>;
+  printReview?(
+    id: string,
+    token: string,
+    operation: PrintResolution,
+  ): Promise<unknown>;
+  printerEdit?(
+    id: string,
+    field: "name" | "purpose",
+    value: string,
+  ): Promise<unknown>;
   pair(code: string, name: string): Promise<unknown>;
   unpair(): Promise<unknown>;
   discover(): Promise<unknown>;

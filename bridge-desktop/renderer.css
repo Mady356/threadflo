@@ -1,6 +1,8 @@
 @font-face {
-  font-family: Inter;
-  src: url("./fonts/Inter-VariableFont.woff2");
+  font-family: Manrope;
+  src: url("./fonts/Manrope-VariableFont.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
 }
 @font-face {
   font-family: "Tiro Devanagari Hindi";
@@ -11,11 +13,11 @@ body,
 #root {
   margin: 0;
   min-height: 100%;
-  font-family: Inter, sans-serif;
+  font-family: Manrope, sans-serif;
 }
 body {
-  --font-inter: Inter;
-  background: var(--review-bg, #F7F3EA);
+  --font-inter: Manrope;
+  background: #fff;
 }
 * {
   box-sizing: border-box;

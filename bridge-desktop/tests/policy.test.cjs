@@ -51,3 +51,13 @@ test("only the fixed Zoho settings URL can open in the system browser", () => {
   ])
     assert.equal(allowedExternalLink(unsafe), false);
 });
+
+test("desktop queue reads and reviews cannot supply scope or replacement labels", () => {
+  assert.deepEqual(validateRequest("printQueue", { view: "history", cursor: "first" }), { view: "history", cursor: "first" });
+  assert.throws(() => validateRequest("printQueue", { view: "history", cursor: "first", businessId: "foreign" }));
+  assert.throws(() => validateRequest("printQueue", { view: "documents", cursor: "first" }));
+  assert.throws(() => validateRequest("printReview", { id: "one", token: "x", operation: "retryAll", labelIds: ["replacement"] }));
+  assert.throws(() => validateRequest("printReview", { id: "one", token: "x", operation: "print" }));
+  assert.throws(() => validateRequest("printerEdit", { id: "one", field: "device_id", value: "other" }));
+  assert.throws(() => validateRequest("printerEdit", { id: "one", field: "purpose", value: "driver" }));
+});

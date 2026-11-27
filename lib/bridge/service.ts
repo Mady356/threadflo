@@ -278,7 +278,7 @@ function printTitle(job: PrintJobRow) {
   return `Print ${name.endsWith("label") || name.endsWith("tag") ? `${name}s` : `${name} labels`}`;
 }
 
-function printJobView(job: PrintJobRow, w: World): JobView {
+export function printJobView(job: PrintJobRow, w: Pick<World, "printerById" | "deviceById">): JobView {
   const printer = w.printerById.get(job.printer_id);
   const device = printer ? w.deviceById.get(printer.device_id) : undefined;
   const remaining = job.status === "failed" && ["interrupted", "submission_uncertain"].includes(job.error_code ?? "") ? job.quantity - job.labels_printed : null;
@@ -785,11 +785,11 @@ export async function updatePrinter(ctx: BridgeContext, id: string, input: { dis
   if (!rows[0]) throw new BridgeError("That printer wasn't found.", 404, "not_found");
 }
 
-export async function removePrinter(ctx: BridgeContext, id: string) {
+export async function removePrinter(ctx: BridgeContext, id: string, options?: { preservePending: boolean; deviceId: string }) {
   requireManage(ctx);
-  const rows = await store().update<PrinterRow>("printers", { business_id: ctx.businessId, id, archived_at: null }, { archived_at: nowIso() });
+  const rows = await store().update<PrinterRow>("printers", { business_id: ctx.businessId, id, archived_at: null, ...(options ? { device_id: options.deviceId } : {}) }, { archived_at: nowIso() });
   if (!rows[0]) throw new BridgeError("That printer wasn't found.", 404, "not_found");
-  await store().update("print_jobs", { business_id: ctx.businessId, printer_id: id, status: ["queued", "held"] }, { status: "cancelled", error_message: "Printer removed" });
+  if (!options?.preservePending) await store().update("print_jobs", { business_id: ctx.businessId, printer_id: id, status: ["queued", "held"] }, { status: "cancelled", error_message: "Printer removed" });
   await recordEvent(ctx.businessId, { kind: "printer_removed", title: `${rows[0].display_name} removed`, actor_user_id: ctx.userId || null, audit: true });
 }
 
@@ -965,7 +965,7 @@ export async function testPrint(ctx: BridgeContext, printerId: string, templateI
     // Windows document drivers (including Microsoft Print to PDF) need the
     // GDI document path. TEXT is not a supported spooler datatype on them.
     return (await createPrintJob(ctx,{
-      printerId:printer.id,kind:"document",labels:[],requestedFrom:"bridge_web",title:"Printer test document",
+      printerId:printer.id,kind:"document",labels:[],requestedFrom:"bridge_web",title:"Printer test document",entityType:"bridge_test_print",
       document:{version:1,paper:"A4",title:"Threadflo Bridge printer test",lines:[ctx.businessName,`Printer: ${printer.display_name}`,"Amount: ₹210.00","हिन्दी पाठ","One-page document test. Verify the PDF or physical output before repeating."]},
     })).job;
   }
@@ -999,13 +999,13 @@ export async function testPrint(ctx: BridgeContext, printerId: string, templateI
   return job;
 }
 
-export async function printJobAction(ctx: BridgeContext, id: string, action: string, mode?: string) {
+export async function printJobAction(ctx: BridgeContext, id: string, action: string, mode?: string, guard: import("./store").Filter = {}) {
   requireOperate(ctx);
   const s = store();
   const job = (await s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, id }, { limit: 1 }))[0];
   if (!job) throw new BridgeError("That print job wasn't found.", 404, "not_found");
   const set = async (from: PrintJobRow["status"][], patch: Record<string, unknown>) => {
-    const rows = await s.update<PrintJobRow>("print_jobs", { business_id: ctx.businessId, id, status: from }, patch);
+    const rows = await s.update<PrintJobRow>("print_jobs", { ...(action === "retry" && job.operator_outcome !== undefined ? { operator_outcome: null } : {}), ...guard, business_id: ctx.businessId, id, status: from }, patch);
     if (!rows[0]) throw new BridgeError("This job changed while you were looking at it. Refresh and try again.", 409, "conflict");
     return rows[0];
   };
@@ -1017,6 +1017,7 @@ export async function printJobAction(ctx: BridgeContext, id: string, action: str
     case "cancel":
       return set(["queued", "held", "failed"], { status: "cancelled", lease_expires_at: null });
     case "retry": {
+      if (job.operator_outcome) throw new BridgeError("This print job was already resolved.", 409);
       // Explicit choice when labels may already have printed: never guess.
       const partial = job.labels_printed > 0 && job.labels_printed < job.quantity;
       const uncertain = job.error_code === "submission_uncertain" || job.error_code === "interrupted";

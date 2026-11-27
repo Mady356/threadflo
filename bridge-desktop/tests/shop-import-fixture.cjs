@@ -16,11 +16,11 @@ const { build } = require("esbuild"),
       stdin: {
         resolveDir: root,
         loader: "tsx",
-        contents: `import React from 'react';import {createRoot} from 'react-dom/client';import {ShopImport} from './components/bridge/ShopImport';import './components/bridge/bridge.css';
+        contents: `import React from 'react';import {createRoot} from 'react-dom/client';import {DesktopWorkspace} from './components/bridge/desktop/DesktopWorkspace';
  window.calls=[];let accepted=null,approved=false;const row={source_id:'customer-guid',source_version:'1',dataset:'ledgers',name:'Fixture Customer',data:{GUID:'customer-guid',PARENT:'Sundry Debtors',CLOSINGBALANCE:'-55.00'}};
  const state=()=>({run:{id:'fixture-run',as_of:'2026-10-01',status:approved?'approved':'ready',issue:null,report:{hash:'report',blocking:0,counts:{ledgers:1,vouchers:8},balances:[{sourceId:'customer-guid',name:'Fixture Customer',kind:'customer',closing:-55,billTotal:-55,onAccount:0}],inventory:[],links:[{remoteId:'threadflo-original',state:'linked'}],issues:[]}},runs:[{id:'fixture-run',as_of:'2026-10-01',status:approved?'approved':'ready'}],tasks:[{status:'completed'}],rows:[row],next:null,branches:[{id:'branch',name:'Fixture branch'}]});
- const adapter={tallyReview:async(id,op,payload)=>{const p=JSON.parse(payload);window.calls.push({op,p});if(op==='shopRead')return state();if(op==='shopScan'){if(!accepted){accepted=p.requestId;throw Error('Response lost after scan accepted');}accepted=p.requestId;return {id:accepted};}if(op==='shopApprove'){approved=true;return {runId:'fixture-run'};}if(op==='search')return [{id:'existing',name:'Fixture Customer'}];if(op==='shopMaster')return {id:'existing'};throw Error('Unsupported fixture operation '+op);}};
- createRoot(document.getElementById('root')).render(<main className="br-root"><ShopImport id="fixture-connection" adapter={adapter}/></main>);`,
+ const adapter={status:async()=>({paired:true,online:true,version:'0.5.1',printers:[]}),workspace:async()=>({printers:[],jobs:[],connections:[{id:'fixture-connection',provider:'tally',config:{company:'Fixture Textiles'},status:'connected',statusLabel:'Connected',setupComplete:true,syncEnabled:true}]}),tallyReview:async(id,op,payload)=>{const p=JSON.parse(payload);window.calls.push({op,p});if(op==='shopRead')return state();if(op==='shopScan'){if(!accepted){accepted=p.requestId;throw Error('Response lost after scan accepted');}accepted=p.requestId;return {id:accepted};}if(op==='shopApprove'){approved=true;return {runId:'fixture-run'};}if(op==='search')return [{id:'existing',name:'Fixture Customer'}];if(op==='shopMaster')return {id:'existing'};throw Error('Unsupported fixture operation '+op);}};
+ createRoot(document.getElementById('root')).render(<DesktopWorkspace adapter={adapter} initialTab="erp"/>);`,
       },
       bundle: true,
       platform: "browser",
@@ -36,7 +36,11 @@ const { build } = require("esbuild"),
       errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.join(temp, "index.html")).href);
+    await page.getByRole("button", { name: /^TallyPrime Fixture Textiles/ }).click();
+    await page.getByRole("button", { name: /^Historical records/ }).click();
     await page.getByRole("status").filter({ hasText: "ready" }).waitFor();
+    if (process.env.BRIDGE_SCREENSHOT_DIR)
+      await page.screenshot({ path: path.join(process.env.BRIDGE_SCREENSHOT_DIR, "bridge-2915-10055.png") });
     await page
       .getByRole("button", { name: "Read existing shop", exact: true })
       .click();

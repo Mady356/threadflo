@@ -26,8 +26,9 @@ const assert = require("node:assert/strict");
         console.log("renderer_metric", message.text());
     });
     page.on("pageerror", (e) => errors.push(e.message));
+    await page.getByRole("button", { name: "Pair this computer", exact: true }).click();
     await page
-      .getByRole("heading", { name: "Connect this computer", exact: true })
+      .getByRole("heading", { name: "Pair this computer", exact: true })
       .waitFor();
     console.log("cold_visible_ms", Math.round(performance.now() - start));
     await page.screenshot({
