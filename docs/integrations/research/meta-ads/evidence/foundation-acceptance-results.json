@@ -1,0 +1,353 @@
+{
+  "ran_at": "2026-11-27T21:04:50.021Z",
+  "node": "v22.22.0",
+  "postgres": "17 (throwaway local cluster)",
+  "synthetic": true,
+  "results": [
+    {
+      "id": "A01",
+      "title": "Valid authorized connection succeeds",
+      "status": "PASS",
+      "evidence": [
+        "API-key connection da6f688e-2eca-4cb0-abaf-e3b66d57fa86 active; extra permissions flagged: books.write",
+        "OAuth+PKCE connection 44eab698-1063-4faa-a97d-dd12c7cc05b5; state is single-use",
+        "13 ms"
+      ]
+    },
+    {
+      "id": "A02",
+      "title": "Invalid or expired authorization fails safely",
+      "status": "PASS",
+      "evidence": [
+        "bad key rejected without storing; OAuth state bound to its researcher",
+        "expired access token refreshed automatically; products run completed",
+        "unrecoverable 401 → run authorization_required, connection authorization_required, new runs refused",
+        "reauthorized and resumed the same run to completion",
+        "51 ms"
+      ]
+    },
+    {
+      "id": "A04",
+      "title": "Nested source data is preserved",
+      "status": "PASS",
+      "evidence": [
+        "order 9007199254840998: canonical payload identical, nested line_items/customer/shipping_address preserved, big id and \"2567.50\" exact",
+        "40 ms"
+      ]
+    },
+    {
+      "id": "A03",
+      "title": "Different provider and account IDs do not collide",
+      "status": "PASS",
+      "evidence": [
+        "same provider account in two tenants and same ids across datasets stay separate (unique key: dataset, object_type, external_id; dataset ⊂ connection ⊂ tenant)",
+        "45 ms"
+      ]
+    },
+    {
+      "id": "A05",
+      "title": "Repeated unchanged imports create no duplicate records or versions",
+      "status": "PASS",
+      "evidence": [
+        "re-import: 0 new versions, records 333, versions 333, 120 observations linked to run c9efd9ba-9556-4653-83ff-4e4a14b8f2eb",
+        "34 ms"
+      ]
+    },
+    {
+      "id": "A06",
+      "title": "Modified records produce correct version history",
+      "status": "PASS",
+      "evidence": [
+        "incremental run since sync token → version 2 with changed paths updated_at, +note_attributes[0], financial_status",
+        "16 ms"
+      ]
+    },
+    {
+      "id": "A07",
+      "title": "A record returning to an earlier value retains temporal history",
+      "status": "PASS",
+      "evidence": [
+        "A→B→A kept as versions 1,2,3 (v3 hash = v1 hash); intermediate states only as observed",
+        "93 ms"
+      ]
+    },
+    {
+      "id": "A08",
+      "title": "Interrupted collection resumes without duplicate or missing records",
+      "status": "PASS",
+      "evidence": [
+        "aborted after page 2; stale lease recovered by another worker; checkpoints 1,2,3,4,5; 50/50 distinct, no duplicates",
+        "28 ms"
+      ]
+    },
+    {
+      "id": "A09",
+      "title": "Concurrent workers cannot corrupt checkpoints or duplicate records",
+      "status": "PASS",
+      "evidence": [
+        "worker A lost its lease after page 2; worker B finished; A's late page was fenced out. 12 contiguous checkpoints, 300 records, 300 versions",
+        "90 ms"
+      ]
+    },
+    {
+      "id": "A10",
+      "title": "Provider rate limits are handled safely",
+      "status": "PASS",
+      "evidence": [
+        "2 consecutive 429s retried with backoff → completed",
+        "persistent 429 → interrupted (rate_limit_exhausted), evidence pointer unchanged; manual retry resumed to completed",
+        "47 ms"
+      ]
+    },
+    {
+      "id": "A11",
+      "title": "Incomplete pagination is detected and not reported as complete",
+      "status": "PASS",
+      "evidence": [
+        "ledger skipped page → partially_completed (missing_page)",
+        "ledger overstated total → partially_completed (count_mismatch)",
+        "repeated cursor → partially_completed (repeated_cursor)",
+        "provider truncation → partially_completed (provider_truncated)",
+        "early termination with has_more → partially_completed (unexpected_termination)",
+        "102 ms"
+      ]
+    },
+    {
+      "id": "A12",
+      "title": "Partial record responses do not overwrite richer observations",
+      "status": "PASS",
+      "evidence": [
+        "detail fetch became current; later summary list recorded as its own version but did not overwrite detail",
+        "36 ms"
+      ]
+    },
+    {
+      "id": "A13",
+      "title": "Missing records in a failed scan are not treated as deleted",
+      "status": "PASS",
+      "evidence": [
+        "skipped page left vouchers unseen but none marked deleted; provider tombstone recorded as deletion evidence version",
+        "28 ms"
+      ]
+    },
+    {
+      "id": "A14",
+      "title": "Field profiling: missing/null/empty and uniqueness",
+      "status": "PASS",
+      "evidence": [
+        "customers.note null=12 empty=13 missing=25 of 50; vouchers.narration null=26 empty=26 missing=26 of 130; voucher_number all leading-zero text",
+        "32 ms"
+      ]
+    },
+    {
+      "id": "A15",
+      "title": "Nested arrays are profiled with documented denominators",
+      "status": "PASS",
+      "evidence": [
+        "line_items[] elements=240; line_items[].tax_lines present in 1 elements (detail versions only), missing 239; record-level vs element-level denominators reported",
+        "14 ms"
+      ]
+    },
+    {
+      "id": "A16",
+      "title": "Cross-provider comparison classifies unique, ambiguous and unmatched",
+      "status": "PASS",
+      "evidence": [
+        "counts {\"one_to_one\":94,\"one_to_many\":8,\"many_to_one\":0,\"many_to_many\":0,\"left_only\":10,\"right_only\":9,\"left_missing_key\":0,\"right_missing_key\":11} match an independent oracle; 13 ms",
+        "41 ms"
+      ]
+    },
+    {
+      "id": "A17",
+      "title": "Comparisons and profiles do not modify source records",
+      "status": "PASS",
+      "evidence": [
+        "hash over all records/versions unchanged (1532 rows) after comparison + profile",
+        "17 ms"
+      ]
+    },
+    {
+      "id": "A18",
+      "title": "CSV, XLSX and JSON ingestion preserve provenance and identifiers",
+      "status": "PASS",
+      "evidence": [
+        "CSV: 4 rows, leading zeros/quoted newlines/padding/formula text/large integers preserved; duplicate header kept positionally",
+        "XLSX: shared/inline/rich strings, formula text + cached value, error cell, 20-digit integer and macro warning preserved; no evaluation",
+        "JSON: $[i] positional ids; 2^53+1, 10.50, \"007\", explicit null preserved",
+        "zip bomb, executable and oversize uploads rejected; PDF stored as not_extracted",
+        "76 ms"
+      ]
+    },
+    {
+      "id": "A19",
+      "title": "Unauthorized researchers cannot access restricted records",
+      "status": "PASS",
+      "evidence": [
+        "no-grant, read-only and expired-grant researchers denied at service layer (RLS-backed)",
+        "9 ms"
+      ]
+    },
+    {
+      "id": "A20",
+      "title": "Cross-business access fails across API, database and documents",
+      "status": "PASS",
+      "evidence": [
+        "comparison across tenants, document download, enqueue, disconnect, direct SELECT/INSERT and purge all fail for the other business",
+        "14 ms"
+      ]
+    },
+    {
+      "id": "A21",
+      "title": "Sensitive data is masked in default views and exports",
+      "status": "PASS",
+      "evidence": [
+        "default list/detail/export masked; unmask needs 'sensitive' scope and writes an audit event",
+        "18 ms"
+      ]
+    },
+    {
+      "id": "A22",
+      "title": "Credentials cannot be extracted from client responses or logs",
+      "status": "PASS",
+      "evidence": [
+        "ciphertext column unreadable by research_app; 4 secret markers absent from overview/providers/audit/export and 21 log lines",
+        "28 ms"
+      ]
+    },
+    {
+      "id": "A23",
+      "title": "Provider business-data mutation attempts are rejected",
+      "status": "PASS",
+      "evidence": [
+        "POST/PUT/DELETE, foreign host, http, metadata IP, userinfo, odd port and GraphQL mutation blocked; rogue adapter run failed (mutation_blocked); simulators saw 66 requests, all GET or OAuth",
+        "5 ms"
+      ]
+    },
+    {
+      "id": "B01",
+      "title": "Sensitive data does not leak through comparisons, search, profiles or exports",
+      "status": "PASS",
+      "evidence": [
+        "Carol (no sensitive scope): comparison keys, discrepancy values and filter values masked, including declared path customer.id; sensitive filters refused; content search limited to external ids; value-detected and header-detected columns have no common values; exports clean for Alice too",
+        "66 ms"
+      ]
+    },
+    {
+      "id": "B02",
+      "title": "Only declared read endpoints are reachable, even with GET on an approved host",
+      "status": "PASS",
+      "evidence": [
+        "10 undeclared requests refused (mutating GET, extra query param, unknown path, encoded traversal %2F and %2e%2e, trailing slash, HEAD, POST without auth purpose); wildcard hosts and unguarded POST rules refused at registration",
+        "0 ms"
+      ]
+    },
+    {
+      "id": "B03",
+      "title": "Connection-specific hosts are validated and bound to the account",
+      "status": "PASS",
+      "evidence": [
+        "8 spoofed or malformed hosts refused; provider-confirmed host must equal requested host; cross-host requests blocked; an account cannot move hosts; silk-house collected 7/7 own orders",
+        "19 ms"
+      ]
+    },
+    {
+      "id": "B04",
+      "title": "Binary documents keep exact bytes and checksums",
+      "status": "PASS",
+      "evidence": [
+        "PDF with 0xFF/0x00 bytes stored and downloaded byte-identical (sha256 72f81901d9fe…); checksum mismatch, oversize and non-PDF content rejected",
+        "8 ms"
+      ]
+    },
+    {
+      "id": "B05",
+      "title": "Declared capabilities must match implemented methods; dataset discovery is validated",
+      "status": "PASS",
+      "evidence": [
+        "registration refuses declared-but-missing and implemented-but-undeclared capabilities; discovery covered in B06",
+        "0 ms"
+      ]
+    },
+    {
+      "id": "B06",
+      "title": "Tally-style asynchronous Bridge reads (pending, resume, idempotency, read-only tasks, discovery)",
+      "status": "PASS",
+      "evidence": [
+        "ledgers 23/23 in 3 windows with 9 worker releases while Bridge tasks ran; lost pending cursor reused the same task; undeclared write task refused before the device; pending timeout → interrupted; discovered custom_godowns collected; undeclared/invalid discovered datasets refused",
+        "101 ms"
+      ]
+    },
+    {
+      "id": "B07",
+      "title": "Shopify-style GraphQL is limited to declared read queries",
+      "status": "PASS",
+      "evidence": [
+        "contract kit passed (5 checks) on the shop host; 7 non-declared GraphQL bodies refused (mutation, appended mutation, batch, extensions, wrong operationName, altered query, nested variables); simulator executed 0 mutations; write_orders grant refused",
+        "3 ms"
+      ]
+    },
+    {
+      "id": "B08",
+      "title": "Razorpay-style partner OAuth must be read-only",
+      "status": "PASS",
+      "evidence": [
+        "read_write grant refused and not stored; read_only grant collected 12/12 payments; refund and capture endpoints unreachable; payer details masked",
+        "16 ms"
+      ]
+    },
+    {
+      "id": "B09",
+      "title": "Comparisons are snapshot-consistent, reproducible and remain interpretable after change",
+      "status": "PASS",
+      "evidence": [
+        "last-complete-run comparison identical before and during an import (95 1:1); current-basis comparison records concurrent run; old results keep exact version ids whose payloads predate the change",
+        "72 ms"
+      ]
+    },
+    {
+      "id": "B10",
+      "title": "Credentials stay out of reach of the web role",
+      "status": "PASS",
+      "evidence": [
+        "research_app cannot read ciphertext or call connection_secret; under research_worker a read-only researcher is refused; INTERIM GAP confirmed: a process holding research_worker can decrypt for any researcher with import scope — removed by the worker-only design in 15-credential-isolation.md",
+        "24 ms"
+      ]
+    },
+    {
+      "id": "A24",
+      "title": "Disconnecting a provider prevents further collection",
+      "status": "PASS",
+      "evidence": [
+        "mid-run disconnect: provider token revoked, credentials destroyed, in-flight run cancelled at its next fence, new runs refused",
+        "13 ms"
+      ]
+    },
+    {
+      "id": "A25",
+      "title": "Retention and deletion behave as documented",
+      "status": "PASS",
+      "evidence": [
+        "versions immutable (update/delete refused); scoped purge removed 130 records/132 versions of one connection; retention purge removed an expired tenant; audit rows retained",
+        "22 ms"
+      ]
+    },
+    {
+      "id": "A29",
+      "title": "A new adapter registers without modifying core infrastructure",
+      "status": "PASS",
+      "evidence": [
+        "courier adapter registered at runtime, passed contract kit (4 checks), collected 37/37 and profiled with zero core changes; existing adapters also pass the kit",
+        "32 ms"
+      ]
+    },
+    {
+      "id": "A30",
+      "title": "No operational stock, payment, sales, purchase or accounting records are touched",
+      "status": "PASS",
+      "evidence": [
+        "research DB contains only research schema; code has no operational imports; pool refuses the operational Supabase host and any non-research database",
+        "10 ms"
+      ]
+    }
+  ]
+}
