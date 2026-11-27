@@ -18,7 +18,7 @@ Run on 2026-11-27, macOS arm64, Node 22.22.0, PostgreSQL 17.11 (throwaway cluste
 
 **Not run locally:**
 
-- `test:zoho:e2e` (Playwright against a credential-free server) and the `bridge-desktop` suites. CI's `isolated-acceptance` job runs both on the PR, alongside `test:zoho:db`. No operational Zoho or Bridge code changed.
+- `test:zoho:e2e` (Playwright against a credential-free server) and the `bridge-desktop` suites. **CI will not run them for this PR either**: the Zoho workflow triggers only on PRs into `main`, and this PR targets the foundation branch. They passed in CI on foundation PR #45. No operational Zoho or Bridge code changed here; they run when this work reaches `main`.
 - Real providers: blocked by design.
 
 ## Required coverage
