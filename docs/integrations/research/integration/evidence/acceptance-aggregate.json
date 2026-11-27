@@ -123,32 +123,40 @@
       "pipelineStatus": "PASS",
       "aggregateLatestStatus": "PASS",
       "evidence": [
-        "pipeline-before-final-ui/connector-registration.log"
-      ]
+        "pipeline-before-final-ui/connector-registration.log",
+        "focused/postmerge-connector-security.log"
+      ],
+      "note": "7/7 postmerge connector groups PASS."
     },
     {
       "suite": "fixture-registration",
       "pipelineStatus": "PASS",
       "aggregateLatestStatus": "PASS",
       "evidence": [
-        "pipeline-before-final-ui/fixture-registration.log"
-      ]
+        "pipeline-before-final-ui/fixture-registration.log",
+        "focused/postmerge-fixture-boundary.log"
+      ],
+      "note": "6/6 postmerge fixture boundary groups PASS."
     },
     {
       "suite": "collection-hardening",
       "pipelineStatus": "PASS",
       "aggregateLatestStatus": "PASS",
       "evidence": [
-        "pipeline-before-final-ui/collection-hardening.log"
-      ]
+        "pipeline-before-final-ui/collection-hardening.log",
+        "focused/postmerge-collection-hardening.log"
+      ],
+      "note": "11/11 final merged-source collection checks PASS, including contradictory same-page duplicate evidence."
     },
     {
       "suite": "oauth-security",
       "pipelineStatus": "PASS",
       "aggregateLatestStatus": "PASS",
       "evidence": [
-        "pipeline-before-final-ui/oauth-security.log"
-      ]
+        "pipeline-before-final-ui/oauth-security.log",
+        "focused/postmerge-oauth-security.log"
+      ],
+      "note": "18/18 postmerge OAuth security groups PASS."
     },
     {
       "suite": "observation-provenance",

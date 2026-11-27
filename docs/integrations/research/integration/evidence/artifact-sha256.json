@@ -3,13 +3,13 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "26f053967c8b7025fbf6ba090d298fe12bfa13043cc23c03c65ade76c1366701",
-      "bytes": 1696
+      "sha256": "e90ad65362192972e6da0e969b01ac7cfd890450253c0f5fdf9f5aba5b3f20b3",
+      "bytes": 2110
     },
     {
       "path": "acceptance-aggregate.json",
-      "sha256": "00a0ef2ce4fd08e936e6b9e20ad6f3542767979501b10dad742e3da30d6c9b8c",
-      "bytes": 6005
+      "sha256": "28ca8e782e63444dbe2477c90da692701f316a8ba6f0a7e744598606688ed08e",
+      "bytes": 6506
     },
     {
       "path": "explorer-final/cross-provider-results.json",
@@ -35,6 +35,26 @@
       "path": "focused/credential-isolation-regional-secrets.log",
       "sha256": "82cbd545b8e158d1fbc7d2bb0fdc316a6e0a8248436ec9196ec438bf67cb4345",
       "bytes": 3243
+    },
+    {
+      "path": "focused/postmerge-collection-hardening.log",
+      "sha256": "64612d68a976ff2eb1f6f43f5e095f47bc39bc1f9e92bdec6614a603d7e7fdfb",
+      "bytes": 1264
+    },
+    {
+      "path": "focused/postmerge-connector-security.log",
+      "sha256": "9df15d5b5cf64d627e23c74fd0184fe7e8568f5ab650308e4d0b344900e12139",
+      "bytes": 139
+    },
+    {
+      "path": "focused/postmerge-fixture-boundary.log",
+      "sha256": "d0e9a45d394e746c04e6a7334f471d6045ecd69042365c2c297b13544661690a",
+      "bytes": 536
+    },
+    {
+      "path": "focused/postmerge-oauth-security.log",
+      "sha256": "2b3c91bd370d5bb6e96d26c6057ca2acae8809058820146b86ea55d20a35c363",
+      "bytes": 1580
     },
     {
       "path": "focused/provider-receipts.log",
@@ -188,8 +208,8 @@
     },
     {
       "path": "source-snapshot.json",
-      "sha256": "15751b4fcd2317f33ed1e0b6b40dcb9772b74dc8e44b01e352f8bd25cb71e101",
-      "bytes": 21341
+      "sha256": "e869eb13cf0466c9a5ad412d56c0877e5a804cf7225d8333a9792b9fe69d094d",
+      "bytes": 22405
     }
   ]
 }

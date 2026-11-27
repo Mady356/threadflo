@@ -1,6 +1,6 @@
 # Integrated research compatibility and ownership
 
-Candidate base: reviewed foundation `dd2622ab10237f0591039d7d216effeafe3affe5` (revision 3, worker-only credentials), followed by the reviewed shared hardening at `73868b79f9a36568d40a2a0e8f7a1c86985ac56c`. Candidate branch: `codex/research-integrated-candidate`. Provider work is combined only in this review candidate; it is not merged into the foundation or main. All executable evidence is synthetic; live verification remains zero.
+Candidate base: reviewed foundation `dd2622ab10237f0591039d7d216effeafe3affe5` (revision 3, worker-only credentials), followed by the shared hardening through `c6ab72017ca026a5cd9974ddf405e6d41a1d96d3`. Candidate branch: `codex/research-integrated-candidate`. Provider work is combined only in this review candidate; it is not merged into the foundation or main. All executable evidence is synthetic; live verification remains zero.
 
 ## Reviewed submissions
 

@@ -1,10 +1,13 @@
 {
   "schemaVersion": 1,
-  "capturedAt": "2026-11-27T21:49:56.820122+00:00",
+  "capturedAt": "2026-11-27T22:06:02.572589+00:00",
   "gitBranch": "codex/research-integrated-candidate",
-  "gitHeadBeforeFinalCommit": "ad0bfd6fe26244fcc3a12f8816f8877ff4cadd1b",
+  "gitHead": "592ca970c6662390a0ecd6b589727242fcc4c888",
+  "gitHeadBeforeFinalCommit": "592ca970c6662390a0ecd6b589727242fcc4c888",
   "workingTreeSnapshot": true,
-  "note": "SHA-256 review snapshot of current relevant source/configuration. It is not a commit identifier or a claim that all local suites used identical source bytes. Final commit and remote CI links are recorded separately.",
+  "coveredFilesMatchGitHead": true,
+  "sourceChangesAgainstGitHead": [],
+  "note": "Frozen source/configuration snapshot: all listed files match source merge commit 592ca970c6662390a0ecd6b589727242fcc4c888. The subsequent evidence publication commit changes documentation/artifacts only. Local suite outcomes span successive revisions and focused reruns; this manifest does not assert one all-green invocation or candidate remote CI success.",
   "files": [
     {
       "path": ".github/workflows/research-integration.yml",
@@ -28,8 +31,8 @@
     },
     {
       "path": "app/api/internal/research/route.ts",
-      "sha256": "871b8b56cd90d42a6dc118950a63b0a3b667667270126ac3f82540fb21562e27",
-      "bytes": 10365
+      "sha256": "6cfe654bb6cbb68c53c04a23956c0d14235030d3e729a0a341bc238115c77ae9",
+      "bytes": 10588
     },
     {
       "path": "app/internal/research/page.tsx",
@@ -43,8 +46,13 @@
     },
     {
       "path": "components/research/ResearchExplorer.tsx",
-      "sha256": "972e5d2a01095843b94d66504692574961a8eedf2ac71af13bf30d62e14d8fa3",
-      "bytes": 55700
+      "sha256": "e9b14965ce704b8cc61d35df4db8a059f5435af5c9778339e41c9b08add8ff96",
+      "bytes": 55833
+    },
+    {
+      "path": "lib/bridge/erp/connector.ts",
+      "sha256": "5739a90fcc64b0d79fe105e10ea4fbc1a43f79fb83586f79c24b4a7e8d2fad6b",
+      "bytes": 10031
     },
     {
       "path": "lib/bridge/erp/tally-research-task.ts",
@@ -55,6 +63,16 @@
       "path": "lib/bridge/erp/tally-shop.ts",
       "sha256": "35099738beeefaf0eaaf21476fcae94067f968263bd89314ce56c9c0a84de51c",
       "bytes": 10696
+    },
+    {
+      "path": "lib/bridge/erp/xml.ts",
+      "sha256": "e601aae8656fdae916b4b64e179e26fcfa7500533505fa4dd4d19df4d6c97b8b",
+      "bytes": 2967
+    },
+    {
+      "path": "lib/bridge/types.ts",
+      "sha256": "70b5b811267616a49c2d9812e43eaa259b33814024d108ae20537c4fe047d3c7",
+      "bytes": 15113
     },
     {
       "path": "lib/research/access.ts",
@@ -288,8 +306,8 @@
     },
     {
       "path": "lib/research/records.ts",
-      "sha256": "5d4857799e0ec7bb14541c6b01db91346ea3846365f178d22e442b1f78a6bb96",
-      "bytes": 11740
+      "sha256": "fd8a6f705ccb09f708cfa57d354d510f24e55c2117e70a70c7ac114eada90c5d",
+      "bytes": 12425
     },
     {
       "path": "lib/research/registry.ts",
@@ -325,6 +343,11 @@
       "path": "lib/research/simulators/examples.ts",
       "sha256": "e97cacba77fcc8a7673d1f1440b1247de4c472c5fb56198fe212375ab0a858b2",
       "bytes": 8157
+    },
+    {
+      "path": "lib/research/simulators/foundation.ts",
+      "sha256": "ca5953ac5c11fe80686ca0709171a5bb15bfe843c9ef3d453ab069670188abea",
+      "bytes": 4180
     },
     {
       "path": "lib/research/simulators/index.ts",
@@ -373,8 +396,8 @@
     },
     {
       "path": "package.json",
-      "sha256": "2c5696301bfa6dd4d09ad56818f66b68516b0ffd589f8655a436bd29c6480d57",
-      "bytes": 29626
+      "sha256": "b26d8033593b8c2116b012ccec7839f9b8153c965961fc1cbbe3d133b3300228",
+      "bytes": 30023
     },
     {
       "path": "scripts/ci/audit-workflow-selection.mjs",
@@ -393,8 +416,8 @@
     },
     {
       "path": "scripts/ci/research-acceptance.mjs",
-      "sha256": "8f565e054639a7058a3118bdb99ff5ec11fec5b020aa73745ecccf85c35799fe",
-      "bytes": 5383
+      "sha256": "2acd1414ed51db03f6a14d5cfccc76ebe0fea7bf4c29ea62fff8822ddcb045de",
+      "bytes": 5423
     },
     {
       "path": "scripts/ci/research-registry.mts",
@@ -403,8 +426,8 @@
     },
     {
       "path": "scripts/research/collection-hardening-tests.mts",
-      "sha256": "64ab603f20e30a745d91a51322fa21f0f783bd6cc30d5b8fe6f09c51e7c2eb12",
-      "bytes": 21062
+      "sha256": "b8de2b4e682e7ae3bff89324b1f178fe08b62dd567fe410ccf3931f0df828747",
+      "bytes": 25728
     },
     {
       "path": "scripts/research/commerce-experiments.ts",
@@ -458,8 +481,8 @@
     },
     {
       "path": "scripts/research/fixture-registration-tests.mts",
-      "sha256": "67d742faeff293b03defab28542ca8d785d1fbb915201f974907e62aff436dfd",
-      "bytes": 6635
+      "sha256": "ba20266a591febcd5c3748a80ab2e92bf80947d1f292896bd8c425f1309dc6fc",
+      "bytes": 6893
     },
     {
       "path": "scripts/research/fixtures/logistics/index.ts",
@@ -473,8 +496,8 @@
     },
     {
       "path": "scripts/research/integrated-worker-tests.mts",
-      "sha256": "a4c8cdcb4391837144857ff642c54b8645c2c7cd02fd33ae1d5e8ce4ee005f74",
-      "bytes": 25969
+      "sha256": "3099043436b6ee897f3a5207d451028cfced5a45ad6bcf4b3a2048ad61844498",
+      "bytes": 26428
     },
     {
       "path": "scripts/research/logistics-browser.cjs",
@@ -528,8 +551,8 @@
     },
     {
       "path": "scripts/research/meta-ads/dev.mts",
-      "sha256": "97a5438beb85134cd9c5266f1fc4a84b71db25d1071544cd8766e33b6e5974c0",
-      "bytes": 5200
+      "sha256": "86d07fd7771e7743dba89564a8ecd7328454ce40924d37ef625066a1ed8dafcb",
+      "bytes": 329
     },
     {
       "path": "scripts/research/meta-ads/fixtures.ts",
@@ -578,8 +601,8 @@
     },
     {
       "path": "scripts/research/research-worker.mts",
-      "sha256": "82d80524ca0a875f7cf4e82ed9a6af83592377be5c38fbace9c13b98a6d3af67",
-      "bytes": 5131
+      "sha256": "c9432250a28b1d364f636fb8fac89a0d0573233ceca5adc2f77c81df635d267c",
+      "bytes": 5317
     },
     {
       "path": "scripts/research/shiprocket-enroll.mts",
@@ -610,6 +633,11 @@
       "path": "scripts/research/tally-zoho-tests.mts",
       "sha256": "7ab3dc58d5cb5d631f8dc143f1638225dce7b17c47690801ef69f0985edca21e",
       "bytes": 42104
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "334cb07f5404286e7b661d73f27244fcc121bac7762ac6a155bb711551389f28",
+      "bytes": 818
     },
     {
       "path": "vercel.json",

@@ -6,7 +6,8 @@
 |---|---|
 | Foundation PR | [#45](https://github.com/Mady356/threadflo/pull/45), `codex/integration-research-foundation` |
 | Independently reviewed starting foundation | `dd2622ab10237f0591039d7d216effeafe3affe5` |
-| Published shared foundation | `73868b79f9a36568d40a2a0e8f7a1c86985ac56c`; [hosted research CI — 14/14 PASS](https://github.com/Mady356/threadflo/actions/runs/46072975257) |
+| Published shared foundation | `c6ab72017ca026a5cd9974ddf405e6d41a1d96d3`; final verification is recorded in [PR #45 checks](https://github.com/Mady356/threadflo/pull/45/checks) |
+| Prior foundation CI checkpoint | `73868b79`; [hosted research CI — 14/14 PASS](https://github.com/Mady356/threadflo/actions/runs/46072975257), before the final same-page consistency regression |
 | Integration candidate | `codex/research-integrated-candidate`; the published head and CI runs are recorded in the integration PR and final handoff |
 | Source review snapshot | [SHA-256 manifest](evidence/source-snapshot.json): explicitly a pre-commit working-tree snapshot, not a tested commit claim |
 | Compatibility and ownership | [All seven providers](compatibility-and-ownership.md) |
