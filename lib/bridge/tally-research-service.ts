@@ -94,15 +94,18 @@ export function createTallyResearchService({ authority, rpc = callTallyResearchQ
       readId(ref.erpConnectionId); readId(ref.deviceId);
       const task = action === "describe" ? null : parse(() => parseTallyReadTask(body.kind, body.payload));
       if (task && (task.ref.erpConnectionId !== ref.erpConnectionId || task.ref.deviceId !== ref.deviceId || task.ref.companyGuid !== ref.companyGuid)) throw invalid();
-      const taskInput = task ? { kind: task.kind, payload: tallyTaskPayload(task) } : {};
       const selector: Record<string, string> = {};
       if (action === "submit") {
         if (typeof body.idempotencyKey !== "string" || !HASH.test(body.idempotencyKey)) throw invalid();
         selector.idempotencyKey = body.idempotencyKey;
       }
       if (action === "status") selector.jobId = readId(body.jobId);
-      const canonical: JsonValue = { action, ref: { ...ref }, ...taskInput, ...selector };
-      const binding = await authority.verifyInvocation(proof, hash(canonicalJson(canonical)));
+      const taskInput: Record<string, JsonValue> = {};
+      if (task) {
+        taskInput.kind = task.kind;
+        taskInput.payload = tallyTaskPayload(task);
+      }
+      const binding = await authority.verifyInvocation(proof, hash(canonicalJson({ action, ref: { ...ref }, ...taskInput, ...selector })));
       if (!binding || binding.provider !== "tally.bridge" || !await authority.isCurrent(binding)) throw denied();
       const input = { ...ref, ...taskInput, ...selector, binding, businessId: binding.businessId, approvalReference: approval, tokenHash: hash(bearer) };
       const result = await queue(action, input);
