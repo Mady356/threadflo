@@ -3,7 +3,7 @@ import { liveStatus } from "@/lib/research/gate";
 import { canonicalJson, type JsonValue } from "@/lib/research/json";
 import type { TallyBridgeAuthority, TallyResearchBinding } from "@/lib/research/hosts/tally-bridge-authority";
 import { verifyAccessToken } from "./security";
-import { scalarText } from "./erp/xml";
+import { MAX_TALLY_XML_BYTES, scalarText } from "./erp/xml";
 import { parseShopReply, validateShopPage } from "./erp/tally-shop";
 import { parseTallyReadRef, parseTallyReadTask, tallyTaskPayload, type TallyReadTask } from "./erp/tally-research-task";
 import { callTallyResearchQueue } from "./tally-research-db";
@@ -11,7 +11,6 @@ import { callTallyResearchQueue } from "./tally-research-db";
 const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const HASH = /^[a-f0-9]{64}$/;
-const MAX_XML = 2 * 1024 * 1024;
 const failureCodes = new Set(["tally_unavailable", "tally_company_mismatch", "source_changed", "oversized", "malformed", "invalid_reply"]);
 const hash = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 
@@ -156,11 +155,14 @@ export function createTallyResearchService({ authority, rpc = callTallyResearchQ
       let sha256: string | undefined;
       let errorCode = body.errorCode;
       if (typeof body.encodedXml === "string" && errorCode === undefined) {
-        if (body.encodedXml.length > Math.ceil(MAX_XML / 3) * 4) errorCode = "oversized";
+        const bytes = body.encodedXml.length <= Math.ceil(MAX_TALLY_XML_BYTES / 3) * 4
+          ? Buffer.from(body.encodedXml, "base64")
+          : null;
+        if (!bytes || bytes.length > MAX_TALLY_XML_BYTES) errorCode = "oversized";
         else try {
-          const bytes = Buffer.from(body.encodedXml, "base64");
-          if (!bytes.length || bytes.length > MAX_XML || bytes.toString("base64") !== body.encodedXml) throw invalid();
-          const decoded = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+          if (!bytes.length || bytes.toString("base64") !== body.encodedXml) throw invalid();
+          const decoded = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+          if (decoded.includes("\0")) throw invalid();
           validateResult(task, decoded);
           xml = decoded;
           sha256 = hash(bytes);

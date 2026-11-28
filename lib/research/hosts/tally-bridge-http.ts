@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { isIP } from "node:net";
+import { MAX_TALLY_XML_BYTES } from "@/lib/bridge/erp/xml";
 import { tallyTaskPayload } from "@/lib/bridge/erp/tally-research-task";
 import { AuthorizationRequired, RateLimited, TransientProviderError, type Credentials } from "../contract";
 import { assertProviderPermitted, liveStatus } from "../gate";
@@ -61,10 +62,10 @@ export function createAuthorizedTallyConnector({ operationalBusinessId, credenti
         const { encodedXml, sha256, ...status } = result;
         if (status.state !== "done") return status;
         const bytes = Buffer.from(encodedXml ?? "", "base64");
-        if (!bytes.length || bytes.length > 2_097_152 || bytes.toString("base64") !== encodedXml
+        if (!bytes.length || bytes.length > MAX_TALLY_XML_BYTES || bytes.toString("base64") !== encodedXml
           || createHash("sha256").update(bytes).digest("hex") !== sha256)
           return { state: "failed", errorCode: "invalid_reply" };
-        return { ...status, xml: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+        return { ...status, xml: new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes) };
       } catch (error) {
         if (error instanceof AuthorizationRequired) return { state: "failed", errorCode: "scope_mismatch" };
         throw error;

@@ -43,7 +43,7 @@ create table bridge_research.jobs (
   dispatched boolean not null default false,
   available_at timestamptz not null default clock_timestamp(),
   expires_at timestamptz not null,
-  reply_xml text check (octet_length(reply_xml) <= 2097152),
+  reply_xml text check (octet_length(reply_xml) <= 2000000),
   reply_sha256 text check (reply_sha256 ~ '^[0-9a-f]{64}$'),
   error_code text,
   unique (grant_id, intent_id, idempotency_key),

@@ -11,10 +11,12 @@ export function scalarText(value: unknown): string | undefined {
   return typeof node["#text"] === "string" ? node["#text"].trim() : undefined;
 }
 
+export const MAX_TALLY_XML_BYTES = 2_000_000;
+
 /** Untrusted local ERP input: bounded, structurally validated, no DTD/entity
  * declarations, no external resolution, and no permissive partial parsing. */
 export function validateTallyXml(xml: string) {
-  if (Buffer.byteLength(xml, "utf8") > 2_000_000 || /<!DOCTYPE|<!ENTITY/i.test(xml)) throw new Error("Unsafe or oversized Tally response");
+  if (Buffer.byteLength(xml, "utf8") > MAX_TALLY_XML_BYTES || /<!DOCTYPE|<!ENTITY/i.test(xml)) throw new Error("Unsafe or oversized Tally response");
   if (XMLValidator.validate(xml) !== true) throw new Error("Incomplete or malformed Tally XML");
 }
 

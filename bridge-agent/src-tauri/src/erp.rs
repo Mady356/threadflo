@@ -186,11 +186,11 @@ async fn local_http_inner(
     match req.send().await {
         Ok(mut res) => {
             let status = res.status().as_u16();
-            const MAX_RESPONSE: usize = 2 * 1024 * 1024;
+            let max_response = if strict_utf8 { 2_000_000 } else { 2 * 1024 * 1024 };
             let mut bytes = Vec::new();
             loop {
                 match res.chunk().await {
-                    Ok(Some(chunk)) if bytes.len() + chunk.len() <= MAX_RESPONSE => bytes.extend_from_slice(&chunk),
+                    Ok(Some(chunk)) if bytes.len() + chunk.len() <= max_response => bytes.extend_from_slice(&chunk),
                     Ok(Some(_)) => return InstructionResult::fail("response_too_large", false, "ERP response exceeds 2 MB; narrow the collection"),
                     Ok(None) => break,
                     Err(_) => return InstructionResult::fail("response_incomplete", false, "ERP response interrupted; reconcile before retrying a write"),
