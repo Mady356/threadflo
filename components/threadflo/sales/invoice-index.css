@@ -33,25 +33,6 @@
 .tf-app .sales-v2-index-search:has(> .tf-icon-action) input {
   padding-right: 48px;
 }
-.tf-app .sales-v2-index-filters {
-  /* V3 2965:33736: three Action V2 instances, selected primary, others secondary. */
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--tf-space-2);
-  margin: var(--tf-space-2) 0 0;
-}
-.tf-app .sales-v2-index-filters button {
-  height: var(--tf-touch);
-  border: 0;
-  border-radius: var(--tf-radius-action);
-  background: var(--tf-primary-soft);
-  font: var(--tf-type-action);
-  padding: 8px 2px;
-  color: var(--tf-ink);
-}
-.tf-app .sales-v2-index-filters [aria-pressed="true"] {
-  background: var(--tf-primary);
-}
 .tf-app .sales-v2-index-count {
   /* Section heading role 2939:397 ("Recent invoices"); the text stays the live count. */
   font: var(--tf-type-section);

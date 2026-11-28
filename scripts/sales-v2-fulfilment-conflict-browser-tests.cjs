@@ -343,7 +343,7 @@ fs.mkdirSync(out, { recursive: true });
       .click();
     const select = page.locator(".sales-v2-piece-task");
     await expect(
-      select.getByRole("heading", { name: "2 of 3 ready pieces selected" }),
+      select.getByRole("heading", { name: "2 of 3 selected" }),
     ).toBeVisible();
     await select
       .locator(".sales-v2-exact-selection")

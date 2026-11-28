@@ -223,17 +223,14 @@ fs.mkdirSync(out, { recursive: true });
     async function shot(name, geometry = true) {
       await page.evaluate(() => document.fonts.ready);
       if (geometry) {
-        assert.equal(
-          (await screen.locator(">header").boundingBox()).height,
-          74,
-        );
+        assert.equal((await screen.locator(">header").boundingBox()).height, 81);
+        const reserve = await screen.locator('.tf-search').count() > 0;
         const dock = await screen.locator(">footer").boundingBox();
-        assert.equal(dock.height, 123);
-        assert.equal(dock.y, page.viewportSize().height - 123);
-        for (const row of await screen
-          .locator(".sales-v2-exact-selection")
-          .all())
-          assert.equal((await row.boundingBox()).height, 79);
+        assert.equal(dock.y + dock.height, page.viewportSize().height);
+        if (!reserve) assert.equal(dock.height, 123);
+        for (const row of await screen.locator(".sales-v2-exact-selection").all()) {
+          assert.equal((await row.boundingBox()).height, reserve ? 61 : 79);
+        }
       }
       assert(
         await page.evaluate(
@@ -248,14 +245,21 @@ fs.mkdirSync(out, { recursive: true });
     }
     await open("default", "Reserve 3 ready pieces");
     await expect(
-      screen.getByRole("heading", { name: "3 of 3 ready pieces selected" }),
+      screen.getByRole("heading", { name: "3 of 3 selected" }),
     ).toBeVisible();
     await shot("F03-native-reserve-three-390");
+    const search = screen.getByRole('textbox', {name: 'Search or scan piece'});
+    await search.fill('TF-001A');
+    await expect(screen.locator('.sales-v2-exact-selection')).toHaveCount(1);
+    await expect(screen.getByRole('heading', {name:'3 of 3 selected'})).toBeVisible();
+    await search.fill('no-such-label');
+    await expect(screen.getByText('No matching pieces in the loaded stock.')).toBeVisible();
+    await search.fill('');
     const first = screen.locator(".sales-v2-exact-selection").first();
     await first.focus();
     await page.keyboard.press("Space");
     await expect(
-      screen.getByRole("heading", { name: "2 of 3 ready pieces selected" }),
+      screen.getByRole("heading", { name: "2 of 3 selected" }),
     ).toBeVisible();
     await page.keyboard.press("Enter");
     await expect(first).toHaveAttribute("aria-pressed", "true");
@@ -264,28 +268,30 @@ fs.mkdirSync(out, { recursive: true });
       .click();
     const dialog = page.getByRole("dialog");
     await expect(
-      dialog.getByRole("heading", { name: "Confirm reservation" }),
+      dialog.getByRole("heading", { name: "Review reservation" }),
     ).toBeVisible();
-    assert.equal((await dialog.boundingBox()).height, 411);
+    assert.equal((await dialog.boundingBox()).height, page.viewportSize().height);
     assert.equal(
       (
         await dialog
           .getByRole("button", { name: "Confirm reservation", exact: true })
           .boundingBox()
       ).height,
-      46,
+      48,
     );
     await shot("F04-native-reservation-review-390");
     assert.equal(requests.length, 0);
     await dialog
-      .getByRole("button", { name: "Review selected barcodes" })
+      .locator("footer").getByRole("button", { name: "Back", exact: true })
       .click();
     await expect(dialog).toHaveCount(0);
     assert.equal(requests.length, 0);
     await screen
       .getByRole("button", { name: "Review reservation", exact: true })
       .click();
+    await expect(dialog).toBeVisible();
     await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
     assert.equal(requests.length, 0);
     await screen
       .getByRole("button", { name: "Review reservation", exact: true })
@@ -322,7 +328,7 @@ fs.mkdirSync(out, { recursive: true });
     await originalA.click();
     await alternative.click();
     await expect(
-      screen.getByRole("heading", { name: "3 of 3 ready pieces selected" }),
+      screen.getByRole("heading", { name: "3 of 3 selected" }),
     ).toBeVisible();
     await expect(originalA).toHaveAttribute("aria-pressed", "false");
     await expect(alternative).toHaveAttribute("aria-pressed", "true");
@@ -330,11 +336,11 @@ fs.mkdirSync(out, { recursive: true });
     await screen
       .getByRole("button", { name: "Review reservation", exact: true })
       .click();
-    await expect(dialog.locator(".sales-v2-reservation-summary")).toContainText(
+    await expect(dialog.locator(".production-task-content")).toContainText(
       "TF-ALTERNATE",
     );
     await expect(
-      dialog.locator(".sales-v2-reservation-summary"),
+      dialog.locator(".production-task-content"),
     ).not.toContainText("TF-001A");
     await dialog
       .getByRole("button", { name: "Confirm reservation", exact: true })
@@ -429,7 +435,7 @@ fs.mkdirSync(out, { recursive: true });
     await expect(lastSource).toHaveAttribute("aria-pressed", "false");
     await lastSource.click();
     await expect(
-      screen.getByRole("heading", { name: "3 of 3 ready pieces selected" }),
+      screen.getByRole("heading", { name: "3 of 3 selected" }),
     ).toBeVisible();
     await shot("F03-paged-explicit-last-source-390");
     const pagedReads = pieceReads.slice(pagedReadStart);
@@ -450,11 +456,11 @@ fs.mkdirSync(out, { recursive: true });
     await screen
       .getByRole("button", { name: "Review reservation", exact: true })
       .click();
-    await expect(dialog.locator(".sales-v2-reservation-summary")).toContainText(
+    await expect(dialog.locator(".production-task-content")).toContainText(
       "TF-PAGED-202",
     );
     await expect(
-      dialog.locator(".sales-v2-reservation-summary"),
+      dialog.locator(".production-task-content"),
     ).not.toContainText("TF-001A");
     await dialog
       .getByRole("button", { name: "Confirm reservation", exact: true })
@@ -506,21 +512,21 @@ fs.mkdirSync(out, { recursive: true });
     await lotQuantity.fill("1");
     await expect(reviewLot).toBeEnabled();
     await expect(
-      screen.getByRole("heading", { name: "2 of 3 ready pieces selected" }),
+      screen.getByRole("heading", { name: "2 of 3 selected" }),
     ).toBeVisible();
     await shot("F03-staged-partial-ready-lot-390", false);
     const beforeLot = requests.length;
     await reviewLot.click();
     await expect(
-      dialog.getByText("2 pieces · ₹1,680", { exact: true }),
+      dialog.getByText("2 pcs · ₹1,680", { exact: true }),
     ).toBeVisible();
-    await expect(dialog.locator(".sales-v2-reservation-summary")).toContainText(
+    await expect(dialog.locator(".production-task-content")).toContainText(
       "TF-LOT-10",
     );
     await shot("F04-staged-partial-ready-lot-390");
     assert.equal(requests.length, beforeLot);
     await dialog
-      .getByRole("button", { name: "Review selected barcodes" })
+      .locator("footer").getByRole("button", { name: "Back", exact: true })
       .click();
     await expect(lotQuantity).toHaveValue("1");
     await screen.getByRole("button", { name: "Back", exact: true }).click();
@@ -626,7 +632,7 @@ fs.mkdirSync(out, { recursive: true });
       .click();
     await shot("F04-short-long-review-320", false);
     await dialog
-      .getByRole("button", { name: "Review selected barcodes" })
+      .locator("footer").getByRole("button", { name: "Back", exact: true })
       .click();
     await page.setViewportSize({ width: 390, height: 844 });
     await open("default", "Reserve 3 ready pieces");

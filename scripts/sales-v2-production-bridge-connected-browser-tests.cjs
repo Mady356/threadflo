@@ -275,12 +275,12 @@ const expect = nativeExpect.configure({ timeout: 30000 });
             .click();
           await page
             .getByRole("textbox", {
-              name: "Agreed rate for this invoice",
+              name: /^Unit rate · GST (inclusive|exclusive)$/,
               exact: true,
             })
             .fill("1050");
           await page
-            .getByRole("button", { name: "Apply invoice rate", exact: true })
+            .getByRole("button", { name: "Apply rate", exact: true })
             .click();
         }
         // The current approved SO checkout uses its existing payment editor,
@@ -294,7 +294,7 @@ const expect = nativeExpect.configure({ timeout: 30000 });
         if (await orderPayment.count()) {
           await orderPayment.click();
           const editor = page.getByRole("dialog", {
-            name: "Payment breakdown",
+            name: "Payment",
             exact: true,
           });
           if (
@@ -304,7 +304,7 @@ const expect = nativeExpect.configure({ timeout: 30000 });
           )
             await editor
               .getByRole("button", {
-                name: "＋ Add another method",
+                name: "+ Add payment method",
                 exact: true,
               })
               .click();
@@ -322,7 +322,7 @@ const expect = nativeExpect.configure({ timeout: 30000 });
               ),
             );
           await editor
-            .getByRole("button", { name: "Save allocations", exact: true })
+            .getByRole("button", { name: "Apply payment", exact: true })
             .click();
         } else
           await page.getByRole("button", { name: "UPI", exact: true }).click();

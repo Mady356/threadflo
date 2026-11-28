@@ -259,8 +259,8 @@ export const canonicalComponents = {
   },
   SalesCheckoutEditors: {
     file: "components/threadflo/sales/SalesCheckoutEditors.tsx",
-    frames: ["2455:7672", "2455:7752", "2455:7834"],
-    rule: "Native578/599/605px shared Sheets with staged transaction-only rate, adjustments and actual receipt allocations. Escape/Close discards unsaved edits. Canonical Back/Close SVGs match the native hashes and dimensions. No invented receiving account, automatic cash receipt or Item Master price mutation; server authorisation and reviewed tax remain independent gates.",
+    frames: ["2956:28434", "2956:28469", "2956:28511"],
+    rule: "Full-screen tasks for staged item rates, bill details and actual payment allocations. Back, Cancel and Escape discard unsaved changes. No invented receiving account, automatic cash receipt or Item Master price mutation; server authorisation and reviewed tax remain independent gates.",
   },
   SalesCustomer: {
     file: "components/threadflo/sales/SalesCustomer.tsx",
@@ -402,7 +402,7 @@ export const canonicalComponents = {
   ExactPieceSelectionRow: {
     file: "components/threadflo/sales/ExactPieceSelectionRow.tsx",
     node: "2471:8954",
-    rule: "Native79px selectable row around its30px visual selection mark. A distinct Figma component, not another Action V2 variant. Grouping is visual only; exact original line identities remain separate in custody commands.",
+    rule: "Reservation uses permanent source labels and a full-screen review. Retained invoice and handover variants use their existing selection rows. Original lot quantities, eligibility and replay are checked for each operation.",
   },
   OrderPhysicalHandover: {
     file: "components/threadflo/sales/OrderPhysicalHandover.tsx",

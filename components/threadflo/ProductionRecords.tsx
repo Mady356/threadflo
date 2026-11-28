@@ -1,11 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { MoreSurface } from "./MoreSurface";
-import { Button, SearchInput } from "./ui";
+import { Button, DirectoryRecord, SearchInput } from "./ui";
 type RecordRow = {
   id: string;
   kind: string;
@@ -101,13 +100,14 @@ function ScopedRecords({ entity }: { entity: string }) {
   }
   const context = `/more/production?${new URLSearchParams({ tab, ...(query ? { q: query } : {}) })}`;
   return (
-    <MoreSurface title="Production records" node="2574:5427">
+    <MoreSurface title="Production records" node={tab === "orders" ? "2965:33537" : tab === "issues" ? "2965:33596" : "2965:33664"}>
+      <div className="more-production-register">
       <SearchInput
         value={query}
         onChange={(value) => change("q", value)}
-        placeholder="Search orders or item codes"
+        placeholder={tab === "orders" ? "Search orders or item codes" : tab === "issues" ? "Search job, worker or item code" : "Search transfers or locations"}
       />
-      <nav className="more-tabs" role="tablist" aria-label="Production records">
+      <nav className="tf-register-filters" role="tablist" aria-label="Production records">
         {(
           [
             ["orders", "Orders"],
@@ -125,13 +125,13 @@ function ScopedRecords({ entity }: { entity: string }) {
           </button>
         ))}
       </nav>
-      <p className="more-caption">
+      <h2 className="production-register-heading">
         {tab === "orders"
           ? "Recent orders"
           : tab === "issues"
-            ? "Issues & receipts"
-            : "Recorded transfers"}
-      </p>
+            ? "Recent job records"
+            : "Recent transfers"}
+      </h2>
       {loading ? <p role="status">Loading records…</p> : null}
       {error ? (
         <p role="alert">
@@ -144,30 +144,16 @@ function ScopedRecords({ entity }: { entity: string }) {
       <div>
         {!error
           ? rows.map((row) => (
-              <Link
-                className="more-record-row"
+              <DirectoryRecord
                 key={`${row.kind}:${row.id}`}
                 href={`${row.href}${row.href.includes("?") ? "&" : "?"}return=${encodeURIComponent(context)}`}
-              >
-                <span>
-                  <strong>
-                    {[row.reference, row.title].filter(Boolean).join(" · ")}
-                  </strong>
-                  <small>
-                    {row.kind === "receipt"
-                      ? "Receipt · "
-                      : row.kind === "issue"
-                        ? "Issue · "
-                        : ""}
-                    {(row.status || "Recorded").replaceAll("_", " ")} ·{" "}
-                    {new Date(row.at).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                    })}
-                  </small>
-                </span>
-                <span aria-hidden="true">›</span>
-              </Link>
+                name={[row.reference, row.title].filter(Boolean).join(" · ")}
+                detail={[
+                  row.kind === "receipt" ? "Receipt" : row.kind === "issue" ? "Issue" : "",
+                  (row.status || "Recorded").replaceAll("_", " "),
+                  new Date(row.at).toLocaleDateString("en-IN", {day: "numeric", month: "short"}),
+                ].filter(Boolean).join(" · ")}
+              />
             ))
           : null}
       </div>
@@ -177,6 +163,7 @@ function ScopedRecords({ entity }: { entity: string }) {
           Load earlier records
         </Button>
       ) : null}
+      </div>
     </MoreSurface>
   );
 }

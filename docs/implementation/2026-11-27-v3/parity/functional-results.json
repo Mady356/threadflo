@@ -312,6 +312,252 @@
     "detail": ""
   },
   {
+    "suite": "test:sales:v2:production-edits",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:production-navigation",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:production:amendments:sequential",
+    "result": "FAIL",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:production:completion-reads",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:records",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:order-link-guards",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:invoice-display",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:collections",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:worklist",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:initial-advance",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:receipt-prices",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:attachments",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:kept-corrections",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:demand-planning",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:order-overview",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:cancellation",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:fulfilment",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:smart-capture",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:capture-v2",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-capture-session",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase2",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase3",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase3b",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase4",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase4:concurrency",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase5",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase5b",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase6",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase6b",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-real-schema",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:smart-capture-migrations",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:living-map",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:living-map-db",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:observability-db",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:communications",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:share",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:sharing-v2",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:integration:operational",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase7:scale",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase7:review-db",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase7-worker-db",
+    "result": "PASS",
+    "scope": "Supplementary local regressions",
+    "detail": ""
+  },
+  {
     "suite": "sales-v2-invoice",
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
@@ -381,7 +627,7 @@
     "suite": "sales-v2-worklist",
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
-    "detail": "PASS 26 native Section 1 plus 36 native Section 2 states, native Sheet geometry/Manrope, cart preservation, staged price/adjustments/payments, tax and stock recovery, Share/no side effects, initial advance staging/lost-response/permission-denied recovery and no uncaught or unexpected console errors. /private/tmp/threadflo-sales-v2-qa/worklist-states"
+    "detail": "PASS 26 native Section 1 plus 36 native Section 2 states, native Sheet geometry/Manrope, cart preservation, staged price/adjustments/payments, tax and stock recovery, Share/no side effects, initial advance staging/lost-response/permission-denied recovery and no uncaught or unexpected console errors. local evidence folder/checkout-current"
   },
   {
     "suite": "sales-v2-delivery",
@@ -460,6 +706,12 @@
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
     "detail": "PASS More browser: navigation/connection thresholds; details/save-cancel/lost-response replay; inline version review and ambiguous aliases; non-mutating godown switching/zero; movement filters; production sources; separate-output journey; permissions/retry; responsive overflow."
+  },
+  {
+    "suite": "purchase-register-authenticated",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated purchase register, three exclusive selections, empty and matching searches, original details and restored search. No purchase writes."
   },
   {
     "suite": "purchase-local-e2e",
@@ -643,9 +895,9 @@
   },
   {
     "suite": "sales-v2-piece-selection",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Local browser with fixture HTTP",
-    "detail": "The old geometry check expects a 74px header. The selector currently renders at 76px and the approved contextual header is 81px."
+    "detail": "PASS native exact selection: 16 captures, F03/F04/F08/F15/F22, default exact selection/deselection/keyboard, explicit alternative source barcode,205-source100/100/5 cursor pages preserve deselection and source identity, changed snapshot retains loaded rows and blocks confirmation until reload, staged partial ready-lot quantity bounds/review/Cancel, staged reservation/Cancel/Escape/confirmation, full-order subset blocked, previously invoiced excluded, unreceived unavailable, receipt-price/actual-unit/location safety, retained original SO draft, short/long layout, lost-response-denial-reload same operation. Browser console collected; only explicitly simulated resource failures allowed. Fictional HTTP is not persistence or lot-splitting proof."
   },
   {
     "suite": "sales-v2-order-invoice",
@@ -673,15 +925,39 @@
   },
   {
     "suite": "purchase-original-viewer-hydration",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Local browser with Supabase",
-    "detail": "The privately stored original returned HTTP 200. Browser image decoding during the source update is not verified."
+    "detail": "PASS original viewer remains open when the actual canonical source snapshot arrives; Back returns to the same Purchase."
   },
   {
     "suite": "sales-v2-exchange",
     "result": "FAIL",
     "scope": "Rendered browser with fixture HTTP",
-    "detail": "The original exchange, stock refusal, settlement, replay and picker cases ran. The strict console check recorded a Next development CSS-preload warning."
+    "detail": "The original exchange, stock refusal, settlement, replay and picker cases ran. The most recent run timed out opening the original exchange link. An earlier complete run recorded a development stylesheet-preload warning in the strict console check."
+  },
+  {
+    "suite": "Production seeded browser states",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "12 seeded Production states reached."
+  },
+  {
+    "suite": "Sales–Production bridge API",
+    "result": "PASS",
+    "scope": "Isolated native PostgreSQL and local application",
+    "detail": "PASS actual HTTP two SOs→one batch PRD→one JI→partial+final JR; five unique real reserved serial pieces retain both original customer allocations, actual receipt lineage, no planning stock movement. Invoice/handover browser continuation pending."
+  },
+  {
+    "suite": "Sales–Production bridge browser",
+    "result": "FAIL",
+    "scope": "Isolated native PostgreSQL and local application",
+    "detail": "No completed passing result."
+  },
+  {
+    "suite": "Order-origin checkout",
+    "result": "FAIL",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "AssertionError [ERR_ASSERTION]: Exact native tax-note gap after the payment card"
   },
   {
     "suite": "Historical stock-security pre-fix reproduction",

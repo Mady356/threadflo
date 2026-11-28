@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   fulfilmentOverview,
   fulfilmentQuantityText,
@@ -13,9 +13,17 @@ import {
   isHeldFulfilmentSelection,
 } from "@/lib/threadflo/sales-fulfilment-selection";
 import type { SalesOrderFulfilmentState } from "@/lib/threadflo/sales-fulfilment";
-import { Button, Sheet, TaskHeader, money } from "../ui";
+import { Button, SearchInput, TaskHeader, money } from "../ui";
 import { ExactPieceSelectionRow } from "./ExactPieceSelectionRow";
 import { OrderInvoiceQuantities } from "./OrderInvoiceQuantities";
+import dynamic from "next/dynamic";
+import { FullScreenTask } from "../FullScreenTask";
+
+const ProductCodeScannerDialog = dynamic(() =>
+  import("@/components/os/ProductCodeScannerDialog").then(
+    (module) => module.ProductCodeScannerDialog,
+  ),
+);
 const quantityWord = (quantity: number) =>
   [
     "zero",
@@ -67,6 +75,8 @@ export function OrderPieceSelection({
   retryPieces?: () => void;
   invoiceFromOrder?: boolean;
 }) {
+  const [query, setQuery] = useState("");
+  const [scanning, setScanning] = useState(false);
   const errorRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (error) {
@@ -125,12 +135,25 @@ export function OrderPieceSelection({
         .filter((l) => !allBilledReady.includes(l) || !later)
         .map((l) => ({ key: l.id, lines: [l] })),
     ],
-    grouped = order.lines
-      .map((l) => ({
-        line: l,
-        choices: entries.filter(([, c]) => c.lineId === l.id),
-      }))
-      .filter((g) => g.choices.length);
+    context = order.reference + " · " + order.customer.name;
+  const sourceDescription = (piece: (typeof holdRows)[number]) =>
+    [
+      piece.name,
+      [piece.colour, piece.size].filter(Boolean).join(" "),
+      locations.find((location) => location.id === piece.location_id)?.name ||
+        "Original recorded godown",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  const term = query.trim().toLocaleLowerCase();
+  const visibleRows = holdRows.filter(
+    (piece) =>
+      !term ||
+      [piece.barcode, sourceDescription(piece)]
+        .join(" ")
+        .toLocaleLowerCase()
+        .includes(term),
+  );
   function toggle(ids: string[], value: FulfilmentSelection) {
     const all = ids.every((id) => Boolean(selected[id])),
       next = { ...selected };
@@ -161,12 +184,12 @@ export function OrderPieceSelection({
     );
   return (
     <div
-      className="sales-v2-fulfilment sales-v2-piece-task"
+      className={`sales-v2-fulfilment sales-v2-piece-task${hold ? " sales-v3-reserve" : ""}`}
       data-figma-node={
         hold
           ? review
-            ? "2470:8641"
-            : "2470:8603"
+            ? "2957:29073"
+            : "2957:29013"
           : later
             ? "2470:9325"
             : heldInvoice
@@ -184,6 +207,7 @@ export function OrderPieceSelection({
               ? "Invoice remaining pieces"
               : "Invoice from Sales Order"
         }
+        context={context}
         backIcon="invoice-wholesale"
         disabled={busy}
         onBack={back}
@@ -204,20 +228,27 @@ export function OrderPieceSelection({
             ) : null}
           </p>
         ) : null}
-        <div className="sales-v2-piece-context">
-          <strong>
-            {order.reference} · {order.customer.name}
-          </strong>
-          <small>
-            {hold
-              ? "Reserve exact ready pieces"
-              : later
-                ? `${order.reference} · after ${references}`
-                : state.preference === "together"
-                  ? "Combined invoice · deliver together"
-                  : "Partial delivery · invoice now"}
-          </small>
-        </div>
+        {hold ? (
+          <SearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder="Search or scan piece"
+            scanLabel="Scan piece label"
+            onScan={() => setScanning(true)}
+          />
+        ) : (
+          <div className="sales-v2-piece-context">
+            <small>
+              {hold
+                ? "Reserve exact ready pieces"
+                : later
+                  ? `${order.reference} · after ${references}`
+                  : state.preference === "together"
+                    ? "Combined invoice · deliver together"
+                    : "Partial delivery · invoice now"}
+            </small>
+          </div>
+        )}
         <h2>
           {quantityLabel} of{" "}
           {v.pieceOnly
@@ -231,35 +262,29 @@ export function OrderPieceSelection({
               : later
                 ? v.remainingLabel
                 : v.orderedLabel}
-          {v.pieceOnly
-            ? hold
-              ? " ready pieces"
-              : later
-                ? " open pieces"
-                : " pieces"
-            : ""}{" "}
+          {v.pieceOnly ? (hold ? "" : later ? " open pieces" : " pieces") : ""}{" "}
           selected
         </h2>
-        <p className="sales-v2-piece-caption">
-          {hold
-            ? "Hold saleable stock for combined delivery."
-            : later
+        {!hold && (
+          <p className="sales-v2-piece-caption">
+            {later
               ? `${v.invoiced} already invoiced · ${v.handed === null ? "handover not verified" : `${v.handed} handed over`}`
               : heldInvoice
                 ? `The ${quantityWord(count)} exact held pieces remain reserved until invoice issue.`
                 : state.preference === "together"
                   ? "All ready and matched · no earlier invoices."
                   : "Customer allows separate delivery."}
-        </p>
+          </p>
+        )}
         <div className="sales-v2-piece-list">
           {hold
-            ? holdRows.map((p) => (
+            ? visibleRows.map((p) => (
                 <div key={p.id}>
                   <ExactPieceSelectionRow
                     key={p.id}
                     selected={Boolean(selected[p.id])}
                     disabled={locked}
-                    title={`${p.name} · ${p.barcode || "Original lot"}`}
+                    title={p.barcode || "Original lot"}
                     amount={
                       p.retailPreset === undefined || p.retailPreset === null
                         ? "Price pending"
@@ -270,8 +295,8 @@ export function OrderPieceSelection({
                                 p.quantity),
                           )
                     }
-                    description={`${[p.colour, p.size].filter(Boolean).join(" ")} · ${locations.find((l) => l.id === p.location_id)?.name || "Original recorded godown"}`}
-                    status="Available · eligible"
+                    description={sourceDescription(p)}
+                    status=""
                     onClick={() => toggle([p.id], candidates)}
                   />
                   {p.quantity > 1 && selected[p.id] ? (
@@ -429,6 +454,9 @@ export function OrderPieceSelection({
                 );
               })}
         </div>
+        {hold && term && !visibleRows.length && (
+          <p role="status">No matching pieces in the loaded stock.</p>
+        )}
         {loading ? <p role="status">Checking original order stock…</p> : null}
         {more && loadMore ? (
           <Button disabled={loading || busy} onClick={loadMore}>
@@ -444,7 +472,7 @@ export function OrderPieceSelection({
         ) : null}
         <aside className="sales-v2-piece-safety">
           {hold
-            ? "Reservation keeps pieces unavailable to other customers. No invoice or sale deduction is created."
+            ? "Reservation holds availability for this order. No invoice or physical handover is created."
             : later
               ? `${references} stays immutable. This invoice links only remaining open quantities.`
               : heldInvoice
@@ -466,73 +494,91 @@ export function OrderPieceSelection({
         >
           {hold ? "Review reservation" : "Continue to checkout"}
         </Button>
-        <small>
-          {hold
-            ? "Recheck exact barcodes before confirming."
-            : later
+        {!hold && (
+          <small>
+            {later
               ? "Never allocate the same advance twice."
               : heldInvoice
                 ? `The ${quantityWord(v.remaining - count)} custom pieces are not invoiced yet.`
                 : "Recheck exact stock, HSN/GST and price at issue."}
-        </small>
+          </small>
+        )}
       </footer>
-      {review && hold ? (
-        <div className="sales-v2-delivery-sheet sales-v2-reservation-review">
-          <Sheet
-            title="Confirm reservation"
-            paused={busy}
-            onClose={() => setReview(false)}
-            closeIconSrc="/approved/icons/fulfilment-close.svg"
-            initialFocus="container"
-          >
-            <p className="sales-v2-reservation-caption">
-              This holds {quantityLabel} verified pieces specifically for{" "}
-              {order.reference}.
-            </p>
-            <div className="sales-v2-reservation-summary">
-              <strong>
-                {quantityLabel} pieces · {money(quote)}
-              </strong>
-              {grouped.map((g, n) => {
-                const text = `${g.line.name} ${g.choices.map(([id]) => state.pieces.find((p) => p.id === id)?.barcode || "Original lot").join(", ")}`;
-                return n === 0 ? (
-                  <p key={g.line.id}>{text}</p>
-                ) : (
-                  <small key={g.line.id}>
-                    {text} ·{" "}
-                    {locations.find(
-                      (l) =>
-                        l.id ===
-                        state.pieces.find((p) => p.id === g.choices[0][0])
-                          ?.location_id,
-                    )?.name || "Recorded godown"}
+      {scanning && (
+        <ProductCodeScannerDialog
+          open
+          title="Scan piece label"
+          onClose={() => setScanning(false)}
+          onScanValue={async (value) => {
+            setQuery(value);
+            setScanning(false);
+            return true;
+          }}
+        />
+      )}
+      {hold && review && (
+        <FullScreenTask
+          title="Review reservation"
+          context={context}
+          node="2957:29073"
+          onBack={() => setReview(false)}
+          locked={busy}
+          className="sales-v3-reserve-review"
+          footer={
+            <>
+              <Button
+                variant="primary"
+                loading={busy}
+                disabled={locked || !valid}
+                onClick={confirm}
+              >
+                Confirm reservation
+              </Button>
+              <Button disabled={busy} onClick={() => setReview(false)}>
+                Back
+              </Button>
+            </>
+          }
+        >
+          <h2>Pieces to hold</h2>
+          {holdRows
+            .filter((piece) => selected[piece.id])
+            .map((piece) => {
+              const choice = selected[piece.id];
+              const line = order.lines.find(
+                (item) => item.id === choice.lineId,
+              );
+              return (
+                <div className="sales-v3-held-source" key={piece.id}>
+                  <strong>{piece.barcode || "Original lot"}</strong>
+                  <span>
+                    {line?.estimatedRate == null
+                      ? "Price pending"
+                      : money(choice.quantity * line.estimatedRate)}
+                  </span>
+                  <small>
+                    {sourceDescription(piece)}
+                    {piece.quantity > 1 && line
+                      ? " · " + choice.quantity + " " + line.unit
+                      : ""}
                   </small>
-                );
-              })}
-            </div>
-            <p className="sales-v2-reservation-safety">
-              Reservation reduces available stock but does not create a sale,
-              invoice or physical handover.
-            </p>
-            <Button
-              variant="primary"
-              loading={busy}
-              disabled={locked || !valid}
-              onClick={confirm}
-            >
-              Confirm reservation
-            </Button>
-            <Button
-              variant="navigation"
-              className="tf-native-outline"
-              disabled={busy}
-              onClick={() => setReview(false)}
-            >
-              Review selected barcodes
-            </Button>
-          </Sheet>
-        </div>
-      ) : null}
+                </div>
+              );
+            })}
+          <div className="sales-edit-summary">
+            <span>Total</span>
+            <span>
+              {quantityLabel}
+              {v.pieceOnly ? " pcs" : ""} · {money(quote)}
+            </span>
+          </div>
+          <p className="sales-edit-note">
+            Reserved pieces become unavailable to other customers. No invoice is
+            created.
+          </p>
+          {error && <p role="alert">{error}</p>}
+        </FullScreenTask>
+      )}
     </div>
   );
 }

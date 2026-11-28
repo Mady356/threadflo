@@ -414,12 +414,12 @@ fs.mkdirSync(out, { recursive: true });
     );
     await page.locator(".tf-order-checkout-new-payment").click();
     const paymentEditor = page.getByRole("dialog", {
-      name: "Payment breakdown",
+      name: "Payment",
     });
     await expect(paymentEditor).toBeVisible();
     await paymentEditor.getByLabel("Payment method 1").selectOption("Cash");
     await paymentEditor
-      .getByRole("button", { name: "Save allocations", exact: true })
+      .getByRole("button", { name: "Apply payment", exact: true })
       .click();
     await expect(page.locator(".tf-order-checkout-new-payment")).toContainText(
       "New payment · Cash",

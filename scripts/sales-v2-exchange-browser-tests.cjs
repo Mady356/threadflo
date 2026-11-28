@@ -620,7 +620,7 @@ function activeRecord(visit, revision = visit.revision) {
       if (/^X\d\d$/.test(name) && measurements[name].footer) {
         assert.equal(
           measurements[name].header.height,
-          80, // 554:164 with its context line: 16 + 28 + 4 + 17 + 14 + 1px border
+          81, // Canonical contextual header instance 2959:30306.
           name + " V3 shared task header 554:164",
         );
         assert.equal(
@@ -726,11 +726,17 @@ function activeRecord(visit, revision = visit.revision) {
       await page
         .getByRole("button", { name: "Choose replacement", exact: true })
         .click();
-      await expect(page.locator(".tf-exchange-tile")).toHaveCount(2);
+      await expect(page.locator(".tf-exchange-piece-row")).toHaveCount(2);
+      const useReplacement = page.getByRole("button", { name: "Use replacement", exact: true });
+      await expect(useReplacement).toBeDisabled();
+      const firstReplacement = page.getByRole("button", { name: /^Cotton kurta/ });
+      await firstReplacement.click();
+      await expect(firstReplacement).toHaveAttribute("aria-pressed", "true");
+      await expect(useReplacement).toBeEnabled();
       await capture("X05");
       stockMode = "empty";
       await page
-        .getByRole("button", { name: "+ Select Festive kurta", exact: true })
+        .getByRole("button", { name: /^Festive kurta/ })
         .click();
       await expect(page.locator('.tf-exchange [role="alert"]')).toContainText(
         "no longer available",
@@ -738,8 +744,7 @@ function activeRecord(visit, revision = visit.revision) {
       await capture("X18");
       await expect(
         page.getByRole("button", {
-          name: "+ Select Festive kurta",
-          exact: true,
+          name: /^Festive kurta/,
         }),
       ).toBeDisabled();
       await open(makeVisit({ replacement: true }));
@@ -774,7 +779,7 @@ function activeRecord(visit, revision = visit.revision) {
       await expect(
         page.getByRole("textbox", { name: "Search replacement products" }),
       ).toHaveValue("Cotton kurta");
-      await expect(page.locator(".tf-exchange-tile")).toHaveCount(1);
+      await expect(page.locator(".tf-exchange-piece-row")).toHaveCount(1);
       await capture("X25");
       await open(makeVisit({ held: true, replacement: true }));
       await capture("X15");
@@ -806,8 +811,9 @@ function activeRecord(visit, revision = visit.revision) {
         .getByRole("button", { name: "Choose replacement", exact: true })
         .click();
       await page
-        .getByRole("button", { name: "+ Select Cotton kurta", exact: true })
+        .getByRole("button", { name: /^Cotton kurta/ })
         .click();
+      await page.getByRole("button", { name: "Use replacement" }).click();
       await expect(page.locator('.tf-exchange [role="alert"]')).toContainText(
         "approved tax",
       );
@@ -1022,9 +1028,9 @@ function activeRecord(visit, revision = visit.revision) {
     ).toBeVisible();
     await capture("replacement-empty-search");
     await search.fill("Cotton kurta");
-    await expect(page.locator(".tf-exchange-tile")).toHaveCount(1);
+    await expect(page.locator(".tf-exchange-piece-row")).toHaveCount(1);
     await page.getByRole("button", { name: /Check availability/ }).click();
-    await expect(page.locator(".tf-exchange-tile")).toHaveCount(1);
+    await expect(page.locator(".tf-exchange-piece-row")).toHaveCount(1);
     await page
       .getByRole("button", { name: "Scan replacement label", exact: true })
       .click();

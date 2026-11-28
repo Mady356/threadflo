@@ -38,7 +38,7 @@ export function ExactPieceSelectionRow({
       <strong>{title}</strong>
       <b>{amount}</b>
       <span className="sales-v2-exact-description">{description}</span>
-      <small>{status}</small>
+      {status && <small>{status}</small>}
     </button>
   );
 }

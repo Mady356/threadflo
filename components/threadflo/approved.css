@@ -62,6 +62,8 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-prototype-purchase .tf-tertiary-action > span { justify-content:flex-start; min-width:0; height:auto; min-height:36px; padding:6px 11px; background:transparent; }
 .tf-task-identity > p { margin:0; font:400 12px/17px var(--tf-font); color:var(--tf-muted); overflow-wrap:anywhere; }
 .tf-app .tf-task-header { display: flex; align-items: center; gap: 10px; min-height: var(--tf-task-header-height); padding: 16px var(--tf-gutter) 14px 16px; flex: none; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); }
+/* The context line uses the 81px header instance on the V3 operational boards. */
+.tf-app .tf-task-header:has(> .tf-task-context-title) { min-height: 81px; }
 .tf-directory-list { display: flex; flex-direction: column; width: 100%; }
 .tf-app .tf-directory-row { display: flex; align-items: center; gap: var(--tf-space-2); width: 100%; min-height: 61px; padding: var(--tf-space-2) 0; border: 0; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); color: var(--tf-ink); text-align: left; text-decoration: none; }
 .tf-directory-identity { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -113,15 +115,12 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .sales-v2-order-options-footer .tf-button:not(.tf-primary){font:400 12px/18px var(--tf-font);border-radius:12px}
 .tf-app.tf-approved .sales-v2-product-footer .tf-button{height:48px;min-height:44px;font:500 13px/18px var(--tf-font)}
 .tf-app.tf-approved .sales-v2 .sv-footer>.tf-button{height:46px;min-height:44px}
-.tf-app.tf-approved .sales-v2-checkout-editor .tf-sheet>.tf-primary{min-height:48px;height:48px;font:500 13px/18px var(--tf-font)}
 .tf-app.tf-approved .sales-v2-customer-sheet .tf-primary{min-height:48px;height:48px;font:500 13px/18px var(--tf-font)}
 /* T05 2548:13347 / T10 2548:13486: canonical primary home-dock instance. */
 .tf-app .sales-v2-orders-footer .tf-button { height:46px; min-height:46px; }
 .tf-app.tf-approved .sales-v2-sell-customer .sell-customer-footer>.tf-primary{min-height:48px;height:48px;font:500 13px/18px var(--tf-font)}
 .tf-app.tf-approved .sales-v2-added > .tf-button{height:44px;min-height:44px;padding:8px 6px;border-radius:10px;font:400 12px/18px var(--tf-font)}
 .tf-app.tf-approved .sales-v2-review .wf-action-bar>.tf-button{height:48px;min-height:48px;font:500 13px/18px var(--tf-font)}
-.tf-app.tf-approved .sales-v2-breakdown-editor .tf-sheet-head h2{font:600 20px/28px var(--tf-font)}
-.tf-app.tf-approved .sales-v2-breakdown-editor .sales-v2-add-payment{height:44px;min-height:44px;font:500 12px/24px var(--tf-font);border-radius:10px;padding:8px 12px}
 .tf-app.tf-approved .tf-top h1,.tf-app.tf-approved .pr-flow-header h2{font:600 18px/26px var(--tf-font)}
 .tf-app.tf-approved .tf-safe-top{height:env(safe-area-inset-top,0px)}
 .tf-app.tf-approved .ph-home{background:#faf8fa}
@@ -740,6 +739,7 @@ body:has(.tf-approved){background:#f6f4f2}
   font: 500 13px/18px var(--tf-font);
 }
 /* production-home.css:72 */
+.purchase-return-mode > .tf-button,
 .production-receive-entry > .tf-button {
   width: var(--tf-context-action-width);
   height: var(--tf-touch);
@@ -788,4 +788,29 @@ body:has(.tf-approved){background:#f6f4f2}
 .production-transfer-review > .production-task-dock > .tf-button {
   min-height: 44px;
   height: 44px;
+}
+
+.tf-app .tf-register-filters {
+  /* V3 2965:33736: three Action V2 instances, selected primary, others secondary. */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tf-space-2);
+  margin: var(--tf-space-2) 0 0;
+}
+.tf-app .tf-register-filters button {
+  height: var(--tf-touch);
+  border: 0;
+  border-radius: var(--tf-radius-action);
+  background: var(--tf-primary-soft);
+  font: var(--tf-type-action);
+  padding: 8px 2px;
+  color: var(--tf-ink);
+}
+.tf-app .tf-register-filters :is([aria-pressed="true"], [aria-selected="true"]) {
+  background: var(--tf-primary);
+}
+
+.tf-app.tf-approved .production-home-selecting .tf-primary:disabled,
+.tf-app.tf-approved .purchase-workspace .ph-continue-return:disabled {
+  background: var(--tf-primary); color: var(--tf-muted); border: 0; opacity: .45;
 }

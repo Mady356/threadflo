@@ -1111,3 +1111,10 @@
 .more-extraction svg { width:100%; min-height:0; height:44px; display:block; overflow:hidden; }
 .more-extraction-swatches { display:flex; justify-content:center; gap:4px; padding:4px; }
 .more-extraction-swatches span { width:14px; height:14px; border-radius:50%; border:1px solid var(--tf-border); }
+
+.tf-app .more-body:has(> .more-production-register) { padding-top: var(--tf-space-2); }
+.tf-app .more-production-register .tf-register-filters { width: 100%; }
+.tf-app .more-production-register .production-register-heading {
+  margin: 12px 0 0; font: var(--tf-type-section);
+}
+.tf-app .more-production-register .tf-directory-row { min-height: 69px; }

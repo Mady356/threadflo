@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+export const localReview={email:'owner@purchase.threadflo.test',password:'LocalPurchaseReview-2026!'};
+
 const v3 = process.env.PURCHASE_LOCAL_TARGET === "v3";
 const root = fileURLToPath(new URL("../", import.meta.url));
 

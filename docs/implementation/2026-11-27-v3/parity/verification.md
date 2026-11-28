@@ -8,6 +8,32 @@ The local acceptance branch continues the work at `04d7d276` through `e974eabc`.
 
 The worktree has its own installed dependencies, browser binaries and Next build directories. The Supabase project is `threadflo-v3-parity-1128`. Its API and database listen on `127.0.0.1:55721` and `127.0.0.1:55722`. The authenticated app listens on `127.0.0.1:3218`. Browser tests that intercept API responses use a second app on `127.0.0.1:3192`. Each project has its own data. Credentials and session storage belong in the ignored local workspace.
 
+The active local settings come from the committed `supabase/config.toml` and migrations. A second worktree needs a distinct project name, free ports, and a separate install. For this checkout, prepare the ignored copy before starting the local Supabase CLI. This snippet refuses to overwrite an existing local configuration.
+
+```sh
+npm ci
+export PLAYWRIGHT_BROWSERS_PATH=.threadflo-local/v3-browsers
+npx playwright install chromium
+mkdir -p .threadflo-local/v3-supabase/supabase .threadflo-local/v3-auth
+chmod 700 .threadflo-local/v3-auth
+python3 - <<'LOCAL'
+from pathlib import Path
+from shutil import copytree
+import re
+
+source = Path("supabase")
+target = Path(".threadflo-local/v3-supabase/supabase")
+config = (source / "config.toml").read_text()
+config = re.sub(r'^project_id = ".*?"', 'project_id = "threadflo-v3-parity-1128"', config, count=1, flags=re.M)
+config = config.replace("5542", "5572").replace("127.0.0.1:3195", "127.0.0.1:3218")
+with (target / "config.toml").open("x") as file:
+    file.write(config)
+copytree(source / "migrations", target / "migrations")
+LOCAL
+```
+
+The CLI starts Auth, PostgREST, Storage, Kong and PostgreSQL using the copied configuration. In this run the local Docker network bound the gateway and database to loopback. Verify the Docker host bindings after startup before seeding. The two servers and the test scripts use the addresses above.
+
 The repository's real-auth provisioning script creates two fictional businesses and a branch-limited Sales account. Its `rls` and `ui` stages exercise GoTrue sessions, PostgREST visibility, anonymous reads and member navigation. Run the following from this worktree once its isolated Supabase project has started. A fresh worktree needs its own dependency install and browser installation. Obtain the status file with `supabase status -o json --workdir .threadflo-local/v3-supabase` and store it at the shown path with mode 0600. Run provision once on an empty test project.
 
 ```sh
@@ -29,6 +55,8 @@ node scripts/v3-authenticated-parity.cjs http://127.0.0.1:3218 .threadflo-local/
 node scripts/verify-v3-parity.mjs
 ```
 
+The authenticated Purchase register test also uses the ordinary owner login and reads eight real worklist/selector states plus the More register and source detail. Run `node --import tsx scripts/purchase-register-authenticated-e2e.ts .threadflo-local/v3-results/purchase-register` after provisioning a populated fictional Purchase tenant. The separate original-viewer regression obtained a real GoTrue session for that owner and verified that the private image decoded after the canonical snapshot arrived.
+
 For the original Purchase acceptance scripts, set `PURCHASE_LOCAL_TARGET=v3` and point `SUPABASE_LOCAL_CLI` to the installed Supabase CLI JavaScript entry point. The test guard verifies the origins, database name and ports. Purchase data lives in a separate fictional business on the same loopback stack.
 
 ## Reading the evidence
@@ -39,6 +67,8 @@ For the original Purchase acceptance scripts, set `PURCHASE_LOCAL_TARGET=v3` and
 - The 20-piece Purchase run verified 16 physical pieces on the initial receipt, four on the later receipt, a single accounting posting, exact replay, two returned pieces and the corresponding credit. Original source bytes were checked against the uploaded private files.
 - The Sales invoice register retains the Outstanding filter, search, paging, source navigation and recovery. Healthy states have a single results heading. Both catalogue feedback buttons remain available.
 - Historical assertion suites can refer to superseded frames or components. Their failures are included in the functional results. A passing suite that uses fixture records establishes only the behaviors it actually exercises.
+
+The Sales worklist and checkout suite reached all 62 catalogue and checkout states it tracks. It verified the current full-screen price, bill and payment editors, short-screen actions, decimal editing, cancellation and explicit application. The reservation suite exercised exact and alternate pieces, paginated inventory, partial lots and lost responses across 16 captures. Both use fixture HTTP. The connected Sales and Production API run exercised two orders through a production plan, issue and two receipts in a separate PostgreSQL fixture.
 
 ## Bridge and external capabilities
 

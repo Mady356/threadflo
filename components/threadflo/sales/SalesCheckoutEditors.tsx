@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Button, Sheet, money } from "../ui";
+import { Button, money } from "../ui";
 import {
   paymentAllocation,
   visitTotals,
   type SalesVisit,
   type SalePayment,
 } from "@/lib/threadflo/sales-visit";
+import { FullScreenTask } from "../FullScreenTask";
+import { checkoutItemTotals } from "@/lib/threadflo/sales-cart";
 import { number, type VoucherLine } from "@/lib/threadflo/voucher-config";
 const amountValid = (v: string) =>
   v.trim() !== "" &&
@@ -112,85 +114,71 @@ export function CheckoutRateEditor({
   close,
   update,
 }: Shared & { lines: VoucherLine[]; canOverride: boolean }) {
-  const line = lines[0],
-    [rate, setRate] = useState(String(line.rate)),
-    qty = lines.reduce((n, l) => n + number(l.qty), 0),
-    preset = typeof line.presetRate === "number" ? line.presetRate : null,
-    valid = amountValid(rate),
-    difference = preset === null ? null : (preset - Number(rate)) * qty;
+  const line = lines[0];
+  const [rate, setRate] = useState(String(line.rate));
+  const qty = lines.reduce((sum, item) => sum + number(item.qty), 0);
+  const valid = amountValid(rate);
+  const tax = visit.document.h.tax_inclusive ? "inclusive" : "exclusive";
+  function apply() {
+    const ids = new Set(lines.map((item) => item.id));
+    update((v) => {
+      delete v.document.taxSnapshot;
+      for (const item of v.document.lines) {
+        if (!ids.has(item.id)) continue;
+        item.rate = Number(rate);
+        item.priceOverridden = true;
+        item.priceKnown = true;
+      }
+    });
+    close();
+  }
   return (
-    <div
-      className="sales-v2-checkout-editor sales-v2-rate-editor"
-      data-figma-node="2455:7672"
+    <FullScreenTask
+      title="Edit item price"
+      context={[line.name, line.variant].filter(Boolean).join(" · ")}
+      node="2956:28434"
+      className="sales-v2-checkout-editor"
+      onBack={close}
+      locked={busy}
+      footer={
+        <>
+          <Button
+            variant="primary"
+            disabled={busy || !canOverride || !valid}
+            onClick={apply}
+          >
+            Apply rate
+          </Button>
+          <Button disabled={busy} onClick={close}>
+            Cancel
+          </Button>
+        </>
+      }
     >
-      <Sheet
-        title="Edit item price"
-        onClose={close}
-        paused={busy}
-        initialFocus="container"
-      >
-        <p className="sales-v2-editor-subtitle">
-          {[line.name, line.variant, `${qty} ${line.unit}`]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
-        <div className="sales-v2-editor-field">
-          <span>Preset selling rate (GST incl.)</span>
-          <strong>
-            {preset === null
-              ? "Not recorded"
-              : `${money(preset)} / ${line.unit === "pcs" ? "piece" : line.unit}`}
-          </strong>
-        </div>
-        <AmountField
-          label="Agreed rate for this invoice"
-          value={rate}
-          change={setRate}
-          disabled={busy || !canOverride}
-          suffix={`/ ${line.unit === "pcs" ? "piece" : line.unit}`}
-        />
-        <div className="sales-v2-editor-notice">
-          <span>Only this transaction is changing.</span>
-          <small>Item Master and receipt prices remain intact.</small>
-        </div>
-        <div className="sales-v2-editor-result">
-          <strong>
-            {qty} {line.unit === "pcs" ? "pieces" : line.unit} ×{" "}
-            {valid ? money(Number(rate)) : "—"}
-          </strong>
-          <strong>{valid ? money(qty * Number(rate)) : "—"}</strong>
-        </div>
-        <p className="sales-v2-editor-difference">
-          {difference === null
-            ? "Original preset price is not recorded."
-            : difference === 0
-              ? "Same as preset for this line"
-              : `${money(Math.abs(difference))} ${difference > 0 ? "less" : "more"} than preset for this line`}
-        </p>
-        {!canOverride ? (
-          <p role="alert">A manager must approve a transaction price change.</p>
-        ) : null}
-        <Button
-          variant="primary"
-          disabled={busy || !canOverride || !valid}
-          onClick={() => {
-            const ids = new Set(lines.map((l) => l.id));
-            update((v) => {
-              delete v.document.taxSnapshot;
-              for (const l of v.document.lines)
-                if (ids.has(l.id)) {
-                  l.rate = Number(rate);
-                  l.priceOverridden = true;
-                  l.priceKnown = true;
-                }
-            });
-            close();
-          }}
-        >
-          Apply invoice rate
-        </Button>
-      </Sheet>
-    </div>
+      <div className="sales-edit-item">
+        <strong>{line.name}</strong>
+        <small>
+          {qty} {line.unit} ·{" "}
+          {typeof line.presetRate === "number"
+            ? `preset rate ${money(line.presetRate)}`
+            : "Original preset price is not recorded."}
+        </small>
+      </div>
+      <AmountField
+        label={`Unit rate · GST ${tax}`}
+        value={rate}
+        change={setRate}
+        disabled={busy || !canOverride}
+      />
+      <div className="sales-edit-summary">
+        <span>Line amount</span>
+        <span>{valid ? money(qty * Number(rate)) : "—"}</span>
+      </div>
+      <p className="sales-edit-note">Price changes apply to this sale only.</p>
+      {!canOverride && (
+        <p role="alert">A manager must approve a transaction price change.</p>
+      )}
+    </FullScreenTask>
   );
 }
 export function CheckoutAdjustments({
@@ -200,111 +188,110 @@ export function CheckoutAdjustments({
   close,
   update,
 }: Shared & { canOverride: boolean }) {
-  const keys = ["discount_ch", "freight", "packing", "other_ch"] as const,
-    [values, setValues] = useState(
-      () =>
-        Object.fromEntries(
-          keys.map((k) => [k, String(number(visit.document.h[k]))]),
-        ) as Record<(typeof keys)[number], string>,
-    ),
-    [expanded, setExpanded] = useState<"freight" | "other" | null>(null);
+  const keys = ["discount_ch", "freight", "packing", "other_ch"] as const;
+  const [values, setValues] = useState(
+    () =>
+      Object.fromEntries(
+        keys.map((key) => [key, String(number(visit.document.h[key]))]),
+      ) as Record<(typeof keys)[number], string>,
+  );
   const draft = structuredClone(visit);
   delete draft.document.taxSnapshot;
-  for (const k of keys) draft.document.h[k] = Number(values[k]);
-  const totals = visitTotals(draft),
-    valid = keys.every((k) => amountValid(values[k])) && totals.net >= 0;
+  for (const key of keys) draft.document.h[key] = Number(values[key]);
+  const totals = visitTotals(draft);
+  const valid =
+    keys.every((key) => amountValid(values[key])) && totals.net >= 0;
+  const tax = visit.document.h.tax_inclusive ? "inclusive" : "exclusive";
+  const change = (key: (typeof keys)[number], value: string) =>
+    setValues((previous) => ({ ...previous, [key]: value }));
+  function apply() {
+    update((v) => {
+      delete v.document.taxSnapshot;
+      for (const key of keys) v.document.h[key] = Number(values[key]);
+    });
+    close();
+  }
   return (
-    <div
-      className="sales-v2-checkout-editor sales-v2-adjustments-editor"
-      data-figma-node="2455:7752"
+    <FullScreenTask
+      title="Bill details"
+      context={`${visit.document.h.sale_type || "Retail"} · ${visit.document.h.customer_name || "Walk-in"}`}
+      node="2956:28469"
+      className="sales-v2-checkout-editor"
+      onBack={close}
+      locked={busy}
+      footer={
+        <>
+          <Button
+            variant="primary"
+            disabled={busy || !canOverride || !valid}
+            onClick={apply}
+          >
+            Apply changes
+          </Button>
+          <Button disabled={busy} onClick={close}>
+            Cancel
+          </Button>
+        </>
+      }
     >
-      <Sheet
-        title="Discount & charges"
-        onClose={close}
-        paused={busy}
-        initialFocus="container"
-      >
-        <p className="sales-v2-editor-subtitle">Checkout adjustments only</p>
-        <AmountField
-          label="Bill discount (amount)"
-          value={values.discount_ch}
-          change={(v) => setValues({ ...values, discount_ch: v })}
-          disabled={busy || !canOverride}
-        />
-        <div className="sales-v2-editor-charges">
-          <h3>Additional charges</h3>
-          <button
-            type="button"
-            disabled={busy || !canOverride}
-            onClick={() =>
-              setExpanded(expanded === "freight" ? null : "freight")
+      <div className="sales-edit-summary">
+        <span>Items · GST {tax}</span>
+        <span>{money(checkoutItemTotals(visit).items)}</span>
+      </div>
+      <AmountField
+        label="Bill discount"
+        value={values.discount_ch}
+        change={(value) => change("discount_ch", value)}
+        disabled={busy || !canOverride}
+      />
+      <details className="sales-edit-charges">
+        <summary>
+          <small>Other charges</small>
+          {money(
+            number(values.freight) +
+              number(values.packing) +
+              number(values.other_ch),
+          )}
+        </summary>
+        {(["freight", "packing", "other_ch"] as const).map((key) => (
+          <AmountField
+            key={key}
+            label={
+              {
+                freight: "Delivery / freight amount",
+                packing: "Packing amount",
+                other_ch: "Other charge amount",
+              }[key]
             }
-          >
-            <span>Delivery / freight</span>
-            <span>{money(Number(values.freight))} ＋</span>
-          </button>
-          <button
-            type="button"
+            value={values[key]}
+            change={(value) => change(key, value)}
             disabled={busy || !canOverride}
-            onClick={() => setExpanded(expanded === "other" ? null : "other")}
-          >
-            <span>Packing / alteration / other</span>
-            <span>
-              {Number(values.packing) + Number(values.other_ch) > 0
-                ? money(Number(values.packing) + Number(values.other_ch))
-                : "Add"}{" "}
-              ›
-            </span>
-          </button>
-        </div>
-        {expanded ? (
-          <div className="sales-v2-editor-charge-fields">
-            {(expanded === "freight"
-              ? ["freight"]
-              : ["packing", "other_ch"]
-            ).map((k) => (
-              <AmountField
-                key={k}
-                label={
-                  k === "freight"
-                    ? "Delivery / freight amount"
-                    : k === "packing"
-                      ? "Packing amount"
-                      : "Other charge amount"
-                }
-                value={values[k as keyof typeof values]}
-                change={(v) => setValues({ ...values, [k]: v })}
-                disabled={busy || !canOverride}
-              />
-            ))}
+          />
+        ))}
+        <p className="sales-edit-note">
+          Each new charge needs a tax classification.
+        </p>
+      </details>
+      <div className="sales-edit-summary">
+        <span>Total · GST {tax}</span>
+        <span>{valid ? money(totals.net) : "Review amounts"}</span>
+      </div>
+      <details className="sales-edit-tax">
+        <summary>
+          <strong>GST breakdown</strong>
+          <small>View tax details</small>
+        </summary>
+        {(["cgst", "sgst", "igst"] as const).map((key) => (
+          <div className="sales-edit-summary" key={key}>
+            <span>{key.toUpperCase()}</span>
+            <span>{valid ? money(totals[key]) : "—"}</span>
           </div>
-        ) : null}
-        <div className="sales-v2-editor-notice">
-          <span>Each new charge needs a tax classification.</span>
-          <small>GST is not determined by Retail/Wholesale.</small>
-        </div>
-        <div className="sales-v2-editor-result">
-          <strong>Adjusted invoice total</strong>
-          <strong>{valid ? money(totals.net) : "Review amounts"}</strong>
-        </div>
-        {!canOverride ? (
-          <p role="alert">A manager must approve discounts and charges.</p>
-        ) : null}
-        <Button
-          variant="primary"
-          disabled={busy || !canOverride || !valid}
-          onClick={() => {
-            update((v) => {
-              delete v.document.taxSnapshot;
-              for (const k of keys) v.document.h[k] = Number(values[k]);
-            });
-            close();
-          }}
-        >
-          Save adjustments
-        </Button>
-      </Sheet>
-    </div>
+        ))}
+      </details>
+      {!canOverride && (
+        <p role="alert">A manager must approve discounts and charges.</p>
+      )}
+    </FullScreenTask>
   );
 }
 export function CheckoutPaymentBreakdown({
@@ -325,7 +312,7 @@ export function CheckoutPaymentBreakdown({
       new Date(due).toISOString().slice(0, 10) === due);
   const dueLabel =
     due && dueValid
-      ? `Due ${new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(due + "T00:00:00Z"))}`
+      ? `${new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(due + "T00:00:00Z"))}`
       : due
         ? "Review due date"
         : "Choose due date";
@@ -351,117 +338,121 @@ export function CheckoutPaymentBreakdown({
       }),
     );
   return (
-    <div
-      className="sales-v2-checkout-editor sales-v2-breakdown-editor"
-      data-figma-node="2455:7834"
+    <FullScreenTask
+      title="Payment"
+      context={`Total ${money(total)}`}
+      node="2956:28511"
+      className="sales-v2-checkout-editor"
+      onBack={close}
+      locked={busy}
+      footer={
+        <>
+          <Button
+            variant="primary"
+            disabled={busy || !allocation || Boolean(error) || !dueValid}
+            onClick={() => {
+              update((v) => {
+                v.payments = payments;
+                v.document.h.due_date = due;
+              });
+              close();
+            }}
+          >
+            Apply payment
+          </Button>
+          <Button disabled={busy} onClick={close}>
+            Cancel
+          </Button>
+        </>
+      }
     >
-      <Sheet
-        title="Payment breakdown"
-        onClose={close}
-        paused={busy}
-        initialFocus="container"
-      >
-        <p className="sales-v2-editor-subtitle">
-          Total invoice · {money(total)}
-        </p>
-        <div className="sales-v2-breakdown-methods">
-          {payments.map((p, i) => (
-            <div className="sales-v2-breakdown-method" key={p.id}>
-              <select
-                aria-label={`Payment method ${i + 1}`}
-                disabled={busy}
-                value={p.mode}
-                onChange={(e) =>
-                  e.target.value === "remove"
-                    ? setPayments((old) => old.filter((_, n) => n !== i))
-                    : change(i, (p) => {
-                        p.mode = e.target.value as SalePayment["mode"];
-                      })
-                }
-              >
-                {["UPI", "Bank transfer", "Cash", "Card"].map((m) => (
-                  <option key={m}>{m}</option>
-                ))}
-                <option value="remove">Remove method</option>
-              </select>
-              <CurrencyInput
-                label={`Amount received ${i + 1}`}
-                value={String(p.amount || "")}
-                disabled={busy}
-                change={(value) =>
-                  change(i, (p) => {
-                    p.amount = Number(value);
-                  })
-                }
-              />
-              <input
-                aria-label={`Payment reference ${i + 1}`}
-                maxLength={200}
-                disabled={busy}
-                value={p.reference || ""}
-                placeholder="Reference optional"
-                onChange={(e) =>
-                  change(i, (p) => {
-                    p.reference = e.target.value;
-                  })
-                }
-              />
-            </div>
-          ))}
-        </div>
-        <div className="sales-v2-breakdown-credit">
-          <div>
-            <strong>Credit / outstanding</strong>
-            <strong>
-              {allocation ? money(allocation.remaining) : "Review amounts"}
-            </strong>
-          </div>
-          <label>
-            <span>{dueLabel}</span>
-            <input
-              type="date"
-              aria-label="Credit due date"
-              value={dueValid ? due : ""}
+      <h2>Received</h2>
+      <div className="sales-v2-breakdown-methods">
+        {payments.map((p, i) => (
+          <div className="sales-v2-breakdown-method" key={p.id}>
+            <select
+              aria-label={`Payment method ${i + 1}`}
               disabled={busy}
-              onChange={(e) => setDue(e.target.value)}
+              value={p.mode}
+              onChange={(e) =>
+                e.target.value === "remove"
+                  ? setPayments((old) => old.filter((_, n) => n !== i))
+                  : change(i, (p) => {
+                      p.mode = e.target.value as SalePayment["mode"];
+                    })
+              }
+            >
+              {["UPI", "Bank transfer", "Cash", "Card"].map((m) => (
+                <option key={m}>{m}</option>
+              ))}
+              <option value="remove">Remove method</option>
+            </select>
+            <CurrencyInput
+              label={`Amount received ${i + 1}`}
+              value={String(p.amount || "")}
+              disabled={busy}
+              change={(value) =>
+                change(i, (p) => {
+                  p.amount = Number(value);
+                })
+              }
             />
-          </label>
-        </div>
-        <Button
-          variant="navigation"
-          className="tf-native-outline sales-v2-add-payment"
-          disabled={busy || payments.length >= 4}
-          onClick={() => {
-            const mode = (
-              ["UPI", "Bank transfer", "Cash", "Card"] as const
-            ).find((mode) => !payments.some((p) => p.mode === mode));
-            if (mode)
-              setPayments([
-                ...payments,
-                { id: crypto.randomUUID(), mode, amount: 0 },
-              ]);
-          }}
-        >
-          ＋ Add another method
-        </Button>
-        <p className="sales-v2-breakdown-note">
-          Receipt allocations must add up with credit to {money(total)}.
-        </p>
-        {error ? <p role="alert">{error}</p> : null}
-        <Button
-          variant="primary"
-          disabled={busy || !allocation || Boolean(error) || !dueValid}
-          onClick={() => {
-            update((v) => {
-              v.payments = payments;
-              v.document.h.due_date = due;
-            });
-            close();
-          }}
-        >
-          Save allocations
-        </Button>
-      </Sheet>
-    </div>
+            <input
+              aria-label={`Payment reference ${i + 1}`}
+              maxLength={200}
+              disabled={busy}
+              value={p.reference || ""}
+              placeholder="Reference optional"
+              onChange={(e) =>
+                change(i, (p) => {
+                  p.reference = e.target.value;
+                })
+              }
+            />
+          </div>
+        ))}
+      </div>
+      <Button
+        variant="navigation"
+        className="sales-v2-add-payment"
+        disabled={busy || payments.length >= 4}
+        onClick={() => {
+          const mode = (["UPI", "Bank transfer", "Cash", "Card"] as const).find(
+            (mode) => !payments.some((p) => p.mode === mode),
+          );
+          if (mode)
+            setPayments([
+              ...payments,
+              { id: crypto.randomUUID(), mode, amount: 0 },
+            ]);
+        }}
+      >
+        + Add payment method
+      </Button>
+      <div className="sales-edit-summary">
+        <span>Total received</span>
+        <span>{allocation ? money(allocation.paid) : "Review amounts"}</span>
+      </div>
+      <h2>Credit</h2>
+      <div className="sales-edit-summary">
+        <span>Outstanding</span>
+        <span>
+          {allocation ? money(allocation.remaining) : "Review amounts"}
+        </span>
+      </div>
+      <label className="sales-edit-due">
+        <small>Due date</small>
+        <span>{dueLabel}</span>
+        <input
+          type="date"
+          aria-label="Credit due date"
+          value={dueValid ? due : ""}
+          disabled={busy}
+          onChange={(e) => setDue(e.target.value)}
+        />
+      </label>
+      <p className="sales-edit-note">Record only money actually received.</p>
+      {error && <p role="alert">{error}</p>}
+    </FullScreenTask>
   );
 }

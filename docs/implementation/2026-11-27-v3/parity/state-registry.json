@@ -11,9 +11,9 @@
       "BLOCKED": 25
     },
     "Sales": {
-      "PARTIAL": 75,
-      "BLOCKED": 62,
-      "FAIL": 19
+      "PARTIAL": 94,
+      "BLOCKED": 46,
+      "FAIL": 16
     },
     "More": {
       "PARTIAL": 124,
@@ -38,18 +38,10 @@
         {
           "file": "actual/2931-22227-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "authenticated",
+          "suite": "purchase-register-authenticated",
           "route": "/purchase",
-          "observation": {
-            "headings": [
-              "Purchase",
-              "Draft purchases"
-            ],
-            "alerts": [],
-            "errors": [],
-            "horizontalOverflow": 0
-          },
-          "sha256": "da5f2a54b5432b5cfb84f75fd7cbb964ae162a2a196557019c89b4b7efd70917"
+          "observation": "Populated drafts for the fictional Purchase owner.",
+          "sha256": "17438f9e57bf9a14a7844c82f3e35f12b34033f906716c440562c8cc663d2a14"
         },
         {
           "file": "actual/2931-22227-fixture.png",
@@ -60,7 +52,7 @@
           "sha256": "0a832dc9073de6f096acd009bc179c23dcadd827db0bc9c1453c6540cb39217e"
         }
       ],
-      "discrepancy": "The rendered Purchase home has the V3 search, section heading and contextual return action. The live business has a different set of drafts. Row-level content and the device presentation still need comparison with representative data."
+      "discrepancy": "Populated drafts for the fictional Purchase owner. The local authenticated owner exercised the register using genuine saved purchases. Its supplier and invoice data differ from the Figma example."
     },
     {
       "module": "Purchase",
@@ -73,6 +65,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26457",
       "actual": [
         {
+          "file": "actual/2947-26457-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "purchase-register-authenticated",
+          "route": "/purchase",
+          "observation": "Search finds the actual supplier on a saved draft.",
+          "sha256": "3d8e5263b45f2cd9afa79f2b1eb521ff978a5032459153089c7715960979d7a1"
+        },
+        {
           "file": "actual/2947-26457-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "purchase",
@@ -81,7 +81,7 @@
           "sha256": "350df361f1a86410e96276a54ddfb78879df1afabcb4987cb40951c60d4ee158"
         }
       ],
-      "discrepancy": "The rendered Purchase home has the V3 search, section heading and contextual return action. The live business has a different set of drafts. Row-level content and the device presentation still need comparison with representative data."
+      "discrepancy": "Search finds the actual supplier on a saved draft. The local authenticated owner exercised the register using genuine saved purchases. Its supplier and invoice data differ from the Figma example."
     },
     {
       "module": "Purchase",
@@ -94,6 +94,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26489",
       "actual": [
         {
+          "file": "actual/2947-26489-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "purchase-register-authenticated",
+          "route": "/purchase",
+          "observation": "Zero matching drafts.",
+          "sha256": "ec348e006fc79ce901a165b9f17eb3d42cf51670eff2e5047f8afc5eb1aa8bae"
+        },
+        {
           "file": "actual/2947-26489-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "purchase",
@@ -102,7 +110,7 @@
           "sha256": "c60e21ce256fe043194419245e1a8f84c97203ea8240d37fa0edbfef7f4cfe26"
         }
       ],
-      "discrepancy": "The rendered Purchase home has the V3 search, section heading and contextual return action. The live business has a different set of drafts. Row-level content and the device presentation still need comparison with representative data."
+      "discrepancy": "Zero matching drafts. The local authenticated owner exercised the register using genuine saved purchases. Its supplier and invoice data differ from the Figma example."
     },
     {
       "module": "Purchase",
@@ -115,6 +123,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26521",
       "actual": [
         {
+          "file": "actual/2947-26521-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "purchase-register-authenticated",
+          "route": "/purchase",
+          "observation": "Three or more recorded purchases. No purchase selected.",
+          "sha256": "5ff72edbd43bb37c99a909acc42ffa2962d2ff8a3c6f21a34ee21b8887698f9f"
+        },
+        {
           "file": "actual/2947-26521-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "purchase",
@@ -123,7 +139,7 @@
           "sha256": "a807549aa7b798cee7fbf12de43129e5208b5d00de51a0e64afb4fe33b5d8564"
         }
       ],
-      "discrepancy": "The return-selector interaction and read-only cancellation were exercised with fixture invoices. Matching the precise approved search and selection in a populated authenticated business remains open."
+      "discrepancy": "Three or more recorded purchases. No purchase selected. The local authenticated owner exercised the register using genuine saved purchases. Its supplier and invoice data differ from the Figma example."
     },
     {
       "module": "Purchase",
@@ -136,6 +152,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26536",
       "actual": [
         {
+          "file": "actual/2947-26536-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "purchase-register-authenticated",
+          "route": "/purchase",
+          "observation": "Only recorded purchase 1 is selected. Continue is enabled.",
+          "sha256": "709c49dbeb5901b2cb107d2a0b5555d8ee5a61e28351290cf65d9afdc9019940"
+        },
+        {
           "file": "actual/2947-26536-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "purchase",
@@ -144,7 +168,7 @@
           "sha256": "42e3f64189657435673cee37a5baa31ff477f4d94286661ed5b4cfbe9cf26a98"
         }
       ],
-      "discrepancy": "The return-selector interaction and read-only cancellation were exercised with fixture invoices. Matching the precise approved search and selection in a populated authenticated business remains open."
+      "discrepancy": "Only recorded purchase 1 is selected. Continue is enabled. The local authenticated owner exercised the register using genuine saved purchases. Its supplier and invoice data differ from the Figma example."
     },
     {
       "module": "Purchase",
@@ -157,6 +181,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26551",
       "actual": [
         {
+          "file": "actual/2947-26551-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "purchase-register-authenticated",
+          "route": "/purchase",
+          "observation": "Only recorded purchase 2 is selected. Continue is enabled.",
+          "sha256": "fad197b61cfc8665ef29a2c4a8885c2f1f5bc55578774c701a34927a5dc995f2"
+        },
+        {
           "file": "actual/2947-26551-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "purchase",
@@ -165,7 +197,7 @@
           "sha256": "4b9d1b0c0eb67ea257006fae5c01121c68abdf49680dc722c739b156e8487ed1"
         }
       ],
-      "discrepancy": "The return-selector interaction and read-only cancellation were exercised with fixture invoices. Matching the precise approved search and selection in a populated authenticated business remains open."
+      "discrepancy": "Only recorded purchase 2 is selected. Continue is enabled. The local authenticated owner exercised the register using genuine saved purchases. Its supplier and invoice data differ from the Figma example."
     },
     {
       "module": "Purchase",
@@ -178,6 +210,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22299",
       "actual": [
         {
+          "file": "actual/2931-22299-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "purchase-register-authenticated",
+          "route": "/purchase",
+          "observation": "Only recorded purchase 3 is selected. Continue is enabled.",
+          "sha256": "eaeec35a58cf7e4692c212c2fb7c127ba80887727b5f7a33e89473bb48017e98"
+        },
+        {
           "file": "actual/2931-22299-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "purchase",
@@ -186,7 +226,7 @@
           "sha256": "79178576b8d6b16868438bb6d2982e134afb408c401ade7a967480e0895285fb"
         }
       ],
-      "discrepancy": "The return-selector interaction and read-only cancellation were exercised with fixture invoices. Matching the precise approved search and selection in a populated authenticated business remains open."
+      "discrepancy": "Only recorded purchase 3 is selected. Continue is enabled. The local authenticated owner exercised the register using genuine saved purchases. Its supplier and invoice data differ from the Figma example."
     },
     {
       "module": "Purchase",
@@ -199,6 +239,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26566",
       "actual": [
         {
+          "file": "actual/2947-26566-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "purchase-register-authenticated",
+          "route": "/purchase",
+          "observation": "No eligible records match the search. Continue is disabled.",
+          "sha256": "22f0fee2dd58f63daa980de385883c8bc53700546667840eaaaa6cc486dd688a"
+        },
+        {
           "file": "actual/2947-26566-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "purchase",
@@ -207,7 +255,7 @@
           "sha256": "bff7fe5304a281994e6c4e7e44853ea64161635c51750f05fc27d4adb410501d"
         }
       ],
-      "discrepancy": "The return-selector interaction and read-only cancellation were exercised with fixture invoices. Matching the precise approved search and selection in a populated authenticated business remains open."
+      "discrepancy": "No eligible records match the search. Continue is disabled. The local authenticated owner exercised the register using genuine saved purchases. Its supplier and invoice data differ from the Figma example."
     },
     {
       "module": "Purchase",
@@ -383,10 +431,10 @@
         {
           "file": "actual/2931-22443-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-fullstack",
-          "route": "/purchase/purchase-entry?draft=59deebdc-9164-4e59-91b9-37e2cee20a9a",
+          "suite": "purchase-updated",
+          "route": "/purchase/purchase-entry?draft=e836f437-e64f-4e96-845b-fdf40c1f99e1",
           "observation": "P10 · New supplier",
-          "sha256": "58dce4ba603d72efd6c40f054aa5ca4f810bc25a5d458ed0cb9f62acae359d55"
+          "sha256": "0ecbe8095f006e432368bdd31c9da8b5b06632b9332a41074f1e483004b2b702"
         }
       ],
       "discrepancy": "The operational purchase editor or chooser still groups fields in bordered cards. The approved screen uses separate full-width rows and different control spacing."
@@ -508,10 +556,10 @@
         {
           "file": "actual/2947-26612-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-fullstack",
-          "route": "/purchase/purchase-entry?draft=8cb2eed8-2183-412c-9d24-ccb076baa4f7",
+          "suite": "purchase-updated",
+          "route": "/purchase/purchase-entry?draft=92929dfd-2e50-41ce-ae10-e6580286b093",
           "observation": "P10M · New supplier · from manual purchase · PROPOSED",
-          "sha256": "98ad9f45d71ff8eb499f839d565e2b42b039c49bffb9e7541d703a2a5f930650"
+          "sha256": "915ecea0cf5eb07bbd13780525e038eaf27a7b6cf91edafc34c2b213079106eb"
         }
       ],
       "discrepancy": "The operational purchase editor or chooser still groups fields in bordered cards. The approved screen uses separate full-width rows and different control spacing."
@@ -550,10 +598,10 @@
         {
           "file": "actual/2947-26725-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-fullstack",
-          "route": "/purchase/purchase-entry?draft=8cb2eed8-2183-412c-9d24-ccb076baa4f7",
+          "suite": "purchase-updated",
+          "route": "/purchase/purchase-entry?draft=92929dfd-2e50-41ce-ae10-e6580286b093",
           "observation": "P08M4 · Manual Purchase · newly created supplier selected · PROPOSED",
-          "sha256": "dd6c21eebc676f81ebfea5e736e6877ef62f5e90a7671116eeb0c2ed7e1234b3"
+          "sha256": "79480261a453d9e0bad201baedd92ade16cb78bc08627c72972a4880dcb47897"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -706,9 +754,8 @@
         {
           "file": "actual/2873-91714-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-twenty",
-          "route": "/r/cea5d1ef-7112-4256-a913-23f5848c1426",
-          "observation": "R09 · Original supplier invoice · full-screen viewer",
+          "suite": "purchase-original-viewer-hydration",
+          "observation": "Confirmed original private image visible after canonical snapshot hydration.",
           "sha256": "a48bb8f42a79d6ec948118d38eb91e3903f2fb8c3ba543e4877b237a851a0ec4"
         },
         {
@@ -720,7 +767,7 @@
           "sha256": "a04f85eaa8150d36c81477da3a8d3b3cd2c8e22eb9168c0659b8e31b2bca3a09"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The authenticated fictional owner opened the original private invoice before the real canonical response arrived. Its first page decoded and Back returned to the same recorded purchase without a business write. The document content and navigation styling differ from the example."
     },
     {
       "module": "Purchase",
@@ -1082,10 +1129,10 @@
         {
           "file": "actual/2877-32484-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-fullstack",
-          "route": "/purchase/purchase-entry?draft=8cb2eed8-2183-412c-9d24-ccb076baa4f7",
+          "suite": "purchase-updated",
+          "route": "/purchase/purchase-entry?draft=92929dfd-2e50-41ce-ae10-e6580286b093",
           "observation": "P39 · Receiving location",
-          "sha256": "09fde8460c8e3bf7fbd7c3fb1b1746979361ea18b286b430a0b9c841c369b9f3"
+          "sha256": "7488e0cf8f3d30ff1de8c5ad32d4f7e336adf78a0d731f1f9578aa83c4a42396"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -1399,10 +1446,10 @@
         {
           "file": "actual/2873-91792-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-fullstack",
-          "route": "/more/purchases/a7fd00ea-86da-4b04-b646-16b77c5cdf88?event=e63550a8-eee8-4d88-937a-10bb05b2dea2&kind=adjustment",
+          "suite": "purchase-updated",
+          "route": "/more/purchases/3e87ef93-c7f9-4b9f-9299-63ea6d268b13?event=a86887f7-4c20-4e4a-bfc0-5e80a6198388&kind=adjustment",
           "observation": "P33 · Purchase amount adjustment",
-          "sha256": "eb3a3874be27a725d4e28ebcca65887ca3a04c03512e11ae4c721c2958d82655"
+          "sha256": "663710ce93ad9020e14bbec7a4be0694b9fcc91d7b91b596d4070448f45aba6d"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -1957,10 +2004,10 @@
         {
           "file": "actual/2873-91880-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-fullstack",
-          "route": "/purchase/purchase-returns?purchase=a7fe54c8-374d-4b0e-96f2-aef778264b59&mode=return",
+          "suite": "purchase-updated",
+          "route": "/purchase/purchase-returns?purchase=2b3c63b0-79ae-459d-b84f-13bfe3a16dc7&mode=return",
           "observation": "R05Q · Kalpnaa purchase · choose return items · contextual",
-          "sha256": "eb1dcbec2152588ded6617400c567da593ced320fe5d058f12ba4f06d501ffdf"
+          "sha256": "7c23346489fa44576eb15b977591d3550b1d3c93714f99a0e92a913f599d847e"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -1978,10 +2025,10 @@
         {
           "file": "actual/2873-91888-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-fullstack",
-          "route": "/purchase/purchase-returns?purchase=281ac106-cd33-428a-a1bc-4542bc1f3090&mode=return",
+          "suite": "purchase-updated",
+          "route": "/purchase/purchase-returns?purchase=297b2905-79a1-4c69-ad2b-114af9b9a198&mode=return",
           "observation": "R05M · Meera purchase · choose return items · contextual",
-          "sha256": "61eb342b49bd6f7d3b6c8c0deba028d3df0ab8de3e9bb99733e3d735df193faf"
+          "sha256": "c4892c939f4035f3dd07fbbc86d5fa032ccb4925847db642c6314dad7896fada"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -1999,10 +2046,10 @@
         {
           "file": "actual/2873-91896-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-fullstack",
-          "route": "/purchase/purchase-returns?purchase=a7fe54c8-374d-4b0e-96f2-aef778264b59&mode=return",
+          "suite": "purchase-updated",
+          "route": "/purchase/purchase-returns?purchase=2b3c63b0-79ae-459d-b84f-13bfe3a16dc7&mode=return",
           "observation": "R08Q · Scan Kalpnaa purchase item · empty example",
-          "sha256": "2c3143c8b10fda821fa5e4aaf5da6aa8e41943e8a97b9e10a940f0b4681e6b5a"
+          "sha256": "a5dc62e355df4dfbfab1dd178b823e20c6ff2d6421b6e6d5c9fa2561871fd4c9"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -2020,10 +2067,10 @@
         {
           "file": "actual/2873-91907-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-fullstack",
-          "route": "/purchase/purchase-returns?purchase=281ac106-cd33-428a-a1bc-4542bc1f3090&mode=return",
+          "suite": "purchase-updated",
+          "route": "/purchase/purchase-returns?purchase=297b2905-79a1-4c69-ad2b-114af9b9a198&mode=return",
           "observation": "R08M · Scan Meera purchase item · empty example",
-          "sha256": "b18867db4aa24fec562dd140e16ea9df83d88ab9b07a31fc3cb85e8c93322a3f"
+          "sha256": "eddc7236c69cebcbdd44b97ee4d9be724e9e9eb48347ab270f2e2cb4e3f9def9"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -3942,7 +3989,7 @@
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28434",
       "state": "02.08 · Edit wholesale rate",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2956-28434.png",
       "referenceSha256": "5fd11e421b3e75c6aaaf17a7650d672a55c7cc31477d922e77964c4df28acf0f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28434",
@@ -3950,19 +3997,20 @@
         {
           "file": "actual/2956-28434-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales worklist-states",
-          "observation": "C07",
-          "sha256": "4bda837730082f26dfca3fb8297ec6664406a8c68a415bccd46d09bf5c709d0c"
+          "suite": "Sales V3 checkout",
+          "route": "/sales",
+          "observation": "Full-screen task opened from a real checkout route with fixture HTTP.",
+          "sha256": "a94aea7cda1895587101969192c8e12cf757c1145dbfe44fb73af25f0e214092"
         }
       ],
-      "discrepancy": "The rendered editor or review uses a sheet or grouped checkout surface. The approved state uses a full-screen task with a top Back control and a persistent bottom action."
+      "discrepancy": "The task now fills the viewport and preserves the canonical header, form sections, staged Apply and Cancel actions. Browser tests verified edits, decimal entry, escape, cancellation and payment allocations. The archived run uses fixture HTTP. Optional payment references and actual tax treatments depend on saved records."
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28469",
       "state": "02.09 · Discounts and charges",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2956-28469.png",
       "referenceSha256": "d4783d1b93b409e4d1a91f74afb02efc3724ea20df630b30bf784c9989320e5b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28469",
@@ -3970,19 +4018,20 @@
         {
           "file": "actual/2956-28469-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales worklist-states",
-          "observation": "C08",
-          "sha256": "a79648f2563de37b930f1984f140083531ffce9a75406107f23003bc56e2d00b"
+          "suite": "Sales V3 checkout",
+          "route": "/sales",
+          "observation": "Full-screen task opened from a real checkout route with fixture HTTP.",
+          "sha256": "f06ded891202cf63f903b367218ed5e960817ad8f5442895cf6e98d6f62ba03e"
         }
       ],
-      "discrepancy": "The rendered editor or review uses a sheet or grouped checkout surface. The approved state uses a full-screen task with a top Back control and a persistent bottom action."
+      "discrepancy": "The task now fills the viewport and preserves the canonical header, form sections, staged Apply and Cancel actions. Browser tests verified edits, decimal entry, escape, cancellation and payment allocations. The archived run uses fixture HTTP. Optional payment references and actual tax treatments depend on saved records."
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28511",
       "state": "02.10 · Split payment and credit",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2956-28511.png",
       "referenceSha256": "133d99bed227d8a98665f25a672981fbecbfb5126efe448ecd30301233b8b089",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28511",
@@ -3990,12 +4039,13 @@
         {
           "file": "actual/2956-28511-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales worklist-states",
-          "observation": "C09",
-          "sha256": "05b76faff176be608ea989638efd0093b451eb572c9b03ace3d396aa595d2ab8"
+          "suite": "Sales V3 checkout",
+          "route": "/sales",
+          "observation": "Full-screen task opened from a real checkout route with fixture HTTP.",
+          "sha256": "df7b25118b74692d80543ec81a1fe58e87663b4898bad06dda27cc42bc10c3fd"
         }
       ],
-      "discrepancy": "The rendered editor or review uses a sheet or grouped checkout surface. The approved state uses a full-screen task with a top Back control and a persistent bottom action."
+      "discrepancy": "The task now fills the viewport and preserves the canonical header, form sections, staged Apply and Cancel actions. Browser tests verified edits, decimal entry, escape, cancellation and payment allocations. The archived run uses fixture HTTP. Optional payment references and actual tax treatments depend on saved records."
     },
     {
       "module": "Sales",
@@ -4426,24 +4476,40 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29013",
       "state": "03.16 · Select exact pieces to reserve",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-29013.png",
       "referenceSha256": "b67e580474dee0c4886b8f1f2992a4509456b5621579043b8c705e92f43ba68e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29013",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-29013-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales piece-selection",
+          "observation": "F03",
+          "sha256": "17a946e633614cd07f6f4a496968155eb80e6ab114824e8b38635cd8eaeae693"
+        }
+      ],
+      "discrepancy": "The selector has working search and scan entry, individual permanent piece labels and a review footer. The full-screen review lists each selected stock source. Chromium exercised selection, alternate pieces, paging and partial source lots using fixture HTTP. Authenticated stock-source evidence remains open."
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29073",
       "state": "03.17 · Review reservation",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-29073.png",
       "referenceSha256": "41afb21da1bd14b165fdd6d844554630ab2cae6f1bfa77cdcf99226540218bdc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29073",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-29073-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales piece-selection",
+          "observation": "F04",
+          "sha256": "4aa41125f2a5946302138b4cdffa180e1bcf3610ecb6abe77ccb75e58f79370b"
+        }
+      ],
+      "discrepancy": "The selector has working search and scan entry, individual permanent piece labels and a review footer. The full-screen review lists each selected stock source. Chromium exercised selection, alternate pieces, paging and partial source lots using fixture HTTP. Authenticated stock-source evidence remains open."
     },
     {
       "module": "Sales",
@@ -4490,12 +4556,20 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29254",
       "state": "03.20 · Select all five for invoice",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-29254.png",
       "referenceSha256": "bc4b892db044ed7f45c339b0094875f17b1973be9a327d2f0c0f125201888425",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29254",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-29254-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales piece-selection",
+          "observation": "F08",
+          "sha256": "fce9a751cb8d281f8c7b5abd3283a53df4dff0c77f385b6846bd5c803c6b8d15"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
@@ -4662,12 +4736,20 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32251",
       "state": "03.31 · First partial invoice · select pieces",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2960-32251.png",
       "referenceSha256": "2f44b38a22b2c883ba8b438a81dadf2e751c210fe4f7500fba5f3249a4763340",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32251",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2960-32251-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales piece-selection",
+          "observation": "F15",
+          "sha256": "6a49d42dd3b704af94cc0ecd37ac837dd82c169075a680d9de03af89efb0d73b"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
@@ -4730,12 +4812,20 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32523",
       "state": "03.36 · Final partial invoice · select pieces",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2960-32523.png",
       "referenceSha256": "e2c4af8981e14936f4f376025db59abe868af90890e5669c8cd8778d0d52ccbb",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32523",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2960-32523-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales piece-selection",
+          "observation": "F22",
+          "sha256": "13f3829e5a1708a4a689f114597bb8193b54e0c79870b37640ffb75e00663c12"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
@@ -4892,7 +4982,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales minimal-returns",
           "observation": "M02",
-          "sha256": "2e69424fe133cf77f61fc9a780632e98716f32ecbf442355ab9e373b8bc1baac"
+          "sha256": "300d096cb887089c553e585bf12c51ce29ae4b17b06ff1c29bb2562d6799a7c5"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -4902,108 +4992,180 @@
       "family": "Returns, exchanges and store credit",
       "node": "2959:29590",
       "state": "04.02 · Return · condition not set",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-29590.png",
       "referenceSha256": "9af7f5eec92e19cb8414cd21eb353376f6420847701ec365f82fac4c23a9c4f8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29590",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-29590-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales minimal-returns",
+          "observation": "M09",
+          "sha256": "d2bc63b4286d448ec84ef3b08f9f81415113c5c1dc401ee0d90a6e5321359551"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29641",
       "state": "04.03 · Return · saleable · refund due",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-29641.png",
       "referenceSha256": "35b0bb8f5bc25b0aae13748fe5802a19dc1efbbd56764a2bf508c60a2b585e23",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29641",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-29641-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales minimal-returns",
+          "observation": "M03",
+          "sha256": "2a53df51b9149ec8fa24704116a0cb95966fa023d4e1850821ca89c957341612"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29703",
       "state": "04.04 · Return · not saleable · QC hold",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-29703.png",
       "referenceSha256": "5e0dcab2318ee50deb0c688480bd5073c767560966439228142b3db512012eaa",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29703",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-29703-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales minimal-returns",
+          "observation": "M04",
+          "sha256": "8ffaeca1c5ed72353d56d242ebb23acbdc1e1fe060c175e688dfa7095c74c7c9"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29768",
       "state": "04.05 · Return settlement",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-29768.png",
       "referenceSha256": "1c4f69c9a9a084dcc3c06768bf22d0ce92ee054d49d01e65f54695e689c32eb6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29768",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-29768-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales minimal-returns",
+          "observation": "SC05",
+          "sha256": "77190c0c26cd071a2ad6982a605a2ea517d63a44be402405911eac14162e9dfd"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29815",
       "state": "04.06 · Refund method",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-29815.png",
       "referenceSha256": "1dddb28e27104f051ce1d9c97e441cc23dfbe40ec7feda1869639c79e6941d0a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29815",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-29815-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales minimal-returns",
+          "observation": "M10",
+          "sha256": "644edbc0d8acf753903d8e5a76d13288aa024cce5c767bf96428c131e28f15d4"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29866",
       "state": "04.07 · Return · UPI refund",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-29866.png",
       "referenceSha256": "83da6bbc479b8206a2efa89e0e3e162725c967edbd7f46fd8910814f012fa6d8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29866",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-29866-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales minimal-returns",
+          "observation": "M13",
+          "sha256": "aa5c484123d8ba3cd5983240978563946b52d91767d86b382a877f6ade494815"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29931",
       "state": "04.08 · Review return · refund due",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-29931.png",
       "referenceSha256": "a1c3705ef2b2ada769636b74dab6781b5bbf5b0ce15426698823f14bb83cfd67",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29931",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-29931-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales minimal-returns",
+          "observation": "M05",
+          "sha256": "3c8f9b05f4f45670e508a19cd3bf72b1cfb8da890153e22b2897620fab61ff10"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29984",
       "state": "04.09 · Review return · QC hold",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-29984.png",
       "referenceSha256": "5e8b35d8c2542727f6a7832ab787615d3415294b0195ebf40eb76fba1616e677",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29984",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-29984-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales minimal-returns",
+          "observation": "M06",
+          "sha256": "94ed8906fa084553507e4b09042cc3261fb7456fb8cfcb338e5a57ac0df14253"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30040",
       "state": "04.10 · Review return · refund paid",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-30040.png",
       "referenceSha256": "8da02841b9c33b7cf7cd8f3c282448afea0dbea9731de1327dad052e959976fe",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30040",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-30040-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales minimal-returns",
+          "observation": "M19",
+          "sha256": "cd731b2375e836c20d666196c92e26f6dab323c6ef1a9cbf4ab4e933c78d9598"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
@@ -5076,7 +5238,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales exchange",
           "observation": "X05",
-          "sha256": "bb30f9e9e5a5e46923a4f8c2e365d7ffb302ea23406ab36fead8656a804e1a17"
+          "sha256": "6deb95a8f7415927ba60b0b1f067f516f203bc9cd013837bb5562ded08e715c2"
         }
       ],
       "discrepancy": "The picker now renders divided selection rows, price, verified stock lookup, Use replacement and Cancel. Multiple physical labels require an explicit piece choice. The test uses fixture catalogue and stock responses."
@@ -5206,24 +5368,40 @@
       "family": "Returns, exchanges and store credit",
       "node": "2959:30726",
       "state": "04.22 · Return · issue store credit",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-30726.png",
       "referenceSha256": "5c82df0e1cee41db98285419342070469d69f32cd5e1e777766ba94a2464cb91",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30726",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-30726-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales minimal-returns",
+          "observation": "SC06",
+          "sha256": "d01760d360cfe80747f974c2192d9d6ffa52f9f5c612d52cdcf9e7aa1924494f"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30788",
       "state": "04.23 · Review return and store credit",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-30788.png",
       "referenceSha256": "84ba6767d059366d4d24c55b752c553d58a45ed550e0d478644bda7e634bd34d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30788",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-30788-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales minimal-returns",
+          "observation": "SC07",
+          "sha256": "4753774058d2ffcb74c0c9234555124064dcd6bf7fd4b0bc8af1a68cd12bb9fe"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
@@ -6816,7 +6994,7 @@
           "file": "actual/2965-34629-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/customers/1f5ad26a-387c-4832-a21e-8339fb840485?return=%2Fmore%2Fcustomers",
+          "route": "/more/customers/b8182d4a-487b-481c-b19b-50dd28c58c5b?return=%2Fmore%2Fcustomers",
           "observation": "S13C · Customer details · just created",
           "sha256": "6bc5d750aa8fac54dea0c890ca8d098230ecc46f152a95620be7fa0e97dee1fd"
         }
@@ -6858,7 +7036,7 @@
           "file": "actual/2965-34659-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/customers/1f5ad26a-387c-4832-a21e-8339fb840485?return=%2Fmore%2Fcustomers",
+          "route": "/more/customers/b8182d4a-487b-481c-b19b-50dd28c58c5b?return=%2Fmore%2Fcustomers",
           "observation": "S13E · Edit newly created customer · Nisha",
           "sha256": "39a9b8a6a4d8a33a9f3d4d291f113732842cda6cae90f068d33200bb19aaa5f1"
         }
@@ -6879,7 +7057,7 @@
           "file": "actual/2965-34672-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/customers/1f5ad26a-387c-4832-a21e-8339fb840485?return=%2Fmore%2Fcustomers",
+          "route": "/more/customers/b8182d4a-487b-481c-b19b-50dd28c58c5b?return=%2Fmore%2Fcustomers",
           "observation": "S13F · Customer details · saved record",
           "sha256": "c021721e5b96806b1db9e8e4777b771e85e9d078944e9bc4d73a8139fa178986"
         }
@@ -7076,7 +7254,7 @@
           "suite": "more-redesign",
           "route": "/more/staff",
           "observation": "S16 · New employee · Arjun Shah",
-          "sha256": "c56a7bfbff30c7d1305bfaed3867b1fcbccd33b3e17144014bba9d7e316af521"
+          "sha256": "6543ef50c7d084452c6c9e937f16d435def8f7fa91785f9d0ff1dd1d5b32f3a7"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -7368,7 +7546,7 @@
           "file": "actual/2965-34882-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/97782edc-f9c1-4e41-a220-a12217fbe498?return=%2Fmore%2Fkarigars",
+          "route": "/more/parties/39e04ee0-0991-4903-a322-765b2fb662d7?return=%2Fmore%2Fkarigars",
           "observation": "S19D · Worker created · Saira details",
           "sha256": "b2474997146860f4e985e5c21b45a9cc6c7767060a7c7ace37a0874367f7ac58"
         }
@@ -7494,7 +7672,7 @@
           "file": "actual/2965-34973-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/97782edc-f9c1-4e41-a220-a12217fbe498?return=%2Fmore%2Fkarigars",
+          "route": "/more/parties/39e04ee0-0991-4903-a322-765b2fb662d7?return=%2Fmore%2Fkarigars",
           "observation": "S19J · Edit job worker · Saira",
           "sha256": "e04fdec014bba0e2bdcb78385889e338b671ecaf78880dde61a38342bb3ac12b"
         }
@@ -7700,7 +7878,7 @@
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000060/account",
           "observation": "S21C · Example Textiles · Supplier account",
-          "sha256": "62a9d7ba3a86aecc0734bbe5e36b7890175ddf7ba6b036157983e67cf8b599a6"
+          "sha256": "e3f18860da24cb467c16ed536397d515a4ce3cc279c89f26ec280408a153a94c"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -7754,7 +7932,7 @@
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000161",
           "observation": "S21F · Supplier details · Sona",
-          "sha256": "f6842f8bff5fbf85447324d0f37f73610cfd33d6ed0b1424048f7bff576219cf"
+          "sha256": "8e7a1eb1ef211cb21c12bb1efbdcd008982a3f6cf05d6eda764b62fc1eee9b12"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -7775,7 +7953,7 @@
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22 · New supplier · base form",
-          "sha256": "123d9e9b22f2d4bce9eee773e82adbc7376584b59f2d09339495fd6eff34cc1c"
+          "sha256": "b6acb3ce93767b13a8255453dbfa92561383e76724c25bb3606138cdf3fd4204"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -7836,7 +8014,7 @@
           "file": "actual/2965-35111-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/4d8afb89-a30d-485c-aaf9-9abd4fc8891e?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/6f0cf664-59aa-4022-9dbe-3bd1809aa6e4?return=%2Fmore%2Fsuppliers",
           "observation": "S22D · Supplier created · Riya Fabrics",
           "sha256": "516cea27de621af06900e221f09a222e3003038779115ae1b1a721043e78edc4"
         }
@@ -7880,7 +8058,7 @@
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000060",
           "observation": "S22F · Edit supplier · Example Textiles",
-          "sha256": "ab03a76908f7859f142568225d2d2f1393cc8146d30bfdf9f945722808a7fc27"
+          "sha256": "7f6a0e776a8d52858a8485fa8e093a86201e0e85285eb4c7b4045abf2d4565a0"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -7983,7 +8161,7 @@
           "file": "actual/2965-35200-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/fc160443-f467-4091-8793-fdc390aa6645?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/579a685e-24b1-48d1-b5be-b6d7a76a7aa8?return=%2Fmore%2Fsuppliers",
           "observation": "S22K · Registered supplier saved · Riya Fabrics",
           "sha256": "3812467b411d1d2e9cfeecff6102a631fae4333f70e6573c2133ece7f073bea3"
         }
@@ -8004,7 +8182,7 @@
           "file": "actual/2965-35213-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/4d8afb89-a30d-485c-aaf9-9abd4fc8891e?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/6f0cf664-59aa-4022-9dbe-3bd1809aa6e4?return=%2Fmore%2Fsuppliers",
           "observation": "S22L · Edit supplier · Riya Fabrics",
           "sha256": "b0838635b01c925028accb06c5199e694270f6e66a241a9c99044db3383093ac"
         }
@@ -8046,7 +8224,7 @@
           "file": "actual/2965-35238-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/fc160443-f467-4091-8793-fdc390aa6645?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/579a685e-24b1-48d1-b5be-b6d7a76a7aa8?return=%2Fmore%2Fsuppliers",
           "observation": "S22N · Unregistered supplier saved · Riya",
           "sha256": "b1116284c5cf1705b9296394fea2552427b7b28ba5697ec287bbebb64b885d83"
         }
@@ -8067,7 +8245,7 @@
           "file": "actual/2965-35250-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/fc160443-f467-4091-8793-fdc390aa6645?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/579a685e-24b1-48d1-b5be-b6d7a76a7aa8?return=%2Fmore%2Fsuppliers",
           "observation": "S22O · Edit Riya · Registered supplier",
           "sha256": "05b18221e75b2931c550cacf77b3045b1030bd6f330199c8e7db7cc33e02dfc3"
         }
@@ -8088,7 +8266,7 @@
           "file": "actual/2965-35264-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/fc160443-f467-4091-8793-fdc390aa6645?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/579a685e-24b1-48d1-b5be-b6d7a76a7aa8?return=%2Fmore%2Fsuppliers",
           "observation": "S22P · Edit Riya · Unregistered supplier",
           "sha256": "aad9747d711c0bc44a3c83ebcacdecee4c8d2e3c859cbae8c790390460ef3b8c"
         }
@@ -8120,10 +8298,10 @@
         {
           "file": "actual/2965-33476-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-local-e2e",
+          "suite": "purchase-register-authenticated",
           "route": "/more/purchases",
-          "observation": "Populated authenticated purchase register.",
-          "sha256": "68ffa7e489f97d70215bd6cdd15d0a3bf747bbdf86a6e5434e935342e1eefe13"
+          "observation": "Recorded purchases with invoice references, quantities, suppliers and totals.",
+          "sha256": "24dd1ee6292fcc04c593f59d5fe4c3b6d60454552ec0ffaaa812c6713c0d35c3"
         },
         {
           "file": "actual/2965-33476-fixture.png",
@@ -8131,10 +8309,10 @@
           "suite": "more-redesign",
           "route": "/more/purchases?q=PUR-1042",
           "observation": "S02 · Purchase records · searchable register",
-          "sha256": "e388162ad981649870757aa1729d07c16f410bb2068fab1a77bcd1ba048e120f"
+          "sha256": "2cf6445b6f984c9d515ca7bb5b319b1fc999c97296e729046bbcae86c8f50c9e"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Recorded purchases with invoice references, quantities, suppliers and totals. The local authenticated owner exercised the register using genuine saved purchases. Its supplier and invoice data differ from the Figma example."
     },
     {
       "module": "More",
@@ -8152,10 +8330,10 @@
           "suite": "more-redesign",
           "route": "/more/production",
           "observation": "S03A · Production records · Orders (default)",
-          "sha256": "b782de2e2e39981a8ca3885e6368a8264fc931bbbd50ba3d83cb3420e3c92e05"
+          "sha256": "1627c89a92759bd516c88c5808f99705e18bae42e108964ea64f3acf042f8ab3"
         }
       ],
-      "discrepancy": "The current read-only history supports search, tab selection and links to source records. Its tab fill, section label and record metadata differ from the source."
+      "discrepancy": "Current More captures show three segmented record filters, the tab-specific heading, and searchable, divided source rows. The HTTP fixture and browser viewport differ from the Figma sample."
     },
     {
       "module": "More",
@@ -8173,10 +8351,10 @@
           "suite": "more-redesign",
           "route": "/more/production?tab=issues",
           "observation": "S03B · Production records · Issues and receipts",
-          "sha256": "189dd4a8df93822f97531f50be5d657e351396f04808a891a5ed0a482aaa93f7"
+          "sha256": "3f41514e5bd2812477e9ed1e16627eb3d391a82d6f64ab8dbb152d709977762c"
         }
       ],
-      "discrepancy": "The current read-only history supports search, tab selection and links to source records. Its tab fill, section label and record metadata differ from the source."
+      "discrepancy": "Current More captures show three segmented record filters, the tab-specific heading, and searchable, divided source rows. The HTTP fixture and browser viewport differ from the Figma sample."
     },
     {
       "module": "More",
@@ -8194,10 +8372,10 @@
           "suite": "more-redesign",
           "route": "/more/production?tab=transfers",
           "observation": "S03C · Production records · Transfers",
-          "sha256": "6ee87bbb35067d7f4b5612f07b57dfea94efa8231b1533a274ed0fa018faed72"
+          "sha256": "9954cb0dfb66c0d85ff0d38b962cbf226bf1dd0142d5ce55268ab245d5577582"
         }
       ],
-      "discrepancy": "The current read-only history supports search, tab selection and links to source records. Its tab fill, section label and record metadata differ from the source."
+      "discrepancy": "Current More captures show three segmented record filters, the tab-specific heading, and searchable, divided source rows. The HTTP fixture and browser viewport differ from the Figma sample."
     },
     {
       "module": "More",
@@ -8360,13 +8538,13 @@
         {
           "file": "actual/2965-39126-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-local-e2e",
-          "route": "/more/purchases/[id]",
-          "observation": "Read-only detail of the original recorded purchase.",
-          "sha256": "6a8dddddb43b29d634a96b83da1a18d49ecc5d9af9754b044784deee829906c0"
+          "suite": "purchase-register-authenticated",
+          "route": "/more/purchases/297b2905-79a1-4c69-ad2b-114af9b9a198",
+          "observation": "Opened the actual source from its matching register row.",
+          "sha256": "905bce77519efffbaee325a60c93f666a26b23336527a9e9a5a37c9522cf3d47"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Opened the actual source from its matching register row. The local authenticated owner exercised the register using genuine saved purchases. Its supplier and invoice data differ from the Figma example."
     },
     {
       "module": "More",
@@ -8915,7 +9093,7 @@
           "suite": "more-redesign",
           "route": "/more/stock-movements?location=77000000-0000-4000-8000-000000000007",
           "observation": "S24E · Stock movements · Main Godown selector expanded",
-          "sha256": "8382629a02e2041c9984624a9a926c7b0a4056f55105afa9ee246d5fe5ae440e"
+          "sha256": "1d75339ba66fe5ca738e521c42b733a654f7a9b723d18a33d89372b526b5ead4"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."

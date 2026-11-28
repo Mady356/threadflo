@@ -1,17 +1,18 @@
-import { purchaseLocalOrigin, purchaseLocalStatus } from "./purchase-local-target.mjs";
+import { localReview, purchaseLocalOrigin, purchaseLocalStatus } from "./purchase-local-target.mjs";
 /** Real operational routes + isolated local Auth/Postgres/Storage. No hosted keys,
  * copied customer records, mocked APIs, cloud inference or ERP writes. */
 import { execFileSync, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
+export { localReview };
 const root=resolve(new URL('..',import.meta.url).pathname);
 const status = purchaseLocalStatus();
 const origin = purchaseLocalOrigin();
 const production=process.argv.includes('--production');
 const env={...process.env,NEXT_PUBLIC_SUPABASE_URL:status.API_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY:status.ANON_KEY,SUPABASE_SERVICE_ROLE_KEY:status.SERVICE_ROLE_KEY,SATVASEEKR_APP_ENV:'development',NEXT_PUBLIC_SATVASEEKR_APP_ENV:'development',NEXT_PUBLIC_OPERATIONAL_BACKEND:'supabase',NEXT_DIST_DIR:production?'.next-purchase-production':'.next-purchase-local'};
 const admin=createClient(status.API_URL,status.SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-export const localReview={email:'owner@purchase.threadflo.test',password:'LocalPurchaseReview-2026!'};
+
 let user;
 for(let page=1;page<=10;page++){const result=await admin.auth.admin.listUsers({page,perPage:100});if(result.error)throw result.error;user=result.data.users.find(u=>u.email===localReview.email);if(user||result.data.users.length<100)break;}
 if(!user){const result=await admin.auth.admin.createUser({...localReview,email_confirm:true,user_metadata:{full_name:'Purchase review owner'}});if(result.error)throw result.error;user=result.data.user;}

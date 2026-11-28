@@ -188,7 +188,7 @@ export function SalesInvoiceIndex() {
             />
           ) : null}
         </div>
-        <div className="sales-v2-index-filters" aria-label="Invoice status">
+        <div className="sales-v2-index-filters tf-register-filters" aria-label="Invoice status">
           {(["All", "Outstanding", "Paid"] as const).map((value) => (
             <button
               type="button"
