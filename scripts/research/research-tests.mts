@@ -1160,7 +1160,17 @@ try {
       await assert.rejects(viaWorker(ALICE, ask()), /tenant approval or merchant consent/);
       await owner("update research.tenants set consent_expires_at = now()+interval '1 hour', retention_until=current_date+1 where id=$1", [T1]);
       await owner("insert into research.live_provider_approvals(tenant_id,provider,approval_reference,adapter_version,expires_at) values ($1,'live.ledger','SYNTHETIC-APPROVAL-1',$2,now()+interval '1 hour')", [T1, base.manifest.adapterVersion]);
+      const { assertProviderPermitted } = await import("../../lib/research/gate");
+      assert.throws(() => assertProviderPermitted(base.manifest), /synthetic providers cannot use live access/);
       liveConn = (await viaWorker(ALICE, ask())).connection.id;
+      const revokedApproval = (await enqueueRun(db, ALICE, { connectionId: liveConn, dataset: "vouchers", mode: "full" })).run.id;
+      await owner("update research.live_provider_approvals set revoked_at=now() where tenant_id=$1", [T1]);
+      await runAll();
+      const deniedRun = await runOf(revokedApproval);
+      assert.equal(deniedRun.status, "failed");
+      assert.equal(deniedRun.issues.at(-1).code, "fixture_only");
+      assert.equal(deniedRun.pages, 0);
+      await owner("update research.live_provider_approvals set revoked_at=null where tenant_id=$1", [T1]);
       queued = (await enqueueRun(db, ALICE, { connectionId: liveConn, dataset: "vouchers", mode: "full" })).run.id;
     } finally {
       for (const k of keys) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; }

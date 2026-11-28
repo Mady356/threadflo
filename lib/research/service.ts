@@ -173,7 +173,7 @@ export async function listDocuments(db: Db, actor: string, tenantId: string) {
 export async function downloadDocument(db: Db, actor: string, documentId: string) {
   return withActor(db, actor, async (tx) => {
     const d = (await tx.query("select filename,media_type,content from research.original_document($1,'export')", [documentId])).rows[0];
-    if (!d) throw new AccessDenied("Downloading originals needs read, sensitive and export scopes");
+    if (!d) throw new AccessDenied("Not authorized to download this original. Download needs read, sensitive and export scopes");
     return d as { filename: string; media_type: string; content: Buffer };
   });
 }
