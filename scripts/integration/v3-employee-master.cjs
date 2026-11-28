@@ -111,7 +111,7 @@ async function main() {
       edit.getByRole("button", { name: "Save changes" }),
     );
     await edit.getByRole("button", { name: "Save changes" }).click();
-    await capture("2965:34757", page.getByText("9000006602", { exact: true }));
+    await capture("2965:34757", page.getByText("•••• 6602", { exact: true }));
     await button("Back to employees").click();
     await expect(search).toHaveValue("Ananya");
     await button("Clear search").click();

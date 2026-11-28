@@ -245,7 +245,7 @@ export function Employees() {
         )}
       </div>
       {detail && !form && !history ? (
-        <ProductionFlow label="Employee" onClose={() => setDetail(null)}>
+        <ProductionFlow label="Employee" className="more-employee-record" onClose={() => setDetail(null)}>
           <TaskHeader
             title="Employee details"
             onBack={() => setDetail(null)}
@@ -284,7 +284,7 @@ export function Employees() {
             </div>
             <div className="more-fact">
               <span>Phone</span>
-              <strong>{detail.phone || "Not added"}</strong>
+              <strong>{detail.phone ? `•••• ${detail.phone.replace(/\D/g, "").slice(-4)}` : "Not added"}</strong>
             </div>
             <div className="more-fact">
               <span>App login</span>
@@ -371,6 +371,7 @@ export function Employees() {
               <EditableField label="Phone (optional)">
                 <input
                   type="tel"
+                  placeholder="Phone number"
                   value={form.phone}
                   maxLength={40}
                   onChange={(event) =>

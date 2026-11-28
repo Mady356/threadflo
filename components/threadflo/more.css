@@ -1284,3 +1284,5 @@
 }
 .more-employee-detail .more-fact > span { color: var(--tf-ink); font: 400 13px/20px var(--tf-font); }
 .more-employee-detail .more-fact > strong { text-align: right; font: 400 13px/20px var(--tf-font); }
+
+.tf-app .more-employee-record { background: var(--tf-card); }

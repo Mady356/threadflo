@@ -109,7 +109,11 @@ module.exports = async function ({page,expect,assert,id,goto,shot,chooseInline,c
   await form.getByRole('button',{name:'Save employee',exact:true}).click();await S('2639:6189','Employee details',page.getByRole('heading',{name:'Arjun Fixture',exact:true}));
   await button('Edit employee').click();await S('2639:6341','Edit employee',page.getByLabel('Name',{exact:true}));await page.getByRole('button',{name:'Back from employee form',exact:true}).click();
   await page.getByRole('button',{name:'Back to employees',exact:true}).click();await S('2639:6399','Employees',page.getByText('Arjun Fixture',{exact:true}));
-  await page.getByText('Fixture employee',{exact:true}).click();await button('Edit employee').click();await page.getByLabel('Phone (optional)',{exact:true}).fill('9000006602');await S('2639:6175','Edit employee',page.getByLabel('Name',{exact:true}));await page.getByRole('button',{name:/Save changes|Save employee/}).click();await S('2639:6201','Employee details',page.getByText('9000006602',{exact:true}));
+  await page.getByText('Fixture employee',{exact:true}).click();await button('Edit employee').click();await page.getByLabel('Phone (optional)',{exact:true}).fill('9000006602');await S('2639:6175','Edit employee',page.getByLabel('Name',{exact:true}));await page.getByRole('button',{name:/Save changes|Save employee/}).click();await S('2639:6201','Employee details',page.getByText('•••• 6602',{exact:true}));
+  await button('Edit employee').click();
+  await expect(page.getByLabel('Phone (optional)', {exact:true})).toHaveValue('9000006602');
+  await button('Back from employee form').click();
+
 
   }
   // Worker work-type sheets and duplicate review use persisted contact identities.
