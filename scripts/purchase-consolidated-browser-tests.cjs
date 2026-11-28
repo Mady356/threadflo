@@ -549,17 +549,20 @@ let browser;
   }
   await page.locator(".purchase-home-records article button").first().click();
   const homeSelectionGeometry = await page.locator('.purchase-home-records button[aria-pressed="true"]').evaluate(row => {
-    const circle = row.querySelector(".ph-return-selection"), identity = circle?.nextElementSibling;
+    const circle = row.querySelector(".tf-selection-circle"), identity = circle?.nextElementSibling;
     const mode = document.querySelector(".purchase-return-mode[data-selecting=true]");
     const heading = mode?.querySelector("span"), close = mode?.querySelector("button");
     const style = getComputedStyle(row);
-    return { circleWidth: circle?.getBoundingClientRect().width, identityLeft: identity?.getBoundingClientRect().left, headingLeft: heading?.getBoundingClientRect().left, closeRight: close?.getBoundingClientRect().right, background: style.backgroundColor, border: style.borderTopColor };
+    return { circleWidth: circle?.getBoundingClientRect().width, identityLeft: identity?.getBoundingClientRect().left, headingLeft: heading?.getBoundingClientRect().left, closeRight: close?.getBoundingClientRect().right, background: style.backgroundColor, selectionFill: circle && getComputedStyle(circle).backgroundColor, border: style.borderBottomWidth };
   });
-  assert.equal(homeSelectionGeometry.circleWidth, 28, "The return selector remains a compact 28px wrapper instead of flexing across its row");
-  assert(Math.abs(homeSelectionGeometry.identityLeft - 74) <= 3, "The return purchase identity stays aligned beside its selector");
-  assert(Math.abs(homeSelectionGeometry.headingLeft - 20) <= 1 && Math.abs(homeSelectionGeometry.closeRight - 370) <= 1, "Return-mode heading and Close retain opposite approved 20px gutters");
-  assert.equal(homeSelectionGeometry.background, "rgb(226, 231, 239)", "A selected Purchase has the approved soft fill");
-  assert.equal(homeSelectionGeometry.border, "rgb(139, 158, 196)", "A selected Purchase has the approved accent outline");
+  // Approved return selection 2931:22299 uses a solid indicator in a flat white record.
+  assert.equal(homeSelectionGeometry.circleWidth, 22);
+  assert.equal(homeSelectionGeometry.identityLeft, 52);
+  assert.equal(homeSelectionGeometry.headingLeft, 20);
+  assert.equal(homeSelectionGeometry.closeRight, 370);
+  assert.equal(homeSelectionGeometry.background, "rgb(255, 255, 255)");
+  assert.equal(homeSelectionGeometry.selectionFill, "rgb(139, 158, 196)");
+  assert.equal(homeSelectionGeometry.border, "1px");
   await page.screenshot({ path: out + "/return-picker-selected-390.png" });
   await page.getByRole("button", { name: "Continue return", exact: true }).click();
   await page

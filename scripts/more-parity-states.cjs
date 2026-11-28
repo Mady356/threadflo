@@ -88,7 +88,21 @@ module.exports = async function ({page,expect,assert,id,goto,shot,chooseInline,c
   const protectedPrice=page.getByRole('dialog',{name:'Edit default price',exact:true});await expect(protectedPrice.getByRole('button',{name:'Save default price',exact:true})).toBeDisabled();await shot('price-existing-stock-protected',{node:'2598:5711',heading:'Edit default price'});await protectedPrice.getByRole('button',{name:'Close',exact:true}).click();
   await goto(`/more/products/${id(12)}?section=stock`);await S('2611:5789','Stock & movements',page.getByText('By variant',{exact:true}));
   await goto(`/more/products/${id(13)}?section=stock`);await S('2613:5819','Stock & movements',page.getByText('By location',{exact:true}));
-  setDetailedAttributes(true);await goto(`/more/products/${id(12)}`);await S('2585:5522','Item details',page.getByText('About this design',{exact:true}));await expect(page.getByText('Fabric',{exact:true})).toBeVisible();setDetailedAttributes(false);
+  setDetailedAttributes(true);
+  await goto(`/more/products/${id(12)}`);
+  const extraction = page.getByRole('complementary', { name: 'Visual extraction' });
+  await expect(extraction.getByLabel('#39482b')).toBeVisible();
+  await expect(extraction.getByRole('img', { name: 'Motif crop' })).toHaveAttribute('viewBox', '180 414 36 43');
+  await expect(extraction.getByRole('img', { name: 'Border crop' })).toHaveAttribute('viewBox', '153 413 236 15');
+  for (const source of await extraction.locator('svg image').all()) {
+    const url = await source.getAttribute('href');
+    assert(url.includes('/passport/photo/set_photo?') && url.endsWith('view=oriented_source'));
+    const size = await page.evaluate(async src => { const image = new Image(); image.src = src; await image.decode(); return [image.naturalWidth, image.naturalHeight]; }, url);
+    assert.deepEqual(size, [486,586]);
+  }
+  await expect(page.getByText('Fabric', {exact:true})).toBeVisible();
+  await S('2585:5522','Item details',page.getByText('About this design',{exact:true}));
+  setDetailedAttributes(false);
 
   // Employee create, saved detail, edit and updated directory states.
   form=await openNew('/more/staff','New employee');await form.getByLabel('Name',{exact:true}).fill('Arjun Fixture');await form.getByLabel('Work role',{exact:true}).fill('Sales associate');await S('2639:6162','New employee',form.getByRole('button',{name:'Save employee',exact:true}));
@@ -123,7 +137,7 @@ module.exports = async function ({page,expect,assert,id,goto,shot,chooseInline,c
 
   // Customer phone collision, tax expansion, saved identity and shared edit.
   customers[0].phone='9000006641';form=await openNew('/more/customers','New customer');await form.getByLabel('Name',{exact:true}).fill('Nisha Fixture');await form.getByLabel('Phone (optional)',{exact:true}).fill('9000008850');await S('2623:5910','New customer',form.getByRole('button',{name:'Save customer',exact:true}));await form.getByText('Tax details (optional)',{exact:true}).click();await S('2624:5988','New customer',form.getByLabel('GSTIN (optional)',{exact:true}));await form.getByText('Tax details (optional)',{exact:true}).click();await form.getByLabel('Phone (optional)',{exact:true}).fill('9000006641');await expect(form.getByText('Matching customer found',{exact:true})).toBeVisible();await S('2623:5922','New customer',form.getByRole('button',{name:'Change phone number',exact:true}));await form.getByLabel('Phone (optional)',{exact:true}).fill('9000008850');await expect(form.getByText('Matching customer found',{exact:true})).toHaveCount(0);await form.getByRole('button',{name:'Save customer',exact:true}).click();await S('2623:5934','Customer details',page.getByText('Customer added',{exact:true}));await button('Edit').click();form=page.getByRole('dialog',{name:'Edit customer',exact:true});await S('2625:6022','Edit customer',form.getByLabel('Name',{exact:true}));await form.getByLabel('Contact note (optional)',{exact:true}).fill('Saved customer note');await form.getByRole('button',{name:'Save changes',exact:true}).click();await S('2625:6089','Customer details',page.getByText('Saved customer note',{exact:true}));
-  await goto(`/more/customers/${id(62)}/account`);await S('2619:5919','Customer account',page.locator('.wf-people-balance').getByText('₹1,050',{exact:true}));
+  await goto(`/more/customers/${id(62)}/account`);await S('2619:5919','Customer account',page.getByText('Refund due · ₹1,050',{exact:true}));
 
   // Critical corrected screens stay usable at the requested narrower/wider widths.
   for(const width of [320,360,412,768,1280]){

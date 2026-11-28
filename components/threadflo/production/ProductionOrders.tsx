@@ -4,7 +4,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, Sheet } from "../ui";
+import { Button, Sheet, RecordIdentity } from "../ui";
 import { PrimaryActionBar, HomeHeader } from "../foundation";
 import { ProductionTask } from "./ProductionTask";
 import { ProductionOrderAmendments } from "./ProductionOrderAmendments";
@@ -804,9 +804,9 @@ export function ProductionOrders({
           onScan={() => setScan("plans")}
           disabled={busy}
         />
-        <p className="production-orders-section-title">
+        <h2 className="production-orders-section-title">
           {records ? "Completed Production Orders" : "Active Production Orders"}
-        </p>
+        </h2>
         {notice ? (
           <p role="status" className="production-caption">
             {notice}
@@ -825,34 +825,23 @@ export function ProductionOrders({
           <button
             type="button"
             key={order.id}
-            className="production-order-list-card"
+            className="tf-directory-row production-order-list-card"
             disabled={busy || Boolean(request)}
             onClick={() => void open(order.id)}
           >
-            <span>
-              <strong>
-                {order.name || order.items[0]?.description || order.reference}
-              </strong>
-              <small>{order.reference} ›</small>
-            </span>
-            <small>
-              {order.sourceReference ||
-                order.sourceAllocations
-                  ?.map((source) => source.reference)
-                  .filter((value, index, all) => all.indexOf(value) === index)
-                  .join(" · ") ||
-                "For stock"}{" "}
-              · {order.workType} ·{" "}
-              {progress[order.id]?.state === "needs_review"
-                ? "Attribution needs review"
-                : progress[order.id]?.state === "in_progress"
-                  ? "In progress"
-                  : progress[order.id]?.state === "completed"
-                    ? "Completed"
-                    : progress[order.id]?.state === "planned"
-                      ? "Planned"
-                      : planWorkLabel(order)}
-            </small>
+            <RecordIdentity
+              name={order.name || order.items[0]?.description || order.reference}
+              detail={[order.reference, order.sourceReference ||
+                [...new Set(order.sourceAllocations?.map(source => source.reference).filter(Boolean))].join(" · ") || "For stock",
+                order.workType].filter(Boolean).join(" · ")}
+            />
+            <span className="production-order-progress">{
+              progress[order.id]?.state === "needs_review" ? "Attribution needs review" :
+              progress[order.id]?.state === "in_progress" ? "In progress" :
+              progress[order.id]?.state === "completed" ? "Completed" :
+              progress[order.id]?.state === "planned" ? "Planned" : planWorkLabel(order)
+            }</span>
+            <Image src="/approved/icons/people-chevron.svg" width={16} height={16} alt="" />
           </button>
         ))}
         {!loading && !error && !visibleOrders.length ? (

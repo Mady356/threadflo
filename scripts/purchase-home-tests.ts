@@ -15,7 +15,7 @@ async function main(){
  // inline original-Purchase selection. Upload/manual fallbacks live in capture.
  assert(!home.includes('<PurchaseItemSearch'));
  // Purchase home keeps its placeholder; More's records-only view (2572:8959) uses its own.
-assert(home.includes('placeholder={recordsOnly?"Search purchases":"Search supplier or invoice"}'));
+assert(home.includes('placeholder={recordsOnly?"Search supplier, invoice or item code":"Search supplier or invoice"}'));
  assert(home.includes("newPurchaseHref('photo')"));
  assert(home.includes("returnPicker?'Choose original purchase':'Purchases'"));
  assert(home.includes("returnPicker?r.stage!=='draft':r.stage==='draft'"));
@@ -27,7 +27,7 @@ assert(home.includes('placeholder={recordsOnly?"Search purchases":"Search suppli
  assert(home.includes('/api/purchase-invoices/worklist'));assert(items.includes('/api/purchase-invoices/items'));
  assert(!items.includes('newPurchaseHref'));assert(items.includes('/products/'));
  assert(!home.includes('/api/capture/invoices/start'));assert(!home.includes("action:'retry'"));
- assert(!home.includes('No matching purchases.'));assert.equal(home.split('Search purchases').length,2,'Search purchases only in the More records-only branch, not on Purchase home');assert(!home.includes('Select drafts'));
+ assert.equal(home.split('Search supplier, invoice or item code').length,2,'Search supplier, invoice or item code only in the More records-only branch, not on Purchase home');assert(!home.includes('Select drafts'));
  assert(home.includes('No recorded purchases yet'));assert(home.includes('No recorded purchases found'));
  assert(home.includes('No purchases found'));assert(home.includes('No purchases yet'));
  assert(home.includes('Couldn’t load purchases.'));

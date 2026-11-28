@@ -401,7 +401,7 @@ jobs.forEach((job, index) => {
         await page.getByRole("checkbox").nth(1).click();
         await page
           .getByRole("button", {
-            name: "Continue Job Receive (2)",
+            name: "Continue with 2 issues",
             exact: true,
           })
           .click();

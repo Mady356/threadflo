@@ -13,11 +13,14 @@ import {mergePurchaseRecords,type PurchaseRecord} from '@/lib/threadflo/purchase
 import {invoiceProgressLabel,type InvoiceProgress} from '@/lib/threadflo/purchase-home';
 import {captureJSON} from '@/lib/smart-capture/client';
 import {readCache,writeCache} from '@/lib/client-cache';
-import {Button,IconButton,SearchInput,money,TaskHeader} from '../ui';
+import {Button,IconButton,SearchInput,money,TaskHeader,RecordIdentity} from '../ui';
 import {HomeHeader,RecordList,PrimaryActionBar} from '../foundation';
 import './purchase-entry.css';
 import './purchase-home.css';
 import './purchase-journey.css';
+const ReferenceScanner = dynamic(() =>
+  import("@/components/os/ProductCodeScannerDialog").then(module => module.ProductCodeScannerDialog)
+);
 type Stage='draft'|'received'|'posted';
 export function PurchaseHome({recordsOnly=false}:{recordsOnly?:boolean}){
  const auth=useAuth(),bootstrap=useWorkspaceBootstrap();
@@ -31,6 +34,7 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
  const [offset,setOffset]=useState(0),[next,setNext]=useState<number|null>(null),[records,setRecords]=useState<PurchaseRecord[]>([]);
  const [loading,setLoading]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0);
  const [ready,setReady]=useState(false);
+ const [scanning,setScanning]=useState(false);
  const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[returnPicker,setReturnPicker]=useState(false),[returnId,setReturnId]=useState('');
  useEffect(()=>{if(!recordsOnly&&new URLSearchParams(window.location.search).get('return')==='1')setReturnPicker(true);},[recordsOnly]);
  useEffect(()=>{if(!recordsOnly&&new URLSearchParams(window.location.search).get('view')==='recorded')router.replace('/more/purchases');},[recordsOnly,router]);
@@ -74,29 +78,45 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
  },[runIds,refresh]);
  const rows=records.filter(r=>(recordsOnly||returnPicker?r.stage!=='draft':r.stage==='draft')&&(!query||[r.doc.h.supplier_name,r.doc.h.bill_no,r.doc.h.vchr,r.id,...r.doc.lines.flatMap(l=>[l.name,l.code,l.supplierCode])].join(' ').toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>b.savedAt-a.savedAt);
  function returnMode(value:boolean){setReturnPicker(value);setReturnId('');setSearch('');setQuery('');setOffset(0);setRecords([]);}
- return <section ref={container} className={`purchase-workspace${recordsOnly?' purchase-records-workspace':''}`} data-figma-node={returnPicker?'2387:596':recordsOnly?'2387:8335':'2387:557'}>
+ return <section ref={container} className={`purchase-workspace${recordsOnly?' purchase-records-workspace':''}`} data-figma-node={recordsOnly ? "2965:33476" : !returnPicker && !query ? "2931:22227" : undefined}>
   {recordsOnly?<TaskHeader title="Purchase records" back="/more"/>:<HomeHeader title="Purchase"/>}
   <div className="purchase-home-content">
-  <SearchInput value={search} onChange={value=>{setSearch(value);if(recordsOnly){const url=new URL(window.location.href);if(value)url.searchParams.set("q",value);else url.searchParams.delete("q");window.history.replaceState(window.history.state,"",url.pathname+url.search);}}} placeholder={recordsOnly?"Search purchases":"Search supplier or invoice"}/>
+  <SearchInput value={search} onChange={value=>{setSearch(value);if(recordsOnly){const url=new URL(window.location.href);if(value)url.searchParams.set("q",value);else url.searchParams.delete("q");window.history.replaceState(window.history.state,"",url.pathname+url.search);}}} placeholder={recordsOnly?"Search supplier, invoice or item code":"Search supplier or invoice"} onScan={recordsOnly?undefined:()=>setScanning(true)} scanLabel="Scan purchase reference"/>
+  {scanning?<ReferenceScanner open title="Scan purchase reference" manualPlaceholder="Supplier or invoice reference" onClose={()=>setScanning(false)} onScanValue={async value=>{setSearch(value);setScanning(false);return true;}}/>:null}
   {!recordsOnly&&canWrite?<div className="purchase-return-mode" data-selecting={returnPicker}>{returnPicker?<><span>Purchase return</span><IconButton icon="return-close" label="Exit purchase return" onClick={()=>returnMode(false)}/></>:<Button variant="secondary" onClick={()=>returnMode(true)}>Purchase return</Button>}</div>:null}
   {opening?<div className="ph-opening" role="status"><LoaderCircle className="pe-spin"/>{opening}</div>:null}
   {error?<div className="ph-empty" role="alert">Couldn’t load purchases.<button className="pe-link" onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>:null}
   {notice?<p role="status" className="pe-notice">{notice}</p>:null}
   {!recordsOnly&&cleanup.length?<p className="pe-notice" role="status">Photo cleanup pending for {cleanup.length} deleted draft(s).<button disabled={cleanupBusy} onClick={()=>{setCleanupBusy(true);void Promise.all(cleanup.filter(r=>r.key).map(async r=>{const result=await captureJSON('/api/purchase-invoices/discard',{id:r.draft_id,key:r.key,deletePhotos:true});if((result.cleanup as {status?:string})?.status==='completed')setCleanup(rows=>rows.filter(x=>x.draft_id!==r.draft_id));})).catch(e=>setError(e.message)).finally(()=>setCleanupBusy(false));}}>Check / retry cleanup</button></p>:null}
   {loading?<p className="ph-loading" role="status">Loading purchases…</p>:null}
+  {recordsOnly&&!loading&&!error?<h2 className="purchase-register-heading">{query?(rows.length===0?'No matching purchases':'Matching purchases'):'Recent purchases'}</h2>:null}
+  {!recordsOnly&&!returnPicker&&!loading&&!error?<h2 className="purchase-draft-heading">Draft purchases</h2>:null}
   {!loading&&!error&&!rows.length?<div className="ph-empty-state" role="status"><strong>{recordsOnly?'No recorded purchases yet':returnPicker?'No recorded purchases found':query?'No purchases found':'No purchases yet'}</strong><p>{recordsOnly?'Recorded purchases will appear here.':query?'Try another supplier or invoice reference.':returnPicker?'Only eligible received purchases appear here.':'Add a purchase to get started.'}</p></div>:null}
   {recordsOnly?<RecordList label="Purchase records" className="purchase-records-list">{rows.map(record=>{
-   const header=record.doc.h,summary=record.summary,reference=String(summary?.reference||(!summary&&header.vchr!=='Auto on confirmation'?header.vchr:'')||record.href.split('/').pop()||record.href.split('/').pop()||record.id),
-    count=record.itemCount??record.doc.lines.length,
-    quantity=summary?.quantities.length?summary.quantities.map(row=>`${Math.round(row.quantity*1000)/1000} ${row.unit||'units'}`).join(' / '):`${count} ${count===1?'item':'items'}`,
-    total=summary?summary.total:record.doc.sourceTotal,
-    details=[String(summary?.invoice||header.bill_no||'Invoice not added'),quantity,typeof total==='number'&&Number.isFinite(total)?money(total):'Amount unavailable'];
-   return <article role="listitem" key={record.id}><Link className="purchase-record-link" href={`/more/purchases/${encodeURIComponent(record.href.split('/').pop()||record.id)}`} onClick={event=>{if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();navigate(`/more/purchases/${encodeURIComponent(record.href.split('/').pop()||record.id)}`);}}}><span><strong>{reference} · {String(header.supplier_name||'Supplier not recorded')}</strong><small>{details.join(' · ')}</small></span><img src="/approved/icons/people-chevron.svg" width="20" height="20" alt=""/></Link></article>;
+   const header = record.doc.h;
+   const summary = record.summary;
+   const reference = summary?.reference || (header.vchr !== 'Auto on confirmation' && header.vchr);
+   const supplier = String(header.supplier_name || 'Supplier not recorded');
+   const count = record.itemCount ?? record.doc.lines.length;
+   const quantity = summary?.quantities.length
+     ? summary.quantities.map(row => `${Math.round(row.quantity * 1000) / 1000} ${row.unit || 'units'}`).join(' / ')
+     : `${count} ${count === 1 ? 'item' : 'items'}`;
+   const total = summary ? summary.total : record.doc.sourceTotal;
+   const details = [summary?.invoice || header.bill_no || 'Invoice not added', quantity];
+   const target = `/more/purchases/${encodeURIComponent(record.href.split('/').pop() || record.id)}`;
+   const href = search ? `${target}?q=${encodeURIComponent(search)}` : target;
+   return <article role="listitem" key={record.id}>
+     <Link className="tf-directory-row purchase-register-row" href={href}>
+       <RecordIdentity name={reference ? `${reference} · ${supplier}` : supplier} detail={details.join(' · ')} />
+       <span className="purchase-register-value">{typeof total === 'number' && Number.isFinite(total) ? money(total) : 'Amount unavailable'}</span>
+       <img src="/approved/icons/people-chevron.svg" width="16" height="16" alt="" />
+     </Link>
+   </article>;
   })}</RecordList>:<RecordList label={returnPicker?'Choose original purchase':'Purchases'} className={`purchase-home-records${returnPicker?' purchase-home-return-records':''}`}>{rows.map(r=>{const h=r.doc.h,processing=r.stage==='draft'&&h.capture_run&&h.capture_run!==h.capture_applied_run,run=runs[String(h.capture_run)],progress=invoiceProgressLabel(run);return <article role="listitem" key={r.id}>
-   <button className="tf-navigation-row" aria-pressed={returnPicker?returnId===r.id:undefined} onClick={()=>returnPicker?setReturnId(returnId===r.id?'':r.id):navigate(r.href)}>
-   {returnPicker?<span className="ph-return-selection" aria-hidden="true"><img src="/approved/icons/selection-circle.svg" width="24" height="24" alt=""/>{returnId===r.id?<span>✓</span>:null}</span>:null}
+   <button className="tf-directory-row" aria-pressed={returnPicker?returnId===r.id:undefined} onClick={()=>returnPicker?setReturnId(returnId===r.id?'':r.id):navigate(r.href)}>
+   {returnPicker?<span className="tf-selection-circle" data-selected={returnId===r.id} aria-hidden="true"/>:null}
    {processing&&progress.busy?<LoaderCircle aria-label="Invoice processing" className="ph-spinner" size={24}/>:null}
-   <span><strong>{processing?progress.label:String(h.supplier_name||'Supplier not selected')}</strong><small>{returnPicker?<>{String(h.bill_no||'Invoice not added')} · {h.date&&/^\d{4}-\d{2}-\d{2}$/.test(String(h.date))?new Date(`${h.date}T12:00:00`).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Invoice date not added'} · {typeof r.doc.sourceTotal==='number'&&Number.isFinite(r.doc.sourceTotal)?money(r.doc.sourceTotal):'Amount unavailable'}</>:processing?<>{run?.asset_ids?.length?`${run.asset_ids.length} source${run.asset_ids.length===1?'':'s'} · `:''}{run?.started_at?`Started ${new Date(run.started_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`:'Invoice photo added'}</>:<>{String(h.bill_no||(r.doc.sourceUrl?'Invoice photo added':'Invoice not added'))}{r.doc.lines.length?` · ${r.itemCount??r.doc.lines.length} items`:''} · {recordsOnly?'received':'edited'} {new Date(r.savedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</>}</small></span>
+   <span className="tf-directory-identity"><strong>{processing?progress.label:String(h.supplier_name||'Supplier not selected')}</strong><small>{returnPicker?<>{String(h.bill_no||'Invoice not added')} · {h.date&&/^\d{4}-\d{2}-\d{2}$/.test(String(h.date))?new Date(`${h.date}T12:00:00`).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Invoice date not added'} · {typeof r.doc.sourceTotal==='number'&&Number.isFinite(r.doc.sourceTotal)?money(r.doc.sourceTotal):'Amount unavailable'}</>:processing?<>{run?.asset_ids?.length?`${run.asset_ids.length} source${run.asset_ids.length===1?'':'s'} · `:''}{run?.started_at?`Started ${new Date(run.started_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`:'Invoice photo added'}</>:<>{String(h.bill_no||(r.doc.sourceUrl?'Invoice photo added':'Invoice not added'))}{r.doc.lines.length?` · ${r.itemCount??r.doc.lines.length} items`:''} · {recordsOnly?'received':'edited'} {new Date(r.savedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</>}</small></span>
    {!returnPicker?<img src="/approved/icons/filter-chevron.svg" width="16" height="16" alt=""/>:null}
    </button>
   </article>;})}</RecordList>}

@@ -1,7 +1,8 @@
 "use client";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useState, type ReactNode } from "react";
-import { Button, Sheet } from "../ui";
+import { Button, RecordIdentity, SearchInput, Sheet } from "../ui";
 import { ApprovedIcon } from "../ApprovedIcon";
 import { ProductionTask } from "./ProductionTask";
 import type { ProductionData } from "./useProduction";
@@ -11,6 +12,8 @@ import "./production-issue.css";
 import { ProductionAddAction } from "./ProductionActions";
 import { workerUnavailable } from "@/lib/production/workers";
 import { validProductionPlan } from "@/lib/production/plan-work-state";
+
+const WorkerScanner = dynamic(() => import("@/components/os/ProductCodeScannerDialog").then(module => module.ProductCodeScannerDialog));
 
 type Props = {
   job: Job;
@@ -69,6 +72,7 @@ export function JobIssueSurface(props: Props) {
   } = props;
   const [meta, setMeta] = useState(!job.orderGroups?.length),
     [workerSheet, setWorkerSheet] = useState(false),
+    [scanWorker, setScanWorker] = useState(false),
     [candidate, setCandidate] = useState(job.worker),
     [orderSheet, setOrderSheet] = useState(false),
     [selectedStock, setSelectedStock] = useState<Stock | null>(null),
@@ -372,67 +376,34 @@ export function JobIssueSurface(props: Props) {
         </ProductionAddAction>
       ) : null}
       {workerSheet ? (
-        <Sheet
-          compact
-          closeLabel="Close"
-          className="production-selector-sheet production-worker-sheet"
-          title="Select karigar"
-          onClose={() => setWorkerSheet(false)}
-        >
-          <div className="production-issue-sheet">
-            <label className="production-issue-field">
-              <span>Karigar</span>
-              <input
-                aria-label="Search karigar"
-                placeholder="Search name or phone"
-                value={props.workerQuery}
-                onChange={(event) => props.setWorkerQuery(event.target.value)}
-              />
-            </label>
-            <div className="production-issue-options">
-              {workers
-                .filter((worker) => !workerUnavailable(worker))
-                .map((worker) => (
-                  <button
-                    key={worker.id}
-                    type="button"
-                    aria-pressed={candidate === worker.id}
-                    onClick={() => setCandidate(worker.id)}
-                  >
-                    {worker.name} ·{" "}
-                    {(worker.metadata?.workTypes || []).join(" · ")}
-                  </button>
-                ))}
-              <button
-                type="button"
-                disabled={disabled || data.permissions?.createWorker === false}
-                onClick={props.onNewWorker}
-              >
-                + Add new karigar
-              </button>
-            </div>
-            {props.newWorker}
-            <Button
-              variant="primary"
-              disabled={!candidate || disabled || !workers.some((worker) =>
-                worker.id === candidate && !workerUnavailable(worker))}
+        <ProductionTask title="Select karigar" context="Job Issue" node="2940:22823"
+          className="production-issue-picker" onBack={() => setWorkerSheet(false)}
+          footer={<>
+            <Button variant="primary" disabled={disabled || !workers.some(row => row.id === candidate && !workerUnavailable(row))}
               onClick={() => {
-                edit((job) => {
-                  job.worker = candidate;
-                  const selected = workers.find(
-                    (worker) => worker.id === candidate,
-                  );
-                  job.process ||= selected?.metadata?.workTypes?.[0] || "";
-                });
+                const selected = workers.find(row => row.id === candidate);
+                edit(job => { job.worker = candidate; job.process ||= selected?.metadata?.workTypes?.[0] || ""; });
                 setWorkerSheet(false);
-              }}
-            >
-              Use{" "}
-              {workers.find((worker) => worker.id === candidate)?.name ||
-                "karigar"}
-            </Button>
-          </div>
-        </Sheet>
+              }}>Use selected karigar</Button>
+            <Button onClick={() => setWorkerSheet(false)}>Cancel</Button>
+          </>}>
+          <SearchInput value={props.workerQuery} onChange={props.setWorkerQuery} placeholder="Search name or phone"
+            onScan={() => setScanWorker(true)} scanLabel="Scan karigar reference" />
+          {workers.filter(row => !workerUnavailable(row)).map(row => (
+            <button type="button" key={row.id} className="tf-directory-row production-picker-row"
+              aria-pressed={candidate === row.id} onClick={() => setCandidate(row.id)}>
+              <span className="tf-selection-circle" aria-hidden="true" data-selected={candidate === row.id} />
+              <RecordIdentity name={row.name} detail={[...(row.metadata?.workTypes || []), row.metadata?.city].filter(Boolean).join(" · ")} />
+            </button>
+          ))}
+          <button className="production-picker-add" type="button"
+            disabled={disabled || data.permissions?.createWorker === false} onClick={props.onNewWorker}>+ Add karigar</button>
+          {props.newWorker}
+          {scanWorker && <WorkerScanner open title="Scan karigar reference" manualPlaceholder="Name or phone"
+            onClose={() => setScanWorker(false)} onScanValue={async value => {
+              props.setWorkerQuery(value); setScanWorker(false); return true;
+            }} />}
+        </ProductionTask>
       ) : null}
       {orderSheet && !props.scanner ? (
         <Sheet
@@ -515,41 +486,31 @@ export function JobIssueSurface(props: Props) {
         </Sheet>
       ) : null}
       {picker && group && !props.scanner ? (
-        <Sheet
-          compact
-          closeLabel="Close"
-          className="production-selector-sheet production-material-sheet"
-          title="Add material"
-          onClose={() => props.setPicker(null)}
-        >
-          <div className="production-issue-sheet">
-            <div className="tf-approved-context-search">
-              <ApprovedIcon name="search" />
-              <input
-                aria-label="Search issue material"
-                value={props.query}
-                onChange={(event) => props.setQuery(event.target.value)}
-                placeholder="Search item or barcode"
-              />
-              <span className="production-search-divider" />
-              <button
-                type="button"
-                aria-label="Scan material barcode"
-                onClick={() => props.scan(picker)}
-              >
-                <ApprovedIcon name="scan" />
-              </button>
-            </div>
+        <ProductionTask title="Add material" context={[group.snapshot.reference, group.snapshot.name].filter(Boolean).join(" · ")}
+          node="2940:22953" className="production-issue-picker" onBack={() => props.setPicker(null)}
+          footer={<>
+            <Button variant="primary" disabled={disabled || props.loading || !materialValid}
+              onClick={() => {
+                if (selectedStock) props.addStock(selectedStock, picker, Number(quantity), planned, editing?.id);
+                setSelectedStock(null);
+                setEditing(null);
+              }}>Add to Job Issue</Button>
+            <Button onClick={() => props.setPicker(null)}>Cancel</Button>
+          </>}>
+          <SearchInput value={props.query} onChange={props.setQuery} placeholder="Search item or barcode"
+            onScan={() => props.scan(picker)} scanLabel="Scan material barcode" />
             {props.loading ? (
               <p role="status">Finding available stock…</p>
             ) : null}
-            <div className="production-issue-options">
+            <div>
               {stocks
                 .filter((stock) => stock.location_id === job.source)
                 .map((stock) => (
                   <button
                     type="button"
                     key={stock.id}
+                    className="tf-directory-row production-picker-row"
+                    aria-pressed={selectedStock?.id === stock.id}
                     disabled={props.loading}
                     onClick={() => {
                       setSelectedStock(stock);
@@ -566,15 +527,9 @@ export function JobIssueSurface(props: Props) {
                       );
                     }}
                   >
-                    <span>
-                      {products.find(
-                        (product) => product.id === stock.product_id,
-                      )?.title || stock.sku}
-                    </span>
-                    <small>
-                      {stock.sku} · {stock.quantity}{" "}
-                      {stock.metadata.unit || "pcs"} · + Add
-                    </small>
+                    <span className="tf-selection-circle" aria-hidden="true" data-selected={selectedStock?.id === stock.id} />
+                    <RecordIdentity name={products.find(product => product.id === stock.product_id)?.title || stock.sku}
+                      detail={`${stock.sku} · ${stock.quantity} ${stock.metadata.unit || "pcs"} available`} />
                   </button>
                 ))}
             </div>
@@ -582,13 +537,8 @@ export function JobIssueSurface(props: Props) {
               <Button onClick={props.loadMore}>Load more stock</Button>
             ) : null}
             {selectedStock ? (
-              <section className="production-issue-selected">
-                <strong>{stockProduct?.title || selectedStock.sku}</strong>
-                <small>{selectedStock.sku}</small>
-                <small>
-                  Available {selectedStock.quantity}{" "}
-                  {selectedStock.metadata.unit || "pcs"}
-                </small>
+              <section className="production-picker-selection" aria-label={stockProduct?.title || selectedStock.sku}>
+                <h2>Selected material</h2>
                 {group.snapshot.items.length > 1 ? (
                   <label className="production-issue-field">
                     <span>For planned item</span>
@@ -618,28 +568,10 @@ export function JobIssueSurface(props: Props) {
                     onChange={(event) => setQuantity(event.target.value)}
                   />
                 </label>
+                <p className="production-caption">Only available stock from {source} can be issued.</p>
               </section>
             ) : null}
-            <Button
-              variant="primary"
-              disabled={disabled || props.loading || !materialValid}
-              onClick={() => {
-                if (selectedStock)
-                  props.addStock(
-                    selectedStock,
-                    picker,
-                    Number(quantity),
-                    planned,
-                    editing?.id,
-                  );
-                setSelectedStock(null);
-                setEditing(null);
-              }}
-            >
-              Add to Job Issue
-            </Button>
-          </div>
-        </Sheet>
+        </ProductionTask>
       ) : picker && !props.scanner ? (
         <Sheet
           compact

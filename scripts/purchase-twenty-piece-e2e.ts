@@ -1,6 +1,6 @@
+import { purchaseLocalOrigin, purchaseLocalStatus } from "./purchase-local-target.mjs";
 /** Actual browser/API/local Auth/Postgres acceptance of the 20/16/+4 boundary. */
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { randomUUID, createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -11,17 +11,10 @@ import { productLabelV1 } from "../lib/bridge/labels";
 import type { VoucherDocument } from "../lib/threadflo/voucher-config";
 
 const expect = baseExpect.configure({ timeout: 30000 });
-const base = process.env.PURCHASE_ACTUAL_URL || "http://127.0.0.1:3195";
-assert.equal(new URL(base).hostname, "127.0.0.1");
-assert(["3195", "3197"].includes(new URL(base).port), "Only task-owned local acceptance servers are allowed");
+const base = purchaseLocalOrigin();
 const out = process.env.PURCHASE_TWENTY_OUTPUT || "/private/tmp/threadflo-purchase-final-completion/actual-twenty";
 async function main() {
-  const cli = process.env.SUPABASE_LOCAL_CLI;
-  assert(cli, "Use the installed local CLI; no hosted environment is accepted");
-  const local = JSON.parse(execFileSync(process.execPath, [cli, "status", "-o", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
-  const database = new URL(local.DB_URL);
-  assert.equal(database.hostname, "127.0.0.1"); assert.equal(database.port, "55422"); assert.equal(database.pathname, "/postgres");
-  assert.equal(local.API_URL, "http://127.0.0.1:55421");
+  const local = purchaseLocalStatus();
   await mkdir(out, { recursive: true });
   const db = new Client({ connectionString: local.DB_URL }); await db.connect();
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });

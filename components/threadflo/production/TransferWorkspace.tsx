@@ -9,7 +9,7 @@ import type { Transfer, TransferLine } from "@/lib/production/transfers";
 import type { TransferIntent } from "@/lib/production/transfer-intent";
 import { validTransferIntent } from "@/lib/production/transfer-intent";
 import type { ProductionData } from "./useProduction";
-import { Button } from "../ui";
+import { Button, RecordIdentity } from "../ui";
 import { ApprovedIcon } from "../ApprovedIcon";
 import { PrimaryActionBar } from "../foundation";
 import { ProductionTask } from "./ProductionTask";
@@ -583,7 +583,7 @@ export function TransferWorkspace({
           view === "home"
             ? records
               ? "Search transfers"
-              : "Search transfer, item or location"
+              : "Search transfers"
             : "Search or scan item barcode"
         }
         maxLength={200}
@@ -679,9 +679,9 @@ export function TransferWorkspace({
         aria-label={records ? "Completed transfers" : "Active transfers"}
       >
         {search}
-        <p className="production-transfer-section-title">
+        <h2 className="production-transfer-section-title">
           {records ? "Completed transfers" : "Active transfers"}
-        </p>
+        </h2>
         {error && view === "home" ? (
           <p role="alert">
             {error}
@@ -706,7 +706,7 @@ export function TransferWorkspace({
             className={
               records
                 ? "production-transfer-list-card production-transfer-record-row"
-                : "production-transfer-list-card"
+                : "tf-directory-row production-transfer-list-card"
             }
             key={row.id}
             disabled={locked}
@@ -733,31 +733,13 @@ export function TransferWorkspace({
               </>
             ) : (
               <>
-                <span>
-                  <strong>{row.reference}</strong>
-                  <small>
-                    {row.status === "draft"
-                      ? "Draft"
-                      : row.status === "arrived"
-                        ? "Arrived"
-                        : row.discrepancies?.length
-                          ? "Discrepancy open"
-                          : row.lines.some((line) => line.received > 0)
-                            ? "Partially received"
-                            : "In transit"}
-                  </small>
-                </span>
-                <span>
-                  From {place(row.from)} → {place(row.to)}
-                </span>
-                <small>
-                  {row.lines
-                    .map(
-                      (line) =>
-                        `${line.name} · ${n(line.quantity)} ${line.unit}`,
-                    )
-                    .join(" / ")}
-                </small>
+                <RecordIdentity
+                  name={`${row.reference} · ${row.status === "draft" ? "Draft" :
+                    row.status === "arrived" ? "Arrived" : row.discrepancies?.length ? "Discrepancy open" :
+                    row.lines.some(line => line.received > 0) ? "Partial arrival" : "In transit"}`}
+                  detail={`${place(row.from)} → ${place(row.to)} · ${quantities(row)}`}
+                />
+                <Image src="/approved/icons/people-chevron.svg" width={16} height={16} alt="" />
               </>
             )}
           </button>

@@ -1,7 +1,7 @@
+import { purchaseLocalOrigin, purchaseLocalStatus } from "./purchase-local-target.mjs";
 /** Full-stack acceptance: actual browser → authenticated APIs → local Supabase
  * Auth/Postgres/private Storage → response UI. No request interception/mocks. */
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -16,18 +16,8 @@ import { productLabelV1 } from "../lib/bridge/labels";
 const expect=baseExpect.configure({timeout:30000});
 let acceptanceStage = "local setup";
 async function main() {
-  const cli = process.env.SUPABASE_LOCAL_CLI;
-  assert(cli, "Set the installed local CLI entry point");
-  const status = JSON.parse(
-    execFileSync(process.execPath, [cli, "status", "-o", "json"], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    }),
-  );
-  assert.equal(new URL(status.DB_URL).hostname, "127.0.0.1");
-  assert.equal(new URL(status.DB_URL).port, "55422");
-  assert.equal(status.API_URL, "http://127.0.0.1:55421");
-  const base = "http://127.0.0.1:3195",
+  const status = purchaseLocalStatus();
+  const base = purchaseLocalOrigin(),
     output = process.env.PURCHASE_LOCAL_E2E_OUTPUT || "docs/implementation/evidence/purchase/runtime";
   await mkdir(output, { recursive: true });
   const admin = createClient(status.API_URL, status.SERVICE_ROLE_KEY, {

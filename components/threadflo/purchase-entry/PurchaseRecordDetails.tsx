@@ -35,10 +35,12 @@ export function PurchaseRecordDetails({
   purchaseId,
   eventId,
   kind,
+  registerQuery,
 }: {
   purchaseId: string;
   eventId?: string;
   kind?: string;
+  registerQuery?: string;
 }) {
   const [original, setOriginal] = useState<Original | null>(null),
     [events, setEvents] = useState<Event[]>([]),
@@ -140,6 +142,8 @@ export function PurchaseRecordDetails({
     });
     return () => controller.abort();
   }, [purchaseId, eventId, returnView, adjustmentView, title, attempt]);
+  const query = registerQuery ? `?q=${encodeURIComponent(registerQuery)}` : "";
+  const recordHref = `/more/purchases/${purchaseId}${query}`;
   const doc = original?.document,
     totals = doc ? calculate(doc, invoiceInterstate(doc)) : null;
   return (
@@ -156,7 +160,7 @@ export function PurchaseRecordDetails({
             ? `${original?.invoice || "Original Purchase"} · linked record`
             : undefined
         }
-        back={eventId ? `/more/purchases/${purchaseId}` : "/more/purchases"}
+        back={eventId ? recordHref : `/more/purchases${query}`}
       />
       <div className="purchase-details-content">
         {error ? (
@@ -289,7 +293,7 @@ export function PurchaseRecordDetails({
                 <ActionLink
                   key={event.id}
                   variant="navigation"
-                  href={`/more/purchases/${purchaseId}?event=${event.id}&kind=${/return/i.test(event.title) ? "return" : "adjustment"}`}
+                  href={`${recordHref}${query ? "&" : "?"}event=${event.id}&kind=${/return/i.test(event.title) ? "return" : "adjustment"}`}
                 >
                   {event.title}
                   <span>View</span>
@@ -300,7 +304,7 @@ export function PurchaseRecordDetails({
       </div>
       {eventId ? (
         <PrimaryActionBar flow>
-          <ActionLink variant="primary" href={`/more/purchases/${purchaseId}`}>
+          <ActionLink variant="primary" href={recordHref}>
             Back to purchase
           </ActionLink>
         </PrimaryActionBar>

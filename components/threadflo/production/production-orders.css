@@ -3,54 +3,21 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 10px 20px 12px;
+  padding: var(--tf-space-2) var(--tf-gutter) 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  background: #f9f8fa;
+  gap: var(--tf-space-2);
+  background: var(--tf-screen);
 }
 .production-orders-home .tf-approved-context-search {
   margin: 0;
   flex: none;
 }
-.production-orders-section-title {
-  font: 400 12px/17px var(--tf-font);
+.tf-app .production-orders-section-title {
+  font: var(--tf-type-section);
   margin: 0;
 }
-.production-order-list-card {
-  border: 1px solid var(--tf-border);
-  border-radius: 16px;
-  background: var(--tf-card);
-  padding: 14px;
-  min-height: 80px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-  text-align: left;
-  color: var(--tf-ink);
-  font: 400 12px/17px var(--tf-font);
-  flex: none;
-}
-.production-order-list-card > span {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 0;
-}
-.production-order-list-card strong {
-  font-weight: 400;
-  overflow-wrap: anywhere;
-}
-.production-order-list-card small {
-  font: 400 12px/17px var(--tf-font);
-  color: var(--tf-muted);
-  overflow-wrap: anywhere;
-}
-.production-order-list-card > span > small {
-  max-width: 40%;
-  text-align: right;
-}
+.production-order-progress { flex:none; font:var(--tf-type-action); }
 .production-plan-task.production-task {
   background: #f9f8fa;
 }

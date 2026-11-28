@@ -1102,3 +1102,12 @@
 .tf-app.tf-approved .more-price-amount input { flex: 1; min-width: 0; width: 100%; border: 0; margin: 0; padding-left: 0; appearance: textfield; -moz-appearance: textfield; }
 .more-price-amount input::-webkit-inner-spin-button, .more-price-amount input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .more-price-amount:focus-within { outline: 2px solid #748cba; outline-offset: 2px; }
+
+.more-identity-media { min-width:0; }
+.more-identity-media:has(.more-extraction) { display:grid; grid-template-columns:minmax(0,2.4fr) minmax(76px,1fr); gap:8px; align-items:stretch; }
+.more-extraction { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.more-extraction figure { flex:1; min-height:0; margin:0; display:flex; flex-direction:column; justify-content:center; overflow:hidden; border:1px solid var(--tf-border); border-radius:8px; }
+.more-extraction figcaption { font:var(--tf-type-support); color:var(--tf-muted); text-align:center; }
+.more-extraction svg { width:100%; min-height:0; height:44px; display:block; overflow:hidden; }
+.more-extraction-swatches { display:flex; justify-content:center; gap:4px; padding:4px; }
+.more-extraction-swatches span { width:14px; height:14px; border-radius:50%; border:1px solid var(--tf-border); }

@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const {createHash}=require("node:crypto");
 const { mkdirSync, writeFileSync, readFileSync } = require("node:fs");
 const base = process.env.MORE_TEST_BASE || "http://localhost:3195",
-  out = "/private/tmp/threadflo-more-qa";
+  out = process.env.MORE_TEST_OUT || "/private/tmp/threadflo-more-qa";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
 require("node:fs").rmSync(`${out}/results.json`,{force:true});
@@ -18,6 +18,9 @@ const id = (n) => `77000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
   owner = id(5);
 const now = "2026-11-23T10:00:00Z";
 let detailedAttributes = false;
+const savedProfile = require("../lib/smart-capture/contracts/examples/kurta-set.component-profile.json");
+const savedAnalysis = require("../public/visual-decomposition/kurta_front.json");
+const { extractionPreview } = require("tsx/cjs/api").require("../lib/passport/extraction-preview.ts", __filename);
 const locations = [
   {
     id: location,
@@ -539,6 +542,11 @@ let browser;
         cleanup: [],
         next: null,
       });
+    if (p === "/api/purchase-invoices/linked-records" && url.searchParams.get("purchase") === id(32))
+      return ok({purchase:{id:id(32), invoice:"PUR-1042", date:purchaseDoc.h.date, total:800, document:purchaseDoc, locations}, events:[]});
+    if (p === "/api/sales/home" && url.searchParams.get("records") === "invoices")
+      return ok({version:1, invoices:[], total:0, counts:{All:0, Outstanding:0, Paid:0}, outstandingTotal:0, pageSize:20,
+        legacy:[{id:id(33), invoice_number:"SI-1042", customer_name:customer.name, total:2000, status:"confirmed"}], legacyTotal:1});
     if (p === "/api/sales/invoices")
       return ok({
         rows: [
@@ -629,7 +637,17 @@ let browser;
         history: priceHistory.get(pid)||[],
       });
     }
-    if (/\/api\/products\/[^/]+\/passport\/legacy-photo/.test(p))
+    if (p === "/api/internal/product-analysis" && detailedAttributes && url.searchParams.get("view") === "preview") {
+      assert.equal(url.searchParams.get("product"), id(12));
+      assert.equal(url.searchParams.get("asset"), "set_photo");
+      assert.equal(url.searchParams.get("profile"), savedProfile.profile_id);
+      return ok({
+        productId: id(12), profileId: savedProfile.profile_id, assetId: "set_photo",
+        preview: extractionPreview(savedAnalysis),
+        imageUrl: `/api/products/${id(12)}/passport/photo/set_photo?profile=${savedProfile.profile_id}&view=oriented_source`,
+      });
+    }
+    if (/\/api\/products\/[^/]+\/passport\/(legacy-photo|photo)\//.test(p))
       return route.fulfill({
         contentType: "image/png",
         body: readFileSync("public/visual-decomposition/kurta_front.png"),
@@ -673,10 +691,17 @@ let browser;
           legacyColour: "Navy",
         },
         canEdit: true,
-        canInspect: false,
-        profiles: [],
-        profile: null,
-        gallery: [
+        canInspect: detailedAttributes,
+        profiles: detailedAttributes ? [{ id: savedProfile.profile_id, scope: "design" }] : [],
+        profile: detailedAttributes ? {
+          ...savedProfile,
+          subject: { ...savedProfile.subject, scope: "design", item_id: pid, variant_id: null },
+        } : null,
+        gallery: detailedAttributes ? [{
+          id: "set_photo", source: "capture", role: "overview", main: true,
+          ...Object.fromEntries(["thumbnail","display","original"].map(view => [view,
+            `/api/products/${pid}/passport/photo/set_photo?profile=${savedProfile.profile_id}&view=${view}`])),
+        }] : [
           {
             id: "legacy:fixture",
             source: "legacy",
@@ -1053,7 +1078,7 @@ let browser;
           supplier,
       );
     }
-    if(p==="/api/workspace/party-account"&&url.searchParams.get("kind")==="customer")return ok({contact:customers.find(row=>row.id===url.searchParams.get("party"))||customer,summary:{balanceDue:0,refundDue:1050,returnCredit:1050,refundRecorded:0,spendableCredit:0,invoices:1},entries:[{key:"customer-return",kind:"return",invoice_id:id(33),source_id:id(33),reference:"SR-104",date:"2026-11-21",amount:1050,balance:null,status:"Recorded"}],next:null});
+    if(p==="/api/workspace/party-account"&&url.searchParams.get("kind")==="customer")return ok({contact:customers.find(row=>row.id===url.searchParams.get("party"))||customer,summary:{balanceDue:0,refundDue:1050,returnCredit:1050,refundRecorded:0,spendableCredit:0,invoices:1},entries:[{key:"customer-return",kind:"return",invoice_id:id(33),source_id:id(33),reference:"SR-104",mode:"Refund due",date:"2026-11-21",amount:1050,balance:null,status:"Recorded"}],next:null});
     if(p==="/api/workspace/party-account"&&url.searchParams.get("party")!==supplier.id)return ok({contact:contacts.find(row=>row.id===url.searchParams.get("party")),summary:{balanceDue:0,purchases:0,payments:0,creditsApplied:0,supplierCredit:0,invoices:0},entries:[],next:null});
     if (p === "/api/workspace/party-account")
       return ok({
@@ -1205,7 +1230,10 @@ let browser;
   await page.getByRole("button", { name: "Retry", exact: true }).click();
   await expect(page.getByText("TallyPrime", { exact: true })).toBeVisible();
   await goto("/more/settings");
-  await expect(page.locator(".more-settings-rows .tf-row")).toHaveCount(2);
+  const settingsLinks = page.locator('[data-figma-node="2965:38559"] .tf-directory-list a');
+  await expect(settingsLinks).toHaveCount(2);
+  await expect(settingsLinks.nth(0)).toHaveAttribute("href", "/more/settings/business");
+  await expect(settingsLinks.nth(1)).toHaveAttribute("href", "/more/naming-logic");
   await shot("settings");
   await page
     .getByRole("link", {
@@ -1519,37 +1547,31 @@ let browser;
     page.getByText("PUR-1042 · Fixture Textiles", { exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("textbox", { name: "Search purchase records" })
+    .getByRole("textbox", { name: "Search supplier, invoice or item code" })
     .fill("PUR-1042");
-  await page.getByRole("textbox",{name:"Search purchase records",exact:true}).blur();
-  const registerRow=page.locator('.more-purchase-records .pe-record').first();
+  await page.getByRole("textbox",{name:"Search supplier, invoice or item code",exact:true}).blur();
+  const registerRow=page.getByRole('link',{name:/PUR-1042 · Fixture Textiles/});
   assert.deepEqual(await registerRow.evaluate(node=>({radius:getComputedStyle(node).borderRadius,top:getComputedStyle(node).borderTopWidth,bottom:getComputedStyle(node).borderBottomWidth})),{radius:'0px',top:'0px',bottom:'1px'},'Purchase records use divider rows');
   await shot("purchase-records");
-  await page
-    .getByRole("button", { name: "Open PUR-1042", exact: true })
-    .click();
-  await page.waitForURL((url) => url.pathname === `/r/${id(32)}`);
-  await expect(
-    page.getByRole("button", { name: "Save draft and leave", exact: true }),
-  ).toBeVisible();
+  await registerRow.click();
+  await page.waitForURL(url => url.pathname === `/more/purchases/${id(32)}`);
+  await expect(page.getByRole("heading", {name:"Purchase details",exact:true})).toBeVisible();
+  await expect(page.getByRole("link", {name:/Open purchase record/})).toHaveAttribute("href", `/r/${id(32)}`);
   await shot("purchase-source");
-  await page
-    .getByRole("button", { name: "Save draft and leave", exact: true })
-    .click();
-  await page.waitForURL((url) => url.pathname === "/more/purchases");
+  await page.getByRole("link", {name:"Back",exact:true}).click();
+  await page.waitForURL(url => url.pathname === "/more/purchases" && url.searchParams.get("q") === "PUR-1042");
   await expect(
-    page.getByRole("textbox", { name: "Search purchase records" }),
+    page.getByRole("textbox", { name: "Search supplier, invoice or item code" }),
   ).toHaveValue("PUR-1042");
   assert.equal(
     writes.filter((row) => row.path === "/api/operational/commit").length,
     0,
   );
   await goto("/sales/history?issued=1");
-  await expect(
-    page.getByText("SI-1042 · Meera Fixture", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Recent invoices",exact:true})).toBeVisible();
   await shot("sales-invoices");
-  await page.getByText("SI-1042 · Meera Fixture", { exact: true }).click();
+  await page.getByText("Earlier source records (1)",{exact:true}).click();
+  await page.getByRole("link",{name:/SI-1042.*Meera Fixture/}).click();
   await page.waitForURL((url) => url.pathname === `/r/${id(33)}`);
   await shot("sales-invoice-source");
   }

@@ -199,19 +199,19 @@ async function main() {
     await task
       .getByRole("button", { name: /Karigar Search name or phone/ })
       .click();
-    let sheet = task.getByRole("dialog", {
+    let sheet = page.getByRole("dialog", {
       name: "Select karigar",
       exact: true,
     });
     await sheet
-      .getByRole("textbox", { name: "Search karigar", exact: true })
+      .getByRole("textbox", { name: "Search name or phone", exact: true })
       .fill("Ramesh");
     await sheet
-      .getByRole("button", { name: "Ramesh · Embroidery", exact: true })
+      .getByRole("button", { name: /^Ramesh.*Embroidery/ })
       .click();
     await capture("P03", "2435:4439");
     await sheet
-      .getByRole("button", { name: "Use Ramesh", exact: true })
+      .getByRole("button", { name: "Use selected karigar", exact: true })
       .click();
     await task
       .getByRole("textbox", { name: "Find Production Order", exact: true })
@@ -226,7 +226,7 @@ async function main() {
         .getByRole("button", { name: "Add material", exact: true })
         .last()
         .click();
-      sheet = task.getByRole("dialog", { name: "Add material", exact: true });
+      sheet = page.getByRole("dialog", { name: "Add material", exact: true });
       await sheet
         .getByRole("button")
         .filter({ has: page.locator("span") })

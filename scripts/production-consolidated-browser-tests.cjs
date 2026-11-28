@@ -141,15 +141,15 @@ async function main() {
           search: b(".tf-approved-context-search"),
           dock: b(".production-home-dock"),
           primary: b(".production-home-dock>.tf-button"),
-          first: b(".production-job-card"),
+          first: b(".production-job-row"),
         };
       });
       assert.equal(geometry.header.height, 74);
       assert.equal(geometry.search.height, 52);
-      assert.equal(geometry.primary.height, 44);
-      assert.equal(geometry.primary.x, 18);
-      assert.equal(geometry.primary.width, 354);
-      assert.equal(geometry.dock.height, 69);
+      assert.equal(geometry.primary.height, 48);
+      assert.equal(geometry.primary.x, 20);
+      assert.equal(geometry.primary.width, 350);
+      assert.equal(geometry.dock.height, 73);
       assert.equal(geometry.heading.size, "22px");
       assert.match(geometry.heading.font, /Manrope/);
       const file = `${out}/${state}.png`;
@@ -170,11 +170,11 @@ async function main() {
     await expect(
       root.getByRole("button", { name: "New Job Issue", exact: true }),
     ).toBeVisible();
-    await expect(root.locator(".production-job-card")).toHaveCount(2);
+    await expect(root.locator(".production-job-row")).toHaveCount(2);
     await capture(
       "P01",
-      "2435:4388",
-      "Active source-linked cards; contextual Job Receive above list and one New Job Issue footer; no writes.",
+      "2940:22547",
+      "Active source-linked records; contextual Job Receive above list and one New Job Issue footer; no writes.",
     );
     await root
       .getByRole("button", { name: "Job Receive", exact: true })
@@ -182,13 +182,13 @@ async function main() {
     await expect(root.getByRole("checkbox")).toHaveCount(2);
     await expect(
       root.getByRole("button", {
-        name: "Continue Job Receive (0)",
+        name: "Continue with 0 issues",
         exact: true,
       }),
     ).toBeDisabled();
     await capture(
       "P09",
-      "2435:4685",
+      "2940:23104",
       "Enter selection in the Jobs list, zero selected; disabled continue.",
     );
     const first = root.getByRole("checkbox", {
@@ -199,13 +199,13 @@ async function main() {
     await expect(first).toBeChecked();
     await expect(
       root.getByRole("button", {
-        name: "Continue Job Receive (1)",
+        name: "Continue with 1 issue",
         exact: true,
       }),
     ).toBeEnabled();
     await capture(
       "P10",
-      "2435:4715",
+      "2941:27073",
       "Select one exact original issue, enabled continue; selection makes no transaction.",
     );
     await root
@@ -213,7 +213,7 @@ async function main() {
       .click();
     await expect(
       root.getByRole("button", {
-        name: "Continue Job Receive (2)",
+        name: "Continue with 2 issues",
         exact: true,
       }),
     ).toBeEnabled();
@@ -221,7 +221,7 @@ async function main() {
     await expect(first).not.toBeChecked();
     await expect(
       root.getByRole("button", {
-        name: "Continue Job Receive (1)",
+        name: "Continue with 1 issue",
         exact: true,
       }),
     ).toBeEnabled();
@@ -232,7 +232,7 @@ async function main() {
       .click();
     await expect(
       root.getByRole("button", {
-        name: "Continue Job Receive (0)",
+        name: "Continue with 0 issues",
         exact: true,
       }),
     ).toBeDisabled();

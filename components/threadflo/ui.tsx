@@ -302,6 +302,7 @@ export function SearchInput({
   density = "standard",
   iconSrc,
   onScan,
+  scanLabel = "Scan invoice item",
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -310,6 +311,7 @@ export function SearchInput({
   density?: "standard" | "directory" | "item";
   iconSrc?: string;
   onScan?: () => void;
+  scanLabel?: string;
 }) {
   return (
     <label className={`tf-search tf-search-${density}`}>
@@ -325,7 +327,7 @@ export function SearchInput({
         <button
           type="button"
           className="tf-search-scan"
-          aria-label="Scan invoice item"
+          aria-label={scanLabel}
           onClick={onScan}
         >
           <img src="/approved/icons/scan.svg" width="22" height="22" alt="" />
@@ -334,6 +336,15 @@ export function SearchInput({
     </label>
   );
 }
+export function RecordIdentity({ name, detail }: { name: string; detail: string }) {
+  return (
+    <span className="tf-directory-identity">
+      <strong>{name}</strong>
+      <small>{detail}</small>
+    </span>
+  );
+}
+
 /** V3 people row: operational record row 2939:358 (2965:34548, 2965:34797), no avatar. */
 export function DirectoryRecord({
   name,
@@ -348,10 +359,7 @@ export function DirectoryRecord({
 }) {
   const content = (
     <>
-      <span className="tf-directory-identity">
-        <strong>{name}</strong>
-        <small>{detail}</small>
-      </span>
+      <RecordIdentity name={name} detail={detail} />
       <img
         src="/approved/icons/people-chevron.svg"
         width="16"

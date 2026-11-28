@@ -14,7 +14,7 @@
   display: flex;
   flex-direction: column;
 }
-.tf-app .sales-v2-index-scroll > :not(.sales-v2-index-note) {
+.tf-app .sales-v2-index-scroll > * {
   flex-shrink: 0;
 }
 
@@ -55,7 +55,7 @@
 .tf-app .sales-v2-index-count {
   /* Section heading role 2939:397 ("Recent invoices"); the text stays the live count. */
   font: var(--tf-type-section);
-  min-height: 28px;
+  min-height: 24px;
   margin: var(--tf-space-2) 0 0;
   display: flex;
   align-items: center;
@@ -105,25 +105,6 @@
 .tf-app .sales-v2-index-row > img {
   flex: none;
 }
-.tf-app .sales-v2-index-note {
-  font: 400 10px / normal var(--tf-font);
-  color: var(--tf-muted);
-  min-height: 39px;
-  margin: auto 0 36px;
-  padding-top: 24px;
-  box-sizing: content-box;
-}
-.tf-app .sales-v2-index-outstanding .sales-v2-index-note {
-  flex: none;
-  margin: 20px 0 0;
-  padding-top: 0;
-}
-.tf-app .sales-v2-index-paid .sales-v2-index-note {
-  flex: none;
-  margin: 121px 0 0;
-  padding-top: 0;
-}
-
 .tf-app .sales-v2-index-feedback,
 .tf-app .sales-v2-index-empty {
   margin: 16px 0;

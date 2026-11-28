@@ -308,8 +308,8 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Retry same operation", exact: true })
       .click();
     await expect(
-      page.locator('.sales-v2-fulfilment [role="alert"]'),
-    ).toContainText("Store not authorised");
+      page.getByRole('alert').filter({hasText:'Store not authorised'}),
+    ).toBeVisible();
     assert.deepEqual(
       await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key),
       original,

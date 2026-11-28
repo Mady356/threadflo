@@ -1,3 +1,4 @@
+import { purchaseLocalOrigin, purchaseLocalStatus } from "./purchase-local-target.mjs";
 /** Real operational routes + isolated local Auth/Postgres/Storage. No hosted keys,
  * copied customer records, mocked APIs, cloud inference or ERP writes. */
 import { execFileSync, spawn } from 'node:child_process';
@@ -5,11 +6,8 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 const root=resolve(new URL('..',import.meta.url).pathname);
-const cli=process.env.SUPABASE_LOCAL_CLI;
-if(!cli)throw Error('Set SUPABASE_LOCAL_CLI to the installed Supabase CLI JavaScript entry point. Start this checkout’s local stack first.');
-const status=JSON.parse(execFileSync(process.execPath,[cli,'status','--output','json'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}));
-const api=new URL(status.API_URL),db=new URL(status.DB_URL);
-if(api.hostname!=='127.0.0.1'||api.port!=='55421'||db.hostname!=='127.0.0.1'||db.port!=='55422'||db.pathname!=='/postgres')throw Error('Refusing anything except the configured isolated Purchase local stack.');
+const status = purchaseLocalStatus();
+const origin = purchaseLocalOrigin();
 const production=process.argv.includes('--production');
 const env={...process.env,NEXT_PUBLIC_SUPABASE_URL:status.API_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY:status.ANON_KEY,SUPABASE_SERVICE_ROLE_KEY:status.SERVICE_ROLE_KEY,SATVASEEKR_APP_ENV:'development',NEXT_PUBLIC_SATVASEEKR_APP_ENV:'development',NEXT_PUBLIC_OPERATIONAL_BACKEND:'supabase',NEXT_DIST_DIR:production?'.next-purchase-production':'.next-purchase-local'};
 const admin=createClient(status.API_URL,status.SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -36,10 +34,10 @@ if(!existing.data&&!recorded.data.length){
  const r=await admin.rpc('save_voucher_draft',{p_business_id:business,p_user_id:user.id,p_key:key,p_saved_at:Date.now(),p_document:document});if(r.error)throw r.error;
 }
 console.log('Local Purchase review ready. Fictional data only; hosted databases and inference are not connected.');
-console.log(`Sign in at http://127.0.0.1:3195/login with ${localReview.email} and the local-only password documented in scripts/purchase-local-review.mjs.`);
+console.log(`Sign in at ${origin}/login with ${localReview.email} and the local-only password documented in scripts/purchase-local-review.mjs.`);
 if(!process.argv.includes('--seed-only')){
  const require=createRequire(import.meta.url), next=require.resolve('next/dist/bin/next');
  if(production&&!process.argv.includes('--no-build'))execFileSync(process.execPath,[next,'build'],{cwd:root,env,stdio:'inherit'});
- const child=spawn(process.execPath,[next,production?'start':'dev','--hostname','127.0.0.1','--port','3195'],{cwd:root,env,stdio:'inherit'});
+ const child=spawn(process.execPath,[next,production?'start':'dev','--hostname','127.0.0.1','--port',new URL(origin).port],{cwd:root,env,stdio:'inherit'});
  process.on('SIGINT',()=>child.kill('SIGINT'));process.on('SIGTERM',()=>child.kill('SIGTERM'));child.on('exit',code=>{process.exitCode=code||0;});
 }

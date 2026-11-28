@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { ItemExtractionPreview } from "./ItemExtractionPreview";
 import { MoreItemStock } from "./MoreItemStock";
 import type { PassportOverviewProps } from "./PassportOverview";
 import { knowledgeDetails } from "@/lib/passport/resolved";
@@ -94,10 +95,12 @@ export function MoreItemOverview(props: PassportOverviewProps) {
           .filter(Boolean)
           .join(" / ") || data.product.title
       : data.product.title;
+  const asset = props.selected || props.photos[0]?.asset_id;
   const identity = (compact = false) => (
     <div
       className={`more-product-identity ${variant ? "is-variant" : ""} ${compact ? "is-compact" : ""}`}
     >
+      <div className="more-identity-media">
       {props.image ? (
         <button
           className={
@@ -126,6 +129,9 @@ export function MoreItemOverview(props: PassportOverviewProps) {
           {data.canEdit ? "+ Add photo" : data.product.title.slice(0, 1)}
         </button>
       )}
+      {!compact && !variant && data.canInspect && data.profile && asset && !asset.startsWith("legacy:") &&
+        <ItemExtractionPreview key={asset} product={data.product.id} profile={data.profile.profile_id} asset={asset} />}
+      </div>
       <div className="more-item-title">
         <span>
           <h2>{displayName}</h2>

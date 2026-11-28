@@ -342,3 +342,30 @@
   outline: 2px solid var(--tf-primary-dark);
   outline-offset: 2px;
 }
+
+.tf-app .production-issue-picker .production-task-content {
+  padding: 12px var(--tf-gutter) 24px;
+  border-radius: 0;
+}
+.tf-app .production-issue-picker .tf-search { margin: 0 0 4px; }
+.tf-app .production-issue-picker .production-picker-row {
+  width: 100%;
+  min-height: 69px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--tf-border);
+  background: var(--tf-card);
+}
+.production-picker-add {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: var(--tf-type-support);
+  color: var(--tf-primary);
+}
+.production-picker-selection .production-caption { margin-top: 8px; }

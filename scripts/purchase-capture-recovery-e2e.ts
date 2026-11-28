@@ -1,10 +1,11 @@
+import { purchaseLocalOrigin } from "./purchase-local-target.mjs";
 /** Actual local Auth/API/private Storage. Only network delay/loss is injected. */
 import assert from "node:assert/strict";
 import { randomUUID, createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
-const base = "http://127.0.0.1:3195", out = process.env.PURCHASE_CAPTURE_OUTPUT || "/private/tmp/threadflo-purchase-final-completion/actual-capture";
+const base = purchaseLocalOrigin(), out = process.env.PURCHASE_CAPTURE_OUTPUT || "/private/tmp/threadflo-purchase-final-completion/actual-capture";
 async function main() {
   await mkdir(out, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });

@@ -213,9 +213,9 @@ export function SalesInvoiceIndex() {
             Loading invoices…
           </p>
         ) : current && !error ? (
-          <p className="sales-v2-index-count" role="status">
+          <h2 className="sales-v2-index-count" aria-live="polite">
             {heading}
-          </p>
+          </h2>
         ) : null}
         {!error && current ? (
           <div className="sales-v2-index-rows">
@@ -248,7 +248,7 @@ export function SalesInvoiceIndex() {
             {!loading && count === 0 ? (
               <p className="sales-v2-index-empty">
                 {searching
-                  ? "Try another invoice number, customer name or reference."
+                  ? "Try another invoice number, customer name or filter."
                   : `No ${filter === "All" ? "issued" : filter.toLowerCase()} invoices here yet.`}
               </p>
             ) : null}
@@ -277,10 +277,6 @@ export function SalesInvoiceIndex() {
             </Button>
           </nav>
         ) : null}
-        <p className="sales-v2-index-note">
-          Issued invoices cannot be edited here. Payments and adjustments remain
-          linked records.
-        </p>
         {current?.legacy.length ? (
           <details className="sales-v2-index-recovery">
             <summary>Earlier source records ({current.legacyTotal})</summary>

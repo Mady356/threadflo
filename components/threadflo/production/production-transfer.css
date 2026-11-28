@@ -4,22 +4,21 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 15px 20px 12px;
+  padding: var(--tf-space-2) var(--tf-gutter) 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  background: #f9f8fa;
+  gap: var(--tf-space-2);
+  background: var(--tf-screen);
 }
 .production-transfer-home .tf-approved-context-search {
   margin: 0;
   flex: none;
 }
-.production-transfer-section-title {
-  margin: 2px 0;
-  font: 400 12px/17px var(--tf-font);
-  color: var(--tf-muted);
+.tf-app .production-transfer-section-title {
+  margin: 0;
+  font: var(--tf-type-section);
 }
-.production-transfer-list-card {
+.production-transfer-record-row {
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -34,15 +33,15 @@
   font: 400 12px/17px var(--tf-font);
   overflow-wrap: anywhere;
 }
-.production-transfer-list-card > span:first-child {
+.production-transfer-record-row > span:first-child {
   display: flex;
   justify-content: space-between;
   gap: 12px;
 }
-.production-transfer-list-card strong {
+.production-transfer-record-row strong {
   font-weight: 400;
 }
-.production-transfer-list-card small {
+.production-transfer-record-row small {
   font: 400 11px/15px var(--tf-font);
   color: var(--tf-muted);
 }

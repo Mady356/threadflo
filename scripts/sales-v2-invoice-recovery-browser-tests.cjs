@@ -380,10 +380,6 @@ const rows = [
           const b = n.getBoundingClientRect();
           return { x: b.x, y: b.y, w: b.width, h: b.height };
         }),
-        note: document
-          .querySelector(".sales-v2-index-note")
-          ?.getBoundingClientRect()
-          .toJSON(),
       }));
       assert.equal(measure.overflow, false);
       for (const h of measure.headers) {
@@ -528,7 +524,7 @@ const rows = [
     ).toBeVisible();
     await expect(page.locator(".sales-v2-index-row")).toHaveCount(0);
     await expect(
-      page.getByText("Try another invoice number, customer name or reference.", {
+      page.getByText("Try another invoice number, customer name or filter.", {
         exact: true,
       }),
     ).toBeVisible();
