@@ -64,6 +64,13 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app .tf-task-header { display: flex; align-items: center; gap: 10px; min-height: var(--tf-task-header-height); padding: 16px var(--tf-gutter) 14px 16px; flex: none; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); }
 /* The context line uses the 81px header instance on the V3 operational boards. */
 .tf-app .tf-task-header:has(> .tf-task-context-title) { min-height: 81px; }
+/* Review value row, Figma component 2939:377. */
+.tf-app .tf-review-value {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--tf-space-2); min-height: 45px; padding: 8px 0;
+  border-bottom: 1px solid var(--tf-border); font: 400 13px/20px var(--tf-font);
+}
+.tf-review-value > :last-child { text-align: right; overflow-wrap: anywhere; }
 .tf-directory-list { display: flex; flex-direction: column; width: 100%; }
 .tf-app .tf-directory-row { display: flex; align-items: center; gap: var(--tf-space-2); width: 100%; min-height: 61px; padding: var(--tf-space-2) 0; border: 0; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); color: var(--tf-ink); text-align: left; text-decoration: none; }
 .tf-directory-identity { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }

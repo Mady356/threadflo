@@ -264,8 +264,12 @@ async function main() {
     for (const [index, row] of refs.entries()) {
       await receive.getByRole("spinbutton", { name: row.item + " came back", exact: true }).fill(String(index ? row.qty : returned));
     }
+    if (planCount === 2) await capture("2940:23545", button(receive, "Review Job Receive"));
     await button(receive, "Review Job Receive").click();
-    await button(page, "Confirm Job Receive").click();
+    const review = page.getByRole("dialog", { name: "Review Job Receive", exact: true });
+    await expect(button(review, "Confirm Job Receive")).toBeEnabled();
+    await capture(planCount === 1 ? "2941:25280" : "2940:23904", button(review, "Confirm Job Receive"));
+    await button(review, "Confirm Job Receive").click();
     const receipt = page.getByRole("dialog", { name: "Job receipt", exact: true });
     await expect(receipt.getByText(planCount === 1 ? "Partial material return · job active" : "Source materials returned · no finished output", { exact: true })).toBeVisible();
     await expect(receipt.getByText(refs[0].item + " returned", { exact: true })).toBeVisible();

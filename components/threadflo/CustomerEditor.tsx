@@ -9,6 +9,7 @@ import {
   type CustomerFields,
 } from "@/lib/threadflo/customer-master";
 import { gstStates } from "@/lib/tax/states";
+import { FullScreenTask } from "./FullScreenTask";
 import { ProductionFlow } from "./production/ProductionFlow";
 import { Button, EditableField, PeopleIdentity, Sheet, TaskHeader } from "./ui";
 import "./more.css";
@@ -191,7 +192,7 @@ export function CustomerEditor({
   initial?: Partial<CustomerFields>;
   onClose: () => void;
   onSaved: (contact: CustomerContact) => void;
-  appearance?: "directory" | "sales-contact";
+  appearance?: "directory" | "sales-contact" | "checkout";
 }) {
   const auth = useAuth(),
     cache = `threadflo:customer-editor:v1:${auth.user?.businessId}:${auth.user?.id}:${entity}:${customer?.id || "new"}`,
@@ -329,6 +330,16 @@ export function CustomerEditor({
       if (scope.current === expectedScope) setBusy(false);
     }
   }
+  if (appearance==="checkout" && !customer) return <FullScreenTask title="New customer" node="2956:28606" className="checkout-native-task" locked={busy} onBack={onClose} footer={<>
+    <Button variant="primary" disabled={!ready||busy||!UUID.test(entity)||!value.name.trim()} onClick={()=>void save()}>{busy?"Saving…":pending?"Check original customer save":"Save customer"}</Button>
+    <Button disabled={busy} onClick={onClose}>Cancel</Button></>}>
+    <fieldset disabled={!ready||busy||Boolean(pending)}>
+      <EditableField label="Name"><input autoComplete="name" maxLength={150} value={value.name} onChange={e=>setValue({...value,name:e.target.value})}/></EditableField>
+      <EditableField label="Phone (optional)"><input type="tel" autoComplete="tel" value={value.phone} onChange={e=>setValue({...value,phone:e.target.value})}/></EditableField>
+    </fieldset>
+    <p className="production-caption">Retail sales can also remain Walk-in.</p>
+    {error && <p role="alert">{error}</p>}{pending && <p role="status">Save not confirmed. Check the retained request before creating another customer.</p>}
+  </FullScreenTask>;
   if (appearance === "sales-contact" && !customer)
     return (
       <div

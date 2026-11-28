@@ -34,6 +34,11 @@ for (const state of states) {
     await verifyImage(evidence.file, evidence.sha256);
     images++;
   }
+  if (state.baselineEvidence) {
+    assert.match(state.baselineEvidence.commit, /^[0-9a-f]{8,40}$/);
+    assert(stages.includes(state.baselineEvidence.status));
+    for (const earlier of state.baselineEvidence.actual) await verifyImage(earlier.file, earlier.sha256);
+  }
   if (state.status !== "BLOCKED") assert(state.actual.length > 0, state.node);
   const countsForModule = counts[state.module] ||= {};
   countsForModule[state.status] = (countsForModule[state.status] || 0) + 1;

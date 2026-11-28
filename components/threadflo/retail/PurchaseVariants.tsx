@@ -24,6 +24,39 @@ type Props = {
   onChange: (rows: ReceiptPartition[]) => void;
   onPhoto: (id: string) => void;
 };
+/** Size-only entry is available before any colour or location split exists. */
+export function PurchaseInlineSizes({line, location, initialOpen, onChange}: {
+  line: VoucherLine; location: string; initialOpen: boolean; onChange: Props["onChange"];
+}) {
+  const [open, setOpen] = useState(initialOpen);
+  const received = number(line.receivedQty ?? line.qty);
+  const makeRow = (quantity: number): ReceiptPartition => ({
+    id: crypto.randomUUID(), colour: String(line.colour || ""), size: "", location, quantity,
+  });
+  const [rows, setRows] = useState(() => [makeRow(received)]);
+  const allocated = rows.reduce((sum, row) => sum + row.quantity, 0);
+  const valid = allocated === received && rows.every(row => Boolean(row.size?.trim()) && row.quantity > 0)
+    && !partitionErrors({...line, receiptPartitions: JSON.stringify(rows)}).length;
+  const patch = (id: string, change: Partial<ReceiptPartition>) =>
+    setRows(current => current.map(row => row.id === id ? {...row, ...change} : row));
+  if (!open) return <Button variant="navigation" onClick={() => setOpen(true)}>Add sizes</Button>;
+  return <section className="purchase-inline-sizes" aria-label={line.name + " sizes"}>
+    {rows.map((row, index) => <div key={row.id}>
+      <EditableField label="Size"><input aria-label={line.name + " size " + (index+1)}
+        maxLength={80} value={row.size || ""} placeholder="Choose size"
+        onChange={e => patch(row.id, {size:e.target.value})} /></EditableField>
+      <EditableField label="Qty"><input aria-label={line.name + " size quantity " + (index+1)} type="number" step="any" min="0"
+        value={row.quantity} onChange={e => patch(row.id, {quantity:Number(e.target.value)})}/></EditableField>
+      <Button aria-label={"Remove size " + (index+1)} onClick={() => {
+        if (rows.length === 1) {setOpen(false); setRows([makeRow(received)]);}
+        else setRows(current => current.filter(part => part.id !== row.id));
+      }}>−</Button>
+    </div>)}
+    <div><TertiaryAction disabled={rows.length >= 50} onClick={() => setRows(current => [...current, makeRow(Math.max(0, received-allocated))])}>Add size</TertiaryAction>
+    <Button variant="navigation" disabled={!valid} onClick={() => onChange(rows.map(row => ({...row, size:row.size?.trim(), location})))}>Done</Button></div>
+  </section>;
+}
+
 /** The same receipt partitions own colour/size and location; no variant quantities are inferred. */
 export function PurchaseVariants({
   line,

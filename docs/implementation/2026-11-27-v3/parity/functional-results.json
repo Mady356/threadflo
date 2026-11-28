@@ -621,7 +621,8 @@
     "suite": "sales-v2-worklist",
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
-    "detail": "PASS 26 native Section 1 plus 36 native Section 2 states, native Sheet geometry/Manrope, cart preservation, staged price/adjustments/payments, tax and stock recovery, Share/no side effects, initial advance staging/lost-response/permission-denied recovery and no uncaught or unexpected console errors. local evidence folder/sales-registers-v3"
+    "detail": "PASS 26 native Section 1 plus 36 native Section 2 states, native Sheet geometry/Manrope, cart preservation, staged price/adjustments/payments, tax and stock recovery, Share/no side effects, initial advance staging/lost-response/permission-denied recovery and no uncaught or unexpected console errors. local evidence folder/sales-registers-v3",
+    "latestVerification": "Full-screen retail, wholesale, full-credit and customer flows. Duplicate choice, stock conflict, zero-receipt credit and checkout preservation."
   },
   {
     "suite": "sales-v2-delivery",
@@ -663,7 +664,8 @@
     "suite": "purchase-consolidated",
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
-    "detail": "PASS actual Purchase Home/inline selection, return validation + multi-location + lost-ack replay, supplier credit, genuine prepared PDF, amount correction replay, manual supplier/item preparation and responsive layouts: local evidence folder/purchase-return-v3"
+    "detail": "PASS actual Purchase Home/inline selection, return validation + multi-location + lost-ack replay, supplier credit, genuine prepared PDF, amount correction replay, manual supplier/item preparation and responsive layouts: local evidence folder/purchase-return-v3",
+    "latestVerification": "Three-article ₹14,280 source, 28/30 received, staged M 8 and L 4, over-quantity, stale available stock, fully unavailable variant, and safe correction and retry."
   },
   {
     "suite": "production-consolidated",
@@ -681,7 +683,8 @@
     "suite": "production-orders",
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
-    "detail": "PASS Production plan operational UI: active/choose/select/batch/partial/source lineage/stock instructions/Cancel and original unknown-reload recovery. Fictional HTTP only."
+    "detail": "PASS Production plan operational UI: active/choose/select/batch/partial/source lineage/stock instructions/Cancel and original unknown-reload recovery. Fictional HTTP only.",
+    "latestVerification": "Batch, stock and single-source plans, source identity, enabled new-issue action, draft and exact retry after a lost response."
   },
   {
     "suite": "production-transfers",
@@ -693,7 +696,8 @@
     "suite": "production-incremental",
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
-    "detail": "\"status\": \"passed\","
+    "detail": "\"status\": \"passed\",",
+    "latestVerification": "Six browser scenarios, including two finished lines, partial materials, two independent jobs and one 6-piece output split 4/2 between real UI locations. HTTP fixture."
   },
   {
     "suite": "more-redesign",
@@ -717,7 +721,8 @@
     "suite": "purchase-capture-recovery",
     "result": "PASS",
     "scope": "Authenticated local Supabase",
-    "detail": "PASS local authenticated camera and capture recovery. A virtual invoice feed reached the empty scanner, upload choices and unsaved-page recovery. The real outbox retried, survived reload and removed the page. Private source bytes survived interrupted reading and manual continuation without a business post."
+    "detail": "PASS local authenticated camera and capture recovery. A virtual invoice feed reached the empty scanner, upload choices and unsaved-page recovery. The real outbox retried, survived reload and removed the page. Private source bytes survived interrupted reading and manual continuation without a business post.",
+    "latestVerification": "Signed-in original image decoded after a read interruption and reload; authenticated bytes matched the uploaded file and anonymous access was refused."
   },
   {
     "suite": "visual-decomposition",
@@ -1149,13 +1154,15 @@
     "suite": "Authenticated V3 invoice collections",
     "result": "PASS",
     "scope": "Authenticated local Supabase",
-    "detail": "PASS real owner collected ₹8,000 cash and ₹12,000 bank on the same ₹32,000 invoice. Back created no receipt. Both confirmations created one correctly dated receipt each and the original stock remained issued. Future and unauthorized backdated collections created no event."
+    "detail": "PASS real owner collected ₹8,000 cash and ₹12,000 bank on the same ₹32,000 invoice. Back created no receipt. Both confirmations created one correctly dated receipt each and the original stock remained issued. Future and unauthorized backdated collections created no event.",
+    "latestVerification": "Opened checkout and reviewed retail, wholesale and full credit. The authenticated register opened the invoice record at ₹20,000, ₹12,000 and ₹0 outstanding. Original 12k plus later cash 8k and bank 12k, one receipt per collection."
   },
   {
     "suite": "purchase-local-e2e",
     "result": "PASS",
     "scope": "Authenticated local Supabase",
-    "detail": "PASS real local full stack: login, supplier creation/duplicate detection/exact replay, saved draft, preview/confirm, partial stock + full liability, receiving replay, supplier/article grouping across colours, source return + replay, kept-unit correction + later corrected return, immutable stock, private Storage hashes + separate original/correction/return evidence replay and actual browser form upload/link/reload, role/CSRF/stale guards and responsive actual UI."
+    "detail": "PASS real local full stack: login, supplier creation/duplicate detection/exact replay, saved draft, preview/confirm, partial stock + full liability, receiving replay, supplier/article grouping across colours, source return + replay, kept-unit correction + later corrected return, immutable stock, private Storage hashes + separate original/correction/return evidence replay and actual browser form upload/link/reload, role/CSRF/stale guards and responsive actual UI.",
+    "latestVerification": "Repeated after the receipt and invoice-source corrections using a signed-in fictional local owner. Full invoice liability, partial receipt, returns and correction, replay, private source bytes, roles and stale guards passed."
   },
   {
     "suite": "customer-account supplemental browser",

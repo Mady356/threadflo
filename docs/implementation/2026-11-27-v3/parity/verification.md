@@ -176,3 +176,13 @@ The joined Sales and Production browser journey created two sales orders and one
 The order register uses the customer as the row title and combines its original order number with quantities and work status. Filtering the fixture to Needs production returned the original order with ten needed, six planned and four unplanned. Clearing the filter restored the list.
 
 A signed-in owner created two parked visits through the local Sales API. The register showed both drafts, their amounts and separate resume and rename actions. After renaming Meera’s draft, entering its new label in the scanner’s manual field returned one result. Resuming it opened the original visit ID. The order register independently opened the original saved Sales Order. Protected account data, stock ownership and payment posting continue to use the existing permission checks.
+
+## Follow-up from 0bd23973
+
+All 22 previously failing states received new application screenshots and review against their individual native Figma frames. The revised layouts cover incremental production receipts, production plans and confirmations, purchase intake and return validation, and Sales customer and invoice review. Each remains PARTIAL while its listed visual or functional differences are open. The per-state registry retains the previous screenshot evidence and its hashes.
+
+Ten previously blocked states now have rendered evidence. Examples include the M 8 / L 4 size assignment, a six-piece production receipt split across two locations, and a signed-in invoice record before collection, after a partial collection and after full settlement. Of 595 states, 493 are PARTIAL and 102 are BLOCKED at this checkpoint. No state has an exact-parity sign-off.
+
+The current pass exercised the Purchase, production plan, incremental receipt and Sales checkout fixture-browser suites sequentially. Independent local Supabase sessions verified the original private purchase image after reload, full purchase intake and correction, single and linked job issues, retail and wholesale invoice review, full credit, and collection of ₹8,000 and ₹12,000 against the same invoice. Stock and receipt assertions were checked against the local backend. HTTP fixture evidence is identified separately on individual rows. Older suite results in the ledger describe their original runs.
+
+The isolated development server logged a Next.js memory-threshold restart during route compilation. Subsequent authenticated tests used a single-worker prebuilt server with a 2 GiB Node heap setting. Test servers were stopped between runs. The local test databases and previous evidence were retained.

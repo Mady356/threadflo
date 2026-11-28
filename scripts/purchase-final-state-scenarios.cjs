@@ -595,7 +595,11 @@ exports.cameraStates = async ({ page, out, base, document, entity, retainedDraft
   await page.getByRole("heading", { name: "Invoice reading paused", exact: true }).waitFor();
   await capture(page, out, "2387:1557", ["Unavailable upload configuration pauses reading with the actual retained original intact.", "Retry, review saved pages and manual continuation remain available; no OCR result is substituted."]);
   await page.getByRole("button", { name: "Enter manually", exact: true }).click();
-  await expect(page.getByText("Saved supplier invoice retained with this draft.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "View saved supplier invoice", exact: true })).toBeVisible();
+  await capture(page, out, "2947:26774", ["Saved original invoice action remains available after manual recovery."]);
+  await page.getByRole("button", { name: "View saved supplier invoice" }).click();
+  await expect(page.getByRole("dialog", { name: "Original supplier invoice" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to purchase", exact: true }).last().click();
   writeFileSync(out + "/invoice-recovery-proof.json", JSON.stringify({ retainedHash, originalBytes: originalBytes.length, simulatedQuotaFailure: true, successfulRetry: true, manualContinuationRetainsOriginal: true, providerResultSubstituted: false }, null, 2));
 };
 

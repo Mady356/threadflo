@@ -303,7 +303,7 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
       // The saved confirmation identifies the new source-linked plan.
       await expect(
         page.getByRole("heading", {
-          name: "Production Order created",
+          name: "Production Order",
           exact: true,
         }),
       ).toBeVisible();

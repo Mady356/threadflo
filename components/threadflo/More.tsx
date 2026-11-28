@@ -16,7 +16,7 @@ export function More() {
     {
       title: "Records",
       rows: [
-        ["Sales invoices", "/sales/history?issued=1"],
+        ["Sales invoices", "/sales/history?issued=1&from=more"],
         ["Purchase records", "/more/purchases"],
         ["Production records", "/more/production"],
       ],

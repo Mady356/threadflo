@@ -5,7 +5,8 @@ import {
   type SalesVisit,
 } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
-import { Button, money } from "../ui";
+import { FullScreenTask } from "../FullScreenTask";
+import { Button, RecordIdentity, money } from "../ui";
 import { useAuth } from "@/lib/auth";
 import { groupCartLines, checkoutItemTotals } from "@/lib/threadflo/sales-cart";
 import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
@@ -19,6 +20,7 @@ export function InvoiceReview({
   back,
   confirm,
   compact = false,
+  checkout = false,
   taxVerified = false,
 }: {
   visit: SalesVisit;
@@ -29,6 +31,7 @@ export function InvoiceReview({
   back: () => void;
   confirm: () => void;
   compact?: boolean;
+  checkout?: boolean;
   taxVerified?: boolean;
 }) {
   const auth = useAuth();
@@ -63,6 +66,42 @@ export function InvoiceReview({
   );
   const serviceOnly =
     visit.document.lines.length === 1 && visit.document.lines[0].serviceOnly;
+  if (checkout && !serviceOnly) {
+    const methods=allocation?.allocations.map(p=>p.mode==="Bank transfer"?"Bank":p.mode).join(" + ");
+    const advances=(visit.advanceAllocations||[]).reduce((n,a)=>n+a.amount,0);
+    const charges=number(visit.document.h.freight)+number(visit.document.h.packing)+number(visit.document.h.other_ch);
+    const change=allocation?.allocations.reduce((n,p)=>n+p.change,0)||0;
+    const discount=number(visit.document.h.discount_ch);
+    const due=visit.document.h.due_date && invoiceDate(visit.document.h.due_date).replace(/ \d{4}$/,"");
+    const inclusive=Boolean(visit.document.h.tax_inclusive);
+    const row=(label:string,value:string,key=label)=><div className="tf-review-value" key={key}><span>{label}</span><span>{value}</span></div>;
+    const node=!wholesale?"2956:28630":allocation?.paid?"2956:28694":"2956:28777";
+    return <FullScreenTask title="Review invoice" context={[visit.document.h.customer_name||"Walk-in",wholesale?"Wholesale":"Retail"].join(" · ")} onBack={back} locked={busy} node={node} className="checkout-native-task" footer={<>
+      <Button variant="primary" disabled={busy||!allocation||needsTaxReview||creditApprovalRequired||!visit.document.lines.length||!location} onClick={confirm}>{busy?"Recording…":visit.exchange?"Confirm exchange":"Finalize invoice"}</Button>
+      <Button disabled={busy} onClick={back}>Back to checkout</Button></>}>
+      <h2>Items</h2>
+      {groups.map(lines=>{const line=lines[0],qty=lines.reduce((n,l)=>n+number(l.qty),0),amount=lines.reduce((n,l)=>n+(items.lines.find(t=>t.id===l.id)?.amount||0),0);
+        const variant=[line.requestedColour||line.pieceColour||line.variant,line.requestedSize||line.pieceSize].filter(Boolean).join(" / ");
+        const rate=lines.every(l=>number(l.rate)===number(line.rate))?`${qty} × ${money(number(line.rate))}`:`${qty} ${line.unit||"pcs"}`;
+        return <div key={line.id} className="tf-directory-row"><RecordIdentity name={line.name} detail={[variant,rate].filter(Boolean).join(" · ")}/><span className="tf-directory-value">{money(amount)}</span></div>;
+      })}
+      {row("Selling from",location)}
+      <h2>Totals</h2>{(wholesale||discount>0||charges>0)&&row("Items",money(items.items))}
+      {discount>0&&row("Bill discount","−"+money(discount))}{charges>0&&row("Additional charges",money(charges))}
+      {row("Total · GST "+(inclusive?"inclusive":"exclusive"),money(totals.net))}
+      <details className="checkout-tax-review"><summary><RecordIdentity name="Tax breakdown" detail={inclusive?"GST inclusive":"GST exclusive"}/></summary>
+        <p>{needsTaxReview?"Review configured HSN, rate and place of supply before issue.":taxVerified?"Item tax and place of supply verified before issue.":"Tax follows each item’s configured HSN, rate and place of supply."}</p>
+        {totals.lines.map(line=>row(line.name+" · GST",money(line.tax),line.id))}
+      </details>
+      <h2>Payment</h2>{advances>0&&row("Prior advance applied",money(advances))}{credit-advances>0&&row("Customer credit applied",money(credit-advances))}
+      {row(methods?(wholesale?methods+" received":"Received · "+methods):"Received",money(allocation?.paid||0))}
+      {change>0&&row("Cash change",money(change))}
+      {row("Outstanding"+(due&&allocation?.remaining?" · "+due:""),money(allocation?.remaining??Math.max(0,totals.net-credit)))}
+      {wholesale&&!allocation?.paid&&allocation?.remaining ? <p className="production-caption">No payment receipt will be created.</p>:null}
+      {needsTaxReview&&<p role="alert">Review configured HSN, rate and place of supply before issue.</p>}
+      {creditApprovalRequired&&<p role="alert">Record the actual payment, or choose an identified customer with manager approval for the outstanding amount.</p>}
+    </FullScreenTask>;
+  }
   if (serviceOnly)
     return (
       <div

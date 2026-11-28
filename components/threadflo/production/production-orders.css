@@ -273,3 +273,16 @@
 .production-plan-media{display:grid;gap:12px}
 .production-plan-file{position:relative;overflow:hidden}
 .production-plan-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+.production-plan-document.production-task,
+.production-plan-document > .production-task-content { background: var(--tf-card); }
+.production-plan-document .production-plan-context,
+.production-plan-document .production-plan-item {
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+}
+.production-plan-document .production-plan-row,
+.production-plan-document .production-plan-context { border-bottom: 1px solid var(--tf-border); }
+.production-plan-document h2 { margin: 4px 0; font: var(--tf-type-section); }
+.production-plan-document .production-plan-row > small { text-align: right; }

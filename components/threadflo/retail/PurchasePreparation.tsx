@@ -56,6 +56,9 @@ export function ManualPurchaseDetails({
   leave,
   manage,
   hasOriginal,
+  original,
+  charges,
+  sourcePages,
   onLocationCreated,
 }: {
   doc: VoucherDocument;
@@ -66,15 +69,20 @@ export function ManualPurchaseDetails({
   leave: () => void;
   manage?: () => void;
   hasOriginal?: boolean;
+  original?: () => void;
+  charges: () => void;
+  sourcePages?: number;
   onLocationCreated?: () => void;
 }) {
   const [choosingLocation, setChoosingLocation] = useState(false), [createdLocations, setCreatedLocations] = useState<Place[]>([]);
   const places = [...new Map([...locations, ...createdLocations].map(place => [place.id, place])).values()];
+  const savedInvoice = Boolean(original && (hasOriginal || hasPurchaseSource(doc)));
+  const canAdd = Boolean(String(doc.h.bill_no || "").trim() && String(doc.h.date || "").trim() && doc.h.godown && (doc.h.party || String(doc.h.supplier_name || "").trim()));
   return (
     <>
-      <div className="purchase-return-content" data-figma-node="2387:5612">
+      <div className={`purchase-return-content${savedInvoice ? " purchase-manual-document" : ""}`} data-figma-node={savedInvoice ? "2947:26774" : "2387:5612"}>
         <section className="purchase-return-summary">
-          <strong>Invoice</strong>
+          <strong>Invoice details</strong>
           <div className="purchase-correction-rates">
             <EditableField label="Invoice number">
               <input
@@ -112,23 +120,25 @@ export function ManualPurchaseDetails({
             onClick={supplier}
           />
         </section>
-        {hasOriginal || hasPurchaseSource(doc) ? (
-          <small>Saved supplier invoice retained with this draft.</small>
-        ) : null}
+        {savedInvoice && <>
+          <section>
+            <h2>Items</h2>
+            <NavigationAction aria-label="Add invoice item" disabled={!canAdd} onClick={add}>
+              <span>Add invoice item</span><small>Article, quantity and rate</small>
+            </NavigationAction>
+          </section>
+          <section>
+            <h2>Optional</h2>
+            <NavigationAction aria-label="View saved supplier invoice" onClick={original}>
+              <span>Original supplier invoice{sourcePages ? ` · ${sourcePages} ${sourcePages === 1 ? "page" : "pages"}` : ""}</span><small>View saved photo</small>
+            </NavigationAction>
+            <NavigationAction onClick={charges}><span>Discounts, charges &amp; GST</span><small>Edit only when needed</small></NavigationAction>
+          </section>
+        </>}
       </div>
       <PrimaryActionBar flow>
-        <Button
-          variant="primary"
-          disabled={
-            !String(doc.h.bill_no || "").trim() ||
-            !String(doc.h.date || "").trim() ||
-            !doc.h.godown ||
-            (!doc.h.party && !String(doc.h.supplier_name || "").trim())
-          }
-          onClick={add}
-        >
-          Add invoice item
-        </Button>
+        {savedInvoice ? <Button variant="primary" disabled>Continue to review</Button> :
+          <Button variant="primary" disabled={!canAdd} onClick={add}>Add invoice item</Button>}
         <Button onClick={leave}>Save draft</Button>
       </PrimaryActionBar>
       {choosingLocation ? <PurchaseReceivingLocation doc={doc} locations={places} update={update} onClose={() => setChoosingLocation(false)} onCreated={place => { setCreatedLocations(current => [...current.filter(row => row.id !== place.id), place]); onLocationCreated?.(); }} /> : null}

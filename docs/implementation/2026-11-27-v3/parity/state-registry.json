@@ -1,19 +1,16 @@
 {
   "summary": {
     "Purchase": {
-      "PARTIAL": 81,
-      "FAIL": 4,
-      "BLOCKED": 28
+      "PARTIAL": 87,
+      "BLOCKED": 26
     },
     "Production": {
-      "PARTIAL": 51,
-      "BLOCKED": 8,
-      "FAIL": 12
+      "PARTIAL": 68,
+      "BLOCKED": 3
     },
     "Sales": {
-      "PARTIAL": 119,
-      "BLOCKED": 31,
-      "FAIL": 6
+      "PARTIAL": 128,
+      "BLOCKED": 28
     },
     "More": {
       "PARTIAL": 158,
@@ -558,29 +555,52 @@
       "family": "Supplier, saved items and manual entry",
       "node": "2947:26774",
       "state": "APPROVED · Manual purchase · saved invoice retained",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2947-26774.png",
       "referenceSha256": "c382164ba8e4ceca3f113396721a77f09f317574e1d0090b726ddf0137d8b8ad",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26774",
       "actual": [
         {
-          "file": "actual/2947-26774-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "purchase-capture",
-          "route": "/purchase/purchase-entry?draft=1f04967d-46bf-4cb1-86c1-939f4b53a150&source=photo",
-          "observation": "P08MS · Manual entry · saved invoice retained · PROPOSED",
-          "sha256": "17be541ebae4749dad74e2534f4187604785c8b3338e7c9306c4cfe06fcf1732"
+          "file": "actual/2947-26774-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "purchase-consolidated-browser-tests",
+          "route": "/purchase/purchase-entry",
+          "observation": "Saved original invoice opens from manual entry. Required invoice, supplier and receiving-location checks still gate the first item.",
+          "sha256": "bcb3e157fd83e2b363de205b28dd7eed0e70b9feaafbdbdd8e0bfd12cd342bc8"
         },
         {
-          "file": "actual/2947-26774-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "purchase",
-          "route": "/purchase/purchase-entry?source=photo&draft=4f6d4d5c-abd9-4301-9b5f-0e0e1702feac",
-          "observation": "P08MS · Manual entry · saved invoice retained · PROPOSED",
-          "sha256": "18497bee504f85f8eb35a327b60b4a161f00c06c32c90af8ade94923e065ae69"
+          "file": "actual/2947-26774-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "purchase-capture-recovery-e2e",
+          "route": "/purchase/purchase-entry",
+          "observation": "The saved private supplier page survived interrupted reading and reload, decoded in the signed-in original viewer, matched the original bytes and refused anonymous access.",
+          "sha256": "8d8eaa58c3685438abc19187f2e2c7db37e977b886880b7e5797a45367d97fe9"
         }
       ],
-      "discrepancy": "The operational purchase editor or chooser still groups fields in bordered cards. The approved screen uses separate full-width rows and different control spacing."
+      "discrepancy": "The app exposes the receiving location alongside invoice details. Its field borders and inactive Continue treatment differ from the reference.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The operational purchase editor or chooser still groups fields in bordered cards. The approved screen uses separate full-width rows and different control spacing.",
+        "actual": [
+          {
+            "file": "actual/2947-26774-auth.png",
+            "source": "Authenticated local Supabase",
+            "suite": "purchase-capture",
+            "route": "/purchase/purchase-entry?draft=1f04967d-46bf-4cb1-86c1-939f4b53a150&source=photo",
+            "observation": "P08MS · Manual entry · saved invoice retained · PROPOSED",
+            "sha256": "17be541ebae4749dad74e2534f4187604785c8b3338e7c9306c4cfe06fcf1732"
+          },
+          {
+            "file": "actual/2947-26774-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "purchase",
+            "route": "/purchase/purchase-entry?source=photo&draft=4f6d4d5c-abd9-4301-9b5f-0e0e1702feac",
+            "observation": "P08MS · Manual entry · saved invoice retained · PROPOSED",
+            "sha256": "18497bee504f85f8eb35a327b60b4a161f00c06c32c90af8ade94923e065ae69"
+          }
+        ]
+      }
     },
     {
       "module": "Purchase",
@@ -724,45 +744,90 @@
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:92615",
       "state": "APPROVED · Review purchase · invoice and photo only",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2873-92615.png",
       "referenceSha256": "15465be4b0339a5e442fd09983403bf7ade1ecb8e154a5643585cb462edd0ab7",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92615",
       "actual": [
         {
-          "file": "actual/2873-92615-fixture.png",
+          "file": "actual/2873-92615-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "purchase",
-          "route": "/purchase/purchase-entry?draft=84cb4591-628d-4ce4-b2dc-011ea7feb3d6",
-          "observation": "P60 · Purchase review · Received items action · SIMPLIFIED PROPOSED",
-          "sha256": "6907a9f8bb9633a7deaeec358bd1bd8822d7e5955363790f272f309d4a319e46"
+          "suite": "purchase-consolidated-browser-tests",
+          "route": "/purchase/purchase-entry",
+          "observation": "A three-article ₹14,280 invoice opens with an editable 12-piece size allocation beside the real article photo.",
+          "sha256": "d0038229aca5f00350e0c9f4c276258e40d16e1a8333f3e3aef413d4ae57fd79"
         }
       ],
-      "discrepancy": "The rendered review groups invoice fields in cards. The approved frame starts with the item and organises quantities and actions differently."
+      "discrepancy": "The article tax and note actions use more vertical space. The inline editor uses a text size field and the retained photo differs.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The rendered review groups invoice fields in cards. The approved frame starts with the item and organises quantities and actions differently.",
+        "actual": [
+          {
+            "file": "actual/2873-92615-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "purchase",
+            "route": "/purchase/purchase-entry?draft=84cb4591-628d-4ce4-b2dc-011ea7feb3d6",
+            "observation": "P60 · Purchase review · Received items action · SIMPLIFIED PROPOSED",
+            "sha256": "6907a9f8bb9633a7deaeec358bd1bd8822d7e5955363790f272f309d4a319e46"
+          }
+        ]
+      }
     },
     {
       "module": "Purchase",
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:92630",
       "state": "APPROVED · Review purchase · split the invoice quantity by size",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92630.png",
       "referenceSha256": "a1df255ef45c29a4cc20523e27e5364f1f7de7fa8bf170882ea2052d4c071bf5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92630",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92630-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "purchase-consolidated-browser-tests",
+          "route": "/purchase/purchase-entry",
+          "observation": "The operator entered M 8 and added a second size. The editor retained exactly four of the twelve units for that row.",
+          "sha256": "84cd3f5578cafb6fd6f64408dbb15d6dea846508b1ed57216a3b224f02ad18b3"
+        }
+      ],
+      "discrepancy": "The size entry, article image, and adjacent metadata differ in spacing. The two size allocations and their persisted totals match the intended operation.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:92600",
       "state": "APPROVED · Review purchase · sizes saved inline",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92600.png",
       "referenceSha256": "4e63d689f571d891a452bdd04f1fa06957a375277837e7b5ced500ee4e300dfa",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92600",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92600-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "purchase-consolidated-browser-tests",
+          "route": "/purchase/purchase-entry",
+          "observation": "Done persisted the original item’s M 8 and L 4 split and kept its invoice value.",
+          "sha256": "2df6bcdf723d4f6cce935320d9641f4361b339f86b3846f83e54d65c85cb22cb"
+        }
+      ],
+      "discrepancy": "The operational tax and note rows push the remaining articles lower than the board.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
@@ -781,21 +846,36 @@
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:92178",
       "state": "APPROVED · Review purchase · 28 received, 2 pending",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2873-92178.png",
       "referenceSha256": "4e63d689f571d891a452bdd04f1fa06957a375277837e7b5ced500ee4e300dfa",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92178",
       "actual": [
         {
-          "file": "actual/2873-92178-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "purchase-twenty",
-          "route": "/purchase/purchase-entry?draft=8105e5e6-d130-43a9-91ea-3a45a545d5b0",
-          "observation": "P60P · Purchase review · 16 of 20 received · SIMPLIFIED PROPOSED",
-          "sha256": "1ed28f2d7725951732af52ce401698c1a15f59721f832e7c0a5fd1441f4db36e"
+          "file": "actual/2873-92178-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "purchase-consolidated-browser-tests",
+          "route": "/purchase/purchase-entry",
+          "observation": "Three invoice lines retain their ₹14,280 liability when 28 of 30 pieces are received. The first item has explicit M 8 and L 4 allocations.",
+          "sha256": "c3ff2ab87f50161e3ea2ca1e6bef2af3e5a96af440d6c6b885edb76a72b543c7"
         }
       ],
-      "discrepancy": "The rendered review groups invoice fields in cards. The approved frame starts with the item and organises quantities and actions differently."
+      "discrepancy": "All articles are present. At 390×844 the extra tax and note rows push the third article below the fold.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The rendered review groups invoice fields in cards. The approved frame starts with the item and organises quantities and actions differently.",
+        "actual": [
+          {
+            "file": "actual/2873-92178-auth.png",
+            "source": "Authenticated local Supabase",
+            "suite": "purchase-twenty",
+            "route": "/purchase/purchase-entry?draft=8105e5e6-d130-43a9-91ea-3a45a545d5b0",
+            "observation": "P60P · Purchase review · 16 of 20 received · SIMPLIFIED PROPOSED",
+            "sha256": "1ed28f2d7725951732af52ce401698c1a15f59721f832e7c0a5fd1441f4db36e"
+          }
+        ]
+      }
     },
     {
       "module": "Purchase",
@@ -1776,21 +1856,36 @@
       "family": "Return goods, selection, review and documents",
       "node": "2873:92232",
       "state": "APPROVED · Return goods · unavailable selected piece",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2873-92232.png",
       "referenceSha256": "b0990e0d8862b892605b726d2d6dcbf5f8ac1da3339b239c5b09b6e1bcec40c8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92232",
       "actual": [
         {
-          "file": "actual/2873-92232-fixture.png",
+          "file": "actual/2873-92232-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "purchase",
-          "route": "/purchase/purchase-returns?mode=return&purchase=9254b239-4982-446f-8d79-bbc1d26ba32b",
-          "observation": "R05V · Return goods · exceeds eligible · PROPOSED",
-          "sha256": "d7257760e2e42a0493b79398c4390e8eb28a2b3f35ee204c7518d3ecce0d9b80"
+          "suite": "purchase-consolidated-browser-tests",
+          "route": "/purchase/purchase-returns",
+          "observation": "Two pieces were selected while eligible. After a reload only one remained available. The draft retained both, disabled Review and showed ₹1,050. Removing a completely unavailable article was tested separately.",
+          "sha256": "24c43b1105732f967a857369e2069ea10d86e5dafc2cac51ccc8657b010aef1a"
         }
       ],
-      "discrepancy": "Purchase return editing and review use an invoice card and nested quantity controls. The approved screen uses unboxed source details, item rows and a two-action footer."
+      "discrepancy": "The app edits availability by variant and location. The board shows selected individually identified pieces. The location editor and unselected articles also occupy more space.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "Purchase return editing and review use an invoice card and nested quantity controls. The approved screen uses unboxed source details, item rows and a two-action footer.",
+        "actual": [
+          {
+            "file": "actual/2873-92232-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "purchase",
+            "route": "/purchase/purchase-returns?mode=return&purchase=9254b239-4982-446f-8d79-bbc1d26ba32b",
+            "observation": "R05V · Return goods · exceeds eligible · PROPOSED",
+            "sha256": "d7257760e2e42a0493b79398c4390e8eb28a2b3f35ee204c7518d3ecce0d9b80"
+          }
+        ]
+      }
     },
     {
       "module": "Purchase",
@@ -2780,94 +2875,177 @@
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23256",
       "state": "11 · Job Receive · full",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-23256.png",
       "referenceSha256": "ff15388789548afa98575940f08e7ed24a1bb33effb48d78e7cfb0d049ca6f86",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23256",
       "actual": [
         {
-          "file": "actual/2940-23256-connected.png",
-          "source": "Connected PostgreSQL with fixture workspace",
-          "suite": "v3-job-receipt",
+          "file": "actual/2940-23256-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser-tests",
           "route": "/production",
-          "observation": "The final-receipt editor exposed both original input balances and confirmed the remaining quantities. The connected screenshot is scrolled to the materials section. The app uses bordered quantity cards and exposes the save/recovery actions differently from the approved screen.",
-          "sha256": "0fb3e24549d1ca3a9cb9b359296d8b0c0910d9ceada1d14684c7d47be1a36c7e"
+          "observation": "Two finished outputs (6 and 4 pieces) and their destination allocations were reviewed before confirmation.",
+          "sha256": "d90e171c33393bc08bc92fa9864f5d08a45f3ad2517ff53cb736e6e1226593db"
         }
       ],
-      "discrepancy": "The final-receipt editor exposed both original input balances and confirmed the remaining quantities. The connected screenshot is scrolled to the materials section. The app uses bordered quantity cards and exposes the save/recovery actions differently from the approved screen."
+      "discrepancy": "The additional Remove finished item actions and separate location controls push the materials section lower than in Figma.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The final-receipt editor exposed both original input balances and confirmed the remaining quantities. The connected screenshot is scrolled to the materials section. The app uses bordered quantity cards and exposes the save/recovery actions differently from the approved screen.",
+        "actual": [
+          {
+            "file": "actual/2940-23256-connected.png",
+            "source": "Connected PostgreSQL with fixture workspace",
+            "suite": "v3-job-receipt",
+            "route": "/production",
+            "observation": "The final-receipt editor exposed both original input balances and confirmed the remaining quantities. The connected screenshot is scrolled to the materials section. The app uses bordered quantity cards and exposes the save/recovery actions differently from the approved screen.",
+            "sha256": "0fb3e24549d1ca3a9cb9b359296d8b0c0910d9ceada1d14684c7d47be1a36c7e"
+          }
+        ]
+      }
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23405",
       "state": "12 · Job Receive · partial",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-23405.png",
       "referenceSha256": "0c34718d2605fbffc457cb5e1f8e95f435b6ede8ee508b61de586a6002227c83",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23405",
       "actual": [
         {
-          "file": "actual/2940-23405-connected.png",
-          "source": "Connected PostgreSQL with fixture workspace",
-          "suite": "v3-job-receipt",
+          "file": "actual/2940-23405-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser-tests",
           "route": "/production",
-          "observation": "The connected partial-receipt editor held the entered material consumption and the balance still with the worker. Its captured material section shows nested cards while the board uses flat rows.",
-          "sha256": "0e41c554fb69c3b606731466a9f9313bd65e73c373e33029b9c528c6aa9b9e5a"
+          "observation": "Two finished outputs (3 and 2 pieces) retained the outstanding material with the original worker.",
+          "sha256": "47113a7d394596ea42dc9fef66f873de309dd60cd7fdf7997a5dbe3306893297"
         }
       ],
-      "discrepancy": "The connected partial-receipt editor held the entered material consumption and the balance still with the worker. Its captured material section shows nested cards while the board uses flat rows."
+      "discrepancy": "The extra removal controls and the location rows take more height than the partial editor in Figma.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The connected partial-receipt editor held the entered material consumption and the balance still with the worker. Its captured material section shows nested cards while the board uses flat rows.",
+        "actual": [
+          {
+            "file": "actual/2940-23405-connected.png",
+            "source": "Connected PostgreSQL with fixture workspace",
+            "suite": "v3-job-receipt",
+            "route": "/production",
+            "observation": "The connected partial-receipt editor held the entered material consumption and the balance still with the worker. Its captured material section shows nested cards while the board uses flat rows.",
+            "sha256": "0e41c554fb69c3b606731466a9f9313bd65e73c373e33029b9c528c6aa9b9e5a"
+          }
+        ]
+      }
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23545",
       "state": "13 · Job Receive · materials only",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-23545.png",
       "referenceSha256": "6108021fd1edf404efaf9a10da2b6a2ced71bbdf2ee06f2ca6edc53c70cb4dae",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23545",
       "actual": [
         {
-          "file": "actual/2940-23545-fixture.png",
+          "file": "actual/2940-23545-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental",
+          "suite": "production-incremental-browser-tests",
           "route": "/production",
-          "sha256": "dedf043e7bbb0a8431b18e0a61d91b0734cb014e400641f4be9770b1be91ef59"
+          "observation": "All 10 issued pieces were returned unused across two input lines without creating a finished item.",
+          "sha256": "fa22d5b4d9883a0419fabd2ff6fdf99ecc5b4183cf5db1543cb6af85f7fb5feb"
+        },
+        {
+          "file": "actual/2940-23545-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-job-issue",
+          "route": "/production",
+          "observation": "Edited two planned materials on a real issued job. Both were returned to stock at their source location.",
+          "sha256": "13f3fd79d461870354a17c2b90c886f62b10770f85e35037c87fbc604730b569"
         }
       ],
-      "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "discrepancy": "The form preserves editable return-location splits. Its add-location controls extend the material rows below the board positions.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open.",
+        "actual": [
+          {
+            "file": "actual/2940-23545-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "production-incremental",
+            "route": "/production",
+            "sha256": "dedf043e7bbb0a8431b18e0a61d91b0734cb014e400641f4be9770b1be91ef59"
+          }
+        ]
+      }
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23652",
       "state": "14 · Job Receive · two issues",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-23652.png",
       "referenceSha256": "6412704d97658f4c311b49b71aedf0822e195a5ea01e9cfbc3e52e61b626ce26",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23652",
       "actual": [
         {
-          "file": "actual/2940-23652-fixture.png",
+          "file": "actual/2940-23652-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental",
+          "suite": "production-incremental-browser-tests",
           "route": "/production",
-          "sha256": "5b71e39d6eb6f211ff6509284739612f41395c5e3e7ce8ba4116cb121e880214"
+          "observation": "Two jobs with distinct workers and units were selected, with finished output, input consumption and returned materials tracked per job.",
+          "sha256": "090c6c677efb837077e93b9bb55f3bd3679caa12e1e2c9388a54665519c20006"
         }
       ],
-      "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "discrepancy": "Each job retains its full reconciliation controls. The first job takes more height than the compact multi-issue editor in Figma.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open.",
+        "actual": [
+          {
+            "file": "actual/2940-23652-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "production-incremental",
+            "route": "/production",
+            "sha256": "5b71e39d6eb6f211ff6509284739612f41395c5e3e7ce8ba4116cb121e880214"
+          }
+        ]
+      }
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2941:25852",
       "state": "57 · Job Receive · two locations",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-25852.png",
       "referenceSha256": "8df2331ca0e9a6cc35591976ae32189e41a575c21a606d0c5f827f67e2a9bc84",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25852",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "actual": [
+        {
+          "file": "actual/2941-25852-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser-tests",
+          "route": "/production",
+          "observation": "An operator allocated 6 finished garments between two locations (4 and 2) and 4 further garments to the original location.",
+          "sha256": "0aa4ebe4abba5f741fd02ff64fa033964da23434b0b4504916311945010a03b4"
+        }
+      ],
+      "discrepancy": "Allocation fields are functional. The app keeps location deletion and source identity controls visible. Its editor starts above the first output.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open.",
+        "actual": []
+      }
     },
     {
       "module": "Production",
@@ -2886,113 +3064,219 @@
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23810",
       "state": "15 · Review complete receipt",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-23810.png",
       "referenceSha256": "6d150ef3a9e5ed7647c308d4528830739399ce998d46112b08ba6b9ba4abd813",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23810",
       "actual": [
         {
-          "file": "actual/2940-23810-fixture.png",
+          "file": "actual/2940-23810-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental",
+          "suite": "production-incremental-browser-tests",
           "route": "/production",
-          "sha256": "68064374da4aed7cd1b00f30756e5ad44c1290658be96fc7cc389da2d7c538d5"
+          "observation": "Complete review shows 10 finished pieces in two output rows and 6 and 4 used source pieces. Confirm records one receipt.",
+          "sha256": "580c00bf15397c506f6d52dc63e313228da84a4511f08ed3e40fa34c0a1dd276"
         }
       ],
-      "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "discrepancy": "The expandable exact output barcodes control and operational names differ from the representative frame.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open.",
+        "actual": [
+          {
+            "file": "actual/2940-23810-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "production-incremental",
+            "route": "/production",
+            "sha256": "68064374da4aed7cd1b00f30756e5ad44c1290658be96fc7cc389da2d7c538d5"
+          }
+        ]
+      }
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23857",
       "state": "16 · Review partial receipt",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-23857.png",
       "referenceSha256": "18612e92c5d3e539edd26d797ebebf93ee868a290a23957fbecd14f9cc27cfde",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23857",
       "actual": [
         {
-          "file": "actual/2940-23857-connected.png",
-          "source": "Connected PostgreSQL with fixture workspace",
-          "suite": "v3-job-receipt",
+          "file": "actual/2940-23857-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser-tests",
           "route": "/production",
-          "observation": "The connected partial review listed a finished piece, its exact future barcode and four metres still with the worker. The operational summary groups fields in cards, and its original order and quantities differ from the board.",
-          "sha256": "2416fb18e77e4fb5bd6d77a102b997e6b84b8f3f7011c8187415210c796e28b2"
+          "observation": "Partial review shows five finished pieces and five source pieces remaining, grouped by their original items.",
+          "sha256": "1a6ca369df76393f10cc73bb7573d6904250657f0473f1dc955fb96ffabedeb0"
         }
       ],
-      "discrepancy": "The connected partial review listed a finished piece, its exact future barcode and four metres still with the worker. The operational summary groups fields in cards, and its original order and quantities differ from the board."
+      "discrepancy": "The working barcode disclosure adds a row below the materials. The reference shows the shorter summary.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The connected partial review listed a finished piece, its exact future barcode and four metres still with the worker. The operational summary groups fields in cards, and its original order and quantities differ from the board.",
+        "actual": [
+          {
+            "file": "actual/2940-23857-connected.png",
+            "source": "Connected PostgreSQL with fixture workspace",
+            "suite": "v3-job-receipt",
+            "route": "/production",
+            "observation": "The connected partial review listed a finished piece, its exact future barcode and four metres still with the worker. The operational summary groups fields in cards, and its original order and quantities differ from the board.",
+            "sha256": "2416fb18e77e4fb5bd6d77a102b997e6b84b8f3f7011c8187415210c796e28b2"
+          }
+        ]
+      }
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23904",
       "state": "17 · Review material-only return",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-23904.png",
       "referenceSha256": "d35bdc3f76f7c35790b6b668511de347bcba123b143d834623e952511bfee4b4",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23904",
       "actual": [
         {
-          "file": "actual/2940-23904-fixture.png",
+          "file": "actual/2940-23904-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental",
+          "suite": "production-incremental-browser-tests",
           "route": "/production",
-          "sha256": "3dfae1b546efbbe72e358b50691c15526b02af9f639f2f9560d1a0f78ac6caa1"
+          "observation": "Two original materials returned to Main Godown. Review shows 0 used and 0 still with worker and confirmation creates no finished output.",
+          "sha256": "aa487342c6a02a2bf91003d46912d88e35b03bf4647f613f5308b4202895a374"
+        },
+        {
+          "file": "actual/2940-23904-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-job-issue",
+          "route": "/production",
+          "observation": "Confirmed a material-only return and verified PostgreSQL stock. The local fixture includes both pieces and metres.",
+          "sha256": "92bfea8dcdd1bed6e9cc40498c14fd4d96d5e9f003e57d3d4d770342234647d8"
         }
       ],
-      "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "discrepancy": "Rows, amounts and actions follow the material-only frame. The review still needs an independent spacing and font comparison at native size.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open.",
+        "actual": [
+          {
+            "file": "actual/2940-23904-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "production-incremental",
+            "route": "/production",
+            "sha256": "3dfae1b546efbbe72e358b50691c15526b02af9f639f2f9560d1a0f78ac6caa1"
+          }
+        ]
+      }
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23951",
       "state": "18 · Review two issues",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-23951.png",
       "referenceSha256": "c76cff06ad0db4b88e89afe683d998be18431891f4536d8febcd7c0975828350",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23951",
       "actual": [
         {
-          "file": "actual/2940-23951-fixture.png",
+          "file": "actual/2940-23951-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental",
+          "suite": "production-incremental-browser-tests",
           "route": "/production",
-          "sha256": "f90a585dcba69cc3a7d866fd0582420787b031440c2989ac6c4ed4c381835e28"
+          "observation": "Independent worker sections show each job’s finished goods, material movements and receiving location.",
+          "sha256": "82a9fd55e0dc07204a4162e93260bae7f0e7be5864b6b08011541779a22f3df9"
         }
       ],
-      "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "discrepancy": "The working editor’s multi-job fixture includes additional returned materials and outstanding pieces. Barcode disclosures change the density.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open.",
+        "actual": [
+          {
+            "file": "actual/2940-23951-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "production-incremental",
+            "route": "/production",
+            "sha256": "f90a585dcba69cc3a7d866fd0582420787b031440c2989ac6c4ed4c381835e28"
+          }
+        ]
+      }
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2941:26762",
       "state": "67 · Review receipt · two locations",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-26762.png",
       "referenceSha256": "93dffc3b376a2f376e28624d07c7540ab641fd5bec0df864c9d5884961306e40",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26762",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-26762-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser-tests",
+          "route": "/production",
+          "observation": "Reviewed the actual 4/2 destination split, second output and both input consumptions before confirming.",
+          "sha256": "fc3087446493274e1612ec3260732540f2878491259c2c92bdb281af413bd9bb"
+        }
+      ],
+      "discrepancy": "The fixture’s second destination is Retail Godown. Grouping and row heights differ from the representative Showroom screen.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2941:25280",
       "state": "46 · Review partial material return",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2941-25280.png",
       "referenceSha256": "a40d55a9432f5fe4ac19341892616f5846649bfbb5d7d93da68ef53341eda1cf",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25280",
       "actual": [
         {
-          "file": "actual/2941-25280-fixture.png",
+          "file": "actual/2941-25280-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental",
+          "suite": "production-incremental-browser-tests",
           "route": "/production",
-          "sha256": "9df32817403b6621bde32c4cac8524aa082797a4654a17cf5459a3965ccffbdd"
+          "observation": "Two pieces returned, eight stayed with the worker. The remaining-material detail expands and Back preserves the input.",
+          "sha256": "4bb3e6afccc9906d37323df69b9eae909a6de0eb894b7cb77da3928d7b93fa52"
+        },
+        {
+          "file": "actual/2941-25280-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-job-issue",
+          "route": "/production",
+          "observation": "Confirmed a partial material return using the original job and verified the remaining held quantity in the database.",
+          "sha256": "77b9ddf17f98eabc627f00e97634bc9af1d5ddaf1e04759718e9eca72fde1ab0"
         }
       ],
-      "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "discrepancy": "The reference names the returned barcodes individually. The app groups source returns by material and adds a remaining-material disclosure.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open.",
+        "actual": [
+          {
+            "file": "actual/2941-25280-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "production-incremental",
+            "route": "/production",
+            "sha256": "9df32817403b6621bde32c4cac8524aa082797a4654a17cf5459a3965ccffbdd"
+          }
+        ]
+      }
     },
     {
       "module": "Production",
@@ -3099,12 +3383,27 @@
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2941:26816",
       "state": "68 · Job receipt · two locations",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-26816.png",
       "referenceSha256": "1f799172b076bbdf23696bb85fca41704fbd318b45e91ae763c7879b59ec2153",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26816",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "actual": [
+        {
+          "file": "actual/2941-26816-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser-tests",
+          "route": "/production",
+          "observation": "Confirmed the split receipt; both destination IDs and their quantities were present in the posted command.",
+          "sha256": "6203d9207a6ba24af9be10527ea1c2ea93c5dabc5711e70597094c6c75159714"
+        }
+      ],
+      "discrepancy": "The recorded result uses operational output names and includes its source record and identity controls. A signed-in split-destination posting is still outstanding.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open.",
+        "actual": []
+      }
     },
     {
       "module": "Production",
@@ -3258,12 +3557,27 @@
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:25054",
       "state": "42 · Single Sales Order production",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-25054.png",
       "referenceSha256": "9ccae3d01f07902c71da83136b12aa49e19bcbabb0a2c13b8f144069210a8473",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25054",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-25054-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-orders-browser-tests",
+          "route": "/production",
+          "observation": "A single Sales Order supplied both the source line and revision. The operator named the plan and reviewed its quantity before saving.",
+          "sha256": "6dfcc99d4f2701a475015eb72c867490d99341c97348890592dcc9971ae87af4"
+        }
+      ],
+      "discrepancy": "The form retains a source-revision row and an explicit work-type field. Its item and instruction editor have more vertical padding.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Production",
@@ -3291,75 +3605,135 @@
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:24989",
       "state": "41 · Stock Production Order",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2941-24989.png",
       "referenceSha256": "bc4235c721bb190ba1f8b079ddc33648432ef8e337c57739761c678c55cb89e4",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24989",
       "actual": [
         {
-          "file": "actual/2941-24989-fixture.png",
+          "file": "actual/2941-24989-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "plans",
+          "suite": "production-orders-browser-tests",
           "route": "/production",
-          "observation": "P32",
-          "sha256": "be0464ce714deecb426c7978b17333a8987bcb448508b0b98c5701ffcee7c462"
+          "observation": "The stock plan has an explicit unlinked source, work type, intended item, quantity and unit. Save draft and Create remain available.",
+          "sha256": "602b7ae07aec282c4165c52c8a9210d3cd4c362a4931b2538ae6178eae42bec1"
         }
       ],
-      "discrepancy": "The stock plan and plan records still use cards for items and instructions. The approved records use divided rows and paired bottom actions."
+      "discrepancy": "The app uses an editable item description and unit. Its expanded instruction text and editable fields occupy different positions.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The stock plan and plan records still use cards for items and instructions. The approved records use divided rows and paired bottom actions.",
+        "actual": [
+          {
+            "file": "actual/2941-24989-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "plans",
+            "route": "/production",
+            "observation": "P32",
+            "sha256": "be0464ce714deecb426c7978b17333a8987bcb448508b0b98c5701ffcee7c462"
+          }
+        ]
+      }
     },
     {
       "module": "Production",
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:25994",
       "state": "59 · Production Order record · single",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-25994.png",
       "referenceSha256": "634a108fded05e0fe7bbedcff1144c50625525b6da605c5c9ec22a71814ba91c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25994",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-25994-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-orders-browser-tests",
+          "route": "/production",
+          "observation": "Created a single-source plan, verified the saved allocation references SO-213 and waited for the enabled Create Job Issue action.",
+          "sha256": "aea63aa50c5fa0dcc8d1161959fc0c20d43918fe1ec8939357aca9ff37bfd132"
+        }
+      ],
+      "discrepancy": "The item’s progress and instructions occupy separate rows and differ in density from the record in Figma.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Production",
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:25125",
       "state": "43 · Production Order record · batch",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2941-25125.png",
       "referenceSha256": "b417e6ead0bd5ac41ba623c58133846cc7b367cf3b738a6eafd77030c386b323",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25125",
       "actual": [
         {
-          "file": "actual/2941-25125-fixture.png",
+          "file": "actual/2941-25125-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "plans",
+          "suite": "production-orders-browser-tests",
           "route": "/production",
-          "observation": "P62",
-          "sha256": "b11aff87063596dd9f72caff00b47eadee64ca0fe9236b1d9f64d0b6acd32f60"
+          "observation": "The batch record shows its real reference, source Sales Orders, planned items and enabled Create Job Issue.",
+          "sha256": "acb5209f2e7a2feb2110c7c094a2a51441db10b3a76ecc9e0d1039c4b403f819"
         }
       ],
-      "discrepancy": "The stock plan and plan records still use cards for items and instructions. The approved records use divided rows and paired bottom actions."
+      "discrepancy": "The app lists both source allocations individually. The reference groups a matching item and separates its instructions and reference files.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The stock plan and plan records still use cards for items and instructions. The approved records use divided rows and paired bottom actions.",
+        "actual": [
+          {
+            "file": "actual/2941-25125-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "plans",
+            "route": "/production",
+            "observation": "P62",
+            "sha256": "b11aff87063596dd9f72caff00b47eadee64ca0fe9236b1d9f64d0b6acd32f60"
+          }
+        ]
+      }
     },
     {
       "module": "Production",
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:25943",
       "state": "58 · Production Order record · stock",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2941-25943.png",
       "referenceSha256": "62e3428e06904ecfb4351b94276637092e1b229290f1477b8dba990bb38fa0a6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25943",
       "actual": [
         {
-          "file": "actual/2941-25943-fixture.png",
+          "file": "actual/2941-25943-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "plans",
+          "suite": "production-orders-browser-tests",
           "route": "/production",
-          "observation": "P63",
-          "sha256": "da8bb51b86084a3e8a58b9c6d1900de0b94c56f6b96236ff86f5b56b6d8434ac"
+          "observation": "The saved stock plan shows its reference, unlinked stock status, planned output, instructions and enabled Create Job Issue.",
+          "sha256": "86e616512c2697a865922c70819e121cc29428e64eb1fe656ae2f096ef00d8e7"
         }
       ],
-      "discrepancy": "The stock plan and plan records still use cards for items and instructions. The approved records use divided rows and paired bottom actions."
+      "discrepancy": "Additional item progress and a separate empty linked-work section extend the record below the reference.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The stock plan and plan records still use cards for items and instructions. The approved records use divided rows and paired bottom actions.",
+        "actual": [
+          {
+            "file": "actual/2941-25943-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "plans",
+            "route": "/production",
+            "observation": "P63",
+            "sha256": "da8bb51b86084a3e8a58b9c6d1900de0b94c56f6b96236ff86f5b56b6d8434ac"
+          }
+        ]
+      }
     },
     {
       "module": "Production",
@@ -4623,100 +4997,215 @@
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28555",
       "state": "02.11 · Choose customer",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2956-28555.png",
       "referenceSha256": "e86b8dd495f58ffb25f780c06ddca9495e6b2944a637d8a296bc668980c009ac",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28555",
       "actual": [
         {
-          "file": "actual/2956-28555-fixture.png",
+          "file": "actual/2956-28555-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales worklist-states",
-          "observation": "C13",
-          "sha256": "3976694a52fadc0689337cd2acd69632b0ae5075f688fd620624454d807bb69a"
+          "suite": "sales-v2-worklist-browser-tests",
+          "route": "/sales",
+          "observation": "Full-screen chooser displays scoped matches and phone suffixes, a selection indicator, scan, use-selected and cancel actions.",
+          "sha256": "62e040ed70b8a70574fd3d9f101b9f541523b1d407e2d2dab312d5cbecdd4dd5"
+        },
+        {
+          "file": "actual/2956-28555-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-reviews",
+          "route": "/sales",
+          "observation": "Signed-in owner searched for Meera, selected the matching customer and returned to the same active cart.",
+          "sha256": "06df67d5d32661e53e668ab152353cc71bbd3e6542e212787fbe69dacf6003dc"
         }
       ],
-      "discrepancy": "The rendered editor or review uses a sheet or grouped checkout surface. The approved state uses a full-screen task with a top Back control and a persistent bottom action."
+      "discrepancy": "The example names and entered search differ. The native scan/search and chooser spacing still require independent measurement.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The rendered editor or review uses a sheet or grouped checkout surface. The approved state uses a full-screen task with a top Back control and a persistent bottom action.",
+        "actual": [
+          {
+            "file": "actual/2956-28555-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "Sales worklist-states",
+            "observation": "C13",
+            "sha256": "3976694a52fadc0689337cd2acd69632b0ae5075f688fd620624454d807bb69a"
+          }
+        ]
+      }
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28606",
       "state": "02.12 · Add customer",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2956-28606.png",
       "referenceSha256": "5a8f0cb70832b6af89f170d37277ca4a66e6715174ea01a630f43508493343ba",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28606",
       "actual": [
         {
-          "file": "actual/2956-28606-fixture.png",
+          "file": "actual/2956-28606-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales worklist-states",
-          "observation": "C14",
-          "sha256": "fb65ae46b35aa31a2f3ba398fe704dc48f629815e73cf70faceabc7418a9a7e5"
+          "suite": "sales-v2-worklist-browser-tests",
+          "route": "/sales",
+          "observation": "New customer opens as a full-screen task with Name, optional phone and separate Save customer and Cancel actions. Cancel preserves checkout.",
+          "sha256": "9ee1fd18244b6e292b7e9ab20ad505d8cc025cb451ead1920373d8a4f15bcd43"
+        },
+        {
+          "file": "actual/2956-28606-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-reviews",
+          "route": "/sales",
+          "observation": "The owner opened the new-customer form, supplied a name and phone, and cancelled without changing stock.",
+          "sha256": "9ee1fd18244b6e292b7e9ab20ad505d8cc025cb451ead1920373d8a4f15bcd43"
         }
       ],
-      "discrepancy": "The rendered editor or review uses a sheet or grouped checkout surface. The approved state uses a full-screen task with a top Back control and a persistent bottom action."
+      "discrepancy": "The browser has no device status bar. The field heights and top inset still differ from the phone frame.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The rendered editor or review uses a sheet or grouped checkout surface. The approved state uses a full-screen task with a top Back control and a persistent bottom action.",
+        "actual": [
+          {
+            "file": "actual/2956-28606-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "Sales worklist-states",
+            "observation": "C14",
+            "sha256": "fb65ae46b35aa31a2f3ba398fe704dc48f629815e73cf70faceabc7418a9a7e5"
+          }
+        ]
+      }
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28630",
       "state": "02.13 · Review retail invoice",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2956-28630.png",
       "referenceSha256": "511caf08040ea5d9de26b6364a7008231d523713a186f4395f3f49d5a5238e8b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28630",
       "actual": [
         {
-          "file": "actual/2956-28630-fixture.png",
+          "file": "actual/2956-28630-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales worklist-states",
-          "observation": "C04",
-          "sha256": "d45f39e095bf9ce5e0ea0db1540f8b11b200afc16be3d262aced914c7fb54396"
+          "suite": "sales-v2-worklist-browser-tests",
+          "route": "/sales",
+          "observation": "The full-screen retail review shows the item, rate, selling location, tax disclosure, amount received and zero outstanding.",
+          "sha256": "62578aff2408edb2205d680ea5b04be63a1ad3b7751e85a101c9bd62a1271fdd"
+        },
+        {
+          "file": "actual/2956-28630-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-reviews",
+          "route": "/sales",
+          "observation": "Opened and backed out of the fully paid retail review. The pre-issue inventory unit remained available.",
+          "sha256": "85c125cc7f3b716d3757ffe5205db9d69bd0b1b5f623bfaf689d3425b9d9da14"
         }
       ],
-      "discrepancy": "The rendered editor or review uses a sheet or grouped checkout surface. The approved state uses a full-screen task with a top Back control and a persistent bottom action."
+      "discrepancy": "Row insets and the tax-disclosure text treatment differ from the native frame.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The rendered editor or review uses a sheet or grouped checkout surface. The approved state uses a full-screen task with a top Back control and a persistent bottom action.",
+        "actual": [
+          {
+            "file": "actual/2956-28630-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "Sales worklist-states",
+            "observation": "C04",
+            "sha256": "d45f39e095bf9ce5e0ea0db1540f8b11b200afc16be3d262aced914c7fb54396"
+          }
+        ]
+      }
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28694",
       "state": "02.14 · Review wholesale invoice",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2956-28694.png",
       "referenceSha256": "419e2dff4746bca0d785fd1fea14e9f3dea51897d2f8b257b513a3637de3449f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28694",
       "actual": [
         {
-          "file": "actual/2956-28694-fixture.png",
+          "file": "actual/2956-28694-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales worklist-states",
-          "observation": "C10",
-          "sha256": "c43541ffc1ccec490848a7d3120e76deaafa394a9075487ba91e571cd6808e89"
+          "suite": "sales-v2-worklist-browser-tests",
+          "route": "/sales",
+          "observation": "The wholesale review shows two items, ₹600 discount and ₹12,000 received against ₹32,000 total; Back and Finalize remain functional.",
+          "sha256": "f80bf5d44e4e8325c0ed491e574226e2078d125b51562cc126d065181bf34817"
+        },
+        {
+          "file": "actual/2956-28694-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-reviews",
+          "route": "/sales",
+          "observation": "The authenticated wholesale review displayed a ₹32,000 invoice with ₹12,000 UPI and ₹20,000 outstanding.",
+          "sha256": "6f88b690208556a2d231924bcb9940dc73c3cae3a075d6460e7027c983467ae2"
         }
       ],
-      "discrepancy": "The rendered editor or review uses a sheet or grouped checkout surface. The approved state uses a full-screen task with a top Back control and a persistent bottom action."
+      "discrepancy": "The item variant strings and vertical rhythm differ. The last payment rows require scrolling at the measured viewport.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The rendered editor or review uses a sheet or grouped checkout surface. The approved state uses a full-screen task with a top Back control and a persistent bottom action.",
+        "actual": [
+          {
+            "file": "actual/2956-28694-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "Sales worklist-states",
+            "observation": "C10",
+            "sha256": "c43541ffc1ccec490848a7d3120e76deaafa394a9075487ba91e571cd6808e89"
+          }
+        ]
+      }
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28777",
       "state": "02.15 · Review full credit invoice",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2956-28777.png",
       "referenceSha256": "d6fd20708c9efca1221b441c3419008525bebcc0a4ff68b9cf761e4d515fd9bf",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28777",
       "actual": [
         {
-          "file": "actual/2956-28777-fixture.png",
+          "file": "actual/2956-28777-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales worklist-states",
-          "observation": "C21",
-          "sha256": "a4faff1a62b0b1e22584c59ca29fd21cc4e65f9b763bdbfd3f5810c84d2e2c2d"
+          "suite": "sales-v2-worklist-browser-tests",
+          "route": "/sales",
+          "observation": "The full-credit review shows ₹0 received. Issuing the ₹32,000 invoice created no receipt.",
+          "sha256": "93554f32e8113825d0be9afb7d1d5db21334ad12d4a16ffdaf3af3cad02de954"
+        },
+        {
+          "file": "actual/2956-28777-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-reviews",
+          "route": "/sales",
+          "observation": "Reviewed a genuine full-credit wholesale draft before issue. The stock unit remained available after Back.",
+          "sha256": "106937dd30da3b6c85acea650922be5fc10aac1dbcb4704a0866d2cd3e9c0e86"
         }
       ],
-      "discrepancy": "The rendered editor or review uses a sheet or grouped checkout surface. The approved state uses a full-screen task with a top Back control and a persistent bottom action."
+      "discrepancy": "The item variants, tax disclosure styling and available vertical space differ from the native full-credit example.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "The rendered editor or review uses a sheet or grouped checkout surface. The approved state uses a full-screen task with a top Back control and a persistent bottom action.",
+        "actual": [
+          {
+            "file": "actual/2956-28777-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "Sales worklist-states",
+            "observation": "C21",
+            "sha256": "a4faff1a62b0b1e22584c59ca29fd21cc4e65f9b763bdbfd3f5810c84d2e2c2d"
+          }
+        ]
+      }
     },
     {
       "module": "Sales",
@@ -6210,20 +6699,35 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31143",
       "state": "05.01 · Invoices · More records",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2959-31143.png",
       "referenceSha256": "ef02c78609d43f0da324ad70f357d121dac74b4005c322b061e54ab201e09844",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31143",
       "actual": [
         {
-          "file": "actual/2959-31143-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "Sales invoice-navigation",
-          "observation": "I01",
-          "sha256": "d7ff15f57b7075a39a765d75992d79a36dca728cd28327944f8bf6fe3e4946e1"
+          "file": "actual/2959-31143-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-reviews",
+          "route": "/sales/history?issued=1&from=more",
+          "observation": "From More, the owner opened the populated invoice register. Recent invoices, the Outstanding filter, scan action and Done were verified. Done returned to More.",
+          "sha256": "6e1721953974efa8e11be60ea565ee2009ab3238b69219fecd1f1642d7225e63"
         }
       ],
-      "discrepancy": "This Sales-board variant includes More context, a scan affordance and Done. It shares the More invoice register, whose approved More-board frame omits these controls."
+      "discrepancy": "The local invoice and its linked payments are genuine. Its source identity, number of rows and retained draft recovery disclosure differ from the board.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "FAIL",
+        "discrepancy": "This Sales-board variant includes More context, a scan affordance and Done. It shares the More invoice register, whose approved More-board frame omits these controls.",
+        "actual": [
+          {
+            "file": "actual/2959-31143-fixture.png",
+            "source": "Rendered app with fixture HTTP",
+            "suite": "Sales invoice-navigation",
+            "observation": "I01",
+            "sha256": "d7ff15f57b7075a39a765d75992d79a36dca728cd28327944f8bf6fe3e4946e1"
+          }
+        ]
+      }
     },
     {
       "module": "Sales",
@@ -6242,12 +6746,27 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31253",
       "state": "05.03 · Invoice record · partly paid",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-31253.png",
       "referenceSha256": "65a89d37d3931d3d54569f954a54bb818178c544272b1b3d288fa9a3c414cf45",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31253",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-31253-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-reviews",
+          "route": "/sales",
+          "observation": "₹12,000 received and ₹20,000 outstanding, with the original receipt linked.",
+          "sha256": "5a6b4124b00310986e70ce9ab905619c378e2b2a879fe930d372424c4f9a8f64"
+        }
+      ],
+      "discrepancy": "The signed-in record shows actual totals, item values and linked payments. The test invoice contains one garment and no discount. The board shows two items and a bill discount.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
@@ -6341,12 +6860,27 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31495",
       "state": "05.07 · Invoice record · after collection",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-31495.png",
       "referenceSha256": "94e3e9a396adb5ccdc73ecd3b7dd9fc7c47f1ba54c2db047bf8584cc31e0eaf5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31495",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-31495-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-reviews",
+          "route": "/sales",
+          "observation": "₹20,000 received and ₹12,000 outstanding after a confirmed ₹8,000 cash collection.",
+          "sha256": "b1a362c399bb9fe6d2e16c5bd100105906a56ea28320ffdf929549bf4e539919"
+        }
+      ],
+      "discrepancy": "The signed-in record shows actual totals, item values and linked payments. The test invoice contains one garment and no discount. The board shows two items and a bill discount.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
@@ -6464,12 +6998,27 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31746",
       "state": "05.11 · Invoice record · paid",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-31746.png",
       "referenceSha256": "79a683f23cdcf1149ed80e018dea22a7f967f6b0acc7a5c9726a091fac35e850",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31746",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-31746-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-reviews",
+          "route": "/sales",
+          "observation": "₹32,000 received and ₹0 outstanding after the final ₹12,000 bank payment. View invoice opens the original issued document.",
+          "sha256": "26d763934606b281bc6959e95d046f8d42dee696b1b84dc129592199a17e9965"
+        }
+      ],
+      "discrepancy": "The signed-in record shows actual totals, item values and linked payments. The test invoice contains one garment and no discount. The board shows two items and a bill discount.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",

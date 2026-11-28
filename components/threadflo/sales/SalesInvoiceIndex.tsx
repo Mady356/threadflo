@@ -1,5 +1,7 @@
 "use client";
-
+import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
+import { ApprovedIcon } from "../ApprovedIcon";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
@@ -18,17 +20,20 @@ import {
   visitLabel,
   type SalesVisit,
 } from "@/lib/threadflo/sales-visit";
-import { Button, IconButton, SearchInput, TaskHeader, money } from "../ui";
+import { ActionLink, Button, IconButton, SearchInput, TaskHeader, money } from "../ui";
 import "./sales-v2.css";
 import "./invoice-index.css";
 
 // V3 register states (More board 2965:33118).
+const Scanner = dynamic(() => import("@/components/os/ProductCodeScannerDialog").then(m => m.ProductCodeScannerDialog));
 const nodes = { All: "2965:33714", Outstanding: "2965:33764", Paid: "2965:33805" };
 const shortDate = (value: string | null) =>
   value ? invoiceDate(value).replace(/ \d{4}$/, "") : "Date not recorded";
 
 /** I01–I03, backed by an invoice-only, scope-checked read projection. */
 export function SalesInvoiceIndex() {
+  const fromRecords = useSearchParams().get("from") === "more";
+  const [scanning,setScanning] = useState(false);
   const auth = useAuth(),
     workspace = useWorkspaceBootstrap(),
     actor = auth.user?.id || "",
@@ -155,11 +160,12 @@ export function SalesInvoiceIndex() {
     <section
       className={`sales-v2-invoice-index sales-v2-index-${filter.toLowerCase()}`}
       data-figma-node={
-        searching ? (count === 0 ? "2965:33887" : "2965:33846") : nodes[filter]
+        searching ? (count === 0 ? "2965:33887" : "2965:33846") : fromRecords && filter==="All" ? "2959:31143" : nodes[filter]
       }
     >
       <TaskHeader
         title="Sales invoices"
+        context={fromRecords ? "More · Records" : undefined}
         back="/more"
         backIcon="invoice-wholesale"
       />
@@ -175,6 +181,7 @@ export function SalesInvoiceIndex() {
             }}
             placeholder="Search invoice, customer or reference"
           />
+          {fromRecords && !searching && <button type="button" className="invoice-index-scan" aria-label="Scan invoice reference" onClick={()=>setScanning(true)}><ApprovedIcon name="scan"/></button>}
           {/* The register's only "clear search" now lives in the field (2967:40735). */}
           {searching ? (
             <IconButton
@@ -223,7 +230,7 @@ export function SalesInvoiceIndex() {
               <Link
                 key={row.id}
                 className="sales-v2-index-row"
-                href={`/sales/record-sale?visit=${encodeURIComponent(row.id)}`}
+                href={`/sales/record-sale?visit=${encodeURIComponent(row.id)}${fromRecords ? "&view=record" : ""}`}
               >
                 <span>
                   <strong>
@@ -303,6 +310,8 @@ export function SalesInvoiceIndex() {
           </details>
         ) : null}
       </div>
+      {fromRecords && <footer className="invoice-index-done"><ActionLink href="/more" variant="primary">Done</ActionLink></footer>}
+      {scanning && <Scanner open title="Scan invoice reference" manualPlaceholder="Enter invoice reference" onClose={()=>setScanning(false)} onScanValue={async value=>{setQuery(value.trim());setPage(1);setScanning(false);return true;}}/>}
     </section>
   );
 }

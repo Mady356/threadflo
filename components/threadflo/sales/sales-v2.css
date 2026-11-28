@@ -3287,3 +3287,20 @@
 
 .tf-app .invoice-receipt-summary > .tf-primary-action-bar { padding: 12px 20px max(12px, env(safe-area-inset-bottom)); gap: 8px; border: 0; background: var(--tf-card); }
 .tf-app .invoice-receipt-summary > .tf-primary-action-bar .tf-button { height: var(--tf-action-height); min-height: var(--tf-action-height); border-radius: var(--tf-radius-action); }
+
+.tf-app .checkout-native-task > .production-task-content { display:flex; flex-direction:column; gap:8px; padding:12px 20px 24px; }
+.tf-app .checkout-native-task h2 { display:flex; align-items:center; min-height:28px; margin:0; font:var(--tf-type-section); }
+.tf-app .checkout-native-task fieldset { display:grid; gap:8px; margin:0; padding:0; border:0; }
+.checkout-native-task .checkout-tax-review { border-bottom:1px solid var(--tf-border); }
+.checkout-native-task .checkout-tax-review summary { min-height:61px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; }
+.checkout-native-task .checkout-tax-review summary::after { content:"›"; color:var(--tf-muted); }
+.checkout-native-task .checkout-choice-dot { width:20px; height:20px; flex:none; border:1px solid var(--tf-border); border-radius:50%; }
+.checkout-native-task [aria-pressed=true] > .checkout-choice-dot { background:var(--tf-primary); }
+
+.tf-app .checkout-native-task .tf-tertiary-action {
+  justify-content: flex-start; align-self: flex-start; border: 0;
+  background: transparent; padding-inline: 0; color: var(--tf-muted);
+}
+
+.invoice-register-status { display:flex; align-items:center; gap:8px; min-height:24px; color:var(--tf-muted); font:var(--tf-type-support); }
+.invoice-register-status::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--tf-primary); }

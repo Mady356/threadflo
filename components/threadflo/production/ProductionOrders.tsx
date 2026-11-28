@@ -904,9 +904,7 @@ export function ProductionOrders({
               ? "New Production Order"
               : view === "select"
                 ? "Select Sales Orders"
-                : view === "created"
-                  ? "Production Order created"
-                  : view === "form" && selectedOrders > 1
+                : view === "form" && selectedOrders > 1
                     ? "Batch Production Order"
                     : "Production Order"
           }
@@ -919,13 +917,14 @@ export function ProductionOrders({
                   : "2435:5150"
                 : view === "form"
                   ? choices.length
-                    ? "2435:5196"
-                    : "2435:5289"
+                    ? selectedOrders === 1 ? "2941:25054" : "2435:5196"
+                    : "2941:24989"
                   : view === "created"
-                    ? "2435:5233"
+                    ? linked ? (new Set(draft?.sourceAllocations?.map(row => row.orderId)).size > 1 ? "2941:25125" : "2941:25994") : "2941:25943"
                     : "2435:5257"
           }
-          className="production-plan-task"
+          context={view === "created" ? draft?.reference : view === "form" && selectedOrders === 1 ? "From " + choices[0].source.reference : view === "form" && !linked && !choices.length ? "For stock" : undefined}
+          className={`production-plan-task${view === "created" || view === "form" ? " production-plan-document" : ""}`}
           header={
             view === "select" ? (
               <HomeHeader
@@ -980,9 +979,7 @@ export function ProductionOrders({
                     ? "Save Production Order"
                     : "Create Production Order"}
                 </Button>
-                <button
-                  type="button"
-                  className="production-plan-quiet"
+                <Button
                   onClick={() => {
                     if (!draft) return;
                     try {
@@ -998,7 +995,7 @@ export function ProductionOrders({
                   }}
                 >
                   Save draft
-                </button>
+                </Button>
               </>
             ) : (
               <>
@@ -1032,13 +1029,7 @@ export function ProductionOrders({
                 >
                   Create Job Issue
                 </Button>
-                <button
-                  type="button"
-                  className="production-plan-quiet"
-                  onClick={home}
-                >
-                  Back to Production Orders
-                </button>
+                <Button onClick={home}>{view === "created" ? "Done" : "Back to Production Orders"}</Button>
               </>
             )
           }
@@ -1233,7 +1224,7 @@ export function ProductionOrders({
                       .join(" · ")}
                   </small>
                 </section>
-              ) : null}
+              ) : !linked ? <small className="production-caption">● For stock · no Sales Order linked</small> : null}
               <label className="production-issue-field">
                 <span>Order name</span>
                 <input
@@ -1262,16 +1253,13 @@ export function ProductionOrders({
                   }
                 />
               </label>
+              <h2>Items</h2>
               {draft.items.map((row, index) => (
                 <section className="production-plan-item" key={row.id}>
-                  <strong>
-                    {choices[index] ? row.description : "For stock"}
-                  </strong>
-                  <small>
-                    {choices[index]
-                      ? `${choices[index].source.reference} · source revision ${choices[index].source.revision}`
-                      : "No Sales Order linked"}
-                  </small>
+                  {choices[index] && <>
+                    <strong>{row.description}</strong>
+                    <small>{choices[index].source.reference} · source revision {choices[index].source.revision}</small>
+                  </>}
                   {!choices.length ? (
                     <label className="production-issue-field">
                       <span>Item / intended output</span>
@@ -1407,23 +1395,12 @@ export function ProductionOrders({
             </>
           ) : draft ? (
             <>
+              {draft.status === "planned" && !historyLoading && !historyError && historyFor === draft.id && !history.length && <small className="production-caption">● Planned · {linked ? "no Job Issue yet" : "for stock"}</small>}
               <section className="production-plan-context">
-                <div>
-                  <strong>{draft.name || draft.items[0]?.description}</strong>
-                  <small>{draft.reference}</small>
-                </div>
-                <small>
-                  {draft.sourceReference ||
-                    draft.sourceAllocations
-                      ?.map((source) => source.reference)
-                      .filter(
-                        (value, index, all) => all.indexOf(value) === index,
-                      )
-                      .join(" · ") ||
-                    "For stock"}{" "}
-                  · {draft.workType}
-                </small>
+                <strong>{draft.name || draft.items[0]?.description}</strong>
+                <small>{draft.sourceReference || [...new Set(draft.sourceAllocations?.map(source => source.reference))].join(" · ") || "No linked Sales Order"} · {draft.workType}</small>
               </section>
+              <h2>Planned items</h2>
               <section className="production-plan-item">
                 {draft.items.map((row) => (
                   <div className="production-plan-record-item" key={row.id}>
@@ -1465,7 +1442,7 @@ export function ProductionOrders({
                         })
                       }
                     >
-                      Photos &amp; instructions ›
+                      Instructions &amp; reference files ›
                     </button>
                     {context?.items.find((item) => item.itemId === row.id) ? (
                       <small className="production-caption">

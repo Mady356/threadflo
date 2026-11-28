@@ -203,6 +203,8 @@ jobs.forEach((job, index) => {
         .first()
         .waitFor();
       const screenshot = async (label) => {
+        const title = label === "review" ? "Review Job Receive" : label === "recorded" ? "Job receipt" : "Job Receive";
+        await expect(page.getByRole("dialog",{name:title,exact:true})).toBeVisible();
         await page.locator(".production-task-content").evaluate((element) => {
           element.scrollTop = 0;
           document.activeElement?.blur();
@@ -257,7 +259,7 @@ jobs.forEach((job, index) => {
           .getByRole("button", { name: "Review Job Receive", exact: true })
           .click();
         await expect(
-          page.getByText("0 finished · 10 pcs returned", { exact: true }),
+          page.getByText("0 finished · 10 source pieces returned", { exact: true }),
         ).toBeVisible();
         await screenshot("review");
         await page
@@ -315,10 +317,13 @@ jobs.forEach((job, index) => {
           .getByRole("button", { name: "Review Job Receive", exact: true })
           .click();
         await expect(
-          page.getByText("Back 2 · Worker 4", { exact: true }),
+          page.locator(".receipt-review-line").filter({hasText:"Cotton kurta"}).filter({hasText:"2 pcs · Main Godown"}),
         ).toBeVisible();
+        await page.getByText("Remaining materials", {exact:true}).click();
+        await expect(page.locator("details .receipt-review-line").filter({hasText:"Cotton kurta"})).toContainText("4 pcs");
+        await page.getByText("Remaining materials", {exact:true}).click();
         await screenshot("review");
-        await page.getByRole("button", { name: "Back", exact: true }).click();
+        await page.getByRole("button", { name: "Back to receipt", exact: true }).click();
         await expect(
           page.getByRole("spinbutton", {
             name: "Cotton kurta came back",
@@ -338,41 +343,35 @@ jobs.forEach((job, index) => {
         await screenshot("recorded");
       },
     );
-    await scenario(
-      "finished-output",
+    async function addOutput(page, jobIndex, inputIndex, quantity) {
+      const job = jobs[jobIndex], source = job.inputs[inputIndex];
+      const section = page.locator(".production-receive-section").nth(jobIndex);
+      await section.getByRole("button", { name: "Add finished item", exact: true }).click();
+      const picker = page.getByRole("dialog", { name: "Add finished item", exact: true });
+      await picker.getByLabel("Original planned item").selectOption(job.orderGroups[0].id + ":" + source.orderItemId);
+      await picker.locator(".pr-output-variant-picker .retail-row").nth(inputIndex).click();
+      await picker.getByRole("button", { name: "Add finished item", exact: true }).click();
+      await section.getByLabel(source.name + " received quantity", {exact:true}).fill(String(quantity));
+    }
+    for (const partial of [false, true]) await scenario(
+      partial ? "partial-output" : "finished-output",
       async ({ page, requests, screenshot }) => {
         await page
           .getByRole("button", { name: "Receive", exact: true })
           .first()
           .click();
-        await page
-          .getByRole("button", { name: "Add finished item", exact: true })
-          .click();
-        const sheet = page.getByRole("dialog", {
-          name: "Add finished item",
-          exact: true,
-        });
-        await sheet
-          .getByRole("combobox", { name: "Original planned item" })
-          .selectOption(
-            `${jobs[0].orderGroups[0].id}:${jobs[0].inputs[0].orderItemId}`,
-          );
-        await sheet
-          .locator(".pr-output-variant-picker .retail-row")
-          .first()
-          .click();
-        await sheet
-          .getByRole("button", { name: "Add finished item", exact: true })
-          .click();
+        await addOutput(page, 0, 0, partial ? 3 : 6);
+        await addOutput(page, 0, 1, partial ? 2 : 4);
         await page
           .getByRole("spinbutton", { name: "Cotton kurta used", exact: true })
-          .fill("6");
+          .fill(partial ? "3" : "6");
         await page
           .getByRole("spinbutton", {
-            name: "Red dupatta came back",
+            name: "Red dupatta used",
             exact: true,
           })
-          .fill("4");
+          .fill(partial ? "2" : "4");
+        await screenshot("edit");
         await page
           .getByRole("button", { name: "Review Job Receive", exact: true })
           .click();
@@ -387,10 +386,29 @@ jobs.forEach((job, index) => {
           requests[0].commands[0].payload.outputs[0].orderItemId,
           jobs[0].inputs[0].orderItemId,
         );
-        assert.equal(requests[0].commands[0].payload.outputs[0].quantity, 1);
+        assert.deepEqual(requests[0].commands[0].payload.outputs.map(row => row.quantity), partial ? [3, 2] : [6, 4]);
         await screenshot("recorded");
       },
     );
+    await scenario("two-locations", async ({page,requests,screenshot}) => {
+      await page.getByRole("button",{name:"Receive",exact:true}).first().click();
+      await addOutput(page,0,0,6);
+      await addOutput(page,0,1,4);
+      const output = page.locator(".production-receive-card").filter({has:page.getByLabel("Cotton kurta received quantity")});
+      await output.getByRole("button",{name:"Add location",exact:true}).click();
+      await output.getByLabel("Received at location 1",{exact:true}).fill("4");
+      await output.getByLabel("Received at location 2",{exact:true}).fill("2");
+      await page.getByLabel("Cotton kurta used",{exact:true}).fill("6");
+      await page.getByLabel("Red dupatta used",{exact:true}).fill("4");
+      await screenshot("edit");
+      await page.getByRole("button",{name:"Review Job Receive",exact:true}).click();
+      await screenshot("review");
+      await page.getByRole("button",{name:"Confirm Job Receive",exact:true}).click();
+      await expect(page.getByRole("heading",{name:"Job receipt",exact:true})).toBeVisible();
+      assert.deepEqual(requests[0].commands[0].payload.outputs[0].allocations.map(a=>[a.location,a.quantity]),
+        [[fixture.locations[0].id,4],[fixture.locations[1].id,2]]);
+      await screenshot("recorded");
+    });
     await scenario(
       "multiple-issues",
       async ({ page, requests, screenshot }) => {
@@ -417,6 +435,10 @@ jobs.forEach((job, index) => {
             exact: true,
           })
           .fill("3");
+        await addOutput(page, 0, 0, 4);
+        await page.getByLabel("Cotton kurta used", {exact:true}).fill("4");
+        await addOutput(page, 1, 0, 3);
+        await page.getByLabel("Cotton lining used", {exact:true}).fill("17");
         await screenshot("edit");
         await page
           .getByRole("button", { name: "Review Job Receive", exact: true })

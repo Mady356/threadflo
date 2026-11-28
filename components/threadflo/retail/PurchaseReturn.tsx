@@ -67,7 +67,7 @@ type Plan = {
   items: Item[];
   locations: Location[];
 };
-type Allocation = { id: string; location: string; quantity: number };
+type Allocation = { id: string; location: string; quantity: number; eligibleAtEdit?: number };
 type ReturnValue = ReturnType<typeof purchaseReturnValue>;
 type ReturnLine = {
   itemId: string;
@@ -301,7 +301,7 @@ function PurchaseReturnFlow() {
   }, [eventId, result?.id, scope, purchase, retry]);
   function edit(item: Item, rows: Allocation[]) {
     if (intent || busy) return;
-    setAllocations((current) => ({ ...current, [item.id]: rows }));
+    setAllocations((current) => ({ ...current, [item.id]: rows.map(row => ({...row, eligibleAtEdit:item.quantity})) }));
     setError("");
   }
   function select(item: Item) {
@@ -340,14 +340,24 @@ function PurchaseReturnFlow() {
         }),
     );
   }
+  const unavailableIds = plan && !intent ? Object.keys(allocations).filter(id =>
+    allocations[id]?.some(row => row.quantity > 0) && !plan.items.some(item => item.id === id)
+  ) : [];
   function validate() {
     if (!plan) return "Wait for the original purchase.";
+    if (unavailableIds.length) return "Selected goods are no longer available. Update the selection.";
     let positive = false;
     const sourceTotals = new Map<string, number>();
     for (const item of plan.items) {
       const rows = allocations[item.id] || [],
         total = rounded(rows.reduce((sum, row) => sum + row.quantity, 0));
       if (total > 0) positive = true;
+      if (total > item.quantity && rows.length && rows.every(row => Number.isFinite(row.eligibleAtEdit) && total <= row.eligibleAtEdit!)) {
+        const difference = rounded(total - item.quantity);
+        return difference === 1 && ["pc","pcs","piece","pieces"].includes(item.unit.toLowerCase())
+          ? "One selected piece is no longer available. Update the selection."
+          : `${item.name}: ${difference} ${item.unit} no longer available. Update the selection.`;
+      }
       if (!Number.isFinite(total) || total < 0 || total > item.quantity)
         return `${item.name}: return cannot exceed ${item.quantity} eligible ${item.unit}.`;
       const locs = new Set<string>();
@@ -611,12 +621,12 @@ function PurchaseReturnFlow() {
     );
   return (
     <section
-      className="purchase-return-workspace"
+      className={`purchase-return-workspace${mode === "return" && validationIssue ? " purchase-return-invalid" : ""}`}
       data-figma-node={
         mode === "choose"
           ? "2387:9266"
           : mode === "return"
-            ? "2387:9277"
+            ? validationIssue ? "2873:92232" : "2387:9277"
             : mode === "review"
               ? "2387:9714"
               : "2387:9810"
@@ -715,10 +725,6 @@ function PurchaseReturnFlow() {
               </div>
               <small>{dateLabel(plan.date)}</small>
             </section>
-            <button type="button" className="purchase-return-reason" aria-label="Return reason" disabled={Boolean(intent)} onClick={() => setReasonOpen(true)}>
-              <span>Reason</span>
-              <strong>{reason}</strong>
-            </button>
             <strong>Items being returned</strong>
             {plan.items
               .filter((item) =>
@@ -943,6 +949,14 @@ function PurchaseReturnFlow() {
                 : "Only items on the original Purchase can be returned. Review quantities before confirming."}
             </small>
             {validationIssue ? <p role="alert">{validationIssue}</p> : null}
+            {unavailableIds.length > 0 && <Button disabled={busy || Boolean(intent)} onClick={() => {
+              setAllocations(current => Object.fromEntries(Object.entries(current).filter(([id]) => !unavailableIds.includes(id))));
+            }}>Remove unavailable selection</Button>}
+            <button type="button" className="purchase-return-reason" aria-label="Return reason" disabled={Boolean(intent)} onClick={() => setReasonOpen(true)}>
+              <span>Reason</span>
+              <strong>{reason}</strong>
+            </button>
+
           </>
         ) : null}
         {plan && mode === "review" && (
@@ -1033,9 +1047,7 @@ function PurchaseReturnFlow() {
       </div>
       {mode === "return" ? (
         <PrimaryActionBar flow>
-          <strong>
-            {validationIssue ? 'Check return quantity' : selectedFooterSummary}
-          </strong>
+          {validationIssue ? <div className="purchase-return-review-total"><span>{selectedUnitSummary || "Unavailable goods"} selected</span>{total > 0 && <strong>{returnMoney(total)}</strong>}</div> : <strong>{selectedFooterSummary}</strong>}
           <Button
             variant="primary"
             disabled={loading || !quantity || Boolean(validationIssue)}
@@ -1043,6 +1055,7 @@ function PurchaseReturnFlow() {
           >
             Review return
           </Button>
+          {validationIssue && <Button onClick={() => router.push("/purchase")}>Cancel</Button>}
           <small>{validationIssue || (!selectedItems.length ? 'Select items and quantities before recording.' : 'Only original-purchase pieces can be returned.')}</small>
         </PrimaryActionBar>
       ) : mode === "review" ? (

@@ -302,10 +302,12 @@ async function main() {
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Production Order created",
+        name: "Production Order",
         exact: true,
       }),
     ).toBeVisible();
+    await expect(page.getByText("No Job Issue yet", {exact:true})).toBeVisible();
+    await expect(page.getByRole("button", {name:"Create Job Issue",exact:true})).toBeEnabled();
     await capture("P62", "2435:7324");
     assert.equal(writes.length, 1);
     assert.deepEqual(
@@ -314,7 +316,7 @@ async function main() {
     );
     assert.equal(rows.at(-1).sourceAllocations.length, 2);
     await page
-      .getByRole("button", { name: "Back to Production Orders", exact: true })
+      .getByRole("button", { name: "Done", exact: true })
       .click();
     await page
       .getByRole("button", { name: "New Production Order", exact: true })
@@ -375,7 +377,7 @@ async function main() {
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Production Order created",
+        name: "Production Order",
         exact: true,
       }),
     ).toBeVisible();
@@ -385,7 +387,26 @@ async function main() {
       count,
       "Unknown-response retry creates no duplicate plan",
     );
+    await expect(page.getByText("No Job Issue yet", {exact:true})).toBeVisible();
+    await expect(page.getByRole("button", {name:"Create Job Issue",exact:true})).toBeEnabled();
     await capture("P63", "2435:7348");
+    await page.getByRole("button", {name:"Done",exact:true}).click();
+    await page.getByRole("button", {name:"New Production Order",exact:true}).click();
+    await page.getByRole("button", {name:/From Sales Orders/}).click();
+    const selecting = page.getByRole("dialog", {name:"Select Sales Orders",exact:true});
+    await selecting.getByRole("checkbox").first().click();
+    await selecting.getByRole("button", {name:"Continue with 1 lines",exact:true}).click();
+    const single = page.getByRole("dialog", {name:"Production Order",exact:true});
+    await single.getByLabel("Production Order name").fill("Neha · blue kurta");
+    await single.getByLabel("Production work type").fill("Embroidery");
+    await expect(single.getByText("From SO-213", {exact:true})).toBeVisible();
+    await capture("single-source-form","2941:25054");
+    await single.getByRole("button",{name:"Create Production Order",exact:true}).click();
+    await expect(single.getByRole("button",{name:"Create Job Issue",exact:true})).toBeEnabled();
+    await expect(single.getByText("Planned items",{exact:true})).toBeVisible();
+    assert.equal(rows.at(-1).sourceAllocations.length,1);
+    assert.equal(rows.at(-1).sourceAllocations[0].reference,"SO-213");
+    await capture("single-source-record","2941:25994");
     assert.deepEqual(errors, []);
     fs.writeFileSync(
       `${out}/results.json`,

@@ -838,16 +838,8 @@ export function SalesCheckout({
           onConfirm={() => void confirmReviewed()}
         />
       ) : review ? (
-        <div
-          className={`sales-v2-review${stockReviewedVisit === visit.id || taxReviewedBasis === JSON.stringify(visit.document) ? " tf-checkout-recovered-review" : ""}`}
-        >
-          <Sheet
-            title={`Review ${wholesale ? "sales" : "retail"} invoice`}
-            paused={reviewBusy}
-            onClose={() => setReview(false)}
-          >
             <InvoiceReview
-              compact
+              checkout
               visit={visit}
               location={location}
               credit={credit}
@@ -857,8 +849,6 @@ export function SalesCheckout({
               back={() => setReview(false)}
               confirm={() => void confirmReviewed()}
             />
-          </Sheet>
-        </div>
       ) : null}
     </section>,
     host,

@@ -28,7 +28,7 @@ import {
 } from "../ui";
 import { PrimaryActionBar } from "../foundation";
 import { PlaceSelect, type Place } from "../PlaceSelect";
-import { PurchaseVariants } from "./PurchaseVariants";
+import { PurchaseVariants, PurchaseInlineSizes } from "./PurchaseVariants";
 import { ReceivedItems } from "./ReceivedItems";
 import { RecordedPurchase } from "./RecordedPurchase";
 import { PurchaseEntryPreview } from "./PurchaseEntryPreview";
@@ -59,6 +59,7 @@ export function RetailPurchaseReview({
   manage,
   onReceiptSaved,
   hasOriginal,
+  sourcePages,
   onLocationCreated,
   onContextChange,
 }: {
@@ -78,6 +79,7 @@ export function RetailPurchaseReview({
   manage?: () => void;
   onReceiptSaved?: (doc: VoucherDocument) => void;
   hasOriginal?: boolean;
+  sourcePages?: number;
   onLocationCreated?: () => void;
   onContextChange?: (context: string) => void;
 }) {
@@ -207,6 +209,9 @@ export function RetailPurchaseReview({
         leave={leave}
         manage={manage}
         hasOriginal={hasOriginal}
+        original={original}
+        sourcePages={sourcePages}
+        charges={() => edit("totals")}
         onLocationCreated={onLocationCreated}
       />
     );
@@ -221,21 +226,9 @@ export function RetailPurchaseReview({
         confirm={post}
       />
     );
-  return (
-    <>
-      <div className="purchase-review-search">
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder="Find or add invoice item"
-          onScan={() => setScan(true)}
-        />
-      </div>
-      <div
-        className="retail-purchase purchase-review-content"
-        data-figma-node="2387:2047"
-      >
-        <section className="purchase-source-card">
+  const itemsFirst = !expanded && !itemIssues.length && !allocationIssues.length;
+  const invoiceSource = (
+<section className="purchase-source-card">
           <div>
             <button
               type="button"
@@ -270,24 +263,22 @@ export function RetailPurchaseReview({
             {location}
           </small>
         </section>
-        {!itemIssues.length && !allocationIssues.length && !checkingTax ? <button
-          type="button"
-          className="tf-navigation-row purchase-receiving-action"
-          onClick={() => setReceiving(true)}
-        >
-          <span>
-            <strong>Received items</strong>
-            <small>
-              {receiptSummary(doc)} · {location}
-            </small>
-          </span>
-          <img
-            src="/approved/icons/filter-chevron.svg"
-            width="16"
-            height="16"
-            alt=""
-          />
-        </button> : null}
+  );
+  return (
+    <>
+      <div className="purchase-review-search">
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search items or scan"
+          onScan={() => setScan(true)}
+        />
+      </div>
+      <div
+        className={`retail-purchase purchase-review-content${itemsFirst ? " purchase-reviewed-items" : ""}`}
+        data-figma-node="2387:2047"
+      >
+        {!itemsFirst && invoiceSource}
         {itemIssues.length && !checkingTax ? <div className="purchase-review-attention" role="status">
           <span>{itemIssues.length} {itemIssues.length === 1 ? "detail needs" : "details need"} checking</span>
           <Button variant="navigation" onClick={() => reviewItem(itemIssues[0].id)}>{itemIssues[0].name} · {!/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(itemIssues[0].hsn || "").trim()) || /HSN/i.test(String(itemIssues[0].ocrUnresolved || "")) ? "HSN" : "Item details"} ›</Button>
@@ -414,6 +405,16 @@ export function RetailPurchaseReview({
                 </small>
                 <strong>{money(t.lines[index].taxable)}</strong>
               </div> : null}
+              {itemsFirst && !doc.h.purchase_manual_entry && !groups.length && !item.size && !item.receiptVariantPlan && !item.receiptPartitions && doc.h.godown && number(item.receivedQty ?? item.qty) > 0 ? (
+                <PurchaseInlineSizes line={item} location={String(item.receivingLocation || doc.h.godown)} initialOpen={index === 0}
+                  onChange={rows => update(current => {
+                    const line = current.lines.find(line => line.id === item.id);
+                    if (line) {
+                      line.receiptPartitions = JSON.stringify(rows);
+                      current.h.physical_receipt_confirmed = false;
+                    }
+                  })} />
+              ) : null}
               {groups.length ? (
                 <div className="purchase-product-variants">
                   {[...new Set(groups.map(row => row.colour))].map((colour) => (
@@ -428,7 +429,7 @@ export function RetailPurchaseReview({
                     >
                       <span className="purchase-colour-label">
                         {['navy', 'white'].includes(String(colour || '').trim().toLowerCase()) ? <img src={`/approved/icons/purchase-${String(colour).trim().toLowerCase()}-colour.svg`} width="12" height="12" alt="" /> : <span className="purchase-colour-marker-space" aria-hidden="true" />}
-                        {colour || "Colour not set"}
+                        {colour || "Sizes"}
                       </span>
                       <small>
                         {groups.filter(row => row.colour === colour).map(row => row.size ? `${row.size} ${row.quantity}` : `${row.quantity} ${item.unit || 'pcs'}`).join(' · ')}
@@ -495,6 +496,25 @@ export function RetailPurchaseReview({
             </article>
           );
         })}
+        {!itemIssues.length && !allocationIssues.length && !checkingTax ? <button
+          type="button"
+          className="tf-navigation-row purchase-receiving-action"
+          onClick={() => setReceiving(true)}
+        >
+          <span>
+            <strong>Received items</strong>
+            <small>
+              {receiptSummary(doc)} · {location}
+            </small>
+          </span>
+          <img
+            src="/approved/icons/filter-chevron.svg"
+            width="16"
+            height="16"
+            alt=""
+          />
+        </button> : null}
+        {itemsFirst && invoiceSource}
         <section className="purchase-charge-card">
           <button
             type="button"
@@ -548,9 +568,9 @@ export function RetailPurchaseReview({
         ) : null}
       </div>
       <PrimaryActionBar flow className="purchase-review-footer">
-        <strong>
+        {!checkingTax && !allocationIssues.length && !itemIssues.length ? <div className="purchase-review-total"><span>{receiptInvoicedSummary(doc)} · {doc.lines.length} {doc.lines.length === 1 ? "item" : "items"}</span><strong>{money(Number.isFinite(doc.sourceTotal) ? Number(doc.sourceTotal) : t.net)}</strong></div> : <strong>
           {checkingTax ? "Verify the HSN and GST before continuing" : allocationIssues.length ? `${allocationIssues.length} ${allocationIssues.length === 1 ? "item needs" : "items need"} review` : <>{money(Number.isFinite(doc.sourceTotal) ? Number(doc.sourceTotal) : t.net)}{itemIssues.length && Number.isFinite(doc.sourceTotal) ? " on invoice" : ""} · {receiptInvoicedSummary(doc)} · {itemIssues.length ? "check HSN / GST" : `${doc.lines.length} ${doc.lines.length === 1 ? "item" : "items"}`}</>}
-        </strong>
+        </strong>}
         <Button
           variant="primary"
           disabled={busy || !validTaxDetails || (!expanded && errors.length > 0 && !allocationIssues.length)}

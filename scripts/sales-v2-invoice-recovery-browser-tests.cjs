@@ -452,7 +452,10 @@ const rows = [
       await page.getByPlaceholder("Search invoice, customer or reference").fill("SI-2056");
       await expect(page.locator(".sales-v2-index-row")).toHaveCount(1);
       await page.locator(".sales-v2-index-row").first().click();
-      await expect(page).toHaveURL(new RegExp(`/sales/record-sale\\?visit=${wholesale.id}$`));
+      await expect(page).toHaveURL(new RegExp(`/sales/record-sale\\?visit=${wholesale.id}&view=record$`));
+      await expect(page.getByRole("heading",{name:"Invoice record",exact:true})).toBeVisible();
+      await expect(page.getByRole("button",{name:"Record payment",exact:true})).toBeEnabled();
+      await page.getByRole("button",{name:/Sales invoice.*View issued document/}).click();
       await expect(page.getByRole("heading",{name:"Invoice",exact:true})).toBeVisible();
       await page.goto(base+"/sales/history");
       await page.getByPlaceholder("Search invoice, customer or reference").fill("SI-9999");
@@ -506,7 +509,7 @@ const rows = [
     await shot("T02");
     await page.locator(".sales-v2-index-row").first().click();
     await expect(page).toHaveURL(
-      new RegExp(`/sales/record-sale\\?visit=${wholesale.id}$`),
+      new RegExp(`/sales/record-sale\\?visit=${wholesale.id}&view=record$`),
     );
     await expect(
       page.getByText("SI-2056", { exact: true }).first(),

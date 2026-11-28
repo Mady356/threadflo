@@ -56,6 +56,7 @@ import {SalesNavigator} from './SalesNavigator';
 import {SalesSaleGuard, SalesNewAction} from './SalesSaleGuard';
 import {localParkedDrafts,unconfirmedParkedDrafts} from '@/lib/threadflo/sales-drafts';
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
+import { InvoiceRegisterRecord } from "./InvoiceRegisterRecord";
 import { IssuedInvoiceRecord, InvoiceCollectionFooter } from "./IssuedInvoiceRecord";
 import { InvoiceDetails, InvoiceDetailsFooter } from "./InvoiceDetails";
 import { InvoicePreview, InvoicePreviewFooter, retailInvoicePreview } from "./InvoicePreview";
@@ -699,6 +700,11 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     onInvoice={()=>{setSheet(null);setInvoicePanel({id:visit.id,view:'invoice'});}}
     onHistory={()=>{setSheet(null);setInvoicePanel({id:visit.id,view:'history'});}}
     onConfirm={payload=>state.command('payment',payload)} onReconcile={state.reconcile} onRetry={state.retry}/>;
+  if (issued && record && params.get("view") === "record" && !sheet && !invoiceHistory && !state.uncertain && !state.error) {
+    const register = "/sales/history?issued=1&from=more";
+    return <InvoiceRegisterRecord record={record} onBack={() => router.push(register)} onReceipt={setReceiptId}
+      onCollect={showPayment} onInvoice={() => router.push("/sales/record-sale?visit=" + visit.id + "&return=" + encodeURIComponent(register))}/>;
+  }
   const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><img src="/approved/icons/sales-customer.svg" width="17" height="17" alt=""/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><img src="/approved/icons/sales-customer-chevron.svg" width="16" height="16" alt=""/></button>{!issued&&draftCount!==null&&draftCount>0?<Button variant="contextual" className="sales-v2-drafts-button" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales/drafts?fromVisit=${visit.id}`);}}>Drafts{draftCount!==null?` (${draftCount})`:''}</Button>:null}</div>;
   return (
     <section className={`sv-workspace sales-v2${issuedService ? " sales-v2-issued-service" : issued ? " sales-v2-issued-record" : ""}${invoiceDetails ? " sales-v2-invoice-detail-view" : ""}${invoicePreview ? " sales-v2-invoice-preview-view" : ""}${retailPreview ? " sales-v2-retail-preview-view" : ""}`} ref={root} style={issued ? undefined : { height }} inert={checkoutBackgroundHidden ? true : undefined} aria-hidden={checkoutBackgroundHidden ? true : undefined}>

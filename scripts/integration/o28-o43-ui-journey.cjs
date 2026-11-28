@@ -270,7 +270,7 @@ async function snapshot(db) {
       await batch.getByRole("textbox", { name: "Work type", exact: true }).fill("Stitching");
       await shot("O28-before-create");
       await batch.getByRole("button", { name: "Create Production Order", exact: true }).click();
-      await expect(page.getByRole("heading", { name: "Production Order created", exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Production Order", exact: true })).toBeVisible();
       await page.waitForTimeout(500);
       await shot("O28-created");
       log.o28.metrics = await editMetrics(".demand-planning-content");

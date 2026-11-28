@@ -171,6 +171,58 @@ async function main() {
       payments: [{ id: randomUUID(), mode: "UPI", amount: 12000 }],
       noPurchaseReason: "",
     };
+    const page = await context.newPage();
+    const captures = [];
+    async function capture(node) {
+      await page.evaluate(async () => {await document.fonts.ready; if(document.activeElement instanceof HTMLElement) document.activeElement.blur();});
+      const file = node.replace(":", "-") + ".png";
+      await page.screenshot({
+        path: output + "/" + file,
+        animations: "disabled",
+      });
+      captures.push({ node, file, route: new URL(page.url()).pathname });
+    }
+    const button = (scope, name) =>
+      scope.getByRole("button", { name, exact: true });
+    // Review independent active carts before the collection fixture issues its invoice.
+    for (const [channel, paid, node] of [["Retail",32000,"2956:28630"],["Wholesale",12000,"2956:28694"],["Wholesale",0,"2956:28777"]]) {
+      const cart = structuredClone(doc);
+      cart.id = cart.document.id = randomUUID();
+      cart.document.h.sale_type = channel;
+      cart.document.h.due_date = calendar.tomorrow;
+      cart.payments = paid ? [{id:randomUUID(),mode:"UPI",amount:paid}] : [];
+      const saved = await context.request.post(base + "/api/sales/visits", {data:{
+        id:cart.id,revision:0,eventId:randomUUID(),action:"save",document:cart,
+      }});
+      assert(saved.ok(), "Save the active checkout fixture");
+      await page.goto(base + "/sales?visit=" + cart.id + "&checkout=1");
+      const checkout = page.getByRole("region", {name:"Invoice checkout"});
+      await expect(checkout).toBeVisible({timeout:30000});
+      if (channel === "Retail") {
+        await checkout.locator(".sales-v2-section-title").filter({has:page.getByRole("heading",{name:"Customer",exact:true})}).getByRole("button",{name:"Change",exact:true}).click();
+        const choose = page.getByRole("dialog",{name:"Choose customer",exact:true});
+        await choose.getByLabel("Search by name or phone").fill("Meera");
+        await expect(choose.locator(".checkout-contact-results button")).toHaveCount(1);
+        await choose.locator(".checkout-contact-results button").click();
+        await capture("2956:28555");
+        await choose.getByRole("button",{name:"Add new customer"}).click();
+        const create = page.getByRole("dialog",{name:"New customer",exact:true});
+        await create.getByLabel("Name",{exact:true}).fill("Aditi Sharma");
+        await create.getByLabel("Phone (optional)",{exact:true}).fill("9999991234");
+        await expect(button(create,"Save customer")).toBeEnabled();
+        await capture("2956:28606");
+        await button(create,"Cancel").click();
+        await button(choose,"Use selected customer").click();
+      }
+      await button(checkout,"Review invoice").click();
+      const review = page.getByRole("dialog",{name:"Review invoice",exact:true});
+      await expect(button(review,"Finalize invoice")).toBeEnabled();
+      await expect(review).toContainText("Cotton kurta");
+      await capture(node);
+      await button(review,"Back to checkout").click();
+      await expect(checkout).toBeVisible();
+      assert.equal(Number((await db.query("select quantity from inventory_units where id=$1",[stock])).rows[0].quantity),1);
+    }
     const res = await context.request.post(base + "/api/sales/visits", {
       data: {
         id: visit,
@@ -241,22 +293,19 @@ async function main() {
         0,
       );
     }
-    const page = await context.newPage();
-    const captures = [];
-    async function capture(node) {
-      await page.evaluate(() => document.fonts.ready);
-      const file = node.replace(":", "-") + ".png";
-      await page.screenshot({
-        path: output + "/" + file,
-        animations: "disabled",
-      });
-      captures.push({ node, file, route: new URL(page.url()).pathname });
+    async function openRecord(node, received, balance) {
+      await page.goto(base + "/more");
+      await page.getByRole("link",{name:"Sales invoices",exact:true}).click();
+      await page.locator(".sales-v2-index-row").filter({hasText:"Meera Textiles"}).click();
+      const record = page.getByRole("dialog",{name:"Invoice record",exact:true});
+      await expect(record.locator(".tf-review-value").filter({has:page.getByText("Received",{exact:true})})).toContainText("₹"+received.toLocaleString("en-IN"));
+      await expect(record.locator(".tf-review-value").filter({has:page.getByText("Outstanding",{exact:true})})).toContainText("₹"+balance.toLocaleString("en-IN"));
+      await expect(record.getByRole("heading",{name:"Linked payments",exact:true})).toBeVisible();
+      await capture(node);
+      return record;
     }
-    const button = (scope, name) =>
-      scope.getByRole("button", { name, exact: true });
-    await page.goto(
-      base + "/sales/record-sale?visit=" + visit + "&action=payment",
-    );
+    const initialRecord = await openRecord("2959:31253",12000,20000);
+    await button(initialRecord,"Record payment").click();
     for (const [index, mode, amount, after, entry, review, result] of [
       [0, "Cash", 8000, 12000, "2959:31335", "2959:31393", "2959:31444"],
       [1, "Bank", 12000, 0, "2959:31586", "2959:31644", "2959:31695"],
@@ -366,9 +415,14 @@ async function main() {
       await capture(result);
       if (!index) {
         await page.getByRole("button", { name: "Done", exact: true }).click();
-        await button(page, "Record remaining payment").click();
+        const updatedRecord = await openRecord("2959:31495",20000,12000);
+        await button(updatedRecord,"Record payment").click();
       }
     }
+    const paidRecord = await openRecord("2959:31746",32000,0);
+    await expect(button(paidRecord,"View invoice")).toBeEnabled();
+    await button(paidRecord,"View invoice").click();
+    await expect(page.getByRole("heading",{name:"Invoice",exact:true})).toBeVisible();
     const final = (
       await db.query("select total,paid from sales_visits where id=$1", [visit])
     ).rows[0];
@@ -384,6 +438,17 @@ async function main() {
       ),
       0,
     );
+    await page.goto(base + "/more");
+    await page.getByRole("link", {name: "Sales invoices", exact: true}).click();
+    const register = page.locator('[data-figma-node="2959:31143"]');
+    await expect(register.getByRole("heading", {name: "Recent invoices"})).toBeVisible();
+    await expect(register.getByText("Meera Textiles", {exact:false}).first()).toBeVisible();
+    await expect(register.getByRole("button", {name:"Outstanding",exact:true})).toBeVisible();
+    await expect(register.getByRole("button", {name:"Show outstanding",exact:true})).toHaveCount(0);
+    await expect(register.getByRole("button", {name:"Scan invoice reference"})).toBeEnabled();
+    await capture("2959:31143");
+    await register.getByRole("link", {name:"Done"}).click();
+    await expect(page.getByRole("heading", {name:"More",exact:true})).toBeVisible();
     await page.goto(base + "/more/customers/" + customer);
     await page.getByRole("link",{name:/Transactions/}).click();
     await expect(page.getByRole("heading",{name:"Transactions",exact:true})).toBeVisible();

@@ -599,11 +599,41 @@ let browser;
   assert.equal(returnCalls, 0);
   await page.screenshot({ path: out + "/return-invalid-390.png" });
   await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar small')).toContainText('cannot exceed');
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText('Check return quantity');
+  await expect(page.locator('.purchase-return-review-total')).toContainText('99 pcs selected');
+  await expect(page.getByRole("button", {name:"Cancel", exact:true})).toBeEnabled();
   assert.ok((await page.locator('.purchase-return-workspace > .tf-primary-action-bar small').boundingBox()).y < 844, 'Invalid quantity guidance remains in the visible bottom action area');
   await page
     .getByLabel("Return Cotton kurta Navy M", { exact: true })
     .fill("2");
+  // A valid saved selection becomes unavailable between visits.
+  await expect(page.getByRole("button", {name:"Review return",exact:true})).toBeEnabled();
+  const priorEligible = plan.items[0].quantity;
+  plan.items[0].quantity = 1;
+  try {
+    await page.reload();
+    await expect(page.locator(".purchase-return-content [role=alert]")).toHaveText("One selected piece is no longer available. Update the selection.");
+    await expect(page.getByRole("button", {name:"Review return",exact:true})).toBeDisabled();
+    await expect(page.locator(".purchase-return-review-total")).toContainText("₹1,050");
+    await page.screenshot({path:out+"/return-one-unavailable-390.png"});
+    assert.equal(returnCalls,0);
+  } finally {
+    plan.items[0].quantity = priorEligible;
+  }
+  const firstItem = plan.items.shift();
+  try {
+    await page.reload();
+    await expect(page.locator(".purchase-return-content").getByRole("alert")).toContainText("Selected goods are no longer available");
+    await expect(page.getByRole("button", {name:"Review return",exact:true})).toBeDisabled();
+    await page.screenshot({path:out+"/return-stale-selection-390.png"});
+    await page.getByRole("button", {name:"Remove unavailable selection",exact:true}).click();
+    await expect(page.getByRole("button", {name:"Remove unavailable selection",exact:true})).toHaveCount(0);
+    assert.equal(returnCalls,0);
+  } finally {
+    plan.items.unshift(firstItem);
+  }
+  await page.reload();
+  await page.getByRole("button", {name:"+ Add",exact:true}).first().click();
+  await page.getByLabel("Return Cotton kurta Navy M", {exact:true}).fill("2");
   await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
   await page.screenshot({path:out+'/return-one-item-390.png'});
   await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`2 pcs selected · source ${plan.invoice}`);
@@ -1387,7 +1417,7 @@ let browser;
   await page.getByRole("dialog", { name: "Saved invoice pages", exact: true }).getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("button", { name: "Enter manually", exact: true }).click();
   await page.getByRole("heading", { name: "Purchase details", exact: true }).waitFor();
-  await expect(page.getByText("Saved supplier invoice retained with this draft.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "View saved supplier invoice", exact: true })).toBeVisible();
   await page.screenshot({ path: out + "/manual-retained-invoice-390.png" });
   const retainedOriginals = await page.evaluate(async target => {
     const db = await new Promise((resolve, reject) => { const request = indexedDB.open("threadflo-purchase-photos-v1", 1); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
@@ -1463,6 +1493,8 @@ let browser;
   await partialPreviewReceiving.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(partialPreviewReceiving).toHaveCount(0);
   await expect(page.locator(".purchase-receiving-action")).toContainText("16 of 20 pcs received");
+  await page.locator(".purchase-review-content").evaluate(element=>{element.scrollTop=0;});
+  await page.screenshot({path:out+"/review-partial-receipt-390.png"});
   await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeEnabled();
   await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
   const partialPreview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
@@ -1490,6 +1522,41 @@ let browser;
   assert.deepEqual(partialPreviewSaved.lines.map(line => Number(line.receivedQty)), [8, 8]);
   assert.equal(partialPreviewSaved.confirmed, false, "Preview before confirmation does not record the Purchase");
   assert.equal(partialPreviewSaved.recordId, undefined, "Preview does not manufacture a recorded Purchase ID");
+  const articleDraft = structuredClone(reviewedPhoto);
+  articleDraft.id = randomUUID();
+  articleDraft.sourceTotal = 14280;
+  articleDraft.lines = [["CK-18",12,500],["SG-25",10,480],["KS-07",8,350]].map(([code,qty,rate],index) => {
+    const row = {...reviewedPhoto.lines[index === 2 ? 1 : 0], id:randomUUID(), name:"Article "+code, supplierCode:code, qty, receivedQty:qty, rate};
+    delete row.receiptPartitions;
+    if (!index) row.photo="/visual-decomposition/kurta_front.png";
+    return row;
+  });
+  const articleKey = `threadflo:draft:v1:bg-main:u-owner:${entity}:pe:${articleDraft.id}`;
+  retainedDrafts.set(articleKey, {savedAt:Date.now(),doc:articleDraft});
+  await page.evaluate(({key,doc})=>localStorage.setItem(key,JSON.stringify({savedAt:Date.now(),doc})),{key:articleKey,doc:articleDraft});
+  await page.goto(base+"/purchase/purchase-entry?draft="+articleDraft.id);
+  const inline = page.getByRole("region",{name:"Article CK-18 sizes"});
+  await expect(inline.getByLabel("Article CK-18 size quantity 1",{exact:true})).toHaveValue("12");
+  await expect(page.locator(".purchase-review-total")).toContainText("₹14,280");
+  await page.screenshot({path:out+"/article-invoice-photo-390.png"});
+  await inline.getByLabel("Article CK-18 size 1",{exact:true}).fill("M");
+  await inline.getByLabel("Article CK-18 size quantity 1",{exact:true}).fill("8");
+  await inline.getByRole("button",{name:"Add size",exact:true}).click();
+  await page.screenshot({path:out+"/article-size-split-390.png"});
+  await inline.getByLabel("Article CK-18 size 2",{exact:true}).fill("L");
+  await expect(inline.getByLabel("Article CK-18 size quantity 2",{exact:true})).toHaveValue("4");
+  await inline.getByRole("button",{name:"Done",exact:true}).click();
+  await expect(page.locator(".purchase-product-card").first()).toContainText("M 8 · L 4");
+  await page.screenshot({path:out+"/article-sizes-saved-390.png"});
+  await page.locator(".purchase-receiving-action").click();
+  const receiveArticles = page.getByRole("dialog",{name:"Received items",exact:true});
+  await receiveArticles.getByLabel("Received Article KS-07",{exact:true}).fill("6");
+  await expect(receiveArticles.locator(".purchase-receiving-summary")).toHaveText("28 received · 2 pending");
+  await receiveArticles.getByRole("button",{name:"Continue",exact:true}).click();
+  await expect(page.locator(".purchase-receiving-action")).toContainText("28 of 30 pcs received");
+  await expect(page.locator(".purchase-review-total")).toContainText("₹14,280");
+  await page.locator(".purchase-review-content").evaluate(el=>{el.scrollTop=0;});
+  await page.screenshot({path:out+"/article-receipt-28-390.png"});
   if (process.env.PURCHASE_FINAL_STATES === "1") {
     await require("./purchase-final-state-scenarios.cjs").entryAndReceivingStates({
       page, out, base, document, manual, entity, supplier, main, showroom, retainedDrafts,

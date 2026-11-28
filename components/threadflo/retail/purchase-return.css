@@ -432,3 +432,12 @@
 }
 .purchase-return-review-total > span { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
 .purchase-return-review-total > strong { font: 600 15px/21px var(--tf-font); }
+
+.tf-app .purchase-return-invalid > .purchase-return-content,
+.tf-app .purchase-return-invalid > .purchase-return-search { background: var(--tf-card); }
+.purchase-return-invalid .purchase-receipt-card,
+.purchase-return-invalid .purchase-return-source,
+.purchase-return-invalid .purchase-return-reason {
+  border-radius: 0; border-width: 0 0 1px; padding-inline: 0;
+}
+.purchase-return-invalid .purchase-return-content > [role="alert"] { color: var(--tf-error, #8b4235); }
