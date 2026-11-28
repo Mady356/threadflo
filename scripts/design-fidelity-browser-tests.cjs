@@ -451,27 +451,36 @@ store.media = [
     await expect(
       page.getByRole("heading", { name: "Settings", exact: true }),
     ).toBeVisible();
-    await expect(page.locator(".tf-settings .tf-body a")).toHaveCount(1);
+    // Settings overview 2965:38559 has two operational record rows.
+    const settings = page.locator('[data-figma-node="2965:38559"] .more-body');
+    await expect(settings.getByRole("link")).toHaveCount(2);
+    await expect(settings.getByRole("link", { name: /Business details/ }))
+      .toHaveAttribute("href", "/more/settings/business");
     await expect(
-      page.getByRole("link", { name: /Naming logic/ }),
+      settings.getByRole("link", { name: /Codes & names/ }),
     ).toHaveAttribute("href", "/more/naming-logic");
     await shot("settings");
-    await page.getByRole("link", { name: /Naming logic/ }).click();
+    await settings.getByRole("link", { name: /Codes & names/ }).click();
     await expect(page).toHaveURL(/\/more\/naming-logic/, { timeout: 45000 });
     await page.goto(base + "/more");
+    // 2965:33119 keeps Connections inline. Account retains role-scoped tools.
+    await expect(page.getByRole("button", { name: "Connections", exact: true }))
+      .toHaveAttribute("aria-expanded", "false");
+    await shot("more");
+    await page.getByRole("button", { name: "Account and administration" }).click();
+    const account = page.getByRole("dialog", { name: "Account" });
     for (const name of [
       "Users and permissions",
       "Team invitations",
       "Audit log",
       "Documents and numbering",
       "Intelligence",
-      "Connections",
       "Threadflo Bridge",
       "Return approvals",
       "Log out",
     ])
-      await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
-    await shot("more");
+      await expect(account.getByRole("link", { name, exact: true })).toBeVisible();
+    await shot("account");
 
     await page.goto(base + "/sales");
     await expect(page.locator(".wf-catalogue-card")).toHaveCount(4);
@@ -576,6 +585,7 @@ store.media = [
     await page.evaluate(() =>
       sessionStorage.setItem("fidelity-logging-out", "1"),
     );
+    await page.getByRole("button", { name: "Account and administration" }).click();
     await page.getByRole("link", { name: "Log out", exact: true }).click();
     await expect(page).toHaveURL(/\/login/, { timeout: 45000 });
     assert.equal(
@@ -596,8 +606,8 @@ store.media = [
           measurements,
           checks: [
             "compact directory New opens correct editor and cancel returns",
-            "Items approved 44px search, compact New, correct existing form and Back",
-            "worker search by code, empty and clear",
+            "Items approved 52px search, New item, correct existing form and Back",
+            "worker search, empty and clear",
             "customer/employee populated, empty, loading, error and retry",
             "minimal Settings and retained administration destinations",
             "More logout clears the fictional session and returns to login",

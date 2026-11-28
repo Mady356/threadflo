@@ -437,20 +437,6 @@
   font-size: 12px;
   color: var(--tf-muted);
 }
-.more-settings-rows .tf-row {
-  min-height: 72px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--tf-border);
-  border-radius: 0;
-}
-.more-settings-rows .tf-name {
-  font-size: 14px;
-  font-weight: 500;
-}
-.more-settings-rows .tf-meta {
-  font-size: 12px;
-  margin-top: 4px;
-}
 .more-barcode-choice {
   display: flex;
   align-items: center;

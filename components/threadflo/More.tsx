@@ -99,6 +99,9 @@ export function More() {
                 href="/more/settings/documents"
               />
             ) : null}
+            {access.functionAccess.includes("view_analytics") ? (
+              <Row title="Intelligence" href="/intelligence" />
+            ) : null}
             {["owner", "admin"].includes(access.role) ? (
               <Row title="Threadflo Bridge" href="/more/settings/bridge" />
             ) : null}

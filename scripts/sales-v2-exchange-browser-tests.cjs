@@ -273,11 +273,8 @@ function activeRecord(visit, revision = visit.revision) {
         });
       if (url.pathname.startsWith("/fixture-exchange-")) {
         const i = url.pathname.includes("-1.") ? 1 : 0;
-        const path = `${out}/assets/${i ? "rust" : "blue"}.svg`;
-        assert(
-          fs.existsSync(path),
-          "Download exact dynamic fixture illustration first",
-        );
+        // Original catalogue illustrations from Figma X05, node 2523:11467.
+        const path = require.resolve(`./fixtures/exchange/${i ? "rust" : "blue"}.svg`);
         return route.fulfill({
           contentType: "image/svg+xml",
           body: fs.readFileSync(path),
