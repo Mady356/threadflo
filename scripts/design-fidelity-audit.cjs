@@ -30,6 +30,7 @@ const inventory = {
   actionRules: [],
   variants: {},
   legacyFontFailures: [],
+  titleTokenFailures: [],
   actionOwnerFailures: [],
   supersededFailures: [],
   componentUses: {},
@@ -68,6 +69,13 @@ for (const file of files) {
             /\b(?:Inter|Georgia|Times New Roman)\b/i.test(decl.value)
           )
             inventory.legacyFontFailures.push(row);
+          // V3: module/task titles come only from --tf-type-module / --tf-type-task in app/globals.css.
+          if (
+            operational(file) &&
+            /\b(?:600 (?:18px\/28px|22px\/(?:39|30)px|24px\/33px)|400 28px\/1\.15) var\(--(?:tf-font|font-display)\)/.test(decl.value) &&
+            /\bh1\b|title|task-header|home-header/.test(rule.selector)
+          )
+            inventory.titleTokenFailures.push(row);
         }
         if (decl.important)
           inventory.important.push({
@@ -153,6 +161,7 @@ console.log(
       spacingValues: Object.keys(inventory.spacing).length,
       actionOwnerFailures: inventory.actionOwnerFailures,
       legacyFontFailures: inventory.legacyFontFailures,
+      titleTokenFailures: inventory.titleTokenFailures,
       supersededFailures: inventory.supersededFailures,
       variantFailures,
     },
@@ -169,6 +178,11 @@ assert.deepEqual(
   inventory.legacyFontFailures,
   [],
   "Operational typography uses Manrope tokens",
+);
+assert.deepEqual(
+  inventory.titleTokenFailures,
+  [],
+  "Module and task titles use V3 type tokens",
 );
 assert.deepEqual(
   inventory.supersededFailures,

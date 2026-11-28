@@ -64,9 +64,24 @@
   --tf-space-2: 8px;
   --tf-space-3: 12px;
   --tf-space-4: 16px;
+  --tf-space-14: 14px;
+  --tf-space-5: 20px;
   --tf-space-6: 24px;
   --tf-radius-input: 12px;
   --tf-radius-card: 16px;
+  /* V3 foundations (Figma 2974:371): the only owner of operational type roles and control geometry. */
+  --tf-type-module: 600 22px/30px var(--tf-font);
+  --tf-type-task: 600 18px/28px var(--tf-font);
+  --tf-type-section: 600 15px/22px var(--tf-font);
+  --tf-type-item: 500 14px/20px var(--tf-font);
+  --tf-type-body: 400 13px/18px var(--tf-font);
+  --tf-type-action: 500 13px/18px var(--tf-font);
+  --tf-type-support: 400 12px/16px var(--tf-font);
+  --tf-gutter: 20px;
+  --tf-touch: 44px;
+  --tf-search-height: 52px;
+  --tf-action-height: 48px;
+  --tf-context-action-width: 200px;
   --tf-nav-height: calc(76px + env(safe-area-inset-bottom, 0px));
   --tf-nav-offset: 0px;
   --tf-brand: var(--tf-primary);

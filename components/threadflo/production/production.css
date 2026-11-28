@@ -474,7 +474,7 @@
 @media(prefers-reduced-motion:reduce){.pr-workspace *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 .tf-app section.pr-workspace{max-width:480px;padding:0 16px 112px;background:var(--tf-background);color:var(--tf-ink)}
-.tf-app section.pr-workspace h1:not(.pr-reference){font:400 28px/1.15 var(--tf-font)}
+.tf-app section.pr-workspace h1:not(.pr-reference){font:var(--tf-type-module)}
 .tf-app section.pr-workspace .pr-worker-tabs{margin:0 0 16px;border-bottom:1px solid var(--tf-border)}
 .tf-app section.pr-workspace .pr-worker-tabs>button{min-height:48px;font-size:14px;color:var(--tf-muted);border-bottom:3px solid transparent}
 .tf-app section.pr-workspace .pr-worker-tabs>button[aria-pressed=true]{color:var(--tf-primary-dark);border-bottom-color:var(--tf-primary-dark)}

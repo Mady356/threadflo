@@ -12,13 +12,13 @@
   padding: 15px 18px 12px;
 }
 .tf-app.tf-approved .sales-v2 > .tf-approved-home-header h1 {
-  font: 600 22px/39px var(--tf-font);
+  font: var(--tf-type-module);
 }
 .tf-app.tf-approved .sales-v2 .final-new-sale {
   background: transparent;
   border: 0;
   color: var(--tf-muted);
-  font: 500 12px/18px var(--tf-font);
+  font: var(--tf-type-action);
   width: 119px;
   height: 44px;
 }
@@ -847,7 +847,7 @@
   border-bottom: 1px solid var(--tf-border);
 }
 .tf-app .sales-v2-correction .tf-task-context-title h1 {
-  font: 600 18px/28px var(--tf-font);
+  font: var(--tf-type-task);
   margin: 0;
 }
 .tf-app .sales-v2-correction .tf-task-context-title p {
@@ -1006,7 +1006,7 @@
   gap: 12px;
 }
 .tf-app .sales-v2-correction-review .tf-sheet-head h2 {
-  font: 600 18px/28px var(--tf-font);
+  font: var(--tf-type-task);
 }
 .tf-app .sales-v2-correction-review .tf-action-primary {
   width: 100%;
@@ -2236,7 +2236,7 @@
 .tf-app .sales-v2-receipt-detail h2 { margin:0; font:600 20px/28px var(--tf-font); overflow-wrap:anywhere; }
 .tf-app .sales-v2-receipt-detail header span { flex:0 0 88px; font:400 11px/22px var(--tf-font); color:var(--tf-muted); }
 .tf-app .sales-v2-receipt-detail > p { margin:2px 0 9px; font:400 12px/20px var(--tf-font); color:var(--tf-muted); }
-.tf-app .sales-v2-receipt-detail h3 { margin:0 0 16px; font:600 18px/28px var(--tf-font); }
+.tf-app .sales-v2-receipt-detail h3 { margin:0 0 16px; font:var(--tf-type-task); }
 .tf-app .sales-v2-receipt-detail dl { margin:0; min-height:319px; padding:11px; border:1px solid var(--tf-border); border-radius:13px; }
 .tf-app .sales-v2-receipt-detail dl > div { min-height:49px; display:grid; grid-template-columns:128px minmax(0,1fr); gap:4px; }
 .tf-app .sales-v2-receipt-detail dt { font:400 11px/19px var(--tf-font); color:var(--tf-muted); }

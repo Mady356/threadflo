@@ -27,7 +27,7 @@
   background: var(--tf-primary-soft);
 }
 .tf-app .tf-exchange > .tf-task-header h1 {
-  font: 600 18px/28px var(--tf-font);
+  font: var(--tf-type-task);
   margin: 0;
 }
 .tf-app .tf-exchange > .tf-task-header .tf-task-context-title > p {

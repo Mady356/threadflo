@@ -17,7 +17,7 @@
   gap: 10px;
 }
 .tf-app .tf-checkout-recovery .tf-task-context-title h1 {
-  font: 600 18px/28px var(--tf-font);
+  font: var(--tf-type-task);
 }
 .tf-app .tf-checkout-recovery .tf-task-context-title p {
   font: 400 12px/17px var(--tf-font);

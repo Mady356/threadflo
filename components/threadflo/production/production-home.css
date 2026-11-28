@@ -11,7 +11,7 @@
   font: 400 13px/normal var(--tf-font);
 }
 .production-home > .tf-approved-home-header h1 {
-  font: 600 22px/39px var(--tf-font);
+  font: var(--tf-type-module);
 }
 .production-home .production-home-cancel {
   width: 80px;

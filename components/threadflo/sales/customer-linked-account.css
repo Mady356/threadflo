@@ -18,7 +18,7 @@
   border-bottom: 0;
 }
 .tf-customer-linked-account .tf-task-header h1 {
-  font: 600 18px/28px var(--tf-font);
+  font: var(--tf-type-task);
 }
 .tf-customer-account-scroll {
   flex: 1;

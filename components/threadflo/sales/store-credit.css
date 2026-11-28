@@ -23,7 +23,7 @@
   border-radius: 12px;
 }
 .tf-app .tf-credit-account .tf-task-header h1 {
-  font: 600 18px/28px var(--tf-font);
+  font: var(--tf-type-task);
 }
 .tf-app .tf-credit-account-scroll {
   flex: 1;

@@ -12,7 +12,7 @@
 .tf-app.tf-approved .final-task-header h1 {
   margin: 0;
   flex: 1;
-  font: 600 18px/28px var(--tf-font);
+  font: var(--tf-type-task);
 }
 .tf-app.tf-approved .final-task-header > :is(button, a) {
   display: grid;
@@ -342,7 +342,7 @@
 }
 .tf-app.tf-approved .final-task-header h1,
 .tf-app.tf-approved dialog.pr-flow-page .final-task-header h1 {
-  font: 600 18px/28px var(--tf-font) !important;
+  font: var(--tf-type-task) !important;
   letter-spacing: 0 !important;
 }
 .tf-app.tf-approved .final-receive-summary .final-receive-card {
@@ -411,7 +411,7 @@
   margin-bottom: 0;
 }
 .tf-app.tf-approved .sv-workspace > .tf-approved-home-header h1 {
-  font: 600 22px/39px var(--tf-font);
+  font: var(--tf-type-module);
 }
 .tf-app.tf-approved .final-sales-orders .so-body {
   padding-top: 29px;

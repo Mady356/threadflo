@@ -5,6 +5,8 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved :is(h1,h2,h3){letter-spacing:0;color:var(--tf-ink)}
 .tf-app.tf-approved h1{font-size:22px;font-weight:600;line-height:39px}
 .tf-app.tf-approved .tf-approved-home-header{flex:none;height:74px;min-height:74px;margin:0;padding:15px 16px 12px;background:white;border-bottom:1px solid var(--tf-border);display:flex;align-items:flex-start;justify-content:space-between}
+/* V3: module title row matches the 44px header action so alignment never depends on line-height. */
+.tf-app.tf-approved .tf-approved-home-header>h1{min-height:var(--tf-touch);display:flex;align-items:center;margin:0}
 .tf-approved-home-header h1{margin:0}
 .tf-app.tf-approved .tf-tabbar{height:var(--tf-nav-height);padding:7px 8px max(12px,env(safe-area-inset-bottom,0px));gap:4px;align-items:start;border-top:1px solid var(--tf-border);background:#fff}
 .tf-app.tf-approved .tf-tab{height:54px;min-height:54px;padding:0;gap:3px;font:400 12px/17px var(--tf-font);border-radius:10px;color:var(--tf-muted)!important}
@@ -67,7 +69,7 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-directory-identity strong { font: 600 14px/21px var(--tf-font); overflow-wrap: anywhere; }
 .tf-directory-identity small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); overflow-wrap: anywhere; }
 .tf-directory-row > img { flex: none; }
-.tf-app .tf-task-header h1 { margin: 0; min-width: 0; flex: 1; font: 600 18px/28px var(--tf-font); overflow-wrap: anywhere; }
+.tf-app .tf-task-header h1 { margin: 0; min-width: 0; flex: 1; font: var(--tf-type-task); overflow-wrap: anywhere; }
 .tf-app .tf-task-header > .tf-back { width: 44px; min-width: 44px; height: 44px; display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--tf-primary-soft); }
 .tf-app .tf-navigation-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; min-height: 64px; border: 1px solid var(--tf-border); border-radius: 16px; background: var(--tf-card); color: var(--tf-ink); text-decoration: none; }
 .tf-navigation-row > span { min-width: 0; }
@@ -156,7 +158,7 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-more-group .tf-chevron{width:15px;height:15px;color:var(--tf-muted)}
 .tf-more-row-chevron{position:absolute;right:-10px;top:9px;width:15px;height:21px;font:500 17px/21px var(--tf-font);color:var(--tf-muted)}
 .tf-app.tf-approved .tf-more-home .tf-approved-home-header{height:93px;min-height:93px;align-items:flex-start;padding-top:25px;padding-left:18px}
-.tf-app.tf-approved .tf-more-home .tf-approved-home-header h1{font:600 24px/33px var(--tf-font)}
+.tf-app.tf-approved .tf-more-home .tf-approved-home-header h1{font:var(--tf-type-module)}
 .tf-app.tf-approved .pr-consumed{padding:10px;border-radius:10px;background:var(--tf-primary-soft);display:grid;gap:5px;font-size:10px}
 .tf-app.tf-approved .pr-consumed output{font-size:13px}
 .tf-app.tf-approved .pr-flow-dock{background:#fff;gap:6px}
@@ -187,7 +189,7 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .pr-receive-material strong{font-size:13px;font-weight:600}
 .tf-app.tf-approved .pr-receive-material small{font:400 12px/18px var(--tf-font)}
 .tf-app.tf-approved .pr-receive-body>.pr-detail-facts span{color:var(--tf-ink)}
-.tf-app.tf-approved .pr-workspace .tf-approved-home-header h1{font:600 22px/39px var(--tf-font)}
+.tf-app.tf-approved .pr-workspace .tf-approved-home-header h1{font:var(--tf-type-module)}
 .tf-app.tf-approved .pr-receive-body .pr-detail-facts>div{padding:5px 12px;border:0;min-height:32px}
 .tf-app.tf-approved .pr-receive-body .pr-detail-facts>div:first-child{min-height:44px}
 .tf-app.tf-approved .pr-receive-body .pr-detail-facts button{min-height:44px;background:none;border:0;font:400 11px/16px var(--tf-font);color:var(--tf-muted)}

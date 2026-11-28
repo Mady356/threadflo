@@ -57,7 +57,7 @@
   padding: 16px 16px 14px;
 }
 .production-transfer-task > .tf-task-header > h1 {
-  font: 600 18px/28px var(--tf-font);
+  font: var(--tf-type-task);
   margin: 0;
 }
 .production-transfer-task > .production-task-content {

@@ -76,7 +76,7 @@ body:has(.tf-app) { background: var(--tf-background); color: var(--tf-ink); }
 .tf-app:has(.pe-screen) .pe-screen { margin-bottom: 0; height: calc(100dvh - var(--tf-nav-offset)); min-height: calc(100dvh - var(--tf-nav-offset)); }
 .tf-app .pe-product-camera { max-width: var(--tf-app-width); }
 .tf-app .pr-worker-dock { bottom: var(--tf-nav-offset); width: 100%; max-width: var(--tf-app-width); background: var(--tf-card); }
-.tf-app .ms-surface .tf-top h1 { font: 600 22px/1.3 var(--tf-font); }
+.tf-app .ms-surface .tf-top h1 { font: var(--tf-type-module); }
 .tf-app main.in-workspace :is(h1,h2,h3) { font-family: var(--tf-font); }
 .tf-app:has(.in-workspace) .tf-tab[aria-current=page] { background: var(--tf-primary-soft); color: var(--tf-primary-dark) !important; }
 .tf-app .tf-toast { bottom: calc(var(--tf-nav-offset) + 16px); }

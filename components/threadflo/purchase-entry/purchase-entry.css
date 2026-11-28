@@ -49,8 +49,7 @@
   font-family: var(--tf-font);
 }
 .pe-design h1 {
-  font:
-    400 28px/1.15 var(--tf-font);
+  font: var(--tf-type-module);
 }
 .pe-design h2 {
   font:

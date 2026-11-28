@@ -11,7 +11,7 @@
 }
 .production-issue-task > .tf-task-header > h1 {
   margin: 0;
-  font: 600 18px/28px var(--tf-font);
+  font: var(--tf-type-task);
 }
 .production-issue-task > .production-task-content {
   padding: 14px 20px 16px;

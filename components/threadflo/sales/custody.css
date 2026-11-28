@@ -9,7 +9,7 @@
 }
 .tf-app .tf-custody > .tf-task-header .tf-task-context-title h1,
 .tf-app .sales-v2-service-checkout > .tf-task-header .tf-task-context-title h1 {
-  font: 600 18px/28px var(--tf-font);
+  font: var(--tf-type-task);
 }
 .tf-app .tf-custody > .tf-task-header .tf-task-context-title p,
 .tf-app .sales-v2-service-checkout > .tf-task-header .tf-task-context-title p {

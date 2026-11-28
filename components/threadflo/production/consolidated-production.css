@@ -30,7 +30,7 @@
   min-width: 0;
 }
 .production-task .tf-task-context-title h1 {
-  font: 600 18px/28px var(--tf-font);
+  font: var(--tf-type-task);
   margin: 0;
 }
 .production-task .tf-task-context-title p {
