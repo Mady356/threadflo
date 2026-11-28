@@ -1,6 +1,6 @@
 "use client";
 /* Internal Research Data Explorer. Founder/researcher tool; every number shown comes from the research API. */
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { LogisticsReports } from "./LogisticsReports";
 
 type Any = any;
@@ -24,7 +24,7 @@ const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString() : "—");
 const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}%` : "—");
 const TABS = ["Connections", "Datasets", "Records", "Profiles", "Compare", "Documents", "Audit"] as const;
 type Tab = (typeof TABS)[number];
-const STATUS_TONE: Record<string, string> = { completed: "ok", active: "ok", running: "info", queued: "info", partially_completed: "warn", interrupted: "warn", authorization_required: "warn", failed: "bad", cancelled: "muted", disconnected: "muted", revoked: "muted" };
+const STATUS_TONE: Record<string, string> = { completed: "ok", succeeded: "ok", active: "ok", collecting: "info", processing: "info", waiting_for_source: "info", waiting_for_retry: "warn", running: "info", queued: "info", partially_completed: "warn", interrupted: "warn", authorization_required: "warn", failed: "bad", cancelled: "muted", disconnected: "muted", revoked: "muted" };
 
 function Badge({ s }: { s: string }) { return <span className={`rx-badge rx-${STATUS_TONE[s] ?? "muted"}`}>{s.replace(/_/g, " ")}</span>; }
 function ErrorBox({ e }: { e: Any }) {
@@ -56,6 +56,9 @@ export function ResearchExplorer() {
   const [providers, setProviders] = useState<Any[]>([]);
   const [dataset, setDataset] = useState<string>("");
   const [msg, setMsg] = useState<string>("");
+  const [collector, setCollector] = useState<{ tenant: string; available: boolean | null }>();
+  const available = collector?.tenant === tenant ? collector.available : null;
+  const overviewRequest = useRef(0);
 
   useEffect(() => {
     get({ op: "whoami" }).then((m) => { setMe(m); setTenant((t) => t || m.tenants[0]?.id || ""); }).catch(setMeErr);
@@ -63,17 +66,45 @@ export function ResearchExplorer() {
   }, []);
   const refresh = useCallback(async () => {
     if (!tenant) return;
-    try { setOv(await get({ op: "overview", tenant })); setOvErr(null); } catch (e) { setOvErr(e); setOv(null); }
+    const request = ++overviewRequest.current;
+    try {
+      const result = await get({ op: "overview", tenant });
+      if (request === overviewRequest.current) { setOv(result); setOvErr(null); }
+    } catch (e) { if (request === overviewRequest.current) { setOvErr(e); setOv(null); } }
   }, [tenant]);
-  useEffect(() => { setOv(null); setDataset(""); refresh(); }, [refresh]);
-  const live = ov?.runs?.some((r: Any) => r.status === "queued" || r.status === "running");
-  useEffect(() => { if (!live) return; const t = setInterval(refresh, 1500); return () => clearInterval(t); }, [live, refresh]);
+  useEffect(() => {
+    setOv(null); setDataset(""); void refresh();
+    return () => { overviewRequest.current++; };
+  }, [refresh]);
+  useEffect(() => {
+    if (!tenant) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function check() {
+      let ready: boolean | null = null;
+      try { ready = (await get({ op: "collector", tenant })).available === true; } catch { /* Status is temporarily unknown. */ }
+      if (cancelled) return;
+      setCollector({ tenant, available: ready });
+      timer = setTimeout(check, 3_000);
+    }
+    void check();
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [tenant]);
+  const pending = (row: Any) => row.status === "queued" || row.status === "running";
+  const live = ov?.runs?.some(pending) || ov?.operations?.some(pending);
+  useEffect(() => {
+    if (!live) return;
+    void refresh();
+    const timer = setInterval(refresh, available ? 2_000 : 8_000);
+    return () => clearInterval(timer);
+  }, [live, available, refresh]);
 
   const scopes: string[] = ov?.scopes ?? [];
   const can = (s: string) => scopes.includes(s);
   const act = async (fn: () => Promise<Any>, ok?: string) => {
     setMsg("");
-    try { const r = await fn(); if (ok) setMsg(r?.operation && r.status === "queued" ? "Provider operation queued. Refresh this view after it finishes." : ok); await refresh(); return r; } catch (e: Any) { setMsg(`⚠ ${e.message}`); }
+    try { const r = await fn(); if (r?.operation && r.status === "queued") setMsg("Provider operation queued.");
+      else if (ok) setMsg(ok); await refresh(); return r; } catch (e: Any) { setMsg(`⚠ ${e.message}`); }
   };
 
   if (meErr) return <Frame><ErrorBox e={meErr} /><p className="rx-muted">Research access requires an explicit research identity and per-business grant.</p></Frame>;
@@ -92,11 +123,15 @@ export function ResearchExplorer() {
       </header>
       {!me.tenants.length ? <div className="rx-empty">You have no research grants. A grant must be issued explicitly per business (see docs/integrations/research/05-security.md).</div> : null}
       <nav className="rx-tabs" role="tablist">{TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "rx-on" : ""} onClick={() => { setTab(t); setMsg(""); }}>{t}</button>)}</nav>
+      {tenant ? <p className="rx-muted" role="status">{available === true ? "Collector available" : available === false
+        ? "Collector unavailable. Queued work waits for a session. Saved evidence remains available."
+        : "Checking collector availability…"}</p> : null}
       {msg ? <div className={msg.startsWith("⚠") ? "rx-error" : "rx-note"} role="status">{msg}</div> : null}
       <ErrorBox e={ovErr} />
       {tenant && ov ? (
         <main>
-          {tab === "Connections" && <Connections ov={ov} providers={providers} tenant={tenant} can={can} act={act} devFaults={me.devIdentity} />}
+          {tab === "Connections" && <><Connections ov={ov} providers={providers} tenant={tenant} can={can} act={act} devFaults={me.devIdentity} />
+            <ConnectionOperations operations={ov.operations} /></>}
           {tab === "Datasets" && <Datasets ov={ov} can={can} act={act} open={(id: string, t: Tab) => { setDataset(id); setTab(t); }} />}
           {tab === "Records" && <Records key={dataset} ov={ov} dataset={dataset} setDataset={setDataset} can={can} act={act} providers={providers} />}
           {tab === "Profiles" && <Profiles key={dataset} ov={ov} dataset={dataset} setDataset={setDataset} />}
@@ -151,7 +186,7 @@ function Connections({ ov, providers, tenant, can, act, devFaults }: Any) {
             <td><Badge s={c.status} />{c.status_reason ? <div className="rx-muted">{c.status_reason}</div> : null}{c.revoke_state ? <div className="rx-muted">provider revocation: {c.revoke_state}</div> : null}</td><td>{c.auth_method}</td>
             <td>{c.granted_permissions.join(", ") || "—"}{missing.length ? <div className="rx-warn-text">missing: {missing.join(", ")}</div> : null}{extra.length ? <div className="rx-warn-text">broader than needed: {extra.join(", ")}</div> : null}</td>
             <td>{fmt(c.last_validated_at)}</td><td>{fmt(c.last_success_at)}</td>
-            <td className="rx-actions">{c.provider !== "file.upload" && c.status === "active" && can("import") ? <button onClick={() => act(() => post({ op: "health", connection: c.id }).then((h) => { alert(`${h.ok ? "Healthy" : "Unhealthy"}: ${h.detail}`); }))}>Health</button> : null}
+            <td className="rx-actions">{c.provider !== "file.upload" && c.status === "active" && can("import") ? <button onClick={() => act(() => post({ op: "health", connection: c.id }).then((h) => { if (h.operation) return h; alert(`${h.ok ? "Healthy" : "Unhealthy"}: ${h.detail}`); }))}>Health</button> : null}
               {c.status === "authorization_required" && m?.auth.method === "oauth2" && can("manage") ? <button onClick={() => { setProvider(c.provider); act(() => post({ op: "oauth_begin", tenant, provider: c.provider, connection: c.id, host: c.account_host || undefined })).then((r: Any) => r && setConsent(r)); }}>Reauthorize</button> : null}
               {c.provider !== "file.upload" && c.status !== "disconnected" && can("manage") ? <button className="rx-danger" onClick={() => confirm("Disconnect, revoke where supported, and destroy stored credentials?") && act(() => post({ op: "disconnect", connection: c.id }), "Disconnected.")}>Disconnect</button> : null}
               <button onClick={() => setOpen(open === c.id ? "" : c.id)}>{open === c.id ? "Hide" : "Capabilities"}</button></td></tr>
@@ -214,10 +249,26 @@ function Capabilities({ m, conn, ov, can, act }: Any) {
   </div>;
 }
 
+function WorkStatus({ row }: { row: Any }) {
+  const state = row.activity || row.status;
+  const waiting = state === "waiting_for_retry" || state === "waiting_for_source";
+  return <><Badge s={state === "succeeded" ? "completed" : state} />
+    {waiting ? <div className="rx-muted">Eligible {fmt(row.next_attempt_at)}</div> : null}</>;
+}
+
+function ConnectionOperations({ operations }: { operations: Any[] }) {
+  if (!operations.length) return null;
+  return <section className="rx-card"><h2>Connection operations</h2>
+    <table className="rx-table"><thead><tr><th>Provider</th><th>Operation</th><th>Status</th></tr></thead><tbody>
+      {operations.map(row => <tr key={row.id}><td>{row.provider}</td><td>{row.kind.replace(/_/g, " ")}</td><td><WorkStatus row={row} /></td></tr>)}
+    </tbody></table>
+  </section>;
+}
+
 function Runs({ ov, can, act }: Any) {
   return <section className="rx-card"><h2>Collection runs</h2>
     {!ov.runs.length ? <div className="rx-empty">No collections yet.</div> : <table className="rx-table"><thead><tr><th>Dataset</th><th>Mode</th><th>Status</th><th>Retrieved</th><th>Distinct / expected</th><th>Pages</th><th>New versions</th><th>Issues</th><th>Requested</th><th>Finished</th><th /></tr></thead><tbody>
-      {ov.runs.map((r: Any) => <tr key={r.id}><td>{r.dataset_key}</td><td>{r.mode}</td><td><Badge s={r.status} />{r.attempt > 1 ? <div className="rx-muted">attempt {r.attempt}</div> : null}</td>
+      {ov.runs.map((r: Any) => <tr key={r.id}><td>{r.dataset_key}</td><td>{r.mode}</td><td><WorkStatus row={r} />{r.attempt > 1 ? <div className="rx-muted">attempt {r.attempt}</div> : null}</td>
         <td>{r.retrieved_count}</td><td>{r.status === "running" ? "…" : r.distinct_count} / {r.expected_count ?? "not reported"}{r.status === "running" && r.expected_count ? <progress max={r.expected_count} value={r.retrieved_count} /> : null}</td><td>{r.pages}</td><td>{r.versions_created}</td>
         <td>{(r.issues ?? []).length ? <details><summary>{r.issues.length} issue(s)</summary><ul>{r.issues.map((i: Any, n: number) => <li key={n}><code>{i.code}</code> {i.detail}</li>)}</ul></details> : "—"}{r.error ? <div className="rx-warn-text">{r.error}</div> : null}</td>
         <td>{fmt(r.created_at)}</td><td>{fmt(r.finished_at)}</td>

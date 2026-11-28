@@ -53,7 +53,7 @@ const isolationError = (m: string) => new ResearchError(`credential isolation: $
 /** Variables that give a process worker or owner capability. None may be present in the web process. */
 export const WORKER_ONLY_ENV = [
   "RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL",
-  "RESEARCH_IDENTITY_DATABASE_URL", "RESEARCH_REFRESH_HMAC_KEY", "RESEARCH_BRIDGE_VERIFIER_DATABASE_URL",
+  "RESEARCH_IDENTITY_DATABASE_URL", "RESEARCH_REFRESH_HMAC_KEY", "RESEARCH_BRIDGE_VERIFIER_DATABASE_URL", "RESEARCH_RETENTION_DATABASE_URL",
   "RESEARCH_SHOPIFY_CLIENT_SECRET", "RESEARCH_RAZORPAY_CLIENT_SECRET", "ZOHO_RESEARCH_CLIENT_SECRET", "RESEARCH_TALLY_BRIDGE_TOKEN",
 ];
 
@@ -72,12 +72,13 @@ export function assertWebEnvironment(env: NodeJS.ProcessEnv = process.env) {
  * no superuser, BYPASSRLS, CREATEROLE, schema ownership, admin option or membership of research_worker.
  * The worker login must reach research_worker and must not be a superuser or owner.
  */
-export async function assertLoginRole(db: Db, tier: "web" | "worker") {
+export async function assertLoginRole(db: Db, tier: "web" | "worker" | "retention") {
   const r = (await db.query(
-    `select r.rolsuper, r.rolbypassrls, r.rolcreaterole,
+    `select r.rolsuper, r.rolbypassrls, r.rolcreaterole, r.rolcreatedb, r.rolreplication,
             pg_has_role(current_user, 'research_worker', 'MEMBER') as worker, pg_has_role(current_user, 'research_app', 'MEMBER') as app,
             pg_has_role(current_user, 'research_identity_broker', 'MEMBER') as broker,
             coalesce((select pg_has_role(current_user, oid, 'MEMBER') from pg_roles where rolname='research_bridge_verifier'),false) as bridge_verifier,
+            coalesce((select pg_has_role(current_user, oid, 'MEMBER') from pg_roles where rolname='research_retention'),false) as retention,
             exists (select 1 from pg_namespace n where n.nspname = 'research' and pg_has_role(current_user, n.nspowner, 'MEMBER')) as owner,
             exists (select 1 from pg_auth_members m where m.member = r.oid and m.admin_option) as admin
        from pg_roles r where r.rolname = current_user`)).rows[0];
@@ -85,10 +86,13 @@ export async function assertLoginRole(db: Db, tier: "web" | "worker") {
   const bad = [r.rolsuper && "superuser", r.rolbypassrls && "BYPASSRLS", r.rolcreaterole && "CREATEROLE", r.owner && "schema owner", r.admin && "role admin option"].filter(Boolean);
   if (r.bridge_verifier) bad.push("member of research_bridge_verifier");
   if (r.broker) bad.push("member of research_identity_broker");
+  if (tier === "retention") {
+    if (!r.retention || r.app || r.worker || r.rolcreatedb || r.rolreplication) bad.push("expected a dedicated retention login");
+  } else if (r.retention) bad.push("member of research_retention");
   if (tier === "web") {
     if (r.worker) bad.push("member of research_worker");
     if (!r.app) bad.push("not a member of research_app");
-  } else if (!r.worker) bad.push("not a member of research_worker");
+  } else if (tier === "worker" && !r.worker) bad.push("not a member of research_worker");
   if (bad.length) throw isolationError(`the ${tier} database login is ${bad.join(", ")}`);
 }
 

@@ -119,6 +119,8 @@ export interface WorkerOptions {
   sleep?: (ms: number) => Promise<void>;
   /** Aborting stops the worker without changing run state (like a process exit); the lease then expires and another worker resumes. */
   signal?: AbortSignal;
+  /** A managed collector can release its lease after the current checkpoint on graceful stop. */
+  releaseOnStop?: boolean;
   onPage?: (info: { runId: string; seq: number; records: number }) => void | Promise<void>;
   /** Worker private keys; defaults to RESEARCH_CREDENTIAL_PRIVATE_KEYS. */
   keys?: ReturnType<typeof workerKeys>;
@@ -150,6 +152,7 @@ function throttled(transport: Transport, key: string, rps: number, sleep: (ms: n
 
 /** Claim and process at most one run. Returns null when nothing is runnable. */
 export async function workOnce(opts: WorkerOptions): Promise<{ runId: string; status: RunStatus } | null> {
+  if (opts.signal?.aborted) return null;
   const lease = opts.leaseSeconds ?? 60;
   const claim = await asOwner(opts.db, async (tx) => {
     await tx.query("begin");
@@ -164,6 +167,10 @@ export async function workOnce(opts: WorkerOptions): Promise<{ runId: string; st
   try {
     return { runId: claim.run_id, status: await processRun(opts, claim.run_id, claim.requested_by, claim.lease_token) };
   } catch (e) {
+    if (e instanceof Stopped && opts.releaseOnStop) {
+      const parked = await asWorker(opts.db, "select research.pause_session_run($1,$2) as paused", [claim.run_id, claim.lease_token]);
+      return { runId: claim.run_id, status: parked.rows[0]?.paused ? "queued" : "running" };
+    }
     if (e instanceof Stopped || e instanceof LostLease) return { runId: claim.run_id, status: "running" };
     throw e;
   }
@@ -185,6 +192,7 @@ export async function drain(opts: WorkerOptions & { concurrency?: number; maxRun
 }
 
 async function processRun(opts: WorkerOptions, runId: string, actor: string, token: string): Promise<RunStatus> {
+  if (opts.signal?.aborted) throw new Stopped();
   const sleep = opts.sleep ?? realSleep;
   const W = <T>(fn: (tx: Tx) => Promise<T>) => withActor(opts.db, actor, fn, "research_worker");
   const loaded = await W(async (tx) => {
@@ -536,7 +544,7 @@ async function parkPending(opts: WorkerOptions, actor: string, run: any, token: 
   }
   const wait = Math.min(Math.max(page.pending!.retryAfterMs, 500), 10 * 60_000);
   const parked = await withActor(opts.db, actor, (tx) => tx.query(
-    `update research.import_runs set pending_cursor = $3, pending_since = coalesce(pending_since, now()), status = 'queued',
+    `update research.import_runs set pending_cursor = $3, pending_since = coalesce(pending_since, now()), status = 'queued', error = null,
        next_attempt_at = now() + make_interval(secs => $4), lease_token = null, lease_expires_at = null
      where id = $1 and lease_token = $2 and status = 'running' and not cancel_requested`,
     [run.id, token, JSON.stringify(page.nextCursor), wait / 1000]), "research_worker");
@@ -546,9 +554,9 @@ async function parkPending(opts: WorkerOptions, actor: string, run: any, token: 
 
 /** Terminal (or requeued) state written through the fenced security-definer function; works even after the requester lost access. */
 async function asWorker(db: Db, sql: string, params: unknown[]) {
-  await asOwner(db, async (tx) => {
+  return asOwner(db, async (tx) => {
     await tx.query("begin");
-    try { await tx.query("set local role research_worker"); await tx.query(sql, params); await tx.query("commit"); }
+    try { await tx.query("set local role research_worker"); const result = await tx.query(sql, params); await tx.query("commit"); return result; }
     catch (e) { await tx.query("rollback"); throw e; }
   });
 }

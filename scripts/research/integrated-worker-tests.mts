@@ -5,6 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
+import { once } from "node:events";
 import { createHash } from 'node:crypto';
 import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -27,21 +28,41 @@ async function port() {
 }
 const dir = resolve(process.env.RESEARCH_ACCEPTANCE_OUTPUT_DIR || mkdtempSync(join(tmpdir(), 'threadflo-explorer-evidence-')), 'explorer');
 mkdirSync(dir, { recursive: true });
-let stack: ChildProcess | undefined, browser: Browser | undefined, page: Page | undefined;
+let stack: ChildProcess | undefined, collector: ChildProcess | undefined, browser: Browser | undefined, page: Page | undefined;
 const existing = process.env.RESEARCH_E2E_BASE_URL;
 const nextDist = `.next-research-e2e-${process.pid}`;
 const previousNextEnv = existsSync('next-env.d.ts') ? readFileSync('next-env.d.ts', 'utf8') : null;
 const appPort = existing ? Number(new URL(existing).port) : await port();
 const base = existing || `http://localhost:${appPort}`;
 assert.ok(['127.0.0.1', 'localhost'].includes(new URL(base).hostname), 'Explorer acceptance is loopback only');
-const report: Obj = { synthetic: true, liveVerified: 0, standardSeparateWorker: true, providerConnectionsPreseeded: false, browserPlugin: 'not available', browser: process.env.CI ? 'Playwright Chromium' : 'installed Chrome via Playwright', base, viewports: ['1600x1100', '390x844'], providers: [], screenshots: [], pageErrors: [], consoleErrors: [], failedResponses: [], blockedExternal: [], limitations: ['Operational shell bootstrap may return503 without an operational database. No merchant/provider sandbox is connected.'] };
+const report: Obj = { synthetic: true, liveVerified: 0, standardSeparateWorker: true, providerConnectionsPreseeded: false, browserPlugin: 'not available', browser: process.env.CI ? 'Playwright Chromium' : 'installed Chrome via Playwright', base, viewports: ['1600x1100', '390x844'], providers: [], screenshots: [], pageErrors: [], consoleErrors: [], failedResponses: [], blockedExternal: [], operationalShellRequests: [], limitations: ['No merchant/provider sandbox is connected.'] };
 const summaryFile = join(dir, 'results.json');
+let fixtureEnv: NodeJS.ProcessEnv;
+function startCollector() {
+  const out = createWriteStream(join(dir, 'collector.log'), { flags: 'a' });
+  collector = spawn(process.execPath, ['--import', 'tsx', 'scripts/research/research-dev.mts', '--collector-only', '--max-seconds=600', '--idle-seconds=90'],
+    { env: fixtureEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+  collector.stdout!.pipe(out, { end: false });
+  collector.stderr!.pipe(out, { end: false });
+  collector.once('close', () => out.end());
+}
+async function stopCollector() {
+  const child = collector;
+  collector = undefined;
+  if (!child || child.exitCode !== null || child.signalCode !== null) return;
+  const stopped = once(child, 'exit');
+  child.kill('SIGTERM');
+  const timer = setTimeout(() => child.kill('SIGKILL'), 10_000);
+  try { assert.equal((await stopped)[0], 0, 'collector stopped cleanly'); } finally { clearTimeout(timer); }
+}
 const snapshot = () => writeFileSync(summaryFile, JSON.stringify(report, null, 2) + '\n');
 try {
   if (!existing) {
     const state = mkdtempSync(join(tmpdir(), 'threadflo-explorer-stack-'));
     const out = createWriteStream(join(dir, 'stack.log'));
-    stack = spawn(process.execPath, ['--import', 'tsx', 'scripts/research/research-dev.mts'], { env: { ...process.env, NODE_ENV: 'development', TMPDIR: process.env.TMPDIR || tmpdir(), RESEARCH_DEV_DIR: state, RESEARCH_DEV_PG_PORT: String(await port()), PORT: String(appPort), NEXT_DIST_DIR: nextDist }, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
+    fixtureEnv = { ...process.env, NODE_ENV: 'development', TMPDIR: process.env.TMPDIR || tmpdir(), RESEARCH_DEV_DIR: state,
+      RESEARCH_DEV_PG_PORT: String(await port()), PORT: String(appPort), NEXT_DIST_DIR: nextDist };
+    stack = spawn(process.execPath, ['--import', 'tsx', 'scripts/research/research-dev.mts', '--web-only'], { env: fixtureEnv, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
     stack.stdout!.pipe(out); stack.stderr!.pipe(out); report.stackPid = stack.pid;
     report.stackDirectory = state;
     for (let i = 0; i < 180; i++) {
@@ -55,6 +76,10 @@ try {
   page = await browser.newPage({ viewport: { width: 1600, height: 1100 }, timezoneId: 'America/Los_Angeles' });
   const p = page;
   p.setDefaultTimeout(45000);
+  p.on('request', request => {
+    const route = new URL(request.url()).pathname;
+    if (route === '/api/workspace/bootstrap' || route === '/api/item-naming') report.operationalShellRequests.push(route);
+  });
   p.on('pageerror', error => report.pageErrors.push(error.message));
   p.on('console', message => { if (['error', 'warning'].includes(message.type())) report.consoleErrors.push({ type: message.type(), text: message.text() }); });
   p.on('response', response => { if (response.status() >= 400) report.failedResponses.push({ url: response.url(), status: response.status() }); });
@@ -106,6 +131,11 @@ try {
   const overview = () => api({ op: 'overview', tenant });
   assert.equal((await overview()).connections.length, 0, 'ordinary flow must start without pre-seeded provider connections');
   const providers: Obj[] = await api({ op: 'providers' });
+  if (stack) {
+    await p.getByText(/Collector unavailable/).waitFor();
+    startCollector();
+    await p.getByText('Collector available', { exact: true }).waitFor();
+  }
   await post({ op: 'dev_faults', faults: { scenario: { responseDelayMs: 250 } } });
   const connection = async (provider: string) => (await overview()).connections.find((value: Obj) => value.provider === provider);
   const waitConnection = async (provider: string) => {
@@ -282,6 +312,37 @@ try {
   const bytes = await (await p.request.get(`${base}/api/internal/research/documents/${stored.id}`)).body();
   assert.equal(createHash('sha256').update(bytes).digest('hex'), createHash('sha256').update(original).digest('hex')); report.originalDocumentExactBytes = true;
   await shot('original-documents');
+  if (stack) {
+    await stopCollector();
+    await p.getByText(/Collector unavailable/).waitFor();
+    await tab('Records');
+    await p.getByLabel('Dataset', { exact: true }).selectOption(datasets.get(tally.provider)!.id);
+    const evidence = p.locator('.rx-click tbody tr').first();
+    await evidence.waitFor();
+    await evidence.click();
+    await p.getByRole('heading', { name: 'Version history', exact: true }).waitFor();
+    const { caps } = await capabilities(tally);
+    const items = providers.find(provider => provider.id === tally.provider)!.datasets.find((dataset: Obj) => dataset.key === 'items');
+    const [queuedResponse] = await Promise.all([
+      p.waitForResponse(response => response.url() === `${base}/api/internal/research` && response.request().method() === 'POST' && response.request().postDataJSON()?.op === 'import'),
+      caps.getByRole('row').filter({ has: p.getByRole('cell', { name: items.label, exact: true }) })
+        .getByRole('button', { name: 'Collect (full)', exact: true }).click(),
+    ]);
+    const queued = await queuedResponse.json();
+    assert.ok(queuedResponse.ok());
+    assert.equal(queued.run.status, 'queued');
+    await p.locator('section').filter({ has: p.getByRole('heading', { name: 'Collection runs', exact: true }) })
+      .getByText('queued', { exact: true }).first().waitFor();
+    startCollector();
+    await p.getByText('Collector available', { exact: true }).waitFor();
+    for (let i = 0; i < 150; i++) {
+      const run = (await overview()).runs.find((value: Obj) => value.id === queued.run.id);
+      if (run?.status === 'completed') { report.onDemand = { savedEvidenceBrowsedOffline: true, queuedOffline: true, completedAfterRestart: true }; break; }
+      await delay(150);
+    }
+    assert.ok(report.onDemand, 'collection completes in the next bounded session');
+    console.log('PASS Explorer availability, saved evidence while stopped and queued collection after restart');
+  }
   await tab('Connections');
   for (const conn of [tally, zoho, shop, razor, ship, delhivery, meta]) {
     const { row } = await capabilities(conn); await row.getByRole('button', { name: 'Disconnect', exact: true }).click();
@@ -293,6 +354,7 @@ try {
     report.providers.find((value: Obj) => value.provider === conn.provider).disconnectStopsCollection = true;
   }
   await p.setViewportSize({ width: 390, height: 844 }); await p.getByRole('heading', { name: 'Research Data Explorer', exact: true }).scrollIntoViewIfNeeded(); await shot('mobile-disconnected-accounts');
+  if (stack) assert.deepEqual(report.operationalShellRequests, [], 'isolated Explorer does not bootstrap operations or fetch item naming');
   assert.equal(report.pageErrors.length, 0, JSON.stringify(report.pageErrors));
   assert.equal(report.blockedExternal.length, 0, 'browser attempted external provider access');
   assert.equal(await p.locator('nextjs-portal').getByText(/Runtime Error|Build Error/).count(), 0);
@@ -305,6 +367,7 @@ try {
   snapshot(); throw error;
 } finally {
   await browser?.close();
+  await stopCollector().catch(() => undefined);
   if (stack?.pid) {
     stack.kill('SIGTERM'); await delay(1000);
     // npm/Next descendants can outlive the dev launcher's graceful shutdown.

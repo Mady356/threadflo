@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 const checks = process.argv.includes('--checks');
 const env = { ...process.env, NODE_ENV: 'development' };
 for (const key of Object.keys(env)) {
-  if (/^(?:RESEARCH_(?:DATABASE_URL|WEB_DATABASE_URL|WORKER_DATABASE_URL|IDENTITY_.*|REFRESH_.*|CREDENTIAL_.*|LIVE_.*|TALLY_BRIDGE_ORIGIN|BRIDGE_VERIFIER_DATABASE_URL|FIXTURE_TESTING|SIMULATORS|DEV_.*|EXPLORER_ENABLED)|BRIDGE_TALLY_RESEARCH_.*|DATABASE_URL|SUPABASE_DB_URL|SUPABASE_SERVICE_ROLE_KEY|NEXT_PUBLIC_SUPABASE_.*|ZOHO_RESEARCH_CLIENT_.*)$/.test(key)) delete env[key];
+  if (/^(?:RESEARCH_(?:DATABASE_URL|WEB_DATABASE_URL|WORKER_DATABASE_URL|IDENTITY_.*|REFRESH_.*|RETENTION_DATABASE_URL|CREDENTIAL_.*|LIVE_.*|TALLY_BRIDGE_ORIGIN|BRIDGE_VERIFIER_DATABASE_URL|FIXTURE_TESTING|SIMULATORS|DEV_.*|EXPLORER_ENABLED)|BRIDGE_TALLY_RESEARCH_.*|DATABASE_URL|SUPABASE_DB_URL|SUPABASE_SERVICE_ROLE_KEY|NEXT_PUBLIC_SUPABASE_.*|ZOHO_RESEARCH_CLIENT_.*)$/.test(key)) delete env[key];
 }
 // The tests install their own synthetic app secrets and identity. Do not let a
 // developer's real app secret leak into a fixture worker or its diagnostics.
@@ -24,6 +24,7 @@ const node = (script, args = []) => [process.execPath, ['--import', 'tsx', scrip
 const suites = [
   ['registry-coverage', ...node('scripts/ci/research-registry.mts', ['--json'])],
   ['final-security-boundaries', ...node('scripts/research/final-security-tests.mts')],
+  ['on-demand-collector', ...node('scripts/research/on-demand-worker-tests.mts')],
   ['first-trial-authority', ...node('scripts/research/first-trial-authority-tests.mts')],
   ['tally-bridge-transport', ...node('scripts/research/tally-bridge-transport-tests.mts')],
   ['foundation-security', ...node('scripts/research/research-tests.mts')],

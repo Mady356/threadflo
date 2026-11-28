@@ -175,6 +175,7 @@
     "research:bench": "node --import tsx scripts/research/research-bench.mts",
     "research:dev": "node --import tsx scripts/research/research-dev.mts",
     "research:worker": "node --import tsx scripts/research/research-worker.mts",
+    "research:retention": "node --import tsx scripts/research/research-retention.mts",
     "research:admin": "node --import tsx scripts/research/research-admin.mts",
     "test:zoho:db": "node --import tsx scripts/zoho-bridge-db-tests.ts",
     "test:zoho:e2e": "playwright test e2e/zoho-books.spec.ts --project=chromium --workers=1",

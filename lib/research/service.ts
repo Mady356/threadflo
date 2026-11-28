@@ -44,6 +44,11 @@ export function providers() {
   }));
 }
 
+export function collectorAvailable(db: Db, actor: string, tenantId: string) {
+  return withActor(db, actor, async tx =>
+    (await tx.query("select research.collector_available($1) as available", [tenantId])).rows[0].available as boolean);
+}
+
 export async function tenantOverview(db: Db, actor: string, tenantId: string) {
   return withActor(db, actor, async (tx) => {
     const t = (await tx.query("select id, label, consent_reference, consent_recorded_at, retention_until from research.tenants where id = $1", [tenantId])).rows[0];
@@ -64,9 +69,23 @@ export async function tenantOverview(db: Db, actor: string, tenantId: string) {
          from research.datasets d where d.tenant_id = $1 order by d.dataset_key`, [tenantId])).rows;
     const runs = (await tx.query(
       `select r.id, r.dataset_id, d.dataset_key, r.connection_id, r.mode, r.status, r.attempt, r.retrieved_count, r.distinct_count, r.expected_count, r.pages, r.versions_created,
-              r.issues, r.error, r.cancel_requested, r.created_at, r.started_at, r.finished_at, r.heartbeat_at
+              r.issues, r.error, r.cancel_requested, r.created_at, r.started_at, r.finished_at, r.heartbeat_at, r.next_attempt_at,
+              case when r.status='running' and r.lease_expires_at <= statement_timestamp() then 'queued'
+                   when r.status='running' then 'collecting'
+                   when r.status='queued' and r.next_attempt_at > statement_timestamp() and r.pending_since is not null
+                        and r.error is null then 'waiting_for_source'
+                   when r.status='queued' and r.next_attempt_at > statement_timestamp() then 'waiting_for_retry'
+                   else r.status end as activity
          from research.import_runs r join research.datasets d on d.id = r.dataset_id where r.tenant_id = $1 order by r.created_at desc limit 50`, [tenantId])).rows;
-    return { tenant: t, scopes, connections, datasets, runs };
+    const operations = (await tx.query(
+      `select id,kind,provider,status,next_attempt_at,expires_at,
+              case when status='running' and lease_expires_at <= statement_timestamp() then 'queued'
+                   when status='running' then 'processing'
+                   when status='queued' and least(next_attempt_at,expires_at) > statement_timestamp() and error_code is not null then 'waiting_for_retry'
+                   else status end as activity
+         from research.connection_ops where tenant_id=$1
+         order by (status in ('queued','running')) desc, created_at desc limit 10`, [tenantId])).rows;
+    return { tenant: t, scopes, connections, datasets, runs, operations };
   });
 }
 

@@ -26,6 +26,7 @@ export interface OpWorkerOptions {
   workerId: string;
   transport?: Transport;
   leaseSeconds?: number;
+  signal?: AbortSignal;
   localConnector?: LocalConnectorResolver;
   keys?: ReturnType<typeof workerKeys>;
 }
@@ -115,6 +116,7 @@ async function finish(db: Db, op: any, status: "succeeded" | "failed" | "queued"
 
 /** Claim and execute at most one operation. Returns null when none is runnable. */
 export async function workOp(opts: OpWorkerOptions): Promise<{ opId: string; kind: string; status: string } | null> {
+  if (opts.signal?.aborted) return null;
   const op = await asWorkerRole(opts.db, async (tx) => {
     await tx.query("select research.expire_oauth_selections()");
     return (await tx.query("select * from research.claim_op($1, $2)", [opts.workerId, opts.leaseSeconds ?? 120])).rows[0];
@@ -155,7 +157,7 @@ export async function workOp(opts: OpWorkerOptions): Promise<{ opId: string; kin
 
 export async function drainOps(opts: OpWorkerOptions & { maxOps?: number }) {
   const out: Array<{ opId: string; kind: string; status: string }> = [];
-  for (let i = 0; i < (opts.maxOps ?? 100); i++) {
+  for (let i = 0; i < (opts.maxOps ?? 100) && !opts.signal?.aborted; i++) {
     const r = await workOp(opts);
     if (!r) break;
     out.push(r);

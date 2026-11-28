@@ -1,5 +1,7 @@
 # Isolated first-trial setup
 
+See [On-demand pilot collection](on-demand-collector.md) for the bounded collector and revised costs.
+
 The owner must approve the region, budget, immutable release, named researcher, exact disposable account, datasets, dates, access window and deletion schedule. Start with a distinct sandbox and closed provider egress. The prior list-price estimate remains the planning reference. [Environment proposal](isolated-research-environment.md)
 
 ## Local fixture setup
@@ -27,7 +29,7 @@ The fixture command starts disposable loopback PostgreSQL, the ordinary Explorer
 | Bridge pruner | Login with `bridge_research_cleanup` only and `BRIDGE_TALLY_RESEARCH_CLEANUP_DATABASE_URL`. | Isolated operational trial DB. Independently scheduled once per minute. |
 | Owners | Research and operational trial owners are administrative identities. No owner or verifier secret in Explorer, worker, CI, image or source. | Private administration and the approved secret vault. |
 
-All databases use verified TLS, exact hosts and separate users. The researched tenant and operational test business require an explicit mapping. The isolated operational sandbox can host the ordinary Bridge routes without giving the research queue roles write access to operational tables. Set `NODE_ENV=production` for a reviewed hosted build, `RESEARCH_LIVE_MODE=disabled` initially, and omit fixture and development identity settings. Configure `RESEARCH_IDENTITY_BROKER_ORIGIN` and `RESEARCH_OAUTH_CALLBACK_URL` on the Explorer. Launch the broker with `node --import tsx scripts/research/identity-broker.mts` and collector with `npm run research:worker` under separate service users. Launch the pruner with `node --import tsx scripts/research/tally-bridge-cleanup.mts`. The pruner heartbeat must remain under three minutes with the worker and Windows device stopped.
+All databases use verified TLS, exact hosts and separate users. The researched tenant and operational test business require an explicit mapping. The isolated operational sandbox can host the ordinary Bridge routes without giving the research queue roles write access to operational tables. Set `NODE_ENV=production` for a reviewed hosted build, `RESEARCH_LIVE_MODE=disabled` initially, and omit fixture and development identity settings. Configure `RESEARCH_IDENTITY_BROKER_ORIGIN` and `RESEARCH_OAUTH_CALLBACK_URL` on the Explorer. Launch the broker with `node --import tsx scripts/research/identity-broker.mts` and start a collector session with `npm run research:worker -- --session --max-seconds=900 --idle-seconds=15` under separate service users. Launch the pruner with `node --import tsx scripts/research/tally-bridge-cleanup.mts`. The pruner heartbeat must remain under three minutes with the worker and Windows device stopped.
 
 ### Immutable release and database setup
 

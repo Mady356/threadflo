@@ -56,6 +56,7 @@ export async function GET(request: Request) {
         case "providers": return svc.providers();
         case "oauth_accounts": return listOAuthAccounts(db, actor, id(q.get("tenant"), "tenant"));
         case "overview": return svc.tenantOverview(db, actor, id(q.get("tenant"), "tenant"));
+        case "collector": return { available: await svc.collectorAvailable(db, actor, id(q.get("tenant"), "tenant")) };
         case "records": return svc.listRecords(db, actor, id(q.get("dataset"), "dataset"), { search: q.get("search") ?? undefined, state: q.get("state") ?? undefined, page: num(q.get("page")), pageSize: num(q.get("pageSize")) });
         case "version": return svc.versionDetail(db, actor, id(q.get("version"), "version"), { unmask: q.get("unmask") === "1" });
         case "record": return svc.recordDetail(db, actor, id(q.get("record"), "record"), { unmask: q.get("unmask") === "1" });
