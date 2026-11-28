@@ -1,9 +1,9 @@
 {
   "summary": {
     "Purchase": {
-      "PARTIAL": 60,
-      "FAIL": 8,
-      "BLOCKED": 45
+      "PARTIAL": 81,
+      "FAIL": 4,
+      "BLOCKED": 28
     },
     "Production": {
       "PARTIAL": 42,
@@ -1656,12 +1656,21 @@
       "family": "Return goods, selection, review and documents",
       "node": "2878:29204",
       "state": "APPROVED · Return goods · 1 selected piece",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2878-29204.png",
       "referenceSha256": "053dc15be70024218e46b61d68190f242f6f09b1577f3f0d53717dc8f85b559f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2878-29204",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2878-29204-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "A single eligible original variant was added and its quantity remained one. The quantity editor and chosen article differ from the example. Explicit selection of a physical barcode is unavailable.",
+          "sha256": "d7c82b33f78aee16b655cad838dddf49ed28361d10c28d143326bbaaf91dcc57"
+        }
+      ],
+      "discrepancy": "A single eligible original variant was added and its quantity remained one. The quantity editor and chosen article differ from the example. Explicit selection of a physical barcode is unavailable."
     },
     {
       "module": "Purchase",
@@ -1673,7 +1682,7 @@
       "referenceSha256": "6142f9799e668bcd16816076fcf0481fbff7350e124df0d1fb66f1db5e2fa963",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92290",
       "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "discrepancy": "The current exact state has no verified after capture. The current purchase return contract selects original variant and source location quantities. The approved picker requires individually selected barcode IDs to survive review and confirmation."
     },
     {
       "module": "Purchase",
@@ -1706,19 +1715,28 @@
       "referenceSha256": "21c675698957f21e95883a4cefbbb6bb020ed430c191a583dfb22145c7678ddc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92803",
       "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "discrepancy": "The current exact state has no verified after capture. The current purchase return contract selects original variant and source location quantities. The approved picker requires individually selected barcode IDs to survive review and confirmation."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92789",
       "state": "APPROVED · Return goods · 2 pieces · two locations",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92789.png",
       "referenceSha256": "b4c8fa8c09615c797ed3f276a31074ef409f068c59761f1f3684dd03892b29ae",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92789",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92789-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "Two selected pieces were allocated to two eligible locations. The interface validates both quantities but does not retain individual selected barcode IDs.",
+          "sha256": "c832d0f7c9928961b2defa09e76f0bd6ff9dd43867e821be39e0a96f99bfd9e3"
+        }
+      ],
+      "discrepancy": "Two selected pieces were allocated to two eligible locations. The interface validates both quantities but does not retain individual selected barcode IDs."
     },
     {
       "module": "Purchase",
@@ -1730,7 +1748,7 @@
       "referenceSha256": "97791b7523b982e0a11063ac1833f577faa9ad6daad104e07bafdb193d5a05c0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92519",
       "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "discrepancy": "The current exact state has no verified after capture. The current purchase return contract selects original variant and source location quantities. The approved picker requires individually selected barcode IDs to survive review and confirmation."
     },
     {
       "module": "Purchase",
@@ -1779,84 +1797,163 @@
       "family": "Return goods, selection, review and documents",
       "node": "2879:19736",
       "state": "APPROVED · Return goods · 1 piece · note",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2879-19736.png",
       "referenceSha256": "1bd2e42fdde000d7d7b8c088483293ae834985e059de0db6c6508995e20145cd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2879-19736",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2879-19736-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
+          "sha256": "b82075d02afaddc64496c13940e85591df7045dd7e829498b0e7a2b3b2d547ce"
+        }
+      ],
+      "discrepancy": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92262",
       "state": "APPROVED · Return goods · item note · single",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92262.png",
       "referenceSha256": "40f53219c87760d6003dc781a8a62e95b8696330da2164cc1555d24857bbaf02",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92262",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92262-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
+          "sha256": "183cc047ea78656819aa563e1b84f1c51a3e1eba5964e66ea1d3b7e36b9a7ed8"
+        }
+      ],
+      "discrepancy": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92276",
       "state": "APPROVED · Return goods · item note · multi",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92276.png",
       "referenceSha256": "9f5fbab64d3acab60fdf0228873fa7ade4dd53962d637618578bb87e2c60a267",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92276",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92276-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
+          "sha256": "2b74549b0303ffc76056abb4ee6358f9e31cd6d7ddba3a9f1daee20d118db04d"
+        }
+      ],
+      "discrepancy": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92560",
       "state": "APPROVED · Return goods · two items · CK-18 note",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92560.png",
       "referenceSha256": "de906a7daaa6d64089750186024b1ca9d09d8f7fed30e3292d8e93c31060514f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92560",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92560-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
+          "sha256": "af2fdecc9fb45206131e0b8f8880888c85d997aaf34b5feb88ca6814928e6ecc"
+        }
+      ],
+      "discrepancy": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92575",
       "state": "APPROVED · Return goods · two items · SG-25 note",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92575.png",
       "referenceSha256": "3773b829164d6b367963132af2df912e0ca58ed8dd443138eb77ec4ec4f4fbca",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92575",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92575-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
+          "sha256": "7b0d05ef2b00ac5d48f44a9938cac6ec32db8f8fb121a99b1c07dbceca9b1c65"
+        }
+      ],
+      "discrepancy": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92431",
       "state": "APPROVED · Return reason",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92431.png",
       "referenceSha256": "7981276aad22b7dca2c4f7738fdd4955ce521e0424ed1ce08e3b81b41a124caf",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92431",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92431-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example.",
+          "sha256": "c4402ebf0ac8c93fbd33a3fa7bed610d37ca49f3336c23676b7db485ba9ee34c"
+        },
+        {
+          "file": "actual/2873-92431-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example.",
+          "sha256": "c4402ebf0ac8c93fbd33a3fa7bed610d37ca49f3336c23676b7db485ba9ee34c"
+        }
+      ],
+      "discrepancy": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92447",
       "state": "APPROVED · Custom return reason",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92447.png",
       "referenceSha256": "132ca78b47f3fc37d3433323f2cbccea4a34fc0577e348c4fbc3883d18c31121",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92447",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92447-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example.",
+          "sha256": "294a63e0971e5a7c0fc4b7b836625cb24a596a6a55ef7dc3921cb0dfad7365ca"
+        },
+        {
+          "file": "actual/2873-92447-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example.",
+          "sha256": "294a63e0971e5a7c0fc4b7b836625cb24a596a6a55ef7dc3921cb0dfad7365ca"
+        }
+      ],
+      "discrepancy": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example."
     },
     {
       "module": "Purchase",
@@ -1871,80 +1968,133 @@
         {
           "file": "actual/2873-92437-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "purchase",
-          "route": "/purchase/purchase-returns?mode=return&purchase=9254b239-4982-446f-8d79-bbc1d26ba32b",
-          "observation": "R16C · Return item note · compact contextual sheet · PROPOSED",
-          "sha256": "51e7940033c92d2774fd789bdaa312a1f96e7c9f4e282e5bd5907f08295c57c5"
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example.",
+          "sha256": "fb2a8874c3a97086e1b97bba10ec0e4082e6570de7904c6053e70d4b43c6bbc0"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92442",
       "state": "APPROVED · CK-18 note · two-location context",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92442.png",
       "referenceSha256": "5ee9b79290e2faebdab0e52ef276793ddb635d63f542dcdc3e195d6456a8a0b0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92442",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92442-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example.",
+          "sha256": "fb2a8874c3a97086e1b97bba10ec0e4082e6570de7904c6053e70d4b43c6bbc0"
+        }
+      ],
+      "discrepancy": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92590",
       "state": "APPROVED · CK-18 note · two-item context",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92590.png",
       "referenceSha256": "eee984bb48a78ae98fdae731faedf23fc9a4b95a48fda7bc24957414b1a97c73",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92590",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92590-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example.",
+          "sha256": "fb2a8874c3a97086e1b97bba10ec0e4082e6570de7904c6053e70d4b43c6bbc0"
+        }
+      ],
+      "discrepancy": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92595",
       "state": "APPROVED · SG-25 note · two-item context",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92595.png",
       "referenceSha256": "d7550c588fc1f49dfc947615a3a91a89565e01547c31e946a6b9d478dc72135b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92595",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92595-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example.",
+          "sha256": "5dd2c4365723ff9f628278ee206dab22a437455a2d3b45ee78351aa5afd4d62e"
+        }
+      ],
+      "discrepancy": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2879:19750",
       "state": "APPROVED · Return note · 1 piece context",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2879-19750.png",
       "referenceSha256": "5ee9b79290e2faebdab0e52ef276793ddb635d63f542dcdc3e195d6456a8a0b0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2879-19750",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2879-19750-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example.",
+          "sha256": "fb2a8874c3a97086e1b97bba10ec0e4082e6570de7904c6053e70d4b43c6bbc0"
+        }
+      ],
+      "discrepancy": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2878:29218",
       "state": "APPROVED · Review return · 1 piece",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2878-29218.png",
       "referenceSha256": "e6e1b23d7783ab26a8b76ada879a1201dffaebcaa2c75028f8b5571ccd620dc9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2878-29218",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2878-29218-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
+          "sha256": "6a7483fdf4674ff0c6011b5b48adf01e944d417cb3a780d32e63feec52c42770"
+        },
+        {
+          "file": "actual/2878-29218-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
+          "sha256": "dcd3a8fa90a55f01eb0d352231cfd829b9fda36869ac178bbf23703a218bcb01"
+        }
+      ],
+      "discrepancy": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92331",
       "state": "APPROVED · Review return · single location",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2873-92331.png",
       "referenceSha256": "7818bd428370c9d2969f08941fa9a6d3c04d434055eb1dbd29832c8ab411ea63",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92331",
@@ -1952,65 +2102,107 @@
         {
           "file": "actual/2873-92331-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-twenty",
-          "route": "/purchase/purchase-returns?purchase=cea5d1ef-7112-4256-a913-23f5848c1426",
-          "observation": "P36C · Review purchase return · stock and credit distinct · PROPOSED",
-          "sha256": "19283cb66a2d01d09cdeab1591e361d187a8157bec1b4860e3e96d30d3e2a864"
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
+          "sha256": "47756acb507cf5fce1b09f513e901d76e2935e6d496428c15226de1128f8937c"
+        },
+        {
+          "file": "actual/2873-92331-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
+          "sha256": "fb0f82d20f203c52e0efba0d1c3536e3ce9645f244298c70157b7949c4f69c3e"
         }
       ],
-      "discrepancy": "Purchase return editing and review use an invoice card and nested quantity controls. The approved screen uses unboxed source details, item rows and a two-action footer."
+      "discrepancy": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92844",
       "state": "APPROVED · Review return · two locations",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92844.png",
       "referenceSha256": "0347c3942d5b20e25d4cb4a9bb8c31195a17389b1add672715a0971c74292412",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92844",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92844-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
+          "sha256": "7accfd732ff7d7ffcfb445904023454a594f8705e2e40fe24fb296c4e578aa8b"
+        },
+        {
+          "file": "actual/2873-92844-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
+          "sha256": "dce514bd75c65ed85d519008c2c20c87c206d812414fc2cce74df9e533e1d64c"
+        }
+      ],
+      "discrepancy": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92350",
       "state": "APPROVED · Review return · two items",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2873-92350.png",
       "referenceSha256": "6e9c420a50e53fc374ce07a644b15455fc9721f34abb07cc0e59281108a2dcd6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92350",
       "actual": [
         {
+          "file": "actual/2873-92350-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
+          "sha256": "8674e690a95adf0d75752dfc361c6423c8790d8653efe82c9165965993178bf5"
+        },
+        {
           "file": "actual/2873-92350-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "purchase",
-          "route": "/purchase/purchase-returns?mode=return&purchase=9254b239-4982-446f-8d79-bbc1d26ba32b",
-          "observation": "P36B · Review return · 2 items · 3 pcs · PROPOSED",
-          "sha256": "ab3d3780cce0b2de5825e0543074fed6739bef5d05521c5f110ee9c246fa4d39"
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
+          "sha256": "3df644f28bb272c61abf19815f19e135f9d1c644597f3ad2aedb3c50c364e0d5"
         }
       ],
-      "discrepancy": "Purchase return editing and review use an invoice card and nested quantity controls. The approved screen uses unboxed source details, item rows and a two-action footer."
+      "discrepancy": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2878:29237",
       "state": "APPROVED · Return document · 1 piece",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2878-29237.png",
       "referenceSha256": "41b3a9d0ea2ca0f6de2f3671500d3837044d80ac6c19dd7fb4343075dfbaf615",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2878-29237",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2878-29237-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
+          "sha256": "8b0ecc3a36c11316e8a613da0fa5bbcc9492a1b71dea1f70ebe9f3b732d43a17"
+        }
+      ],
+      "discrepancy": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92370",
       "state": "APPROVED · Generated return document · 2 pieces",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2873-92370.png",
       "referenceSha256": "7ec875628b394d1bad78807ee60b2f876275fc0b583c850afb3447350ba50999",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92370",
@@ -2018,46 +2210,63 @@
         {
           "file": "actual/2873-92370-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-twenty",
-          "route": "/purchase/purchase-returns?purchase=cea5d1ef-7112-4256-a913-23f5848c1426&event=ec7e112a-3da4-4dbc-a44e-af931e904000",
-          "observation": "P25C · Purchase return recorded · minimal · PROPOSED",
-          "sha256": "4b565bae4bd7365c2f16a936bd6b4a7077c5c2af204e751fdc0c2b59152b92dd"
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
+          "sha256": "c676aee9a19a01f077c76b7e959ac838cae939dd185be4f80d38f82bac12364a"
         }
       ],
-      "discrepancy": "The current destination opens a recorded return with history and accounting controls. The approved destination is a generated return document with Share return and Done."
+      "discrepancy": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92457",
       "state": "APPROVED · Generated return document · 3 pieces",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2873-92457.png",
       "referenceSha256": "f7630332227fe38a09e5bad14d6292594dcf395641e1ffbc8b4cccad95d28811",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92457",
       "actual": [
         {
+          "file": "actual/2873-92457-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
+          "sha256": "d440124b852a8f5de8e1de15e15ab88c27c929f2083faec109da6eea7e2ca6af"
+        },
+        {
           "file": "actual/2873-92457-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "purchase",
-          "route": "/purchase/purchase-returns?mode=return&purchase=9254b239-4982-446f-8d79-bbc1d26ba32b",
-          "observation": "P25B · Return recorded · 2 items · 3 pcs · PROPOSED",
-          "sha256": "4275b8f7cd74c0ceea46dea37ae5c51446a3c81dab4251a1ba78013f9766ecc0"
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
+          "sha256": "1b6ab5cefecd9ef18b84acf7f96fab6f78b3d968bb47fdb21a7330ace7d89315"
         }
       ],
-      "discrepancy": "The current destination opens a recorded return with history and accounting controls. The approved destination is a generated return document with Share return and Done."
+      "discrepancy": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92452",
       "state": "APPROVED · Share generated return document",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92452.png",
       "referenceSha256": "f16732c9bc6f3e181eac3768ba65deb0380d0e4eee9f1f96ee5e01eeafea08cf",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92452",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92452-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-returns",
+          "route": "/purchase/purchase-returns",
+          "observation": "The share chooser handed the same PDF bytes as the document preview to a simulated native file target. Download and cancellation remain available. A physical share destination and OS chrome remain unverified.",
+          "sha256": "d23c7c29b5411025754bc0026f41ca57eb4f18381695c2fa0b6c53d2638918f0"
+        }
+      ],
+      "discrepancy": "The share chooser handed the same PDF bytes as the document preview to a simulated native file target. Download and cancellation remain available. A physical share destination and OS chrome remain unverified."
     },
     {
       "module": "Purchase",

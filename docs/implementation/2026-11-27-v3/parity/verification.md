@@ -135,3 +135,15 @@ PR #44 depends on the combined operational baseline from PR #43. Its two Bridge-
 Selected-piece reprinting and historical date-range import are still unsupported in the reviewed backend. Batch and remaining-label reprints and a snapshot-date import are available. Native Windows peripherals and live provider credentials remain unverified. The individual Bridge review identifies each limitation.
 
 [PR #44 review and capability matrix](../../../bridge/PHASE_1_2_REVIEW.md)
+
+## Purchase return review and generated documents
+
+A signed-in owner returned one piece, two pieces from one location, two pieces from two locations and three pieces across two articles. For the three-piece return the browser extracted both article names, the saved reason, the original return identity and ₹1,438.50 from the actual PDF. PostgreSQL confirmed that stock fell by three and that replaying the acknowledged request left the result unchanged. The original purchase invoice retained its value. The single-location two-piece return retained its ₹1,050 credit.
+
+The fixture browser exercised item notes and cancellation, custom reasons, two-location validation, recovery after a lost acknowledgement, linking a supplier credit note, and handing the previewed file to a simulated share destination. It compared the file bytes. A separate PDF test generated a 40-item return and checked the last article, tax values, repeated table headings and page numbers across page breaks. The Item Master regression opened real saved swatches, motif and border crops from the signed-in owner's exact private image.
+
+The return contract currently saves original variant and source-location quantities. Its scanner resolves an eligible article. The approved explicit barcode picker requires persistent individual piece IDs and remains blocked. Native OS share completion still requires device evidence.
+
+```sh
+./node_modules/.bin/tsx scripts/purchase-return-pdf-tests.ts
+```

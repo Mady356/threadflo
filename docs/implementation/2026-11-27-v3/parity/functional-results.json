@@ -663,7 +663,7 @@
     "suite": "purchase-consolidated",
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
-    "detail": "PASS actual Purchase Home/inline selection, return validation + multi-location + lost-ack replay, supplier credit, genuine prepared PDF, amount correction replay, manual supplier/item preparation and responsive layouts: local evidence folder/purchase-camera-fixture"
+    "detail": "PASS actual Purchase Home/inline selection, return validation + multi-location + lost-ack replay, supplier credit, genuine prepared PDF, amount correction replay, manual supplier/item preparation and responsive layouts: local evidence folder/purchase-return-v3"
   },
   {
     "suite": "production-consolidated",
@@ -1006,6 +1006,12 @@
     "result": "PASS",
     "scope": "Rendered local browser",
     "detail": "PASS mocked operational More → Customers → optional-phone create → interrupted save/refresh/original retry → shared edit → persisted detail → read-only account/source links → search/back; supplier account; fail"
+  },
+  {
+    "suite": "Purchase return PDF pagination and allocated values",
+    "result": "PASS",
+    "scope": "Local PDF generation and text extraction",
+    "detail": "PASS multi-page purchase return PDF retained its final article, tax allocations, quantity, currency and page numbers."
   },
   {
     "suite": "Connected Production transfer custody and exact replay",
