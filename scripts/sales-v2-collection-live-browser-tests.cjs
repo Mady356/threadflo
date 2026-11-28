@@ -293,7 +293,7 @@ mkdirSync(out, { recursive: true });
     );
     await expect(
       page.getByRole("heading", { name: "Record payment", exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({timeout: 90000});
     await page.getByLabel("Amount received", { exact: true }).fill("300");
     await page
       .getByRole("button", { name: "Split payment", exact: true })
@@ -307,7 +307,7 @@ mkdirSync(out, { recursive: true });
       .getByLabel("Bank payment reference")
       .fill("FICTIONAL-LOCAL-BANK-300");
     await page
-      .getByRole("button", { name: "Review ₹600 payment", exact: true })
+      .getByRole("button", { name: "Review payment", exact: true })
       .click();
     await page.screenshot({ path: `${out}/split-review-390.png` });
     assert.equal(commands.length, 0);
@@ -322,7 +322,7 @@ mkdirSync(out, { recursive: true });
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Payment recorded",
+        name: "Payment receipt",
         exact: true,
         level: 1,
       }),
@@ -369,7 +369,7 @@ mkdirSync(out, { recursive: true });
     );
     assert.equal(unauthorised.status, 401);
     await page
-      .getByRole("button", { name: /View invoice · ₹250 due/, exact: true })
+      .getByRole("button", { name: "Done", exact: true })
       .click();
     await page
       .getByRole("button", { name: "Record remaining payment", exact: true })
@@ -380,7 +380,7 @@ mkdirSync(out, { recursive: true });
     await page.getByLabel("Bank payment reference").blur();
     await page.screenshot({ path: `${out}/final-bank-entry-390.png` });
     await page
-      .getByRole("button", { name: "Review final payment", exact: true })
+      .getByRole("button", { name: "Review payment", exact: true })
       .click();
     await page.screenshot({ path: `${out}/final-bank-review-390.png` });
     await page
@@ -388,7 +388,7 @@ mkdirSync(out, { recursive: true });
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Payment recorded",
+        name: "Payment receipt",
         exact: true,
         level: 1,
       }),

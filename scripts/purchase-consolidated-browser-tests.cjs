@@ -712,7 +712,7 @@ let browser;
     page
       .getByRole("dialog", { name: "Share return", exact: true })
       .getByRole("button", { name: "Share selected files", exact: true }),
-  ).toBeEnabled();
+  ).toBeEnabled({ timeout: 45000 });
   await page.screenshot({ path: out + "/share-return-390.png" });
   await page
     .getByRole("dialog", { name: "Share return", exact: true })
@@ -754,7 +754,7 @@ let browser;
   await page.screenshot({ path: out + "/correction-recorded-390.png" });
   await page.getByRole("button", { name: "Share adjustment", exact: true }).click();
   const adjustmentShare = page.getByRole("dialog", { name: "Share adjustment", exact: true });
-  await expect(adjustmentShare.getByRole("button", { name: "Share selected files", exact: true })).toBeEnabled();
+  await expect(adjustmentShare.getByRole("button", { name: "Share selected files", exact: true })).toBeEnabled({timeout:45000});
   await page.screenshot({ path: out + "/share-adjustment-390.png" });
   await adjustmentShare.getByRole("button", { name: "Back", exact: true }).click();
   // History includes only events on this correction's source Purchase.

@@ -650,7 +650,7 @@ body:has(.tf-approved){background:#f6f4f2}
   min-height: 44px;
   border-radius: 16px;
 }
-.tf-app .purchase-invoice-camera[data-page-count]:not([data-page-count="0"]) > .tf-primary-action-bar > .tf-button {
+.tf-app.tf-approved .purchase-invoice-camera[data-page-count] > .tf-primary-action-bar > .tf-button {
   height: 44px;
   min-height: 44px;
   border-radius: 16px;

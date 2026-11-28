@@ -3231,3 +3231,56 @@
 .invoice-payment-review-body dd { overflow-wrap: anywhere; text-align: right; }
 .invoice-payment-review-body h2 { margin: 8px 0; font: 600 16px/28px var(--tf-font); }
 .invoice-payment-review-body > p { margin: 8px 0; color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+
+.tf-app .invoice-receipt-summary { background: var(--tf-background); }
+.tf-app .invoice-receipt-summary > .tf-task-header .tf-back { top: 0; }
+.invoice-receipt-body { flex: 1; min-height: 0; overflow: auto; padding: 12px 20px; }
+.invoice-receipt-body article { padding: 14px 16px; background: var(--tf-card); border: 1px solid var(--tf-border); border-radius: 16px; }
+.invoice-receipt-body p, .invoice-receipt-body h2 { margin: 0; font: 500 14px/24px var(--tf-font); }
+.invoice-receipt-body h2 { font-weight: 600; }
+.invoice-receipt-body button { border: 0; background: transparent; color: inherit; font: inherit; text-align: inherit; padding: 0; }
+.invoice-receipt-body dl { margin: 0; }
+.invoice-receipt-body dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; font: 400 13px/20px var(--tf-font); }
+.invoice-receipt-body dd { margin: 0; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.invoice-receipt-body dt { flex-shrink: 0; }
+.invoice-receipt-body .invoice-receipt-total { font-weight: 600; }
+.invoice-receipt-body small { color: var(--tf-muted); font: 400 12px/21px var(--tf-font); }
+
+.tf-app .invoice-payment-entry > .tf-task-header .tf-back { top: 0; }
+.tf-app .invoice-payment-entry .sales-v2-collection-scroll { padding: 12px 20px 24px; }
+.invoice-payment-balances { display: grid; gap: 8px; margin: 0; }
+.invoice-payment-balances > div { min-height: 45px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 400 13px/20px var(--tf-font); background: linear-gradient(var(--tf-border), var(--tf-border)) left bottom 4px / 100% 1px no-repeat; }
+.invoice-payment-balances dd { margin: 0; }
+.tf-app .invoice-payment-entry .sales-v2-collection-payments { margin-top: 8px; }
+.tf-app .invoice-payment-entry .sales-v2-collection-amount,
+.tf-app .invoice-payment-entry .sales-v2-collection-info > :first-child {
+  display: flex; flex-direction: column; justify-content: center; align-items: stretch; width: 100%; min-height: 59px;
+  padding: 7px 12px; border: 1px solid var(--tf-border); border-radius: 12px; background: var(--tf-card);
+  color: var(--tf-muted); font: 400 12px/20px var(--tf-font); text-align: start;
+}
+.tf-app .invoice-payment-entry .sales-v2-collection-amount.exceeds-balance { min-height: 80px; justify-content: flex-start; border-color: #995900; }
+.tf-app .invoice-payment-entry .sales-v2-collection-amount > span { margin: 0; padding: 0; height: 22px; color: var(--tf-ink); border: 0; font: 400 14px/22px var(--tf-font); }
+.tf-app .invoice-payment-entry .sales-v2-collection-methods { margin-top: 12px; }
+.tf-app .invoice-payment-entry .sales-v2-collection-methods legend { margin-bottom: 10px; font: 600 14px/22px var(--tf-font); }
+.tf-app .invoice-payment-entry .sales-v2-collection-methods > div { gap: 8px; }
+.tf-app .invoice-payment-entry .sales-v2-collection-methods button { height: 44px; min-height: 44px; border: 0; border-radius: var(--tf-radius-action); background: var(--tf-primary-soft); font: var(--tf-type-action); }
+.tf-app .invoice-payment-entry .sales-v2-collection-methods button[aria-pressed="true"] { background: var(--tf-primary); }
+.tf-app .invoice-payment-entry .sales-v2-collection-info { margin-top: 8px; min-height: 0; padding: 0; border: 0; }
+.tf-app .invoice-payment-entry .sales-v2-received-date > span { font: 400 12px/20px var(--tf-font); }
+.tf-app .invoice-payment-entry .sales-v2-collection-info strong { font: 400 14px/22px var(--tf-font); }
+.tf-app .invoice-payment-entry .sales-v2-collection-inline-reference, .invoice-payment-counter {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+  width: 100%; min-height: 60px; margin-top: 4px; padding: 6px 18px 6px 0; border: 0; border-bottom: 1px solid var(--tf-border);
+  text-align: start; background: transparent; color: var(--tf-ink); font: 500 14px/22px var(--tf-font);
+}
+.invoice-payment-counter small, .tf-app .invoice-payment-entry .sales-v2-collection-inline-reference input { display: block; height: 20px; color: var(--tf-muted); font: 400 12px/20px var(--tf-font); }
+.invoice-payment-counter > span:last-child, .tf-app .invoice-payment-entry .sales-v2-collection-inline-reference::after { position: absolute; right: 5px; top: 18px; font: 400 20px/24px var(--tf-font); color: var(--tf-muted); }
+.tf-app .invoice-payment-entry .sales-v2-collection-inline-reference::after { content: "›"; pointer-events: none; }
+.invoice-payment-projection { margin-top: 8px; }
+.invoice-payment-warning { color: #915400; font: 400 12px/20px var(--tf-font); }
+.invoice-payment-warning button { padding: 4px; border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; }
+.tf-app .invoice-payment-entry .sales-v2-record-task-footer { min-height: 0; padding: 8px 20px max(12px, env(safe-area-inset-bottom)); border: 0; background: var(--tf-card); }
+.tf-app .invoice-payment-entry .sales-v2-record-task-footer > strong { font: 500 14px/22px var(--tf-font); }
+
+.tf-app .invoice-receipt-summary > .tf-primary-action-bar { padding: 12px 20px max(12px, env(safe-area-inset-bottom)); gap: 8px; border: 0; background: var(--tf-card); }
+.tf-app .invoice-receipt-summary > .tf-primary-action-bar .tf-button { height: var(--tf-action-height); min-height: var(--tf-action-height); border-radius: var(--tf-radius-action); }

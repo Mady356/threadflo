@@ -264,6 +264,23 @@ async function main() {
       await page
         .getByRole("heading", { name: "Record payment", exact: true })
         .waitFor({ timeout: 120000 });
+      if (!index) {
+        const input = page.getByLabel("Amount received", { exact: true });
+        await input.fill("25000");
+        await input.blur();
+        await expect(button(page, "Review payment")).toBeDisabled();
+        await expect(page.locator(".invoice-payment-entry").getByRole("alert")).toContainText(
+          "Amount exceeds outstanding balance",
+        );
+        await capture("2959:31846");
+        await button(page, "Edit payment amount").click();
+        await expect(input).toBeFocused();
+        await page.getByRole("button", { name: /Cash counter/ }).click();
+        await expect(
+          page.getByRole("dialog", { name: "Cash counter" }),
+        ).toContainText("Main Godown");
+        await button(page, "Done").click();
+      }
       await button(page, mode).click();
       await page
         .getByLabel("Amount received", { exact: true })
@@ -274,7 +291,8 @@ async function main() {
       await capture(entry);
       await page
         .getByRole("button", {
-          name: index ? "Review final payment" : /Review .*payment/,
+          name: "Review payment",
+          exact: true,
         })
         .click();
       const task = page.getByRole("dialog", {
@@ -303,7 +321,8 @@ async function main() {
       assert.equal(await count(), before);
       await page
         .getByRole("button", {
-          name: index ? "Review final payment" : /Review .*payment/,
+          name: "Review payment",
+          exact: true,
         })
         .click();
       const posting = page.waitForResponse(
@@ -326,7 +345,7 @@ async function main() {
         );
 
       await page
-        .getByRole("heading", { name: "Payment recorded", exact: true })
+        .getByRole("heading", { name: "Payment receipt", exact: true })
         .last()
         .waitFor({ timeout: 120000 });
       assert.equal(await count(), before + 1);
@@ -337,9 +356,16 @@ async function main() {
         )
       ).rows[0].day;
       assert.equal(receiptDay, calendar.today);
+      const receipt = page.locator(".invoice-receipt-body");
+      await expect(receipt).toContainText("Example Studio");
+      await expect(receipt).toContainText("Meera Textiles");
+      await expect(receipt).toContainText(
+        mode === "Cash" ? "Cash · Main Godown" : "Bank · UTR 7281",
+      );
+      await expect(button(page, "Share receipt")).toBeEnabled();
       await capture(result);
       if (!index) {
-        await page.getByRole("button", { name: /View invoice/ }).click();
+        await page.getByRole("button", { name: "Done", exact: true }).click();
         await button(page, "Record remaining payment").click();
       }
     }

@@ -13,21 +13,27 @@ import { fileSafe } from "@/lib/share/filename";
 import { handOff } from "@/lib/share/native";
 import { PrintDocumentButton } from "@/components/bridge/PrintDocumentButton";
 import { Button, TaskHeader, Sheet, money } from "../ui";
+import { PrimaryActionBar } from "../foundation";
 
 export function PaymentReceipt({
   collection: c,
   visitId,
   source,
+  completed = false,
+  onHistory,
   onBack,
   onInvoice,
 }: {
   collection: CollectionDocument;
   visitId: string;
   source?: VisitRecord;
+  completed?: boolean;
+  onHistory?: () => void;
   onBack: () => void;
   onInvoice: () => void;
 }) {
-  const [preview, setPreview] = useState(false),
+  const [details, setDetails] = useState(false),
+    [preview, setPreview] = useState(false),
     [share, setShare] = useState(false),
     [message, setMessage] = useState(""),
     [prepared, setPrepared] = useState<File | null>(null),
@@ -102,18 +108,93 @@ export function PaymentReceipt({
     c,
     source?.id === visitId ? source : undefined,
   );
+  const summary = completed && !details && !preview;
   return (
     <section
-      className="sales-v2-collection-task"
-      data-figma-node={preview ? "2475:9704" : "2475:9628"}
+      className={`sales-v2-collection-task${summary ? " invoice-receipt-summary" : ""}`}
+      data-figma-node={
+        summary
+          ? Number(c.due_after) === 0
+            ? "2959:31695"
+            : "2959:31444"
+          : preview
+            ? "2475:9704"
+            : "2475:9628"
+      }
     >
       <TaskHeader
         title={preview ? "Receipt preview" : "Payment receipt"}
-        onBack={preview ? () => setPreview(false) : onBack}
+        context={summary ? c.reference : undefined}
+        onBack={
+          preview
+            ? () => setPreview(false)
+            : completed && details
+              ? () => setDetails(false)
+              : onBack
+        }
         backLabel="Back"
         backIcon="invoice-wholesale"
       />
-      {preview ? (
+      {summary ? (
+        <div className="invoice-receipt-body">
+          <article>
+            <p>{c.snapshot.issuer || "Business name not recorded"}</p>
+            <h2>
+              <button
+                type="button"
+                aria-label={`View payment receipt details · ${c.reference}`}
+                onClick={() => setDetails(true)}
+              >
+                Payment receipt · {c.reference}
+              </button>
+            </h2>
+            <dl>
+              <div>
+                <dt>Customer</dt>
+                <dd>{c.snapshot.customer || "Walk-in"}</dd>
+              </div>
+              <div>
+                <dt>Sales invoice</dt>
+                <dd>
+                  <button type="button" onClick={onInvoice}>
+                    {c.snapshot.invoice || "Linked invoice"}
+                  </button>
+                </dd>
+              </div>
+              <div>
+                <dt>Received on</dt>
+                <dd>{invoiceDate(c.accounting_date)}</dd>
+              </div>
+              <div>
+                <dt>Payment method</dt>
+                <dd>
+                  {c.snapshot.methods
+                    .map((p) =>
+                      [
+                        p.mode === "Bank transfer" ? "Bank" : p.mode,
+                        display.split ? money(p.amount) : "",
+                        p.reference ||
+                          (p.mode === "Cash" ? c.snapshot.location : ""),
+                      ]
+                        .filter(Boolean)
+                        .join(" · "),
+                    )
+                    .join(" + ")}
+                </dd>
+              </div>
+              <div className="invoice-receipt-total">
+                <dt>Amount received</dt>
+                <dd>{money(c.amount)}</dd>
+              </div>
+              <div>
+                <dt>Outstanding after receipt</dt>
+                <dd>{money(c.due_after)}</dd>
+              </div>
+            </dl>
+            <small>Issued sales invoice remains unchanged.</small>
+          </article>
+        </div>
+      ) : preview ? (
         <div className="sales-v2-collection-scroll sales-v2-receipt-preview">
           <article>
             <h2>{c.snapshot.issuer || "Business name not recorded"}</h2>
@@ -190,28 +271,50 @@ export function PaymentReceipt({
             </span>
             <span aria-hidden="true">›</span>
           </button>
+          {onHistory ? (
+            <button
+              type="button"
+              className="sales-v2-record-option"
+              onClick={onHistory}
+            >
+              View all payments on {c.snapshot.invoice || "linked invoice"}
+            </button>
+          ) : null}
         </div>
       )}
-      <footer className="sales-v2-service-record-footer sales-v2-record-task-footer">
-        <strong>
-          {c.reference} · {preview ? "read-only receipt" : money(c.amount)}
-        </strong>
-        <Button
-          variant="primary"
-          onClick={!preview && navigation.linkedInvoice ? onInvoice : openShare}
-        >
-          {preview
-            ? "Share / print receipt"
-            : navigation.linkedInvoice
-              ? "View linked invoice"
-              : "Share payment receipt"}
-        </Button>
-        <small>
-          {preview
-            ? "Preview only · no customer communication or printing occurs here"
-            : navigation.footer}
-        </small>
-      </footer>
+      {summary ? (
+        <PrimaryActionBar flow>
+          <Button variant="primary" onClick={openShare}>
+            Share receipt
+          </Button>
+          <Button variant="secondary" onClick={onBack}>
+            Done
+          </Button>
+        </PrimaryActionBar>
+      ) : (
+        <footer className="sales-v2-service-record-footer sales-v2-record-task-footer">
+          <strong>
+            {c.reference} · {preview ? "read-only receipt" : money(c.amount)}
+          </strong>
+          <Button
+            variant="primary"
+            onClick={
+              !preview && navigation.linkedInvoice ? onInvoice : openShare
+            }
+          >
+            {preview
+              ? "Share / print receipt"
+              : navigation.linkedInvoice
+                ? "View linked invoice"
+                : "Share payment receipt"}
+          </Button>
+          <small>
+            {preview
+              ? "Preview only · no customer communication or printing occurs here"
+              : navigation.footer}
+          </small>
+        </footer>
+      )}
       {share ? (
         <div className="sales-v2-receipt-share">
           <Sheet

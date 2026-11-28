@@ -574,7 +574,7 @@ function record(n, wholesale) {
       page.getByLabel("Amount received", { exact: true }),
     ).toHaveValue("");
     await expect(
-      page.getByRole("button", { name: "Review ₹0 payment", exact: true }),
+      page.getByRole("button", { name: "Review payment", exact: true }),
     ).toBeDisabled();
     await page
       .getByRole("button", { name: "Back to invoice", exact: true })
@@ -682,7 +682,7 @@ function record(n, wholesale) {
       page.getByText("No matching invoices", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("Try another invoice number, customer name or reference.", {
+      page.getByText("Try another invoice number, customer name or filter.", {
         exact: true,
       }),
     ).toBeVisible();
