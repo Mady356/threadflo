@@ -105,7 +105,9 @@ try {
   assert.ok(JSON.stringify(list).includes("‹masked"));
   assert.ok(!JSON.stringify(list).includes("customer@example.test"));
   const firstRec = (await one("select id from research.source_records where dataset_id=$1 and external_id='9007199254740993'", [shipDs])).id;
-  await assert.rejects(svc.recordDetail(db, alice, firstRec, { unmask: true }), /sensitive/i);
+  const maskedReader = (await one("insert into research.researchers(external_user_id,display_name) values ('logistics-masked-reader','Fixture masked reader') returning id")).id;
+  await ownerDb.query("insert into research.grants(researcher_id,tenant_id,scopes,granted_by,reason) values ($1,$2,'{read,export}','fixture','masked test')", [maskedReader,t1]);
+  await assert.rejects(svc.recordDetail(db, maskedReader, firstRec, { unmask: true }), /sensitive/i);
   passed("L05 Existing Explorer services mask logistics personal data", { sensitiveScope: false, masked: true });
   const trackDs = await ds(a.connection.id, "tracking");
   const track = await one("select v.payload from research.source_records r join research.record_versions v on v.id=r.current_version_id where r.dataset_id=$1 and r.external_id='9007199254740993'", [trackDs]);
