@@ -1,0 +1,62 @@
+Transport code 20c293952c86679475e8f31854b105c4ee6c368f
+Command: PATH=/opt/homebrew/opt/postgresql@17/bin:$PATH node --import tsx scripts/research/tally-bridge-transport-tests.mts
+
+Transport branch
+Applied 192 operational migrations to disposable PostgreSQL
+PASS T01 wrong operational business refused
+PASS T02 wrong Bridge device refused
+PASS T03 wrong company GUID refused
+PASS T04 unauthorized ERP connection refused
+PASS T05 expired authority and unbound action refused
+PASS T06 revoked grants and running researcher authority refused
+PASS T07 research-supplied XML refused
+PASS T08 posting, invalid ranges and unsupported datasets refused
+PASS T09 network/config override refused at the API
+PASS T10 read accepted only with live proof, lease and digest
+PASS T11 duplicate submission and identical result are idempotent
+PASS T12 expired lease cannot complete
+PASS T13 old lease cannot overwrite newer lease result
+PASS T14 simulated device restart and lost upload recover by lease
+PASS T15 recreated worker/Bridge client reads pending and completed job
+PASS T16 offline device and unavailable Tally retry
+PASS T17 company drift cannot store evidence
+PASS T18 malformed, unrelated, out-of-window and oversized XML refuse storage
+PASS T19 independent cleanup role removes expired and revoked results
+PASS T20 disconnect, epoch rotation and device unpair stop collection
+PASS T21 operational rows unchanged after transport tests
+
+Stacked with PR #44 c2819d3dfcef9670a4676ee1d6acee7b72b5d0a4 and its #43 parent
+Applied 193 operational migrations to disposable PostgreSQL
+PASS T01 wrong operational business refused
+PASS T02 wrong Bridge device refused
+PASS T03 wrong company GUID refused
+PASS T04 unauthorized ERP connection refused
+PASS T05 expired authority and unbound action refused
+PASS T06 revoked grants and running researcher authority refused
+PASS T07 research-supplied XML refused
+PASS T08 posting, invalid ranges and unsupported datasets refused
+PASS T09 network/config override refused at the API
+PASS T10 read accepted only with live proof, lease and digest
+PASS T11 duplicate submission and identical result are idempotent
+PASS T12 expired lease cannot complete
+PASS T13 old lease cannot overwrite newer lease result
+PASS T14 simulated device restart and lost upload recover by lease
+PASS T15 recreated worker/Bridge client reads pending and completed job
+PASS T16 offline device and unavailable Tally retry
+PASS T17 company drift cannot store evidence
+PASS T18 malformed, unrelated, out-of-window and oversized XML refuse storage
+PASS T19 independent cleanup role removes expired and revoked results
+PASS T20 disconnect, epoch rotation and device unpair stop collection
+PASS T21 operational rows unchanged after transport tests
+
+Command: PATH=/opt/homebrew/opt/postgresql@17/bin:$PATH npm run test:research:worker
+Final ordinary Explorer: PASS with the standard separate local worker
+PASS simulated authorize, collect, native evidence, profile and repeat: tally.bridge
+PASS simulated authorize, collect, native evidence, profile and repeat: zoho.books.in
+PASS simulated authorize, collect, native evidence, profile and repeat: shopify.research
+PASS simulated authorize, collect, native evidence, profile and repeat: razorpay.research
+PASS simulated authorize, collect, native evidence, profile and repeat: synthetic.shiprocket
+PASS simulated authorize, collect, native evidence, profile and repeat: synthetic.delhivery
+PASS simulated authorize, collect, native evidence, profile and repeat: meta.ads
+PASS checkpoint interruption/recovery, changed versions, documents, comparison and disconnect
+Browser page errors: 0; external provider requests: 0

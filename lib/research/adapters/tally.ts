@@ -10,15 +10,18 @@
  *   2. read_collection over MasterID windows (≤ pageSize; halved on an oversized reply)
  *   3. read_summary   → "after" fingerprint. Any difference means the source changed during the scan:
  *                       sourceChanged marks the run incomplete, preserving the previous complete evidence set.
- * Parent-scoped datasets (bills per ledger, batches per item) are read whole per parent GUID.
+ * Parent-scoped datasets (bills per ledger, batches per item) are read whole per parent GUID,
+ * then re-read in a bounded verification pass. Equal rolling hashes are best-effort evidence,
+ * not an atomic snapshot; the second pass approximately doubles these reads.
  */
 import {
   AuthorizationRequired, InvalidProviderResponse, RESEARCH_CONTRACT_VERSION, TransientProviderError,
   type AdapterContext, type DatasetDescriptor, type PageRequest, type PageResult, type ResearchAdapter, type SourceRecordInput,
 } from "../contract";
-import type { JsonValue } from "../json";
+import { canonicalJson, sha256, type JsonValue } from "../json";
 
 const READ = "tally.read_collection", SUMMARY = "tally.read_summary", INFO = "tally.company_info";
+class TallySourceChanged extends Error {}
 const SCOPE_ERRORS = /^(scope_mismatch|company_mismatch|tally_company_mismatch)/;
 
 type Flat = { key: string; label: string; objectType: string; note?: string; sensitive?: string[] };
@@ -43,7 +46,7 @@ const descriptor = (key: string, label: string, objectType: string, parented: bo
     ? { field: "<parent GUID>:<native GUID or MasterID>", semantics: "child identity is scoped by the parent's GUID, so equal names under different parents never collide", scope: "parent" }
     : { field: "GUID", semantics: "Tally GUID, stable across edits and renames within the company; MasterID is the native sequence used for windows", scope: "account" },
   pagination: { kind: "async_task", maxPageSize: parented ? 100 : 500, reportsTotal: !parented },
-  history: { available: true, note: "objects in the loaded company as of the requested date; split or archived companies need their own connection" },
+  history: { available: true, rangeSupported: false, note: "objects in the loaded company as of the connection's fixed date; date-range collection is unsupported, and split or archived companies need their own connection" },
   incremental: { supported: false, note: "AlterID-window incremental reads are not available in the shared Bridge builder; full scans are compared by version instead" },
   deletion: { semantics: "invisible", note: "deleted Tally objects disappear; absence is never treated as deletion. Cancelled vouchers remain with ISCANCELLED=Yes" },
   listCompleteness: "detail",
@@ -54,11 +57,15 @@ type Cur =
   | { p: "start"; task?: string; w: number }
   | { p: "win"; task?: string; from: number; w: number; start: Summary }
   | { p: "end"; task?: string; start: Summary }
-  | { p: "parents"; task?: string; pFrom: number; pMax?: number; queue: Array<{ id: string; name: string }>; child?: { id: string; name: string }; ctask?: string };
+  | { p: "parents"; task?: string; pFrom: number; pMax?: number; queue: Array<{ id: string; name: string }>; child?: { id: string; name: string }; ctask?: string;
+      phase?: "collect" | "verify"; start?: Summary; digest?: string; firstDigest?: string; verifyingSummary?: boolean };
 type Summary = { count: number; maxId: number; versionTotal: string };
 
 const today = () => new Date().toISOString().slice(0, 10);
-const ref = (ctx: AdapterContext) => ({ erpConnectionId: ctx.credentials.erp_connection_id, deviceId: ctx.credentials.device_id, companyGuid: ctx.credentials.company_guid, asOf: ctx.credentials.as_of || today() });
+const ref = (ctx: AdapterContext) => {
+  if (!ctx.credentials.as_of) throw new AuthorizationRequired("Tally requires the fixed as-of date established during connection validation");
+  return { erpConnectionId: ctx.credentials.erp_connection_id, deviceId: ctx.credentials.device_id, companyGuid: ctx.credentials.company_guid, asOf: ctx.credentials.as_of };
+};
 const pending = (cursor: Cur, reason: string): PageResult => ({ records: [], nextCursor: cursor as unknown as JsonValue, pending: { retryAfterMs: 1000, reason } });
 
 function local(ctx: AdapterContext) {
@@ -82,6 +89,7 @@ async function poll(ctx: AdapterContext, task: string): Promise<{ result: any } 
   if (s.state === "queued" || s.state === "running") return null;
   if (s.state === "done") return { result: s.result };
   const err = s.error ?? "failed";
+  if (err.startsWith("source_changed")) throw new TallySourceChanged("Tally company could not be verified after the read");
   if (SCOPE_ERRORS.test(err)) throw new AuthorizationRequired(`Tally identity check failed: ${err}`);
   if (err.startsWith("oversized")) return "oversized";
   if (/^(malformed|invalid_reply)/.test(err)) throw new InvalidProviderResponse(`Tally reply rejected: ${err}`);
@@ -143,57 +151,68 @@ async function flatPage(ctx: AdapterContext, req: PageRequest, f: Flat): Promise
   throw new InvalidProviderResponse("unknown Tally cursor state");
 }
 
+const PARENT_DIGEST = sha256("tally-parented-collect-verify-v1");
+const summaryChanged = (before: Summary, after: Summary) => before.count !== after.count || before.maxId !== after.maxId || before.versionTotal !== after.versionTotal;
+
 async function parentedPage(ctx: AdapterContext, req: PageRequest, dataset: keyof typeof PARENTED): Promise<PageResult> {
   const spec = PARENTED[dataset];
-  const c = (req.cursor ?? { p: "parents", pFrom: 0, queue: [] }) as Extract<Cur, { p: "parents" }>;
-  const key = (s: string) => `${req.positionKey}:${dataset}:${s}`;
-  // Work on the current parent's children.
+  const c = (req.cursor ?? { p: "parents", pFrom: 0, queue: [], phase: "collect", digest: PARENT_DIGEST }) as Extract<Cur, { p: "parents" }>;
+  if (c.pMax !== undefined && !c.start) throw new InvalidProviderResponse("This Tally parent scan predates consistency verification; start a new full collection");
+  const phase = c.phase ?? "collect";
+  const key = (suffix: string) => `${req.positionKey}:${dataset}:${phase}:${suffix}`;
+  if (c.verifyingSummary) {
+    if (!c.task) return pending({ ...c, task: await submit(ctx, SUMMARY, key("end-summary"), { dataset: spec.parent, from: 0, to: 0 }) }, "verifying parent collection identity and changes");
+    const result = await poll(ctx, c.task);
+    if (result === null) return pending(c, "verifying parent collection identity and changes");
+    if (result === "oversized") throw new InvalidProviderResponse("parent verification summary oversized");
+    if (summaryChanged(c.start!, result.result as Summary) || (phase === "verify" && c.digest !== c.firstDigest))
+      return { records: [], nextCursor: null, sourceChanged: { reason: "Tally parent identities or child content changed during the bounded collection/verification scans" } };
+    if (phase === "verify") return { records: [], nextCursor: null };
+    return { records: [], nextCursor: { p: "parents", pFrom: 0, pMax: c.pMax, queue: [], phase: "verify", start: c.start, digest: PARENT_DIGEST, firstDigest: c.digest } as unknown as JsonValue };
+  }
   if (c.child) {
-    if (!c.ctask) return pending({ ...c, ctask: await submit(ctx, READ, key(`child-${c.child.id}`), { dataset, from: 0, to: 0, parent: c.child.name, parentId: c.child.id }) }, `reading ${dataset} of one parent`);
-    const r = await poll(ctx, c.ctask);
-    if (r === null) return pending(c, `reading ${dataset} of one parent`);
-    if (r === "oversized") throw new InvalidProviderResponse(`${dataset} of parent ${c.child.id} exceed the reply limit`);
-    const records = (r.result as { objects: any[] }).objects.map((o) => toRecord(dataset, spec.objectType, o, c.child!.id));
-    const rest = c.queue;
-    const more = rest.length > 0 || c.pMax === undefined || c.pFrom < c.pMax;
-    return { records, nextCursor: more ? ({ p: "parents", pFrom: c.pFrom, pMax: c.pMax, queue: rest } as unknown as JsonValue) : null };
+    if (!c.ctask) return pending({ ...c, ctask: await submit(ctx, READ, key(`child-${c.child.id}`), { dataset, from: 0, to: 0, parent: c.child.name, parentId: c.child.id }) }, `${phase}: reading one parent's children`);
+    const result = await poll(ctx, c.ctask);
+    if (result === null) return pending(c, `${phase}: reading one parent's children`);
+    if (result === "oversized") throw new InvalidProviderResponse(`${dataset} of one parent exceed the reply limit`);
+    const records = (result.result as { objects: any[] }).objects.map((object) => toRecord(dataset, spec.objectType, object, c.child!.id));
+    const content = records.map((record) => canonicalJson([record.externalId, record.payload, record.state ?? "present", record.sourceVersion ?? null])).sort();
+    const digest = sha256(canonicalJson([c.digest ?? PARENT_DIGEST, c.child.id, content]));
+    return { records: phase === "collect" ? records : [], nextCursor: { ...c, digest, child: undefined, ctask: undefined, task: undefined } as unknown as JsonValue };
   }
   if (c.queue.length) {
     const [child, ...queue] = c.queue;
     return parentedPage(ctx, { ...req, cursor: { ...c, child, queue, ctask: undefined } as unknown as JsonValue }, dataset);
   }
-  // Load the next window of parents (GUID + name only are used).
   if (c.pMax === undefined) {
-    if (!c.task) return pending({ ...c, task: await submit(ctx, SUMMARY, key("parents-summary"), { dataset: spec.parent, from: 0, to: 0 }) }, "counting parents");
-    const r = await poll(ctx, c.task);
-    if (r === null) return pending(c, "counting parents");
-    if (r === "oversized") throw new InvalidProviderResponse("summary reply oversized");
-    const pMax = (r.result as Summary).maxId;
-    if (pMax === 0) return { records: [], nextCursor: null };
-    return pending({ p: "parents", pFrom: 0, pMax, queue: [], task: await submit(ctx, READ, key("parents-0"), { dataset: spec.parent, from: 0, to: Math.min(100, pMax) }) }, "reading parents");
+    if (!c.task) return pending({ ...c, task: await submit(ctx, SUMMARY, key("start-summary"), { dataset: spec.parent, from: 0, to: 0 }) }, "counting parents");
+    const result = await poll(ctx, c.task);
+    if (result === null) return pending(c, "counting parents");
+    if (result === "oversized") throw new InvalidProviderResponse("parent summary oversized");
+    const start = result.result as Summary;
+    return { records: [], nextCursor: { ...c, pMax: start.maxId, start, task: undefined } as unknown as JsonValue };
   }
-  if (c.pFrom >= c.pMax) return { records: [], nextCursor: null };
-  if (!c.task) return pending({ ...c, task: await submit(ctx, READ, key(`parents-${c.pFrom}`), { dataset: spec.parent, from: c.pFrom, to: Math.min(c.pFrom + 100, c.pMax) }) }, "reading parents");
-  const r = await poll(ctx, c.task);
-  if (r === null) return pending(c, "reading parents");
-  if (r === "oversized") throw new InvalidProviderResponse("parent window oversized");
-  const parents = (r.result as { objects: any[] }).objects.map((o) => ({ id: String(o.id), name: String(o.name) }));
-  const next = { p: "parents" as const, pFrom: Math.min(c.pFrom + 100, c.pMax), pMax: c.pMax, queue: parents };
-  return { records: [], nextCursor: next as unknown as JsonValue };
+  if (c.pFrom >= c.pMax) return parentedPage(ctx, { ...req, cursor: { ...c, verifyingSummary: true, task: undefined } as unknown as JsonValue }, dataset);
+  if (!c.task) return pending({ ...c, task: await submit(ctx, READ, key(`parents-${c.pFrom}`), { dataset: spec.parent, from: c.pFrom, to: Math.min(c.pFrom + 100, c.pMax) }) }, `${phase}: reading a bounded parent window`);
+  const result = await poll(ctx, c.task);
+  if (result === null) return pending(c, `${phase}: reading a bounded parent window`);
+  if (result === "oversized") throw new InvalidProviderResponse("parent window oversized");
+  const parents = (result.result as { objects: any[] }).objects.map((object) => ({ id: String(object.id), name: String(object.name) })).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  return { records: [], nextCursor: { ...c, task: undefined, pFrom: Math.min(c.pFrom + 100, c.pMax), queue: parents } as unknown as JsonValue };
 }
 
 export const tallyResearch: ResearchAdapter = {
   manifest: {
     id: "tally.bridge",
     displayName: "TallyPrime via Threadflo Bridge",
-    adapterVersion: "0.1.0",
+    adapterVersion: "0.2.0",
     contractVersion: RESEARCH_CONTRACT_VERSION,
     synthetic: false,
     kind: "local_connector",
     auth: {
       method: "local_device", requiredPermissions: [], readOnlyCredentials: "yes",
-      credentialFields: ["erp_connection_id", "device_id", "company_guid", "as_of"],
-      notes: "No Tally secret is stored. The fields name an existing paired Bridge ERP connection, its device and the pinned company GUID; the host checks them against the research tenant's operational business on every task.",
+      credentialFields: ["erp_connection_id", "device_id", "company_guid", "as_of", "bridge_read_token"],
+      notes: "The optional-in-fixtures Bridge research grant token is sealed for the research worker. The ERP connection, paired device and company GUID are verified against the tenant's operational business.",
     },
     endpoints: [],
     localTasks: [INFO, SUMMARY, READ],
@@ -204,6 +223,7 @@ export const tallyResearch: ResearchAdapter = {
       ...FLAT.map((f) => descriptor(f.key, f.label, f.objectType, false)),
       ...Object.entries(PARENTED).map(([k, v]) => descriptor(k, v.label, v.objectType, true)),
     ],
+    identifierSemantics: ["MASTERID", "ALTERID"].map((path) => ({ path, kind: "provider_id" as const, pattern: "^[0-9]{1,10}$" })),
     sensitivePaths: [
       "ADDRESS", "ADDRESS.LIST", "LEDGERPHONE", "LEDGERMOBILE", "LEDGERCONTACT", "EMAIL", "PHONENUMBER", "INCOMETAXNUMBER",
       "PARTYGSTIN", "GSTREGISTRATIONNUMBER", "LEDGSTREGDETAILS.LIST", "GSTREGDETAILS.LIST", "BANKDETAILS", "IFSCODE", "BANKACCOUNTNUMBER", "ACCOUNTNUMBER",
@@ -214,11 +234,13 @@ export const tallyResearch: ResearchAdapter = {
       "No incremental (AlterID) reads, no native report exports (Trial Balance/Stock Summary report IDs unverified), no attachments: Tally does not store purchase documents.",
       "Deletions are invisible; only cancellation (ISCANCELLED) is source evidence.",
       "Fields not returned by the pinned FETCH lists (e.g. some UDFs) are absent, not empty.",
-      "Production Bridge read channel is not implemented in this branch; only the synthetic channel is.",
+      "Live Bridge research requires a separately approved grant and a research-enabled device and server.",
     ],
   },
 
   async validate(ctx) {
+    // Validation mutates the worker-owned credential object before it is sealed for the connection.
+    ctx.credentials.as_of = ctx.credentials.as_of?.trim() || today();
     const c = ref(ctx);
     if (!c.erpConnectionId || !c.deviceId || !c.companyGuid) throw new AuthorizationRequired("erp_connection_id, device_id and company_guid are required");
     const task = await submit(ctx, INFO, `validate:${c.erpConnectionId}:${c.companyGuid}:${Date.now()}`, {});
@@ -237,9 +259,14 @@ export const tallyResearch: ResearchAdapter = {
 
   async fetchPage(ctx, req) {
     if (req.mode !== "full") throw new InvalidProviderResponse("Tally research reads are full scans only");
-    if (req.dataset in PARENTED) return parentedPage(ctx, req, req.dataset as keyof typeof PARENTED);
-    const f = FLAT.find((x) => x.key === req.dataset);
-    if (!f) throw new InvalidProviderResponse(`unknown Tally dataset ${req.dataset}`);
-    return flatPage(ctx, req, f);
+    try {
+      if (req.dataset in PARENTED) return await parentedPage(ctx, req, req.dataset as keyof typeof PARENTED);
+      const f = FLAT.find((x) => x.key === req.dataset);
+      if (!f) throw new InvalidProviderResponse(`unknown Tally dataset ${req.dataset}`);
+      return await flatPage(ctx, req, f);
+    } catch (error) {
+      if (!(error instanceof TallySourceChanged)) throw error;
+      return { records: [], nextCursor: null, sourceChanged: { reason: error.message } };
+    }
   },
 };

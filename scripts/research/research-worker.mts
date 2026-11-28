@@ -38,9 +38,16 @@ if (process.env.RESEARCH_SIMULATORS === "1") {
   transport = fixtures.transport;
   connectors = fixtures.connectors;
   console.log(`[research-worker] SYNTHETIC fixture registrations: ${fixtures.registry.registrations().map((r) => r.provider).filter((v, i, a) => a.indexOf(v) === i).join(", ")}; no network fallback`);
+} else if (liveStatus().live && process.env.RESEARCH_TALLY_BRIDGE_ORIGIN) {
+  const { createAuthorizedTallyConnector } = await import("../../lib/research/hosts/tally-bridge-http");
+  const { issueTallyInvocation } = await import("../../lib/research/hosts/tally-bridge-authority");
+  const { AuthorizationRequired } = await import("../../lib/research/contract");
+  connectors.register("tally.bridge", ({ operationalBusinessId, credentials, intent }) => {
+    if (!intent) throw new AuthorizationRequired("A durable leased Bridge intent is required");
+    return createAuthorizedTallyConnector({ operationalBusinessId, credentials,
+      issueProof: (origin, request) => issueTallyInvocation(db, intent, origin, request) });
+  });
 }
-// A live BridgeReadChannel is registered only after its independent provider/Bridge review.
-// Until then, local connector selection outside fixtures fails closed through the empty registry.
 
 const localConnector = connectors.resolver(db);
 const onPage = fixtureWorker ? async ({ seq }: { seq: number }) => {

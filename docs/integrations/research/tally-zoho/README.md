@@ -24,6 +24,9 @@ Branch `codex/research-tally-zoho`, based on foundation commit `d5d44629` (PR #4
 | 08 | [Zoho Inventory discovery](08-zoho-inventory-discovery.md) |
 | 09 | [Limitations, costs, open questions and shared-contract coordination](09-limitations-coordination.md) |
 | 10 | [Acceptance evidence](10-acceptance.md) |
+| 11 | [Production Tally Bridge audit, migration review and Brain proposal](11-bridge-transport-review.md) |
+| 12 | [Windows test-device and Zoho sandbox runbooks](12-authorized-trial-runbooks.md) |
+| 13 | [Production transport acceptance matrix](13-bridge-transport-acceptance.md) |
 
 ## What was built
 

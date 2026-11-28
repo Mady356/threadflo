@@ -25,7 +25,7 @@ export function parseTallyReadTask(kind: unknown, value: unknown): TallyReadTask
   const ref = parseTallyReadRef(value);
   const { asOf, parent, parentId } = value;
   const date = typeof asOf === "string" && /^\d{4}-\d{2}-\d{2}$/.test(asOf) ? new Date(asOf) : null;
-  if (typeof asOf !== "string" || !date || !Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== asOf) throw new Error("asOf must be a valid YYYY-MM-DD date");
+  if (typeof asOf !== "string" || !date || !Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== asOf || date.getUTCFullYear() < 1900) throw new Error("asOf must be a valid YYYY-MM-DD date");
   const dataset = kind === "tally.company_info" ? "company" : value.dataset;
   if (typeof dataset !== "string" || !Object.hasOwn(shopDatasets, dataset)) throw new Error("unknown Tally dataset");
   const from = value.from ?? 0, to = value.to ?? 0;

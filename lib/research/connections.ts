@@ -4,7 +4,7 @@ import { AccessDenied, ResearchError, type Credentials } from "./contract";
 import { validateConnectionHost } from "./http";
 import { getAdapter } from "./registry";
 import { sha256 } from "./json";
-import { assertProviderPermitted } from "./gate";
+import { assertProviderPermitted, liveStatus } from "./gate";
 import { oauthBinding, operationBinding, seal } from "./sealing";
 import { parseOAuthCallback } from "./oauth-callback";
 import { assertReportCredentialsPrepared, assertNoPendingReportConnection, assertReportConnectionSnapshot, isReportCohortProvider, lockReportAccount } from "./logistics-report-attestation";
@@ -68,6 +68,8 @@ export async function beginOAuth(db: Db, actor: string, input: { tenantId: strin
   if (!adapter.oauth) throw new ResearchError("provider does not support OAuth", "unsupported", 422);
   assertProviderPermitted(adapter.manifest);
   const host = validateConnectionHost(adapter.manifest, input.host);
+  const trialStage = liveStatus().live && adapter.manifest.id.startsWith("zoho.books.")
+    ? input.connectionId ? "collection" : "identity" : undefined;
   const state = b64url(randomBytes(24)), verifier = b64url(randomBytes(32));
   const stateHash = sha256(state);
   // The PKCE verifier is sealed to the worker, which performs the code exchange. The web tier cannot read it back.
@@ -84,7 +86,7 @@ export async function beginOAuth(db: Db, actor: string, input: { tenantId: strin
     await tx.query(`insert into research.oauth_states(state_hash, tenant_id, provider, researcher_id, verifier_ciphertext, expires_at) values ($1,$2,$3,$4,$5, now() + interval '10 minutes')`,
       [stateHash, input.tenantId, adapter.manifest.id, actor, sealedVerifier]);
   });
-  return { url: adapter.oauth.authorizationUrl({ state, redirectUri: input.redirectUri, codeChallenge: b64url(createHash("sha256").update(verifier).digest()), host }), state };
+  return { url: adapter.oauth.authorizationUrl({ state, redirectUri: input.redirectUri, codeChallenge: b64url(createHash("sha256").update(verifier).digest()), host, trialStage }), state };
 }
 
 /**

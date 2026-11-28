@@ -15,7 +15,7 @@ export async function enrollShiprocketInWorker(input: {
   // Authorization and the closed live gate are checked before the login operation.
   const authorize = () => withActor(input.db, input.actor, async tx => {
     if (!(await tx.query("select research.can($1,'manage') as ok", [input.tenantId])).rows[0].ok) throw new AccessDenied("Shiprocket enrollment requires the tenant manage grant");
-    await assertLiveRecorded(tx, adapter.manifest, input.tenantId, !!input.transport);
+    await assertLiveRecorded(tx, adapter.manifest, input.tenantId, !!input.transport && input.transport !== pinnedHttpsTransport);
   }, "research_worker");
   const transport = input.transport ?? pinnedHttpsTransport;
   const http = createGuardedHttp(adapter.manifest, async (...args) => {

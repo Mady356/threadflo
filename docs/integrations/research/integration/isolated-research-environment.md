@@ -1,5 +1,7 @@
 # Isolated research environment proposal
 
+For the current executable first-trial package, see [Isolated first-trial setup](first-trial-environment.md) and the [integration manifest](first-trial-manifest.md).
+
 27 November 2026 · Sized for one to three authorized pilot businesses. No infrastructure choice or spend is approved by this document.
 
 | Option | Layout | Approximate recurring cost | Tradeoff |
@@ -23,6 +25,4 @@ The hosted range is an estimate using public list prices. Any managed log drains
 
 ## Provider integration boundaries
 
-PR #50 is based on the previously verified seven-provider candidate. The complete production Tally Bridge remains in draft #51 for independent review. The shared worker still requires an independently issued, canonical request-bound Bridge proof and shared raw-evidence and provider-origin controls before enabling that connector. Use the actual tenant-to-business mapping and exact device, ERP connection, company and credential epoch that the Bridge verifies. The web broker grants a database requester identity. It does not sign or register a Tally Bridge invocation.
-
-The reviewed logistics and commerce patches are already present by ancestry or content. Meta's separate branch also includes adapter, redaction and deployment-config history whose provider behavior was integrated selectively in the verified #50 tree. Do not replay registry or deployment commits. The latest #47 head `2914050f6e2d7cf1c43840991a89281495392e3a` adds provider-only Tally child/as-of and Zoho shape, retry and accounting-unknown work, plus a quarantine of its legacy routes. Its provider changes need focused sandbox-fidelity review and may be integrated selectively after shared contract review. They are not necessary for the shared fixture and identity/security checks. Neither #47's original transport commits nor #51 are merged into this candidate. Operational PRs #43 and #44 remain separate.
+The first-trial candidate reconciles the reviewed Bridge transport from #51 and the accounting subset from #47. The authority is an independently permissioned function boundary on the isolated research database. It checks the durable researcher intent, scoped approval and exact operational target. The trial policy accepts only the two documented paths. Hosted identity, isolated deployment attestation and external device and account acceptance are still pending. [Current evidence and scope](first-trial-manifest.md)

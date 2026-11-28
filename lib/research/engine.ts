@@ -1,5 +1,5 @@
 import { asOwner, withActor, type Db, type Tx } from "./db";
-import { assertLiveRecorded, assertProviderPermitted } from "./gate";
+import { assertLiveRecorded, assertProviderPermitted, assertTrialCollection, assertTrialRequest } from "./gate";
 import { connectionBinding, open, seal, workerKeys, workerPublicKey } from "./sealing";
 import {
   AccessDenied, AuthorizationRequired, InvalidProviderResponse, MutationBlocked, RateLimited, ResearchError, TransientProviderError,
@@ -61,6 +61,7 @@ export async function enqueueRun(db: Db, actor: string, input: { connectionId: s
     const desc = ds.descriptor;
     if (input.mode === "incremental" && !desc.incremental?.supported) throw new ResearchError(`${input.dataset} does not support incremental collection`, "unsupported", 422);
     if (input.mode === "single" && (!adapter.fetchRecord || !input.externalId)) throw new ResearchError("single-record retrieval needs fetchRecord and an externalId", "unsupported", 422);
+    if (input.mode === "range" && desc.history.rangeSupported === false) throw new ResearchError(`${input.dataset} does not support date-range collection`, "unsupported", 422);
     if (input.mode === "range" && !input.since) throw new ResearchError("range collection needs a start", "invalid", 422);
     const live = (await tx.query("select * from research.import_runs where dataset_id = $1 and status = any($2)", [ds.id, LIVE])).rows[0];
     if (live) return { run: live, existing: true };
@@ -188,11 +189,16 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
   const W = <T>(fn: (tx: Tx) => Promise<T>) => withActor(opts.db, actor, fn, "research_worker");
   const loaded = await W(async (tx) => {
     const run = (await tx.query("select * from research.import_runs where id = $1", [runId])).rows[0];
-    const conn = run && (await tx.query("select id, tenant_id, provider, external_account_id, status, account_host, credential_epoch, credential_revision from research.connections where id = $1", [run.connection_id])).rows[0];
+    const conn = run && (await tx.query("select id, tenant_id, provider, external_account_id, status, account_host, credential_epoch, credential_revision, granted_permissions from research.connections where id = $1", [run.connection_id])).rows[0];
     const ds = run && (await tx.query("select * from research.datasets where id = $1", [run.dataset_id])).rows[0];
     let secret: string | null = null;
     if (conn?.status === "active") {
-      await assertLiveRecorded(tx, getAdapter(conn.provider).manifest, conn.tenant_id, !!opts.transport);
+      const trial = await assertLiveRecorded(tx, getAdapter(conn.provider).manifest, conn.tenant_id, !!opts.transport && opts.transport !== pinnedHttpsTransport);
+      assertTrialCollection(trial, conn.provider, conn, run, ds?.dataset_key);
+      if (trial && conn.provider.startsWith("zoho.books.") &&
+        (conn.granted_permissions.length !== 2 || !conn.granted_permissions.includes("ZohoBooks.settings.READ") ||
+        !conn.granted_permissions.includes("ZohoBooks.invoices.READ")))
+        throw new ResearchError("The approved Zoho account must complete collection reauthorization", "fixture_only", 403);
       // Released only to this run's lease holder, under the requester's current import grant.
       secret = (await tx.query("select research.run_secret($1, $2) as s", [runId, token])).rows[0].s;
     }
@@ -230,23 +236,30 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
   }
   const assertCurrent = async () => {
     if (opts.signal?.aborted) throw new Stopped();
-    const live = await W(async (tx) => {
-      await assertLiveRecorded(tx, m, conn.tenant_id, !!opts.transport);
-      return (await tx.query(
+    const { live, trial } = await W(async (tx) => {
+      const trial = await assertLiveRecorded(tx, m, conn.tenant_id, !!opts.transport && opts.transport !== pinnedHttpsTransport);
+      assertTrialCollection(trial, conn.provider, conn, run, ds.dataset_key);
+      const live = (await tx.query(
       `select r.cancel_requested, c.status, c.credential_epoch from research.import_runs r join research.connections c on c.id = r.connection_id
         where r.id = $1 and r.lease_token = $2 and r.status = 'running' and r.lease_expires_at > now()`, [runId, token])).rows[0];
+      return { live, trial };
     });
     if (!live || live.cancel_requested || live.status !== "active" || live.credential_epoch !== conn.credential_epoch) {
       if (live) await finishOwner(opts.db, runId, token, !live.cancel_requested && live.status === "authorization_required" ? "authorization_required" : "cancelled", live.cancel_requested ? "cancelled by researcher" : `connection ${live.status}`, { code: live.cancel_requested ? "cancelled" : "connection_inactive" });
       throw new LostLease();
     }
+    return trial;
   };
-  const guardedTransport: Transport = async (...args) => { await assertCurrent(); return (opts.transport ?? pinnedHttpsTransport)(...args); };
+  const guardedTransport: Transport = async (...args) => {
+    const trial = await assertCurrent();
+    assertTrialRequest(trial, "invoices", args[0], run.params);
+    return (opts.transport ?? pinnedHttpsTransport)(...args);
+  };
   const http: HttpClient = createGuardedHttp(m, throttled(guardedTransport, conn.id, m.rateLimit.requestsPerSecond, sleep), { connectionHost: conn.account_host });
   let local: LocalConnectorClient | undefined;
   if (m.kind === "local_connector") {
     try {
-      const client = await opts.localConnector?.({ id: conn.id, tenantId: conn.tenant_id, provider: conn.provider, actor, credentials });
+      const client = await opts.localConnector?.({ id: conn.id, tenantId: conn.tenant_id, provider: conn.provider, actor, credentials, intent: { kind: "collection", id: runId, lease: token } });
       if (!client) throw new ResearchError("The authorized local connector is unavailable", "connector_unavailable", 503);
       local = guardLocal(m, {
         submit: async (task) => { await assertCurrent(); return client.submit(task); },
@@ -283,13 +296,18 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
         if (e instanceof AuthorizationRequired && adapter.refreshCredentials && !refreshed) {
           refreshed = true;
           const renew = adapter.refreshCredentials;
-          const result = await refreshUnderReservation(opts.db, W, conn, { kind: "run", id: runId, lease: token }, credentials, () => renew(ctx()), async replacement => {
+          const refreshWrite = <T>(fn: (tx: Tx) => Promise<T>) => W(async tx => {
+            const trial = await assertLiveRecorded(tx, m, conn.tenant_id, !!opts.transport && opts.transport !== pinnedHttpsTransport);
+            assertTrialCollection(trial, conn.provider, conn, run, ds.dataset_key);
+            return fn(tx);
+          });
+          const result = await refreshUnderReservation(opts.db, refreshWrite, conn, { kind: "run", id: runId, lease: token }, credentials, () => renew(ctx()), async replacement => {
             const identity = await adapter.validate({ ...ctx(), credentials: replacement });
             if (identity.externalAccountId !== conn.external_account_id || (m.connectionHost && identity.accountHost !== conn.account_host))
               throw new AuthorizationRequired("Refreshed credentials do not confirm the connected account");
             if ((m.auth.forbiddenPermissions ?? []).some((permission) => identity.grantedPermissions.includes(permission)))
               throw new AuthorizationRequired("Refreshed credentials exceed the permitted read scope");
-          }, next => seal(next, connectionBinding(conn), workerPublicKey(keys)), !!opts.transport).catch(error => {
+          }, next => seal(next, connectionBinding(conn), workerPublicKey(keys)), !!opts.transport && opts.transport !== pinnedHttpsTransport).catch(error => {
             if (error instanceof RateLimited) throw new DeferredRetry(error.retryAfterMs, attempt + 1, "rate_limit");
             throw error;
           });
@@ -411,7 +429,12 @@ function validatePage(page: PageResult, kind: string, prevPage: number | null, p
 
 async function commitPage(opts: WorkerOptions, actor: string, runId: string, token: string, conn: any, ds: any, seq: number, cursorIn: unknown, cursorOut: unknown, records: SourceRecordInput[], page: PageResult, issues: Issue[], cursorHash = "END") {
   await withActor(opts.db, actor, async (tx) => {
-    await assertLiveRecorded(tx, getAdapter(conn.provider).manifest, conn.tenant_id, !!opts.transport);
+    const trial = await assertLiveRecorded(tx, getAdapter(conn.provider).manifest, conn.tenant_id, !!opts.transport && opts.transport !== pinnedHttpsTransport);
+    if (trial) {
+      const run = (await tx.query("select mode, params, intent_credential_epoch from research.import_runs where id=$1", [runId])).rows[0];
+      if (!run) throw new LostLease();
+      assertTrialCollection(trial, conn.provider, conn, run, ds.dataset_key);
+    }
     // Fence: lease still ours, run not cancelled, connection still active. All in the same transaction as the data.
     const fence = (await tx.query(
       `update research.import_runs r set lease_expires_at = now() + make_interval(secs => $3), heartbeat_at = now()
@@ -455,9 +478,13 @@ async function finalize(opts: WorkerOptions, actor: string, runId: string, token
   return withActor(opts.db, actor, async (tx) => {
     const run = (await tx.query("select * from research.import_runs where id = $1 and lease_token = $2 and status = 'running' and lease_expires_at > clock_timestamp() and not cancel_requested and research.can(tenant_id,'import') for update", [runId, token])).rows[0];
     if (!run) throw new LostLease();
-    const connection = (await tx.query("select provider from research.connections where id=$1 and status='active'", [run.connection_id])).rows[0];
+    const connection = (await tx.query("select id, provider, external_account_id, credential_epoch from research.connections where id=$1 and status='active'", [run.connection_id])).rows[0];
     if (!connection) throw new LostLease();
-    await assertLiveRecorded(tx, getAdapter(connection.provider).manifest, run.tenant_id, !!opts.transport);
+    const trial = await assertLiveRecorded(tx, getAdapter(connection.provider).manifest, run.tenant_id, !!opts.transport && opts.transport !== pinnedHttpsTransport);
+    if (trial) {
+      const dataset = (await tx.query("select dataset_key from research.datasets where id=$1 and connection_id=$2", [run.dataset_id, connection.id])).rows[0];
+      assertTrialCollection(trial, connection.provider, connection, run, dataset?.dataset_key);
+    }
     const syncToken = input.syncToken ?? run.params?.checkpoint_sync_token;
     validateSyncToken(syncToken);
     const distinct = Number((await tx.query("select count(distinct record_id) as n from research.record_observations where run_id = $1", [runId])).rows[0].n);

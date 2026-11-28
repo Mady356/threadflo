@@ -412,7 +412,8 @@ try {
   });
 
   await check("TZ13", "Research experiments E01–E10 (synthetic fixtures)", async () => {
-    // Detail records are required for Zoho allocations; collected in TZ10.
+    // Experiments use only their pinned completed full scans. Later per-record detail
+    // runs are not interchangeable with that full collection basis.
     for (const k of ["vouchers", "ledgers", "items", "batches", "bills"]) await collect(ALICE, tallyConn, k);
     const t = await tallyExperiments(db, ALICE, tallyConn);
     const z = await zohoExperiments(db, ALICE, zohoConn);
@@ -422,15 +423,27 @@ try {
     assert.deepEqual(mism.map((i: any) => [i.item, i.difference]), [["Cotton Dupatta Indigo", -1]], "only the unrecorded adjustment differs");
     assert.deepEqual(by(t, "E02").evidence.table.find((r: any) => r.field === "alias").duplicates, ["SYN-CD-004"]);
     assert.ok(by(t, "E03").evidence.lotIdentified > 0 && by(t, "E03").evidence.unattributed > 0);
-    assert.equal(by(t, "E05").status, "evidence_supported");
+    assert.ok(by(t, "E03").evidence.purchaseCostCohorts.some((row: any) => row.sourcePurchaseRate && row.receivedQuantity));
+    assert.equal(by(t, "E05").status, "insufficient_evidence", "an absent native bill or voucher allocation is unknown, not an observed zero");
+    const unknownBills = by(t, "E05").evidence.bills.filter((row: any) => row.status === "insufficient_evidence");
+    assert.ok(unknownBills.length > 0);
+    assert.ok(unknownBills.every((row: any) => row.fromVouchers === null || row.native === null));
+    assert.ok(by(t, "E05").evidence.bills.some((row: any) => row.kind === "payable" && row.status === "match"));
     assert.equal(by(t, "E07").evidence.orders[0].order, "JW-ORD-01");
     assert.ok(by(t, "E08").evidence.counts.shopify >= 3 && by(t, "E08").evidence.counts.razorpay_payment >= 2);
     assert.ok(by(t, "E09").evidence.backdated.some((b: string) => b.startsWith("syn-vch-pur-003")));
-    assert.equal(by(t, "E10").status, "evidence_supported", JSON.stringify(by(t, "E10").evidence.unbalancedVouchers));
+    // TZ07 removed the salary voucher while this adversarial fixture deliberately
+    // retains the previous native closing balances. Pinned complete scans must expose it.
+    assert.equal(by(t, "E10").status, "discrepancy_found");
+    assert.deepEqual(by(t, "E10").evidence.unbalancedVouchers, []);
+    note("E10 closing discrepancies are intentional stale synthetic ledger input after salary-voucher deletion, not an assertion about live Tally behavior.");
+    assert.deepEqual(by(t, "E10").evidence.ledgers.filter((row: any) => row.status === "mismatch").map((row: any) => [row.ledger, row.reconstructed - row.native]).sort(), [["HDFC Bank (synthetic)", -60000], ["Salaries (aggregated)", 60000]]);
+    assert.equal(by(t, "E10").sourceEvidence.basis, "last_complete_run");
+    assert.ok(!by(t, "E10").sourceEvidence.datasets.find((dataset: any) => dataset.dataset === "vouchers").versions.some((version: any) => version.externalId === "syn-vch-jv-salary"), "deleted voucher is absent from the pinned complete scan");
     assert.equal(by(z, "E01").status, "insufficient_evidence");
     assert.deepEqual(by(z, "E02").evidence.table.find((r: any) => r.field === "sku").duplicates, ["DUP-IND-04"]);
-    assert.equal(by(z, "E05").status, "discrepancy_found");
-    assert.deepEqual(by(z, "E05").evidence.invoices.filter((i: any) => i.status === "mismatch").map((i: any) => i.invoice), ["INV-00005"]);
+    assert.equal(by(z, "E02").status, "insufficient_evidence");
+    assert.equal(by(z, "E05").status, "insufficient_evidence");
     assert.equal(by(z, "E07").status, "insufficient_evidence");
     assert.equal(by(z, "E10").status, "insufficient_evidence");
     experimentEvidence = { synthetic: true, note: "Fixture results only; no live merchant experiment has been run.", tally: t, zoho: z };

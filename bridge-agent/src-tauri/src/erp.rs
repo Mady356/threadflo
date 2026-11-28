@@ -153,6 +153,16 @@ pub(crate) async fn local_http(
     body: Option<&str>,
     timeout_ms: u64,
 ) -> InstructionResult {
+    local_http_inner(host, port, method, path, content_type, body, timeout_ms, false).await
+}
+
+pub(crate) async fn research_http(host: &str, port: u16, xml: &str) -> InstructionResult {
+    local_http_inner(host, port, "POST", "/", Some("text/xml; charset=utf-8"), Some(xml), 60_000, true).await
+}
+
+async fn local_http_inner(
+    host: &str, port: u16, method: &str, path: &str, content_type: Option<&str>, body: Option<&str>, timeout_ms: u64, strict_utf8: bool,
+) -> InstructionResult {
     let client = match reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(5))
         .timeout(Duration::from_millis(timeout_ms.clamp(1_000, 120_000)))
@@ -176,17 +186,24 @@ pub(crate) async fn local_http(
     match req.send().await {
         Ok(mut res) => {
             let status = res.status().as_u16();
-            const MAX_RESPONSE: usize = 2 * 1024 * 1024;
+            let max_response = if strict_utf8 { 2_000_000 } else { 2 * 1024 * 1024 };
             let mut bytes = Vec::new();
             loop {
                 match res.chunk().await {
-                    Ok(Some(chunk)) if bytes.len() + chunk.len() <= MAX_RESPONSE => bytes.extend_from_slice(&chunk),
+                    Ok(Some(chunk)) if bytes.len() + chunk.len() <= max_response => bytes.extend_from_slice(&chunk),
                     Ok(Some(_)) => return InstructionResult::fail("response_too_large", false, "ERP response exceeds 2 MB; narrow the collection"),
                     Ok(None) => break,
                     Err(_) => return InstructionResult::fail("response_incomplete", false, "ERP response interrupted; reconcile before retrying a write"),
                 }
             }
-            let text = String::from_utf8_lossy(&bytes).into_owned();
+            let text = if strict_utf8 {
+                match String::from_utf8(bytes) {
+                    Ok(text) => text,
+                    Err(_) => return InstructionResult::fail("malformed", false, "Invalid Tally research response encoding"),
+                }
+            } else {
+                String::from_utf8_lossy(&bytes).into_owned()
+            };
             InstructionResult {
                 ok: (200..300).contains(&status),
                 code: (!(200..300).contains(&status)).then(|| "http_error".to_string()),

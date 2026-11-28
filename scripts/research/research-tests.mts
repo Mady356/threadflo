@@ -1324,6 +1324,7 @@ try {
       .flatMap((f) => [...readFileSync(join(process.cwd(), "lib/research", String(f)), "utf8").matchAll(/from\s+["']([^"']+)["']/g)].map((m) => `${f}:${m[1]}`))
       .filter((i) => i.includes("@/") && !i.endsWith("@/lib/integrations/accounting/crypto") && !/^access\.ts:@\/lib\/(server\/auth|supabase\/config)$/.test(i)
         // INT-RESEARCH-04 (pending foundation-owner approval): the Tally host client and its simulator reuse the pure Bridge Export builder/parser and types only.
+        && !/^hosts\/tally-bridge-http\.ts:@\/lib\/bridge\/erp\/(xml|tally-research-task)$/.test(i)
         && !/^(hosts\/tally-bridge-client|simulators\/tally)\.ts:@\/lib\/bridge\/(erp\/tally-shop|erp\/tally-research-task|erp\/connector|types)$/.test(i));
     assert.deepEqual(imports, [], "research code imports nothing operational except the AES-GCM helper and the sign-in boundary");
     const env = { ...process.env };

@@ -53,7 +53,7 @@ const isolationError = (m: string) => new ResearchError(`credential isolation: $
 /** Variables that give a process worker or owner capability. None may be present in the web process. */
 export const WORKER_ONLY_ENV = [
   "RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL",
-  "RESEARCH_IDENTITY_DATABASE_URL", "RESEARCH_REFRESH_HMAC_KEY",
+  "RESEARCH_IDENTITY_DATABASE_URL", "RESEARCH_REFRESH_HMAC_KEY", "RESEARCH_BRIDGE_VERIFIER_DATABASE_URL",
   "RESEARCH_SHOPIFY_CLIENT_SECRET", "RESEARCH_RAZORPAY_CLIENT_SECRET", "ZOHO_RESEARCH_CLIENT_SECRET", "RESEARCH_TALLY_BRIDGE_TOKEN",
 ];
 
@@ -77,11 +77,13 @@ export async function assertLoginRole(db: Db, tier: "web" | "worker") {
     `select r.rolsuper, r.rolbypassrls, r.rolcreaterole,
             pg_has_role(current_user, 'research_worker', 'MEMBER') as worker, pg_has_role(current_user, 'research_app', 'MEMBER') as app,
             pg_has_role(current_user, 'research_identity_broker', 'MEMBER') as broker,
+            coalesce((select pg_has_role(current_user, oid, 'MEMBER') from pg_roles where rolname='research_bridge_verifier'),false) as bridge_verifier,
             exists (select 1 from pg_namespace n where n.nspname = 'research' and pg_has_role(current_user, n.nspowner, 'MEMBER')) as owner,
             exists (select 1 from pg_auth_members m where m.member = r.oid and m.admin_option) as admin
        from pg_roles r where r.rolname = current_user`)).rows[0];
   if (!r) throw isolationError("cannot inspect the database login");
   const bad = [r.rolsuper && "superuser", r.rolbypassrls && "BYPASSRLS", r.rolcreaterole && "CREATEROLE", r.owner && "schema owner", r.admin && "role admin option"].filter(Boolean);
+  if (r.bridge_verifier) bad.push("member of research_bridge_verifier");
   if (r.broker) bad.push("member of research_identity_broker");
   if (tier === "web") {
     if (r.worker) bad.push("member of research_worker");

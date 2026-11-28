@@ -22,8 +22,10 @@ export function syntheticAttachment(kind: "pdf" | "jpeg", id: string) {
 
 export class ZohoOrgSim {
   data: Record<string, Obj[]> = {};
+  profile: Obj;
   modified = new Map<string, string>();
   constructor(readonly orgId: string, readonly name: string, seed = 1) {
+    this.profile = { organization_id: orgId, name, currency_code: "INR", fiscal_year_start_month: "april", time_zone: "Asia/Kolkata", contact_name: "Synthetic Profile Contact", language_code: "en", is_org_active: true, tax_id_label: "GSTIN", tax_id_value: "27ABCDE9999F1Z9", org_address: { city: "Synthetic City", country: "India" } };
     const iso = (d: number) => new Date(Date.UTC(2025, 3, 1) + d * 86_400_000).toISOString().replace(".000Z", "+0530");
     const day = (d: number) => iso(d).slice(0, 10);
     this.data.currencies = [{ currency_id: "4600000000000097", currency_code: "INR", is_base_currency: true }];
@@ -60,7 +62,7 @@ export class ZohoOrgSim {
     ];
     this.data.creditnotes = [{ creditnote_id: "4600000000006001", creditnote_number: "CN-00001", date: day(55), customer_id: this.data.contacts[2].contact_id, reference_number: "INV-00003 return", status: "closed", total: money(2604), balance: money(0),
       invoices_credited: [{ invoice_id: "4600000000005003", amount_applied: money(2604) }], line_items: [line(1, 1)], created_time: iso(55), last_modified_time: iso(55) }];
-    this.data.customerpayments = [
+    this.data.customer_payments = [
       { payment_id: "4600000000007001", payment_number: "PMT-1", date: day(42), customer_id: this.data.contacts[0].contact_id, amount: money(5040), bank_charges: money(100.8), payment_mode: "Razorpay", reference_number: "pay_ZSYN0000000001", account_id: "4600000000000608", invoices: [{ invoice_id: "4600000000005001", amount_applied: money(5040) }], created_time: iso(42), last_modified_time: iso(42) },
       { payment_id: "4600000000007002", payment_number: "PMT-2", date: day(46), customer_id: this.data.contacts[1].contact_id, amount: money(1000), bank_charges: money(20), payment_mode: "Razorpay", reference_number: "pay_ZSYN0000000002", account_id: "4600000000000608", invoices: [{ invoice_id: "4600000000005002", amount_applied: money(1000) }], created_time: iso(46), last_modified_time: iso(46) },
       { payment_id: "4600000000007003", payment_number: "PMT-3", date: day(61), customer_id: this.data.contacts[0].contact_id, amount: money(5292), bank_charges: money(0), payment_mode: "Bank Transfer", reference_number: "UTR-SYN-889", account_id: "4600000000000609", invoices: [{ invoice_id: "4600000000005005", amount_applied: money(5292) }], created_time: iso(61), last_modified_time: iso(61) },
@@ -70,7 +72,7 @@ export class ZohoOrgSim {
       { bill_id: "4600000000009001", bill_number: "MILL1/0091", date: day(9), vendor_id: this.data.contacts[4].contact_id, vendor_name: "Synthetic Mill 1", status: "partially_paid", total: money(15960), balance: money(5960), purchaseorder_ids: ["4600000000008001"], has_attachment: true, line_items: [line(0, 6), line(1, 4)], created_time: iso(9), last_modified_time: iso(9) },
       { bill_id: "4600000000009002", bill_number: "MILL2-77", date: day(30), vendor_id: this.data.contacts[5].contact_id, vendor_name: "Synthetic Mill 2", status: "open", total: money(6300), balance: money(6300), has_attachment: false, line_items: [line(2, 20)], created_time: iso(30), last_modified_time: iso(30) },
     ];
-    this.data.vendor_credits = [{ vendor_credit_id: "4600000000009501", vendor_credit_number: "VC-1", bills_credited: [], date: day(35), vendor_id: this.data.contacts[4].contact_id, total: money(300), balance: money(300), status: "open", created_time: iso(35), last_modified_time: iso(35) }];
+    this.data.vendorcredits = [{ vendor_credit_id: "4600000000009501", vendor_credit_number: "VC-1", bills_credited: [], date: day(35), vendor_id: this.data.contacts[4].contact_id, total: money(300), balance: money(300), status: "open", created_time: iso(35), last_modified_time: iso(35) }];
     this.data.vendorpayments = [{ payment_id: "4600000000010001", payment_number: "VP-1", date: day(20), vendor_id: this.data.contacts[4].contact_id, amount: money(10000), paid_through_account_id: "4600000000000609", bills: [{ bill_id: "4600000000009001", amount_applied: money(10000) }], created_time: iso(20), last_modified_time: iso(20) }];
     const expense = (n: number, d: number, acct: number, amount: number, desc: string, extra: Obj = {}) => ({ expense_id: `46000000000110${n}`, date: day(d), account_id: this.data.chartofaccounts[acct].account_id, account_name: this.data.chartofaccounts[acct].account_name, total: money(amount), description: desc, location_id: "4600000000000501", created_time: iso(d), last_modified_time: iso(d), ...extra });
     this.data.expenses = [expense(1, 30, 3, 35000, "Rent May", { expense_receipt_name: "synthetic-rent-receipt.jpg" }), expense(2, 51, 4, 950, "Delhivery AWB 1234567890123", { customer_id: this.data.contacts[1].contact_id, is_billable: false }), expense(3, 52, 5, 5000, "Meta ads SYN-CAMP-7", { reporting_tags: [{ tag_name: "Channel", tag_option_name: "Online" }] }), expense(4, 70, 7, 2400, "Job work - Synthetic Karigar (no item link)")];
@@ -86,8 +88,8 @@ export class ZohoOrgSim {
   }
 }
 
-const LISTS: Record<string, string> = { "/settings/currencies": "currencies", "/settings/taxes": "taxes", "/locations": "locations", "/chartofaccounts": "chartofaccounts", "/items": "items", "/pricebooks": "pricebooks", "/contacts": "contacts", "/salesorders": "salesorders", "/invoices": "invoices", "/creditnotes": "creditnotes", "/customerpayments": "customerpayments", "/purchaseorders": "purchaseorders", "/bills": "bills", "/vendorcredits": "vendor_credits", "/vendorpayments": "vendorpayments", "/expenses": "expenses", "/journals": "journals", "/bankaccounts": "bankaccounts", "/banktransactions": "banktransactions" };
-const DETAIL: Record<string, [string, string]> = { items: ["item", "item_id"], contacts: ["contact", "contact_id"], salesorders: ["salesorder", "salesorder_id"], invoices: ["invoice", "invoice_id"], creditnotes: ["creditnote", "creditnote_id"], customerpayments: ["payment", "payment_id"], purchaseorders: ["purchaseorder", "purchaseorder_id"], bills: ["bill", "bill_id"], vendor_credits: ["vendor_credit", "vendor_credit_id"], vendorpayments: ["vendorpayment", "payment_id"], expenses: ["expense", "expense_id"], journals: ["journal", "journal_id"], chartofaccounts: ["chart_of_account", "account_id"] };
+const LISTS: Record<string, string> = { "/settings/currencies": "currencies", "/settings/taxes": "taxes", "/locations": "locations", "/chartofaccounts": "chartofaccounts", "/items": "items", "/pricebooks": "pricebooks", "/contacts": "contacts", "/salesorders": "salesorders", "/invoices": "invoices", "/creditnotes": "creditnotes", "/customerpayments": "customer_payments", "/purchaseorders": "purchaseorders", "/bills": "bills", "/vendorcredits": "vendorcredits", "/vendorpayments": "vendorpayments", "/expenses": "expenses", "/journals": "journals", "/bankaccounts": "bankaccounts", "/banktransactions": "banktransactions" };
+const DETAIL: Record<string, [string, string]> = { items: ["item", "item_id"], contacts: ["contact", "contact_id"], salesorders: ["salesorder", "salesorder_id"], invoices: ["invoice", "invoice_id"], creditnotes: ["creditnote", "creditnote_id"], customer_payments: ["payment", "payment_id"], purchaseorders: ["purchaseorder", "purchaseorder_id"], bills: ["bill", "bill_id"], vendorcredits: ["vendor_credit", "vendor_credit_id"], vendorpayments: ["vendorpayment", "payment_id"], expenses: ["expense", "expense_id"], journals: ["journal", "journal_id"], chartofaccounts: ["chart_of_account", "account_id"] };
 /** List endpoints return summaries: nested lines/allocations only on detail. */
 const SUMMARY_OMIT = ["line_items", "invoices", "bills", "invoices_credited", "bills_credited", "custom_fields", "locations"];
 
@@ -97,7 +99,7 @@ export class ZohoBooksSim {
   refresh = new Map<string, { dc: ZohoDc; orgs: string[]; scope: string }>(); // refresh token → grant
   codes = new Map<string, { dc: ZohoDc; orgs: string[]; scope: string }>();
   requests: Array<{ method: string; host: string; path: string; query: string }> = [];
-  rateLimitNext = 0; dailyLimitNext = 0; expireAll = false; returnApiDomain?: string; brokenPageContext = false;
+  rateLimitNext = 0; dailyLimitNext = 0; retryAfter = "0"; expireAll = false; returnApiDomain?: string; brokenPageContext = false;
   addOrg(dc: ZohoDc, org: ZohoOrgSim) { this.orgs.set(org.orgId, { dc, org }); }
   /** A consent screen grant: which DC and organizations it covers, and the scopes Zoho reports. */
   grant(code: string, dc: ZohoDc, orgs: string[], scope: string) { this.codes.set(code, { dc, orgs, scope }); }
@@ -106,7 +108,14 @@ export class ZohoBooksSim {
     this.requests.push({ method, host: url.hostname, path: url.pathname, query: url.search });
     const dc = (Object.keys(ZOHO_DATA_CENTRES) as ZohoDc[]).find((k) => ZOHO_DATA_CENTRES[k].api === url.hostname || ZOHO_DATA_CENTRES[k].accounts === url.hostname)!;
     if (url.hostname === ZOHO_DATA_CENTRES[dc].accounts) {
-      if (url.pathname === "/oauth/v2/token/revoke") { const t = url.searchParams.get("token") ?? ""; this.refresh.delete(t); return json(200, {}); }
+      if (url.pathname === "/oauth/v2/token/revoke") {
+        const token = url.searchParams.get("token") ?? "";
+        const grant = this.refresh.get(token);
+        if (!grant) return json(400, { error: "invalid_token" });
+        this.refresh.delete(token);
+        for (const [access, issuedGrant] of this.tokens) if (issuedGrant === grant) this.tokens.delete(access);
+        return json(200, { status: "success" });
+      }
       const p = new URLSearchParams(body ?? "");
       if (p.get("grant_type") === "authorization_code") {
         const g = this.codes.get(p.get("code") ?? "");
@@ -129,12 +138,18 @@ export class ZohoBooksSim {
     const tok = this.tokens.get((headers.authorization ?? "").replace("Zoho-oauthtoken ", ""));
     if (!tok || this.expireAll) return json(401, { code: 57, message: "You are not authorized to perform this operation" });
     if (tok.dc !== dc) return json(401, { code: 57, message: "Invalid token for this data centre" });
-    if (this.rateLimitNext) { this.rateLimitNext--; return json(429, { code: 44, message: "API calls per minute exceeded" }, { "retry-after": "0" }); }
+    if (this.rateLimitNext) { this.rateLimitNext--; return json(429, { code: 44, message: "API calls per minute exceeded" }, { "retry-after": this.retryAfter }); }
     if (this.dailyLimitNext) { this.dailyLimitNext--; return json(429, { code: 45, message: "Daily API limit exceeded" }); }
     const path = url.pathname.replace(/^\/books\/v3/, "");
     if (path === "/organizations") {
       const list = tok.orgs.map((id) => this.orgs.get(id)!).filter((o) => o && o.dc === dc).map(({ org }) => ({ organization_id: org.orgId, name: org.name, currency_code: "INR", fiscal_year_start_month: 3, plan_name: "PROFESSIONAL", gst_no: "27ABCDE9999F1Z9" }));
       return json(200, { code: 0, message: "success", organizations: list });
+    }
+    const profileId = /^\/organizations\/(\d+)$/.exec(path)?.[1];
+    if (profileId) {
+      const profileOrg = this.orgs.get(profileId);
+      if (!profileOrg || profileOrg.dc !== dc || !tok.orgs.includes(profileId)) return json(401, { code: 57, message: "No access to this organization profile" });
+      return json(200, { code: 0, message: "success", organization: profileOrg.org.profile });
     }
     const orgId = url.searchParams.get("organization_id") ?? "";
     const o = this.orgs.get(orgId);
@@ -170,9 +185,11 @@ export class ZohoBooksSim {
     const dateOf = (r: Obj) => r.date ?? r.journal_date ?? "";
     if (ds) rows = rows.filter((r) => dateOf(r) >= ds);
     if (de) rows = rows.filter((r) => dateOf(r) <= de);
-    const page = Number(url.searchParams.get("page") ?? 1), per = Number(url.searchParams.get("per_page") ?? 200);
+    const unpaged = key === "locations";
+    if (unpaged && (url.searchParams.has("page") || url.searchParams.has("per_page"))) return json(400, { code: 5, message: "Locations has no paging parameters" });
+    const page = Number(url.searchParams.get("page") ?? 1), per = unpaged ? rows.length : Number(url.searchParams.get("per_page") ?? 200);
     const slice = rows.slice((page - 1) * per, page * per).map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !SUMMARY_OMIT.includes(k))));
-    const pc = this.brokenPageContext ? undefined : { page, per_page: per, has_more_page: page * per < rows.length };
+    const pc = unpaged || this.brokenPageContext ? undefined : { page, per_page: per, has_more_page: page * per < rows.length };
     return { status: 200, headers: { "content-type": "application/json" }, bytes: enc(serialize({ code: 0, message: "success", [key]: slice, page_context: pc })) };
   }
 }
