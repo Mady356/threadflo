@@ -471,6 +471,9 @@ export function RetailPurchaseReview({
                   Item details
                 </Button>
               ) : null}
+              {expanded === item.id && !doc.h.purchase_manual_entry && item.supplierCode ? (
+                <Button variant="navigation" onClick={() => edit(`match-item:${item.id}`)}>Select saved item</Button>
+              ) : null}
               {item.purchaseMatch === "ambiguous" ? (
                 <Button
                   variant="navigation"

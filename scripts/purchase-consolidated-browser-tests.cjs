@@ -365,6 +365,7 @@ let browser;
                 line.code ||
                 "Fixture/Kurta/" + (line.supplierCode || "Pending"),
               purchaseMatch: selectedSavedProduct ? "exact" : "new",
+              matchCandidates: JSON.stringify(supplierSlice.products.filter(product => product.supplier_id === d.h.party && product.supplier_item_code === line.supplierCode).map(product => ({id: product.id, name: product.title, code: product.business_product_code}))),
               purchaseNewItem: !selectedSavedProduct,
               needsSetup: false,
             };
@@ -828,6 +829,9 @@ let browser;
     .getByRole("dialog", { name: "Supplier", exact: true })
     .getByRole("button", { name: /Example Textiles/ })
     .click();
+  const selectedSupplier = page.getByRole("dialog", { name: "Supplier", exact: true });
+  await expect(selectedSupplier.getByRole("button", { name: /Example Textiles/ })).toHaveAttribute("aria-pressed", "true");
+  await selectedSupplier.getByRole("button", { name: "Use selected supplier", exact: true }).click();
   await expect(page.getByRole("button", { name: "Choose supplier", exact: true })).toContainText(plan.supplier);
   await page.screenshot({ path: out + "/manual-supplier-selected-390.png" });
   await page
@@ -838,7 +842,7 @@ let browser;
     .waitFor();
   await page.screenshot({ path: out + "/saved-item-picker-empty-390.png" });
   await page
-    .getByRole("button", { name: "+ Add new item", exact: true })
+    .getByRole("button", { name: "Create new item", exact: true })
     .click();
   await expect(page.getByLabel("Supplier article *", { exact: true })).toHaveValue("");
   await expect(page.getByRole("button", { name: "Add item to purchase", exact: true })).toBeDisabled();

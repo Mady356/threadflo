@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 
 export function purchaseLocalOrigin(defaultPort = 3195) {
   const url = process.env.PURCHASE_ACTUAL_URL || `http://127.0.0.1:${v3 ? 3218 : defaultPort}`;
-  const allowed = v3 ? [3218] : [3195, 3197];
+  const allowed = v3 ? [3218, 3224] : [3195, 3197];
   assert(allowed.some(port => url === `http://127.0.0.1:${port}`), "Expected the selected local Purchase server");
   return url;
 }

@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { ProductionSearchScan } from "../production/ProductionActions";
 import {
   type VoucherDocument,
   type VoucherLine,
@@ -21,6 +23,29 @@ import type { Place } from "../PlaceSelect";
 import { hasPurchaseSource } from "@/lib/threadflo/purchase-invoice";
 import "./purchase-return.css";
 import { PurchaseReceivingLocation } from "./PurchaseReceivingLocation";
+const Scanner = dynamic(() =>
+  import("@/components/os/ProductCodeScannerDialog").then(module => module.ProductCodeScannerDialog),
+);
+
+function PickerSearch({ label, hint, value, scanLabel, onChange }: {
+  label: string; hint: string; value: string; scanLabel: string; onChange: (query: string) => void;
+}) {
+  const [scanning, setScanning] = useState(false);
+  return <>
+    <ProductionSearchScan label={label} scanLabel={scanLabel} placeholder={hint} value={value} onChange={onChange} onScan={() => setScanning(true)} />
+    {scanning && <Scanner open title={label} onClose={() => setScanning(false)}
+      onScanValue={async code => { onChange(code); setScanning(false); return true; }} />}
+  </>;
+}
+
+function PickerRow({ title, detail, selected, onClick }: {
+  title: string; detail: string; selected: boolean; onClick: () => void;
+}) {
+  return <button type="button" className="purchase-picker-row" aria-pressed={selected} onClick={onClick}>
+    <span className="purchase-picker-circle" aria-hidden="true" />
+    <span><strong>{title}</strong><small>{detail}</small></span>
+  </button>;
+}
 type Update = (fn: (doc: VoucherDocument) => void) => void;
 export function ManualPurchaseDetails({
   doc,
@@ -131,7 +156,7 @@ export function PurchaseSupplier({
   function retainedFields(): Record<string, string> {
     try {
       const request = JSON.parse(String(doc.h.purchase_supplier_create_request || "null"));
-      if (request) return { supplier_name: String(request.name || ""), supplier_gstin: String(request.gstin || ""), supplier_phone: String(request.phone || ""), supplier_address: String(request.address || "") };
+      if (request) return { supplier_name: String(request.name || ""), supplier_gstin: String(request.gstin || ""), supplier_phone: String(request.phone || ""), supplier_address: String(request.address || ""), unregistered: request.unregistered === true ? "yes" : "" };
       const fields = JSON.parse(String(doc.h.purchase_supplier_form_draft || "null"));
       if (fields) return fields;
     } catch { /* Keep the original retained request; never replace its operation ID here. */ }
@@ -141,6 +166,7 @@ export function PurchaseSupplier({
     [formFields, setFormFields] = useState<Record<string, string>>(retainedFields),
     [query, setQuery] = useState(""),
     [records, setRecords] = useState<Supplier[]>([]),
+    [selectedId, setSelectedId] = useState(String(doc.h.party || "")),
     [offset, setOffset] = useState(0),
     [more, setMore] = useState(false),
     [loading, setLoading] = useState(false),
@@ -158,7 +184,9 @@ export function PurchaseSupplier({
         )
           .then(async (response) => {
             const body = await response.json();
+            if (controller.signal.aborted) return;
             if (!response.ok) throw Error(body.error);
+            setError("");
             setRecords((previous) =>
               offset ? [...previous, ...body.records] : body.records,
             );
@@ -176,6 +204,17 @@ export function PurchaseSupplier({
       controller.abort();
     };
   }, [adding, query, offset, retry]);
+  function searchSuppliers(value: string) {
+    if (value === query && offset === 0) return;
+    setQuery(value);
+    setOffset(0);
+    setRecords([]);
+    setMore(false);
+    setSelectedId("");
+    setError("");
+    setLoading(true);
+  }
+  const selectedSupplier = records.find(record => record.id === selectedId);
   function set(key: string, value: string) {
     const next = { ...formFields, [key]: value };
     setFormFields(next);
@@ -249,6 +288,7 @@ export function PurchaseSupplier({
       request ||= {
         id: crypto.randomUUID(),
         kind: "supplier",
+        ...(formFields.unregistered === "yes" ? { unregistered: true } : {}),
         name: String(formFields.supplier_name || "").trim(),
         gstin: String(formFields.supplier_gstin || "")
           .trim()
@@ -289,12 +329,11 @@ export function PurchaseSupplier({
     >
       <TaskHeader
         title={adding ? "New supplier" : "Supplier"}
-        context={adding ? (doc.h.purchase_manual_entry ? "Manual purchase · create supplier" : "Review the invoice’s supplier details") : undefined}
         onBack={() => (adding && !busy ? cancelAdding() : onClose())}
       />
       <div
-        className="purchase-return-content purchase-return-focused"
-        data-figma-node={adding ? "2387:2153" : "2387:2115"}
+        className={`purchase-return-content purchase-v3-picker ${adding ? "purchase-v3-supplier-form" : ""}`}
+        data-figma-node={doc.h.purchase_manual_entry ? (adding ? "2947:26612" : "2947:26581") : (adding ? "2931:22443" : "2931:22397")}
       >
         {error ? (
           <p role="alert">
@@ -309,6 +348,7 @@ export function PurchaseSupplier({
         ) : null}
         {adding ? (
           <>
+            <small>{doc.h.purchase_manual_entry ? "Create the supplier for this manual purchase." : "Only the details not already captured from the invoice need confirmation."}</small>
             {[
               ["supplier_name", "Supplier name"],
               ["supplier_phone", "Phone"],
@@ -318,10 +358,10 @@ export function PurchaseSupplier({
               <EditableField label={label} key={key}>
                 <input
                   aria-label={label}
-                  placeholder={key === "supplier_gstin" ? "Add GSTIN" : undefined}
+                  placeholder={key === "supplier_gstin" ? "Not provided" : undefined}
                   value={String(formFields[key] || "")}
                   disabled={
-                    busy || Boolean(doc.h.purchase_supplier_create_request)
+                    busy || Boolean(doc.h.purchase_supplier_create_request) || (key === "supplier_gstin" && formFields.unregistered === "yes")
                   }
                   maxLength={
                     key === "supplier_address"
@@ -334,6 +374,12 @@ export function PurchaseSupplier({
                 />
               </EditableField>
             ))}
+            <label className="purchase-registration-choice">
+              <input type="checkbox" checked={formFields.unregistered === "yes"}
+                disabled={busy || Boolean(doc.h.purchase_supplier_create_request) || Boolean(formFields.supplier_gstin?.trim())}
+                onChange={event => set("unregistered", event.target.checked ? "yes" : "")} />
+              <span>Supplier is unregistered<small>No GSTIN provided</small></span>
+            </label>
             <small>
               {doc.h.purchase_manual_entry
                 ? "Creates a supplier record and selects it for this draft. This does not record the purchase or add stock."
@@ -342,30 +388,13 @@ export function PurchaseSupplier({
           </>
         ) : (
           <>
-            <EditableField label="Supplier name">
-              <input
-                aria-label="Supplier name search"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setOffset(0);
-                }}
-              />
-            </EditableField>
+            <PickerSearch label="Supplier name search" scanLabel="Scan supplier code" hint="Search suppliers" value={query} onChange={searchSuppliers}/>
+            <h2>Suppliers</h2>
             {loading ? <small role="status">Loading suppliers…</small> : null}
-            {records.map((record) => (
-              <button
-                type="button"
-                className="tf-navigation-row"
-                key={record.id}
-                onClick={() => choose(record)}
-              >
-                <span>
-                  <strong>{record.name}</strong>
-                  <small>{record.location || record.gstin || ""}</small>
-                </span>
-              </button>
-            ))}
+            {records.map(record => <PickerRow key={record.id} title={record.name}
+              detail={[record.location || record.gstin, "saved supplier"].filter(Boolean).join(" · ")}
+              selected={selectedId === record.id} onClick={() => setSelectedId(record.id)} />)}
+            {!loading && !error && !records.length && query.trim() ? <small role="status">No matching suppliers.</small> : null}
             {more ? (
               <Button
                 variant="navigation"
@@ -375,7 +404,7 @@ export function PurchaseSupplier({
                 More suppliers
               </Button>
             ) : null}
-            <Button onClick={beginAdding}>+ Add new supplier</Button>
+            <button type="button" className="purchase-picker-add" onClick={beginAdding}>+ Add new supplier</button>
           </>
         )}
       </div>
@@ -389,15 +418,21 @@ export function PurchaseSupplier({
           >
             {doc.h.purchase_supplier_create_request
               ? "Retry original save"
-              : "Add to master & continue"}
+              : "Save supplier"}
           </Button>
         </PrimaryActionBar>
-      ) : null}
+      ) : (
+        <PrimaryActionBar flow>
+          <Button variant="primary" disabled={!selectedSupplier || loading || Boolean(error)}
+            onClick={() => selectedSupplier && choose(selectedSupplier)}>Use selected supplier</Button>
+        </PrimaryActionBar>
+      )}
     </ProductionFlow>
   );
 }
 export function PurchaseItemChooser({
   doc,
+  invoiceLineId,
   source,
   update,
   onClose,
@@ -408,13 +443,16 @@ export function PurchaseItemChooser({
   update: Update;
   onClose: () => void;
   onNew: (lineId: string) => void;
+  invoiceLineId?: string;
 }) {
   const [query, setQuery] = useState(""),
+    [selectedId, setSelectedId] = useState(""),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
     [revision, setRevision] = useState(0);
   useEffect(() => {
     let live = true;
+    setError("");
     setLoading(true);
     void source
       .prepareSupplier(
@@ -436,30 +474,57 @@ export function PurchaseItemChooser({
     String(doc.h.company_entity_id || ""),
   );
   const manual = Boolean(doc.h.purchase_manual_entry);
+  const invoiceLine = doc.lines.find(line => line.id === invoiceLineId);
+  const article = String(invoiceLine?.supplierCode || "");
+  const eligibleIds = new Set<string>();
+  if (invoiceLine) {
+    try {
+      const candidates = JSON.parse(String(invoiceLine.matchCandidates || "[]"));
+      if (Array.isArray(candidates)) {
+        for (const candidate of candidates) if (typeof candidate?.id === "string") eligibleIds.add(candidate.id);
+      }
+    } catch { /* Retain the source line if its suggestions cannot be read. */ }
+  }
   const visibleProducts = products.filter((product) =>
-    `${product.title} ${product.business_product_code || ""} ${product.supplier_item_code || ""}`
+    (!invoiceLineId || eligibleIds.has(product.id)) &&
+    [product.title, product.business_product_code, product.supplier_item_code, product.barcode, product.palki_sku].filter(Boolean).join(" ")
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
+  const selectedProduct = visibleProducts.find(product => product.id === selectedId);
+  function useSelectedItem() {
+    if (!selectedProduct || loading || error) return;
+    update(value => {
+      if (invoiceLineId) {
+        const current = value.lines.find(line => line.id === invoiceLineId);
+        if (!current || current.supplierCode !== invoiceLine?.supplierCode) return;
+        current.selectedProductId = selectedProduct.id;
+        delete value.h.retail_matching_key;
+      } else {
+        const line = source.purchaseLine(selectedProduct);
+        value.lines.push({ ...line, purchaseNewItem: false, selectedProductId: selectedProduct.id });
+      }
+      value.h.physical_receipt_confirmed = false;
+    });
+    onClose();
+  }
   return (
     <ProductionFlow label="Select saved item" onClose={onClose}>
       <TaskHeader
         title="Select saved item"
-        context={manual ? "Manual purchase · find an existing item" : String(doc.h.supplier_name || "Supplier")}
         onBack={onClose}
       />
       <div
-        className="purchase-return-content purchase-return-focused purchase-saved-item-picker"
-        data-figma-node={manual ? "2387:5703" : "2387:2305"}
+        className={`purchase-return-content purchase-v3-picker purchase-saved-item-picker${invoiceLine ? " purchase-matching-article" : ""}`}
+        data-figma-node={manual ? "2947:26644" : "2931:22481"}
       >
-        <EditableField label="Find item">
-          <input
-            aria-label="Find saved item"
-            placeholder={manual ? "Search name or business code" : undefined}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </EditableField>
+        <PickerSearch label="Find saved item" scanLabel="Scan item code" hint={manual ? "Search name or business code" : "Search items or article code"}
+          value={query} onChange={value => { setQuery(value); setSelectedId(""); }} />
+        {invoiceLine && <>
+          <h2>Invoice item</h2>
+          <div className="purchase-picker-article"><strong>{article}</strong><small>{invoiceLine.qty} {invoiceLine.unit} · supplier article</small></div>
+        </>}
+        <h2>{invoiceLine ? "Possible saved matches" : "Saved items"}</h2>
         {loading ? <small role="status">Loading supplier items…</small> : null}
         {error ? (
           <p role="alert">
@@ -473,34 +538,17 @@ export function PurchaseItemChooser({
           </p>
         ) : null}
         {!loading && !error && query.trim() && !visibleProducts.length ? <small role="status">No matching saved items.</small> : null}
-        {visibleProducts.map((product) => (
-            <button
-              type="button"
-              className="tf-navigation-row"
-              key={product.id}
-              onClick={() => {
-                const line = source.purchaseLine(product);
-                update((value) => {
-                  value.lines.push({
-                    ...line,
-                    purchaseNewItem: false,
-                    selectedProductId: product.id,
-                  });
-                  value.h.physical_receipt_confirmed = false;
-                });
-                onClose();
-              }}
-            >
-              <span>
-                <strong>{product.title}</strong>
-                <small>
-                  {product.business_product_code || product.supplier_item_code}
-                </small>
-              </span>
-            </button>
-          ))}
+        {visibleProducts.map(product => <PickerRow key={product.id} title={product.title}
+          detail={[product.business_product_code || product.supplier_item_code, "Saved variant"].filter(Boolean).join(" · ")}
+          selected={selectedId === product.id} onClick={() => setSelectedId(product.id)} />)}
+        <small>{invoiceLine ? "No match? Create a new item using this invoice article." : "No match? Create a new item in Item Master."}</small>
+      </div>
+      <PrimaryActionBar flow>
+        <Button variant="primary" disabled={!selectedProduct || loading || Boolean(error)} onClick={useSelectedItem}>Use selected item</Button>
         <Button
+          disabled={Boolean(invoiceLineId && !invoiceLine)}
           onClick={() => {
+            if (invoiceLine) { onNew(invoiceLine.id); return; }
             const id = crypto.randomUUID();
             update((value) => {
               value.lines.push({
@@ -521,9 +569,9 @@ export function PurchaseItemChooser({
             onNew(id);
           }}
         >
-          + Add new item
+          Create new item
         </Button>
-      </div>
+      </PrimaryActionBar>
     </ProductionFlow>
   );
 }
