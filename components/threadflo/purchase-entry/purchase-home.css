@@ -29,7 +29,6 @@
 @media(prefers-reduced-motion:reduce) { .ph-spinner { animation:none; } }
 /* More → Purchase records 2387:8335: flat read-only links, separate from Home. */
 .purchase-records-workspace { background:var(--tf-card); }
-.tf-app .purchase-records-workspace > .tf-task-header { min-height:82px; }
 .purchase-records-workspace > .purchase-home-content { padding:18px 16px 24px; gap:8px; background:var(--tf-card); }
 .purchase-records-list { display:flex; flex-direction:column; gap:8px; }
 .purchase-records-list > article { min-width:0; }

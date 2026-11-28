@@ -1,5 +1,5 @@
 /* Consolidated Figma 17 Nov 2026. Device status is preview-only, not app UI. */
-.tf-app.tf-approved{font:400 13px/1.5 var(--tf-font);background:var(--tf-background);color:var(--tf-ink)}
+.tf-app.tf-approved{font:400 13px/1.5 var(--tf-font);background:var(--tf-screen);color:var(--tf-ink)}
 body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved :is(button,input,select,textarea,h1,h2,h3,p,small,strong,a,span,label){font-family:var(--tf-font)}
 .tf-app.tf-approved :is(h1,h2,h3){letter-spacing:0;color:var(--tf-ink)}
@@ -60,8 +60,7 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-prototype-purchase .tf-tertiary-action { display:inline-flex; justify-content:flex-start; padding:4px 0; text-align:left; }
 .tf-app.tf-prototype-purchase .tf-tertiary-action > span { justify-content:flex-start; min-width:0; height:auto; min-height:36px; padding:6px 11px; background:transparent; }
 .tf-task-identity > p { margin:0; font:400 12px/17px var(--tf-font); color:var(--tf-muted); }
-.tf-app .tf-task-header { display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 16px 16px 14px; flex: none; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); }
-.tf-app .tf-task-header.tf-directory-header { min-height: 82px; }
+.tf-app .tf-task-header { display: flex; align-items: center; gap: 10px; min-height: var(--tf-task-header-height); padding: 16px var(--tf-gutter) 14px 16px; flex: none; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); }
 .tf-directory-list { display: flex; flex-direction: column; width: 100%; }
 .tf-app .tf-directory-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 88px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); color: var(--tf-ink); text-align: left; text-decoration: none; }
 .tf-directory-initials { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 12px; background: var(--tf-primary-soft); font: 600 15px/22px var(--tf-font); }
@@ -98,8 +97,7 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved button:disabled{cursor:not-allowed}
 .tf-app.tf-approved .tf-search,.tf-approved-context-search{height:var(--tf-search-height);min-height:var(--tf-search-height);border:1px solid var(--tf-border);border-radius:var(--tf-radius-input);background:#fff;display:flex;align-items:center;gap:10px;padding:4px 4px 4px 12px}
 .tf-app.tf-approved .tf-search input,.tf-approved-context-search input{font:400 13px/18px var(--tf-font);min-width:0;flex:1;background:transparent;color:var(--tf-ink);border:0;outline:0;padding:0}
-.tf-app.tf-approved .tf-search.tf-search-directory { height: 48px; min-height: 48px; }
-.tf-app.tf-approved .tf-search.tf-search-item { height: 44px; min-height: 44px; }
+/* V3: every directory/list search is 52px (2967:40751, 2967:41401, 2965:33714); densities no longer change height. */
 .tf-app.tf-approved .tf-search input::placeholder { color: var(--tf-muted); }
 .tf-approved-context-search button{width:44px;height:44px;display:grid;place-items:center;background:#e2e7ef;border:0;border-radius:9px;flex:none}
 .tf-app.tf-approved .tf-sheet{border-radius:22px 22px 0 0;background:#fff;box-shadow:none}
@@ -145,17 +143,15 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-approved-purchase-stage{font-size:11px;font-weight:500;color:var(--tf-muted);padding-top:2px}
 .tf-app.tf-approved .ph-home .ph-new-purchase{background:#fff;border-top:1px solid var(--tf-border);padding:8px 20px 10px}
 .tf-app.tf-approved .tf-more-home{min-height:calc(100dvh - var(--tf-nav-height));display:flex;flex-direction:column}
-.tf-more-groups{padding:16px 20px 24px;display:flex;flex-direction:column;gap:10px}
-.tf-more-group{display:flex;flex-direction:column;gap:5px}
-.tf-more-group h2{margin:0 2px;font:var(--tf-type-section)!important;color:var(--tf-muted)!important}
-.tf-more-group .tf-list{border:1px solid var(--tf-border);border-radius:12px;background:#fff;padding:0 15px;overflow:visible}
-/* N09 has42px visible navigation rows. The invisible carrier retains44px
- * hit areas without enlarging the approved grouped cards. */
-.tf-app.tf-approved .tf-more-group .tf-row{position:relative;min-height:42px;height:42px;padding:0;border:0;border-bottom:1px solid var(--tf-border);background:transparent;gap:0}
-.tf-app.tf-approved .tf-more-group a.tf-row::before{content:"";position:absolute;top:-1px;left:-15px;right:-15px;height:44px}
-.tf-app.tf-approved .tf-more-group .tf-row:last-child{border-bottom:0}
-.tf-app.tf-approved .tf-more-group .tf-name{font:500 13px/21px var(--tf-font)}
-.tf-more-group .tf-chevron{width:15px;height:15px;color:var(--tf-muted)}
+.tf-more-groups{padding:var(--tf-space-2) var(--tf-gutter);display:flex;flex-direction:column;gap:var(--tf-space-2)}
+.tf-more-group{display:flex;flex-direction:column}
+.tf-more-group h2{margin:0;font:var(--tf-type-section)!important;color:var(--tf-muted)!important;text-transform:none;letter-spacing:0}
+/* Compact navigation row 2965:33105: 44px rows with a full-width divider and no card wrapper. */
+.tf-app.tf-approved .tf-more-home .tf-more-group .tf-list{border:0;border-radius:0;padding:0;background:transparent;overflow:visible}
+.tf-app.tf-approved .tf-more-home .tf-more-group .tf-row{min-height:var(--tf-touch);height:var(--tf-touch);padding:0;gap:var(--tf-space-2);border:0;border-bottom:1px solid var(--tf-border);background:var(--tf-card);font:var(--tf-type-item)}
+.tf-app.tf-approved .tf-more-home .tf-more-group .tf-row::after{content:none}
+.tf-app.tf-approved .tf-more-home .tf-more-group .tf-name{font:var(--tf-type-item)}
+.tf-app.tf-approved .tf-more-home .tf-more-group .tf-chevron{width:16px;height:16px;color:var(--tf-muted)}
 .tf-more-row-chevron{position:absolute;right:-10px;top:9px;width:15px;height:21px;font:500 17px/21px var(--tf-font);color:var(--tf-muted)}
 .tf-app.tf-approved .pr-consumed{padding:10px;border-radius:10px;background:var(--tf-primary-soft);display:grid;gap:5px;font-size:10px}
 .tf-app.tf-approved .pr-consumed output{font-size:13px}
@@ -260,15 +256,10 @@ body:has(.tf-approved){background:#f6f4f2}
    components. Appearance has this one owner; feature files own layout only. */
 .tf-app .sales-v2-order-revision .sales-v2-source-footer > .tf-button{height:48px;min-height:48px}
 .tf-app .sales-v2-order-cancellation .sales-v2-source-footer > .tf-button{height:48px;min-height:48px}
-.tf-app .sales-v2-order-cancellation .tf-task-header > .tf-back{border-radius:12px}
-.tf-app .sales-v2-order-invoices .tf-task-header > .tf-back{border-radius:12px}
-.tf-app .sales-v2-physical-handover .tf-task-header > .tf-back{border-radius:12px}
-.tf-app .sales-v2-fulfilment-overview .tf-task-header > .tf-back{border-radius:12px}
 .tf-app .sales-v2-delivery-preference{border:1px solid var(--tf-border);border-radius:13px;background:var(--tf-card);color:var(--tf-ink);text-align:left;cursor:pointer}
 .tf-app .sales-v2-delivery-preference:disabled{cursor:default}
 .tf-app .sales-v2-exact-selection{border:1px solid var(--tf-border);border-radius:12px;background:var(--tf-card);color:var(--tf-ink);text-align:left;cursor:pointer}
 .tf-app .sales-v2-exact-selection:disabled{cursor:default;opacity:1}
-.tf-app .sales-v2-piece-task .tf-task-header > .tf-back{border-radius:12px}
 .tf-app .sales-v2-delivery-sheet.sales-v2-reservation-review .tf-sheet > .tf-primary{margin-top:0}
 .tf-app .sales-v2-delivery-sheet.sales-v2-held-delivery .tf-sheet > .tf-primary{margin-top:1px}
 .tf-app .sales-v2-exact-selection .sales-v2-exact-mark{border-radius:9px;background:var(--tf-primary-soft);color:var(--tf-ink)}

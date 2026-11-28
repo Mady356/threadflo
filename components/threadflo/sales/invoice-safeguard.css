@@ -11,13 +11,6 @@
   background: var(--tf-background);
   font: 400 12px / normal var(--tf-font);
 }
-.tf-app .tf-invoice-safeguard > .tf-task-header {
-  height: 82px;
-  min-height: 82px;
-  padding: 16px 18px;
-  gap: 10px;
-  background: var(--tf-card);
-}
 .tf-app .tf-invoice-safeguard .tf-task-context-title h1 {
   font: var(--tf-type-task);
 }

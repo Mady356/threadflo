@@ -2,11 +2,7 @@
   background: var(--tf-card);
 }
 .production-records-task > .tf-task-header {
-  min-height: 82px;
   flex: none;
-  padding: 16px;
-  background: var(--tf-card);
-  border-bottom: 1px solid var(--tf-border);
 }
 .production-records-task > .tf-task-header > h1 {
   font: var(--tf-type-task);

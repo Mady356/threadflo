@@ -9,7 +9,7 @@
 .tf-app .sales-v2-index-scroll {
   flex: 1;
   min-height: 0;
-  padding: 0 18px 24px;
+  padding: 0 var(--tf-gutter) 24px;
   overflow: auto;
   display: flex;
   flex-direction: column;
@@ -35,27 +35,18 @@
 }
 .tf-app .sales-v2-index-search {
   position: relative;
-  min-height: 44px;
-}
-.tf-app .sales-v2-index-search > .tf-search {
-  height: 44px;
-  min-height: 44px;
-  border-radius: 11px;
-  gap: 12px;
-}
-.tf-app .sales-v2-index-search > .tf-search input {
-  font: 400 12px / normal var(--tf-font);
+  min-height: var(--tf-search-height);
 }
 .tf-app .sales-v2-index-search > .tf-search img {
   flex: none;
 }
 .tf-app .sales-v2-index-search > .tf-icon-action {
   position: absolute;
-  right: 0;
-  top: 0;
+  right: 4px;
+  top: 4px;
 }
 .tf-app .sales-v2-index-search:has(> .tf-icon-action) input {
-  padding-right: 44px;
+  padding-right: 48px;
 }
 .tf-app .sales-v2-index-filters {
   display: grid;

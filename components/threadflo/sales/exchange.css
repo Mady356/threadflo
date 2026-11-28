@@ -9,14 +9,7 @@
   overflow: hidden;
 }
 .tf-app .tf-exchange > .tf-task-header {
-  height: 82px;
-  min-height: 82px;
   flex: none;
-  padding: 16px 18px;
-  border-bottom: 1px solid var(--tf-border);
-  gap: 10px;
-  background: var(--tf-card);
-  align-items: center;
 }
 .tf-app .tf-exchange > .tf-task-header .tf-back {
   width: 44px;

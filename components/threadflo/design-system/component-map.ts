@@ -147,8 +147,8 @@ export const canonicalComponents = {
     file: "components/threadflo/ui.tsx",
     frames: ["2188:12371", "2188:12314", "2251:296", "2956:26646"],
     node: "1026:209",
-    densities: { directory: 48, item: 44, standard: 52 },
-    rule: "Approved search instances, not free-form heights; preserves controlled query and existing state.",
+    densities: { directory: 52, item: 52, standard: 52 },
+    rule: "V3: one 52px search (--tf-search-height) on every list and directory; density classes remain but no longer change height. Preserves controlled query and existing state.",
   },
   DirectoryRecord: {
     file: "components/threadflo/ui.tsx",
@@ -492,7 +492,8 @@ export const canonicalComponents = {
     directoryInstance: "2188:12371",
     productionInstances: ["2435:4745", "2435:4767", "2435:4791"],
     invoiceInstances: ["2455:7609", "2475:9210", "2475:9286"],
-    rule: "Optional context and native Back callback use the same approved header, not a separate Production header variant. Back-icon slots retain the exact downloaded 20px people, 21px retail-invoice or 22px wholesale-invoice native assets; these are component instances, not new button variants.",
+    v3: { task: "554:164", directory: "2965:34550" },
+    rule: "V3: one geometry for .tf-task-header, .more-task-header and .wf-task-header: --tf-task-header-height (76px), padding 16/gutter/14/16 so a header action sits on the 20px gutter; content-sized with a context line (81 in Figma). Only Sales product details keeps its own 74px V3 variant (2956:27109). Optional context and native Back callback use the same approved header, not a separate Production header variant. Back-icon slots retain the exact downloaded 20px people, 21px retail-invoice or 22px wholesale-invoice native assets; these are component instances, not new button variants.",
   },
   ProductionTask: {
     file: "components/threadflo/production/ProductionTask.tsx",
@@ -683,7 +684,8 @@ export const canonicalComponents = {
   MoreGroupLabel: {
     file: "components/threadflo/More.tsx",
     node: "2965:33129",
-    rule: "Group labels use the section role (--tf-type-section) in muted ink, above 44px compact navigation rows 2965:33105.",
+    rows: "2965:33105",
+    rule: "Group labels use the section role (--tf-type-section) in muted ink. Rows are flat 44px compact navigation rows (14/500, 16px chevron, full-width divider) with no card wrapper; the Account sheet keeps the generic .more-home list style.",
   },
   CompactHomeAction: {
     node: "2947:369",

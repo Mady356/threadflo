@@ -70,6 +70,8 @@
   --tf-radius-input: 12px;
   --tf-radius-card: 16px;
   /* V3 foundations (Figma 2974:371): the only owner of operational type roles and control geometry. */
+  /* Every V3 screen frame is white; paper appears only in the preview device-status strip (2940:22547, 2956:26634, 2965:33119, 2931:22227). */
+  --tf-screen: var(--tf-card);
   --tf-type-module: 600 22px/30px var(--tf-font);
   --tf-type-task: 600 18px/28px var(--tf-font);
   --tf-type-section: 600 15px/22px var(--tf-font);
@@ -82,6 +84,8 @@
   --tf-gutter: 20px;
   --tf-touch: 44px;
   --tf-home-header-height: 74px; /* every module home, 554:156 */
+  /* Task header 554:164: 16/16/14 padding around a 44px back target; content-sized with a context line (81 in Figma incl. its top border). */
+  --tf-task-header-height: 76px;
   --tf-search-height: 52px;
   --tf-action-height: 48px;
   --tf-radius-action: 14px; /* Action V2 1736:234 */

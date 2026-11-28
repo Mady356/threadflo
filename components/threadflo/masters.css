@@ -31,7 +31,7 @@
 }
 .ms-surface .tf-body {
   gap: 18px;
-  padding: 18px 18px 100px;
+  padding: 18px var(--tf-gutter) 100px;
 }
 .ms-surface .tf-top .tf-button {
   flex-shrink: 0;
@@ -114,8 +114,7 @@
   color: var(--ms-accent);
 }
 .ms-directory-surface, .ms-directory-surface .tf-screen { background: var(--tf-card); }
-.ms-directory-surface .tf-body { padding: 18px 16px 24px; gap: 8px; }
-.ms-directory-surface .tf-search { height: 48px; min-height: 48px; }
+.ms-directory-surface .tf-body { padding: 18px var(--tf-gutter) 24px; gap: 8px; }
 .ms-directory-surface .tf-search input { font: 400 13px/20px var(--tf-font); }
 .ms-directory-surface .tf-search svg { width: 20px; height: 20px; }
 .ms-row-icon {

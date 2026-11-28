@@ -10,11 +10,7 @@
   min-height: 0;
 }
 .tf-app .tf-checkout-recovery > .tf-task-header {
-  height: 82px;
-  min-height: 82px;
   flex: none;
-  padding: 16px;
-  gap: 10px;
 }
 .tf-app .tf-checkout-recovery .tf-task-context-title h1 {
   font: var(--tf-type-task);

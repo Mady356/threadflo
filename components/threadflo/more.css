@@ -5,9 +5,8 @@
   color: var(--tf-ink);
 }
 .tf-approved .more-task-header {
-  height: 82px;
-  min-height: 82px;
-  padding: 16px;
+  min-height: var(--tf-task-header-height);
+  padding: 16px var(--tf-gutter) 14px 16px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -33,7 +32,7 @@
   padding: 0;
 }
 .more-body {
-  padding: 18px 16px 32px;
+  padding: 18px var(--tf-gutter) 32px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -149,17 +148,6 @@
 .more-screen button:disabled {
   opacity: 0.5;
   cursor: default;
-}
-.tf-approved .more-home .tf-more-groups {
-  padding: 10px 20px 6px;
-  gap: 4px;
-  display: flex;
-  flex-direction: column;
-}
-.tf-approved .more-home .tf-more-group h2 {
-  margin: 0 2px 5px;
-  text-transform: none;
-  letter-spacing: 0;
 }
 .tf-approved .more-home .tf-list {
   border: 1px solid var(--tf-border);
@@ -510,10 +498,9 @@
   padding-top: 0;
 }
 .tf-approved .more-purchase-records .final-task-header {
-  height: 82px;
-  min-height: 82px;
+  min-height: var(--tf-task-header-height);
   border-bottom: 1px solid var(--tf-border);
-  padding: 16px;
+  padding: 16px 16px 14px;
   gap: 10px;
 }
 .tf-approved .more-purchase-records .final-task-header h1 {
@@ -540,9 +527,6 @@
 }
 .more-account {
   align-self: center;
-}
-.tf-approved .more-home .tf-more-group {
-  display: block;
 }
 .tf-approved .more-home .tf-row:before {
   display: none !important;
@@ -721,10 +705,6 @@
 .more-screen .im-panel-body {
   padding: 8px 0 18px;
 }
-.tf-approved .more-employee-screen > .wf-task-header {
-  min-height: 82px;
-  height: 82px;
-}
 .more-employee-screen .wf-person-row {
   min-height: 88px;
 }
@@ -754,12 +734,6 @@
   color: var(--tf-muted);
 }
 
-.tf-app.tf-approved .more-home .tf-more-group .tf-row {
-  border-bottom: 0;
-}
-.tf-approved .more-home .tf-row:not(:last-child):after {
-  bottom: 0;
-}
 .more-journey > li > small {
   display: block;
 }
@@ -1103,7 +1077,6 @@
 .tf-app.tf-approved .more-purchase-records .pe-record { border: 0; border-bottom: 1px solid var(--tf-border); border-radius: 0; box-shadow: none; background: white; }
 .tf-app.tf-approved .more-purchase-records .pe-records { border: 0; border-radius: 0; background: white; gap: 0; }
 .tf-app.tf-approved .more-purchase-records .pe-record-main strong { font-size: 13px; }
-.tf-app.tf-approved .more-supplier-account .wf-task-header { height: 82px; min-height: 82px; }
 .tf-app.tf-approved .more-supplier-account .wf-people-account { gap: 12px; }
 .tf-app.tf-approved .more-supplier-account .wf-people-datum { padding-block: 8px; }
 .tf-app.tf-approved .more-screen[data-figma-node="2635:6135"] .more-record-row { min-height: 76px; }

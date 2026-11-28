@@ -1,4 +1,4 @@
-# Threadflo V3 design system — Phase 0 and Phase 1 record
+# Threadflo V3 design system — Phase 0–2 record
 
 Branch `feature/v3-design-system` from `origin/main` `12b1b97d` (the verified production baseline).
 Figma file `ecM1Kq4dgHe4s4uuesqtK7`, foundations `2974:371`.
@@ -6,7 +6,8 @@ Figma file `ecM1Kq4dgHe4s4uuesqtK7`, foundations `2974:371`.
 ## Status in one line
 
 Phase 1 is settled from real Figma values (read through the Figma MCP): one 74px home header, the module tab role, the More group label, search, Action V2, the compact contextual action, the selection circle and the task footers are tokens in `app/globals.css`, measured on the routes that render locally.
-Purchase and connected Production screens are still **BLOCKED** locally because no operational backend is available (see Environment).
+Phase 2 applies the shared system to every screen that renders locally: white V3 screens, one 76px task header, 52px search, the 20px gutter, flat More rows and the V3 catalogue price.
+Purchase and connected Production screens are still **BLOCKED** locally because no operational backend is available (see Environment). Screen-specific restructuring (for example the Sales invoice index) is listed below, not done.
 
 ## Environment findings (pre-existing on main, not introduced here)
 
@@ -78,17 +79,40 @@ Controls mounted inside the running app with their real classes, at 390px:
 
 Screenshots compared with Figma frames `2940:22547`, `2956:26634` and `2965:33119`. The Figma frames include a 32px device-status bar, which the web app does not render. Headers, tabs and gutters line up.
 
+## Phase 2: shared system applied to the renderable screens
+
+| Item | Figma evidence | Before → after (measured at 390, local test mode) |
+| --- | --- | --- |
+| Screen background | Every V3 frame is white; paper appears only in the 32px preview status strip. Pixel histograms: `2940:22547`, `2956:26634`, `2965:33119`, `2965:33714`, `2940:22772`, `2931:22227`. The older approved frame `2435:4388` used `#f9f8fa`, so this is a V3 change. | Paper → white via `--tf-screen` on the shell, Sales (home and task containers) and Production. The desktop page outside the 390px column stays paper. Purchase containers and the flow pages still paint paper (not rendered locally). |
+| More home rows | `2965:33127` (8px padding, 20px gutter, 8px group gap); row `2965:33105` (44px, 14/500, 16px chevron, full-width divider, no card) | Cards with 42px rows at 13/500 → flat 44px rows at 14/500. One owner in `approved.css`; group-only copies removed from `more.css`. The Account sheet keeps the generic `.more-home` list style. |
+| Task header | `554:164`; directory `2965:34550`. V3 tallies: Sales 129×81 and 11×76; More 113×76 "Screen header"; directories 76 | `.tf-task-header`, `.more-task-header` and `.wf-task-header` share `--tf-task-header-height` (76px) and 16 / gutter / 14 / 16 padding. Removed 82px pins (directory, More, people, supplier account, exchange, custody, invoice safeguard, checkout recovery, Production records, Purchase records) and 74px pins (Sales fulfilment, order invoices, handover, piece task, cancellation, issued records and index). Product details keeps its genuine 74px V3 variant (`2956:27109`). Nine More task screens measure 82 → 76. |
+| Header action | `2965:34550`: "+ New" 90×44 at x=280 | Right inset 16 → 20 (on the gutter). |
+| Search | 74 of 79 V3 searches are 52px (`2967:40751`, `2967:41401`, `2965:33714`). 44px is only in the Item Master search states R33–R36, and 48px only in one alias-code search. | Directory density 48 → 52; item density 44 → 52; `.wf-people-search` 48 → 52; invoice index 44 → 52. Density classes remain but no longer change height. |
+| Content gutter | 20px (`2974:458`) | Directory and More bodies 16/18 → 20 (`.more-body`, `.wf-master-body`, Items `.tf-body`, `.ms-surface`, invoice index). Every renderable directory search now sits at x=20, 350 wide. |
+| Catalogue price | `2956:26714`: 12/400 muted | 12/500 ink → `--tf-type-support`, muted (known or unknown price). The out-of-stock chip is confirmed 10/500 (`2956:26712`), and its inset moves 8 → 9px. |
+
+Verified with no horizontal overflow at 320px on /production, /sales, /more, /sales/history and nine More task screens. `v3-design-measure.cjs` reports no off-palette rendered colours and no touch targets under 44px on the three module homes at 320, 390, 430 and 1280.
+
+Not changed, needing an owner decision or a backend:
+- **Sales card reactions:** all 36 Figma Sales cards hide the like/dislike reactions (`React · like` is `hidden`). The app still shows them, because hiding them would remove a working feature.
+- **Sales invoice index:** the markup still follows the older frame `2548:13218` (eyebrow, 19px heading, footer dock with an 18px inset). V3 `2965:33714` is task header, search, tabs, then a section heading. This needs a markup change.
+- **Connections chevron:** the More "Connections" toggle draws a text glyph ("˅"), not Figma's 16px icon.
+- **Unrendered screens:** Purchase, connected Production, Sales orders and issued records have the tokens and pin removals but are not rendered locally.
+
 ## Screen-family classification
 
 | Family | Figma | Status | Evidence / gap |
 | --- | --- | --- | --- |
-| Foundations: colour | 2974:371 | PASS | Tokens match the board; no off-palette rendered colours on Sales or More. |
-| Foundations: type roles | 2974:371 | PASS (rendered routes) | Module title, section and tab roles are Figma-verified and tokenised. 11px tabs are the approved value (`2956:26732`, `2940:22556`). A Sales 10px/500 label is still unreviewed. |
+| Foundations: colour | 2974:371 | PASS (rendered routes) | Tokens match the board; screens are white per V3; no off-palette rendered colours on Production, Sales or More. Purchase and flow containers still paper (not rendered). |
+| Foundations: type roles | 2974:371 | PASS (rendered routes) | Module title, section and tab roles are Figma-verified and tokenised. 11px tabs are the approved value (`2956:26732`, `2940:22556`). The Sales 10px/500 label is the approved out-of-stock chip (`2956:26712`). |
 | Home header geometry | 554:152 | PASS (Production, Sales, More); BLOCKED (Purchase) | 74px at all four widths; one owner rule. Purchase uses the same `HomeHeader` but cannot render. |
-| Shared components: search, Action V2, compact contextual, selection, footers | 2939:357, 1736:209 | PASS (mounted) / BLOCKED (in context) | Geometry measured on real classes. In-context screens (job receive, piece selection, task footers) need connected data. |
+| Shared components: search, Action V2, compact contextual, selection, footers | 2939:357, 1736:209 | PASS (mounted and on directories) / BLOCKED (in context) | Geometry measured on real classes. Search is 52px on every renderable directory. In-context screens (job receive, piece selection, task footers) need connected data. |
+| Task header geometry | 554:164 | PASS (nine More task screens, Sales invoices); BLOCKED (Sales orders, Purchase, Production tasks) | 76px with 16/20/14/16 padding; one token for three header implementations. |
 | Production home | 2940:22546 | PARTIAL | Loading state header and gutter fixed. The connected home (tabs, Job Receive, rows, footer) is blocked without a backend. |
-| Sales home / catalogue | 2956:26633 | PARTIAL | Header, tabs and spacing match. The catalogue card and filter typography is not yet compared node by node. |
-| More home | 2965:33118 | PARTIAL | Header and group labels match. Gap: Figma uses flat 44px compact navigation rows (`2965:33105`, 14/500, no card wrapper); the app still wraps rows in a 12px-radius card with 13/500 names. |
+| Sales home / catalogue | 2956:26633 | PASS except reactions | Header, tabs, white screen, card shell, image well, name, price and chip match `2956:26706` within 2px. Like/dislike reactions are hidden in Figma; this needs an owner decision. |
+| More home | 2965:33118 | PASS | Header, labels, flat 44px rows, gutter and white screen match `2965:33119` within 2px at 320–1280. Minor: Connections toggle glyph. |
+| More directories and records | 2965:33118 | PARTIAL | Header 76, search 52 and gutter 20 match. Row content needs backend data to compare. |
+| Sales invoices index | 2965:33714 | PARTIAL | Header, search and gutter match. Markup follows the older `2548:13218` (needs a TSX change). |
 | Purchase (all) | 2931:22226 | BLOCKED | No local operational backend. Footer and return-action widths are tokenised but not rendered. |
 | Bridge (all) | 2973:98491 | BLOCKED / not started | Phase 6. Open draft PR #44 already redesigns Bridge desktop and must be coordinated. |
 
@@ -102,4 +126,7 @@ Screenshots compared with Figma frames `2940:22547`, `2956:26634` and `2965:3311
 1. ~~Readable Figma access.~~ Done: the Figma MCP reads every frame used above.
 2. A working local operational backend: repair the `dev:comms` seed, or provide another seeded local database, so Purchase and connected Production and Sales states render.
 3. Update the stale `/more/karigars` expectation in `design-fidelity-browser-tests.cjs`.
-4. Phase 2 follow-up from this pass: replace the More home card wrapper with the flat 44px compact navigation row `2965:33105`, and compare the Sales catalogue cards and filters node by node.
+4. ~~More home rows and the Sales catalogue comparison~~: done in Phase 2.
+5. Owner decision: should the Sales card like/dislike reactions be hidden, as every V3 card shows?
+6. Screen-level markup passes (not CSS-only): the Sales invoice index (`2965:33714`) and the Connections chevron icon.
+7. With a backend: render Purchase, connected Production and Sales order and issued screens, and finish the white-screen sweep on the Purchase and flow containers.

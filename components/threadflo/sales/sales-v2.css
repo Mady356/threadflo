@@ -2,7 +2,7 @@
    (32px) is OS preview chrome, not rendered application UI. */
 .tf-app .sales-v2 {
   position: relative;
-  background: var(--tf-background);
+  background: var(--tf-screen);
   font: 400 13px/1.45 var(--tf-font);
 }
 .tf-app.tf-approved .sales-v2 .final-new-sale {
@@ -33,7 +33,7 @@
 }
 .tf-app .sales-v2 .sv-catalog-scroll {
   padding: 0 20px 12px;
-  background: var(--tf-background);
+  background: var(--tf-screen);
 }
 .tf-app .sales-v2 .sv-context {
   display: flex;
@@ -414,7 +414,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--tf-background);
+  background: var(--tf-screen);
   font: 400 13px/1.45 var(--tf-font);
   color: var(--tf-ink);
 }
@@ -820,7 +820,7 @@
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: var(--tf-background);
+  background: var(--tf-screen);
   font: 400 13px/1.45 var(--tf-font);
 }
 .tf-app.tf-approved:has(.sales-v2-correction) {
@@ -1035,7 +1035,7 @@
   z-index: 80;
   display: flex;
   flex-direction: column;
-  background: var(--tf-background);
+  background: var(--tf-screen);
   font-family: var(--tf-font);
 }
 .tf-app:has(.sales-v2-return) > .tf-nav {
@@ -1366,7 +1366,6 @@
 .tf-app:has(.sales-v2-return) > .tf-tabbar {
   display: none;
 }
-.tf-app .sales-v2-fulfilment-overview > .tf-task-header { height:74px; min-height:74px; border:0; padding:17px 15px 13px; gap:11px; }
 .tf-app .sales-v2-fulfilment-overview > .sales-v2-fulfilment-scroll { padding:0 18px 12px; }
 .tf-app .sales-v2-order-context { position:relative; padding:12px 0 11px; border-bottom:1px solid var(--tf-border); }
 .tf-app .sales-v2-order-context > div { display:flex; align-items:flex-start; gap:12px; min-height:29px; }
@@ -1610,7 +1609,6 @@
 .tf-app .sales-v2-delivery-sheet .tf-sheet-head h2 { margin:0; font:600 19px/29px var(--tf-font); }
 .tf-app .sales-v2-delivery-caption { flex:none; min-height:37px; margin:11px 0 0; font:400 11px/normal var(--tf-font); color:var(--tf-muted); }
 .tf-app .sales-v2-delivery-choices { display:grid; flex:none; gap:10px; }
-.tf-app .sales-v2-order-invoices > .tf-task-header { height:74px; min-height:74px; border-bottom:0; padding:17px 15px 13px; gap:11px; }
 .tf-app .sales-v2-order-invoices-scroll { flex:1; min-height:0; overflow:auto; padding:14px 18px; }
 .tf-app .sales-v2-order-invoices-context > strong { display:block; min-height:24px; font:600 16px/24px var(--tf-font); }
 .tf-app .sales-v2-order-invoices-context > small { display:block; min-height:30px; margin-top:9px; font:400 11px/normal var(--tf-font); color:var(--tf-muted); }
@@ -1628,8 +1626,6 @@
 .tf-app .sales-v2-order-invoice-event small { display:block; margin-top:3px; font:400 10px/17px var(--tf-font); color:var(--tf-muted); overflow-wrap:anywhere; }
 .tf-app .sales-v2-order-invoices-note { margin:24px 0 0; min-height:50px; font:400 10px/normal var(--tf-font); color:var(--tf-muted); }
 .tf-app .sales-v2-order-invoices-scroll > .sales-v2-record-option { margin-top:15px; }
-.tf-app .sales-v2-physical-handover > .tf-task-header { height:74px; min-height:74px; border:0; padding:17px 15px 13px; gap:11px; }
-.tf-app .sales-v2-piece-task > .tf-task-header { height:74px; min-height:74px; border:0; padding:17px 15px 13px; gap:11px; }
 .tf-app .sales-v2-piece-scroll { flex:1; min-height:0; overflow:auto; padding:0 18px 12px; }
 .tf-app .sales-v2-piece-context { min-height:82px; padding-top:17px; border-bottom:1px solid var(--tf-border); }
 .tf-app .sales-v2-piece-context > strong { display:block; min-height:23px; font:600 14px/23px var(--tf-font); }
@@ -1677,7 +1673,6 @@
 .tf-app .sales-v2-handover-lot-quantities { padding:8px 11px; font-size:11px; }
 .tf-app .sales-v2-handover-lot-quantities label { display:flex; align-items:center; gap:8px; }
 .tf-app .sales-v2-handover-lot-quantities input { width:80px; min-height:44px; }
-.tf-app .sales-v2-order-cancellation > .tf-task-header { height:74px; min-height:74px; }
 .tf-app .sales-v2-order-cancellation .sales-v2-source-context strong { min-height:23px; line-height:normal; }
 .tf-app .sales-v2-order-cancellation .sales-v2-source-context small { margin-top:4px; line-height:normal; font-weight:500; }
 .tf-app .sales-v2-order-cancellation .sales-v2-source-detail strong { min-height:23px; line-height:normal; }
@@ -1693,7 +1688,7 @@
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  background: var(--tf-background);
+  background: var(--tf-screen);
   font-family: var(--tf-font-family, Manrope, sans-serif);
   font-size: 13px;
 }
@@ -2016,13 +2011,6 @@
 .tf-app :is(.sales-v2-issued-service, .sales-v2-issued-record) {
   height: 100dvh;
   background: var(--tf-card);
-}
-.tf-app :is(.sales-v2-issued-service, .sales-v2-issued-record, .sales-v2-invoice-index, .sales-v2-collection-task) > .tf-task-header {
-  height: 74px;
-  min-height: 74px;
-  padding: 15px;
-  gap: 11px;
-  border-bottom: 0;
 }
 .tf-app :is(.sales-v2-issued-service, .sales-v2-issued-record) .sv-bill-scroll {
   padding: 14px 18px 24px;

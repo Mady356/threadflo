@@ -1,12 +1,5 @@
 /* T11–T18/T29/T30: customer property and service billing, native Manrope/Ajrakh.
    These selectors intentionally do not restyle ordinary Sales or Production. */
-.tf-app .tf-custody > .tf-task-header,
-.tf-app .sales-v2-service-checkout > .tf-task-header {
-  height: 82px;
-  min-height: 82px;
-  padding: 16px 18px;
-  gap: 10px;
-}
 .tf-app .tf-custody > .tf-task-header .tf-task-context-title h1,
 .tf-app .sales-v2-service-checkout > .tf-task-header .tf-task-context-title h1 {
   font: var(--tf-type-task);

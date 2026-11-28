@@ -63,7 +63,7 @@
 .tf-app.tf-approved .wf-items-master .tf-top h1,.tf-app.tf-approved .wf-new-master .tf-top h1{font:var(--tf-type-task)}
 .tf-app.tf-approved .wf-items-master .tf-top .tf-back,.tf-app.tf-approved .wf-new-master .tf-top .tf-back{background:var(--tf-primary-soft);border-radius:10px;width:44px;height:44px}
 .tf-app.tf-approved .wf-items-master .tf-top .tf-primary{gap:4px}
-.tf-app.tf-approved .wf-items-master .tf-body{padding:18px;background:#fff}
+.tf-app.tf-approved .wf-items-master .tf-body{padding:18px var(--tf-gutter);background:var(--tf-card)}
 .tf-app.tf-approved .wf-items-master .im-search{margin-bottom:16px}
 .tf-app.tf-approved .wf-items-master .im-directory-row{padding:10px 0;gap:15px;border:0;background:none;box-shadow:none;min-height:91px}
 .tf-app.tf-approved .wf-items-master .im-directory-row>span:nth-child(2){align-self:stretch;justify-content:center;display:flex;flex-direction:column;border-bottom:1px solid var(--tf-border);padding-bottom:10px;flex:1}
@@ -72,7 +72,7 @@
 .tf-app.tf-approved .wf-items-master .im-directory-row small{font:400 12px/17px var(--tf-font);margin-top:6px}
 .wf-master-context-link{display:block;padding:16px 0;border-bottom:1px solid var(--tf-border);font:500 14px/20px var(--tf-font)}
 .wf-master-context-link span{display:block;font:400 12px/17px var(--tf-font);color:var(--tf-muted);margin-top:8px}
-.tf-app.tf-approved .wf-new-master .tf-body{padding:16px 18px;background:white}
+.tf-app.tf-approved .wf-new-master .tf-body{padding:16px var(--tf-gutter);background:var(--tf-card)}
 .wf-design-photo{height:164px;border-radius:12px;background:var(--tf-primary-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;gap:10px}
 .wf-design-photo b{font-size:24px;color:var(--tf-muted)}
 .wf-design-photo small{font-size:11px;color:var(--tf-muted)}
@@ -87,10 +87,10 @@
   align-items: center;
   gap: 10px;
   flex: none;
-  min-height: 80px;
-  padding: 14px 16px;
+  min-height: var(--tf-task-header-height);
+  padding: 16px var(--tf-gutter) 14px 16px;
   border-bottom: 1px solid var(--tf-border);
-  background: #fff;
+  background: var(--tf-card);
 }
 .wf-task-header > button {
   border: 0;
@@ -265,7 +265,7 @@
   min-width: 90px;
 }
 .wf-master-body {
-  padding: 18px 16px 24px;
+  padding: 18px var(--tf-gutter) 24px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -841,11 +841,10 @@
 /* People masters: Figma 12347 / 12814 / 23812 / 17498. Device chrome omitted. */
 .tf-app.tf-approved .wf-people { height: 100dvh; min-height: 0; overflow: hidden; }
 .tf-app.tf-approved .wf-people > .wf-master-body { flex: 1; min-height: 0; overflow-y: auto; }
-.tf-app.tf-approved .wf-people .wf-task-header { height: 82px; }
 .tf-app.tf-approved .wf-people .wf-master-body { gap: 8px; }
 .tf-app.tf-approved .wf-people .wf-task-header > .tf-button { min-width: 68px; width: auto; }
 .tf-app.tf-approved .wf-people .wf-task-header > .tf-primary { min-width: 90px; }
-.wf-people-search { display: flex; flex: none; gap: 8px; align-items: center; height: 48px; padding: 0 12px; border: 1px solid var(--tf-border); border-radius: 12px; }
+.wf-people-search { display: flex; flex: none; gap: 8px; align-items: center; height: var(--tf-search-height); padding: 0 12px; border: 1px solid var(--tf-border); border-radius: 12px; }
 .wf-people-search input { width: 100%; min-width: 0; border: 0; background: transparent; padding: 0; font: 400 13px/20px var(--tf-font); color: var(--tf-ink); }
 .wf-people-search input::placeholder { color: var(--tf-muted); }
 .wf-people-identity { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 0 16px; }
@@ -864,7 +863,6 @@
 .tf-app.tf-approved .wf-people-record strong { font: 500 14px/21px var(--tf-font); overflow-wrap: anywhere; }
 .wf-people-record small { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
 .wf-people-form { flex: 1; overflow: auto; min-height: 0; gap: 16px; }
-.tf-app.tf-approved dialog.pr-flow-page:has(> .wf-people-form) > .wf-task-header { min-height: 82px; height: 82px; }
 .wf-people-form.wf-master-form label { font: 500 12px/20px var(--tf-font); }
 .wf-people-form.wf-master-form input,.wf-people-form.wf-master-form select { font: 400 14px/21px var(--tf-font); }
 .wf-customer-tax > summary { min-height: 44px; display: flex; align-items: center; color: var(--tf-muted); font: 400 12px/20px var(--tf-font); cursor: pointer; }
