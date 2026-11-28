@@ -617,10 +617,10 @@ let browser;
   await returnNote.getByLabel("Return item note", { exact: true }).fill("Check stitching before display");
   await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
   await page.screenshot({ path: out + "/return-item-note-390.png" });
-  await expect(returnNote.getByLabel('Return item note', {exact:true})).toHaveCSS('font-size','13px');
+  await expect(returnNote.getByLabel('Return item note', {exact:true})).toHaveCSS('font-size','14px');
   await expect(returnNote.getByLabel('Return item note', {exact:true})).toHaveCSS('font-weight','500');
-  await expect(returnNote.getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('font-size','11px');
-  await expect(returnNote.getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('color','rgb(104, 95, 109)');
+  await expect(returnNote.getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('min-height','44px');
+  await expect(returnNote.getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('background-color','rgb(226, 231, 239)');
   await returnNote.getByRole("button", { name: "Save note", exact: true }).click();
   await page.getByRole("button", { name: "Edit note", exact: true }).click();
   await expect(returnNote.getByLabel("Return item note", { exact: true })).toHaveValue("Check stitching before display");
@@ -650,11 +650,12 @@ let browser;
     .getByRole("button", { name: "Review return", exact: true })
     .click();
   await page
-    .getByRole("heading", { name: "Confirm return?", exact: true })
+    .getByRole("heading", { name: "Review return", exact: true })
     .waitFor();
+  await expect(page.locator(".purchase-return-review-total")).toContainText("3 pcs");
   await page.screenshot({ path: out + "/return-review-390.png" });
   await page
-    .getByRole("button", { name: "Confirm return · 3 pcs", exact: true })
+    .getByRole("button", { name: "Confirm return", exact: true })
     .click();
   await expect(
     page.locator('.purchase-return-workspace [role="alert"]'),
@@ -668,14 +669,33 @@ let browser;
   );
   await page.reload();
   await page
-    .getByRole("heading", { name: "Confirm return?", exact: true })
+    .getByRole("heading", { name: "Review return", exact: true })
     .waitFor();
   await page
     .getByRole("button", { name: "Check / retry saved return", exact: true })
     .click();
-  await page
-    .getByRole("heading", { name: "Purchase return recorded", exact: true })
-    .waitFor();
+  const generated = page.getByRole("dialog",{name:"Return document"});
+  await expect(generated.locator("canvas")).toBeVisible({timeout:60000});
+  await page.screenshot({path:out+"/return-document-three.png"});
+  const previewUrl=await generated.getByRole("link",{name:"Open original PDF"}).getAttribute("href");
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>true});
+    Object.defineProperty(navigator,"share",{configurable:true,value:async ({files})=>{
+      window.returnHandoff=await Promise.all(files.map(async file=>({name:file.name,bytes:[...new Uint8Array(await file.arrayBuffer())]})));
+    }});
+  });
+  await generated.getByRole("button",{name:"Share return",exact:true}).click();
+  const sharePreview=generated.getByRole("dialog",{name:"Share return",exact:true});
+  await expect(sharePreview.getByRole("link")).toHaveAttribute("href",previewUrl);
+  await expect.poll(()=>page.evaluate(()=>window.returnHandoff?.length)).toBe(1);
+  const identical=await page.evaluate(async url=>{
+    const actual=new Uint8Array(await (await fetch(url)).arrayBuffer()), sent=window.returnHandoff[0].bytes;
+    return actual.length===sent.length && actual.every((value,index)=>value===sent[index]);
+  },previewUrl);
+  assert(identical,"Native share handoff must receive the exact previewed PDF bytes");
+  await sharePreview.screenshot({path:out+"/return-share-document-sheet.png"});
+  await sharePreview.getByRole("button",{name:"Back to return",exact:true}).click();
+  await generated.getByRole("button",{name:"Done",exact:true}).click();
   assert.equal(returnCalls, 2);
   await page.screenshot({ path: out + "/return-recorded-390.png" });
   await page

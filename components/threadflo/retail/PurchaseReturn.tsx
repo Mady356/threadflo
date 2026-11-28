@@ -29,6 +29,7 @@ import "./purchase-receiving.css";
 import "./purchase-return.css";
 import { AmountCorrection } from "./AmountCorrection";
 import { SupplierCreditNote, SupplierCreditNoteView } from "./SupplierCreditNote";
+import { PurchaseReturnReason } from "./PurchaseReturnReason";
 import { PurchaseLinkedShare } from "./PurchaseLinkedShare";
 
 const Scanner = dynamic(() =>
@@ -429,7 +430,7 @@ function PurchaseReturnFlow() {
       sessionStorage.removeItem(draftKey);
       setMode("recorded");
       router.replace(
-        `/purchase/purchase-returns?purchase=${purchase}&event=${request.id}`,
+        `/purchase/purchase-returns?purchase=${purchase}&event=${request.id}&view=document`,
       );
     } catch (failure) {
       setError(
@@ -454,6 +455,7 @@ function PurchaseReturnFlow() {
       if (current.status === "committed") {
         setResult(current.response);
         setMode("recorded");
+        router.replace(`/purchase/purchase-returns?purchase=${purchase}&event=${intent.id}&view=document`);
         localStorage.removeItem(cache);
         sessionStorage.removeItem(draftKey);
         setError("");
@@ -523,6 +525,8 @@ function PurchaseReturnFlow() {
       : selectedItems.length === 1
         ? `${selectedUnitSummary} selected · source ${plan?.reference || plan?.invoice || ""}`
         : `${selectedUnitSummary} · ${selectedItems.length} items · original ${plan?.reference || plan?.invoice || ""}`;
+  const showDocument = recorded && params.get("view") === "document" && Boolean(eventId || result?.id);
+  const notedItem = plan?.items.find(item => item.id === noteItem);
   const context = plan
     ? `${plan.invoice} · ${mode === "review" ? "original invoice stays unchanged" : plan.supplier}`
     : "Original purchase";
@@ -625,10 +629,10 @@ function PurchaseReturnFlow() {
             : mode === "return"
               ? "Return goods"
               : mode === "review"
-                ? "Confirm return?"
+                ? "Review return"
                 : "Purchase return recorded"
         }
-        context={context}
+        context={mode === "review" ? undefined : context}
         onBack={() => {
           if (busy) return;
           if (mode === "review") setMode("return");
@@ -878,6 +882,7 @@ function PurchaseReturnFlow() {
                         Add location
                       </InlineAddAction>
                     </div>
+                    {notes[item.id] && <p className="purchase-return-saved-note">{notes[item.id]}</p>}
                     <div className="purchase-return-item-actions">
                       <Button
                         variant="navigation"
@@ -940,128 +945,54 @@ function PurchaseReturnFlow() {
             {validationIssue ? <p role="alert">{validationIssue}</p> : null}
           </>
         ) : null}
-        {plan && (mode === "review" || recorded) ? (
+        {plan && mode === "review" && (
+          <section className="purchase-return-review-v3">
+            <header><strong>{plan.supplier}</strong><small>{[plan.invoice,plan.reference].filter(Boolean).join(" · ")}</small></header>
+            {selectedItems.map(item => {
+              const parts=lines.filter(line => line.itemId === item.id);
+              const base=parts.reduce((sum,line)=>sum+line.value.base,0);
+              const count=parts.reduce((sum,line)=>sum+line.quantity,0);
+              return <section className="purchase-return-review-item" key={item.id}>
+                <div><span>{item.supplierCode || item.code || item.name}</span><span>{returnMoney(base)}</span></div>
+                <small>{[item.name,item.colour,item.size,returnQuantity(count,item.unit)].filter(Boolean).join(" · ")}</small>
+                {parts.map(part=><small key={part.operationId}>{plan.locations.find(loc=>loc.id===part.location)?.name || "Location unavailable"} · {returnQuantity(part.quantity,item.unit)}</small>)}
+                {parts.find(part=>part.note)?.note && <small>{parts.find(part=>part.note)?.note}</small>}
+              </section>;
+            })}
+            <div className="purchase-review-reason"><small>Reason</small><span>{intent?.reason || reason}</span></div>
+            {([["base","Base value"],["cgst","CGST"],["sgst","SGST"],["igst","IGST"],["other","Original rounding / adjustments"]] as const).map(([key,label])=>{
+              const amount=lines.reduce((sum,line)=>sum+line.value[key],0);
+              return (key==="base" || Math.abs(amount)>0.001) && <div className="purchase-financial-row" key={key}><span>{label}</span><span>{returnMoney(amount)}</span></div>;
+            })}
+            <p>{selectedUnitSummary} will leave stock on confirmation.</p>
+          </section>
+        )}
+        {plan && recorded ? (
           <>
             <section className="purchase-return-summary">
-              {recorded ? (
-                <>
-                  <strong>{plan.supplier}</strong>
-                  <small>
-                    {dateLabel(intent?.date || accountingToday())} · original{" "}
-                    {plan.invoice}
-                  </small>
-                </>
-              ) : (
-                <strong>
-                  {selectedItems.length === 1
-                    ? [selectedItems[0].name, [selectedItems[0].colour, selectedItems[0].size].filter(Boolean).join(" / ")].filter(Boolean).join(" · ")
-                    : `${selectedItems.length} items · ${selectedUnitSummary}`}
-                </strong>
-              )}
+              <strong>{plan.supplier}</strong>
+              <small>{dateLabel(intent?.date || accountingToday())} · original {plan.invoice}</small>
               {[...new Set(lines.map((line) => line.itemId))].map((itemId) => {
                 const item = plan.items.find((row) => row.id === itemId),
                   parts = lines.filter((line) => line.itemId === itemId),
                   count = parts.reduce((sum, line) => sum + line.quantity, 0);
                 return (
                   <div key={itemId}>
-                    {recorded ? (
-                      <div className="purchase-financial-row">
-                        <span>
-                          {[
-                            item?.name,
-                            [item?.colour, item?.size]
-                              .filter(Boolean)
-                              .join(" / "),
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
-                        <span>
-                          {returnQuantity(count, item?.unit || "pcs")}
-                        </span>
-                      </div>
-                    ) : null}
-                    <small>
-                      {[
-                        recorded
-                          ? ""
-                          : [
-                              ...(selectedItems.length === 1 ? [] : [item?.name,
-                                [item?.colour, item?.size].filter(Boolean).join(" / ")]),
-                              returnQuantity(count, item?.unit || "pcs"),
-                            ]
-                              .filter(Boolean)
-                              .join(" · "),
-                        ...parts.map(
-                          (line) =>
-                            `${plan.locations.find((location) => location.id === line.location)?.name || "Location unavailable"}${!recorded && parts.length === 1 ? "" : ` ${line.quantity}`}`,
-                        ),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </small>
+                    <div className="purchase-financial-row">
+                      <span>{[item?.name, [item?.colour, item?.size].filter(Boolean).join(" / ")].filter(Boolean).join(" · ")}</span>
+                      <span>{returnQuantity(count, item?.unit || "pcs")}</span>
+                    </div>
+                    <small>{parts.map(line => `${plan.locations.find(location => location.id===line.location)?.name || "Location unavailable"} ${line.quantity}`).join(" · ")}</small>
                     {parts.find((line) => line.note)?.note ? (
                       <><br /><small>{parts.find((line) => line.note)?.note}</small></>
                     ) : null}
                   </div>
                 );
               })}
-              {recorded ? (
-                <>
-                  <div className="purchase-financial-row">
-                    <span>Original invoice</span>
-                    <span>{returnMoney(plan.total)}</span>
-                  </div>
-                  <div className="purchase-financial-row">
-                    <span>Return value</span>
-                    <span>{returnMoney(total)}</span>
-                  </div>
-                  <div className="purchase-financial-row">
-                    <span>Original purchase</span>
-                    <span>{plan.reference || plan.invoice}</span>
-                  </div>
-                </>
-              ) : (
-                (["base", "cgst", "sgst", "igst", "other", "total"] as const)
-                  .map((key) => ({
-                    key,
-                    value: lines.reduce(
-                      (sum, line) => sum + line.value[key],
-                      0,
-                    ),
-                  }))
-                  .filter(
-                    (row) =>
-                      row.key === "base" ||
-                      row.key === "total" ||
-                      Math.abs(row.value) > 0.001,
-                  )
-                  .map((row) => (
-                    <div className="purchase-financial-row" key={row.key}>
-                      <span>
-                        {
-                          {
-                            base: "Base value",
-                            cgst: "CGST",
-                            sgst: "SGST",
-                            igst: "IGST",
-                            other: "Original rounding / adjustments",
-                            total: "Return value",
-                          }[row.key]
-                        }
-                      </span>
-                      <span>{returnMoney(row.value)}</span>
-                    </div>
-                  ))
-              )}
+              <div className="purchase-financial-row"><span>Original invoice</span><span>{returnMoney(plan.total)}</span></div>
+              <div className="purchase-financial-row"><span>Return value</span><span>{returnMoney(total)}</span></div>
+              <div className="purchase-financial-row"><span>Original purchase</span><span>{plan.reference || plan.invoice}</span></div>
             </section>
-            {!recorded ? (
-              <p>
-                {lines.map(line => `${plan.locations.find(location => location.id === line.location)?.name || "Location unavailable"} −${returnQuantity(line.quantity, plan.items.find(item => item.id === line.itemId)?.unit || "units")}`).join(", ")} on confirmation. The original invoice remains unchanged. Supplier credit note is
-                tracked separately.
-              </p>
-            ) : (
-              <>
                 <div className="purchase-financial-row">
                   <span>Accounting</span>
                   <span>
@@ -1097,8 +1028,6 @@ function PurchaseReturnFlow() {
                   <span>History &amp; linked records</span>
                   <span>Open</span>
                 </ActionLink>
-              </>
-            )}
           </>
         ) : null}
       </div>
@@ -1118,21 +1047,24 @@ function PurchaseReturnFlow() {
         </PrimaryActionBar>
       ) : mode === "review" ? (
         <PrimaryActionBar flow>
+          <div className="purchase-return-review-total"><span>{selectedUnitSummary}</span><strong>{returnMoney(total)}</strong></div>
           <Button
             variant="primary"
             loading={busy}
-            disabled={!lines.length}
+            disabled={!lines.length || busy}
             onClick={() => void record()}
           >
             {intent
               ? "Check / retry saved return"
-              : `Confirm return · ${selectedUnitSummary}`}
+              : "Confirm return"}
           </Button>
+          <Button disabled={busy || Boolean(intent)} onClick={()=>setMode("return")}>Back to return</Button>
         </PrimaryActionBar>
       ) : null}
       {recorded ? (
         <>
           <PrimaryActionBar flow>
+            <Button onClick={()=>router.push(`/purchase/purchase-returns?purchase=${purchase}&event=${eventId || result.id}&view=document`)}>View return document</Button>
             <Button variant="primary" onClick={() => setShareOpen(true)}>
               Share return record
             </Button>
@@ -1160,6 +1092,10 @@ function PurchaseReturnFlow() {
       {creditView && linked && plan ? (
         <SupplierCreditNoteView purchaseId={purchase} note={linked} invoice={plan.invoice} supplier={plan.supplier} expected={total} onClose={() => setCreditView(false)} />
       ) : null}
+      {showDocument && (
+        <PurchaseLinkedShare key={eventId || result.id} documentPreview purchaseId={purchase} recordId={eventId || result.id} kind="return"
+          onClose={()=>router.replace(`/purchase/purchase-returns?purchase=${purchase}&event=${eventId || result.id}`)} />
+      )}
       {shareOpen ? (
         <PurchaseLinkedShare
           purchaseId={purchase}
@@ -1170,12 +1106,8 @@ function PurchaseReturnFlow() {
       ) : null}
       {noteItem ? (
         <div className="purchase-return-note-overlay" data-figma-node="2387:9427">
-        <Sheet compact title="Item note" onClose={() => setNoteItem(null)} headerAction={<IconButton icon="return-close" label="Close note" onClick={() => setNoteItem(null)} />}>
-          <small>
-            {plan?.items.find((item) => item.id === noteItem)?.name} · Supplier article{" "}
-            {plan?.items.find((item) => item.id === noteItem)?.supplierCode || "Not set"}
-          </small>
-          <EditableField label="Note">
+        <Sheet compact title="Item note" onClose={() => setNoteItem(null)} headerAction={<span aria-hidden="true" />}>
+          <EditableField label={`${notedItem?.supplierCode || notedItem?.code || notedItem?.name || "Item"} · item note`}>
             <textarea
               aria-label="Return item note"
               rows={1}
@@ -1190,7 +1122,7 @@ function PurchaseReturnFlow() {
           }}>
             Save note
           </Button>
-          <Button variant="navigation" onClick={() => setNoteItem(null)}>
+          <Button onClick={() => setNoteItem(null)}>
             Cancel
           </Button>
         </Sheet>
@@ -1243,11 +1175,8 @@ function PurchaseReturnFlow() {
           }}
         />
       ) : null}
-      {reasonOpen ? <div className="purchase-return-reason-overlay" data-figma-node="2389:7103"><Sheet compact title="Return reason" headerAction={<span aria-hidden="true" />} onClose={() => setReasonOpen(false)}>
-        {["Incorrect goods", "Damaged goods"].map(value => <Button key={value} variant={reason === value ? "primary" : undefined} onClick={() => { setReason(value); setReasonOpen(false); }}>{value}</Button>)}
-        <details><summary>More reasons</summary>{["Short length", "Sent more than ordered", "Other"].map(value => <Button key={value} onClick={() => { setReason(value); setReasonOpen(false); }}>{value}</Button>)}</details>
-        <Button onClick={() => setReasonOpen(false)}>Cancel</Button>
-      </Sheet></div> : null}
+      {reasonOpen && <PurchaseReturnReason value={reason} onSave={value => {setReason(value);setReasonOpen(false);}} onClose={()=>setReasonOpen(false)} />}
+
     </section>
   );
 }

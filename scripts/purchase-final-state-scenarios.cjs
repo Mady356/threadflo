@@ -20,21 +20,29 @@ exports.returnDraftStates = async ({ page, out, plan, main, showroom }) => {
   const reasons = page.getByRole("dialog", { name: "Return reason", exact: true });
   await expect(reasons.getByRole("button", { name: "Incorrect goods", exact: true })).toBeVisible();
   await expect(reasons.getByRole("button", { name: "Damaged goods", exact: true })).toBeVisible();
-  for (const value of ["Short length", "Sent more than ordered", "Other"]) {
-    await expect(reasons.getByRole("button", { name: value, exact: true })).not.toBeVisible();
-  }
-  await capture(page, out, "2389:7103", ["The approved reason sheet offers Incorrect goods and Damaged goods; existing additional reasons remain under More reasons.", "Cancel preserves the current reason and submits no financial transaction."]);
-  await reasons.getByText("More reasons", { exact: true }).click();
-  for (const value of ["Short length", "Sent more than ordered", "Other"]) {
-    await expect(reasons.getByRole("button", { name: value, exact: true })).toBeVisible();
-  }
-  await page.screenshot({ path: out + "/return-more-reasons-390.png" });
-  await reasons.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Return reason", exact: true })).toContainText("Incorrect goods");
-  for (const value of ["Damaged goods", "Short length", "Sent more than ordered", "Other", "Incorrect goods"]) {
-    await page.getByRole("button", { name: "Return reason", exact: true }).click();
-    if (!["Incorrect goods", "Damaged goods"].includes(value)) await reasons.getByText("More reasons", { exact: true }).click();
-    await reasons.getByRole("button", { name: value, exact: true }).click();
+  const reasonField = page.getByRole("button", {name:"Return reason",exact:true});
+  const custom = reasons.getByRole("button",{name:"Other reason",exact:true});
+  await expect(custom).toBeVisible();
+  await capture(page,out,"2389:7103",["Incorrect goods, Damaged goods, Other reason and Cancel are available."]);
+  await reasons.screenshot({path:out+"/return-reason-sheet.png"});
+  await custom.click();
+  await expect(reasons.getByRole("button",{name:"Use reason"})).toBeDisabled();
+  await reasons.getByLabel("Reason",{exact:true}).fill("Order cancelled");
+  await reasons.getByLabel("Reason",{exact:true}).blur();
+  await reasons.screenshot({path:out+"/return-custom-reason-sheet.png"});
+  await reasons.getByRole("button",{name:"Cancel",exact:true}).click();
+  await expect(reasonField).toContainText("Incorrect goods");
+  for (const value of ["Damaged goods", "Short length", "Sent more than ordered", "Other", "Order cancelled", "Incorrect goods"]) {
+    await reasonField.click();
+    if (["Incorrect goods", "Damaged goods"].includes(value)) {
+      await reasons.getByRole("button",{name:value,exact:true}).click();
+    } else {
+      await custom.click();
+      const input=reasons.getByLabel("Reason",{exact:true});
+      if (value !== "Order cancelled") await expect(reasons.locator("datalist").locator(`option[value="${value}"]`).first()).toHaveCount(1);
+      await input.fill(value);
+      await reasons.getByRole("button",{name:"Use reason"}).click();
+    }
     await expect(reasons).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Return reason", exact: true })).toContainText(value);
     await expect.poll(() => page.evaluate(value => Object.entries(sessionStorage).filter(([key]) => key.startsWith("threadflo:purchase-return:")).some(([, raw]) => { try { return JSON.parse(raw).reason === value; } catch { return false; } }), value)).toBe(true);
@@ -61,15 +69,28 @@ exports.returnDraftStates = async ({ page, out, plan, main, showroom }) => {
     await card(name).getByRole("button", { name: /^(\+ Add note|Edit note)$/ }).click();
     const sheet = page.getByRole("dialog", { name: "Item note", exact: true });
     await expect(sheet.getByLabel("Return item note")).toBeEditable();
-    await sheet.getByLabel("Return item note").fill("Check this returned item");
+    await sheet.getByLabel("Return item note").fill("Packaging torn");
+    await sheet.getByLabel("Return item note").blur();
+    await sheet.screenshot({path:out+"/note-sheet-"+node.replace(":","-")+".png"});
     await capture(page, out, node, ["The note sheet retains the exact selected item/location context.", "The staged note is editable; Cancel returns without saving."]);
     await sheet.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(sheet).toHaveCount(0);
+    await card(name).getByRole("button",{name:"+ Add note",exact:true}).click();
+    await sheet.getByLabel("Return item note").fill("Packaging torn");
+    await sheet.getByRole("button",{name:"Save note",exact:true}).click();
+    await expect(card(name).getByText("Packaging torn",{exact:true})).toBeVisible();
+    await page.screenshot({path:out+"/note-saved-"+node.replace(":","-")+".png"});
+    await card(name).getByRole("button",{name:"Edit note",exact:true}).click();
+    await sheet.getByLabel("Return item note").fill("");
+    await sheet.getByRole("button",{name:"Save note",exact:true}).click();
   }
   await add(0);
+  await expect(page.getByLabel("Return Cotton kurta Navy M",{exact:true})).toHaveValue("1");
+  await note("Cotton kurta","2879:19750");
   await page.getByLabel("Return Cotton kurta Navy M", { exact: true }).fill("2");
+  await note("Cotton kurta","2873:92437");
   await page.getByRole("button", { name: "Review return", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Confirm return · 2 pcs", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Confirm return", exact: true })).toBeEnabled();
   await capture(page, out, "2387:9714", ["One selected Cotton item reviews exactly two eligible pieces.", "Review has an explicit confirmation; Back retains selection without posting."]);
   await back();
   await card("Cotton kurta").getByRole("button", { name: "Add location", exact: true }).click();
@@ -88,7 +109,7 @@ exports.returnDraftStates = async ({ page, out, plan, main, showroom }) => {
   await capture(page, out, "2387:9373", ["Selecting Kids shirt adds only that eligible source item.", "Cotton remains unselected and total quantity is one."]);
   await note("Kids shirt", "2387:9486");
   await page.getByRole("button", { name: "Review return", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Confirm return · 1 pc", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Confirm return", exact: true })).toBeEnabled();
   await capture(page, out, "2387:9786", ["Review contains exactly one Kids shirt piece.", "Back returns to the retained Kids-only selection."]);
   await back();
   await add(0);

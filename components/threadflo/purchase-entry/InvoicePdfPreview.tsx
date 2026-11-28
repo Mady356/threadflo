@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-export default function InvoicePdfPreview({ src }: { src: string }) {
+export default function InvoicePdfPreview({ src, label = "Invoice PDF" }: { src: string; label?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState("Loading invoice preview…");
   const [pageNumber,setPageNumber]=useState(1),[pageCount,setPageCount]=useState(1);
@@ -62,7 +62,7 @@ export default function InvoicePdfPreview({ src }: { src: string }) {
     <>
       <canvas
         ref={canvas}
-        aria-label={`Invoice PDF page ${pageNumber}`}
+        aria-label={`${label} page ${pageNumber}`}
         hidden={Boolean(status)}
         style={status ? {display:'none'} : undefined}
       />

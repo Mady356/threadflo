@@ -370,6 +370,8 @@ export async function GET(request: Request) {
           supplier: String(document.h.supplier_name || "Supplier"),
           supplierId: String(document.h.party || ""),
           invoice: String(document.h.bill_no || ""),
+          reference: String(document.h.vchr || ""),
+          buyerName: String(document.h.buyer_name || ""),
           date: String(document.h.date),
           total: Number(p.data.total),
           sourceUrl: document.sourceUrl,

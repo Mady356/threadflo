@@ -490,7 +490,7 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await page
       .getByRole("button", { name: "Review return", exact: true })
       .click();
-    await expect(page.getByRole("heading", {name: "Confirm return?", exact:true})).toBeVisible();
+    await expect(page.getByRole("heading", {name: "Review return", exact:true})).toBeVisible();
     assert.equal(writes.filter((row) => row.kind === "return").length, 0);
     const review = page.locator(".purchase-return-workspace");
     await expect(review.getByText("CGST", {exact:true})).toBeVisible();
@@ -504,11 +504,12 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       .getByRole("button", { name: "Review return", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Confirm return · 2 pcs", exact: true })
+      .getByRole("button", { name: "Confirm return", exact: true })
       .click();
-    await expect(
-      page.getByRole("heading", { name: "Purchase return recorded", exact: true }),
-    ).toBeVisible();
+    const generated=page.getByRole("dialog",{name:"Return document"});
+    await expect(generated.locator("canvas")).toBeVisible({timeout:60000});
+    await generated.getByRole("button",{name:"Done",exact:true}).click();
+    await expect(page.getByRole("heading",{name:"Purchase return recorded",exact:true})).toBeVisible();
     assert.equal(writes.filter((row) => row.kind === "return").length, 1);
     await page.goto(base + "/production?section=transfer");
     await expect(page.getByRole("region", {name:"Active transfers"})).toBeVisible();

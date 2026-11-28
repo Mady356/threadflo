@@ -49,11 +49,6 @@
   color: var(--tf-muted);
   font: 400 12px/17px var(--tf-font);
 }
-.tf-app.tf-approved .purchase-return-note-overlay .tf-sheet {
-  height: min(314px, calc(100dvh - 16px));
-  padding-top: 20px;
-  gap: 10px;
-}
 .tf-app.tf-approved .purchase-return-note-overlay > .tf-overlay {
   background: transparent;
 }
@@ -72,66 +67,7 @@
   z-index: 99;
   pointer-events: none;
 }
-.tf-app.tf-approved .purchase-return-note-overlay .tf-sheet-compact .tf-sheet-head {
-  position: relative;
-  height: 29px;
-  min-height: 29px;
-}
-.purchase-return-note-overlay .tf-sheet-head > .tf-icon-action {
-  position: absolute;
-  top: 50%;
-  right: 0;
-  transform: translateY(-50%);
-}
-.purchase-return-note-overlay .tf-sheet-head > .tf-icon-action > img {
-  display: none;
-}
-.purchase-return-note-overlay .tf-sheet-head > .tf-icon-action::before {
-  content: "×";
-  color: var(--tf-muted);
-  font: 400 21px/29px var(--tf-font);
-}
-.purchase-return-note-overlay .tf-sheet > small {
-  color: var(--tf-muted);
-  font: 400 11px/15px var(--tf-font);
-}
-.tf-app.tf-approved .purchase-return-note-overlay .tf-sheet-compact .tf-sheet-head h2 {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 25px;
-}
-.tf-app .purchase-return-note-overlay .tf-editable-field {
-  min-height: 58px;
-  padding: 10px;
-  gap: 4px;
-}
-.tf-app .purchase-return-note-overlay .tf-editable-field > span {
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 15px;
-}
-.tf-app .purchase-return-note-overlay .tf-editable-field > textarea {
-  width: 100%;
-  min-width: 0;
-  min-height: 18px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--tf-ink);
-  font: 500 13px/18px var(--tf-font);
-  resize: none;
-}
-.tf-app .purchase-return-note-overlay .tf-sheet > .tf-action-navigation {
-  justify-content: flex-start;
-  text-align: left;
-  color: var(--tf-muted);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 15px;
-  align-items: flex-start;
-  padding: 0;
-  border: 0;
-}
+
 .purchase-return-summary {
   display: flex;
   flex-direction: column;
@@ -453,3 +389,37 @@
 .purchase-picker-article small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
 .purchase-matching-article .purchase-picker-row { flex-direction: row-reverse; justify-content: space-between; }
 .purchase-matching-article .purchase-picker-circle { width: 14px; height: 14px; margin-right: 2px; }
+
+.purchase-return-content:has(> .purchase-return-review-v3) { background: var(--tf-card); border-radius: 0; padding: 12px var(--tf-gutter); }
+.purchase-return-review-v3 > header, .purchase-review-reason, .purchase-return-review-item { display: grid; gap: 4px; padding: 10px 0; }
+.purchase-return-review-v3 > header { padding-top: 0; }
+.purchase-return-review-item { border-bottom: 1px solid var(--tf-border); }
+.purchase-return-review-item > div, .purchase-return-review-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.purchase-return-review-v3 :is(strong,span) { font: var(--tf-type-item); }
+.purchase-return-review-v3 small, .purchase-return-review-v3 > p { font: var(--tf-type-support); color: var(--tf-muted); }
+.purchase-return-review-v3 .purchase-financial-row { min-height: 35px; border: 0; padding: 6px 0; }
+.purchase-return-review-total { width: 100%; font: var(--tf-type-item); }
+.purchase-return-document { height: 100dvh; }
+.purchase-document-pages { flex: 1; min-height: 0; overflow: auto; padding: 18px var(--tf-gutter); background: var(--tf-card); }
+.purchase-document-pages canvas { display: block; width: 100%; height: auto; border: 1px solid var(--tf-border); }
+.purchase-document-pages .pe-pdf-original { font: var(--tf-type-support); }
+
+.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet.tf-sheet-compact {
+  display: grid; align-content: start; gap: 12px; width: min(350px, calc(100% - 32px)); height: auto;
+  border: 0; border-radius: 0; padding: 20px; background: var(--tf-card); overflow-y: auto;
+}
+.tf-app.tf-approved .purchase-return-reason-overlay[data-figma-node="2873:92431"] .tf-sheet.tf-sheet-compact { gap: 8px; }
+.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet-compact .tf-sheet-head { height: 23px; min-height: 23px; padding: 0; }
+.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet-head h2 { font: 600 16px/23px var(--tf-font); }
+.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet > .tf-button { width: 100%; min-height: 44px; height: 44px; }
+.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet > .tf-primary { min-height: 48px; height: 48px; }
+.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-editable-field { display: grid; grid-template-columns: 1fr; gap: 3px; align-content: center; min-height: 59px; height: 59px; padding: 8px 12px; margin: 0; }
+.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-editable-field > :is(input, textarea) {
+  width: 100%; min-height: 20px; height: 20px; border: 0; border-radius: 0; padding: 0; resize: none; font: var(--tf-type-item); color: var(--tf-ink);
+}
+
+.tf-app.tf-approved .purchase-return-share-sheet.tf-sheet.tf-sheet-compact {
+  width: min(350px, calc(100% - 32px)); padding: 20px; gap: 12px; border: 1px solid var(--tf-border); border-radius: 20px; background: var(--tf-card);
+}
+.purchase-return-share-sheet a { overflow-wrap: anywhere; color: var(--tf-ink); font: var(--tf-type-item); }
+.purchase-return-share-sheet p { margin: 0; color: var(--tf-muted); font: var(--tf-type-body); }
