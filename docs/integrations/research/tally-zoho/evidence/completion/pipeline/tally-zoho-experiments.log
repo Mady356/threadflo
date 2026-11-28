@@ -1,0 +1,6 @@
+PASS EP01 Partial later scans cannot contaminate complete experiment balances, membership, state or history
+PASS EP02 Missing or nonnumeric native balances are insufficient evidence rather than zero
+PASS EP03 Completed single-record detail does not silently replace the selected full-scan summary evidence
+PASS EP04 Unavailable datasets expose empty source pins and no false supported result
+PASS EP05 Missing job references remain separate and reused order text cannot join different job workers
+5/5 experiment evidence checks PASS

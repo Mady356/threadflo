@@ -1,0 +1,19 @@
+PASS TZ01 Contract kit: Tally (local connector) and every Zoho data-centre adapter
+PASS TZ02 Tally connect and full collection preserves native nested allocations, identifiers and decimals
+PASS TZ03 Business, device and company identity fencing; multiple Tally accounts stay separate
+PASS TZ04 Asynchronous Bridge reads: pending, crash/resume, idempotent tasks
+PASS TZ05 Accounting write tasks and request injection are refused before any device
+PASS TZ06 Oversized, malformed and line-error replies; device offline
+PASS TZ07 Source changes during a scan are detected; edits, deletions and backdating are evidence
+PASS TZ08 Zoho connect: data-centre and organization isolation; write-capable grants refused
+PASS TZ09 Zoho collection: pagination, rate limits, retries, expired credentials, ranges
+PASS TZ10 Zoho partial vs detail records, edits and voids
+PASS TZ11 Original and provider-generated documents keep exact bytes and checksums
+PASS TZ12 Sensitive fields masked in views, comparisons and exports
+PASS TZ13 Research experiments E01–E10 (synthetic fixtures)
+PASS TZ14 No operational writes; host client reuses only pure Bridge code
+PASS TZ15 Tally cursors cannot relay another tenant or relabel Bridge work
+PASS TZ17 Zoho documented shapes, grant-preserving refresh, revocation and conservative ID masking
+PASS TZ16 Bridge-owned SQL queue and authorized device transport
+
+17/17 passed

@@ -1,0 +1,6 @@
+PASS OP01 Payload-identical later imports retain each changed attribution/API/source context without inventing content versions
+PASS OP02 Different provenance within one run survives while exact repeated observations deduplicate
+PASS OP03 Observation metadata is immutable and remains tenant-scoped
+PASS OP04 Explorer exposes captured observation context with sensitive provenance masked
+PASS OP05 Historical comparisons remain pinned to their original content versions after later content and context changes
+5/5 observation provenance checks PASS

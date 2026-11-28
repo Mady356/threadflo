@@ -1,0 +1,5 @@
+PASS TC01 Validation freezes a blank as-of date in worker-sealed credentials across a date rollover
+PASS TC02 Stable child scans complete only after bounded collection and verification passes without duplicate versions
+PASS TC03 A changed child with unchanged parent fingerprints marks the scan incomplete and preserves complete evidence
+PASS TC04 An old parent cursor without a consistency baseline cannot silently complete
+4/4 Tally consistency checks PASS

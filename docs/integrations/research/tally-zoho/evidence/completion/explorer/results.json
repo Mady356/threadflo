@@ -1,0 +1,824 @@
+{
+  "synthetic": true,
+  "liveVerified": 0,
+  "standardSeparateWorker": true,
+  "providerConnectionsPreseeded": false,
+  "browserPlugin": "not available",
+  "browser": "installed Chrome via Playwright",
+  "base": "http://localhost:50334",
+  "viewports": [
+    "1600x1100",
+    "390x844"
+  ],
+  "providers": [
+    {
+      "provider": "synthetic.storefront",
+      "run": {
+        "id": "a0368fae-afbc-4032-b630-a6270f0a28bf",
+        "dataset_id": "b5347fca-981a-470e-92be-b9eeeed1271a",
+        "dataset_key": "orders",
+        "connection_id": "b0e70a3a-ef25-4165-a4e6-d213fc9c8d21",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 1,
+        "retrieved_count": 120,
+        "distinct_count": 120,
+        "expected_count": 120,
+        "pages": 3,
+        "versions_created": 120,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:02:33.496Z",
+        "started_at": "2026-11-28T01:02:34.193Z",
+        "finished_at": "2026-11-28T01:02:34.717Z",
+        "heartbeat_at": "2026-11-28T01:02:34.710Z",
+        "observedStates": [
+          "queued",
+          "running",
+          "completed"
+        ]
+      },
+      "dataset": "b5347fca-981a-470e-92be-b9eeeed1271a",
+      "records": 120,
+      "nativeRecordInspected": true,
+      "profileInspected": true,
+      "unchangedRun": {
+        "id": "035c76f2-4a57-457a-80a6-a400fa03f3cc",
+        "dataset_id": "b5347fca-981a-470e-92be-b9eeeed1271a",
+        "dataset_key": "orders",
+        "connection_id": "b0e70a3a-ef25-4165-a4e6-d213fc9c8d21",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 1,
+        "retrieved_count": 120,
+        "distinct_count": 120,
+        "expected_count": 120,
+        "pages": 3,
+        "versions_created": 0,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:02:35.845Z",
+        "started_at": "2026-11-28T01:02:36.732Z",
+        "finished_at": "2026-11-28T01:02:37.251Z",
+        "heartbeat_at": "2026-11-28T01:02:37.245Z",
+        "observedStates": [
+          "queued",
+          "running",
+          "completed"
+        ]
+      },
+      "changedRun": {
+        "id": "1dd37ebf-1718-44aa-b056-a76404e8f95f",
+        "dataset_id": "b5347fca-981a-470e-92be-b9eeeed1271a",
+        "dataset_key": "orders",
+        "connection_id": "b0e70a3a-ef25-4165-a4e6-d213fc9c8d21",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 1,
+        "retrieved_count": 120,
+        "distinct_count": 120,
+        "expected_count": 120,
+        "pages": 3,
+        "versions_created": 1,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:02:58.653Z",
+        "started_at": "2026-11-28T01:02:59.372Z",
+        "finished_at": "2026-11-28T01:02:59.427Z",
+        "heartbeat_at": "2026-11-28T01:02:59.421Z",
+        "observedStates": [
+          "queued",
+          "completed"
+        ]
+      },
+      "unchangedEditedRun": {
+        "id": "e4426cba-0694-4595-aaa5-520da0d3517e",
+        "dataset_id": "b5347fca-981a-470e-92be-b9eeeed1271a",
+        "dataset_key": "orders",
+        "connection_id": "b0e70a3a-ef25-4165-a4e6-d213fc9c8d21",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 1,
+        "retrieved_count": 120,
+        "distinct_count": 120,
+        "expected_count": 120,
+        "pages": 3,
+        "versions_created": 0,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:02:59.549Z",
+        "started_at": "2026-11-28T01:03:00.432Z",
+        "finished_at": "2026-11-28T01:03:00.480Z",
+        "heartbeat_at": "2026-11-28T01:03:00.474Z",
+        "observedStates": [
+          "queued",
+          "running",
+          "completed"
+        ]
+      },
+      "disconnectStopsCollection": true
+    },
+    {
+      "provider": "synthetic.ledger",
+      "run": {
+        "id": "dd51848f-bac5-4add-a4ee-f57f2e3ff2e3",
+        "dataset_id": "7b99b2c7-7dc8-4864-82af-849fee442d61",
+        "dataset_key": "vouchers",
+        "connection_id": "460ad38b-994f-43a7-b9ae-24ba6b50973b",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 1,
+        "retrieved_count": 130,
+        "distinct_count": 130,
+        "expected_count": 130,
+        "pages": 3,
+        "versions_created": 130,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:02:37.432Z",
+        "started_at": "2026-11-28T01:02:38.258Z",
+        "finished_at": "2026-11-28T01:02:38.785Z",
+        "heartbeat_at": "2026-11-28T01:02:38.776Z",
+        "observedStates": [
+          "queued",
+          "running",
+          "completed"
+        ]
+      },
+      "dataset": "7b99b2c7-7dc8-4864-82af-849fee442d61",
+      "records": 130,
+      "nativeRecordInspected": true,
+      "profileInspected": true,
+      "unchangedRun": {
+        "id": "35ad5ed3-513a-4614-8edf-229bc4d6588c",
+        "dataset_id": "7b99b2c7-7dc8-4864-82af-849fee442d61",
+        "dataset_key": "vouchers",
+        "connection_id": "460ad38b-994f-43a7-b9ae-24ba6b50973b",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 1,
+        "retrieved_count": 130,
+        "distinct_count": 130,
+        "expected_count": 130,
+        "pages": 3,
+        "versions_created": 0,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:02:40.028Z",
+        "started_at": "2026-11-28T01:02:40.796Z",
+        "finished_at": "2026-11-28T01:02:41.314Z",
+        "heartbeat_at": "2026-11-28T01:02:41.307Z",
+        "observedStates": [
+          "queued",
+          "running",
+          "completed"
+        ]
+      },
+      "changedRun": {
+        "id": "183e506d-0bb0-4597-a374-736151a5e906",
+        "dataset_id": "7b99b2c7-7dc8-4864-82af-849fee442d61",
+        "dataset_key": "vouchers",
+        "connection_id": "460ad38b-994f-43a7-b9ae-24ba6b50973b",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 1,
+        "retrieved_count": 130,
+        "distinct_count": 130,
+        "expected_count": 130,
+        "pages": 3,
+        "versions_created": 1,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:03:00.754Z",
+        "started_at": "2026-11-28T01:03:01.484Z",
+        "finished_at": "2026-11-28T01:03:01.531Z",
+        "heartbeat_at": "2026-11-28T01:03:01.525Z",
+        "observedStates": [
+          "queued",
+          "running",
+          "completed"
+        ]
+      },
+      "unchangedEditedRun": {
+        "id": "f3bef202-faca-4dc9-875b-4eac80aab01f",
+        "dataset_id": "7b99b2c7-7dc8-4864-82af-849fee442d61",
+        "dataset_key": "vouchers",
+        "connection_id": "460ad38b-994f-43a7-b9ae-24ba6b50973b",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 1,
+        "retrieved_count": 130,
+        "distinct_count": 130,
+        "expected_count": 130,
+        "pages": 3,
+        "versions_created": 0,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:03:01.798Z",
+        "started_at": "2026-11-28T01:03:02.537Z",
+        "finished_at": "2026-11-28T01:03:02.581Z",
+        "heartbeat_at": "2026-11-28T01:03:02.575Z",
+        "observedStates": [
+          "queued",
+          "completed"
+        ]
+      },
+      "disconnectStopsCollection": true
+    },
+    {
+      "provider": "tally.bridge",
+      "run": {
+        "id": "9ad80111-e6b8-4d9d-8b8b-328bdeebe5e7",
+        "dataset_id": "45fc3ca9-8c78-483f-9b0e-c58ecbe8ddab",
+        "dataset_key": "items",
+        "connection_id": "05ff9630-a3b5-43ca-a526-16b2a808792c",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 5,
+        "retrieved_count": 7,
+        "distinct_count": 7,
+        "expected_count": 7,
+        "pages": 3,
+        "versions_created": 7,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:02:41.472Z",
+        "started_at": "2026-11-28T01:02:42.320Z",
+        "finished_at": "2026-11-28T01:02:47.673Z",
+        "heartbeat_at": "2026-11-28T01:02:47.666Z",
+        "observedStates": [
+          "queued",
+          "running",
+          "completed"
+        ]
+      },
+      "dataset": "45fc3ca9-8c78-483f-9b0e-c58ecbe8ddab",
+      "records": 7,
+      "nativeRecordInspected": true,
+      "profileInspected": true,
+      "unchangedRun": {
+        "id": "b0528d01-234b-481d-a6f0-e697bc09cf83",
+        "dataset_id": "45fc3ca9-8c78-483f-9b0e-c58ecbe8ddab",
+        "dataset_key": "items",
+        "connection_id": "05ff9630-a3b5-43ca-a526-16b2a808792c",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 5,
+        "retrieved_count": 7,
+        "distinct_count": 7,
+        "expected_count": 7,
+        "pages": 3,
+        "versions_created": 0,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:02:48.775Z",
+        "started_at": "2026-11-28T01:02:49.682Z",
+        "finished_at": "2026-11-28T01:02:54.986Z",
+        "heartbeat_at": "2026-11-28T01:02:54.984Z",
+        "observedStates": [
+          "queued",
+          "running",
+          "completed"
+        ]
+      },
+      "changedRun": {
+        "id": "45a15e07-b97f-45c2-9261-73c126951cb7",
+        "dataset_id": "45fc3ca9-8c78-483f-9b0e-c58ecbe8ddab",
+        "dataset_key": "items",
+        "connection_id": "05ff9630-a3b5-43ca-a526-16b2a808792c",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 5,
+        "retrieved_count": 7,
+        "distinct_count": 7,
+        "expected_count": 7,
+        "pages": 3,
+        "versions_created": 1,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:03:02.819Z",
+        "started_at": "2026-11-28T01:03:03.587Z",
+        "finished_at": "2026-11-28T01:03:07.686Z",
+        "heartbeat_at": "2026-11-28T01:03:07.682Z",
+        "observedStates": [
+          "queued",
+          "completed"
+        ]
+      },
+      "unchangedEditedRun": {
+        "id": "341c121a-a075-4a9d-9a81-a8272a7fff1b",
+        "dataset_id": "45fc3ca9-8c78-483f-9b0e-c58ecbe8ddab",
+        "dataset_key": "items",
+        "connection_id": "05ff9630-a3b5-43ca-a526-16b2a808792c",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 5,
+        "retrieved_count": 7,
+        "distinct_count": 7,
+        "expected_count": 7,
+        "pages": 3,
+        "versions_created": 0,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:03:07.861Z",
+        "started_at": "2026-11-28T01:03:08.698Z",
+        "finished_at": "2026-11-28T01:03:12.814Z",
+        "heartbeat_at": "2026-11-28T01:03:12.810Z",
+        "observedStates": [
+          "queued",
+          "running",
+          "completed"
+        ]
+      },
+      "recovery": {
+        "interrupted": {
+          "id": "9ef731ba-c31f-468c-85b8-524058fc94a4",
+          "dataset_id": "45fc3ca9-8c78-483f-9b0e-c58ecbe8ddab",
+          "dataset_key": "items",
+          "connection_id": "05ff9630-a3b5-43ca-a526-16b2a808792c",
+          "mode": "full",
+          "status": "interrupted",
+          "attempt": 4,
+          "retrieved_count": 7,
+          "distinct_count": 0,
+          "expected_count": 7,
+          "pages": 2,
+          "versions_created": 0,
+          "issues": [
+            {
+              "at": "2026-11-28T01:03:21.009Z",
+              "code": "collection_interrupted"
+            }
+          ],
+          "error": "SYNTHETIC host interruption after an atomic checkpoint",
+          "cancel_requested": false,
+          "created_at": "2026-11-28T01:03:17.348Z",
+          "started_at": "2026-11-28T01:03:17.946Z",
+          "finished_at": "2026-11-28T01:03:21.009Z",
+          "heartbeat_at": "2026-11-28T01:03:21.006Z",
+          "observedStates": [
+            "queued",
+            "interrupted"
+          ]
+        },
+        "resumed": {
+          "id": "9ef731ba-c31f-468c-85b8-524058fc94a4",
+          "dataset_id": "45fc3ca9-8c78-483f-9b0e-c58ecbe8ddab",
+          "dataset_key": "items",
+          "connection_id": "05ff9630-a3b5-43ca-a526-16b2a808792c",
+          "mode": "full",
+          "status": "completed",
+          "attempt": 3,
+          "retrieved_count": 7,
+          "distinct_count": 7,
+          "expected_count": 7,
+          "pages": 3,
+          "versions_created": 0,
+          "issues": [
+            {
+              "at": "2026-11-28T01:03:21.009Z",
+              "code": "collection_interrupted"
+            },
+            {
+              "at": "2026-11-27T17:03:21.511348-08:00",
+              "code": "manual_retry"
+            },
+            {
+              "code": "pending_reset_after_retry"
+            }
+          ],
+          "error": null,
+          "cancel_requested": false,
+          "created_at": "2026-11-28T01:03:17.348Z",
+          "started_at": "2026-11-28T01:03:17.946Z",
+          "finished_at": "2026-11-28T01:03:24.067Z",
+          "heartbeat_at": "2026-11-28T01:03:24.062Z"
+        }
+      },
+      "disconnectStopsCollection": true
+    },
+    {
+      "provider": "zoho.books.in",
+      "run": {
+        "id": "9adb06d3-34ab-4683-88da-e69470f92bc8",
+        "dataset_id": "836e3960-d5b6-4343-b60e-a04555b1eb33",
+        "dataset_key": "items",
+        "connection_id": "256365c5-9e62-429b-be2a-23e21d00d805",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 1,
+        "retrieved_count": 5,
+        "distinct_count": 5,
+        "expected_count": null,
+        "pages": 1,
+        "versions_created": 5,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:02:55.309Z",
+        "started_at": "2026-11-28T01:02:55.992Z",
+        "finished_at": "2026-11-28T01:02:56.161Z",
+        "heartbeat_at": "2026-11-28T01:02:56.155Z",
+        "observedStates": [
+          "queued",
+          "running",
+          "completed"
+        ]
+      },
+      "dataset": "836e3960-d5b6-4343-b60e-a04555b1eb33",
+      "records": 5,
+      "nativeRecordInspected": true,
+      "profileInspected": true,
+      "unchangedRun": {
+        "id": "28ed075b-e9c6-4ce9-b625-60eee70dd8c6",
+        "dataset_id": "836e3960-d5b6-4343-b60e-a04555b1eb33",
+        "dataset_key": "items",
+        "connection_id": "256365c5-9e62-429b-be2a-23e21d00d805",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 1,
+        "retrieved_count": 5,
+        "distinct_count": 5,
+        "expected_count": null,
+        "pages": 1,
+        "versions_created": 0,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:02:57.400Z",
+        "started_at": "2026-11-28T01:02:58.169Z",
+        "finished_at": "2026-11-28T01:02:58.365Z",
+        "heartbeat_at": "2026-11-28T01:02:58.351Z",
+        "observedStates": [
+          "queued",
+          "running",
+          "completed"
+        ]
+      },
+      "changedRun": {
+        "id": "3afd77f5-14cf-4dfe-96e3-613bfa73db40",
+        "dataset_id": "836e3960-d5b6-4343-b60e-a04555b1eb33",
+        "dataset_key": "items",
+        "connection_id": "256365c5-9e62-429b-be2a-23e21d00d805",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 1,
+        "retrieved_count": 5,
+        "distinct_count": 5,
+        "expected_count": null,
+        "pages": 1,
+        "versions_created": 1,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:03:13.194Z",
+        "started_at": "2026-11-28T01:03:13.819Z",
+        "finished_at": "2026-11-28T01:03:13.838Z",
+        "heartbeat_at": "2026-11-28T01:03:13.834Z",
+        "observedStates": [
+          "queued",
+          "completed"
+        ]
+      },
+      "unchangedEditedRun": {
+        "id": "e0a1bd6d-bfb6-4efa-8674-f5a2dade9538",
+        "dataset_id": "836e3960-d5b6-4343-b60e-a04555b1eb33",
+        "dataset_key": "items",
+        "connection_id": "256365c5-9e62-429b-be2a-23e21d00d805",
+        "mode": "full",
+        "status": "completed",
+        "attempt": 1,
+        "retrieved_count": 5,
+        "distinct_count": 5,
+        "expected_count": null,
+        "pages": 1,
+        "versions_created": 0,
+        "issues": [],
+        "error": null,
+        "cancel_requested": false,
+        "created_at": "2026-11-28T01:03:13.961Z",
+        "started_at": "2026-11-28T01:03:14.843Z",
+        "finished_at": "2026-11-28T01:03:14.865Z",
+        "heartbeat_at": "2026-11-28T01:03:14.858Z",
+        "observedStates": [
+          "queued",
+          "completed"
+        ]
+      },
+      "recovery": {
+        "interrupted": {
+          "id": "e7422f05-4337-40f3-99ce-8f0a637232c8",
+          "dataset_id": "836e3960-d5b6-4343-b60e-a04555b1eb33",
+          "dataset_key": "items",
+          "connection_id": "256365c5-9e62-429b-be2a-23e21d00d805",
+          "mode": "full",
+          "status": "interrupted",
+          "attempt": 1,
+          "retrieved_count": 5,
+          "distinct_count": 0,
+          "expected_count": null,
+          "pages": 1,
+          "versions_created": 0,
+          "issues": [
+            {
+              "at": "2026-11-28T01:03:25.089Z",
+              "code": "collection_interrupted"
+            }
+          ],
+          "error": "SYNTHETIC host interruption after an atomic checkpoint",
+          "cancel_requested": false,
+          "created_at": "2026-11-28T01:03:24.404Z",
+          "started_at": "2026-11-28T01:03:25.073Z",
+          "finished_at": "2026-11-28T01:03:25.089Z",
+          "heartbeat_at": "2026-11-28T01:03:25.086Z",
+          "observedStates": [
+            "queued",
+            "interrupted"
+          ]
+        },
+        "resumed": {
+          "id": "e7422f05-4337-40f3-99ce-8f0a637232c8",
+          "dataset_id": "836e3960-d5b6-4343-b60e-a04555b1eb33",
+          "dataset_key": "items",
+          "connection_id": "256365c5-9e62-429b-be2a-23e21d00d805",
+          "mode": "full",
+          "status": "completed",
+          "attempt": 1,
+          "retrieved_count": 5,
+          "distinct_count": 5,
+          "expected_count": null,
+          "pages": 1,
+          "versions_created": 0,
+          "issues": [
+            {
+              "at": "2026-11-28T01:03:25.089Z",
+              "code": "collection_interrupted"
+            },
+            {
+              "at": "2026-11-27T17:03:25.558247-08:00",
+              "code": "manual_retry"
+            }
+          ],
+          "error": null,
+          "cancel_requested": false,
+          "created_at": "2026-11-28T01:03:24.404Z",
+          "started_at": "2026-11-28T01:03:25.073Z",
+          "finished_at": "2026-11-28T01:03:26.096Z",
+          "heartbeat_at": "2026-11-28T01:03:26.093Z"
+        }
+      },
+      "disconnectStopsCollection": true
+    }
+  ],
+  "screenshots": [
+    "synthetic-storefront-native-record.png",
+    "synthetic-ledger-native-record.png",
+    "tally-bridge-native-record.png",
+    "zoho-books-in-native-record.png",
+    "foundation-resumed-import.png",
+    "zoho-bill-original.png",
+    "foundation-cross-provider-comparison.png",
+    "foundation-original-document.png",
+    "foundation-mobile-disconnected.png"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    }
+  ],
+  "failedResponses": [
+    {
+      "url": "http://localhost:50334/api/workspace/bootstrap",
+      "status": 503
+    },
+    {
+      "url": "http://localhost:50334/api/workspace/bootstrap",
+      "status": 503
+    },
+    {
+      "url": "http://localhost:50334/api/workspace/bootstrap",
+      "status": 503
+    },
+    {
+      "url": "http://localhost:50334/api/workspace/bootstrap",
+      "status": 503
+    },
+    {
+      "url": "http://localhost:50334/api/item-naming",
+      "status": 503
+    },
+    {
+      "url": "http://localhost:50334/api/item-naming",
+      "status": 503
+    },
+    {
+      "url": "http://localhost:50334/api/workspace/bootstrap",
+      "status": 503
+    },
+    {
+      "url": "http://localhost:50334/api/workspace/bootstrap",
+      "status": 503
+    },
+    {
+      "url": "http://localhost:50334/api/item-naming",
+      "status": 503
+    },
+    {
+      "url": "http://localhost:50334/api/item-naming",
+      "status": 503
+    },
+    {
+      "url": "http://localhost:50334/api/workspace/bootstrap",
+      "status": 503
+    },
+    {
+      "url": "http://localhost:50334/api/workspace/bootstrap",
+      "status": 503
+    },
+    {
+      "url": "http://localhost:50334/api/item-naming",
+      "status": 503
+    },
+    {
+      "url": "http://localhost:50334/api/item-naming",
+      "status": 503
+    }
+  ],
+  "blockedExternal": [],
+  "limitations": [
+    "Operational shell bootstrap may return503 without an operational database. No merchant/provider sandbox is connected."
+  ],
+  "stackDirectory": "/private/tmp/threadflo-explorer-stack-Zj27Q4",
+  "localLogin": {
+    "cookieEstablishedByForm": true,
+    "userPersisted": true
+  },
+  "zohoAccountSelection": {
+    "provider": "zoho.books.in",
+    "selectionId": "318d82fa-b24c-4922-b837-83e1fd752f49",
+    "choices": [
+      {
+        "id": "28b7268d-f061-4a89-9c74-99667628a260",
+        "displayName": "SYNTHETIC merchant 1 (in)",
+        "externalAccountId": "46000000000000010"
+      },
+      {
+        "id": "4fd1e10f-99f1-45c0-b730-31372d603ff9",
+        "displayName": "SYNTHETIC merchant 2 (in)",
+        "externalAccountId": "46000000000000020"
+      }
+    ],
+    "explicitUiChoice": true,
+    "callbackHints": [
+      "location",
+      "accounts-server"
+    ]
+  },
+  "accountingDeclaredDatasets": {
+    "tally": 13,
+    "zoho": 20
+  },
+  "recovery": {
+    "interrupted": {
+      "id": "0c040a22-b4b6-4eec-a028-0edb2ba71ff0",
+      "dataset_id": "b5347fca-981a-470e-92be-b9eeeed1271a",
+      "dataset_key": "orders",
+      "connection_id": "b0e70a3a-ef25-4165-a4e6-d213fc9c8d21",
+      "mode": "full",
+      "status": "interrupted",
+      "attempt": 1,
+      "retrieved_count": 50,
+      "distinct_count": 0,
+      "expected_count": 120,
+      "pages": 1,
+      "versions_created": 0,
+      "issues": [
+        {
+          "at": "2026-11-28T01:03:15.898Z",
+          "code": "collection_interrupted"
+        }
+      ],
+      "error": "SYNTHETIC host interruption after an atomic checkpoint",
+      "cancel_requested": false,
+      "created_at": "2026-11-28T01:03:15.253Z",
+      "started_at": "2026-11-28T01:03:15.872Z",
+      "finished_at": "2026-11-28T01:03:15.899Z",
+      "heartbeat_at": "2026-11-28T01:03:15.886Z",
+      "observedStates": [
+        "queued",
+        "interrupted"
+      ]
+    },
+    "resumed": {
+      "id": "0c040a22-b4b6-4eec-a028-0edb2ba71ff0",
+      "dataset_id": "b5347fca-981a-470e-92be-b9eeeed1271a",
+      "dataset_key": "orders",
+      "connection_id": "b0e70a3a-ef25-4165-a4e6-d213fc9c8d21",
+      "mode": "full",
+      "status": "completed",
+      "attempt": 1,
+      "retrieved_count": 120,
+      "distinct_count": 120,
+      "expected_count": 120,
+      "pages": 3,
+      "versions_created": 0,
+      "issues": [
+        {
+          "at": "2026-11-28T01:03:15.898Z",
+          "code": "collection_interrupted"
+        },
+        {
+          "at": "2026-11-27T17:03:16.243206-08:00",
+          "code": "manual_retry"
+        }
+      ],
+      "error": null,
+      "cancel_requested": false,
+      "created_at": "2026-11-28T01:03:15.253Z",
+      "started_at": "2026-11-28T01:03:15.872Z",
+      "finished_at": "2026-11-28T01:03:16.940Z",
+      "heartbeat_at": "2026-11-28T01:03:16.934Z"
+    }
+  },
+  "zohoOriginal": {
+    "runId": "66323319-58e0-4b6b-ae62-fabc5202671d",
+    "recordId": "7158025a-5e47-4aed-8f16-8d2d99886eb4",
+    "externalId": "4600000000009001",
+    "documentId": "b3cea106-795c-4e62-83ca-889a262f49c0",
+    "sha256": "cc9909a54a86928da8a3cdd04c6a14656189a0958ab0e2ce81d5ec2a95be882c",
+    "bytes": 61,
+    "retrievedThroughUi": true,
+    "downloadedChecksumVerified": true
+  },
+  "crossProviderComparison": true,
+  "originalDocumentExactBytes": true,
+  "url": "http://localhost:50334/internal/research?select=318d82fa-b24c-4922-b837-83e1fd752f49",
+  "title": "threadflo",
+  "status": "PASS"
+}

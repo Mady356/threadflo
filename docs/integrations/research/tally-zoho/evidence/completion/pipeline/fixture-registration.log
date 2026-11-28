@@ -1,0 +1,5 @@
+PASS exact fixture registrations fail closed without network fallback
+PASS one worker owns persisted fixture state
+PASS production/preview/remote fixtures refused and live egress remains closed
+PASS original OAuth tokens and revocation survive worker restart
+Fixture registration: 4/4 PASS; live provider requests=0

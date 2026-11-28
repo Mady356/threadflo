@@ -1,0 +1,12 @@
+PASS CH01 Endpoint matching selects exactly one query-compatible policy and rejects ambiguous/undeclared requests
+PASS CH02 Only validated exact declared provider IDs bypass numeric heuristics; sensitive names and other IDs stay masked
+PASS CH03 Source-change result marks the scan incomplete and preserves previous complete evidence
+PASS CH04 Hours-long retry releases its lease, preserves its checkpoint, and resumes the failed page exactly once
+PASS CH05 Deferred retry budget survives lease release and does not reset with another worker claim
+PASS CH06 Invalid retry delays fail closed without sleeping or scheduling unbounded work
+PASS CH07 Explorer records, profiles and comparisons retain declared IDs while masking genuine card-looking values
+PASS CH08 Host interruption releases its lease after an atomic checkpoint and resumes without duplicate content versions
+PASS CH09 Disconnect between nested requests in one page prevents the next provider contact
+PASS CH10 Terminal checkpoint recovery preserves high-water tokens and commits incomplete-pagination warnings before interruption
+PASS CH11 Contradictory same-page observations preserve complete evidence, while identical and mixed-tier duplicates remain valid
+11/11 collection hardening checks PASS

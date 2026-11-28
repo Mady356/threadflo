@@ -1,0 +1,5 @@
+
+> satvaseekr-os@0.1.0 test:zoho:db
+> node --import tsx scripts/zoho-bridge-db-tests.ts
+
+PASS PostgreSQL: transactional sale/purchase/financial capture, no backfill, replay, concurrent claim and identity fences, scope and role revocation, pause, crash uncertainty, immutable organization, one inbound receipt/accounting row, no echo and unchanged stock/codes/barcodes

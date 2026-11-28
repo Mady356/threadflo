@@ -30,4 +30,12 @@ Neither provider advances a durable modification watermark. Tally AlterIDs and f
 
 Zoho also requires research-only OAuth client registration, independently acceptable proof of effective scopes (the documented token examples omit it), regional/organization confirmation, plan entitlements and supported revocation/pagination verification. Requested scopes never substitute for granted scope proof.
 
-Verification commands and measured evidence are in [acceptance](10-acceptance.md). All executable results are synthetic. No merge, deployment, hosted migration, real merchant connection, operational posting, stock adoption or source-authority decision is made by this completion.
+Verification commands and measured evidence are in [acceptance](10-acceptance.md). All executable results are synthetic. No pull request merge, deployment, hosted migration, real merchant connection, operational posting, stock adoption or source-authority decision is made by this completion.
+
+## Run the ordinary local workflow
+
+With Node 22, installed npm dependencies and PostgreSQL 17 binaries on PATH, run `npm run research:dev` and open `http://localhost:3190/internal/research`. Sign in with a synthetic email and an eight-character password, then select Synthetic Merchant One. Only researchers, tenants and grants are seeded.
+
+For Tally, choose `tally.bridge` and enter ERP connection `syn-erp-1`, device `syn-device-1`, company GUID `syn-tally-co-0001`, and as-of `2026-11-27`; leave the live Bridge bearer empty. For Zoho, choose a fixed region such as `zoho.books.in`, start authorization, approve the labelled synthetic consent and choose an organization from the returned authenticated list. Inspect capabilities, collect, browse records, profile fields, repeat imports, apply a source edit, interrupt/resume, retrieve the supported original, compare and disconnect. The normal worker handles these operations separately from the web process.
+
+The development stack exposes a public synthetic client ID to the web and keeps its invented client secret and sealing private key on the worker. Exact-host routing has no network fallback, production/previews refuse fixture mode, and no production Bridge transport is registered. Runtime state/private keys are not evidence artifacts. Use a new `RESEARCH_DEV_DIR` for a clean review store, and Ctrl-C to stop the owned stack.

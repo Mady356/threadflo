@@ -1,0 +1,156 @@
+{
+  "formatVersion": 1,
+  "sourceCommit": "5d51d40ec659d896113124902f9c3369795a2b46",
+  "scope": "Documentation and completion artifacts; digest file excluded from its own digest. All paths are repository-relative.",
+  "fileCount": 37,
+  "files": {
+    "docs/integrations/research/tally-zoho/10-acceptance.md": {
+      "sha256": "893b684195d3cac57a174cc7ffb405008edee52e98b4ea240eb0ae644ced687d",
+      "bytes": 5835
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/README.md": {
+      "sha256": "299b50f8bb59bdb9f37b9180203da3f6a087d11a4331e0858e6c98a64e07d53d",
+      "bytes": 5477
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/explorer/foundation-mobile-disconnected.png": {
+      "sha256": "5deb3a33c9f43a6534af3fb643b4c76b5ce5cde3436897b791240906b3701a9e",
+      "bytes": 83530
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/explorer/results.json": {
+      "sha256": "8508616d01e91eb8c5408cd39a7b431064b3135ed7490461e7976c1963ef15ee",
+      "bytes": 26321
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/explorer/tally-bridge-native-record.png": {
+      "sha256": "179d40e86572567a7228849611e4a89e788a8db7772e6c59116666c0e385b2c0",
+      "bytes": 221916
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/explorer/zoho-bill-original.png": {
+      "sha256": "b9e2304e82fd34170643a160e84c401a4c3757937bfcfae6be3534dfb04c1567",
+      "bytes": 171330
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/focused/experiments-eight.log": {
+      "sha256": "a4a7f1a89737e8007657d1ca17a941d61fde3c002dc37fae4aa6031a25e4605c",
+      "bytes": 803
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/focused/provider-seventeen.log": {
+      "sha256": "926e1d0d148f90fc57ffea8fe7efc45da1835504f40c01746158fb23c2583cbf",
+      "bytes": 1394
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/focused/typescript.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/manifest.json": {
+      "sha256": "97d474887d2d30364f215c95f352d247ed3e55fb9a4e4a4b160b3520ab56cff8",
+      "bytes": 3715
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/operational/desktop-policy.log": {
+      "sha256": "d3dd7437e365bf7f47ca678706d779719dd19d6d236725f490a4e6786c7d7b0e",
+      "bytes": 886
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/operational/desktop-ui.log": {
+      "sha256": "311868c3d6364d9fae4b9b4ba0f7d17bfaa49e8f0b2857545b5e683762354700",
+      "bytes": 1278
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/operational/results.json": {
+      "sha256": "9c083b3f7cf0a51976966690f2fcb331ed02436e780beb0aa7ff9b817b75ed3b",
+      "bytes": 1980
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/operational/zoho-browser.log": {
+      "sha256": "d52ec2bb208032fd6e76751f8426056684b47e686046a9f669b2bec79ee1fcbd",
+      "bytes": 847
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/operational/zoho-db.log": {
+      "sha256": "0d6bfdd7c5fee174bc492f60f45d49cdcc0e52e45a3d224cd01ea56428eeed1c",
+      "bytes": 368
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/operational/zoho-full-schema.log": {
+      "sha256": "a38ffca6cc11293681ccce57fd6648cb7df15e01ed41ae6f8c623f4a732cac43",
+      "bytes": 9180
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/accounting-fixtures.log": {
+      "sha256": "ab3c306fe5f210088acc8cff9d99fc852832e8086c723379fc4d12623bb8bf23",
+      "bytes": 450
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/collection-hardening.log": {
+      "sha256": "64612d68a976ff2eb1f6f43f5e095f47bc39bc1f9e92bdec6614a603d7e7fdfb",
+      "bytes": 1264
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/connector-registration.log": {
+      "sha256": "9df15d5b5cf64d627e23c74fd0184fe7e8568f5ab650308e4d0b344900e12139",
+      "bytes": 139
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/explorer-standard-worker.log": {
+      "sha256": "67f70a58d4aab3a42415bbe4593035d891020af378b2af93c89dd2ee853368ca",
+      "bytes": 913
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/fixture-registration.log": {
+      "sha256": "2377c292a767846a8b97eaf70b5abdb2ee0d846d0a2d8fbfd44e3e9430258065",
+      "bytes": 316
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/foundation-security.log": {
+      "sha256": "82cbd545b8e158d1fbc7d2bb0fdc316a6e0a8248436ec9196ec438bf67cb4345",
+      "bytes": 3243
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/lint.log": {
+      "sha256": "57982766bf2bd11fbf068f8d91a2ea7bf24df0b048c406a6218cf148f2794864",
+      "bytes": 59554
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/oauth-security.log": {
+      "sha256": "0c28b17eced9264ad6fbdcbbe12e067386da46425debabbe0c126e4257874005",
+      "bytes": 1580
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/observation-provenance.log": {
+      "sha256": "2a897ab57112f2687849e974948eaa0b3b51343fe5bc7f68a82638b7d09e3b20",
+      "bytes": 549
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/operational-accounting.log": {
+      "sha256": "04dc13afcb983d4454378d2cab1d6998a2da6eaee7c0ee963c33bf9655a9bf08",
+      "bytes": 1100
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/operational-bridge.log": {
+      "sha256": "330f5f6a601678b5f5db4cb9ed1a91619fb576470fdcae7d49c1b78ae3d5ed1f",
+      "bytes": 5724
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/operational-integration.log": {
+      "sha256": "07ceb07d81d124cf1f41aaf40fa67c559eda174041f4a5b3772156be9d8f4430",
+      "bytes": 2743
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/operational-zoho.log": {
+      "sha256": "237810bdf38a41fc99d98a50835f75003b5457c4e0113b9e02751148ed8248b3",
+      "bytes": 667
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/registry-coverage.log": {
+      "sha256": "175096be578329a5cdf95d8ac5ed197d9399433e90f73c29b8620abf057a517f",
+      "bytes": 610
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/results.json": {
+      "sha256": "358a3a57081f43e184cc092ea5ff4542dc5599893fee1be7e296c50e542928de",
+      "bytes": 3502
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/tally-consistency.log": {
+      "sha256": "9145018893d0ad2ff7c4cf9feffd0bf493906b3ea9c7173ba3a07f99d981e801",
+      "bytes": 459
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/tally-transport-quarantine.log": {
+      "sha256": "ccb89d930fdba0fe62fdd5e1f0da77e1939a920dc771a3a8bec4f356a9334645",
+      "bytes": 98
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/tally-zoho-experiments.log": {
+      "sha256": "caa89a4d8b3aad2b671bbbb043d1a1ae51aacd330c7c7a7cd02b04ed9ef1fefb",
+      "bytes": 533
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/tally-zoho.log": {
+      "sha256": "926e1d0d148f90fc57ffea8fe7efc45da1835504f40c01746158fb23c2583cbf",
+      "bytes": 1394
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/pipeline/typescript.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/integrations/research/tally-zoho/evidence/completion/source-snapshot.json": {
+      "sha256": "0b2472790e112603d14b091cea40e83b96c841f3a549d719485107f765ccccbb",
+      "bytes": 98959
+    }
+  }
+}
