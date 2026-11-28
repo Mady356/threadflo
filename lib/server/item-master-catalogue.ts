@@ -57,6 +57,7 @@ export async function catalogueBranch(
 async function rpc(name: string, args: Record<string, unknown>) {
   const local = passportLocalDB();
   const order: Record<string, string[]> = {
+    item_design_directory: ["p_group", "p_entity", "p_query", "p_category", "p_offset"],
     item_master_directory: [
       "p_group",
       "p_entity",
@@ -129,7 +130,8 @@ export async function catalogueDirectory(
   const offset = Number(url.searchParams.get("offset") || 0);
   if (!Number.isInteger(offset) || offset < 0 || offset > 100000)
     throw new AuthError("Invalid page.", 400);
-  const data = await rpc("item_master_directory", {
+  const directory = url.searchParams.get("view") === "designs" ? "item_design_directory" : "item_master_directory";
+  const data = await rpc(directory, {
     p_group: actor.businessGroupId,
     p_entity: entity,
     p_query: catalogueSearch(url.searchParams.get("q") || ""),

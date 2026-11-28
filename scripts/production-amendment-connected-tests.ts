@@ -5,6 +5,7 @@ import { writeFile } from "node:fs/promises";
 import { blankJob, type Stock } from "../lib/production/workspace";
 import type { ProductionOrder } from "../lib/production/orders";
 
+const output = process.env.THREADFLO_AMENDMENT_QA_OUT || "/private/tmp/threadflo-production-amendment-qa";
 const configured = process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL || "",
   url = new URL(configured);
 assert.equal(url.hostname, "127.0.0.1");
@@ -361,7 +362,7 @@ async function main() {
     trace.context = await http(contextPath);
     trace.protectedState = before;
     await writeFile(
-      "/private/tmp/threadflo-production-amendment-qa/actual-amendments.json",
+      `${output}/actual-amendments.json`,
       JSON.stringify(trace, null, 2),
     );
     console.log(

@@ -3,6 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { blankJob } from "../lib/production/workspace";
+const output = process.env.THREADFLO_AMENDMENT_QA_OUT || "/private/tmp/threadflo-production-amendment-qa";
 const connection = process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL || "",
   url = new URL(connection),
   token = process.env.THREADFLO_PRODUCTION_TEST_TOKEN;
@@ -16,19 +17,19 @@ assert(token);
 async function main() {
   const prior = JSON.parse(
       await readFile(
-        "/private/tmp/threadflo-production-amendment-qa/reissue-results.json",
+        `${output}/reissue-results.json`,
         "utf8",
       ),
     ),
     original = JSON.parse(
       await readFile(
-        "/private/tmp/threadflo-production-amendment-qa/actual-amendments.json",
+        `${output}/actual-amendments.json`,
         "utf8",
       ),
     );
   assert.equal(original.database, url.pathname);
   const file =
-    "/private/tmp/threadflo-production-amendment-qa/sequential-reissue-results.json";
+    `${output}/sequential-reissue-results.json`;
   let trace: any;
   try {
     trace = JSON.parse(await readFile(file, "utf8"));

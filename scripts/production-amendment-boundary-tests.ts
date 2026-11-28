@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Client } from "pg";
 import { blankJob } from "../lib/production/workspace";
+const output = process.env.THREADFLO_AMENDMENT_QA_OUT || "/private/tmp/threadflo-production-amendment-qa";
 const configured = process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL || "",
   url = new URL(configured),
   token = process.env.THREADFLO_PRODUCTION_TEST_TOKEN;
@@ -16,7 +17,7 @@ assert(token);
 async function main() {
   const trace = JSON.parse(
     await readFile(
-      "/private/tmp/threadflo-production-amendment-qa/actual-amendments.json",
+      `${output}/actual-amendments.json`,
       "utf8",
     ),
   );

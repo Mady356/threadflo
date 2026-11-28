@@ -1,6 +1,6 @@
 # V3 verification on 28 November 2026
 
-The local acceptance branch continues the work at `04d7d276` through `e974eabc`. The register covers the 595 approved states on the canonical page. Every state has its own native reference. The full-screen app, fixture renderer and desktop adapter runs have different evidence scopes. The registry identifies the source of each capture.
+The local acceptance branch continues the work at `04d7d276` on `feature/v3-design-system`. The register covers the 595 approved states on the canonical page. Every state has its own native reference. The full-screen app, fixture renderer and desktop adapter runs have different evidence scopes. The registry identifies the source of each capture.
 
 [State registry and screenshots](README.md) · [Detailed functional results](functional-results.json) · [Figma source](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-56179)
 
@@ -69,6 +69,22 @@ For the original Purchase acceptance scripts, set `PURCHASE_LOCAL_TARGET=v3` and
 - Historical assertion suites can refer to superseded frames or components. Their failures are included in the functional results. A passing suite that uses fixture records establishes only the behaviors it actually exercises.
 
 The Sales worklist and checkout suite reached all 62 catalogue and checkout states it tracks. It verified the current full-screen price, bill and payment editors, short-screen actions, decimal editing, cancellation and explicit application. The reservation suite exercised exact and alternate pieces, paginated inventory, partial lots and lost responses across 16 captures. Both use fixture HTTP. The connected Sales and Production API run exercised two orders through a production plan, issue and two receipts in a separate PostgreSQL fixture. The browser then issued both sales invoices, recorded ₹5,250 in payments and confirmed both handovers. The test checked the five serials and their stock movements in PostgreSQL. The 22 captures include the updated invoice review. Its workspace identity and catalogue bootstrap use fixture adapters.
+
+## Item Master, stock conflicts and Production amendments
+
+The authenticated catalogue suite created a fresh fictional business, stored the four approved example garment photos privately, created the Sage design and two variants, then read their persisted prices and zero available stock. The test followed fourteen screens, including the design directory before and after each change. Searching for an exact child SKU returned its parent design. The More inventory view still uses its stock-level directory. The design-directory migration was exercised on the isolated Supabase project and in a fresh full migration chain.
+
+The extraction test compared the private original to the SHA-256 in the archived kurta decomposition, restored those existing measurements through the local worker queue and read the resulting preview as the signed-in owner. The UI showed the three measured colour values and the original motif and border crop coordinates. A second test photo carried a 90-degree EXIF rotation. Its upright view had the expected width and height, and its acquired bytes remained identical. This run verified storage, authorization, preview and rendering. It reused the archived measurements.
+
+```sh
+export PLAYWRIGHT_BROWSERS_PATH=.threadflo-local/v3-browsers
+node scripts/integration/v3-item-directory.cjs .threadflo-local/v3-auth/status.json .threadflo-local/catalogue-evidence
+node scripts/integration/v3-item-extraction.cjs .threadflo-local/v3-auth/status.json .threadflo-local/v3-auth/threadflo-realauth-identities.json .threadflo-local/extraction-evidence
+```
+
+The reservation-conflict browser test rechecked the exact pieces, opened replacement search and retained the two eligible pieces. It also exercised a saved invoice with an owned hold outside its original stock page, replacement review, and a denied retry after an uncertain confirmation. It verified that checking status performs a read and that a reviewed retry submits the original operation.
+
+The Production amendment suite ran against a new database on the worktree-owned PostgreSQL server at port 55498. It applied 193 repository migrations, used the repository's `production-connected-seed.ts` fixture and exercised the local Production API at port 3211. Its browser journey covered metadata edits, choosing affected pieces, losing a committed response, recovery and explicit worker acceptance. Connected tests also checked refusal, return to the boutique, reissue, and a second return and reissue of the same permanent barcode. Set `THREADFLO_AMENDMENT_QA_OUT` to a dedicated directory when running those suites. The connected browser uses a fictional workspace bootstrap.
 
 ## Bridge and external capabilities
 

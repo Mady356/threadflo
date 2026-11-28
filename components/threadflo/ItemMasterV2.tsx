@@ -82,7 +82,7 @@ export function ItemCatalog() {
   }, []);
   useEffect(() => {
     if (!s.activeEntityId || !permitted) return;
-    const key = JSON.stringify([s.activeEntityId, q, category, version]);
+    const key = JSON.stringify([s.activeEntityId, q, category, minimal, version]);
     const changed = scope.current !== key;
     scope.current = key;
     if (changed) {
@@ -98,7 +98,7 @@ export function ItemCatalog() {
     const timer = setTimeout(
       () =>
         void fetch(
-          `/api/item-master?${new URLSearchParams({ entity: s.activeEntityId, q, category, offset: String(offset) })}`,
+          `/api/item-master?${new URLSearchParams({ entity: s.activeEntityId, q, category, offset: String(offset), view: minimal ? "designs" : "inventory" })}`,
           { cache: "no-store", signal: controller.signal },
         )
           .then(async (r) => {
@@ -133,7 +133,7 @@ export function ItemCatalog() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [s.activeEntityId, q, category, offset, version, permitted, refresh]);
+  }, [s.activeEntityId, q, category, minimal, offset, version, permitted, refresh]);
   useEffect(() => {
     if (selected) dialog.current?.showModal();
     else dialog.current?.close();
@@ -160,7 +160,7 @@ export function ItemCatalog() {
         detail
         directory={minimal}
         action={
-          data?.canCreate ? (
+          data?.canCreate && !(minimal && q) ? (
             <ActionLink
               variant="secondary"
               className="tf-new-action"
@@ -172,9 +172,10 @@ export function ItemCatalog() {
           ) : null
         }
       >
-        <div className="im-search">
+        <div className="im-search" data-searching={minimal && Boolean(q)}>
           <SearchInput
             density={minimal ? "item" : "standard"}
+            icon={minimal && q ? <span aria-hidden="true" className="wf-item-search-icon">⌕</span> : undefined}
             value={q}
             onChange={(v) => setParam("q", v)}
             placeholder={
@@ -266,7 +267,7 @@ export function ItemCatalog() {
                             loading="lazy"
                           />
                         ) : (
-                          <Shirt size={25} />
+                          minimal ? null : <Shirt size={25} />
                         )}
                       </span>
                       <span>
@@ -281,7 +282,7 @@ export function ItemCatalog() {
                           </small>
                         ) : null}
                       </span>
-                      <ChevronRight size={17} />
+                      {minimal ? <span className="wf-item-chevron" aria-hidden="true">›</span> : <ChevronRight size={17} />}
                     </button>
                   </div>
                 ))}
@@ -303,6 +304,9 @@ export function ItemCatalog() {
                 ) : null}
               </Empty>
             )}
+            {minimal && q ? (
+              <Button variant="secondary" className="wf-clear-item-search" onClick={() => setParam("q", "")}>Clear search</Button>
+            ) : null}
             {data.next !== null ? (
               <Button disabled={busy} onClick={() => setOffset(data.next!)}>
                 {busy ? "Loading…" : "Show more items"}

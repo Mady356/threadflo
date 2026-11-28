@@ -29,7 +29,10 @@ import {
 } from "@/lib/threadflo/sales-fulfilment-selection";
 import { OrderPieceSelection } from "./OrderPieceSelection";
 import { HeldDeliveryChoice } from "./HeldDeliveryChoice";
-import { FulfilmentStockConflict } from "./FulfilmentStockConflict";
+import {
+  FulfilmentStockConflict,
+  type ConflictRecoveryView,
+} from "./FulfilmentStockConflict";
 import type { FulfilmentConflictPiece } from "@/lib/threadflo/sales-fulfilment-conflict";
 import type { SalesOrderFulfilmentState } from "@/lib/threadflo/sales-fulfilment";
 import {
@@ -106,6 +109,7 @@ function SalesOrderFulfilmentWorkspace() {
     [pieceLoading, setPieceLoading] = useState(false),
     [pieceError, setPieceError] = useState("");
   const pieceRequest = useRef(0);
+  const [recoveryView, setRecoveryView] = useState<ConflictRecoveryView>();
   const [conflict, setConflict] = useState<{
     original: FulfilmentConflictPiece[];
     revision: number;
@@ -124,6 +128,7 @@ function SalesOrderFulfilmentWorkspace() {
     setError("");
     setState(null);
     setSelected({});
+    setRecoveryView(undefined);
     setPiecePage(null);
     setPieceError("");
     setPieceLoading(false);
@@ -158,7 +163,20 @@ function SalesOrderFulfilmentWorkspace() {
   }, [entity, id, auth.user, key, attempt]);
   const pieceState =
     state && piecePage
-      ? { ...state, pieces: piecePage.pieces, hasMore: piecePage.hasMore }
+      ? {
+          ...state,
+          pieces: recoveryView
+            ? [
+                ...piecePage.pieces,
+                ...state.pieces.filter(
+                  (p) =>
+                    selected[p.id] &&
+                    !piecePage.pieces.some((row) => row.id === p.id),
+                ),
+              ]
+            : piecePage.pieces,
+          hasMore: piecePage.hasMore,
+        }
       : state;
   const order = state?.order,
     locked =
@@ -279,23 +297,34 @@ function SalesOrderFulfilmentWorkspace() {
       setBusy(false);
     }
   }
-  async function choose(action: "reserve" | "invoice") {
+  async function choose(
+    action: "reserve" | "invoice",
+    recovery?: {
+      fresh: State;
+      selected: FulfilmentSelection;
+      view: ConflictRecoveryView;
+    },
+  ) {
+    const source = recovery?.fresh || state;
+    setRecoveryView(recovery?.view);
     setPurpose(action);
-    setSheet("pieces");
+    setSheet(recovery?.view.review ? "review" : "pieces");
     setPiecePage(null);
     setPieceError("");
-    if (!state) return;
-    if (state.piecePagingVersion !== 1) {
-      setSelected(suggestFulfilmentSelection(state, action));
+    if (!source) return;
+    if (source.piecePagingVersion !== 1) {
+      setSelected(
+        recovery?.selected || suggestFulfilmentSelection(source, action),
+      );
       return;
     }
     const token = ++pieceRequest.current;
-    setSelected({});
+    setSelected(recovery?.selected || {});
     setPieceLoading(true);
     try {
       const page = await loadOrderPiecePage(entity, id, {
-        orderRevision: state.order.revision,
-        fulfilmentRevision: state.revision,
+        orderRevision: source.order.revision,
+        fulfilmentRevision: source.revision,
       });
       if (!alive.current || token !== pieceRequest.current) return;
       if (page.orderStatus !== "open" || page.reservationReviewRequired)
@@ -304,10 +333,11 @@ function SalesOrderFulfilmentWorkspace() {
         );
       setPiecePage(page);
       setSelected(
-        suggestFulfilmentSelection(
-          { ...state, pieces: page.pieces, hasMore: page.hasMore },
-          action,
-        ),
+        recovery?.selected ||
+          suggestFulfilmentSelection(
+            { ...source, pieces: page.pieces, hasMore: page.hasMore },
+            action,
+          ),
       );
     } catch (e) {
       if (alive.current && token === pieceRequest.current)
@@ -601,17 +631,16 @@ function SalesOrderFulfilmentWorkspace() {
         expectedRevision={conflict.revision}
         original={conflict.original}
         mode="reserve"
+        orderReference={order?.reference}
         back={() => {
           setConflict(null);
           setAttempt((n) => n + 1);
         }}
-        resume={(fresh, selection) => {
+        resume={(fresh, selection, view = {}) => {
           setState(fresh);
           setConflict(null);
           setError("");
-          setSelected(selection);
-          setPurpose("reserve");
-          setSheet("pieces");
+          void choose("reserve", { fresh, selected: selection, view });
         }}
       />
     );
@@ -737,6 +766,7 @@ function SalesOrderFulfilmentWorkspace() {
       ) : null}
       {state && pieceState && (sheet === "pieces" || sheet === "review") ? (
         <OrderPieceSelection
+          initialSearch={recoveryView}
           invoiceFromOrder={params.get("view") === "source"}
           state={pieceState}
           purpose={purpose}
@@ -755,7 +785,17 @@ function SalesOrderFulfilmentWorkspace() {
           loading={pieceLoading}
           more={piecePage?.hasMore === true}
           loadMore={() => void morePieces()}
-          retryPieces={pieceError ? () => void choose(purpose) : undefined}
+          retryPieces={
+            pieceError
+              ? () =>
+                  void choose(
+                    purpose,
+                    recoveryView
+                      ? { fresh: state, selected, view: recoveryView }
+                      : undefined,
+                  )
+              : undefined
+          }
           locations={boot.data?.locations || []}
           confirm={() => {
             if (

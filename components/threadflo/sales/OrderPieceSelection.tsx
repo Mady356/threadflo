@@ -56,6 +56,7 @@ export function OrderPieceSelection({
   loadMore,
   retryPieces,
   invoiceFromOrder = false,
+  initialSearch,
 }: {
   state: SalesOrderFulfilmentState;
   purpose: "reserve" | "invoice";
@@ -74,9 +75,10 @@ export function OrderPieceSelection({
   loadMore?: () => void;
   retryPieces?: () => void;
   invoiceFromOrder?: boolean;
+  initialSearch?: { query?: string; scan?: boolean };
 }) {
-  const [query, setQuery] = useState("");
-  const [scanning, setScanning] = useState(false);
+  const [query, setQuery] = useState(initialSearch?.query || "");
+  const [scanning, setScanning] = useState(Boolean(initialSearch?.scan));
   const errorRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (error) {
@@ -232,6 +234,7 @@ export function OrderPieceSelection({
           <SearchInput
             value={query}
             onChange={setQuery}
+            autoFocus={Boolean(initialSearch?.query)}
             placeholder="Search or scan piece"
             scanLabel="Scan piece label"
             onScan={() => setScanning(true)}

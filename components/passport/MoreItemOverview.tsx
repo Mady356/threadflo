@@ -130,7 +130,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
         </button>
       )}
       {!compact && !variant && data.canInspect && data.profile && asset && !asset.startsWith("legacy:") &&
-        <ItemExtractionPreview key={asset} product={data.product.id} profile={data.profile.profile_id} asset={asset} />}
+        <ItemExtractionPreview key={asset} product={data.product.id} profile={data.profile.profile_id} asset={asset} colour={selectedVariant?.colour} />}
       </div>
       <div className="more-item-title">
         <span>
@@ -226,7 +226,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
               {knownAttributes}
               {menu(
                 "Pricing & tax",
-                "Default prices and tax classification",
+                "Rates and tax classification",
                 () => setSection("pricing"),
               )}
               {menu(
@@ -235,7 +235,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                   ? "Stock unavailable"
                   : available === undefined
                     ? "Checking availability…"
-                    : `${available} available across godowns`,
+                    : "Availability across godowns",
                 () => setSection("stock"),
               )}
               {!variants.length

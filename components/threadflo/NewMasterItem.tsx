@@ -12,7 +12,9 @@ import {
   type PurchasePhoto,
 } from "@/lib/threadflo/purchase-photo-outbox";
 import { uploadProductPhoto } from "@/lib/passport/photo-upload";
-import { Button, Screen } from "./ui";
+import { Button, Screen, money } from "./ui";
+import { ItemTaxProfile } from "@/components/master/ItemTaxProfile";
+import { useCatalogueContext } from "@/lib/use-catalogue-context";
 type Request = {
   action: "create";
   entity: string;
@@ -25,7 +27,106 @@ type Request = {
   colour: string;
   size: string;
   photoId?: string;
+  priceChange?: { amount: number; operationId: string };
 };
+type CreatedItem = { id: string; code: string; pricePending?: boolean };
+function VariantReceipt({
+  item,
+  request,
+  retry,
+  busy,
+}: {
+  item: CreatedItem;
+  request: Request;
+  retry: () => void;
+  busy: boolean;
+}) {
+  const current = useCatalogueContext(item.id);
+  const variant = current.data?.variants.find((row) => row.id === item.id);
+  const quantity = variant?.available;
+  const unit = current.data?.unit || request.unit;
+  const [activity, setActivity] = useState("Checking movements…");
+  useEffect(() => {
+    const abort = new AbortController();
+    const params = new URLSearchParams({
+      view: "movements",
+      entity: request.entity,
+      product: item.id,
+    });
+    void fetch("/api/workspace/stock?" + params, {
+      cache: "no-store",
+      signal: abort.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw Error();
+        const body = await response.json();
+        if (!Array.isArray(body.rows)) throw Error();
+        if (!abort.signal.aborted)
+          setActivity(body.rows.length ? "View movements" : "No receipt yet");
+      })
+      .catch(() => {
+        if (!abort.signal.aborted) setActivity("Movements unavailable");
+      });
+    return () => abort.abort();
+  }, [request.entity, item.id]);
+  const amount = item.pricePending
+    ? null
+    : (request.priceChange?.amount ?? current.data?.price.amount);
+  return (
+    <>
+      <Link className="wf-variant-created" href={`/more/products/${item.id}`}>
+        <span aria-hidden="true">
+          {(item.code || request.title).slice(0, 2).toUpperCase()}
+        </span>
+        <div>
+          <strong>{request.title}</strong>
+          <small>{item.code || "Code pending"}</small>
+        </div>
+      </Link>
+      <dl className="wf-review-card">
+        <div className="wf-review-row">
+          <dt>Selling price</dt>
+          <dd>
+            {item.pricePending
+              ? "Pending"
+              : amount == null
+                ? "Not set"
+                : `${money(amount)} / ${unit === "pcs" ? "piece" : unit}`}
+          </dd>
+        </div>
+      </dl>
+      {item.pricePending && (
+        <Button disabled={busy} onClick={retry}>
+          Retry selling price
+        </Button>
+      )}
+      <ItemTaxProfile productId={item.id} more />
+      <section className="wf-variant-stock">
+        <small>Available stock</small>
+        <strong>
+          {quantity === undefined
+            ? current.error
+              ? "Unavailable"
+              : "Checking…"
+            : `${quantity} ${unit}`}
+        </strong>
+        {quantity === 0 && activity === "No receipt yet" && (
+          <small>No stock received yet</small>
+        )}
+        {current.error && (
+          <Button onClick={current.reload}>Retry availability</Button>
+        )}
+      </section>
+      <Link
+        className="wf-variant-activity"
+        href={`/more/stock-movements?${new URLSearchParams({ product: item.id, return: "/more/products/" + item.id })}`}
+      >
+        <span>Activity</span>
+        <span>{activity}</span>
+      </Link>
+    </>
+  );
+}
 /** Descriptive master and optional original bytes are retained independently of stock. */
 export function NewMasterItem() {
   const s = useOSStore(),
@@ -34,6 +135,15 @@ export function NewMasterItem() {
     params = useSearchParams();
   const parent = params.get("parent"),
     scope = `threadflo:new-master:v1:${auth.user?.businessId}:${auth.user?.id}:${s.activeEntityId}:${parent || "design"}`;
+  const catalogue = useCatalogueContext(parent || "");
+  const parentItem = catalogue.data?.variants.find(
+    (item) => item.id === parent && catalogue.data?.id === parent,
+  );
+  const canPrice = ["owner", "admin", "manager"].includes(
+    auth.user?.role || "",
+  );
+  const [price, setPrice] = useState("");
+  const [editingPrice, setEditingPrice] = useState(false);
   const [name, setName] = useState(""),
     [code, setCode] = useState(""),
     [colour, setColour] = useState(""),
@@ -43,7 +153,7 @@ export function NewMasterItem() {
     [row, setRow] = useState<PurchasePhoto | null>(null),
     [preview, setPreview] = useState(""),
     [request, setRequest] = useState<Request | null>(null),
-    [created, setCreated] = useState<{ id: string; code: string } | null>(null),
+    [created, setCreated] = useState<CreatedItem | null>(null),
     [busy, setBusy] = useState(false),
     [photoBusy, setPhotoBusy] = useState(false),
     [error, setError] = useState(""),
@@ -61,6 +171,7 @@ export function NewMasterItem() {
     setColour("");
     setSize("");
     setCategory("");
+    setPrice("");
     setUnit("pcs");
     setError("");
     photoOperation.current = crypto.randomUUID();
@@ -75,6 +186,11 @@ export function NewMasterItem() {
         setCategory(saved.request.category);
         setUnit(saved.request.unit);
         setColour(saved.request.colour || "");
+        setPrice(
+          saved.request.priceChange
+            ? String(saved.request.priceChange.amount)
+            : "",
+        );
         setSize(saved.request.size || "");
         photoOperation.current = saved.request.operationId;
       }
@@ -165,6 +281,35 @@ export function NewMasterItem() {
       setPhotoBusy(false);
     }
   }
+  async function finishPrice(next: Request, item: CreatedItem) {
+    if (!next.priceChange) return;
+    const result = await captureJSON("/api/item-master", {
+      action: "price",
+      product: item.id,
+      revision: 0,
+      amount: next.priceChange.amount,
+      operationId: next.priceChange.operationId,
+    });
+    if (result.id !== item.id)
+      throw Error("The selling price has not been confirmed.");
+    const confirmed = { ...item, pricePending: false };
+    localStorage.setItem(
+      scope,
+      JSON.stringify({ request: next, created: confirmed }),
+    );
+    setCreated(confirmed);
+    window.dispatchEvent(new Event("catalogue-changed"));
+  }
+  const variantName = parentItem
+    ? [
+        parentItem.title,
+        [colour.trim(), size.trim()].filter(Boolean).join(" / "),
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : name.trim();
+  const validPrice =
+    !price || (/^\d+(?:\.\d{1,2})?$/.test(price) && Number(price) <= 100000000);
   async function save() {
     if (lock.current) return;
     lock.current = true;
@@ -174,7 +319,7 @@ export function NewMasterItem() {
       action: "create",
       entity: s.activeEntityId,
       operationId: photoOperation.current,
-      title: name.trim(),
+      title: parent ? variantName : name.trim(),
       code: code.trim(),
       colour: colour.trim(),
       size: size.trim(),
@@ -182,6 +327,14 @@ export function NewMasterItem() {
       unit,
       parent,
       ...(row ? { photoId: row.id } : {}),
+      ...(parent && canPrice && price !== ""
+        ? {
+            priceChange: {
+              amount: Number(price),
+              operationId: crypto.randomUUID(),
+            },
+          }
+        : {}),
     };
     try {
       localStorage.setItem(scope, JSON.stringify({ request: next }));
@@ -194,6 +347,7 @@ export function NewMasterItem() {
       const saved = {
         id: String(result.id),
         code: String(result.code || next.code),
+        pricePending: Boolean(next.priceChange),
       };
       localStorage.setItem(
         scope,
@@ -202,6 +356,14 @@ export function NewMasterItem() {
       setCreated(saved);
       window.dispatchEvent(new Event("catalogue-changed"));
       if (row) void attach(saved.id, row);
+      try {
+        await finishPrice(next, saved);
+      } catch (priceError) {
+        setError(
+          "Variant created. Selling price is pending. " +
+            (priceError as Error).message,
+        );
+      }
     } catch (e) {
       setError((e as Error).message);
       if (
@@ -218,10 +380,29 @@ export function NewMasterItem() {
   const locked = busy || Boolean(request),
     permitted = access.functionAccess.includes("item_master_create");
   return (
-    <div className="wf-new-master">
+    <div
+      className="wf-new-master"
+      data-view={
+        created
+          ? parent
+            ? "variant-saved"
+            : "design-saved"
+          : parent
+            ? "variant"
+            : "design"
+      }
+    >
       <Screen
-        title={created ? "Item created" : parent ? "Add variant" : "New item"}
-        back="/more/products"
+        title={
+          created
+            ? parent
+              ? "Variant created"
+              : "Item created"
+            : parent
+              ? "Add variant"
+              : "New item"
+        }
+        back={parent ? `/more/products/${parent}` : "/more/products"}
         detail
         footer={
           created ? (
@@ -236,7 +417,16 @@ export function NewMasterItem() {
             <Button
               variant="primary"
               disabled={
-                !permitted || busy || photoBusy || !name.trim() || !unit.trim()
+                !permitted ||
+                busy ||
+                photoBusy ||
+                !unit.trim() ||
+                (!request &&
+                  (parent
+                    ? !parentItem ||
+                      (!colour.trim() && !size.trim()) ||
+                      !validPrice
+                    : !name.trim()))
               }
               onClick={() => void save()}
             >
@@ -244,7 +434,9 @@ export function NewMasterItem() {
                 ? "Saving…"
                 : request
                   ? "Check / retry same item"
-                  : "Save item"}
+                  : parent
+                    ? "Save variant"
+                    : "Save item"}
             </Button>
           )
         }
@@ -254,47 +446,65 @@ export function NewMasterItem() {
           <p>Your role cannot create items in this branch.</p>
         ) : created ? (
           <>
-            <section className="wf-tax-callout">
-              <strong>Item created</strong>
-              <p>
-                {name} · {created.code || "Code pending"}
-              </p>
-            </section>
-            <p className="wf-master-caption">Design information</p>
-            <dl className="wf-review-card">
-              <div className="wf-review-row">
-                <dt>Business code</dt>
-                <dd>{created.code || "Code pending"}</dd>
-              </div>
-              <div className="wf-review-row">
-                <dt>Variants</dt>
-                <dd>None added</dd>
-              </div>
-              <div className="wf-review-row">
-                <dt>Owned stock</dt>
-                <dd>0 {unit}</dd>
-              </div>
-            </dl>
-            <Link
-              className="wf-master-context-link"
-              href={`/more/products/new?parent=${created.id}`}
-            >
-              Add the first variant{" "}
-              <span>Colour, size and exact item code ›</span>
-            </Link>
-            <Link
-              className="wf-master-context-link"
-              href={`/more/products/${created.id}`}
-            >
-              View item details, photos &amp; pricing ›
-            </Link>
-            <section className="wf-tax-callout">
-              <strong>Ready to use in Threadflo</strong>
-              <p>
-                The design is searchable. Inventory moves only when physical
-                goods are received.
-              </p>
-            </section>
+            {parent && request ? (
+              <VariantReceipt
+                item={created}
+                request={request}
+                busy={busy}
+                retry={async () => {
+                  setBusy(true);
+                  setError("");
+                  try {
+                    await finishPrice(request, created);
+                  } catch (e) {
+                    setError((e as Error).message);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              />
+            ) : (
+              <>
+                <section className="wf-tax-callout">
+                  <strong>Item created</strong>
+                  <p>
+                    {name} · {created.code || "Code pending"}
+                  </p>
+                </section>
+                <p className="wf-master-caption">Design information</p>
+                <dl className="wf-review-card">
+                  <div className="wf-review-row">
+                    <dt>Business code</dt>
+                    <dd>{created.code || "Code pending"}</dd>
+                  </div>
+                  <div className="wf-review-row">
+                    <dt>Variants</dt>
+                    <dd>None added</dd>
+                  </div>
+                  <div className="wf-review-row">
+                    <dt>Owned stock</dt>
+                    <dd>0 {unit === "pcs" ? "pieces" : unit}</dd>
+                  </div>
+                </dl>
+                <Link
+                  className="wf-master-context-link"
+                  href={`/more/products/new?parent=${created.id}`}
+                >
+                  Add the first variant{" "}
+                  <span>Colour, size and exact item code ›</span>
+                </Link>
+                <Link
+                  className="wf-created-ready"
+                  href={`/more/products/${created.id}`}
+                >
+                  <strong>Ready to use in Threadflo</strong>
+                  <span>
+                    The design is searchable. Inventory moves only when physical
+                    goods are received.
+                  </span>
+                </Link>
+              </>
+            )}
             {row ? (
               <p role="status">
                 {photoBusy
@@ -315,86 +525,21 @@ export function NewMasterItem() {
           </>
         ) : (
           <>
-            <label className="wf-design-photo">
-              {preview ? (
-                <img src={preview} alt="Selected design" />
-              ) : (
-                <>
-                  <b>＋</b>
-                  <strong>Add design photo</strong>
-                  <small>Tap to upload a picture</small>
-                </>
-              )}
-              <input
-                aria-label="Add design photo"
-                type="file"
-                accept="image/*"
-                disabled={locked || photoBusy}
-                onChange={(e) => void retain(e.target.files?.[0])}
-              />
-            </label>
-            <p className="wf-master-caption">Design details</p>
-            <label className="wf-master-field">
-              Design name
-              <input
-                maxLength={240}
-                value={name}
-                disabled={locked}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-            <label className="wf-master-field">
-              Business code
-              <input
-                maxLength={160}
-                placeholder="Optional · editable before saving"
-                value={code}
-                disabled={locked}
-                onChange={(e) => setCode(e.target.value)}
-              />
-            </label>
-            <label className="wf-master-field">
-              Category
-              <select
-                value={category}
-                disabled={locked}
-                onChange={(e) => {
-                  setCategory(e.target.value);
-                  setUnit(
-                    ["fabric", "raw_material"].includes(e.target.value)
-                      ? "m"
-                      : "pcs",
-                  );
-                }}
-              >
-                <option value="">Not set</option>
-                <option value="finished_garment">Finished garment</option>
-                <option value="fabric">Fabric</option>
-                <option value="raw_material">Purchased material</option>
-                <option value="accessory">Accessory</option>
-                <option value="other">Other</option>
-              </select>
-            </label>
-            {["fabric", "raw_material", "other"].includes(category) ? (
-              <label className="wf-master-field">
-                Stock unit
-                <input
-                  maxLength={20}
-                  value={unit}
-                  disabled={locked}
-                  onChange={(e) => setUnit(e.target.value)}
-                />
-              </label>
-            ) : null}
-            <section className="wf-tax-callout">
-              <strong>Starting stock is zero</strong>
-              <p>
-                Stock arrives through Purchase or Production, not when an item
-                is saved.
-              </p>
-            </section>
             {parent ? (
               <>
+                {catalogue.error ? (
+                  <p role="alert">
+                    {catalogue.error}{" "}
+                    <Button onClick={catalogue.reload}>Retry design</Button>
+                  </p>
+                ) : null}
+                <p className="wf-master-caption">
+                  {parentItem
+                    ? [parentItem.title, parentItem.code]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : "Loading design…"}
+                </p>
                 <label className="wf-master-field">
                   Colour
                   <input
@@ -413,8 +558,140 @@ export function NewMasterItem() {
                     onChange={(e) => setSize(e.target.value)}
                   />
                 </label>
+                <label className="wf-master-field">
+                  Business item code
+                  <input
+                    maxLength={160}
+                    disabled={locked}
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                  />
+                </label>
+                {canPrice ? (
+                  <label className="wf-master-field">
+                    Selling price
+                    <input
+                      inputMode="decimal"
+                      placeholder="Optional"
+                      value={
+                        editingPrice || !price || !validPrice
+                          ? price
+                          : money(Number(price))
+                      }
+                      onFocus={() => setEditingPrice(true)}
+                      onBlur={() => setEditingPrice(false)}
+                      disabled={locked}
+                      aria-invalid={!validPrice}
+                      onChange={(e) => setPrice(e.target.value)}
+                    />
+                  </label>
+                ) : null}
+                {!validPrice ? (
+                  <p role="alert">
+                    Enter a selling price up to ₹10,00,00,000 with at most two
+                    decimal places.
+                  </p>
+                ) : null}
+                <label className="wf-master-field wf-variant-photo-field">
+                  Photo
+                  <span>{row ? "Selected photo" : "Add variant photo"}</span>
+                  <input
+                    aria-label="Add variant photo"
+                    type="file"
+                    accept="image/*"
+                    disabled={locked || photoBusy}
+                    onChange={(e) => void retain(e.target.files?.[0])}
+                  />
+                </label>
+                <small>Stock starts at zero</small>
+                <p className="wf-master-stock-note">
+                  A variant has a permanent code. Creating it does not create
+                  stock.
+                </p>
               </>
-            ) : null}
+            ) : (
+              <>
+                <label className="wf-design-photo">
+                  {preview ? (
+                    <img src={preview} alt="Selected design" />
+                  ) : (
+                    <>
+                      <b>＋</b>
+                      <strong>Add design photo</strong>
+                      <small>Tap to upload a picture</small>
+                    </>
+                  )}
+                  <input
+                    aria-label="Add design photo"
+                    type="file"
+                    accept="image/*"
+                    disabled={locked || photoBusy}
+                    onChange={(e) => void retain(e.target.files?.[0])}
+                  />
+                </label>
+                <p className="wf-master-caption">Design details</p>
+                <label className="wf-master-field">
+                  Design name
+                  <input
+                    maxLength={240}
+                    value={name}
+                    disabled={locked}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                </label>
+                <label className="wf-master-field">
+                  Business code
+                  <input
+                    maxLength={160}
+                    placeholder="Optional · editable before saving"
+                    value={code}
+                    disabled={locked}
+                    onChange={(e) => setCode(e.target.value)}
+                  />
+                </label>
+                <label className="wf-master-field">
+                  Category
+                  <select
+                    aria-label="Category"
+                    value={category}
+                    disabled={locked}
+                    onChange={(e) => {
+                      setCategory(e.target.value);
+                      setUnit(
+                        ["fabric", "raw_material"].includes(e.target.value)
+                          ? "m"
+                          : "pcs",
+                      );
+                    }}
+                  >
+                    <option value="">Not set</option>
+                    <option value="finished_garment">Finished garment</option>
+                    <option value="fabric">Fabric</option>
+                    <option value="raw_material">Purchased material</option>
+                    <option value="accessory">Accessory</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+                {["fabric", "raw_material", "other"].includes(category) ? (
+                  <label className="wf-master-field">
+                    Stock unit
+                    <input
+                      maxLength={20}
+                      value={unit}
+                      disabled={locked}
+                      onChange={(e) => setUnit(e.target.value)}
+                    />
+                  </label>
+                ) : null}
+                <section className="wf-tax-callout">
+                  <strong>Starting stock is zero</strong>
+                  <p>
+                    Stock arrives through Purchase or Production, not when an
+                    item is saved.
+                  </p>
+                </section>
+              </>
+            )}
           </>
         )}
       </Screen>

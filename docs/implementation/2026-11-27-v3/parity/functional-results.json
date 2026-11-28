@@ -324,12 +324,6 @@
     "detail": ""
   },
   {
-    "suite": "test:production:amendments:sequential",
-    "result": "FAIL",
-    "scope": "Supplementary local regressions",
-    "detail": ""
-  },
-  {
     "suite": "test:production:completion-reads",
     "result": "PASS",
     "scope": "Supplementary local regressions",
@@ -960,12 +954,6 @@
     "detail": "PASS F checkout 21 captures; seven exact native states, source loading/error/foreign/stale, explicit advance, complete-credit fallback and retained unknown original."
   },
   {
-    "suite": "sales-v2-fulfilment-conflict supplemental browser",
-    "result": "FAIL",
-    "scope": "Rendered local browser",
-    "detail": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
-  },
-  {
     "suite": "sales-v2-customer-account supplemental browser",
     "result": "PASS",
     "scope": "Rendered local browser",
@@ -1024,6 +1012,54 @@
     "result": "PASS",
     "scope": "Rendered local browser",
     "detail": "PASS mocked operational More → Customers → optional-phone create → interrupted save/refresh/original retry → shared edit → persisted detail → read-only account/source links → search/back; supplier account; fail"
+  },
+  {
+    "suite": "Item Master private extraction",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated Item Master showed the saved colour swatches, motif and border from the exact private source."
+  },
+  {
+    "suite": "Design directory and variant pricing",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated design creation, two variant prices and zero stock, family counts, variant-code search and clear across 14 approved states."
+  },
+  {
+    "suite": "Production amendments API",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL",
+    "detail": "PASS actual localhost API → native PostgreSQL: unissued split edit; original JI untouched; 2 of 3 explicit piece request; no pre-acceptance effect; staff acceptance/rejection; exact replay/tamper/conflict/foreign actor/history guards; zero stock, custody, charge or accounting mutations."
+  },
+  {
+    "suite": "Production amendments browser",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL with fixture workspace",
+    "detail": "PASS actual six-screen amendment browser flow at 390×844: selection/deselection, production-only metadata save, committed-reply loss+reload+same-operation retry, explicit acceptance, double-tap guard, linked pending/accepted PDF, Back, original JI/stock/money unchanged; no page errors."
+  },
+  {
+    "suite": "Production amendment boundaries",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL",
+    "detail": "PASS native concurrent same-operation request replay, acceptance/refusal race, stale rollback proof, foreign store; raw-metre manufacture locks ambiguous garment quantities while allowing contact/delivery/notes; no premature finished identities."
+  },
+  {
+    "suite": "Production amendment reissue",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL",
+    "detail": "PASS real API/PG rejection → blocked direct reissue → actual boutique Job Receive → new linked Job Issue; original barcode/cost/history preserved, replay creates one link/slip, no payment or approved charge change."
+  },
+  {
+    "suite": "Production sequential reissue",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL",
+    "detail": "PASS actual API/PostgreSQL refused piece: proven original return/reissue → second boutique return → next sequential issue; same permanent barcode/cost, immutable prior links/source snapshots, exact replay and no money changes."
+  },
+  {
+    "suite": "Verified reservation and invoice conflict",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS F28/F29: actual Drafts→Resume→Cart→Checkout retains SO own holds/receipt and negotiated rates against zero generic stock and changed current master; original held identity beyond201-row overview verified through exact source; stale revision and missing paging capability fail closed; original selection kept, explicit replacement review creates one new operation;100/100/4 picker paging and manual barcode beyond200 bind the same SO line; unknown503→403→reload retains original operation; approved reservation conflict header, exact-piece rows and two-action dock, zero runtime errors, only simulated resource console failures. Fictional HTTP is not persistence proof."
   },
   {
     "suite": "Historical stock-security pre-fix reproduction",

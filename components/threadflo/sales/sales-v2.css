@@ -3208,3 +3208,17 @@
   font: 400 12px/17px var(--tf-font);
 }
 .tf-app .sales-v3-reserve .sales-v2-fulfilment-footer > strong { font: 500 14px/20px var(--tf-font); }
+
+.tf-app .sales-v3-reservation-conflict .sales-v3-conflict-status {
+  display: flex; align-items: center; gap: 8px; margin: 4px 0 6px;
+  color: var(--tf-muted); font: 400 12px/18px var(--tf-font);
+}
+.sales-v3-conflict-status::before {
+  content: ""; width: 8px; height: 8px; flex: none; background: var(--tf-primary); border-radius: 50%;
+}
+.tf-app .sales-v3-reservation-conflict .sales-v2-exact-selection:disabled { opacity: 1; }
+.tf-app .sales-v3-reservation-conflict [aria-pressed="false"] .sales-v2-exact-mark { display: none; }
+.tf-app .sales-v3-reservation-conflict [aria-pressed="false"] :is(strong,.sales-v2-exact-description) { grid-column: 1 / 4; }
+.tf-app .sales-v3-reservation-conflict .sales-v2-piece-scroll > .tf-search { margin-top: 12px; }
+.tf-app .sales-v3-reservation-conflict .sales-v2-piece-footer { gap: 8px; border: 0; padding: 12px 20px; }
+.tf-app .sales-v3-reservation-conflict .sales-v2-exact-selection > b:empty { display: none; }

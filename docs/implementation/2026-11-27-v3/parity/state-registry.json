@@ -6,18 +6,18 @@
       "FAIL": 12
     },
     "Production": {
-      "PARTIAL": 24,
+      "PARTIAL": 29,
       "FAIL": 22,
-      "BLOCKED": 25
+      "BLOCKED": 20
     },
     "Sales": {
-      "PARTIAL": 108,
-      "BLOCKED": 32,
+      "PARTIAL": 109,
+      "BLOCKED": 31,
       "FAIL": 16
     },
     "More": {
-      "PARTIAL": 124,
-      "BLOCKED": 78,
+      "PARTIAL": 137,
+      "BLOCKED": 65,
       "FAIL": 1
     },
     "Bridge": {
@@ -3436,12 +3436,21 @@
       "family": "Production amendments · issued work protected",
       "node": "2941:25185",
       "state": "44 · Edit Production Order",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-25185.png",
       "referenceSha256": "e54aed90f8f5f1b16e42224ddd33299b213b69d39d0851332add6b29bb727d11",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25185",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-25185-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-production-amendments",
+          "route": "/production?section=orders",
+          "observation": "The connected local app reached the metadata edit against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame.",
+          "sha256": "5a19596e5aabc9e6f7b65471e07b4c99aaa1c51b76e307c7109d9d1e1febaa09"
+        }
+      ],
+      "discrepancy": "The connected local app reached the metadata edit against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame."
     },
     {
       "module": "Production",
@@ -3460,12 +3469,21 @@
       "family": "Production amendments · issued work protected",
       "node": "2941:25240",
       "state": "45 · Request change",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-25240.png",
       "referenceSha256": "7fd24c4c1bf2addac5cc71976d5167453759d67c245097a072748cbe81f77444",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25240",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-25240-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-production-amendments",
+          "route": "/production?section=orders",
+          "observation": "The connected local app reached the scoped change request against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame.",
+          "sha256": "71476cee8df7372606c70b5d95879902597fa1703384c5dcab6ff8c2d440d1b4"
+        }
+      ],
+      "discrepancy": "The connected local app reached the scoped change request against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame."
     },
     {
       "module": "Production",
@@ -3484,36 +3502,63 @@
       "family": "Production amendments · issued work protected",
       "node": "2941:25322",
       "state": "47 · Change pending",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-25322.png",
       "referenceSha256": "d3c5b8b3b68a528c36e9a8b2c793464f89029d7eee736fc2b821f19c161538cb",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25322",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-25322-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-production-amendments",
+          "route": "/production?section=orders",
+          "observation": "The connected local app reached the pending request against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame.",
+          "sha256": "844aec66382eff8ac8a34fecda3c9cd57a247babc105573234797d9fba5babe6"
+        }
+      ],
+      "discrepancy": "The connected local app reached the pending request against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame."
     },
     {
       "module": "Production",
       "family": "Production amendments · issued work protected",
       "node": "2941:25366",
       "state": "48 · Record karigar response",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-25366.png",
       "referenceSha256": "fef47c1a2339f477fccf55a8a7b7b0ced7f2f5b1389b047f68d33223478fe90f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25366",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-25366-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-production-amendments",
+          "route": "/production?section=orders",
+          "observation": "The connected local app reached the recorded worker response form against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame.",
+          "sha256": "b2ba4819c8dd0a8408f7ada338cbcc832908943df69c02ca9976e5257f2be5a9"
+        }
+      ],
+      "discrepancy": "The connected local app reached the recorded worker response form against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame."
     },
     {
       "module": "Production",
       "family": "Production amendments · issued work protected",
       "node": "2941:25413",
       "state": "49 · Amendment record",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-25413.png",
       "referenceSha256": "7c46a7b5c1dabb7a184633e43ee7e1bebd2222a800d937cbe925a0b4da5f4305",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25413",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-25413-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-production-amendments",
+          "route": "/production?section=orders",
+          "observation": "The connected local app reached the accepted amendment record against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame.",
+          "sha256": "8cb142dee81d036e092aafb60baf9e043f2f3fdec112f899fba62a0d2488ae3e"
+        }
+      ],
+      "discrepancy": "The connected local app reached the accepted amendment record against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame."
     },
     {
       "module": "Sales",
@@ -4714,12 +4759,21 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29760",
       "state": "03.27 · Reservation conflict",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-29760.png",
       "referenceSha256": "a1c4da387eb780b65a01c2913d5392e5d2183a5850d8a6fdbe508d2c35fe98d0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29760",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-29760-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-reservation-conflict",
+          "route": "/sales/orders/fulfilment",
+          "observation": "Order reference, unavailable piece, surviving priced rows, replacement search, scan and two bottom actions are present. The original operation rolls back and replacement requires explicit review. Fixture item descriptions differ from the representative order.",
+          "sha256": "6531b85126f2c39922c3fd4c105b9c393bda9d2ac6c8740010264809116ecd45"
+        }
+      ],
+      "discrepancy": "Order reference, unavailable piece, surviving priced rows, replacement search, scan and two bottom actions are present. The original operation rolls back and replacement requires explicit review. Fixture item descriptions differ from the representative order."
     },
     {
       "module": "Sales",
@@ -6530,17 +6584,10 @@
         {
           "file": "actual/2965-34130-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "authenticated",
+          "suite": "v3-catalogue-authenticated",
           "route": "/more/products",
-          "observation": {
-            "headings": [
-              "Items"
-            ],
-            "alerts": [],
-            "errors": [],
-            "horizontalOverflow": 0
-          },
-          "sha256": "109ddd93075cf73d1d9f2724c63dcb401c42052897ca2e88128e62baed46d589"
+          "observation": "The seeded directory shows the approved photos from private storage, in design order. Variant creation preserves the parent row count. Header action, typography and directory spacing retain small differences.",
+          "sha256": "8a1320539425e570eea2cafab029f486facdfc58793dee8583b3747150088f20"
         },
         {
           "file": "actual/2965-34130-fixture.png",
@@ -6551,7 +6598,7 @@
           "sha256": "26eab48b0885f283bedc5395b2655f4a057b0314791b8e39b54ae2fd901d3ca5"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The seeded directory shows the approved photos from private storage, in design order. Variant creation preserves the parent row count. Header action, typography and directory spacing retain small differences."
     },
     {
       "module": "More",
@@ -6585,6 +6632,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34205",
       "actual": [
         {
+          "file": "actual/2965-34205-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-extraction-authenticated",
+          "route": "/more/products/218ff91c-06c2-4642-a4de-4aaa92f65f94",
+          "observation": "The real owner opened a private, hash-verified kurta original and its saved decomposition. All three colour values and both crop boxes match the archived measurement. The photo and rail occupy 228/112 × 208 px. The canonical example uses a printed dupatta. Differences remain in source imagery and secondary typography.",
+          "sha256": "a92add7e8f98acf2245f44153ae043e18129c172a5830504e944b8e57fc05314"
+        },
+        {
           "file": "actual/2965-34205-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -6593,7 +6648,7 @@
           "sha256": "187f3296596edd94aed12a842dbe1ca6eb90e13510a7c9dfb5815cb609090859"
         }
       ],
-      "discrepancy": "Chromium verified the three measured swatches, source image dimensions and exact motif and border source coordinates of a saved kurta analysis. The reference illustrates a different garment. A real saved analysis rendered in an authenticated Item Master remains open."
+      "discrepancy": "The real owner opened a private, hash-verified kurta original and its saved decomposition. All three colour values and both crop boxes match the archived measurement. The photo and rail occupy 228/112 × 208 px. The canonical example uses a printed dupatta. Differences remain in source imagery and secondary typography."
     },
     {
       "module": "More",
@@ -6768,24 +6823,42 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35277",
       "state": "02 · R05 · New item",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35277.png",
       "referenceSha256": "269a75b85470a423e1cdc4db967f99d6209a94e50db6899f7f6fc56cd1f02e46",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35277",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35277-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-catalogue-authenticated",
+          "route": "/more/products/new",
+          "observation": "The real create form was filled with the Sage name, code and category and saved at zero stock. The code helper and stock note treatment differ from the approved example.",
+          "sha256": "0fc21fe96b971df1cf77d7c2aae20c90ed3b2118a0675d212455cabdf4083b65"
+        }
+      ],
+      "discrepancy": "The real create form was filled with the Sage name, code and category and saved at zero stock. The code helper and stock note treatment differ from the approved example."
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35303",
       "state": "02 · R33 · Search items · Cotton",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35303.png",
       "referenceSha256": "2436808d3744515aebfc1c45b406562e445ee09b330b763309d170224e6c7cef",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35303",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35303-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-catalogue-authenticated",
+          "route": "/more/products?q=Cotton",
+          "observation": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly.",
+          "sha256": "bc22ef0259307eea804d728bba0b0b567a855dc41c6d4fdf32ad691740bb1866"
+        }
+      ],
+      "discrepancy": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly."
     },
     {
       "module": "More",
@@ -6828,12 +6901,21 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35410",
       "state": "02 · R07 · Add variant",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35410.png",
       "referenceSha256": "d5e38a6647d2eb0c6589d411ef98079c85f9500d093878e96d1b9d54ee56d9fb",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35410",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35410-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-catalogue-authenticated",
+          "route": "/more/products/new?parent=74fccd84-b279-4854-acdb-a6eb0d6ca59e",
+          "observation": "Colour, size, exact code and selling price were entered in order. The normal API saved the price. The optional upload field offers a variant photo, whereas this board shows an inherited design photo.",
+          "sha256": "7ef9d0b687388fbff32d24dc207d27faa181ca58f8c78d904e985dc58467d46d"
+        }
+      ],
+      "discrepancy": "Colour, size, exact code and selling price were entered in order. The normal API saved the price. The optional upload field offers a variant photo, whereas this board shows an inherited design photo."
     },
     {
       "module": "More",
@@ -6864,48 +6946,84 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35589",
       "state": "02 · R06 · New item saved",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35589.png",
       "referenceSha256": "6f2edc5781efb9976a0af73179af2a3f12a1f0bab6296faf06a14f70cd278364",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35589",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35589-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-catalogue-authenticated",
+          "route": "/more/products/new",
+          "observation": "The saved design, zero stock and first-variant link were verified through the authenticated app. Remaining differences include confirmation typography, table spacing and the navigation affordance.",
+          "sha256": "b73fa66f19c722e5e96889b8e740fde11569bd7077144403e2525d22969a6ffe"
+        }
+      ],
+      "discrepancy": "The saved design, zero stock and first-variant link were verified through the authenticated app. Remaining differences include confirmation typography, table spacing and the navigation affordance."
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35622",
       "state": "02 · R28 · Navy XL variant created · zero stock",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35622.png",
       "referenceSha256": "7f67357c1e4dd112759f007b7d11b3602cd8db29c233fa1866d6f4d425fb7e81",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35622",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35622-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-catalogue-authenticated",
+          "route": "/more/products/new?parent=74fccd84-b279-4854-acdb-a6eb0d6ca59e",
+          "observation": "The saved Navy XL variant has its exact SKU, persisted ₹1,050 price, zero available stock, and empty movement history. The live classification, available-stock card and activity link are rendered. Footer navigation and some type and spacing differ.",
+          "sha256": "8660b43e5a465e86c747becb9a2135480957899d4dc417b4df089ebf3473c484"
+        }
+      ],
+      "discrepancy": "The saved Navy XL variant has its exact SKU, persisted ₹1,050 price, zero available stock, and empty movement history. The live classification, available-stock card and activity link are rendered. Footer navigation and some type and spacing differ."
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35645",
       "state": "02 · R31 · Items after Sage design created",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35645.png",
       "referenceSha256": "fbe05f5866324a66d975b78014c99e5a5841ebb39aad83de650be4ba9645af8b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35645",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35645-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-catalogue-authenticated",
+          "route": "/more/products",
+          "observation": "The seeded directory shows the approved photos from private storage, in design order. Variant creation preserves the parent row count. Header action, typography and directory spacing retain small differences.",
+          "sha256": "44ba66e34a802c619d144afbafb3b2be4695caaf8a03a047d9b8ac417c6ef33b"
+        }
+      ],
+      "discrepancy": "The seeded directory shows the approved photos from private storage, in design order. Variant creation preserves the parent row count. Header action, typography and directory spacing retain small differences."
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35684",
       "state": "02 · R24 · Add Sage variant",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35684.png",
       "referenceSha256": "d3ccc61e94dd169130caf8fc256737d7c05a5b3c18562554dcfa90ce359151a0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35684",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35684-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-catalogue-authenticated",
+          "route": "/more/products/new?parent=a4bc9cec-b494-4af4-a1a3-f288429a017a",
+          "observation": "Colour, size, exact code and selling price were entered in order. The normal API saved the price. The optional upload field offers a variant photo, whereas this board shows an inherited design photo.",
+          "sha256": "146cc4a669e3ac7f720ef516eb0f2545b973d66d657770e4d4993c920f698011"
+        }
+      ],
+      "discrepancy": "Colour, size, exact code and selling price were entered in order. The normal API saved the price. The optional upload field offers a variant photo, whereas this board shows an inherited design photo."
     },
     {
       "module": "More",
@@ -6924,72 +7042,126 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35771",
       "state": "02 · R35 · Search items · Sage design",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35771.png",
       "referenceSha256": "b7b0bf3cf64265d1a380fe4a946d27a3c9c03c769692aff0e671ac33a40c2fb1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35771",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35771-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-catalogue-authenticated",
+          "route": "/more/products?q=Sage",
+          "observation": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly.",
+          "sha256": "23c0dae2f9de00482f3ce79b805cb2c60179103f52408d7c815caef9629c1ebc"
+        }
+      ],
+      "discrepancy": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly."
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35786",
       "state": "02 · R26 · Sage item detail",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35786.png",
       "referenceSha256": "285e5a2bd58f8b3c211a8c850aa714d56404edb6a8fc8965519f69b922bdd0a9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35786",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35786-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-catalogue-authenticated",
+          "route": "/more/products?q=SG25-SG-M&product=a4bc9cec-b494-4af4-a1a3-f288429a017a",
+          "observation": "The Sage design opens from exact variant-code search and shows its linked zero-stock variant. The detail and activity sections use the operational product passport and differ from this frame.",
+          "sha256": "2b37c0ca86fb846be5da7186d040821e9f26a0fa7f188e49f25efb9b06347a21"
+        }
+      ],
+      "discrepancy": "The Sage design opens from exact variant-code search and shows its linked zero-stock variant. The detail and activity sections use the operational product passport and differ from this frame."
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35819",
       "state": "02 · R30 · Items after Cotton XL added",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35819.png",
       "referenceSha256": "825b4d47c648c63f7f6b9c1967e0f0ad9235acad8fc4a0bab8aa4320cd6b422d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35819",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35819-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-catalogue-authenticated",
+          "route": "/more/products",
+          "observation": "The seeded directory shows the approved photos from private storage, in design order. Variant creation preserves the parent row count. Header action, typography and directory spacing retain small differences.",
+          "sha256": "5eec9363fa3cb1e8e88fc945969f8d031939b0e983b89347a8042615c7642e37"
+        }
+      ],
+      "discrepancy": "The seeded directory shows the approved photos from private storage, in design order. Variant creation preserves the parent row count. Header action, typography and directory spacing retain small differences."
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35861",
       "state": "02 · R32 · Items after Sage variant added",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35861.png",
       "referenceSha256": "a21edb4417577f9a8625aba5cb7aa6598ceab916e4d6e59c89129d108442ad1c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35861",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35861-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-catalogue-authenticated",
+          "route": "/more/products",
+          "observation": "The seeded directory shows the approved photos from private storage, in design order. Variant creation preserves the parent row count. Header action, typography and directory spacing retain small differences.",
+          "sha256": "21fd1486a8eb027234d0c035fe9670d1ae01acb1501eff88e2f60a05e9163b84"
+        }
+      ],
+      "discrepancy": "The seeded directory shows the approved photos from private storage, in design order. Variant creation preserves the parent row count. Header action, typography and directory spacing retain small differences."
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35900",
       "state": "02 · R34 · Search items · Cotton after XL",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35900.png",
       "referenceSha256": "2436808d3744515aebfc1c45b406562e445ee09b330b763309d170224e6c7cef",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35900",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35900-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-catalogue-authenticated",
+          "route": "/more/products?q=Cotton",
+          "observation": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly.",
+          "sha256": "bc22ef0259307eea804d728bba0b0b567a855dc41c6d4fdf32ad691740bb1866"
+        }
+      ],
+      "discrepancy": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly."
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35915",
       "state": "02 · R36 · Search items · Sage variant",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35915.png",
       "referenceSha256": "7fee85de0113957036bbad13018a902ba279ad1fc057500125fe7c05d66bce5d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35915",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35915-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-catalogue-authenticated",
+          "route": "/more/products?q=Sage",
+          "observation": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly.",
+          "sha256": "23c0dae2f9de00482f3ce79b805cb2c60179103f52408d7c815caef9629c1ebc"
+        }
+      ],
+      "discrepancy": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly."
     },
     {
       "module": "More",

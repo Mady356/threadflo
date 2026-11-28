@@ -300,6 +300,7 @@ export function SearchInput({
   placeholder = "Search",
   autoFocus = false,
   density = "standard",
+  icon,
   iconSrc,
   onScan,
   scanLabel = "Scan invoice item",
@@ -309,13 +310,14 @@ export function SearchInput({
   placeholder?: string;
   autoFocus?: boolean;
   density?: "standard" | "directory" | "item";
+  icon?: ReactNode;
   iconSrc?: string;
   onScan?: () => void;
   scanLabel?: string;
 }) {
   return (
     <label className={`tf-search tf-search-${density}`}>
-      {iconSrc ? <Image src={iconSrc} width={20} height={20} alt="" unoptimized/> : <img src="/approved/icons/search.svg" width="19" height="19" alt="" />}
+      {icon ?? (iconSrc ? <Image src={iconSrc} width={20} height={20} alt="" unoptimized/> : <img src="/approved/icons/search.svg" width="19" height="19" alt="" />)}
       <input
         aria-label={placeholder}
         placeholder={placeholder}

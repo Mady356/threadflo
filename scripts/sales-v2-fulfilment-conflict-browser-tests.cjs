@@ -280,20 +280,37 @@ fs.mkdirSync(out, { recursive: true });
         ),
       );
       if (geometry) {
-        assert.equal(
-          (await screen.locator(">header").boundingBox()).height,
-          74,
-        );
-        assert.equal(
-          (await screen.locator(">footer").boundingBox()).height,
-          123,
-        );
-        assert.equal(
-          (await screen.locator(">footer").boundingBox()).y,
-          page.viewportSize().height - 123,
-        );
-        for (const r of await screen.locator(".sales-v2-exact-selection").all())
-          assert.equal((await r.boundingBox()).height, 79);
+        const header = await screen.locator(">header").boundingBox();
+        const footer = await screen.locator(">footer").boundingBox();
+        const hold =
+          (await screen.getAttribute("data-figma-node")) === "2957:29760";
+        assert.equal(header.height, hold ? 81 : 76);
+        assert.equal(footer.y + footer.height, page.viewportSize().height);
+        if (hold) {
+          await expect(
+            screen.getByRole("heading", { name: "Select pieces to hold" }),
+          ).toBeVisible();
+          await expect(
+            screen.getByText(fixture.state.order.reference, { exact: true }),
+          ).toBeVisible();
+          const review = await screen
+            .getByRole("button", { name: "Review updated selection" })
+            .boundingBox();
+          const back = await screen
+            .locator(">footer")
+            .getByRole("button", { name: "Back", exact: true })
+            .boundingBox();
+          assert.equal(review.height, 48);
+          assert.equal(back.height, 48);
+          assert.equal(back.y - review.y - review.height, 8);
+        } else {
+          assert.equal(footer.height, 123);
+        }
+        for (const r of await screen
+          .locator(".sales-v2-exact-selection")
+          .all()) {
+          assert.equal((await r.boundingBox()).height, hold ? 61 : 79);
+        }
       }
       await page.screenshot({
         path: `${out}/${name}.png`,
@@ -319,7 +336,7 @@ fs.mkdirSync(out, { recursive: true });
       screen.getByRole("heading", { name: "Current availability unverified" }),
     ).toBeVisible();
     await expect(
-      screen.getByRole("button", { name: "Choose replacement piece" }),
+      screen.getByRole("button", { name: "Review updated selection" }),
     ).toBeDisabled();
     await shot("F28-unavailable-is-not-zero-stock-390");
     readError = false;
@@ -333,14 +350,20 @@ fs.mkdirSync(out, { recursive: true });
     holdRead = null;
     release();
     await expect(
-      screen.getByRole("heading", { name: "2 of 3 eligible pieces remain" }),
+      screen.getByText("One piece is no longer available", { exact: true }),
     ).toBeVisible();
     await shot("F28-native-known-rollback-390");
     assert.equal(posts.length, 1);
     await expect(screen.locator(".sales-v2-exact-mark").nth(1)).toHaveText("!");
+    await expect(
+      screen.getByText("Unavailable · select an alternative", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      screen.getByRole("button", { name: "Review updated selection" }),
+    ).toBeEnabled();
     await screen
-      .getByRole("button", { name: "Choose replacement piece" })
-      .click();
+      .getByRole("textbox", { name: "Search available pieces" })
+      .fill("TF-REPLACEMENT");
     const select = page.locator(".sales-v2-piece-task");
     await expect(
       select.getByRole("heading", { name: "2 of 3 selected" }),
@@ -501,7 +524,7 @@ fs.mkdirSync(out, { recursive: true });
       page.getByRole("region", { name: "Invoice checkout", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Customer", exact: true }),
+      page.getByRole("region", { name: "Invoice checkout" }).locator(".tf-task-header").getByText(fixture.state.order.reference + " · " + fixture.state.order.customer.name, { exact: true }),
     ).toBeInViewport();
     const resumed = await page.evaluate(
       (key) => JSON.parse(localStorage.getItem(key)),
@@ -727,14 +750,19 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Finalize invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Check saved result" }),
+      page.getByRole("button", { name: "Check saved invoice" }),
     ).toBeVisible();
     await expect(screen).toHaveCount(0);
     const uncertain = posts.filter((p) => p.action === "confirm").at(-1);
+    const priorAttempts = posts.filter(p => p.action === "confirm").length;
+    await page.getByRole("button", { name: "Check saved invoice", exact:true }).click();
+    assert.equal(posts.filter(p => p.action === "confirm").length, priorAttempts);
     denied = true;
-    await page.getByRole("button", { name: "Retry same operation" }).click();
+    await page.getByRole("button", { name: "Review invoice", exact:true }).click();
+    await page.getByRole("button", { name: "Finalize invoice", exact:true }).click();
+    await expect.poll(()=>posts.filter(p => p.action === "confirm").length).toBe(priorAttempts + 1);
     await expect(
-      page.getByRole("button", { name: "Check saved result" }),
+      page.getByRole("button", { name: "Check saved invoice" }),
     ).toBeVisible();
     assert.deepEqual(
       posts.filter((p) => p.action === "confirm").at(-1),
@@ -742,7 +770,7 @@ fs.mkdirSync(out, { recursive: true });
     );
     await page.reload();
     await expect(
-      page.getByRole("button", { name: "Check saved result" }),
+      page.getByRole("button", { name: "Check saved invoice" }),
     ).toBeVisible();
     await expect(screen).toHaveCount(0);
     await page.setViewportSize({ width: 320, height: 568 });
@@ -771,7 +799,7 @@ fs.mkdirSync(out, { recursive: true });
       [],
     );
     console.log(
-      "PASS F28/F29: actual Drafts→Resume→Cart→Checkout retains SO own holds/receipt and negotiated rates against zero generic stock and changed current master; original held identity beyond201-row overview verified through exact source; stale revision and missing paging capability fail closed; original selection kept, explicit replacement review creates one new operation;100/100/4 picker paging and manual barcode beyond200 bind the same SO line; unknown503→403→reload retains original operation; native74/79/123 geometry, zero runtime errors, only simulated resource console failures. Fictional HTTP is not persistence proof.",
+      "PASS F28/F29: actual Drafts→Resume→Cart→Checkout retains SO own holds/receipt and negotiated rates against zero generic stock and changed current master; original held identity beyond201-row overview verified through exact source; stale revision and missing paging capability fail closed; original selection kept, explicit replacement review creates one new operation;100/100/4 picker paging and manual barcode beyond200 bind the same SO line; unknown503→403→reload retains original operation; approved reservation conflict header, exact-piece rows and two-action dock, zero runtime errors, only simulated resource console failures. Fictional HTTP is not persistence proof.",
     );
   } finally {
     await browser.close();
