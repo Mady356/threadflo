@@ -10,7 +10,7 @@ export type Bootstrap = {
   locations: Array<{ id: string; name: string; company_entity_id: string; location_type?: string }>;
   activeEntityId: string;
 };
-type Value = { data: Bootstrap | null; loading: boolean; error: string; setActiveEntityId: (id: string) => void; retry: () => void };
+type Value = { data: Bootstrap | null; loading: boolean; error: string; setActiveEntityId: (id: string) => void; retry: () => void; refresh: () => void };
 const Context = createContext<Value | null>(null);
 
 export function WorkspaceBootstrapProvider({ children }: { children: React.ReactNode }) {
@@ -71,6 +71,7 @@ function AccountBootstrapProvider({ children }: { children: React.ReactNode }) {
       return { ...current, activeEntityId: id };
     }),
     retry: () => { setData(null); setAttempt((value) => value + 1); },
+    refresh: () => setAttempt((value) => value + 1),
   }), [data, error, auth.status, userId, businessId]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

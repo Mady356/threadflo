@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { Button } from "./ui";
+import { Button, TaskHeader } from "./ui";
+import { PrimaryActionBar } from "./foundation";
+import type { GodownLocation } from "./GodownMaster";
 import { ProductionFlow } from "./production/ProductionFlow";
 type Save = {
   id: string;
@@ -19,7 +21,7 @@ export function GodownEditor({
   entity: string;
   id?: string;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (row: GodownLocation) => void;
 }) {
   const auth = useAuth(),
     [form, setForm] = useState<Save>({
@@ -29,6 +31,7 @@ export function GodownEditor({
       note: "",
       revision: 0,
     }),
+    [originalName, setOriginalName] = useState(""),
     [ready, setReady] = useState(!id),
     [pending, setPending] = useState<Save | null>(null),
     [busy, setBusy] = useState(false),
@@ -60,11 +63,12 @@ export function GodownEditor({
           const row = body.locations?.[0];
           if (!row) throw Error("Godown unavailable");
           if (live) {
+            setOriginalName(row.name);
             setForm({
               id,
               entity,
               name: row.name,
-              note: row.location_note,
+              note: row.location_note || "",
               revision: row.detail_revision,
             });
             setReady(true);
@@ -104,8 +108,16 @@ export function GodownEditor({
         }
         throw Error(body.error || "Save not confirmed");
       }
+      if (
+        body?.id !== request.id ||
+        body.company_entity_id !== entity ||
+        typeof body.name !== "string"
+      )
+        throw Error(
+          "Godown save could not be verified. Check the original request.",
+        );
       localStorage.removeItem(cache);
-      onSaved();
+      onSaved(body);
       onClose();
     } catch (reason) {
       setError((reason as Error).message);
@@ -120,20 +132,17 @@ export function GodownEditor({
       locked={busy}
       onClose={onClose}
     >
-      <header className="wf-task-header">
-        <button disabled={busy} aria-label="Back from godown" onClick={onClose}>
-          <img src="/approved/icons/back.svg" width="20" height="20" alt="" />
-        </button>
-        <div>
-          <h1>{id ? "Edit godown" : "Add godown"}</h1>
-          <small>
-            {id
-              ? "Identity and stock history are unchanged."
-              : "Create a location for stored stock."}
-          </small>
-        </div>
-      </header>
-      <div className="wf-master-body wf-master-form wf-godown-form">
+      <TaskHeader
+        title={id ? "Edit godown" : "Add godown"}
+        context={id ? originalName : "Create a location for stored stock."}
+        onBack={onClose}
+        backLabel="Back from godown"
+        disabled={busy}
+      />
+      <div
+        className="godown-editor-fields"
+        data-figma-node={id ? "2965:39178" : "2965:39142"}
+      >
         <fieldset disabled={!ready || busy || Boolean(pending)}>
           <label>
             Godown name
@@ -167,6 +176,8 @@ export function GodownEditor({
             Save not confirmed. Check the original request before editing.
           </p>
         ) : null}
+      </div>
+      <PrimaryActionBar flow>
         <Button
           variant="primary"
           disabled={!ready || busy || !form.name.trim()}
@@ -176,9 +187,11 @@ export function GodownEditor({
             ? "Saving…"
             : pending
               ? "Check / retry original save"
-              : "Save godown"}
+              : id
+                ? "Save changes"
+                : "Save godown"}
         </Button>
-      </div>
+      </PrimaryActionBar>
     </ProductionFlow>
   );
 }
