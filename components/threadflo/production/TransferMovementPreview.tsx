@@ -1,0 +1,135 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { Stock } from "@/lib/production/workspace";
+
+function stockIdentity(row: Stock) {
+  const variant = (row as Stock & { variant_id?: string }).variant_id;
+  return JSON.stringify([
+    row.product_id,
+    variant || "",
+    row.sku || "",
+    row.metadata?.pieceColour || "",
+    row.metadata?.pieceSize || "",
+    row.metadata?.unit || "pcs",
+  ]);
+}
+
+async function available(
+  entity: string,
+  location: string,
+  product: string,
+  identity: string,
+  signal: AbortSignal,
+) {
+  let offset = 0,
+    total = 0;
+  const seen = new Set<string>();
+  // A very large or changing projection can still show the exact movement delta.
+  for (let page = 0; page < 8; page++) {
+    const params = new URLSearchParams({
+      entity,
+      location,
+      product,
+      mode: "available",
+      scope: "store",
+      offset: String(offset),
+    });
+    const response = await fetch("/api/production/stock/search?" + params, {
+      signal,
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    const body = await response.json();
+    if (!Array.isArray(body?.stocks)) return null;
+    for (const row of body.stocks as Stock[]) {
+      if (!row || !row.id || seen.has(row.id) || !Number.isFinite(row.quantity))
+        return null;
+      seen.add(row.id);
+      if (
+        row.location_id === location &&
+        row.status === "in_stock" &&
+        stockIdentity(row) === identity
+      )
+        total += row.quantity;
+    }
+    if (body.next === null) return total;
+    if (!Number.isSafeInteger(body.next) || body.next <= offset) return null;
+    offset = body.next;
+  }
+  return null;
+}
+
+export function TransferMovementPreview({
+  entity,
+  from,
+  to,
+  fromName,
+  toName,
+  immediate,
+  sample,
+  amount,
+  unit,
+  quantities,
+}: {
+  entity: string;
+  from: string;
+  to: string;
+  fromName: string;
+  toName: string;
+  immediate: boolean;
+  sample?: Stock;
+  amount: number;
+  unit?: string;
+  quantities: string;
+}) {
+  const identity = sample?.status === "in_stock" ? stockIdentity(sample) : "";
+  const product = sample?.product_id;
+  const [balance, setBalance] = useState<{
+    from: number | null;
+    to: number | null;
+  } | null>(null);
+  useEffect(() => {
+    setBalance(null);
+    if (!identity || !product) return;
+    const controller = new AbortController();
+    void Promise.all([
+      available(entity, from, product, identity, controller.signal),
+      immediate
+        ? available(entity, to, product, identity, controller.signal)
+        : null,
+    ])
+      .then(([origin, destination]) => {
+        if (!controller.signal.aborted)
+          setBalance({ from: origin, to: destination });
+      })
+      .catch(() => {
+        /* Keep the known movement delta if location balances cannot be read. */
+      });
+    return () => controller.abort();
+  }, [entity, from, to, product, identity, immediate]);
+  const forecast = (previous: number, delta: number) =>
+    `${previous.toLocaleString("en-IN")} → ${Number((previous + delta).toFixed(3)).toLocaleString("en-IN")} ${unit}`;
+  return (
+    <section className="production-transfer-review-card">
+      <div>
+        <span>{fromName}</span>
+        <span>
+          {balance?.from != null && balance.from >= amount
+            ? forecast(balance.from, -amount)
+            : `− ${quantities}`}
+        </span>
+      </div>
+      <div>
+        <span>{immediate ? toName : "In transit"}</span>
+        <span>
+          {immediate
+            ? balance?.to != null
+              ? forecast(balance.to, amount)
+              : `+ ${quantities}`
+            : quantities}
+        </span>
+      </div>
+    </section>
+  );
+}

@@ -194,6 +194,7 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
           online: false,
           canManage: true,
           attention: 0,
+          connections: [],
           erp: null,
           company: null,
           deviceDetails: [],
@@ -209,35 +210,31 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       supplier: "Fixture Textiles",
       invoice: "EX-204",
       date: "2026-11-02",
-      financial: {
-        total: 1050,
-        base: 1000,
-        cgst: 25,
-        sgst: 25,
-        igst: 0,
-        other: 0,
-      },
-      lines: [
-        {
-          productId: id(22),
-          name: "Cotton kurta",
-          code: "CK20",
-          supplierCode: "CK-20",
-          unit: "pcs",
-          quantity: 10,
-          credit: 1050,
-          returned: 0,
-          availability: [{ locationId: id(2), quantity: 10 }],
-        },
-      ],
+      total: 1050,
+      items: [{
+        id: JSON.stringify([id(23), "Navy", "M"]), sourceLine: id(23), productId: id(22),
+        name: "Cotton kurta", code: "CK20", supplierCode: "CK-20", unit: "pcs", colour: "Navy", size: "M",
+        quantity: 10, returned: 0,
+        basis: { quantity: 10, total: 1050, base: 1000, cgst: 25, sgst: 25, igst: 0, other: 0, hsn: "6204", rate: 5 },
+        availability: [{locationId: id(2), quantity: 10}],
+      }],
       locations: [{ id: id(2), name: "Main Godown" }],
     };
     await page.route("**/api/purchase-invoices/reversal?**", (route) =>
       route.fulfill({ json: plan }),
     );
-    await page.route("**/api/operational/mutate", (route) => {
-      writes.push({ kind: "return", body: route.request().postDataJSON() });
-      return route.fulfill({ json: { ok: true } });
+    await page.route("**/api/purchase-invoices/return-batch**", route => {
+      if (route.request().method() === "GET") {
+        const intent = writes.find(row => row.kind === "return")?.body;
+        return route.fulfill({json: {purchase_id: plan.purchaseId, display: {plan, intent}, creditNote: null, accounting: "Not queued"}});
+      }
+      const body = route.request().postDataJSON();
+      assert.equal(body.purchaseId, plan.purchaseId);
+      assert.equal(body.lines.length, 1);
+      assert.equal(body.lines[0].quantity, 2);
+      assert.equal(body.lines[0].location, id(2));
+      writes.push({kind: "return", body});
+      return route.fulfill({json: {id: body.id, purchaseId: plan.purchaseId, returns: [{returnId: body.lines[0].operationId}]}});
     });
     const places = [
         { id: id(2), name: "Main Godown", company_entity_id: id(1) },
@@ -299,7 +296,13 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await page.route("**/api/production/transfers**", (route) => {
       if (route.request().method() === "GET")
         return route.fulfill({
-          json: { transfers: transfer ? [transfer] : [], next: null },
+          json: {
+            transfers: transfer ? [transfer] : [],
+            stocks: transfer?.status === "in_transit"
+              ? [stock, {...stock, id: id(34), location_id: transfer.to, status:"in_transit", quantity:transfer.lines[0].quantity - transfer.lines[0].received}]
+              : [stock],
+            next: null,
+          },
         });
       const body = route.request().postDataJSON();
       writes.push({ kind: "transfer", body });
@@ -333,7 +336,15 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
           ? "arrived"
           : "in_transit";
       }
-      return route.fulfill({ json: { document: transfer, physical: {} } });
+      return route.fulfill({
+        json: {
+          version: 1,
+          entity: body.entity,
+          operation: body.operation,
+          requestHash: require("node:crypto").createHash("sha256").update(JSON.stringify(body)).digest("hex"),
+          document: transfer,
+        },
+      });
     });
     await page.route("**/api/production/orders?**", (route) =>
       route.fulfill({
@@ -401,7 +412,7 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await expect(
       page.getByRole("heading", { name: "Item created", exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("0 pcs", { exact: true })).toBeVisible();
+    await expect(page.locator(".wf-review-row").filter({ has: page.getByText("Owned stock", { exact: true }) }).getByText("0 pieces", { exact: true })).toBeVisible();
     await screenshot("item-created");
     await page.getByRole("link", { name: "View items", exact: true }).click();
     await expect(
@@ -412,12 +423,13 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await page.goto(base + "/more/naming-logic");
     await page.getByRole("button", { name: /Finished goods/ }).click();
     await expect(
-      page.getByText("Design code, Colour code, Size", { exact: true }),
+      page.getByText("Design code · Colour code · Size", { exact: true }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Edit rule", exact: true }).click();
-    await page.getByLabel("Separator", { exact: true }).fill("/");
+    await page.getByRole("combobox", { name: "Separator", exact: true }).click();
+    await page.getByRole("listbox", { name: "Separator", exact: true }).getByRole("option", { name: "Slash (/)", exact: true }).click();
     await page
-      .getByRole("button", { name: "Review new format", exact: true })
+      .getByRole("button", { name: "Review new version", exact: true })
       .click();
     assert.equal(
       writes.filter((row) => row.kind === "rule").length,
@@ -425,27 +437,26 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       "Rule preview has no save",
     );
     await screenshot("code-rule-review");
-    await page.getByRole("button", { name: "Save rule", exact: true }).click();
+    await page.getByRole("button", { name: "Save new version", exact: true }).click();
     await expect(page.getByRole('button',{name:'Check / retry original rule',exact:true})).toBeVisible();
     await page.reload();
     await page
       .getByRole("button", { name: "Check / retry original rule", exact: true })
       .click();
     await expect(
-      page.getByText("New version saved. Existing codes are unchanged.", {
+      page.getByText("New version saved. Existing codes, aliases and barcodes are unchanged.", {
         exact: true,
       }),
     ).toBeVisible();
     assert.equal(writes.filter((row) => row.kind === "rule").length, 2);
-    await page.getByRole("button", { name: "Back", exact: true }).click();
     await screenshot("code-rule-index");
     await page.getByRole("button", { name: /Find by code/ }).click();
-    await page.getByPlaceholder("Enter current or old code").fill("OLD-CK");
+    await page.getByRole("textbox", { name: "Enter exact item code or alias" }).fill("OLD-CK");
     await expect(
-      page.getByText("Confirm the exact variant", { exact: true }),
+      page.getByText("Several exact matches. Select the correct item.", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("CK18-NV-M · Retained alias match", { exact: true }),
+      page.getByRole("button", { name: /CK18-NV-M.*Retained alias/ }),
     ).toBeVisible();
     await screenshot("ambiguous-alias");
     await page.goto(base + "/more/staff");
@@ -455,7 +466,7 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       .getByLabel("Name", { exact: true })
       .fill("Ananya fixture");
     await employeeDialog
-      .getByLabel("Role", { exact: true })
+      .getByLabel("Work role", { exact: true })
       .fill("Sales assistant");
     await screenshot("new-employee");
     await employeeDialog
@@ -467,100 +478,78 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     assert.equal(writes.filter((row) => row.kind === "employee").length, 1);
     await page.goto(base + "/more/integrations");
     await expect(
-      page.getByText("Not paired · Bridge offline", { exact: true }),
+      page.getByText("No connections configured.", { exact: true }),
     ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Manage Threadflo Bridge" })).toHaveAttribute("href", "/more/settings/bridge");
     await screenshot("connections-disconnected");
-    await page.goto(base + "/purchase/purchase-returns?purchase=" + id(20));
+    await page.goto(base + "/purchase/purchase-returns?mode=return&purchase=" + id(20));
+    await page.getByRole("button", {name: "+ Add", exact: true}).click();
     await page
-      .getByLabel("Return quantity for Cotton kurta", { exact: true })
+      .getByLabel("Return Cotton kurta Navy M", { exact: true })
       .fill("2");
     await page
       .getByRole("button", { name: "Review return", exact: true })
       .click();
-    await expect(
-      page.getByRole("dialog", {
-        name: "Confirm purchase return",
-        exact: true,
-      }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", {name: "Confirm return?", exact:true})).toBeVisible();
     assert.equal(writes.filter((row) => row.kind === "return").length, 0);
-    await expect(page.getByText("CGST", { exact: true })).toBeVisible();
-    await expect(
-      page
-        .getByRole("dialog", { name: "Confirm purchase return" })
-        .getByText("₹210", { exact: true })
-        .last(),
-    ).toBeVisible();
+    const review = page.locator(".purchase-return-workspace");
+    await expect(review.getByText("CGST", {exact:true})).toBeVisible();
+    await expect(review.getByText(/₹210(?:\.00)?$/).last()).toBeVisible();
     await screenshot("purchase-return-review");
     await page
-      .getByRole("button", { name: "Back to edit", exact: true })
+      .getByRole("button", { name: "Back to Purchase", exact: true })
       .click();
     assert.equal(writes.filter((row) => row.kind === "return").length, 0);
     await page
       .getByRole("button", { name: "Review return", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Confirm return", exact: true })
+      .getByRole("button", { name: "Confirm return · 2 pcs", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Return recorded", exact: true }),
+      page.getByRole("heading", { name: "Purchase return recorded", exact: true }),
     ).toBeVisible();
     assert.equal(writes.filter((row) => row.kind === "return").length, 1);
     await page.goto(base + "/production?section=transfer");
-    await expect(
-      page.getByRole("region", { name: "Transfer inventory" }),
-    ).toBeVisible();
-    await page.getByLabel("Select TR-FIX", { exact: true }).check();
-    await page
-      .getByLabel("Quantity to move for TR-FIX", { exact: true })
-      .fill("2");
-    await page
-      .getByLabel("Move to location", { exact: true })
-      .selectOption(id(31));
-    await page
-      .getByRole("button", {
-        name: "Review transfer · 1 selected item",
-        exact: true,
-      })
-      .click();
-    assert.equal(
-      writes.filter((row) => row.kind === "transfer").length,
-      0,
-      "Composition does not dispatch",
-    );
+    await expect(page.getByRole("region", {name:"Active transfers"})).toBeVisible();
+    await page.getByRole("button", {name:"New Transfer",exact:true}).click();
+    const transferTask = page.getByRole("dialog", {name:"New Transfer",exact:true});
+    await transferTask.getByRole("button", {name:/Add item/}).click();
+    const picker = transferTask.getByRole("dialog", {name:"Add transfer item"});
+    await picker.getByRole("checkbox").check();
+    await picker.getByRole("button",{name:"Use selected items (1)",exact:true}).click();
+    await transferTask.getByRole("spinbutton").fill("2");
+    await transferTask.getByRole("button",{name:/Dispatch now/}).click();
+    await transferTask.getByRole("button",{name:"Review transfer",exact:true}).click();
+    assert.equal(writes.filter(row=>row.kind === "transfer").length,0,"Review cannot dispatch stock");
     await screenshot("transfer-review");
-    await page.getByRole("button", { name: "Save draft", exact: true }).click();
-    assert.equal(transfer.status, "draft");
-    await page
-      .getByRole("button", { name: "Confirm transfer", exact: true })
-      .click();
-    await expect(
-      page.getByRole("button", { name: "Confirm arrival", exact: true }),
-    ).toBeVisible();
-    assert.equal(transfer.status, "in_transit");
+    await page.getByRole("dialog",{name:"Review transfer"}).getByRole("button",{name:"Back",exact:true}).click();
+    await transferTask.getByRole("button", {name:"Save draft",exact:true}).click();
+    await expect.poll(()=>transfer?.status).toBe("draft");
+    await page.getByRole("button",{name:"Review transfer",exact:true}).click();
+    await page.getByRole("button",{name:"Dispatch transfer",exact:true}).click();
+    await expect.poll(()=>transfer?.status).toBe("in_transit");
     await screenshot("transfer-in-transit");
-    await page.getByLabel("Received TR-FIX", { exact: true }).fill("1");
-    await page
-      .getByRole("button", { name: "Confirm arrival", exact: true })
-      .click();
-    await expect(
-      page.getByText("2 pcs · 1 arrived", { exact: false }).first(),
-    ).toBeVisible();
-    assert.equal(transfer.status, "in_transit");
-    await page.getByLabel("Received TR-FIX", { exact: true }).fill("1");
-    await page
-      .getByRole("button", { name: "Confirm arrival", exact: true })
-      .click();
-    await expect(
-      page.getByRole("button", { name: "Back to transfers", exact: true }),
-    ).toBeVisible();
-    assert.equal(transfer.status, "arrived");
+    for (const [action,status] of [["Record partial receipt","in_transit"],["Confirm remaining arrival","arrived"]]) {
+      await page.getByRole("button", {name:action==="Record partial receipt" ? "Done" : "Back to transfers",exact:true}).click();
+      await page.locator(".production-transfer-list-card").click();
+      await page.getByRole("button",{name:/Receive (transfer|remaining piece)/}).click();
+      const arrival = page.getByRole("dialog").last();
+      await arrival.getByRole("spinbutton").fill("1");
+      await arrival.getByRole("button", {name:action,exact:true}).click();
+      await expect.poll(()=>transfer.lines[0].received).toBe(status === "arrived" ? 2 : 1);
+      assert.equal(transfer.status,status);
+    }
     await screenshot("transfer-arrived");
     await page.goto(base + "/production?section=orders");
-    await page.getByRole("button", { name: /Fixture shopper SO-104/ }).click();
+    await page.getByRole("button", {name:"New Production Order", exact:true}).click();
+    await page.getByRole("button", {name:/From Sales Orders/}).click();
+    const sourceLine = page.getByRole("checkbox", {name:"SO-104 Made-to-order kurta"});
+    await sourceLine.check();
     await expect(
       page.getByText("Retain this customization", { exact: true }),
     ).toBeVisible();
+    await page.getByRole("button", {name:"Continue with 1 lines", exact:true}).click();
     await expect(
       page.getByRole("button", {
         name: "Create Production Order",

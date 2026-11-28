@@ -211,10 +211,10 @@ async function main() {
       "Review is not a physical handover",
     );
     await page
-      .getByRole("button", { name: "Confirm dispatch", exact: true })
+      .getByRole("button", { name: "Dispatch transfer", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Transfer dispatched", exact: true }),
+      page.getByRole("heading", { name: "Transfer record", exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: `${out}/dispatched.png` });
     const original = commands[0];
@@ -264,13 +264,14 @@ async function main() {
       "Exact immutable status read",
     );
     await page
-      .getByRole("button", { name: "Back to transfers", exact: true })
+      .getByRole("button", { name: "Done", exact: true })
       .click();
     await page.locator(".production-transfer-list-card").click();
     await page
       .getByRole("button", { name: "Receive transfer", exact: true })
       .click();
     task = page.getByRole("dialog", { name: "Receive transfer", exact: true });
+    await task.getByText("Receipt options",{exact:true}).click();
     await task.getByRole("spinbutton").first().fill("1");
     await expect(
       task.getByRole("button", { name: "Record partial receipt", exact: true }),
@@ -369,7 +370,7 @@ async function main() {
       .getByRole("button", { name: "Confirm remaining arrival", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Transfer received", exact: true }),
+      page.getByRole("heading", { name: "Transfer record", exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: `${out}/final-arrival.png` });
     stored = (

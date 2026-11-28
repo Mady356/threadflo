@@ -1,0 +1,293 @@
+/** Scoped GoTrue owner and the real transfer API, including physical pieces and a measured lot. */
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { randomUUID } = require("node:crypto");
+const { Client } = require("pg");
+const { expect: assertions } = require("@playwright/test");
+const { base, openLocalOwner } = require("./v3-local-owner.cjs");
+const expect = assertions.configure({ timeout: 45000 });
+
+async function main() {
+  const [configPath, output] = process.argv.slice(2);
+  assert(
+    configPath && output,
+    "Supply local Supabase status and an output directory",
+  );
+  const config = JSON.parse(await fs.readFile(configPath));
+  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  const { branch, browser, context } = await openLocalOwner(
+    configPath,
+    "Transfers",
+  );
+  const db = new Client({ connectionString: config.DB_URL });
+  try {
+    await db.connect();
+    await fs.mkdir(output, { recursive: true });
+    const actor = (
+      await (await context.request.get(base + "/api/auth/me")).json()
+    ).user;
+    const locations = (
+      await (
+        await context.request.get(
+          base + "/api/workspace/locations?entity=" + branch,
+        )
+      ).json()
+    ).locations;
+    const origin = locations.find(
+      (row) => !["transit", "external_party"].includes(row.location_type),
+    );
+    assert(origin);
+    const to = randomUUID();
+    for (const [method, body] of [
+      [
+        "patch",
+        {
+          id: origin.id,
+          revision: origin.detail_revision,
+          name: "Main Godown",
+        },
+      ],
+      ["post", { id: to, name: "Showroom" }],
+    ]) {
+      const response = await context.request[method](
+        base + "/api/workspace/locations",
+        { data: { ...body, entity: branch, note: "" } },
+      );
+      assert(response.ok(), (await response.json()).error);
+    }
+    const garment = randomUUID(),
+      lining = randomUUID(),
+      lot = randomUUID(),
+      tag = randomUUID().slice(0, 8);
+    const codes = Array.from({ length: 6 }, (_, i) => `CK-${tag}-${i + 1}`);
+    await db.query("begin");
+    for (const [product, name, code, unit] of [
+      [garment, "Cotton kurta · Navy M", "CK18-NV-M", "pcs"],
+      [lining, "Cotton lining · Natural", "EX-LN01", "m"],
+    ]) {
+      await db.query(
+        "insert into products(id,business_group_id,current_entity_id,sku,internal_code,title,status,metadata) values($1,$2,$3,$4,$5,$6,'active',$7)",
+        [
+          product,
+          actor.businessId,
+          branch,
+          tag + "-" + code,
+          tag + "-" + code,
+          name,
+          { unit, business_product_code: code },
+        ],
+      );
+    }
+    for (const code of codes)
+      await db.query(
+        "insert into inventory_units(product_id,sku,barcode,status,quantity,company_entity_id,location_id,cost_price,metadata) values($1,'CK18-NV-M',$2,'in_stock',1,$3,$4,200,$5)",
+        [
+          garment,
+          code,
+          branch,
+          origin.id,
+          {
+            unit: "pcs",
+            physicalIdentityVersion: 1,
+            pieceRevision: 0,
+            pieceColour: "Navy",
+            pieceSize: "M",
+          },
+        ],
+      );
+    await db.query(
+      "insert into inventory_units(id,product_id,sku,barcode,status,quantity,company_entity_id,location_id,cost_price,metadata) values($1,$2,'EX-LN01',$3,'in_stock',40,$4,$5,50,$6)",
+      [lot, lining, "LOT-" + tag, branch, origin.id, { unit: "m" }],
+    );
+    await db.query("commit");
+    const rows = async (sql, args) => (await db.query(sql, args)).rows;
+    const documents = () =>
+      rows("select document from godown_transfers where company_entity_id=$1", [
+        branch,
+      ]);
+    const counts = async (product) =>
+      rows(
+        "select location_id,status,sum(quantity)::float quantity from inventory_units where product_id=$1 group by location_id,status order by location_id,status",
+        [product],
+      );
+    const before = await counts(garment),
+      page = await context.newPage(),
+      shots = [],
+      errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const exact = (name) => page.getByRole("button", { name, exact: true });
+    const capture = async (node, visible) => {
+      await expect(visible).toBeVisible();
+      if (["2941:24362", "2941:25684"].includes(node))
+        await expect(exact("Receive transfer")).toBeEnabled();
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        if (document.activeElement instanceof HTMLElement)
+          document.activeElement.blur();
+      });
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth,
+        ),
+        false,
+      );
+      const file = node.replace(":", "-") + ".png";
+      await page.screenshot({
+        path: path.join(output, file),
+        animations: "disabled",
+      });
+      shots.push({ node, file, route: "/production?section=transfer" });
+    };
+    async function compose(barcodes, amount, dispatch = false) {
+      await exact("New Transfer").click();
+      const task = page.getByRole("dialog", {
+        name: "New Transfer",
+        exact: true,
+      });
+      await task.getByLabel("Transfer from").selectOption(origin.id);
+      await task.getByLabel("Transfer to").selectOption(to);
+      await task.getByRole("button", { name: /Add item/ }).click();
+      const picker = task.getByRole("dialog", { name: "Add transfer item" });
+      for (const code of barcodes)
+        await picker
+          .locator("label")
+          .filter({ hasText: code })
+          .getByRole("checkbox")
+          .check();
+      await picker
+        .getByRole("button", {
+          name: `Use selected items (${barcodes.length})`,
+          exact: true,
+        })
+        .click();
+      await task.getByRole("spinbutton").fill(String(amount));
+      if (dispatch)
+        await task.getByRole("button", { name: /Dispatch now/ }).click();
+      return task;
+    }
+    await page.goto(base + "/production?section=transfer&entity=" + branch);
+    await compose(codes.slice(0, 2), 2);
+    await capture("2941:24015", exact("Save draft"));
+    await exact("Review transfer").click();
+    await expect(page.getByText("6 → 4 pcs", { exact: true })).toBeVisible();
+    await expect(page.getByText("0 → 2 pcs", { exact: true })).toBeVisible();
+    await capture("2941:24209", exact("Back to transfer"));
+    await exact("Back to transfer").click();
+    assert.deepEqual(await counts(garment), before);
+    assert.equal((await documents()).length, 0);
+    await exact("Review transfer").click();
+    await exact("Complete transfer").click();
+    await capture("2941:24303", page.getByText(/^Completed ·/));
+    await expect(page.getByText("0 pcs", { exact: true })).toBeVisible();
+    assert.equal(
+      (await counts(garment)).find(
+        (r) => r.location_id === to && r.status === "in_stock",
+      ).quantity,
+      2,
+    );
+    await page.getByRole("button", { name: /Stock movement history/ }).click();
+    await expect(
+      page.getByText(/^Movement [0-9a-f-]{36}$/).first(),
+    ).toBeVisible();
+    await exact("Close").click();
+    await exact("Done").click();
+    await compose(codes.slice(2, 4), 2, true);
+    await capture("2941:24112", exact("Review transfer"));
+    await exact("Review transfer").click();
+    await expect(page.getByText("4 → 2 pcs", { exact: true })).toBeVisible();
+    await capture("2941:24256", exact("Dispatch transfer"));
+    await exact("Dispatch transfer").click();
+    await capture(
+      "2941:24362",
+      page.getByText("In transit · awaiting arrival", { exact: true }),
+    );
+    assert.equal(
+      (await counts(garment)).find(
+        (r) => r.location_id === to && r.status === "in_stock",
+      ).quantity,
+      2,
+    );
+    await exact("Receive transfer").click();
+    const arrival = page.getByRole("dialog", {
+      name: "Receive transfer",
+      exact: true,
+    });
+    for (const code of codes.slice(2, 4)) {
+      await arrival
+        .getByRole("button", { name: /Verify arrived barcode/ })
+        .click();
+      const scan = arrival.getByRole("dialog", {
+        name: "Verify arrived barcode",
+        exact: true,
+      });
+      await scan
+        .getByPlaceholder("Type product, barcode, or supplier item code")
+        .fill(code);
+      await scan.getByRole("button", { name: "Add item", exact: true }).click();
+      await scan
+        .getByRole("button", { name: "Close scanner", exact: true })
+        .click();
+    }
+    await expect(exact("Confirm arrival")).toBeEnabled();
+    await capture("2941:24424", exact("Confirm arrival"));
+    await exact("Confirm arrival").click();
+    await capture(
+      "2941:26703",
+      page.getByText("Arrived · destination receipt confirmed", {
+        exact: true,
+      }),
+    );
+    const arrivals = await rows(
+      "select barcode from inventory_units where product_id=$1 and location_id=$2 and status='in_stock'",
+      [garment, to],
+    );
+    assert.deepEqual(
+      arrivals.map((r) => r.barcode).sort(),
+      codes.slice(0, 4).sort(),
+    );
+    await exact("Done").click();
+    await compose(["LOT-" + tag], 8, true);
+    await capture("2941:24756", exact("Save draft"));
+    await exact("Review transfer").click();
+    await expect(page.getByText("40 → 32 m", { exact: true })).toBeVisible();
+    await capture("2941:25642", exact("Dispatch transfer"));
+    await exact("Dispatch transfer").click();
+    await capture(
+      "2941:25684",
+      page.getByText("In transit · awaiting arrival", { exact: true }),
+    );
+    assert.equal(
+      (await counts(lining)).find(
+        (r) => r.location_id === origin.id && r.status === "in_stock",
+      ).quantity,
+      32,
+    );
+    const saved = (await documents()).map((r) => r.document);
+    assert.equal(saved.length, 3);
+    assert.deepEqual(saved.map((d) => d.status).sort(), [
+      "arrived",
+      "arrived",
+      "in_transit",
+    ]);
+    assert.equal(
+      saved.find((d) => d.lines[0].unit === "m").lines[0].quantity,
+      8,
+    );
+    assert.deepEqual(errors, []);
+    await fs.writeFile(
+      path.join(output, "captures.json"),
+      JSON.stringify(shots, null, 2),
+    );
+    console.log(
+      "PASS authenticated owner completed an immediate two-piece transfer, dispatched and verified two original barcodes on arrival, viewed the linked movements and dispatched 8 of 40 metres. Eleven states rendered. Review and Back did not write. Postgres verified stock identities, quantities and the three transfer records.",
+    );
+  } finally {
+    await db.end();
+    await browser.close();
+  }
+}
+main().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

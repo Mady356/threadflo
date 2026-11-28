@@ -321,3 +321,49 @@
     padding-right: 14px;
   }
 }
+
+/* V3 transfer tasks share the white record surface and its divided fact rows. */
+.production-transfer-task:is(.transfer-editor-v3, .transfer-record-v3) > .production-task-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 0;
+  background: var(--tf-card);
+  padding: 8px var(--tf-gutter) 20px;
+}
+.transfer-editor-v3 .production-transfer-locations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding: 0;
+  border: 0;
+}
+.transfer-editor-v3 .production-transfer-locations label { display: grid; grid-template-columns: 1fr; gap: 6px; align-content: center; min-height: 64px; }
+.transfer-editor-v3 .production-transfer-locations label span, .transfer-saved-record small { color: var(--tf-muted); font: var(--tf-type-support); }
+.transfer-editor-v3 .production-transfer-locations label select, .transfer-editor-v3 .production-transfer-locations label input { min-height: 32px; font: var(--tf-type-item); color: var(--tf-ink); }
+.transfer-editor-v3 .production-transfer-locations label:last-child { grid-column: 1 / -1; border: 1px solid var(--tf-border); border-radius: 10px; padding: 6px 12px; gap: 0; }
+.transfer-editor-v3 .tf-approved-context-search { margin: 10px 0; }
+.transfer-editor-v3 .production-transfer-item { border: 0; border-radius: 0; border-bottom: 1px solid var(--tf-border); padding: 10px 0; min-height: 0; gap: 4px; }
+.transfer-editor-v3 .production-transfer-item > .production-transfer-field { margin: 6px 0; }
+.transfer-editor-v3 .production-transfer-add { width: auto; min-height: 40px; padding: 0; border: 0; }
+.transfer-editor-v3 .production-transfer-prompt { font: var(--tf-type-item); margin: 4px 0; }
+.transfer-editor-v3 .production-transfer-choice { position: relative; min-height: 60px; padding: 8px 0 8px 36px; gap: 2px; border: 0; border-bottom: 1px solid var(--tf-border); border-radius: 0; }
+.transfer-editor-v3 .production-transfer-choice::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border: 1px solid var(--tf-border); border-radius: 50%; }
+.transfer-editor-v3 .production-transfer-choice[aria-pressed="true"]::before { background: var(--tf-primary); border-color: var(--tf-primary); }
+.transfer-editor-v3 .production-transfer-choice strong { font: var(--tf-type-item); }
+.transfer-editor-v3.production-transfer-review .production-caption, .transfer-saved-record .production-caption { padding: 9px 0; margin: 0; }
+.transfer-editor-v3.production-transfer-review h2, .transfer-saved-record h2 { font: var(--tf-type-section); margin: 12px 0 3px; }
+.transfer-editor-v3 .production-transfer-review-card { border: 0; border-radius: 0; padding: 0; margin: 0; gap: 0; min-height: auto; }
+.transfer-editor-v3 .production-transfer-review-card > div, .transfer-saved-record > :is(div, button) { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; border: 0; border-bottom: 1px solid var(--tf-border); padding: 8px 0; background: var(--tf-card); font: var(--tf-type-item); }
+.transfer-saved-record > button { width: 100%; color: inherit; text-align: left; }
+.transfer-saved-record small { display: block; margin-top: 4px; }
+.production-transfer-task:is(.transfer-editor-v3, .transfer-record-v3) > .production-task-dock { flex-direction: column; gap: 8px; padding: 12px var(--tf-gutter) 14px; }
+.production-transfer-task:is(.transfer-editor-v3, .transfer-record-v3) > .production-task-dock > .tf-button { width: 100%; flex: none; }
+
+.transfer-arrival-piece > span:nth-child(2) { flex: 1; }
+.transfer-arrival-marker { height: 20px; width: 20px; flex: none; border: 1px solid var(--tf-border); border-radius: 50%; }
+.transfer-arrival-marker[data-verified="true"] { background: var(--tf-primary); border-color: var(--tf-primary); }
+.transfer-arrival-pieces > button.transfer-arrival-scan { border: 1px solid var(--tf-border); border-radius: 10px; padding: 8px 12px; min-height: 48px; }
+.transfer-arrival-scan span { flex: 1; color: var(--tf-muted); font: var(--tf-type-support); }
+.transfer-arrival-pieces details { color: var(--tf-muted); font: var(--tf-type-support); }
+.transfer-arrival-pieces summary { cursor: pointer; min-height: 40px; padding: 8px 0; }

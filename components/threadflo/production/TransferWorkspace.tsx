@@ -14,6 +14,8 @@ import { ApprovedIcon } from "../ApprovedIcon";
 import { PrimaryActionBar } from "../foundation";
 import { ProductionTask } from "./ProductionTask";
 import { TransferStockPicker, type TransferStock } from "./TransferStockPicker";
+import { TransferMovementPreview } from "./TransferMovementPreview";
+import { TransferPieceArrival } from "./TransferPieceArrival";
 import { TransferHistory } from "./TransferHistory";
 import {
   ProductionPlanMedia,
@@ -74,10 +76,19 @@ function itemGroups(document: Transfer, stockRows: TransferStock[]): Group[] {
   }
   return [...groups.values()];
 }
-function quantities(document: Transfer) {
+function quantities(
+  document: Transfer,
+  amount: "quantity" | "received" | "outstanding" = "quantity",
+) {
   const units = new Map<string, number>();
   for (const line of document.lines)
-    units.set(line.unit, (units.get(line.unit) || 0) + line.quantity);
+    units.set(
+      line.unit,
+      (units.get(line.unit) || 0) +
+        (amount === "outstanding"
+          ? line.quantity - line.received
+          : line[amount]),
+    );
   return [...units].map(([unit, value]) => `${n(value)} ${unit}`).join(" · ");
 }
 
@@ -356,7 +367,7 @@ export function TransferWorkspace({
     setView("form");
     setError("");
   }
-  async function open(row: Transfer) {
+  async function open(row: Transfer, receive = false) {
     if (locked) return;
     setLoading(true);
     setError("");
@@ -391,7 +402,13 @@ export function TransferWorkspace({
       setWanted({});
       setArrivals({});
       setVerified([]);
-      setView(current.status === "draft" ? "form" : "detail");
+      setView(
+        current.status === "draft"
+          ? "form"
+          : receive && current.status === "in_transit"
+            ? "arrival"
+            : "detail",
+      );
     } catch (reason) {
       setError((reason as Error).message);
     } finally {
@@ -571,6 +588,11 @@ export function TransferWorkspace({
     ]);
     return true;
   }
+  const savedRecord =
+    view === "result" &&
+    (resultAction === "receive_now" ||
+      resultAction === "dispatch" ||
+      (resultAction === "arrive" && document?.status === "arrived"));
   const pending = operation.pending;
   const search = (
     <div className="tf-approved-context-search">
@@ -669,6 +691,17 @@ export function TransferWorkspace({
           (!isPiece || q === 0 || (q === 1 && verified.includes(line.id)))
         );
       });
+  const arrivalPieces =
+    view === "arrival"
+      ? remaining.flatMap((line) => {
+          const row = selected.find((item) => item.stock.id === line.stockId);
+          return row && serial(row) && row.stock.barcode
+            ? [{ line, barcode: row.stock.barcode }]
+            : [];
+        })
+      : [];
+  const pieceArrival =
+    arrivalPieces.length > 0 && arrivalPieces.length === remaining.length;
   const callout = (text: string) => (
     <p className="production-transfer-callout">{text}</p>
   );
@@ -734,12 +767,25 @@ export function TransferWorkspace({
             ) : (
               <>
                 <RecordIdentity
-                  name={`${row.reference} · ${row.status === "draft" ? "Draft" :
-                    row.status === "arrived" ? "Arrived" : row.discrepancies?.length ? "Discrepancy open" :
-                    row.lines.some(line => line.received > 0) ? "Partial arrival" : "In transit"}`}
+                  name={`${row.reference} · ${
+                    row.status === "draft"
+                      ? "Draft"
+                      : row.status === "arrived"
+                        ? "Arrived"
+                        : row.discrepancies?.length
+                          ? "Discrepancy open"
+                          : row.lines.some((line) => line.received > 0)
+                            ? "Partial arrival"
+                            : "In transit"
+                  }`}
                   detail={`${place(row.from)} → ${place(row.to)} · ${quantities(row)}`}
                 />
-                <Image src="/approved/icons/people-chevron.svg" width={16} height={16} alt="" />
+                <Image
+                  src="/approved/icons/people-chevron.svg"
+                  width={16}
+                  height={16}
+                  alt=""
+                />
               </>
             )}
           </button>
@@ -840,26 +886,30 @@ export function TransferWorkspace({
                     ? priorReceived
                       ? "Receive remaining piece"
                       : "Receive transfer"
-                    : view === "result"
-                      ? resultAction === "dispatch"
-                        ? "Transfer dispatched"
-                        : resultAction === "discrepancy"
-                          ? "Discrepancy recorded"
-                          : document.status === "in_transit"
-                            ? "Partial receipt recorded"
-                            : resultAction === "receive_now"
-                              ? "Transfer completed"
-                              : "Transfer received"
-                      : records
-                        ? "Transfer record"
-                        : "Transfer details"
+                    : savedRecord
+                      ? "Transfer record"
+                      : view === "result"
+                        ? resultAction === "dispatch"
+                          ? "Transfer dispatched"
+                          : resultAction === "discrepancy"
+                            ? "Discrepancy recorded"
+                            : document.status === "in_transit"
+                              ? "Partial receipt recorded"
+                              : resultAction === "receive_now"
+                                ? "Transfer completed"
+                                : "Transfer received"
+                        : records
+                          ? "Transfer record"
+                          : "Transfer details"
           }
           context={
             view === "review"
               ? `${document.reference} · ${place(document.from)} → ${place(document.to)}`
-              : undefined
+              : savedRecord || pieceArrival
+                ? document.reference
+                : undefined
           }
-          className={`production-transfer-task ${view === "review" ? "production-transfer-review" : ""}`}
+          className={`production-transfer-task ${view === "review" ? "production-transfer-review" : ""} ${savedRecord || pieceArrival ? "transfer-record-v3" : view === "review" || view === "form" ? "transfer-editor-v3" : ""}`}
           node={
             view === "form"
               ? invalid.length
@@ -943,6 +993,9 @@ export function TransferWorkspace({
                     ["form", "review", "arrival", "discrepancy"].includes(
                       view,
                     )) ||
+                  (savedRecord &&
+                    document.status === "in_transit" &&
+                    (!canMove || loading)) ||
                   (view === "form" && !valid) ||
                   (view === "arrival" && !arrivalValid) ||
                   (view === "discrepancy" &&
@@ -952,6 +1005,8 @@ export function TransferWorkspace({
                 onClick={() => {
                   if (view === "form") setView("review");
                   else if (view === "review") void submit(choice);
+                  else if (savedRecord && document.status === "in_transit")
+                    void open(document, true);
                   else if (view === "arrival") void submit("arrive");
                   else if (view === "discrepancy") void submit("discrepancy");
                   else if (
@@ -969,7 +1024,7 @@ export function TransferWorkspace({
                   : view === "review"
                     ? choice === "receive_now"
                       ? "Complete transfer"
-                      : "Confirm dispatch"
+                      : "Dispatch transfer"
                     : view === "arrival"
                       ? priorReceived
                         ? "Confirm remaining arrival"
@@ -983,21 +1038,41 @@ export function TransferWorkspace({
                           : "Confirm arrival"
                       : view === "discrepancy"
                         ? "Record discrepancy"
-                        : view === "detail" && document.status === "in_transit"
-                          ? "Receive transfer"
-                          : records
-                            ? "Back to records"
-                            : "Back to transfers"}
+                        : savedRecord
+                          ? document.status === "in_transit"
+                            ? "Receive transfer"
+                            : "Done"
+                          : view === "detail" &&
+                              document.status === "in_transit"
+                            ? "Receive transfer"
+                            : records
+                              ? "Back to records"
+                              : "Back to transfers"}
               </Button>
-              {view === "arrival" ? (
-                <button
-                  type="button"
-                  className="production-transfer-quiet"
+              {view === "form" && (
+                <Button
+                  disabled={!valid || locked || !canMove}
+                  onClick={() => void submit("save")}
+                >
+                  Save draft
+                </Button>
+              )}
+              {view === "review" && (
+                <Button disabled={locked} onClick={() => setView("form")}>
+                  Back to transfer
+                </Button>
+              )}
+              {savedRecord && document.status === "in_transit" && (
+                <Button onClick={home}>Done</Button>
+              )}
+              {view === "arrival" && (
+                <Button
+                  disabled={operation.busy}
                   onClick={() => setView("detail")}
                 >
                   View transfer
-                </button>
-              ) : null}
+                </Button>
+              )}
               {view === "discrepancy" ? (
                 <button
                   type="button"
@@ -1127,14 +1202,6 @@ export function TransferWorkspace({
                 />{" "}
                 Add item
               </button>
-              <button
-                type="button"
-                className="production-transfer-quiet"
-                disabled={!valid || locked || !canMove}
-                onClick={() => void submit("save")}
-              >
-                Save draft
-              </button>
               {invalid.length ? (
                 invalid.map((message) => (
                   <p className="production-caption" role="alert" key={message}>
@@ -1164,13 +1231,10 @@ export function TransferWorkspace({
                             ? "Receive now"
                             : "Dispatch now"}
                         </strong>
-                        <small>
-                          {choice === action ? "Selected ✓" : "Choose ›"}
-                        </small>
                       </span>
                       <small>
                         {action === "receive_now"
-                          ? "Items are already physically at the destination"
+                          ? `Already physically at ${place(document.to)}`
                           : "Confirm destination arrival in a second step"}
                       </small>
                     </button>
@@ -1181,14 +1245,11 @@ export function TransferWorkspace({
           ) : view === "review" ? (
             <>
               <p className="production-caption">
-                {document.reference} · {document.date}
+                {choice === "receive_now"
+                  ? "Immediate transfer · already at destination"
+                  : `Dispatch to ${place(document.to)}`}
               </p>
-              <p>
-                {quantities(document)} · {place(document.from)} →{" "}
-                {place(document.to)} ·{" "}
-                {choice === "receive_now" ? "receive now" : "dispatch"}
-              </p>
-              <h2>Items selected for transfer</h2>
+              <h2>Items selected</h2>
               {groups.map((group) => (
                 <section
                   className="production-transfer-review-card"
@@ -1215,27 +1276,97 @@ export function TransferWorkspace({
                 </section>
               ))}
               <h2>Stock movement</h2>
-              <section className="production-transfer-review-card">
-                <div>
-                  <span>{place(document.from)}</span>
-                  <span>− {quantities(document)}</span>
-                </div>
-                <div>
-                  <span>{place(document.to)}</span>
-                  <span>
-                    {choice === "receive_now"
-                      ? `+ ${quantities(document)}`
-                      : "Unchanged until arrival"}
-                  </span>
-                </div>
-              </section>
+              <TransferMovementPreview
+                entity={entity}
+                from={document.from}
+                to={document.to}
+                fromName={place(document.from)}
+                toName={place(document.to)}
+                immediate={choice === "receive_now"}
+                sample={
+                  groups.length === 1 &&
+                  groups[0].rows.every((r) => r.stock.status === "in_stock")
+                    ? groups[0].rows[0]?.stock
+                    : undefined
+                }
+                amount={groups.length === 1 ? groups[0].quantity : 0}
+                unit={groups.length === 1 ? groups[0].unit : undefined}
+                quantities={quantities(document)}
+              />
               <p className="production-caption">
                 {choice === "receive_now"
-                  ? "Confirm only after these exact goods are physically at the destination. This completes the transfer without transit pending."
-                  : "Dispatch keeps these goods in transit and unavailable at both locations until arrival is verified."}{" "}
-                Stock and source revisions are checked again atomically.
+                  ? "Both source and destination update together only after arrival is verified."
+                  : "Destination stock remains unavailable until arrival is confirmed."}
               </p>
             </>
+          ) : pieceArrival ? (
+            <TransferPieceArrival
+              from={place(document.from)}
+              to={place(document.to)}
+              pieces={arrivalPieces}
+              verified={verified}
+              arrivals={arrivals}
+              onScan={() => setScan(true)}
+              onQuantity={(id, value) =>
+                setArrivals((old) => ({ ...old, [id]: value }))
+              }
+              onReport={() => {
+                setArrivals({});
+                setReason("");
+                setNote("");
+                setView("discrepancy");
+              }}
+            />
+          ) : savedRecord ? (
+            <div className="transfer-saved-record">
+              <p className="production-caption">
+                {document.status === "arrived"
+                  ? resultAction === "arrive"
+                    ? "Arrived · destination receipt confirmed"
+                    : `Completed · ${document.date}`
+                  : "In transit · awaiting arrival"}
+              </p>
+              <div>
+                <span>From</span>
+                <span>{place(document.from)}</span>
+              </div>
+              <div>
+                <span>To</span>
+                <span>{place(document.to)}</span>
+              </div>
+              <h2>Items</h2>
+              {groups.map((group) => (
+                <div key={group.key}>
+                  <span>
+                    {group.name}
+                    <small>
+                      {group.code} · {n(group.quantity)} {group.unit}
+                    </small>
+                  </span>
+                </div>
+              ))}
+              <div>
+                <span>Received</span>
+                <span>{quantities(document, "received")}</span>
+              </div>
+              <div>
+                <span>Outstanding</span>
+                <span>{quantities(document, "outstanding")}</span>
+              </div>
+              <button type="button" onClick={() => setShowHistory(true)}>
+                <span>
+                  Stock movement history<small>View linked record</small>
+                </span>
+                <span aria-hidden="true">›</span>
+              </button>
+              {document.status === "in_transit" && (
+                <p className="production-caption">
+                  {document.lines.every((line) => line.unit === "pcs")
+                    ? "Pieces are unavailable at both locations while in transit."
+                    : "Material stays unavailable at both locations until arrival is confirmed."}
+                </p>
+              )}
+            </div>
           ) : (
             <>
               {contextCard(
