@@ -1,0 +1,322 @@
+"use client";
+
+import { useState } from "react";
+import "./production-issue.css";
+import { ShareSheet } from "@/components/share/ShareSheet";
+import { productionReceiptShareAdapter } from "@/lib/share/adapters/production";
+import {
+  grouped,
+  materialRemaining,
+  type Command,
+  type Job,
+} from "@/lib/production/workspace";
+import { Button, DirectoryRecord, RecordIdentity } from "../ui";
+import { ProductionTask } from "./ProductionTask";
+import type { ProductionData } from "./useProduction";
+
+type Receipt = {
+  job: Job;
+  receipt: { id: string; reference: string; date: string };
+};
+type Allocation = { location: string; quantity: number };
+type Material = {
+  inputId: string;
+  used: number;
+  unused: number;
+  allocations: Allocation[];
+};
+type Output = {
+  id: string;
+  name: string;
+  unit: string;
+  quantity: number;
+  stage: string;
+  allocations: Allocation[];
+};
+
+function ReceiptLink({
+  title,
+  detail,
+  href,
+}: {
+  title: string;
+  detail: string;
+  href: string;
+}) {
+  return (
+    <a
+      className="tf-directory-row"
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+    >
+      <RecordIdentity name={title} detail={detail} />
+      <img
+        src="/approved/icons/people-chevron.svg"
+        alt=""
+        width="16"
+        height="16"
+      />
+    </a>
+  );
+}
+
+/** The server acknowledgement and matching retained request identify this receipt and its stock effects. */
+export function RecordedJobReceipt({
+  records,
+  commands,
+  data,
+  onDone,
+}: {
+  records: Receipt[];
+  commands: Command[];
+  data: ProductionData;
+  onDone: () => void;
+}) {
+  const [sharing, setSharing] = useState(false);
+  const first = records[0],
+    multiple = records.length > 1;
+  const readWorker = (job: Job) =>
+    data.workers.find((worker) => worker.id === job.worker)?.name || "Worker";
+  const place = (location: string) =>
+    data.locations.find((row) => row.id === location)?.name ||
+    "Location unavailable";
+  const groups = records.map(({ job, receipt }) => {
+    const payload = commands.find((command) => command.id === job.id)?.payload;
+    const outputs: Output[] = payload?.outputs || [];
+    const materials: Material[] = payload?.materials || [];
+    const quantities = materials.flatMap((row) => {
+      const input = job.inputs.find((item) => item.id === row.inputId);
+      return input ? [{ ...row, input }] : [];
+    });
+    const remaining = job.inputs
+      .map((input) => ({
+        quantity: materialRemaining(input),
+        unit: input.unit,
+      }))
+      .filter((row) => row.quantity > 0);
+    const barcodes: string[] =
+      payload?.identityReview?.outputs?.flatMap(
+        (out: { pieces: { barcode: string }[] }) =>
+          out.pieces.map((piece) => piece.barcode),
+      ) || [];
+    const destinations = new Set(
+      outputs.flatMap((out) =>
+        out.allocations
+          .filter((row) => row.quantity > 0)
+          .map((row) => row.location),
+      ),
+    );
+    return {
+      job,
+      receipt,
+      outputs,
+      quantities,
+      remaining,
+      barcodes,
+      split: destinations.size > 1,
+    };
+  });
+  const primary = groups[0],
+    materialOnly = !primary.outputs.length,
+    partial = primary.job.status !== "completed";
+  const finished = grouped(primary.outputs);
+  const status = multiple
+    ? "Linked issue receipts recorded"
+    : materialOnly
+      ? partial
+        ? "Partial material return · job active"
+        : "Source materials returned · no finished output"
+      : partial
+        ? "Partial receipt · job remains active"
+        : `Complete · ${finished} received`;
+  const node = multiple
+    ? "2940:24340"
+    : materialOnly
+      ? partial
+        ? "2941:25808"
+        : "2940:24289"
+      : primary.split
+        ? "2941:26816"
+        : partial
+          ? "2940:24225"
+          : "2940:24161";
+  const context =
+    first.receipt.reference +
+    " · " +
+    (multiple
+      ? `${records.length} Job Issues`
+      : materialOnly && partial
+        ? first.job.reference
+        : readWorker(first.job));
+  const label = multiple ? "Share receipt files" : "Share receipt";
+  return (
+    <ProductionTask
+      title="Job receipt"
+      context={context}
+      onBack={onDone}
+      node={node}
+      className="production-issue-slip production-job-receipt"
+      footer={
+        <>
+          <Button variant="primary" onClick={() => setSharing(true)}>
+            {label}
+          </Button>
+          <Button onClick={onDone}>Done</Button>
+        </>
+      }
+    >
+      <p className="production-receipt-status">{status}</p>
+      {groups.map(
+        ({ job, receipt, outputs, quantities, remaining, barcodes, split }) => {
+          const document = !multiple && !split && !(materialOnly && partial);
+          const entity =
+            data.entities.find((row) => row.id === job.entity)?.name ||
+            "Business";
+          const date = new Date(receipt.date + "T12:00:00").toLocaleDateString(
+            "en-IN",
+            { day: "numeric", month: "short", year: "numeric" },
+          );
+          return (
+            <section
+              key={receipt.id}
+              className={
+                document
+                  ? "production-slip-document"
+                  : "production-receipt-lines"
+              }
+            >
+              <h2>
+                {multiple
+                  ? `${job.reference} · ${readWorker(job)}`
+                  : document
+                    ? `${entity.toUpperCase()} · JOB RECEIPT`
+                    : split
+                      ? "Finished items by location"
+                      : "Returned source pieces"}
+              </h2>
+              {document && (
+                <>
+                  <dl>
+                    <div>
+                      <dt>Original issue</dt>
+                      <dd>{job.reference}</dd>
+                    </div>
+                    <div>
+                      <dt>Date</dt>
+                      <dd>{date}</dd>
+                    </div>
+                    {!materialOnly && (
+                      <div>
+                        <dt>Karigar</dt>
+                        <dd>{readWorker(job)}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  <h3>Items</h3>
+                </>
+              )}
+              <dl>
+                {outputs.flatMap((out) =>
+                  out.allocations
+                    .filter((row) => row.quantity > 0)
+                    .map((row, index) => (
+                      <div key={out.id + ":" + index}>
+                        <dt>
+                          {out.name}
+                          {out.stage === "wip" ? " · WIP" : ""}
+                          {split ? ` · ${place(row.location)}` : ""}
+                        </dt>
+                        <dd>
+                          {row.quantity} {out.unit}
+                        </dd>
+                      </div>
+                    )),
+                )}
+                {quantities.flatMap(({ input, used, unused, allocations }) => [
+                  used > 0 && (
+                    <div key={input.id + ":used"}>
+                      <dt>{input.name} used</dt>
+                      <dd>
+                        {used} {input.unit}
+                      </dd>
+                    </div>
+                  ),
+                  unused > 0 &&
+                    (allocations.length
+                      ? allocations
+                      : [{ location: job.source, quantity: unused }]
+                    )
+                      .filter((row) => row.quantity > 0)
+                      .map((row, index) => (
+                        <div key={input.id + ":back:" + index}>
+                          <dt>{input.name} returned</dt>
+                          <dd>
+                            {row.quantity} {input.unit} · {place(row.location)}
+                          </dd>
+                        </div>
+                      )),
+                ])}
+                {remaining.length > 0 && (
+                  <div>
+                    <dt>Still with worker</dt>
+                    <dd>{grouped(remaining)}</dd>
+                  </div>
+                )}
+                {!outputs.length && (
+                  <div>
+                    <dt>Finished output</dt>
+                    <dd>0 pcs</dd>
+                  </div>
+                )}
+              </dl>
+              {barcodes.length > 0 && (
+                <details>
+                  <summary>Exact output barcodes</summary>
+                  <p>{barcodes.join(" · ")}</p>
+                </details>
+              )}
+            </section>
+          );
+        },
+      )}
+      {records.map(({ job }) => (
+        <ReceiptLink
+          key={job.id}
+          title="Original Job Issue"
+          detail={job.reference}
+          href={`/production?job=${job.id}&entity=${job.entity}`}
+        />
+      ))}
+      {[
+        ...new Map(
+          records.flatMap(({ job }) =>
+            (job.orderGroups || []).map(
+              (group) => [group.orderId, group] as const,
+            ),
+          ),
+        ).values(),
+      ].map((group) => (
+        <ReceiptLink
+          key={group.orderId}
+          title="Production order"
+          detail={group.snapshot.reference}
+          href={`/production?section=orders&order=${group.orderId}&entity=${first.job.entity}`}
+        />
+      ))}
+      {multiple && (
+        <DirectoryRecord
+          name="Linked receipt files"
+          detail={records.map((row) => row.receipt.reference).join(" · ")}
+          onClick={() => setSharing(true)}
+        />
+      )}
+      {sharing && (
+        <ShareSheet
+          adapter={productionReceiptShareAdapter(records)}
+          onClose={() => setSharing(false)}
+        />
+      )}
+    </ProductionTask>
+  );
+}

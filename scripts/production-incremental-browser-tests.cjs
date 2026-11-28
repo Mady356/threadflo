@@ -283,14 +283,14 @@ jobs.forEach((job, index) => {
           })
           .click();
         await expect(
-          page.getByRole("heading", { name: "Receipt recorded", exact: true }),
+          page.getByRole("heading", { name: "Job receipt", exact: true }),
         ).toBeVisible();
         assert.equal(requests.length, 2);
         assert.equal(requests[0].commands[0].payload.outputs.length, 0);
         assert.equal(requests[0].commands[0].payload.materials[0].used, 0);
         await screenshot("recorded");
         await page
-          .getByRole("button", { name: "Back to Jobs", exact: true })
+          .getByRole("button", { name: "Done", exact: true })
           .click();
         await expect(
           page.getByRole("button", { name: "New Job Issue", exact: true }),
@@ -332,7 +332,7 @@ jobs.forEach((job, index) => {
           .getByRole("button", { name: "Confirm Job Receive", exact: true })
           .click();
         await expect(
-          page.getByRole("heading", { name: "Receipt recorded", exact: true }),
+          page.getByRole("heading", { name: "Job receipt", exact: true }),
         ).toBeVisible();
         assert.equal(requests[0].commands[0].payload.materials[1].used, 0);
         await screenshot("recorded");
@@ -381,7 +381,7 @@ jobs.forEach((job, index) => {
           .getByRole("button", { name: "Confirm Job Receive", exact: true })
           .click();
         await expect(
-          page.getByRole("heading", { name: "Receipt recorded", exact: true }),
+          page.getByRole("heading", { name: "Job receipt", exact: true }),
         ).toBeVisible();
         assert.equal(
           requests[0].commands[0].payload.outputs[0].orderItemId,
@@ -426,7 +426,7 @@ jobs.forEach((job, index) => {
           .getByRole("button", { name: "Confirm Job Receive", exact: true })
           .click();
         await expect(
-          page.getByRole("heading", { name: "Receipt recorded", exact: true }),
+          page.getByRole("heading", { name: "Job receipt", exact: true }),
         ).toBeVisible();
         assert.equal(requests[0].commands.length, 2);
         assert.equal(requests[0].commands[0].payload.materials[0].unused, 2);

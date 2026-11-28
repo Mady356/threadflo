@@ -15,8 +15,7 @@ import { readReviewedReceipt } from "@/lib/production/output-identity-review";
 import type { ProductionData } from "./useProduction";
 import "./fulfilment-receive.css";
 import { operationHash } from "@/lib/production/operation-hash";
-import { ShareButton } from "@/components/share/ShareSheet";
-import { productionReceiptShareAdapter } from "@/lib/share/adapters/production";
+import { RecordedJobReceipt } from "./RecordedJobReceipt";
 
 type Allocation = { location: string; quantity: string };
 type MaterialEdit = {
@@ -186,9 +185,16 @@ export function IncrementalReceive({
               ))
           )
             throw Error("Invalid retained confirmation");
-          if (saved.pending?.commands.some(
-            (command: Command) => command.payload?.identityReview !== undefined,
-          )) readReviewedReceipt({ version: 1, ...saved.pending }, saved.pending);
+          if (
+            saved.pending?.commands.some(
+              (command: Command) =>
+                command.payload?.identityReview !== undefined,
+            )
+          )
+            readReviewedReceipt(
+              { version: 1, ...saved.pending },
+              saved.pending,
+            );
           if (
             saved.result &&
             (!saved.pending ||
@@ -659,46 +665,56 @@ export function IncrementalReceive({
       })),
     ),
   );
-  const receiptReference = result?.results[0]?.receipt.reference;
-  const title =
-    view === "recorded"
-      ? "Receipt recorded"
-      : view === "review"
-        ? "Review Job Receive"
-        : "Job Receive";
+  if (view === "recorded" && result) {
+    const commands = pending?.commands || prepared?.commands;
+    if (!commands)
+      return (
+        <ProductionTask title="Job receipt" onBack={leave} node="2940:24161">
+          <p role="alert">
+            The original receipt allocation is unavailable on this device. Open
+            the saved Job Issue to review its records.
+          </p>
+          <Button onClick={leave}>Done</Button>
+        </ProductionTask>
+      );
+    return (
+      <RecordedJobReceipt
+        records={result.results}
+        commands={commands}
+        data={data}
+        onDone={leave}
+      />
+    );
+  }
+  const title = view === "review" ? "Review Job Receive" : "Job Receive";
   const context =
     count > 1
       ? `${count} Job Issues${view === "edit" ? " · selected" : ""}`
-      : `${view === "recorded" ? receiptReference : jobs[0].reference} · ${worker(jobs[0])}${view === "edit" && jobs[0].name ? ` · ${jobs[0].name}` : ""}`;
+      : `${jobs[0].reference} · ${worker(jobs[0])}${view === "edit" && jobs[0].name ? ` · ${jobs[0].name}` : ""}`;
   const positive = jobs.every(
     (job) =>
       edits[job.id].materials.some(
         (row) => Number(row.used) > 0 || Number(row.unused) > 0,
       ) || edits[job.id].outputs.some((row) => Number(row.quantity) > 0),
   );
-  const footer =
-    view === "recorded" ? (
-      <Button variant="primary" onClick={leave}>
-        Back to Jobs
-      </Button>
-    ) : rejected ? (
-      <Button variant="primary" onClick={leave}>
-        Reload Jobs
-      </Button>
-    ) : (
-      <Button
-        variant="primary"
-        loading={busy}
-        disabled={!ready || busy || (view === "edit" && !positive)}
-        onClick={view === "edit" ? review : () => void confirm()}
-      >
-        {pending
-          ? "Retry original confirmation"
-          : view === "review"
-            ? "Confirm Job Receive"
-            : "Review Job Receive"}
-      </Button>
-    );
+  const footer = rejected ? (
+    <Button variant="primary" onClick={leave}>
+      Reload Jobs
+    </Button>
+  ) : (
+    <Button
+      variant="primary"
+      loading={busy}
+      disabled={!ready || busy || (view === "edit" && !positive)}
+      onClick={view === "edit" ? review : () => void confirm()}
+    >
+      {pending
+        ? "Retry original confirmation"
+        : view === "review"
+          ? "Confirm Job Receive"
+          : "Review Job Receive"}
+    </Button>
+  );
   return (
     <ProductionTask
       title={title}
@@ -711,13 +727,11 @@ export function IncrementalReceive({
       locked={busy || (Boolean(pending) && !result)}
       footer={footer}
       node={
-        view === "recorded"
-          ? "2435:4791"
-          : view === "review"
-            ? sourceReview
-              ? "2471:10399"
-              : "2435:4767"
-            : "2435:4745"
+        view === "review"
+          ? sourceReview
+            ? "2471:10399"
+            : "2435:4767"
+          : "2435:4745"
       }
     >
       {error ? (
@@ -981,9 +995,7 @@ export function IncrementalReceive({
           <p className="production-caption">
             {count > 1
               ? `${count} Job Issues`
-              : (view === "recorded" ? receiptReference : jobs[0].reference) +
-                " · " +
-                worker(jobs[0])}{" "}
+              : jobs[0].reference + " · " + worker(jobs[0])}{" "}
             · {date}
           </p>
           <p>
@@ -996,7 +1008,7 @@ export function IncrementalReceive({
                   : `${finished} finished · ${withWorker ? grouped(left) : "0"} with worker`}
           </p>
           <h2>
-            {view === "recorded" ? "Finished items" : "Finished items to stock"}
+            Finished items to stock
           </h2>
           <div className="production-summary-card production-finished-summary">
             {jobs.flatMap((job) =>
@@ -1058,11 +1070,7 @@ export function IncrementalReceive({
             ) : null}
           </div>
           <h2>
-            {view === "recorded"
-              ? "Materials"
-              : sourceReview
-                ? "Job materials reconciled"
-                : "Materials reconciled"}
+            {sourceReview ? "Job materials reconciled" : "Materials reconciled"}
           </h2>
           <div className="production-summary-card">
             {sourceReview ? (
@@ -1094,15 +1102,11 @@ export function IncrementalReceive({
                         {input.name}
                       </span>
                       <span>
-                        {view === "recorded"
-                          ? remaining > 0
-                            ? `${Number(row.used) > 0 ? `${row.used} used · ` : ""}${Number(row.unused) > 0 ? `${row.unused} back · ` : ""}${remaining} with worker`
-                            : `${row.used} used · ${row.unused} back`
-                          : materialOnly && withWorker
-                            ? `Back ${row.unused} · Worker ${remaining}`
-                            : remaining > 0
-                              ? `Used ${row.used}${Number(row.unused) > 0 ? ` · Back ${row.unused}` : ""} · With worker ${remaining}`
-                              : `Used ${row.used} · Back ${row.unused}`}
+                        {materialOnly && withWorker
+                          ? `Back ${row.unused} · Worker ${remaining}`
+                          : remaining > 0
+                            ? `Used ${row.used}${Number(row.unused) > 0 ? ` · Back ${row.unused}` : ""} · With worker ${remaining}`
+                            : `Used ${row.used} · Back ${row.unused}`}
                         {input.unit !== "pcs" ? ` ${input.unit}` : ""}
                       </span>
                     </div>
@@ -1111,75 +1115,30 @@ export function IncrementalReceive({
               )
             )}
           </div>
-          {view === "review" ? (
-            <p className="production-caption">
-              {sourceReview
-                ? `${finished.endsWith(" pcs") ? `${finished.slice(0, -4)} finished pieces` : `${finished} finished output`} enter stock only when receipt is confirmed.`
-                : jobs.some((job) =>
-                      job.inputs.some(
-                        (input) =>
-                          materialRemaining(input) -
-                            Number(
-                              edits[job.id].materials.find(
-                                (row) => row.inputId === input.id,
-                              )?.used || 0,
-                            ) -
-                            Number(
-                              edits[job.id].materials.find(
-                                (row) => row.inputId === input.id,
-                              )?.unused || 0,
-                            ) >
-                          0,
-                      ),
-                    )
-                  ? "Remaining materials stay with the worker. Each issue retains its own source history."
-                  : "All issued materials reconciled. Linked plans are fulfilled only by actual recorded output."}
-            </p>
-          ) : (
-            <>
-              <h2>Linked records</h2>
-              <div className="production-summary-card">
-                {jobs.map((job) => (
-                  <div key={job.id}>
-                    <span>Original Job Issue</span>
-                    <a
-                      href={`/production?job=${job.id}&entity=${job.entity}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {job.reference} ›
-                    </a>
-                  </div>
-                ))}
-                {jobs
-                  .flatMap((job) => job.orderGroups || [])
-                  .filter(
-                    (group, index, all) =>
-                      all.findIndex((row) => row.orderId === group.orderId) ===
-                      index,
+
+          <p className="production-caption">
+            {sourceReview
+              ? `${finished.endsWith(" pcs") ? `${finished.slice(0, -4)} finished pieces` : `${finished} finished output`} enter stock only when receipt is confirmed.`
+              : jobs.some((job) =>
+                    job.inputs.some(
+                      (input) =>
+                        materialRemaining(input) -
+                          Number(
+                            edits[job.id].materials.find(
+                              (row) => row.inputId === input.id,
+                            )?.used || 0,
+                          ) -
+                          Number(
+                            edits[job.id].materials.find(
+                              (row) => row.inputId === input.id,
+                            )?.unused || 0,
+                          ) >
+                        0,
+                    ),
                   )
-                  .map((group) => (
-                    <div key={group.orderId}>
-                      <span>Production Order</span>
-                      <a
-                        href={`/production?section=orders&order=${group.orderId}&entity=${jobs[0].entity}`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {group.snapshot.reference} ›
-                      </a>
-                    </div>
-                  ))}
-              </div>
-              <ShareButton
-                className="production-tertiary"
-                adapter={() => productionReceiptShareAdapter(result!.results)}
-                label="Share receipt files ›"
-              >
-                <span>Share receipt files ›</span>
-              </ShareButton>
-            </>
-          )}
+                ? "Remaining materials stay with the worker. Each issue retains its own source history."
+                : "All issued materials reconciled. Linked plans are fulfilled only by actual recorded output."}
+          </p>
         </>
       )}
       {adding ? (

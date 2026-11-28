@@ -8,7 +8,7 @@ const { createHash } = require("node:crypto");
 const { chromium, expect } = require("@playwright/test");
 
 const [base, identities, output] = process.argv.slice(2);
-assert.equal(new URL(base).origin, "http://127.0.0.1:3218");
+assert(["http://127.0.0.1:3218", "http://127.0.0.1:3224"].includes(new URL(base).origin));
 const owner = JSON.parse(fs.readFileSync(identities)).ownerA;
 assert.match(owner.email, /@combined\.threadflo\.test$/);
 fs.mkdirSync(output, { recursive: true });
@@ -67,7 +67,7 @@ async function main() {
     console.log(node, record.assertion, record.errors.length);
   }
   try {
-    await page.goto(base + "/login");
+    await page.goto(base + "/login", { waitUntil: "networkidle" });
     await page.locator('input[type="email"]').fill(owner.email);
     await page.locator('input[autocomplete="current-password"]').fill(owner.password);
     await page.getByRole("button", { name: /^(Sign in|Log in|Continue)$/ }).click();

@@ -56,9 +56,11 @@ export async function GET(request: Request) {
       job = q.get("job") || "",
       id = q.get("id") || "",
       item = q.get("item");
+    const list = q.get("view") === "references";
+    const offset = Number(q.get("offset") || 0);
     await productionAccess(actor, entity, "save");
     if (
-      !UUID.test(id) ||
+      (list ? !UUID.test(job) || Boolean(order || id || item) || !Number.isSafeInteger(offset) || offset < 0 : !UUID.test(id)) ||
       (!UUID.test(order) && !UUID.test(job)) ||
       (item !== null && !UUID.test(item))
     )
@@ -83,6 +85,20 @@ export async function GET(request: Request) {
         { limit: 1 },
       );
       if (row) plans = [row.document];
+    }
+    if (list) {
+      const ids = [...new Set(plans.flatMap(plan =>
+        plan.items.flatMap(item => item.instructions.attachmentIds)))];
+      const page = ids.slice(offset, offset + 50);
+      const assets = page.length ? await productionLimitedRows(
+        "media_assets", { id: page, business_group_id: actor.businessGroupId },
+        { columns: "id,file_name,mime_type,metadata", limit: page.length },
+      ) : [];
+      const files = assets.filter(asset => asset.metadata?.entity === entity &&
+        asset.metadata?.bucket === "threadflo-production-private")
+        .map(asset => ({ id: asset.id, name: asset.file_name, mime: asset.mime_type }));
+      return NextResponse.json({ files, next: offset + page.length < ids.length ? offset + page.length : null },
+        { headers: { "Cache-Control": "private, no-store" } });
     }
     // Execution uploads are not media_assets. Require the exact persisted claim
     // and immutable plan item; a source URL/UUID alone is never authorization.

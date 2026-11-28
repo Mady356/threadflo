@@ -1,0 +1,311 @@
+/** Issue two real plan allocations and inspect the same worker slip and private reference. */
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { randomUUID } = require("node:crypto");
+const { Client } = require("pg");
+const { expect: assertions } = require("@playwright/test");
+const { base, openLocalOwner } = require("./v3-local-owner.cjs");
+const expect = assertions.configure({ timeout: 30000 });
+
+async function main() {
+  const [configPath, output, scenario = "two"] = process.argv.slice(2);
+  assert(["one", "two"].includes(scenario));
+  const planCount = scenario === "one" ? 1 : 2;
+  assert(configPath && output);
+  const config = JSON.parse(await fs.readFile(configPath));
+  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  const { branch, browser, context } = await openLocalOwner(
+    configPath,
+    "JobIssue",
+  );
+  const db = new Client({ connectionString: config.DB_URL });
+  try {
+    await db.connect();
+    const who = await context.request.get(base + "/api/auth/me");
+    const group = (await who.json()).user.businessId;
+    const location = (
+      await db.query(
+        "select id from inventory_locations where business_group_id=$1 and company_entity_id=$2 order by id limit 1",
+        [group, branch],
+      )
+    ).rows[0].id;
+    await db.query(
+      "update company_entities set name='Palki Fashions' where id=$1 and business_group_id=$2",
+      [branch, group],
+    );
+    const worker = randomUUID(),
+      asset = randomUUID(),
+      refs = [];
+    await db.query(
+      "insert into external_parties(id,name,party_type,metadata,business_group_id) values($1,'Ramesh','karigar',$2,$3)",
+      [worker, { workTypes: ["Embroidery"] }, group],
+    );
+    const original = await fs.readFile(
+      "public/visual-decomposition/kurta_front.png",
+    );
+    for (const [name, item, code, qty, unit, opening, instructions] of [
+      [
+        "Meera festive order",
+        "Cotton kurta · Navy M",
+        "CK18-NV-M",
+        2,
+        "pcs",
+        6,
+        "Embroidery and tassels",
+      ],
+      [
+        "Stock finishing",
+        "Cotton lining · White",
+        "EX-LN01",
+        2,
+        "m",
+        40,
+        "Finish the lining",
+      ],
+    ].slice(0, planCount)) {
+      const stock = randomUUID(),
+        product = randomUUID(),
+        plan = randomUUID();
+      const sku = code + "-" + product.slice(0, 8);
+      await db.query(
+        "insert into products(id,business_group_id,sku,title,category,status) values($1,$2,$3,$4,'Material','active')",
+        [product, group, sku, item],
+      );
+      await db.query(
+        "insert into inventory_units(id,product_id,sku,quantity,status,location_id,company_entity_id,metadata) values($1,$2,$3,$4,'in_stock',$5,$6,$7)",
+        [stock, product, sku, opening, location, branch, { unit }],
+      );
+      if (!refs.length) {
+        const staged = await context.request.post(
+          base +
+            "/api/production/orders/media?" +
+            new URLSearchParams({ entity: branch, order: plan }),
+          {
+            multipart: {
+              id: asset,
+              file: {
+                name: "Reference-front.png",
+                mimeType: "image/png",
+                buffer: original,
+              },
+            },
+          },
+        );
+        assert(
+          staged.ok(),
+          "Stage order reference: " +
+            (staged.ok() ? "" : (await staged.json()).error),
+        );
+      }
+      const order = {
+        id: plan,
+        entity: branch,
+        reference: "PRD-" + (101 + refs.length),
+        name,
+        workType: "Embroidery",
+        due: "",
+        revision: 0,
+        status: "planned",
+        items: [
+          {
+            id: randomUUID(),
+            productId: product,
+            description: item,
+            quantity: qty,
+            unit,
+            instructions: {
+              text: instructions,
+              version: 1,
+              attachmentIds: refs.length ? [] : [asset],
+            },
+          },
+        ],
+      };
+      const saved = await context.request.post(
+        base + "/api/production/orders",
+        { data: { entity: branch, operationId: randomUUID(), order } },
+      );
+      assert(
+        saved.ok(),
+        "Save order: " + (saved.ok() ? "" : (await saved.json()).error),
+      );
+      refs.push({ name, item, stock, product, qty, unit, opening });
+    }
+    const page = await context.newPage(),
+      errors = [],
+      captures = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const button = (scope, name) =>
+      scope.getByRole("button", { name, exact: true });
+    await fs.mkdir(output, { recursive: true });
+    async function capture(node, target) {
+      await expect(target).toBeVisible();
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        if (document.activeElement instanceof HTMLElement)
+          document.activeElement.blur();
+      });
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth,
+        ),
+        false,
+      );
+      const file = node.replace(":", "-") + ".png";
+      await page.screenshot({
+        path: path.join(output, file),
+        animations: "disabled",
+      });
+      captures.push({ node, file, route: "/production" });
+    }
+    await page.goto(base + "/production");
+    await button(page, "New Job Issue").click();
+    const task = page.getByRole("dialog", { name: "Job Issue", exact: true });
+    await task
+      .getByLabel("Issue name", { exact: true })
+      .fill("Ramesh · festive embroidery");
+    await task
+      .getByRole("button", { name: /Karigar Search name or phone/ })
+      .click();
+    const karigar = page.getByRole("dialog", { name: "Select karigar" });
+    await karigar.getByRole("button", { name: /Ramesh/ }).click();
+    await button(karigar, "Use selected karigar").click();
+    await task.getByLabel("Issue date", { exact: true }).fill("2026-11-03");
+    await task.getByLabel("Due date", { exact: true }).fill("2026-11-08");
+    await capture(
+      "2940:22772",
+      task.getByRole("button", { name: /Karigar Ramesh/ }),
+    );
+    for (const [i, row] of refs.entries()) {
+      await task
+        .getByRole("textbox", { name: "Find Production Order", exact: true })
+        .click();
+      await page
+        .getByRole("dialog", { name: "Select Production Order" })
+        .getByRole("button", { name: new RegExp(row.name) })
+        .click();
+      await button(task, "Add material").last().click();
+      const picker = page.getByRole("dialog", {
+        name: "Add material",
+        exact: true,
+      });
+      await picker.getByRole("button", { name: new RegExp(row.item) }).click();
+      await picker
+        .getByRole("spinbutton", { name: "Send material quantity" })
+        .fill(String(row.qty));
+      await button(picker, "Add to Job Issue").click();
+      await capture(
+        i === 0 ? "2941:26484" : "2940:22881",
+        task.getByText(row.item, { exact: true }),
+      );
+    }
+    await button(task, "Confirm Job Issue").click();
+    const recorded = page.getByRole("dialog", { name: "Job Issue recorded" });
+    await expect(recorded).toBeVisible();
+    await recorded.getByRole("button", { name: /Issue slip Preview/ }).click();
+    const slip = page.getByRole("dialog", { name: "Issue slip", exact: true });
+    const pdf = slip.getByRole("checkbox", { name: /Issue slip/ }),
+      reference = slip.getByRole("checkbox", { name: /Reference-front.png/ });
+    await expect(pdf).toBeChecked();
+    await expect(reference).not.toBeChecked();
+    await capture(
+      planCount === 1 ? "2941:27090" : "2940:23017",
+      slip.getByRole("heading", { name: "Reference files" }),
+    );
+    const printHref = await slip
+      .getByRole("link", { name: "Print / Save PDF" })
+      .getAttribute("href");
+    const savedPdf = await context.request.get(base + printHref);
+    assert.equal(savedPdf.status(), 200);
+    assert.equal((await savedPdf.body()).subarray(0, 5).toString(), "%PDF-");
+    const imageHref = await slip
+      .getByRole("link", { name: "Open original Reference-front.png" })
+      .getAttribute("href");
+    const savedImage = await context.request.get(base + imageHref);
+    assert.equal(savedImage.status(), 200);
+    assert.deepEqual(await savedImage.body(), original);
+    await pdf.uncheck();
+    await expect(button(slip, "Share selected files")).toBeDisabled();
+    await reference.check();
+    await pdf.check();
+    await button(slip, "Share selected files").click();
+    const sheet = page.getByRole("dialog", {
+      name: "Share selected files",
+      exact: true,
+    });
+    await expect(sheet).toBeVisible();
+    const prepare = sheet.getByRole("button", { name: /^Prepare/ });
+    if (await prepare.count()) await prepare.click();
+    await expect(
+      sheet.getByRole("button", { name: /Download files|Share files/ }).first(),
+    ).toBeEnabled();
+    await page.keyboard.press("Escape");
+    await button(slip, "Done").click();
+    await expect(recorded).toBeVisible();
+    for (const row of refs) {
+      const stock = await db.query(
+        "select quantity from inventory_units where id=$1 and company_entity_id=$2",
+        [row.stock, branch],
+      );
+      assert.equal(Number(stock.rows[0].quantity), row.opening - row.qty);
+    }
+    const jobs = await db.query(
+      "select workspace from production_jobs where company_entity_id=$1",
+      [branch],
+    );
+    assert.equal(jobs.rowCount, 1);
+    assert.equal(jobs.rows[0].workspace.status, "active");
+    assert.equal(jobs.rows[0].workspace.orderGroups.length, planCount);
+    await button(recorded, "Back to Jobs").click();
+    await button(page, "Receive").first().click();
+    const receive = page.getByRole("dialog", { name: "Job Receive", exact: true });
+    const returned = planCount === 1 ? 1 : refs[0].qty;
+    for (const [index, row] of refs.entries()) {
+      await receive.getByRole("spinbutton", { name: row.item + " came back", exact: true }).fill(String(index ? row.qty : returned));
+    }
+    await button(receive, "Review Job Receive").click();
+    await button(page, "Confirm Job Receive").click();
+    const receipt = page.getByRole("dialog", { name: "Job receipt", exact: true });
+    await expect(receipt.getByText(planCount === 1 ? "Partial material return · job active" : "Source materials returned · no finished output", { exact: true })).toBeVisible();
+    await expect(receipt.getByText(refs[0].item + " returned", { exact: true })).toBeVisible();
+    await capture(planCount === 1 ? "2941:25808" : "2940:24289", button(receipt, "Done"));
+    const originalIssue = receipt.getByRole("link", { name: /Original Job Issue/ });
+    assert((await originalIssue.getAttribute("href")).includes(jobs.rows[0].workspace.id));
+    await button(receipt, "Share receipt").click();
+    const receiptSheet = page.getByRole("dialog").last();
+    const prepareReceipt = receiptSheet.getByRole("button", { name: /^Prepare/ });
+    if (await prepareReceipt.count()) await prepareReceipt.click();
+    await expect(receiptSheet.getByRole("button", { name: /Download|Share file/ }).first()).toBeEnabled();
+    await page.keyboard.press("Escape");
+    await button(receipt, "Done").click();
+    await expect(button(page, "New Job Issue")).toBeVisible();
+    for (const [index, row] of refs.entries()) {
+      const returnedQuantity = index ? row.qty : returned;
+      const stock = await db.query(
+        "select coalesce(sum(quantity) filter (where status = 'in_stock'), 0) available, coalesce(sum(quantity) filter (where status = 'in_production'), 0) held from inventory_units where product_id=$1 and company_entity_id=$2 and location_id=$3",
+        [row.product, branch, location],
+      );
+      assert.equal(Number(stock.rows[0].available), row.opening - row.qty + returnedQuantity);
+      assert.equal(Number(stock.rows[0].held), row.qty - returnedQuantity);
+    }
+    const after = await db.query("select workspace from production_jobs where company_entity_id=$1", [branch]);
+    assert.equal(after.rowCount, 1);
+    assert.equal(after.rows[0].workspace.status, planCount === 1 ? "active" : "completed");
+    assert.deepEqual(errors, []);
+    await fs.writeFile(
+      path.join(output, "captures.json"),
+      JSON.stringify(captures, null, 2),
+    );
+    console.log(
+      `PASS authenticated ${planCount}-plan material issue, original allocations, immutable slip PDF, byte-identical private reference, selected-file sharing and material-only return with verified source stock.`,
+    );
+  } finally {
+    await db.end();
+    await browser.close();
+  }
+}
+main().catch((e) => {
+  console.error(e.message);
+  process.exitCode = 1;
+});

@@ -254,7 +254,7 @@ async function main() {
     }
     await addMaterial(0, 2, plans[0].items[0].id);
     await capture("P04", "2435:4474");
-    await task.getByRole("button", { name: "Add order", exact: true }).click();
+    await task.getByRole("textbox", { name: "Find Production Order", exact: true }).click();
     sheet = task.getByRole("dialog", {
       name: "Select Production Order",
       exact: true,

@@ -300,13 +300,7 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
       await page
         .getByRole("button", { name: "Create Production Order", exact: true })
         .click();
-      await expect(
-        page.getByRole("heading", {
-          name: "Production Order",
-          exact: true,
-        }),
-      ).toBeVisible();
-      // Owner approved C01 for every linked detail, including this saved result.
+      // The saved confirmation identifies the new source-linked plan.
       await expect(
         page.getByRole("heading", {
           name: "Production Order created",
@@ -449,16 +443,16 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
           name: /Karigar (Search name or phone|Fictional bridge Workshop)/,
         })
         .click();
-      let sheet = task.getByRole("dialog", {
+      let sheet = page.getByRole("dialog", {
         name: "Select karigar",
         exact: true,
       });
       await sheet
-        .getByRole("button", { name: /Fictional bridge Workshop · Stitching/ })
+        .getByRole("button", { name: /Fictional bridge Workshop/ })
         .click();
       await sheet
         .getByRole("button", {
-          name: "Use Fictional bridge Workshop",
+          name: "Use selected karigar",
           exact: true,
         })
         .click();
@@ -466,7 +460,7 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         await task.getByLabel("Find Production Order", { exact: true }).count()
       ) {
         await task.getByLabel("Find Production Order", { exact: true }).click();
-        sheet = task.getByRole("dialog", {
+        sheet = page.getByRole("dialog", {
           name: "Select Production Order",
           exact: true,
         });
@@ -481,7 +475,7 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         await task
           .getByRole("button", { name: "Add material", exact: true })
           .click();
-        sheet = task.getByRole("dialog", { name: "Add material", exact: true });
+        sheet = page.getByRole("dialog", { name: "Add material", exact: true });
         await sheet
           .getByRole("button")
           .filter({ hasText: "Fictional cotton production input" })
@@ -545,7 +539,7 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         await task
           .getByRole("button", { name: "Add finished item", exact: true })
           .click();
-        const sheet = task.getByRole("dialog", {
+        const sheet = page.getByRole("dialog", {
           name: "Add finished item",
           exact: true,
         });
@@ -630,7 +624,7 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         await retry.click();
       }
       await expect(
-        page.getByRole("heading", { name: "Receipt recorded", exact: true }),
+        page.getByRole("heading", { name: "Job receipt", exact: true }),
       ).toBeVisible();
       assert.equal(Number((await counts()).receipts), receipt + 1);
       job = (await db.query("select workspace from production_jobs")).rows[0]
@@ -647,7 +641,7 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
           : "JR-partial-stock-with-custody-balance",
       );
       await page
-        .getByRole("button", { name: "Back to Jobs", exact: true })
+        .getByRole("button", { name: "Done", exact: true })
         .click();
       await context.storageState({ path: stateFile });
     }

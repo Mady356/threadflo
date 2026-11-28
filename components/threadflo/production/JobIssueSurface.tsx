@@ -1,15 +1,14 @@
 "use client";
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useState, type ReactNode } from "react";
-import { Button, RecordIdentity, SearchInput, Sheet } from "../ui";
+import { Button, DirectoryRecord, EditableActionField, EditableField, RecordIdentity, SearchInput, Sheet } from "../ui";
 import { ApprovedIcon } from "../ApprovedIcon";
 import { ProductionTask } from "./ProductionTask";
 import type { ProductionData } from "./useProduction";
 import type { Job, Stock, Material } from "@/lib/production/workspace";
 import type { ProductionOrder } from "@/lib/production/orders";
 import "./production-issue.css";
-import { ProductionAddAction } from "./ProductionActions";
+import { ProductionSearchScan } from "./ProductionActions";
 import { workerUnavailable } from "@/lib/production/workers";
 import { validProductionPlan } from "@/lib/production/plan-work-state";
 
@@ -149,12 +148,12 @@ export function JobIssueSurface(props: Props) {
         picker
           ? "2435:4542"
           : workerSheet
-            ? "2435:4439"
+            ? "2940:22823"
             : (job.orderGroups?.length || 0) > 1
-              ? "2435:4504"
+              ? "2940:22881"
               : job.orderGroups?.length
-                ? "2435:4474"
-                : "2435:4418"
+                ? "2941:26484"
+                : "2940:22772"
       }
       className="production-issue-task"
       locked={submitting}
@@ -183,78 +182,28 @@ export function JobIssueSurface(props: Props) {
       {props.error ? <p role="alert">{props.error}</p> : null}
       {meta ? (
         <>
-          <label className="production-issue-field">
-            <span>Issue name</span>
-            <input
-              aria-label="Issue name"
-              value={job.name || ""}
-              maxLength={200}
-              disabled={disabled}
-              onChange={(event) =>
-                edit((job) => {
-                  job.name = event.target.value;
-                })
-              }
-            />
-          </label>
-          <button
-            type="button"
-            className="production-issue-field"
-            disabled={disabled}
-            onClick={() => {
-              setCandidate(job.worker);
-              setWorkerSheet(true);
-            }}
-          >
-            <span>Karigar</span>
-            <strong>{workerLabel}</strong>
-          </button>
-          <section className="production-issue-context">
-            <div>
-              <input
-                aria-label="Issue date"
-                type="date"
-                value={job.issueDate || ""}
-                disabled={disabled}
-                onChange={(event) =>
-                  edit((job) => {
-                    job.issueDate = event.target.value;
-                  })
-                }
-              />
-              <select
-                aria-label="Issue source location"
-                disabled={disabled || Boolean(job.inputs.length)}
-                value={job.source}
-                onChange={(event) =>
-                  edit((job) => {
-                    job.source = event.target.value;
-                  })
-                }
-              >
-                <option value="">Choose location</option>
-                {locations.map((location) => (
-                  <option value={location.id} key={location.id}>
-                    {location.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <label>
-              <span>Due date</span>
-              <input
-                aria-label="Issue due date"
-                type="date"
-                value={job.due}
-                disabled={disabled}
-                onChange={(event) =>
-                  edit((job) => {
-                    job.due = event.target.value;
-                  })
-                }
-              />
-            </label>
-          </section>
+          <EditableField label="Issue name">
+            <input value={job.name || ""} maxLength={200} disabled={disabled}
+              onChange={event => edit(job => { job.name = event.target.value; })} />
+          </EditableField>
+          <EditableActionField label="Karigar" value={workerLabel} disabled={disabled}
+            onClick={() => { setCandidate(job.worker); setWorkerSheet(true); }} />
+          <div className="production-issue-date-pair">
+            <EditableField label="Issue date">
+              <input type="date" value={job.issueDate || ""} disabled={disabled}
+                onChange={event => edit(job => { job.issueDate = event.target.value; })} />
+            </EditableField>
+            <EditableField label="Due date">
+              <input type="date" value={job.due} disabled={disabled}
+                onChange={event => edit(job => { job.due = event.target.value; })} />
+            </EditableField>
+          </div>
+          <select aria-label="Issue source location" className="production-issue-location"
+            disabled={disabled || Boolean(job.inputs.length)} value={job.source}
+            onChange={event => edit(job => { job.source = event.target.value; })}>
+            <option value="">Choose location</option>
+            {locations.map(location => <option value={location.id} key={location.id}>{location.name}</option>)}
+          </select>
           {job.orderGroups?.length ? (
             <button
               type="button"
@@ -266,115 +215,33 @@ export function JobIssueSurface(props: Props) {
           ) : null}
         </>
       ) : (
-        <section className="production-issue-context">
-          <div>
-            <span>{workerLabel}</span>
-            <button
-              type="button"
-              className="production-issue-quiet"
-              disabled={disabled}
-              onClick={() => setMeta(true)}
-            >
-              Edit ›
-            </button>
-          </div>
-          <div>
-            <span>
-              {job.issueDate} · {source}
-            </span>
-            <small>{job.due ? `Due ${job.due}` : "No due date"}</small>
-          </div>
-        </section>
+        <DirectoryRecord name={workerLabel}
+          detail={[job.issueDate, source, job.due && `Due ${job.due}`].filter(Boolean).join(" · ")}
+          label={`Edit issue details for ${workerLabel}`} disabled={disabled} onClick={() => setMeta(true)} />
       )}
-      {!job.orderGroups?.length ? (
-        <div className="tf-approved-context-search">
-          <ApprovedIcon name="search" />
-          <input
-            readOnly
-            aria-label="Find Production Order"
-            placeholder="Find Production Order"
-            className="production-issue-find"
-            disabled={disabled}
-            onClick={() => setOrderSheet(true)}
-          />
-          <span className="production-search-divider" />
-          <button
-            type="button"
-            aria-label="Scan Production Order"
-            disabled={disabled}
-            onClick={() => {
-              setOrderSheet(true);
-              props.scanOrder();
-            }}
-          >
-            <ApprovedIcon name="scan" />
-          </button>
-        </div>
-      ) : null}
-      {job.orderGroups?.map((group) => (
-        <section className="production-issue-order" key={group.id}>
-          <div className="production-issue-order-heading">
-            <strong>
-              {group.snapshot.name ||
-                group.snapshot.customer?.name ||
-                "Production order"}
-            </strong>
-            <span>{group.snapshot.reference}</span>
-          </div>
-          {job.inputs
-            .filter((input) => input.orderGroupId === group.id)
-            .map((input) => {
-              const item = group.snapshot.items.find(
-                  (item) => item.id === input.orderItemId,
-                ),
-                stock = sourceRows.find((stock) => stock.id === input.stockId);
-              return (
-                <div className="production-issue-material" key={input.id}>
-                  <strong>{input.name}</strong>
-                  <small>{input.code}</small>
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    className="production-issue-send"
-                    onClick={() => material(group.id, input)}
-                  >
-                    Send {input.quantity} {input.unit}
-                    {stock ? ` · ${stock.quantity} available` : ""} ›
-                  </button>
-                  <button
-                    type="button"
-                    className="production-issue-instruction"
-                    onClick={() =>
-                      setInstruction({ group: group.id, item: item?.id || "" })
-                    }
-                  >
-                    <Image
-                      src="/approved/icons/production-instruction.svg"
-                      width={15}
-                      height={15}
-                      alt=""
-                    />
-                    Instructions
-                  </button>
-                </div>
-              );
+      <ProductionSearchScan label="Find Production Order" placeholder="Find Production Order"
+        onOpen={() => setOrderSheet(true)} disabled={disabled} scanLabel="Scan Production Order"
+        onScan={() => { setOrderSheet(true); props.scanOrder(); }} />
+      {!job.orderGroups?.length && <p className="production-caption">Select an order and its source materials.</p>}
+      {job.orderGroups?.map(group => {
+        const instructions = group.snapshot.items.map(item => item.instructions.text).filter(Boolean);
+        return (
+          <section className="production-issue-group" key={group.id}>
+            <h2>{[group.snapshot.reference, group.snapshot.name || group.snapshot.customer?.name].filter(Boolean).join(" · ")}</h2>
+            {job.inputs.filter(input => input.orderGroupId === group.id).map(input => {
+              const stock = sourceRows.find(row => row.id === input.stockId);
+              const quantity = `${input.quantity} ${input.unit}`;
+              return <DirectoryRecord key={input.id} name={input.name} value={quantity}
+                detail={`${input.code} · ${quantity} selected${stock ? ` / ${stock.quantity} available` : ""}`}
+                disabled={disabled} onClick={() => material(group.id, input)} />;
             })}
-          <ProductionAddAction
-            disabled={disabled || !job.source}
-            onClick={() => material(group.id)}
-          >
-            Add material
-          </ProductionAddAction>
-        </section>
-      ))}
-      {job.orderGroups?.length ? (
-        <ProductionAddAction
-          disabled={disabled}
-          onClick={() => setOrderSheet(true)}
-        >
-          Add order
-        </ProductionAddAction>
-      ) : null}
+            <DirectoryRecord name="Instructions" detail={instructions.join(" · ") || "View item instructions and reference files"}
+              onClick={() => setInstruction({ group: group.id, item: "" })} />
+            <DirectoryRecord name="Add material" detail="Choose source pieces or quantities" label="Add material"
+              disabled={disabled || !job.source} onClick={() => material(group.id)} />
+          </section>
+        );
+      })}
       {workerSheet ? (
         <ProductionTask title="Select karigar" context="Job Issue" node="2940:22823"
           className="production-issue-picker" onBack={() => setWorkerSheet(false)}
