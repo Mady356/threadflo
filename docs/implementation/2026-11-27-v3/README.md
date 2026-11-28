@@ -94,7 +94,7 @@ Screenshots compared with Figma frames `2940:22547`, `2956:26634` and `2965:3311
 Verified with no horizontal overflow at 320px on /production, /sales, /more, /sales/history and nine More task screens. `v3-design-measure.cjs` reports no off-palette rendered colours and no touch targets under 44px on the three module homes at 320, 390, 430 and 1280.
 
 Not changed, needing an owner decision or a backend:
-- **Sales card reactions:** all 36 Figma Sales cards hide the like/dislike reactions (`React · like` is `hidden`). The app still shows them, because hiding them would remove a working feature.
+- **Sales card reactions:** all 36 Figma Sales cards hide the like/dislike reactions (`React · like` is `hidden`). **Owner decision, 28 Nov 2026: keep them visible.** This is an intentional difference from Figma; do not hide them for parity.
 - **Sales invoice index:** the markup still follows the older frame `2548:13218` (eyebrow, 19px heading, footer dock with an 18px inset). V3 `2965:33714` is task header, search, tabs, then a section heading. This needs a markup change.
 - **Connections chevron:** the More "Connections" toggle draws a text glyph ("˅"), not Figma's 16px icon.
 - **Unrendered screens:** Purchase, connected Production, Sales orders and issued records have the tokens and pin removals but are not rendered locally.
@@ -109,7 +109,7 @@ Not changed, needing an owner decision or a backend:
 | Shared components: search, Action V2, compact contextual, selection, footers | 2939:357, 1736:209 | PASS (mounted and on directories) / BLOCKED (in context) | Geometry measured on real classes. Search is 52px on every renderable directory. In-context screens (job receive, piece selection, task footers) need connected data. |
 | Task header geometry | 554:164 | PASS (nine More task screens, Sales invoices); BLOCKED (Sales orders, Purchase, Production tasks) | 76px with 16/20/14/16 padding; one token for three header implementations. |
 | Production home | 2940:22546 | PARTIAL | Loading state header and gutter fixed. The connected home (tabs, Job Receive, rows, footer) is blocked without a backend. |
-| Sales home / catalogue | 2956:26633 | PASS except reactions | Header, tabs, white screen, card shell, image well, name, price and chip match `2956:26706` within 2px. Like/dislike reactions are hidden in Figma; this needs an owner decision. |
+| Sales home / catalogue | 2956:26633 | PASS | Header, tabs, white screen, card shell, image well, name, price and chip match `2956:26706` within 2px. Like/dislike reactions stay visible by owner decision (28 Nov 2026), an intentional difference from Figma. |
 | More home | 2965:33118 | PASS | Header, labels, flat 44px rows, gutter and white screen match `2965:33119` within 2px at 320–1280. Minor: Connections toggle glyph. |
 | More directories and records | 2965:33118 | PARTIAL | Header 76, search 52 and gutter 20 match. Row content needs backend data to compare. |
 | Sales invoices index | 2965:33714 | PARTIAL | Header, search and gutter match. Markup follows the older `2548:13218` (needs a TSX change). |
@@ -127,6 +127,6 @@ Not changed, needing an owner decision or a backend:
 2. A working local operational backend: repair the `dev:comms` seed, or provide another seeded local database, so Purchase and connected Production and Sales states render.
 3. Update the stale `/more/karigars` expectation in `design-fidelity-browser-tests.cjs`.
 4. ~~More home rows and the Sales catalogue comparison~~: done in Phase 2.
-5. Owner decision: should the Sales card like/dislike reactions be hidden, as every V3 card shows?
+5. ~~Sales card reactions~~: decided 28 Nov 2026, keep them visible.
 6. Screen-level markup passes (not CSS-only): the Sales invoice index (`2965:33714`) and the Connections chevron icon.
 7. With a backend: render Purchase, connected Production and Sales order and issued screens, and finish the white-screen sweep on the Purchase and flow containers.

@@ -550,7 +550,8 @@ export const canonicalComponents = {
     node: "2188:13401",
     frame: "2251:296",
     stylesheet: "components/threadflo/sales/catalogue.css",
-    rule: "Latest instruction: explicit missing-photo/price and unavailable states, two-line names, expandable card, selling action first; no fabricated stock or price.",
+    v3: "2956:26706",
+    rule: "Owner decision 28 Nov 2026: like/dislike reactions stay visible even though V3 cards hide them; do not hide them for parity. Latest instruction: explicit missing-photo/price and unavailable states, two-line names, expandable card, selling action first; no fabricated stock or price.",
   },
   JobIssueSelection: {
     file: "components/threadflo/production/JobListCard.tsx",
