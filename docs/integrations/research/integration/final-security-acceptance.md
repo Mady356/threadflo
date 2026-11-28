@@ -1,5 +1,7 @@
 # Final research security acceptance
 
+For the later combined security, Bridge and first-trial gate results, see [First-trial acceptance](first-trial-acceptance.md).
+
 27 November 2026 · INT-RESEARCH-01–07 · Fixture and disposable PostgreSQL verification
 
 ## S01–S25
