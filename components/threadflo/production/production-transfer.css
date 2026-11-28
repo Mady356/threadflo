@@ -49,13 +49,7 @@
 .production-transfer-task.production-task {
   background: #f9f8fa;
 }
-.production-transfer-task > .tf-task-header {
-  flex: none;
-  min-height: 77px;
-  border-bottom: 1px solid var(--tf-border);
-  background: var(--tf-card);
-  padding: 16px 16px 14px;
-}
+.production-transfer-task > .tf-task-header { flex: none; }
 .production-transfer-task > .tf-task-header > h1 {
   font: var(--tf-type-task);
   margin: 0;

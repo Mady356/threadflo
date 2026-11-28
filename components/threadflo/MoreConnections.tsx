@@ -92,7 +92,7 @@ export function InlineConnections() {
     return (
       <Link className="tf-row" href="/more/integrations">
         <span className="tf-grow tf-name">Connections</span>
-        <span aria-hidden="true">›</span>
+        <img src="/approved/icons/people-chevron.svg" width="16" height="16" alt="" className="tf-chevron" />
       </Link>
     );
   return (
@@ -104,7 +104,8 @@ export function InlineConnections() {
         onClick={() => setExpanded((value) => !value)}
       >
         <span className="tf-grow tf-name">Connections</span>
-        <span aria-hidden="true">{expanded ? "⌃" : "⌄"}</span>
+        {/* Compact navigation row 2965:33105 Down/Up assets. */}
+        <img src={`/approved/icons/compact-nav-${expanded ? "up" : "down"}.svg`} width="16" height="16" alt="" className="tf-chevron" />
       </button>
       {expanded ? (
         <div className="more-inline-connections">

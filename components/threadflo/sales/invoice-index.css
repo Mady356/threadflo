@@ -49,66 +49,66 @@
   padding-right: 48px;
 }
 .tf-app .sales-v2-index-filters {
+  /* V3 2965:33736: three Action V2 instances, selected primary, others secondary. */
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-  margin: 16px 2px 0 0;
+  gap: var(--tf-space-2);
+  margin: var(--tf-space-2) 0 0;
 }
 .tf-app .sales-v2-index-filters button {
-  height: 44px;
-  border: 1px solid var(--tf-border);
-  border-radius: 11px;
-  background: var(--tf-card);
-  font: 400 11px / normal var(--tf-font);
+  height: var(--tf-touch);
+  border: 0;
+  border-radius: var(--tf-radius-action);
+  background: var(--tf-primary-soft);
+  font: var(--tf-type-action);
   padding: 8px 2px;
   color: var(--tf-ink);
 }
 .tf-app .sales-v2-index-filters [aria-pressed="true"] {
-  background: var(--tf-primary-soft);
-  font-weight: 600;
+  background: var(--tf-primary);
 }
 .tf-app .sales-v2-index-count {
-  font: 600 13px / normal var(--tf-font);
-  min-height: 22px;
-  margin: 16px 0 15px;
+  /* Section heading role 2939:397 ("Recent invoices"); the text stays the live count. */
+  font: var(--tf-type-section);
+  min-height: 28px;
+  margin: var(--tf-space-2) 0 0;
+  display: flex;
+  align-items: center;
 }
 .tf-app .sales-v2-index-rows {
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: var(--tf-space-2);
 }
 .tf-app .sales-v2-index-row {
+  /* Operational record row 2939:358: flat, divider instead of a card. */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 80px;
-  gap: 5px 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--tf-space-1) var(--tf-space-2);
   align-content: start;
-  min-height: 88px;
-  padding: 8px 11px;
-  border: 1px solid var(--tf-border);
-  border-radius: var(--tf-radius-card);
+  min-height: var(--tf-touch);
+  padding: var(--tf-space-2) 0 var(--tf-space-1);
+  border: 0;
+  border-bottom: 1px solid var(--tf-border);
+  border-radius: 0;
   background: var(--tf-card);
   color: var(--tf-ink);
   text-decoration: none;
 }
 .tf-app .sales-v2-index-row strong {
-  font: 600 13px / normal var(--tf-font);
-  min-height: 20px;
+  font: var(--tf-type-item);
   overflow-wrap: anywhere;
 }
 .tf-app .sales-v2-index-row b {
-  font: 600 12px / normal var(--tf-font);
-  padding-top: 1px;
+  font: var(--tf-type-action);
+  text-align: right;
   overflow-wrap: anywhere;
 }
 .tf-app .sales-v2-index-row small {
   grid-column: 1 / -1;
-  font: 400 11px / normal var(--tf-font);
+  font: var(--tf-type-support);
   color: var(--tf-muted);
-  min-height: 19px;
   overflow-wrap: anywhere;
-}
-.tf-app .sales-v2-index-row small:last-child {
-  min-height: 18px;
 }
 .tf-app .sales-v2-index-note {
   font: 400 10px / normal var(--tf-font);

@@ -2,13 +2,7 @@
 .production-task.demand-planning {
   background: #f9f8fa;
 }
-.demand-planning .tf-task-header {
-  min-height: 76px;
-  height: 76px;
-  padding: 16px;
-  border-bottom: 1px solid var(--tf-border);
-  flex: none;
-}
+.demand-planning .tf-task-header { flex: none; }
 .demand-planning .tf-task-header h1 {
   font: var(--tf-type-task);
 }
@@ -60,12 +54,7 @@
 .production-task.demand-direct {
   background: var(--tf-card);
 }
-.demand-direct .tf-task-header {
-  height: 75px;
-  min-height: 75px;
-  border-bottom: 0;
-  padding: 17px 15px 14px;
-}
+
 .demand-direct .demand-planning-content {
   padding: 17px 18px 24px;
   gap: 0;

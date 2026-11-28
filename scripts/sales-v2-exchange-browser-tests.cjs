@@ -623,8 +623,8 @@ function activeRecord(visit, revision = visit.revision) {
       if (/^X\d\d$/.test(name) && measurements[name].footer) {
         assert.equal(
           measurements[name].header.height,
-          82,
-          name + " native task header",
+          80, // 554:164 with its context line: 16 + 28 + 4 + 17 + 14 + 1px border
+          name + " V3 shared task header 554:164",
         );
         assert.equal(
           measurements[name].footer.height,

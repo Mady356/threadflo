@@ -20,11 +20,7 @@
 .production-task::backdrop {
   background: #e8ebe7;
 }
-.production-task .tf-task-header {
-  min-height: 80px;
-  padding: 16px;
-  gap: 10px;
-}
+
 .production-task .tf-task-context-title {
   flex: 1;
   min-width: 0;

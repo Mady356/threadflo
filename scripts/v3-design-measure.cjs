@@ -54,7 +54,7 @@ const palette = new Set(["rgb(246, 244, 242)", "rgb(255, 255, 255)", "rgb(26, 26
           h1: pick(".tf-app h1"),
           search: pick(".tf-app .tf-search, .tf-app [role=search], .tf-app input[type=search]"),
           primary: pick(".tf-app .tf-primary, .tf-app [data-variant=primary]"),
-          header: pick(".tf-app .tf-approved-home-header, .tf-app .pr-header"),
+          header: pick(".tf-app .tf-approved-home-header, .tf-app .tf-task-header, .tf-app .more-task-header, .tf-app .wf-task-header, .tf-app .pr-header"),
           tab: pick(".tf-app .final-sales-tabs > [aria-current=page], .tf-app .production-home-tabs [aria-selected=true], .tf-app .pr-sections [aria-selected=true]"),
           groupLabel: pick(".tf-app .tf-more-group h2"),
           status: pick(".tf-app main [role=status], .tf-app section > [role=status]"),

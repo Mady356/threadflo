@@ -1,0 +1,945 @@
+{
+  "/more/customers@320": {
+    "h1": {
+      "text": "Customers",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 130,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": null,
+    "primary": {
+      "text": "+ New",
+      "font": "13px/500 Manrope",
+      "h": 44,
+      "w": 90,
+      "radius": "14px",
+      "bg": "rgb(139, 158, 196)",
+      "color": "rgb(26, 26, 46)",
+      "x": 210
+    },
+    "header": {
+      "text": "Customers+ New",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 320,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 3
+    },
+    "sizes": {
+      "18px/600": 1,
+      "13px/500": 1,
+      "13px/400": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/staff@320": {
+    "h1": {
+      "text": "Employees",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 130,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 280,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": {
+      "text": "+ New",
+      "font": "13px/500 Manrope",
+      "h": 44,
+      "w": 90,
+      "radius": "14px",
+      "bg": "rgb(139, 158, 196)",
+      "color": "rgb(26, 26, 46)",
+      "x": 210
+    },
+    "header": {
+      "text": "Employees+ New",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 320,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 3
+    },
+    "sizes": {
+      "18px/600": 1,
+      "13px/500": 1,
+      "13px/400": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/products@320": {
+    "h1": {
+      "text": "Items",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 230,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 280,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": null,
+    "header": {
+      "text": "Items",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 320,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 4
+    },
+    "sizes": {
+      "18px/600": 1,
+      "15px/700": 1,
+      "13px/400": 1,
+      "13px/500": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/karigars@320": {
+    "h1": {
+      "text": "Job workers",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 230,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 280,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": null,
+    "header": {
+      "text": "Job workers",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 320,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 2
+    },
+    "sizes": {
+      "18px/600": 1,
+      "13px/400": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/suppliers@320": {
+    "h1": {
+      "text": "Suppliers",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 230,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 280,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": null,
+    "header": {
+      "text": "Suppliers",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 320,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 2
+    },
+    "sizes": {
+      "18px/600": 1,
+      "13px/400": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/settings@320": {
+    "h1": {
+      "text": "Settings",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 230,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": null,
+    "primary": null,
+    "header": {
+      "text": "Settings",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 320,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 5
+    },
+    "sizes": {
+      "18px/600": 1,
+      "14px/500": 2,
+      "12px/400": 2
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/locations@320": {
+    "h1": {
+      "text": "Godowns",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 230,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": null,
+    "primary": null,
+    "header": {
+      "text": "Godowns",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 320,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 4
+    },
+    "sizes": {
+      "18px/600": 1,
+      "13px/400": 2,
+      "13px/500": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/stock-movements@320": {
+    "h1": {
+      "text": "Stock movements",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 230,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 280,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": null,
+    "header": {
+      "text": "Stock movements",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 320,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 6
+    },
+    "sizes": {
+      "18px/600": 1,
+      "13px/500": 3,
+      "13px/400": 2
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/production@320": {
+    "h1": {
+      "text": "Production records",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 230,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 280,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": null,
+    "header": {
+      "text": "Production records",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 320,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 6
+    },
+    "sizes": {
+      "18px/600": 1,
+      "11px/400": 4,
+      "13px/400": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/sales/history@320": {
+    "h1": {
+      "text": "Invoices",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 230,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 280,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": {
+      "text": "Show outstanding",
+      "font": "13px/500 Manrope",
+      "h": 48,
+      "w": 284,
+      "radius": "14px",
+      "bg": "rgb(139, 158, 196)",
+      "color": "rgb(26, 26, 46)",
+      "x": 18
+    },
+    "header": {
+      "text": "Invoices",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 320,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 11
+    },
+    "sizes": {
+      "18px/600": 1,
+      "10px/400": 3,
+      "19px/600": 1,
+      "13px/500": 4,
+      "15px/600": 2
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/customers@390": {
+    "h1": {
+      "text": "Customers",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 200,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": null,
+    "primary": {
+      "text": "+ New",
+      "font": "13px/500 Manrope",
+      "h": 44,
+      "w": 90,
+      "radius": "14px",
+      "bg": "rgb(139, 158, 196)",
+      "color": "rgb(26, 26, 46)",
+      "x": 280
+    },
+    "header": {
+      "text": "Customers+ New",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 3
+    },
+    "sizes": {
+      "18px/600": 1,
+      "13px/500": 1,
+      "13px/400": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/staff@390": {
+    "h1": {
+      "text": "Employees",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 200,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 350,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": {
+      "text": "+ New",
+      "font": "13px/500 Manrope",
+      "h": 44,
+      "w": 90,
+      "radius": "14px",
+      "bg": "rgb(139, 158, 196)",
+      "color": "rgb(26, 26, 46)",
+      "x": 280
+    },
+    "header": {
+      "text": "Employees+ New",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 3
+    },
+    "sizes": {
+      "18px/600": 1,
+      "13px/500": 1,
+      "13px/400": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/products@390": {
+    "h1": {
+      "text": "Items",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 300,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 350,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": null,
+    "header": {
+      "text": "Items",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 4
+    },
+    "sizes": {
+      "18px/600": 1,
+      "15px/700": 1,
+      "13px/400": 1,
+      "13px/500": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/karigars@390": {
+    "h1": {
+      "text": "Job workers",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 300,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 350,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": null,
+    "header": {
+      "text": "Job workers",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 2
+    },
+    "sizes": {
+      "18px/600": 1,
+      "13px/400": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/suppliers@390": {
+    "h1": {
+      "text": "Suppliers",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 300,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 350,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": null,
+    "header": {
+      "text": "Suppliers",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 2
+    },
+    "sizes": {
+      "18px/600": 1,
+      "13px/400": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/settings@390": {
+    "h1": {
+      "text": "Settings",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 300,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": null,
+    "primary": null,
+    "header": {
+      "text": "Settings",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 5
+    },
+    "sizes": {
+      "18px/600": 1,
+      "14px/500": 2,
+      "12px/400": 2
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/locations@390": {
+    "h1": {
+      "text": "Godowns",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 300,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": null,
+    "primary": null,
+    "header": {
+      "text": "Godowns",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 4
+    },
+    "sizes": {
+      "18px/600": 1,
+      "13px/400": 2,
+      "13px/500": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/stock-movements@390": {
+    "h1": {
+      "text": "Stock movements",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 300,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 350,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": null,
+    "header": {
+      "text": "Stock movements",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 6
+    },
+    "sizes": {
+      "18px/600": 1,
+      "13px/500": 3,
+      "13px/400": 2
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/more/production@390": {
+    "h1": {
+      "text": "Production records",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 300,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 350,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": null,
+    "header": {
+      "text": "Production records",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 6
+    },
+    "sizes": {
+      "18px/600": 1,
+      "12px/400": 3,
+      "11px/400": 1,
+      "13px/400": 1
+    },
+    "offColours": {},
+    "smallTargets": []
+  },
+  "/sales/history@390": {
+    "h1": {
+      "text": "Invoices",
+      "font": "18px/600 Manrope",
+      "h": 28,
+      "w": 300,
+      "radius": "0px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "color": "rgb(26, 26, 46)",
+      "x": 70
+    },
+    "search": {
+      "text": "",
+      "font": "15px/400 Manrope",
+      "h": 52,
+      "w": 350,
+      "radius": "12px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(104, 95, 109)",
+      "x": 20
+    },
+    "primary": {
+      "text": "Show outstanding",
+      "font": "13px/500 Manrope",
+      "h": 48,
+      "w": 354,
+      "radius": "14px",
+      "bg": "rgb(139, 158, 196)",
+      "color": "rgb(26, 26, 46)",
+      "x": 18
+    },
+    "header": {
+      "text": "Invoices",
+      "font": "13px/400 Manrope",
+      "h": 76,
+      "w": 390,
+      "radius": "0px",
+      "bg": "rgb(255, 255, 255)",
+      "color": "rgb(26, 26, 46)",
+      "x": 0
+    },
+    "tab": null,
+    "groupLabel": null,
+    "status": null,
+    "overflowX": 0,
+    "fonts": {
+      "Manrope": 11
+    },
+    "sizes": {
+      "18px/600": 1,
+      "10px/400": 3,
+      "19px/600": 1,
+      "13px/500": 4,
+      "15px/600": 2
+    },
+    "offColours": {},
+    "smallTargets": []
+  }
+}

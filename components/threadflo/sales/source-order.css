@@ -1,11 +1,4 @@
-.tf-app .source-order-native > .tf-task-header {
-  flex: none;
-  height: 74px;
-  min-height: 74px;
-  padding: 17px 15px 13px;
-  border-bottom: 0;
-  gap: 11px;
-}
+.tf-app .source-order-native > .tf-task-header { flex: none; }
 .tf-app .source-order-scroll {
   flex: 1;
   min-height: 0;

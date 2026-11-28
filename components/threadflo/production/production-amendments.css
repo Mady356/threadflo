@@ -2,12 +2,7 @@
 .production-amendment-task.production-task {
   background: var(--tf-background);
 }
-.production-amendment-task > .tf-task-header {
-  flex: none;
-  min-height: 81px;
-  padding: 16px 16px 14px;
-  border: 1px solid var(--tf-border);
-}
+.production-amendment-task > .tf-task-header { flex: none; }
 .production-amendment-task .tf-task-context-title p {
   margin: 4px 0 0;
 }

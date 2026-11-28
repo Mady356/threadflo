@@ -3,8 +3,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 76px;
-  padding: 16px 16px 14px;
+  min-height: var(--tf-task-header-height);
+  padding: 16px var(--tf-gutter) 14px 16px;
   border-bottom: 1px solid var(--tf-border);
   background: var(--tf-card);
   flex: none;

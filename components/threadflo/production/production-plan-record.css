@@ -4,11 +4,7 @@
   color: var(--tf-ink);
   font: 400 12px / normal var(--tf-font);
 }
-.production-plan-record > .tf-task-header {
-  height: 76px;
-  min-height: 76px;
-  padding: 16px 18px 14px;
-}
+
 .production-plan-record-scroll {
   min-height: 0;
   flex: 1;

@@ -13,12 +13,7 @@
 .tf-app:has(.tf-credit-account) > :is(.tf-nav, .tf-tabbar) {
   display: none;
 }
-.tf-app .tf-credit-account > .tf-task-header {
-  height: 74px;
-  min-height: 74px;
-  padding: 16px 14px 14px;
-  background: var(--tf-card);
-}
+
 .tf-app .tf-credit-account .tf-task-header .tf-back {
   border-radius: 12px;
 }

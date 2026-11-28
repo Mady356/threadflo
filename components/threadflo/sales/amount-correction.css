@@ -16,12 +16,7 @@
   background: var(--tf-background);
   font: 400 13px/1.45 var(--tf-font);
 }
-.tf-app .tf-amount-correction > .tf-task-header {
-  height: 81px;
-  min-height: 81px;
-  padding: 16px;
-  gap: 10px;
-}
+
 .tf-app .tf-amount-correction .tf-task-context-title {
   min-width: 0;
 }
@@ -533,10 +528,7 @@
     min-height: 0;
     max-height: calc(100dvh - 12px);
   }
-  .tf-app .tf-amount-correction > .tf-task-header {
-    height: auto;
-    min-height: 74px;
-  }
+
   .tf-amount-scroll {
     padding-bottom: 24px;
   }

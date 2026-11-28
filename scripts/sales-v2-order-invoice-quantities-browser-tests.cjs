@@ -315,7 +315,7 @@ function fixture() {
     await open();
     await nativeSelection();
     await expect(continueButton).toBeEnabled();
-    assert.equal((await screen.locator(">header").boundingBox()).height, 74);
+    assert.equal((await screen.locator(">header").boundingBox()).height, 76); // V3 554:164
     assert.equal((await screen.locator(">footer").boundingBox()).y, 721);
     assert.equal((await screen.locator(">footer").boundingBox()).height, 123);
     assert.equal((await continueButton.boundingBox()).height, 48);

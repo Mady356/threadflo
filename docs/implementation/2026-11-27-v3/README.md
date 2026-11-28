@@ -1,4 +1,4 @@
-# Threadflo V3 design system — Phase 0–2 record
+# Threadflo V3 design system — Phase 0–3 record
 
 Branch `feature/v3-design-system` from `origin/main` `12b1b97d` (the verified production baseline).
 Figma file `ecM1Kq4dgHe4s4uuesqtK7`, foundations `2974:371`.
@@ -93,11 +93,11 @@ Screenshots compared with Figma frames `2940:22547`, `2956:26634` and `2965:3311
 
 Verified with no horizontal overflow at 320px on /production, /sales, /more, /sales/history and nine More task screens. `v3-design-measure.cjs` reports no off-palette rendered colours and no touch targets under 44px on the three module homes at 320, 390, 430 and 1280.
 
-Not changed, needing an owner decision or a backend:
-- **Sales card reactions:** all 36 Figma Sales cards hide the like/dislike reactions (`React · like` is `hidden`). **Owner decision, 28 Nov 2026: keep them visible.** This is an intentional difference from Figma; do not hide them for parity.
-- **Sales invoice index:** the markup still follows the older frame `2548:13218` (eyebrow, 19px heading, footer dock with an 18px inset). V3 `2965:33714` is task header, search, tabs, then a section heading. This needs a markup change.
-- **Connections chevron:** the More "Connections" toggle draws a text glyph ("˅"), not Figma's 16px icon.
-- **Unrendered screens:** Purchase, connected Production, Sales orders and issued records have the tokens and pin removals but are not rendered locally.
+Later additions, 28 Nov 2026:
+- **Sales card reactions:** Figma restored the like/dislike reactions (`2956:26715`, `2956:26719`; all 72 frames in the Sales board are visible again, and nothing else in the board changed). The app already matched the 44px target, 32px chip and 17px icon; its 1px inset now matches too.
+- **Item Master palette:** `components/passport/item-master.css` used a pre-V3 local palette (`#fafaf8` screen, `#e6e5df` lines, `#5c6f95` blue, `#747c91` muted). Those values, and their 22 literal copies, now resolve to V3 tokens. It was the only off-palette colour on the renderable routes.
+
+Open items are listed under [Outstanding discrepancies](#outstanding-discrepancies).
 
 ## Screen-family classification
 
@@ -109,12 +109,51 @@ Not changed, needing an owner decision or a backend:
 | Shared components: search, Action V2, compact contextual, selection, footers | 2939:357, 1736:209 | PASS (mounted and on directories) / BLOCKED (in context) | Geometry measured on real classes. Search is 52px on every renderable directory. In-context screens (job receive, piece selection, task footers) need connected data. |
 | Task header geometry | 554:164 | PASS (nine More task screens, Sales invoices); BLOCKED (Sales orders, Purchase, Production tasks) | 76px with 16/20/14/16 padding; one token for three header implementations. |
 | Production home | 2940:22546 | PARTIAL | Loading state header and gutter fixed. The connected home (tabs, Job Receive, rows, footer) is blocked without a backend. |
-| Sales home / catalogue | 2956:26633 | PASS | Header, tabs, white screen, card shell, image well, name, price and chip match `2956:26706` within 2px. Like/dislike reactions stay visible by owner decision (28 Nov 2026), an intentional difference from Figma. |
+| Sales home / catalogue | 2956:26633 | PASS | Header, tabs, white screen, card shell, image well, name, price and chip match `2956:26706` within 2px. Like/dislike reactions match the restored Figma (`2956:26715`, `2956:26719`; all 72 frames visible): 44px target, 32px chip, 17px icon, 1px inset. |
 | More home | 2965:33118 | PASS | Header, labels, flat 44px rows, gutter and white screen match `2965:33119` within 2px at 320–1280. Minor: Connections toggle glyph. |
 | More directories and records | 2965:33118 | PARTIAL | Header 76, search 52 and gutter 20 match. Row content needs backend data to compare. |
 | Sales invoices index | 2965:33714 | PARTIAL | Header, search and gutter match. Markup follows the older `2548:13218` (needs a TSX change). |
 | Purchase (all) | 2931:22226 | BLOCKED | No local operational backend. Footer and return-action widths are tokenised but not rendered. |
 | Bridge (all) | 2973:98491 | BLOCKED / not started | Phase 6. Open draft PR #44 already redesigns Bridge desktop and must be coordinated. |
+
+## Phase 3: remaining shared surfaces (28 Nov 2026)
+
+| Item | Figma | Change |
+| --- | --- | --- |
+| Task-header pins, second sweep | `554:164` | A multi-line scan found 20 more feature rules restating task-header geometry (74, 75, 77, 80 or 81px; 15–18px padding; borders removed). Production: demand planning, fulfilment plan, job issue entry, amendments, issue, plan, plan record, transfer, consolidated task. Sales: advance management, amount correction, customer linked account, minimal return, order revision, cart task, correction, order editor, source order, credit account. These rules now keep only layout (`flex: none`) and use the shared header. Exceptions kept on purpose: Sales product details (V3 74px variant `2956:27109`) and the Purchase camera overlay (a 52px capture header, not a task header). `.final-task-header` uses the same token. |
+| Sales invoices index | `2965:33714` | Status tabs are Action V2 instances (44px, radius 14, primary when selected, secondary-soft otherwise, 13/500, 8px gap). The count line uses the section role (`2939:397`). Rows are flat operational record rows (`2939:358`: 14/500 title, 13/500 value, 12/400 muted detail, divider instead of a card). |
+| More "Connections" toggle | `2965:33105` | The text glyphs are replaced by Figma's exact 16px Down/Up assets (`public/approved/icons/compact-nav-{down,up}.svg`). The directory-mode link uses the shared row chevron. |
+| Browser suites | — | Updated the expectations that encoded pre-V3 geometry: `/more/karigars` heading "Job workers"; invoice index (x 20, width 350, 52px search, rows ≥ 44px); task headers 74 → 76 (cancellation, handover, order, order-invoice quantities, collection, fulfilment overview), exchange 82 → 80 (with a context line), More home 93 → 74; collection content offset +2px. **These suites need a backend and were not run** (syntax-checked only). |
+
+Verification for this phase:
+- `npm run test:design-fidelity` passes (`evidence/test-design-fidelity.txt`) and `tsc --noEmit` is clean.
+- ESLint shows 0 errors and 2 `no-img-element` warnings, matching the pattern `Row` already uses.
+- All 32 captures in `evidence/homes` and `evidence/tasks` show no overflow, no off-palette colours, no targets under 44px, 74px home headers and 76px task headers.
+
+Environment note: on 28 Nov 2026 at 00:15 the shared `node_modules` in the main checkout was emptied by something outside this session. This worktree now has its own `npm ci` install from the unchanged lockfile, and the main checkout was not touched.
+
+## Evidence (`evidence/`)
+
+Everything below was captured in local test mode (no database, fixture owner) with `scripts/v3-design-measure.cjs`. Re-run it against the `v3-design` preview on port 3192 to reproduce.
+
+| Folder | Contents |
+| --- | --- |
+| `evidence/homes/` | Production, Sales and More homes at 320, 390, 430 and 1280. `measure.json` holds computed type, header, tab, group-label, search and status geometry, off-palette colours, small targets and overflow. |
+| `evidence/tasks/` | Nine More task screens and the Sales invoice index at 320 and 390, with the same `measure.json` fields. |
+| `evidence/figma/` | Figma renders used for comparison, named by node: `2940:22547`, `2956:26634` (with the restored reactions), `2965:33119`, `2965:34548`, `2965:33714`, `2940:22772`, `2931:22227`. They include the 32px preview status strip, which the app does not render. |
+| `evidence/test-design-fidelity.txt` | `npm run test:design-fidelity` output for the committed tree. |
+
+## Outstanding discrepancies
+
+| Area | Figma | Gap | Why it is open |
+| --- | --- | --- | --- |
+| Sales invoices index | `2965:33714` | Tabs, count line and rows now use V3 roles. Still different: the header says "Invoices" with an eyebrow and 19px heading below it (V3 header: "Sales invoices"), and there is a footer dock ("Invoice records · Show outstanding") with an 18px inset that V3 does not show. | The footer action and these headings are asserted by three backend-only browser suites and carry the outstanding and recovery behaviour. Changing them needs those suites to run, or an owner decision to drop the dock. |
+| Item Master tints | `2965:33118` section 02 | 17 literal soft tints and status greens remain in `item-master.css`. | Item Master screens need backend data to compare; only the error state renders locally. |
+| Purchase (all screens) | `2931:22226` | Containers still paint paper; tokens are applied but nothing is rendered. | No local operational backend (`dev:comms` seed fails on main). |
+| Connected Production, Sales orders, issued records | `2940:22546`, `2956:26633` | Header pins removed and tokens applied, but these screens have not been rendered or compared. | Need backend data. |
+| Task footers in context | `2939:400`, `2939:414` | Measured only as mounted components: 73 and 129px, Figma's 72 and 128 plus the retained 1px top border. | Real footers appear only on data-backed task screens. |
+| Bridge | `2973:98491` | Not started. | Draft PR #44 already redesigns Bridge desktop and must be coordinated first. |
+| Browser suites | — | Expectations updated to V3 in Phase 3 but not run. | Every browser suite needs a backend (the contacts, sales and production APIs return 503 locally). |
 
 ## Shared component inventory (files using each)
 
@@ -125,8 +164,8 @@ Not changed, needing an owner decision or a backend:
 
 1. ~~Readable Figma access.~~ Done: the Figma MCP reads every frame used above.
 2. A working local operational backend: repair the `dev:comms` seed, or provide another seeded local database, so Purchase and connected Production and Sales states render.
-3. Update the stale `/more/karigars` expectation in `design-fidelity-browser-tests.cjs`.
+3. ~~Stale `/more/karigars` expectation~~: updated in Phase 3, along with the other pre-V3 geometry assertions (not yet run).
 4. ~~More home rows and the Sales catalogue comparison~~: done in Phase 2.
-5. ~~Sales card reactions~~: decided 28 Nov 2026, keep them visible.
-6. Screen-level markup passes (not CSS-only): the Sales invoice index (`2965:33714`) and the Connections chevron icon.
+5. ~~Sales card reactions~~: Figma restored them on 28 Nov 2026 and the app matches; this is no longer a difference from Figma.
+6. ~~Connections chevron icon~~: done in Phase 3. Sales invoice index: the roles are done; the title, eyebrow and footer dock need the backend suites or an owner decision.
 7. With a backend: render Purchase, connected Production and Sales order and issued screens, and finish the white-screen sweep on the Purchase and flow containers.

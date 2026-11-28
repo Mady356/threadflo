@@ -9,14 +9,7 @@
   color: var(--tf-ink);
   font-family: var(--tf-font);
 }
-.tf-customer-linked-account .tf-task-header {
-  height: 74px;
-  min-height: 74px;
-  padding: 17px 14px 13px;
-  gap: 11px;
-  flex: none;
-  border-bottom: 0;
-}
+.tf-customer-linked-account .tf-task-header { flex: none; }
 .tf-customer-linked-account .tf-task-header h1 {
   font: var(--tf-type-task);
 }

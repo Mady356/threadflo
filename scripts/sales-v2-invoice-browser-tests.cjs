@@ -593,14 +593,14 @@ function record(n, wholesale) {
       .locator(".sales-v2-index-row")
       .first()
       .boundingBox();
-    assert.equal(indexGeometry.x, 18);
-    assert.equal(indexGeometry.width, 354);
-    assert.equal(indexGeometry.height, 88);
-    assert(Math.abs(indexGeometry.y - 312) <= 1);
+    // V3 2965:33714: 20px gutter, content-sized record row 2939:358, 52px search.
+    assert.equal(indexGeometry.x, 20);
+    assert.equal(indexGeometry.width, 350);
+    assert(indexGeometry.height >= 44);
     const searchGeometry = await page
       .locator(".sales-v2-index-scroll .tf-search")
       .boundingBox();
-    assert.equal(searchGeometry.height, 44);
+    assert.equal(searchGeometry.height, 52);
     assert.equal(
       await page
         .locator(".sales-v2-index-scroll h2")

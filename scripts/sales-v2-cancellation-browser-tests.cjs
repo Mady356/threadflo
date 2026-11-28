@@ -200,7 +200,7 @@ fs.mkdirSync(out, { recursive: true });
         const h = await screen.locator("> header").boundingBox(),
           dock = await screen.locator("> footer").boundingBox();
         assert.equal(h.y, 0);
-        assert.equal(h.height, 74);
+        assert.equal(h.height, 76); // V3 shared task header 554:164, no context line
         assert.equal(dock.height, 123);
         assert.equal(dock.y, page.viewportSize().height - 123);
         for (const button of await screen.locator("footer > .tf-button").all())

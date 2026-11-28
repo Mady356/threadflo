@@ -237,7 +237,7 @@ const record = () => ({
       page.getByRole("heading", { name: "More", exact: true }),
     ).toBeVisible();
     const header = await page.locator(".tf-more-home header").boundingBox();
-    assert.equal(header.height, 93);
+    assert.equal(header.height, 74); // V3 module-home header 554:156
     assert.equal(
       await page
         .locator(".tf-more-home header h1")

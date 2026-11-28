@@ -687,8 +687,9 @@ mkdirSync(out, { recursive: true });
     assert.equal(geometry.amount.x, 18);
     assert.equal(geometry.amount.width, 354);
     assert.equal(geometry.amount.height, 52);
-    assert.equal(geometry.amount.y, 299);
-    assert.equal(geometry.header.height, 74);
+    // V3 shared task header 554:164 is 76px (was a 74px pin), so content moves down 2px.
+    assert.equal(geometry.amount.y, 301);
+    assert.equal(geometry.header.height, 76);
     assert.equal(geometry.footer.height, 123);
     assert.equal(
       await page

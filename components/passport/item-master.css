@@ -1,10 +1,11 @@
 .im-product,
 .im-directory {
-  --im-line: #e6e5df;
-  --im-blue: #5c6f95;
-  --im-muted: #747c91;
-  color: #1a1a2e;
-  background: #fafaf8;
+  /* V3 palette (2974:371); the local names stay so existing rules keep working. */
+  --im-line: var(--tf-border);
+  --im-blue: var(--tf-primary-dark);
+  --im-muted: var(--tf-muted);
+  color: var(--tf-ink);
+  background: var(--tf-screen);
   font:
     400 13px/1.45 var(--tf-font),
     Arial,
@@ -86,12 +87,12 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: #5c6f95;
+  color: var(--im-blue);
 }
 .im-hero > span > small {
   padding: 8px 14px;
   border-radius: 8px;
-  background: #5c6f95;
+  background: var(--im-blue);
   color: white;
 }
 .im-expand {
@@ -138,7 +139,7 @@
   align-items: center;
   justify-content: center;
   border-style: dashed !important;
-  color: #5c6f95;
+  color: var(--im-blue);
   gap: 3px;
 }
 .im-add-photo small {
@@ -215,7 +216,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   border-bottom: 1px solid var(--im-line);
-  background: #fafaf8;
+  background: var(--tf-screen);
   z-index: 2;
 }
 .im-product .im-tabs button {
@@ -227,9 +228,9 @@
   font-size: 12px;
 }
 .im-product .im-tabs button[aria-current="page"] {
-  color: #1a1a2e;
+  color: var(--tf-ink);
   font-weight: 600;
-  border-bottom-color: #1a1a2e;
+  border-bottom-color: var(--tf-ink);
 }
 .im-body {
   padding: 16px 18px 24px;
@@ -256,7 +257,7 @@
   font:
     18px/1.2 Georgia,
     serif;
-  color: #1a1a2e;
+  color: var(--tf-ink);
   letter-spacing: 0;
   margin: 0;
   text-transform: none;
@@ -371,7 +372,7 @@
   padding: 12px;
   border-radius: 9px;
   background: #eff3f8;
-  color: #5c6f95;
+  color: var(--im-blue);
   font-size: 11px;
   line-height: 1.65;
   margin: 12px 0;
@@ -384,7 +385,7 @@
   border: 0;
 }
 .im-muted {
-  color: #747c91;
+  color: var(--im-muted);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -424,7 +425,7 @@
   border-radius: 8px;
   padding: 12px;
   font-size: 10px;
-  color: #747c91;
+  color: var(--im-muted);
 }
 .im-balances > div:first-child {
   background: #e9f3ec;
@@ -435,7 +436,7 @@
 .im-balances strong {
   font-size: 22px;
   display: block;
-  color: #1a1a2e;
+  color: var(--tf-ink);
 }
 .im-price {
   font-size: 28px;
@@ -454,7 +455,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #5c6f95;
+  background: var(--im-blue);
 }
 .im-section-title {
   font:
@@ -491,7 +492,7 @@
   padding: 16px;
   margin: 16px 0;
   background: white;
-  border: 1px solid #e6e5df;
+  border: 1px solid var(--im-line);
   border-radius: 9px;
   text-align: center;
   overflow-wrap: anywhere;
@@ -510,7 +511,7 @@
   gap: 7px;
   margin: 14px 0;
   font-size: 12px;
-  color: #5c6f95;
+  color: var(--im-blue);
 }
 .im-field input,
 .im-field select {
@@ -518,7 +519,7 @@
   border: 1px solid #deded8;
   border-radius: 8px;
   background: white;
-  color: #1a1a2e;
+  color: var(--tf-ink);
   font-size: 16px;
   min-width: 0;
 }
@@ -528,7 +529,7 @@
   padding: 12px 18px max(14px, env(safe-area-inset-bottom));
   position: sticky;
   bottom: 0;
-  background: #fafaf8;
+  background: var(--tf-screen);
   border-top: 1px solid var(--im-line);
   z-index: 3;
 }
@@ -544,9 +545,9 @@
   background: white;
 }
 .im-footer a:last-child {
-  background: #1a1a2e;
+  background: var(--tf-ink);
   color: white;
-  border-color: #1a1a2e;
+  border-color: var(--tf-ink);
 }
 .im-directory .im-directory-list {
   border: 1px solid var(--im-line);
@@ -580,7 +581,7 @@
 .im-directory-row small {
   display: block;
   font-size: 11px;
-  color: #747c91;
+  color: var(--im-muted);
   margin-top: 4px;
 }
 .im-directory-photo {
@@ -591,7 +592,7 @@
   display: grid;
   place-items: center;
   flex: none;
-  color: #5c6f95;
+  color: var(--im-blue);
   overflow: hidden;
 }
 .im-directory-photo img {
@@ -617,13 +618,13 @@
 .im-search > button {
   width: 44px;
   height: 44px;
-  border: 1px solid #e6e5df;
+  border: 1px solid var(--im-line);
   border-radius: 9px;
   background: white;
 }
 .im-directory .im-filter-note {
   font-size: 11px;
-  color: #747c91;
+  color: var(--im-muted);
 }
 .im-create {
   max-width: 580px;

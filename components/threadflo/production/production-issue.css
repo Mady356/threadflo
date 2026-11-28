@@ -2,13 +2,7 @@
 .production-issue-task.production-task {
   background: #f9f8fa;
 }
-.production-issue-task > .tf-task-header {
-  min-height: 77px;
-  flex: none;
-  padding: 16px 16px 14px;
-  border-bottom: 1px solid var(--tf-border);
-  background: var(--tf-card);
-}
+.production-issue-task > .tf-task-header { flex: none; }
 .production-issue-task > .tf-task-header > h1 {
   margin: 0;
   font: var(--tf-type-task);

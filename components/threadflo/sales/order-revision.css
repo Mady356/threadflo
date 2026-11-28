@@ -1,8 +1,5 @@
 /* Native O17/O18/O19. Moved from sales-v2.css, not layered duplicates. */
-.tf-app .sales-v2-order-revision > .tf-task-header {
-  height: 74px;
-  min-height: 74px;
-}
+
 .tf-app .sales-v2-revision-field {
   display: block;
   min-height: 67px;

@@ -281,7 +281,7 @@ store.media = [
 
     await page.goto(base + "/more/karigars");
     await expect(
-      page.getByRole("heading", { name: "Workers", exact: true }),
+      page.getByRole("heading", { name: "Job workers", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: /Ramesh.*Stitching/ }),

@@ -13,11 +13,7 @@
 .tf-app:has(.tf-minimal-return) > :is(.tf-nav, .tf-tabbar) {
   display: none;
 }
-.tf-app .tf-minimal-return > .tf-task-header {
-  height: 81px;
-  min-height: 81px;
-  padding: 16px 16px 14px;
-}
+
 .tf-app .tf-minimal-return .tf-task-context-title {
   min-width: 0;
   flex: 1;

@@ -54,13 +54,7 @@
 .production-plan-task.production-task {
   background: #f9f8fa;
 }
-.production-plan-task > .tf-task-header {
-  min-height: 77px;
-  flex: none;
-  padding: 16px 16px 14px;
-  background: var(--tf-card);
-  border-bottom: 1px solid var(--tf-border);
-}
+.production-plan-task > .tf-task-header { flex: none; }
 .production-plan-task > .tf-approved-home-header {
   height: var(--tf-home-header-height);
   flex: none;

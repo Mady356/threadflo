@@ -363,7 +363,7 @@ const nativeFrames = JSON.parse(
         const header = await task.locator("> .tf-task-header").boundingBox(),
           footer = await task.locator("> footer").boundingBox();
         assert.equal(header.y, 0);
-        assert.equal(header.height, 74);
+        assert.equal(header.height, 76); // V3 shared task header 554:164
         assert.equal(footer.height, 123);
         assert.equal(footer.y, page.viewportSize().height - 123);
         for (const action of await task.locator("footer > .tf-button").all()) {

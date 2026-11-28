@@ -369,6 +369,7 @@ export const canonicalComponents = {
   SalesInvoiceIndex: {
     file: "components/threadflo/sales/SalesInvoiceIndex.tsx",
     frames: ["2475:9096", "2475:9134", "2475:9172", "2548:13248", "2548:13456"],
+    v3: { frame: "2965:33714", tabs: "2965:33736", section: "2939:397", row: "2939:358" },
     supersedes: [
       "2488:15733 Clear search as primary",
       "2488:15762 and 2476:9753 bordered empty-search card",
@@ -551,7 +552,8 @@ export const canonicalComponents = {
     frame: "2251:296",
     stylesheet: "components/threadflo/sales/catalogue.css",
     v3: "2956:26706",
-    rule: "Owner decision 28 Nov 2026: like/dislike reactions stay visible even though V3 cards hide them; do not hide them for parity. Latest instruction: explicit missing-photo/price and unavailable states, two-line names, expandable card, selling action first; no fabricated stock or price.",
+    reactions: ["2956:26715", "2956:26719"],
+    rule: "V3 card: like/dislike reactions are visible (Figma restored them 28 Nov 2026; all 72 reaction frames visible): 44px target inset 1px in the image well, 32px white chip with 1px border and radius 10, 17px icon. Latest instruction: explicit missing-photo/price and unavailable states, two-line names, expandable card, selling action first; no fabricated stock or price.",
   },
   JobIssueSelection: {
     file: "components/threadflo/production/JobListCard.tsx",
@@ -686,6 +688,7 @@ export const canonicalComponents = {
     file: "components/threadflo/More.tsx",
     node: "2965:33129",
     rows: "2965:33105",
+    icons: ["public/approved/icons/compact-nav-down.svg", "public/approved/icons/compact-nav-up.svg"],
     rule: "Group labels use the section role (--tf-type-section) in muted ink. Rows are flat 44px compact navigation rows (14/500, 16px chevron, full-width divider) with no card wrapper; the Account sheet keeps the generic .more-home list style.",
   },
   CompactHomeAction: {
