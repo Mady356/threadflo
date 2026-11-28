@@ -98,6 +98,7 @@ export async function runComparison(db: Db, actor: string, config: CompareConfig
       const versionOf = new Map<string, string>();
       const observationOf = new Map<string, string | null>();
       const missing: string[] = [];
+      const hidden = new Map<string, string>();
       const payloads = new Map<string, unknown>();
       let sensitiveKeys = false;
       let after = "00000000-0000-0000-0000-000000000000";
@@ -116,9 +117,14 @@ export async function runComparison(db: Db, actor: string, config: CompareConfig
           after = row.id;
           if (row.source_state && row.source_state !== "present") continue;
           if (side.filter && !getPath(row.payload, side.filter.path).map(scalarText).includes(side.filter.equals)) continue;
-          const rawKeys = getPath(row.payload, side.keyPath).map(scalarText).filter((k): k is string => k !== null);
+          const candidates = getPath(row.payload, side.keyPath);
+          const rawKeys = candidates.map(scalarText).filter((k): k is string => k !== null);
           const keys = [...new Set(rawKeys.map((k) => normalizeValue(k, config.normalize)).filter((k) => k !== ""))];
-          if (!keys.length) missing.push(row.id);
+          if (!keys.length) {
+            missing.push(row.id);
+            const withheld = candidates.find(isMaskedValue);
+            if (typeof withheld === "string") hidden.set(row.id, withheld);
+          }
           if (rawKeys.some((key) => isSensitiveValue(key, side.keyPath, identifiersFor(ds.provider)))) sensitiveKeys = true;
           for (const k of keys) (index.get(k) ?? index.set(k, []).get(k)!).push(row.id);
           versionOf.set(row.id, row.vid);
@@ -126,7 +132,7 @@ export async function runComparison(db: Db, actor: string, config: CompareConfig
           if (config.fields?.length) payloads.set(row.id, row.payload);
         }
       }
-      return { index, missing, payloads, versionOf, observationOf, sensitiveKeys };
+      return { index, missing, hidden, payloads, versionOf, observationOf, sensitiveKeys };
     };
     return { L, R, sensitivity, canSensitive, left: await load(config.left, L), right: await load(config.right, R), snapshotAt: new Date().toISOString() };
   }, "research_app", "repeatable read");
@@ -163,8 +169,8 @@ export async function runComparison(db: Db, actor: string, config: CompareConfig
     rows.push({ category, key, l: lids, r: rids, disc });
   }
   for (const [key, rids] of right.index) if (!left.index.has(key)) { counts.right_only++; rows.push({ category: "right_only", key, l: [], r: rids, disc: null }); }
-  for (const id of left.missing) rows.push({ category: "left_missing_key", key: null, l: [id], r: [], disc: null });
-  for (const id of right.missing) rows.push({ category: "right_missing_key", key: null, l: [], r: [id], disc: null });
+  for (const id of left.missing) rows.push({ category: "left_missing_key", key: left.hidden.get(id) ?? null, l: [id], r: [], disc: null });
+  for (const id of right.missing) rows.push({ category: "right_missing_key", key: right.hidden.get(id) ?? null, l: [], r: [id], disc: null });
 
   const leftRecords = left.versionOf.size, rightRecords = right.versionOf.size;
   const summary = {

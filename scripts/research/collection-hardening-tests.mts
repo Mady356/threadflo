@@ -174,7 +174,9 @@ try {
     const result = await comparisonDetail(web, actor, comparison.id, {});
     assert.ok(result.rows.some((x: any) => x.match_key === nativeId), "validated provider id survives comparison redaction");
     const secretComparison = await runComparison(web, actor, { left: { datasetId: complete.dataset_id, keyPath: "unrelated_id" }, right: { datasetId: related.dataset_id, keyPath: "unrelated_id" }, normalize: [] });
-    assert.ok((await comparisonDetail(web, actor, secretComparison.id, {})).rows.every((x: any) => /masked/.test(x.match_key)), "undeclared numeric identifiers remain masked");
+    const withheld = await comparisonDetail(web, actor, secretComparison.id, {});
+    assert.ok(withheld.rows.every((x: any) => /masked/.test(x.match_key)), "undeclared numeric identifiers remain masked");
+    assert.ok(withheld.rows.every((x: any) => x.category.endsWith("_missing_key")), "hidden values cannot create false matches");
   });
   await check("Host interruption releases its lease after an atomic checkpoint and resumes without duplicate content versions", async () => {
     const prior = await one("select last_complete_run_id from research.datasets where id=$1", [complete.dataset_id]);
