@@ -22,6 +22,7 @@ export function ItemExtractionPreview({
     const controller = new AbortController();
     const query = new URLSearchParams({
       view: "preview",
+      optional: "1",
       product,
       profile,
       asset,

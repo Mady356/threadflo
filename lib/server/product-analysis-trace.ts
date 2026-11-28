@@ -15,7 +15,7 @@ import type {Decomposition} from '@/lib/visual-decomposition/contracts';
 import {UUID} from './sales-workspace';
 
 export function assertAnalysisAdmin(actor:Pick<OperationalActor,'role'>){if(!['owner','admin'].includes(actor.role))throw new AuthError('Administrator access required.',403);}
-export async function productAnalysisTrace(actor:OperationalActor,input:{product:string;profile?:string;asset?:string;run?:string;saved?:boolean;preview?:boolean}){
+export async function productAnalysisTrace(actor:OperationalActor,input:{product:string;profile?:string;asset?:string;run?:string;saved?:boolean;preview?:boolean;optionalPreview?:boolean}){
  assertAnalysisAdmin(actor);
  const db=captureDB();let id=input.product;
  if(!UUID.test(id)){
@@ -47,9 +47,14 @@ export async function productAnalysisTrace(actor:OperationalActor,input:{product
  const views=Object.fromEntries(Object.entries(job?.output?.views||{}).filter(([asset])=>ids.includes(asset)&&run?.asset_ids.includes(asset))) as Record<string,Decomposition>;
  const selectedAsset=input.asset||(mainPhoto(profile)?.asset_id&&views[mainPhoto(profile)!.asset_id]?mainPhoto(profile)!.asset_id:Object.keys(views)[0]);
  if(input.saved||input.preview){
-  if(!selectedAsset||!views[selectedAsset]||!run?.asset_ids.includes(selectedAsset))throw new AuthError('No stored decomposition for this exact source. No inference was started.',404);
+  if (input.preview && selectedAsset && !currentViews(profile).some(asset => asset.asset_id === selectedAsset))
+   throw new AuthError('Photo is no longer active.',404);
+  if (!selectedAsset || !views[selectedAsset] || !run?.asset_ids.includes(selectedAsset)) {
+   if (input.preview && input.optionalPreview && selectedAsset && input.asset === selectedAsset)
+    return {productId:id,profileId:row.id,assetId:selectedAsset,preview:null};
+   throw new AuthError('No stored decomposition for this exact source. No inference was started.',404);
+  }
   if(input.preview){
-   if(!currentViews(profile).some(asset=>asset.asset_id===selectedAsset))throw new AuthError('Photo is no longer active.',404);
    return {productId:id,profileId:row.id,assetId:selectedAsset,runId:run.id,preview:extractionPreview(views[selectedAsset]),imageUrl:`/api/products/${id}/passport/photo/${selectedAsset}?profile=${row.id}&view=oriented_source`};
   }
   const result=diagnosticSafe(views[selectedAsset]);

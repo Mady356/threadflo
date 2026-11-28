@@ -172,6 +172,10 @@ async function main() {
       "image/png",
     );
     const { asset_id: asset, profile_id: profile, run_id: run } = attachment;
+    const optionalQuery = new URLSearchParams({product:item.id,profile,asset,view:"preview",optional:"1"});
+    const optional = await context.request.get(base+"/api/internal/product-analysis?"+optionalQuery);
+    assert.equal(optional.status(),200);
+    assert.equal((await optional.json()).assetId,asset);
     const job = result(
       await admin
         .from("visual_pipeline_runs")
