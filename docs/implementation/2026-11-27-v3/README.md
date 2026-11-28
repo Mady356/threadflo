@@ -169,3 +169,34 @@ Everything below was captured in local test mode (no database, fixture owner) wi
 5. ~~Sales card reactions~~: Figma restored them on 28 Nov 2026 and the app matches; this is no longer a difference from Figma.
 6. ~~Connections chevron icon~~: done in Phase 3. Sales invoice index: the roles are done; the title, eyebrow and footer dock need the backend suites or an owner decision.
 7. With a backend: render Purchase, connected Production and Sales order and issued screens, and finish the white-screen sweep on the Purchase and flow containers.
+
+## Phase 4 (in progress, 28 Nov 2026)
+
+Testing environment:
+- **Production:** real local database through `dev:comms`, a private per-worktree Postgres cluster on 55432 with the app on 3193. Its seed now respects the automatic-messaging policy (`44e8909d`) instead of failing.
+- **Purchase, Sales and More data:** a full local Supabase stack would need Docker plus the Supabase CLI (Docker daemon is off, disk is 96% full). These modules are rendered through the repository's fixture-HTTP browser suites.
+
+Browser suites run against the worktree (`FINAL_TEST_BASE=http://localhost:3192`):
+- **PASS:** invoice, invoice recovery (both modes), cancellation, collection, customer navigation, fulfilment overview, handover, order, order-invoice quantities.
+- **Design fidelity:** passes Job workers, Suppliers, Customers, Employees, Godowns and Items. It fails at Settings on a pre-existing expectation, the pre-V3 `.tf-settings` link layout.
+- **Exchange:** blocked; it needs Figma illustration fixtures under `/private/tmp/threadflo-sales-v2-qa/exchange/assets`, which aren't present.
+
+Founder decisions implemented on the Sales invoice register:
+- the title is "Sales invoices";
+- section headings follow V3 (`2965:33714`, `33764`, `33805`, `33846`, `33887`);
+- the Show outstanding footer is gone, and the Outstanding filter remains;
+- Clear search is always available in the field;
+- rows are V3 record rows;
+- recovery panels, retry and paging are unchanged.
+
+Shared-component fixes found by rendering:
+- **NewAction:** V3 secondary, content-sized from 90px. "+ New item" on Items measures 117px.
+- **People directories:** Customers, Employees, Job workers and Suppliers use V3 record rows, with no initials avatar.
+- **Context lines:** removed 11 duplicate task-context rules that added 2–4px; the exchange header measured 84px and is now 80.
+- **Production home:** 8px rhythm, white screen, and the shared 72px footer with a 48px action (measured on real data).
+
+Open items:
+- **Production Jobs rows:** V3 uses flat 61px record rows (`2940:22578`); the app shows 158px job cards with per-row Receive buttons. This needs a markup decision.
+- **Worker codes:** V3 shows codes like KAR-021, but the data model has no worker-code field.
+- **Bridge:** PR #44 targets `fix/deferred-refund-and-restart-recovery` (a finance fix plus a migration), so integrating it needs authorization. This branch touches no Bridge files.
+- **595-state registry:** all 595 frames are counted (Purchase 113, Production 71, Sales 156, More 203, Bridge 52); the per-state registry is not built yet.

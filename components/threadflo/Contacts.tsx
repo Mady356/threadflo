@@ -11,7 +11,7 @@ import { gstStates } from "@/lib/tax/states";
 import { safeMoreReturn } from "@/lib/threadflo/more-stock";
 import { MoreSurface } from "./MoreSurface";
 import { ContactEditor } from "./ContactEditor";
-import { Button, SearchInput, money } from "./ui";
+import { Button, DirectoryRecord, NewAction, SearchInput, money } from "./ui";
 const recordedCode = (party: ExternalParty) =>
   party.supplier_code || String(party.metadata?.supplier_code || "");
 const initials = (name: string) =>
@@ -98,11 +98,7 @@ function ScopedContacts({
       title={kind === "suppliers" ? "Suppliers" : "Job workers"}
       node={kind === "suppliers" ? "2655:6811" : "2642:6365"}
       action={
-        canWrite ? (
-          <Button variant="primary" onClick={() => setAdding(true)}>
-            + New
-          </Button>
-        ) : null
+        canWrite ? <NewAction onClick={() => setAdding(true)} /> : null
       }
     >
       <SearchInput
@@ -135,35 +131,29 @@ function ScopedContacts({
       <div>
         {!error
           ? rows.map((party) => (
-              <Link
-                className="more-person-row"
+              <DirectoryRecord
                 key={party.id}
+                name={party.name}
                 href={`/more/parties/${party.id}?return=${encodeURIComponent(context)}`}
-              >
-                <span className="wf-initials">{initials(party.name)}</span>
-                <span>
-                  <strong>{party.name}</strong>
-                  <small>
-                    {kind === "suppliers"
-                      ? [
-                          gstStates[String(party.metadata?.stateCode || "")] ||
-                            party.location,
-                          recordedCode(party),
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")
-                      : [
-                          party.metadata?.workerType,
-                          Array.isArray(party.metadata?.workTypes)
-                            ? party.metadata.workTypes.join(", ")
-                            : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                  </small>
-                </span>
-                <span aria-hidden="true">›</span>
-              </Link>
+                detail={
+                  kind === "suppliers"
+                    ? [
+                        gstStates[String(party.metadata?.stateCode || "")] ||
+                          party.location,
+                        recordedCode(party),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : [
+                        Array.isArray(party.metadata?.workTypes)
+                          ? party.metadata.workTypes.join(", ")
+                          : "",
+                        recordedCode(party),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
+                }
+              />
             ))
           : null}
       </div>

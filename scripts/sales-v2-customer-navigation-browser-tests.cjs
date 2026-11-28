@@ -242,7 +242,7 @@ const record = () => ({
       await page
         .locator(".tf-more-home header h1")
         .evaluate((el) => getComputedStyle(el).fontSize),
-      "24px",
+      "22px", // V3 module title role 2974:424 (22/600)
     );
     assert.deepEqual(
       await page

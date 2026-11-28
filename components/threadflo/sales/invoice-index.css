@@ -9,7 +9,7 @@
 .tf-app .sales-v2-index-scroll {
   flex: 1;
   min-height: 0;
-  padding: 0 var(--tf-gutter) 24px;
+  padding: var(--tf-space-2) var(--tf-gutter) 24px; /* 2965:33725 */
   overflow: auto;
   display: flex;
   flex-direction: column;
@@ -18,21 +18,6 @@
   flex-shrink: 0;
 }
 
-.tf-app .sales-v2-index-scroll > header {
-  min-height: 80px;
-  padding-top: 9px;
-}
-.tf-app .sales-v2-index-scroll > header p {
-  font: 400 10px / normal var(--tf-font);
-  min-height: 18px;
-  color: var(--tf-muted);
-  margin: 0;
-}
-.tf-app .sales-v2-index-scroll h2 {
-  font: 600 19px / normal var(--tf-font);
-  min-height: 29px;
-  margin: 2px 0 0;
-}
 .tf-app .sales-v2-index-search {
   position: relative;
   min-height: var(--tf-search-height);
@@ -79,15 +64,15 @@
   display: flex;
   flex-direction: column;
   gap: var(--tf-space-2);
+  margin-top: var(--tf-space-2);
 }
 .tf-app .sales-v2-index-row {
-  /* Operational record row 2939:358: flat, divider instead of a card. */
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--tf-space-1) var(--tf-space-2);
-  align-content: start;
-  min-height: var(--tf-touch);
-  padding: var(--tf-space-2) 0 var(--tf-space-1);
+  /* Operational record row 2939:358: title + detail, value, 16px chevron, divider. */
+  display: flex;
+  align-items: center;
+  gap: var(--tf-space-2);
+  min-height: 61px;
+  padding: var(--tf-space-2) 0;
   border: 0;
   border-bottom: 1px solid var(--tf-border);
   border-radius: 0;
@@ -95,20 +80,30 @@
   color: var(--tf-ink);
   text-decoration: none;
 }
+.tf-app .sales-v2-index-row > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-1);
+}
 .tf-app .sales-v2-index-row strong {
   font: var(--tf-type-item);
   overflow-wrap: anywhere;
 }
 .tf-app .sales-v2-index-row b {
+  flex: none;
   font: var(--tf-type-action);
   text-align: right;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .tf-app .sales-v2-index-row small {
-  grid-column: 1 / -1;
   font: var(--tf-type-support);
   color: var(--tf-muted);
   overflow-wrap: anywhere;
+}
+.tf-app .sales-v2-index-row > img {
+  flex: none;
 }
 .tf-app .sales-v2-index-note {
   font: 400 10px / normal var(--tf-font);
@@ -155,9 +150,4 @@
 .tf-app .sales-v2-index-recovery a {
   min-height: 44px;
 }
-.tf-app .sales-v2-invoice-index > footer > strong {
-  font: 600 15px/24px var(--tf-font);
-}
-.tf-app .sales-v2-invoice-index > footer > small {
-  font: 400 10px / normal var(--tf-font);
-}
+

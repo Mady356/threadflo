@@ -585,9 +585,11 @@ function record(n, wholesale) {
       "Opening a payment draft does not attest or post a receipt",
     );
     await page.goto(`${base}/sales/history`);
+    // V3 register 2965:33714: section heading, not a count; two record rows.
     await expect(
-      page.getByText("2 recent invoices", { exact: true }),
+      page.getByText("Recent invoices", { exact: true }),
     ).toBeVisible();
+    await expect(page.locator(".sales-v2-index-row")).toHaveCount(2);
     await shot("invoice-index-all-390");
     const indexGeometry = await page
       .locator(".sales-v2-index-row")
@@ -603,9 +605,27 @@ function record(n, wholesale) {
     assert.equal(searchGeometry.height, 52);
     assert.equal(
       await page
-        .locator(".sales-v2-index-scroll h2")
-        .evaluate((element) => getComputedStyle(element).fontSize),
-      "19px",
+        .locator(".sales-v2-index-count")
+        .evaluate((element) => getComputedStyle(element).font),
+      await page.evaluate(() => {
+        const probe = document.createElement("p");
+        probe.style.font = "var(--tf-type-section)";
+        document.querySelector(".tf-app").append(probe);
+        const font = getComputedStyle(probe).font;
+        probe.remove();
+        return font;
+      }),
+      "Register heading uses the V3 section role (2939:397)",
+    );
+    await expect(
+      page
+        .locator(".sales-v2-index-row")
+        .filter({ hasText: "SI-2056 · Meera Textiles" }),
+    ).toContainText("40 pcs · 20 Nov · ₹20,000 due 30 Nov");
+    assert.equal(
+      await page.getByRole("button", { name: "Show outstanding" }).count(),
+      0,
+      "Founder decision: redundant Show outstanding footer removed",
     );
     assert.equal(
       await page.getByText("Other actions", { exact: true }).count(),
@@ -626,29 +646,32 @@ function record(n, wholesale) {
     );
     assert.equal(await page.locator(".tf-tabbar:visible").count(), 0);
     await expect(
-      page.getByRole("heading", { name: "Invoices", level: 1, exact: true }),
+      page.getByRole("heading", {
+        name: "Sales invoices",
+        level: 1,
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: /SI-2056 · Meera Textiles/ }),
     ).toHaveAttribute("href", `/sales/record-sale?visit=${wholesale.id}`);
     await page
-      .getByRole("button", { name: "Show outstanding", exact: true })
+      .getByRole("button", { name: "Outstanding", exact: true })
       .click();
     await expect(
-      page.getByText("1 invoice needs collection", { exact: true }),
+      page.getByText("Outstanding invoices", { exact: true }),
     ).toBeVisible();
     await shot("invoice-index-outstanding-390");
     assert.equal(await page.locator(".sales-v2-index-row").count(), 1);
     await page.getByRole("button", { name: "Paid", exact: true }).click();
     await expect(
-      page.getByText("1 paid invoice", { exact: true }).first(),
+      page.getByText("Paid invoices", { exact: true }),
     ).toBeVisible();
+    assert.equal(await page.locator(".sales-v2-index-row").count(), 1);
     await shot("invoice-index-paid-390");
-    await page
-      .getByRole("button", { name: "View all invoices", exact: true })
-      .click();
+    await page.getByRole("button", { name: "All", exact: true }).click();
     await expect(
-      page.getByText("2 recent invoices", { exact: true }),
+      page.getByText("Recent invoices", { exact: true }),
     ).toBeVisible();
     const search = page.getByRole("textbox", {
       name: "Search invoice, customer or reference",
@@ -657,6 +680,14 @@ function record(n, wholesale) {
     await search.fill("not-a-real-invoice");
     await expect(
       page.getByText("No matching invoices", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Try another invoice number, customer name or reference.", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Clear search", exact: true }),
     ).toBeVisible();
     await shot("invoice-index-empty-390");
     homeDelay = 1500;

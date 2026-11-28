@@ -4,6 +4,7 @@ import { blankJob } from "../lib/production/workspace";
 import { closeProductionDB, productionCommand, productionLocalDB } from "../lib/server/production-workspace";
 import * as svc from "../lib/communications/service";
 import { runCommsWorkerOnce } from "../lib/communications/worker";
+import { automationsAllowed } from "../lib/communications/automation-policy";
 
 const F = { user: "00000000-0000-4000-8000-000000000001", business: "00000000-0000-4000-8000-000000000002", group: "00000000-0000-4000-8000-000000000003", entity: "00000000-0000-4000-8000-000000000004" };
 
@@ -22,9 +23,12 @@ async function main() {
   await q("insert into external_parties(id,name,party_type,phone,business_group_id) values ($1,'Ramesh Kumar','karigar','+91 90000 00001',$4),($2,'Salma Begum','tailor','9000000002',$4),($3,'Govind Dyeing Works','dyer',null,$4),($5,'Imran Sheikh','karigar','9000000003',$4)", [ramesh, salma, govind, F.group, imran]);
   const actor = { userId: F.user, businessId: F.business, businessGroupId: F.group, role: "owner", canRead: true, canAct: true, canManage: true };
   await svc.connectionAction(actor, "use_local");
-  await svc.updateRule(actor, "production.job_issued", { enabled: true, templateName: "threadflo_job_issued" });
-  await svc.updateRule(actor, "production.receipt_recorded", { enabled: true, templateName: "threadflo_receipt_recorded" });
-  await svc.updateRule(actor, "production.ready_declared", { enabled: true });
+  // Automatic messaging is off by default (44e8909d); seed the rules only where the policy allows them.
+  if (automationsAllowed()) {
+    await svc.updateRule(actor, "production.job_issued", { enabled: true, templateName: "threadflo_job_issued" });
+    await svc.updateRule(actor, "production.receipt_recorded", { enabled: true, templateName: "threadflo_receipt_recorded" });
+    await svc.updateRule(actor, "production.ready_declared", { enabled: true });
+  }
   await svc.connectWorker(actor, { partyId: ramesh, consent: true, consentSource: "in_person" });
   await svc.connectWorker(actor, { partyId: imran, consent: true, consentSource: "phone_call" });
 

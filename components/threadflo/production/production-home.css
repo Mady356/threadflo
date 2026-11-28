@@ -20,9 +20,10 @@
   flex: none;
   display: grid;
   grid-template-columns: 94fr 154fr 86fr;
-  gap: 8px;
+  gap: var(--tf-space-2);
   margin: 0;
-  padding: 12px 20px;
+  /* 2940:22556 sits 12px into the scroll content; the 8px rhythm continues below. */
+  padding: var(--tf-space-3) var(--tf-gutter) 0;
   background: var(--tf-card);
 }
 .production-home-tabs button {
@@ -43,11 +44,11 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 9px 20px 12px;
+  padding: var(--tf-space-2) var(--tf-gutter) var(--tf-space-3);
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  background: #f9f8fa;
+  gap: var(--tf-space-2); /* 2940:22555 */
+  background: var(--tf-screen);
   overscroll-behavior: contain;
 }
 .production-home-content > .tf-approved-context-search {
@@ -204,10 +205,6 @@
   display: flex;
   flex-direction: column;
   margin: 0;
-  padding: 12px 18px;
-  background: var(--tf-card);
-  border-top: 1px solid var(--tf-border);
-  gap: 0;
 }
 .production-home :is(button, input):focus-visible {
   outline: 2px solid var(--tf-primary-dark);

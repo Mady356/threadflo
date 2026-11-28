@@ -11,13 +11,6 @@
   background: var(--tf-background);
   font: 400 12px / normal var(--tf-font);
 }
-.tf-app .tf-invoice-safeguard .tf-task-context-title h1 {
-  font: var(--tf-type-task);
-}
-.tf-app .tf-invoice-safeguard .tf-task-context-title p {
-  margin-top: 4px;
-  font: 400 12px/17px var(--tf-font);
-}
 .tf-app .tf-invoice-safeguard-scroll {
   flex: 1;
   min-height: 0;

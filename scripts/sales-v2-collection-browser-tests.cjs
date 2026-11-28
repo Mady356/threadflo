@@ -775,7 +775,7 @@ mkdirSync(out, { recursive: true });
     geometry.uncertain = await page
       .locator(".tf-payment-safeguard-reason")
       .boundingBox();
-    assert.equal(geometry.uncertain.y, 296);
+    assert.equal(geometry.uncertain.y, 298); // +2px: V3 shared 76px task header (554:164)
     assert.equal(geometry.uncertain.height, 108);
     assert.equal(writes.length, 1, "Double tap creates one original command");
     assert.equal(

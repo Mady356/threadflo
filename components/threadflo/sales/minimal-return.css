@@ -13,23 +13,6 @@
 .tf-app:has(.tf-minimal-return) > :is(.tf-nav, .tf-tabbar) {
   display: none;
 }
-
-.tf-app .tf-minimal-return .tf-task-context-title {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.tf-app .tf-minimal-return .tf-task-context-title h1 {
-  font: var(--tf-type-task);
-  margin: 0;
-}
-.tf-app .tf-minimal-return .tf-task-context-title p {
-  font: 400 12px/17px var(--tf-font);
-  color: var(--tf-muted);
-  margin: 0;
-}
 .tf-app .tf-minimal-return-scroll {
   flex: 1;
   min-height: 0;

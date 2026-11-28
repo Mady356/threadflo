@@ -3,9 +3,6 @@
   background: var(--tf-background);
 }
 .production-amendment-task > .tf-task-header { flex: none; }
-.production-amendment-task .tf-task-context-title p {
-  margin: 4px 0 0;
-}
 .production-amendment-task > .production-task-content {
   display: flex;
   flex-direction: column;

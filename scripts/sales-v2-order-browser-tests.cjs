@@ -440,7 +440,8 @@ const nativeFrames = JSON.parse(
       page.getByRole("link", { name: "View Production Orders", exact: true }),
     ).toHaveAttribute(
       "href",
-      `/production?section=orders&entity=${entity}&sourceOrderFilter=${order.id}`,
+      // returnTo added by bec40857/aa2252e0 so Production's Back returns to this order.
+      `/production?section=orders&entity=${entity}&sourceOrderFilter=${order.id}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`,
     );
     await expect(page.locator(".sales-v2-order-progress small")).toHaveText(
       "10 / 10 planned",
@@ -465,7 +466,7 @@ const nativeFrames = JSON.parse(
       page.getByRole("link", { name: "Open Production Order", exact: true }),
     ).toHaveAttribute(
       "href",
-      `/production?section=orders&entity=${entity}&order=${id(1530)}`,
+      `/production?section=orders&entity=${entity}&order=${id(1530)}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`,
     );
     await shot("2464-14212-order-linked-plan-390");
     order.lines = order.lines.filter((l) => l.kind === "ready");
@@ -691,7 +692,7 @@ const nativeFrames = JSON.parse(
       page.getByRole("link", { name: "View linked work", exact: true }),
     ).toHaveAttribute(
       "href",
-      `/production?section=orders&sourceOrderFilter=${order.id}&entity=${order.entity}`,
+      `/production?section=orders&sourceOrderFilter=${order.id}&entity=${order.entity}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`,
     );
     assert.equal(writes.filter((w) => w.action === "save").length, 1);
     assert.deepEqual(

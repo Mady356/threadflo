@@ -162,11 +162,12 @@ export function ItemCatalog() {
         action={
           data?.canCreate ? (
             <ActionLink
-              variant="primary" className="tf-new-action"
+              variant="secondary"
+              className="tf-new-action"
               href="/more/products/new"
               aria-label="New item"
             >
-              + New
+              + New item
             </ActionLink>
           ) : null
         }

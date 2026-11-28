@@ -257,11 +257,11 @@ store.media = [
         "No horizontal page overflow",
       );
     }
-    async function compactAction(name) {
+    async function compactAction(name, label = "+ New", width = 90) {
       const action = page.locator(".tf-new-action");
-      await expect(action).toHaveText("+ New");
+      await expect(action).toHaveText(label);
       const box = await action.boundingBox();
-      assert.equal(box.width, 90);
+      assert(Math.abs(box.width - width) <= 1, `${name} top action ${box.width}px, V3 ${width}px`);
       assert.equal(box.height, 44);
       measurements[name] = await action.evaluate((el) => {
         const c = getComputedStyle(el);
@@ -277,20 +277,45 @@ store.media = [
       assert.equal(measurements[name].radius, "14px");
       assert.equal(measurements[name].size, "13px");
       assert(measurements[name].font.includes("Manrope"));
+      // V3 top action is the secondary Action V2 (2965:34550, 2967:40806).
+      assert.equal(measurements[name].background, "rgb(226, 231, 239)");
     }
 
+    // V3 people directories (2965:34797 Job workers, 2965:34986 Suppliers) over the
+    // real contacts contract { rows, next, canWrite }; rows are the frames' own fixtures.
+    const contacts = {
+      karigars: [
+        { id: id(60), name: "Ramesh", party_type: "karigar", phone: "0000000021", metadata: { workTypes: ["Stitching & finishing"] } },
+        { id: id(61), name: "Neha", party_type: "karigar", phone: "0000000042", metadata: { workTypes: ["Finishing"] } },
+        { id: id(62), name: "Kiran Workshop", party_type: "karigar", phone: "0000000055", metadata: { workTypes: ["Stitching"] } },
+      ],
+      suppliers: [
+        { id: id(63), name: "Example Textiles", party_type: "supplier", supplier_code: "SUP-034", metadata: { stateCode: "19" } },
+        { id: id(64), name: "Demo Weaves", party_type: "supplier", supplier_code: "WB0042", metadata: { stateCode: "19" } },
+        { id: id(65), name: "Sona", party_type: "supplier", supplier_code: "SUP-048", metadata: { stateCode: "08" } },
+      ],
+    };
+    await page.route("**/api/workspace/contacts?**", (route) => {
+      const params = new URL(route.request().url()).searchParams;
+      const q = (params.get("q") || "").toLowerCase();
+      const rows = (contacts[params.get("kind")] || []).filter((row) =>
+        JSON.stringify(row).toLowerCase().includes(q),
+      );
+      return route.fulfill({ json: { rows, next: null, canWrite: true } });
+    });
     await page.goto(base + "/more/karigars");
     await expect(
       page.getByRole("heading", { name: "Job workers", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /Ramesh.*Stitching/ }),
+      page.getByRole("link", { name: /Ramesh.*Stitching & finishing/ }),
     ).toBeVisible();
+    await expect(page.locator(".tf-directory-row")).toHaveCount(3);
     await compactAction("workers");
     await shot("workers");
-    await page.getByRole("button", { name: "New worker" }).click();
+    await page.locator(".tf-new-action").click();
     await expect(
-      page.getByRole("heading", { name: "New worker", exact: true }),
+      page.getByRole("heading", { name: "New job worker", exact: true }),
     ).toBeVisible();
     await page
       .getByRole("button", { name: "Back from contact editor" })
@@ -300,28 +325,23 @@ store.media = [
     });
     await workerSearch.fill("no-such-person");
     await expect(
-      page.getByRole("heading", { name: "No matches" }),
+      page.getByText("No matching contacts.", { exact: true }),
     ).toBeVisible();
     await shot("workers-empty");
-    await page
-      .getByRole("button", { name: "Clear filters", exact: true })
-      .click();
-    await expect(workerSearch).toHaveValue("");
-    await workerSearch.fill("KAR-042");
-    await expect(page.locator(".ms-directory .tf-directory-row")).toHaveCount(
-      1,
-    );
-    await expect(page.locator(".ms-directory .tf-directory-row")).toContainText(
-      "Neha",
-    );
+    await workerSearch.fill("Neha");
+    await expect(page.locator(".tf-directory-row")).toHaveCount(1);
+    await expect(page.locator(".tf-directory-row")).toContainText("Finishing");
 
     await page.goto(base + "/more/suppliers");
     await expect(
       page.getByRole("heading", { name: "Suppliers", exact: true }),
     ).toBeVisible();
+    await expect(page.locator(".tf-directory-row").first()).toContainText(
+      "West Bengal · SUP-034",
+    );
     await compactAction("suppliers");
     await shot("suppliers");
-    await page.getByRole("button", { name: "New supplier" }).click();
+    await page.locator(".tf-new-action").click();
     await expect(
       page.getByRole("heading", { name: "New supplier", exact: true }),
     ).toBeVisible();
@@ -391,6 +411,10 @@ store.media = [
       release();
       await expect(page.locator(".tf-directory-row")).toHaveCount(3);
     }
+    // Godowns reads stock per location over { rows, next } (V3 2965 "S23 · Godowns").
+    await page.route("**/api/workspace/stock?**", (route) =>
+      route.fulfill({ json: { rows: [], next: null } }),
+    );
     await page.goto(base + "/more/locations");
     await expect(
       page.getByRole("heading", { name: "Godowns", exact: true }),
@@ -409,10 +433,10 @@ store.media = [
       page.getByRole("heading", { name: "Items", exact: true }),
     ).toBeVisible();
     await expect(page.locator(".im-directory-row")).toHaveCount(4);
-    await compactAction("items");
+    await compactAction("items", "+ New item", 117); // V3 2967:40741
     assert.equal(
       (await page.locator(".tf-search-item").boundingBox()).height,
-      44,
+      52, // V3 S04 search 2967:41401
     );
     await shot("items");
     await page.getByRole("link", { name: "New item", exact: true }).click();

@@ -39,7 +39,8 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .tf-button:disabled { opacity: .42; cursor: not-allowed; }
 .tf-app.tf-approved .tf-button[aria-busy=true] { opacity: .72; }
 .tf-app .tf-button svg { width: 16px; height: 16px; flex: none; }
-.tf-app .tf-button.tf-new-action { width: 90px; min-width: 90px; height: 44px; min-height: 44px; flex: none; }
+/* V3 top action: secondary, 44px, content-sized from 90px ("+ New" 2965:34550, "+ New item" 117px 2967:40741). */
+.tf-app .tf-button.tf-new-action { width: auto; min-width: 90px; height: 44px; min-height: 44px; padding: 8px 24px; flex: none; }
 .tf-app .tf-tertiary-action{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0;border:0;background:transparent;color:var(--tf-ink);cursor:pointer;}
 .tf-app .tf-tertiary-action>span{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:178px;height:36px;padding:0 11px;background:var(--tf-card);border:1px solid var(--tf-border);border-radius:9px;font:500 13px/18px var(--tf-font);}
 .tf-app .tf-tertiary-action:disabled{opacity:.42;cursor:not-allowed;}
@@ -59,14 +60,13 @@ body:has(.tf-approved){background:#f6f4f2}
    One component (1764:209) remains; Purchase keeps its approved left-aligned layout here. */
 .tf-app.tf-prototype-purchase .tf-tertiary-action { display:inline-flex; justify-content:flex-start; padding:4px 0; text-align:left; }
 .tf-app.tf-prototype-purchase .tf-tertiary-action > span { justify-content:flex-start; min-width:0; height:auto; min-height:36px; padding:6px 11px; background:transparent; }
-.tf-task-identity > p { margin:0; font:400 12px/17px var(--tf-font); color:var(--tf-muted); }
+.tf-task-identity > p { margin:0; font:400 12px/17px var(--tf-font); color:var(--tf-muted); overflow-wrap:anywhere; }
 .tf-app .tf-task-header { display: flex; align-items: center; gap: 10px; min-height: var(--tf-task-header-height); padding: 16px var(--tf-gutter) 14px 16px; flex: none; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); }
 .tf-directory-list { display: flex; flex-direction: column; width: 100%; }
-.tf-app .tf-directory-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 88px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); color: var(--tf-ink); text-align: left; text-decoration: none; }
-.tf-directory-initials { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 12px; background: var(--tf-primary-soft); font: 600 15px/22px var(--tf-font); }
+.tf-app .tf-directory-row { display: flex; align-items: center; gap: var(--tf-space-2); width: 100%; min-height: 61px; padding: var(--tf-space-2) 0; border: 0; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); color: var(--tf-ink); text-align: left; text-decoration: none; }
 .tf-directory-identity { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.tf-directory-identity strong { font: 600 14px/21px var(--tf-font); overflow-wrap: anywhere; }
-.tf-directory-identity small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); overflow-wrap: anywhere; }
+.tf-directory-identity strong { font: var(--tf-type-item); overflow-wrap: anywhere; }
+.tf-directory-identity small { font: var(--tf-type-support); color: var(--tf-muted); overflow-wrap: anywhere; }
 .tf-directory-row > img { flex: none; }
 .tf-app .tf-task-header h1 { margin: 0; min-width: 0; flex: 1; font: var(--tf-type-task); overflow-wrap: anywhere; }
 .tf-app .tf-task-header > .tf-back { width: 44px; min-width: 44px; height: 44px; display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--tf-primary-soft); }
@@ -700,7 +700,8 @@ body:has(.tf-approved){background:#f6f4f2}
 
 /* Action appearance moved here from module stylesheets (design-fidelity owner rule); selectors and values unchanged. */
 /* more.css:563 */
-.tf-approved .more-task-header > .tf-button {
+/* The shared V3 NewAction (90 × 44 secondary, 2967:40806) keeps its own geometry. */
+.tf-approved .more-task-header > .tf-button:not(.tf-new-action) {
   min-width: 92px;
   min-height: 44px;
   border: 1px solid var(--tf-primary);
@@ -744,11 +745,9 @@ body:has(.tf-approved){background:#f6f4f2}
   height: var(--tf-touch);
   min-height: var(--tf-touch);
 }
-/* production-home.css:220 */
+/* Shared task footer 2940:22596: the canonical 48px Action V2. */
 .production-home-dock > .tf-button {
   width: 100%;
-  min-height: 44px;
-  height: 44px;
 }
 /* production-home.css:225 */
 .tf-app .production-home-dock > .tf-button:disabled {

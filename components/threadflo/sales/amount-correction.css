@@ -16,20 +16,6 @@
   background: var(--tf-background);
   font: 400 13px/1.45 var(--tf-font);
 }
-
-.tf-app .tf-amount-correction .tf-task-context-title {
-  min-width: 0;
-}
-.tf-app .tf-amount-correction .tf-task-context-title h1 {
-  margin: 0;
-  font: var(--tf-type-task);
-}
-.tf-app .tf-amount-correction .tf-task-context-title p {
-  margin: 4px 0 0;
-  color: var(--tf-muted);
-  font: 400 12px/17px var(--tf-font);
-  overflow-wrap: anywhere;
-}
 .tf-amount-scroll {
   flex: 1;
   min-height: 0;

@@ -20,20 +20,6 @@
 .production-task::backdrop {
   background: #e8ebe7;
 }
-
-.production-task .tf-task-context-title {
-  flex: 1;
-  min-width: 0;
-}
-.production-task .tf-task-context-title h1 {
-  font: var(--tf-type-task);
-  margin: 0;
-}
-.production-task .tf-task-context-title p {
-  font: 400 12px/17px var(--tf-font);
-  color: var(--tf-muted);
-  margin: 2px 0 0;
-}
 .production-task-content {
   flex: 1;
   min-height: 0;

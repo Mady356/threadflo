@@ -51,14 +51,14 @@ export function ActionLink({
     />
   );
 }
-/** Compact creation is the approved 90 × 44 header instance, not an icon button. */
+/** Compact creation: V3 90 × 44 secondary header action (2965:34550, 2967:40806), not an icon button. */
 export function NewAction(
   props: Omit<ComponentProps<typeof Button>, "variant" | "children">,
 ) {
   return (
     <Button
       {...props}
-      variant="primary"
+      variant="secondary"
       className={`tf-new-action ${props.className || ""}`}
       data-figma-node="2188:12375"
     >
@@ -334,18 +334,7 @@ export function SearchInput({
     </label>
   );
 }
-export function directoryInitials(name: string) {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  return (
-    words.length === 1
-      ? words[0].slice(0, 2)
-      : words
-          .slice(0, 2)
-          .map((word) => word[0])
-          .join("")
-  ).toUpperCase();
-}
-/** People directory instance from 2188:12347/12359/12371/12383. */
+/** V3 people row: operational record row 2939:358 (2965:34548, 2965:34797), no avatar. */
 export function DirectoryRecord({
   name,
   detail,
@@ -359,17 +348,14 @@ export function DirectoryRecord({
 }) {
   const content = (
     <>
-      <span className="tf-directory-initials" aria-hidden="true">
-        {directoryInitials(name)}
-      </span>
       <span className="tf-directory-identity">
         <strong>{name}</strong>
         <small>{detail}</small>
       </span>
       <img
         src="/approved/icons/people-chevron.svg"
-        width="20"
-        height="20"
+        width="16"
+        height="16"
         alt=""
       />
     </>

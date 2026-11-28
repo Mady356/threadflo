@@ -12,12 +12,6 @@
 .tf-app .tf-checkout-recovery > .tf-task-header {
   flex: none;
 }
-.tf-app .tf-checkout-recovery .tf-task-context-title h1 {
-  font: var(--tf-type-task);
-}
-.tf-app .tf-checkout-recovery .tf-task-context-title p {
-  font: 400 12px/17px var(--tf-font);
-}
 .tf-app .tf-recovery-scroll {
   flex: 1;
   min-height: 0;
