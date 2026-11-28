@@ -70,6 +70,7 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-directory-identity strong { font: var(--tf-type-item); overflow-wrap: anywhere; }
 .tf-directory-identity small { font: var(--tf-type-support); color: var(--tf-muted); overflow-wrap: anywhere; }
 .tf-directory-row > img { flex: none; }
+.tf-directory-value { flex: none; font: 500 13px/20px var(--tf-font); text-align: right; }
 .tf-app .tf-task-header h1 { margin: 0; min-width: 0; flex: 1; font: var(--tf-type-task); overflow-wrap: anywhere; }
 .tf-app .tf-task-header > .tf-back { width: 44px; min-width: 44px; height: 44px; display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--tf-primary-soft); }
 .tf-app .tf-navigation-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; min-height: 64px; border: 1px solid var(--tf-border); border-radius: 16px; background: var(--tf-card); color: var(--tf-ink); text-decoration: none; }

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MoreSurface } from "./MoreSurface";
-import { Button } from "./ui";
+import { Button, PeopleIdentity } from "./ui";
 type Event = {
   id: string;
   event_type: string;
@@ -68,19 +68,7 @@ export function EmployeeWorkHistory({
   }, [entity, id, offset, attempt]);
   return (
     <MoreSurface title="Work history" onBack={onBack} node="2635:6135">
-      <div className="more-identity">
-        <span className="wf-initials">
-          {name
-            .split(/\s+/)
-            .map((part) => part[0])
-            .slice(0, 2)
-            .join("")}
-        </span>
-        <span>
-          <h2>{name}</h2>
-          <small>{code || "Code not set"}</small>
-        </span>
-      </div>
+      <PeopleIdentity name={name} detail={code || "Code not set"} heading />
       <h3 className="more-caption">Linked work</h3>
       {loading ? <p role="status">Loading linked work history…</p> : null}
       {error ? (

@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
   Button,
   DirectoryRecord,
+  EditableField,
+  IconButton,
+  PeopleIdentity,
   SearchInput,
   NewAction,
   TaskHeader,
@@ -163,10 +165,18 @@ export function Employees() {
       setBusy(false);
     }
   }
+  const branchName =
+    boot.data?.entities.find((branch) => branch.id === entity)?.name || "";
+  function changeQuery(value: string) {
+    setQuery(value);
+    setRows([]);
+    setOffset(0);
+    setNext(null);
+  }
   return (
     <section
       className="wf-master-screen wf-people more-employee-screen"
-      data-figma-node="2629:6107"
+      data-figma-node="2965:34681"
     >
       <TaskHeader
         title="Employees"
@@ -187,15 +197,22 @@ export function Employees() {
           </p>
         ) : (
           <>
-            <SearchInput
-              density="directory"
-              value={query}
-              onChange={(value) => {
-                setQuery(value);
-                setOffset(0);
-              }}
-              placeholder="Search name, role or code"
-            />
+            <div className="more-contact-search">
+              <SearchInput
+                density="directory"
+                value={query}
+                onChange={changeQuery}
+                placeholder="Search name, role or code"
+              />
+              {query && (
+                <IconButton
+                  icon="return-close"
+                  label="Clear search"
+                  surface="inset"
+                  onClick={() => changeQuery("")}
+                />
+              )}
+            </div>
             {error ? (
               <p role="alert">
                 {error}
@@ -217,7 +234,7 @@ export function Employees() {
             {loading ? (
               <p role="status">Loading employees…</p>
             ) : !rows.length && !error ? (
-              <p>No employees yet.</p>
+              <p>{query ? "No matching employees." : "No employees yet."}</p>
             ) : null}
             {next !== null ? (
               <Button disabled={loading} onClick={() => setOffset(next)}>
@@ -229,41 +246,23 @@ export function Employees() {
       </div>
       {detail && !form && !history ? (
         <ProductionFlow label="Employee" onClose={() => setDetail(null)}>
-          <header className="wf-task-header">
-            <button
-              aria-label="Back to employees"
-              onClick={() => setDetail(null)}
-            >
-              <img
-                src="/approved/icons/back.svg"
-                width="20"
-                height="20"
-                alt=""
-              />
-            </button>
-            <h1>Employee details</h1>
-            <Button
-              aria-label="Edit employee"
-              disabled={!manage}
-              onClick={() => edit(detail)}
-            >
-              Edit
-            </Button>
-          </header>
-          <div className="wf-master-body">
-            <div className="more-identity">
-              <span className="wf-initials">
-                {detail.name
-                  .split(/\s+/)
-                  .map((part) => part[0])
-                  .slice(0, 2)
-                  .join("")}
-              </span>
-              <span>
-                <h2>{detail.name}</h2>
-                <small>{detail.code}</small>
-              </span>
-            </div>
+          <TaskHeader
+            title="Employee details"
+            onBack={() => setDetail(null)}
+            backLabel="Back to employees"
+            action={
+              <Button
+                className="more-customer-edit"
+                aria-label="Edit employee"
+                disabled={!manage}
+                onClick={() => edit(detail)}
+              >
+                Edit
+              </Button>
+            }
+          />
+          <div className="wf-master-body more-employee-detail">
+            <PeopleIdentity name={detail.name} detail={detail.code} heading />
             <div className="more-fact">
               <span>Work profile</span>
               <strong>
@@ -318,44 +317,23 @@ export function Employees() {
         <ProductionFlow
           label={form.revision ? "Edit employee" : "New employee"}
           locked={busy}
+          className="more-person-editor"
           onClose={() => {
             if (!pending) setForm(null);
           }}
         >
-          <header className="wf-task-header">
-            <button
-              disabled={busy || Boolean(pending)}
-              aria-label="Back from employee form"
-              onClick={() => setForm(null)}
-            >
-              <img
-                src="/approved/icons/back.svg"
-                width="20"
-                height="20"
-                alt=""
-              />
-            </button>
-            <h1>{form.revision ? "Edit employee" : "New employee"}</h1>
-          </header>
-          <div className="wf-master-body wf-master-form">
+          <TaskHeader
+            title={form.revision ? "Edit employee" : "New employee"}
+            onBack={() => setForm(null)}
+            backLabel="Back from employee form"
+            disabled={busy || Boolean(pending)}
+          />
+          <div className="wf-master-body wf-master-form wf-people-form">
             {form.revision && detail ? (
-              <div className="more-identity">
-                <span className="wf-initials">
-                  {detail.name
-                    .split(/\s+/)
-                    .map((part) => part[0])
-                    .slice(0, 2)
-                    .join("")}
-                </span>
-                <span>
-                  <h2>{detail.name}</h2>
-                  <small>{detail.code}</small>
-                </span>
-              </div>
+              <PeopleIdentity name={detail.name} detail={detail.code} heading />
             ) : null}
             <fieldset disabled={busy || Boolean(pending)}>
-              <label>
-                Name
+              <EditableField label="Name">
                 <input
                   value={form.name}
                   maxLength={160}
@@ -363,9 +341,8 @@ export function Employees() {
                     setForm({ ...form, name: event.target.value })
                   }
                 />
-              </label>
-              <label>
-                Work role
+              </EditableField>
+              <EditableField label="Work role">
                 <input
                   value={form.role}
                   maxLength={120}
@@ -373,19 +350,11 @@ export function Employees() {
                     setForm({ ...form, role: event.target.value })
                   }
                 />
-              </label>
-              <label>
-                Location
-                <input
-                  readOnly
-                  value={
-                    boot.data?.entities.find((branch) => branch.id === entity)
-                      ?.name || "Current branch"
-                  }
-                />
-              </label>
-              <label>
-                Status
+              </EditableField>
+              <EditableField label="Location">
+                <input value={branchName || "Current branch"} readOnly />
+              </EditableField>
+              <EditableField label="Status">
                 <select
                   value={form.status}
                   onChange={(event) =>
@@ -398,9 +367,8 @@ export function Employees() {
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
                 </select>
-              </label>
-              <label>
-                Phone (optional)
+              </EditableField>
+              <EditableField label="Phone (optional)">
                 <input
                   type="tel"
                   value={form.phone}
@@ -409,7 +377,7 @@ export function Employees() {
                     setForm({ ...form, phone: event.target.value })
                   }
                 />
-              </label>
+              </EditableField>
             </fieldset>
             {error ? <p role="alert">{error}</p> : null}
             {pending ? (
@@ -419,7 +387,7 @@ export function Employees() {
               </p>
             ) : null}
           </div>
-          <footer className="wf-action-bar">
+          <footer className="wf-action-bar wf-people-footer">
             <Button
               variant="primary"
               disabled={busy || !form.name.trim()}

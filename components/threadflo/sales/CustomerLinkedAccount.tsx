@@ -11,13 +11,14 @@ import {
   type CustomerAccount,
   type CustomerAccountEntry,
 } from "@/lib/threadflo/sales-customer-account";
-import { Button, ActionLink, TaskHeader, money } from "../ui";
+import { Button, ActionLink, DirectoryRecord, TaskHeader, money } from "../ui";
 import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
 import {
   salesAccountInvoiceHref,
   salesAccountCreditHref,
 } from "@/lib/threadflo/sales-account-navigation";
 import { loadStoreCreditHistory } from "@/lib/threadflo/sales-store-credit";
+import { CustomerIdentity } from "../CustomerEditor";
 import { PrimaryActionBar } from "../foundation";
 import "./customer-linked-account.css";
 
@@ -246,8 +247,8 @@ export function CustomerLinkedAccount({
     : null;
   const correctedPartial = Boolean(
     correctionView &&
-      !correctionView.settled &&
-      correctionView.laterReceipts.length,
+    !correctionView.settled &&
+    correctionView.laterReceipts.length,
   );
   const displayRows = correctionView ? correctionView.chronological : rows;
   const focus = safeSource
@@ -337,6 +338,109 @@ export function CustomerLinkedAccount({
                   )
                 ? "2487:10032"
                 : "2487:9895";
+  const pagination = account && (
+    <>
+      {account.next !== null ||
+      account.refundNext != null ||
+      account.adjustmentNext != null ||
+      account.advanceNext != null ? (
+        <Button disabled={olderBusy} onClick={() => void older()}>
+          {olderBusy
+            ? "Loading earlier transactions…"
+            : "Load earlier transactions"}
+        </Button>
+      ) : null}
+      {olderError ? (
+        <div role="alert">
+          <p>{olderError}</p>
+          <p>Previously verified records remain visible.</p>
+          <Button onClick={() => void older()}>
+            Retry earlier transactions
+          </Button>
+        </div>
+      ) : null}
+    </>
+  );
+  if (params.get("view") === "transactions" && !safeSale && !safeSource) {
+    return (
+      <section
+        className="wf-master-screen wf-people"
+        data-figma-node="2965:35510"
+      >
+        <TaskHeader
+          title="Transactions"
+          back={back}
+          backLabel="Back to customer details"
+        />
+        <div className="wf-master-body more-customer-transactions">
+          {loading && <p role="status">Loading transactions…</p>}
+          {error && (
+            <div role="alert">
+              <p>{error}</p>
+              <Button onClick={() => void load()}>Retry transactions</Button>
+            </div>
+          )}
+          {account && c && (
+            <>
+              <CustomerIdentity customer={c} reference={c.code} />
+              <div className="tf-directory-list">
+                {rows.map((row) => {
+                  const detail = activity(row);
+                  const href =
+                    row.kind === "invoice"
+                      ? salesAccountInvoiceHref(
+                          row.invoice_id,
+                          customer,
+                          entity,
+                        ) || detail.href
+                      : detail.href;
+                  return (
+                    <DirectoryRecord
+                      key={row.key}
+                      name={row.collectionDocument?.reference || row.reference}
+                      detail={
+                        detail.title.slice(detail.title.indexOf(" · ") + 3) +
+                        " · " +
+                        money(detail.amount)
+                      }
+                      href={href}
+                    />
+                  );
+                })}
+                {account.advances?.map((a) => (
+                  <DirectoryRecord
+                    key={a.id}
+                    name={a.reference}
+                    detail={"Advance received · " + money(a.amount)}
+                    href={`/sales/orders/fulfilment?id=${a.order_id}&entity=${entity}`}
+                  />
+                ))}
+                {account.refundPayables?.map((p) => (
+                  <DirectoryRecord
+                    key={p.id}
+                    name={p.remaining > 0 ? "Refund payable" : "Refund settled"}
+                    detail={
+                      money(p.remaining) +
+                      " remaining · " +
+                      money(p.paid) +
+                      " recorded"
+                    }
+                    href={`/sales/refunds?visit=${p.visit_id}&payable=${p.id}`}
+                  />
+                ))}
+              </div>
+              {!rows.length &&
+                !account.advances?.length &&
+                !account.refundPayables?.length && (
+                  <p>No recorded transactions in this branch.</p>
+                )}
+              {pagination}
+            </>
+          )}
+        </div>
+      </section>
+    );
+  }
   return (
     <section
       className={`tf-customer-linked-account${correctionView ? " tf-customer-account-corrected" : ""}${correctedPartial ? " tf-customer-account-corrected-partial" : ""}${correctionView?.settled ? " tf-customer-account-corrected-settled" : ""}`}
@@ -412,8 +516,7 @@ export function CustomerLinkedAccount({
                   correctedPartial &&
                   Boolean(
                     row.collectionDocument &&
-                      row.collectionDocument.snapshot.origin !==
-                        "invoice_issue",
+                    row.collectionDocument.snapshot.origin !== "invoice_issue",
                   );
                 const correctionLines = row.correctionSource?.lines;
                 return (
@@ -540,25 +643,7 @@ export function CustomerLinkedAccount({
                   </small>
                 </Link>
               ))}
-              {account.next !== null ||
-              account.refundNext != null ||
-              account.adjustmentNext != null ||
-              account.advanceNext != null ? (
-                <Button disabled={olderBusy} onClick={() => void older()}>
-                  {olderBusy
-                    ? "Loading earlier transactions…"
-                    : "Load earlier transactions"}
-                </Button>
-              ) : null}
-              {olderError ? (
-                <div role="alert">
-                  <p>{olderError}</p>
-                  <p>Previously verified records remain visible.</p>
-                  <Button onClick={() => void older()}>
-                    Retry earlier transactions
-                  </Button>
-                </div>
-              ) : null}
+              {pagination}
             </div>
             {summary.legacyInvoices > 0 ||
             summary.spendableCredit > 0 ||

@@ -5,21 +5,22 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { useAuth } from "@/lib/auth";
 import type { CustomerContact } from "@/lib/threadflo/customer-master";
+import {
+  readCustomerAccount,
+  type CustomerAccount,
+} from "@/lib/threadflo/sales-customer-account";
+import { gstStates } from "@/lib/tax/states";
 import { CustomerEditor, CustomerIdentity } from "./CustomerEditor";
-import { Button, DirectoryRecord, NewAction, TaskHeader } from "./ui";
+import {
+  Button,
+  DirectoryRecord,
+  IconButton,
+  NewAction,
+  SearchInput,
+  TaskHeader,
+  money,
+} from "./ui";
 
-function Back({ href, label }: { href: string; label: string }) {
-  return (
-    <Link className="wf-back" href={href} aria-label={label}>
-      <img
-        src="/approved/icons/people-back.svg"
-        width="20"
-        height="20"
-        alt=""
-      />
-    </Link>
-  );
-}
 export function Customers() {
   const boot = useWorkspaceBootstrap(),
     auth = useAuth(),
@@ -34,7 +35,20 @@ export function Customers() {
 function ScopedCustomers({ entity }: { entity: string }) {
   const router = useRouter(),
     params = useSearchParams(),
-    query = params.get("q") || "";
+    [query, setQuery] = useState(params.get("q") || "");
+  useEffect(() => {
+    setQuery(params.get("q") || "");
+  }, [params]);
+  function changeQuery(value: string) {
+    setQuery(value);
+    setRows([]);
+    setNext(null);
+    setOffset(0);
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set("q", value);
+    else url.searchParams.delete("q");
+    window.history.replaceState(null, "", url.pathname + url.search);
+  }
   const [rows, setRows] = useState<CustomerContact[]>([]),
     [offset, setOffset] = useState(0),
     [next, setNext] = useState<number | null>(null),
@@ -88,7 +102,7 @@ function ScopedCustomers({ entity }: { entity: string }) {
   return (
     <section
       className="wf-master-screen wf-people"
-      data-figma-node="2487:10261"
+      data-figma-node="2965:34548"
     >
       <TaskHeader
         title="Customers"
@@ -100,30 +114,24 @@ function ScopedCustomers({ entity }: { entity: string }) {
         }
       />
       <div className="wf-master-body">
-        <label className="wf-people-search">
-          <img
-            src="/approved/icons/people-search.svg"
-            width="20"
-            height="20"
-            alt=""
-          />
-          <input
-            aria-label="Search customers"
-            placeholder="Search name, phone or code"
-            value={query}
+        <div className="more-contact-search">
+          <SearchInput
+            label="Search customers"
             maxLength={150}
-            onChange={(e) => {
-              const q = e.target.value;
-              setOffset(0);
-              setRows([]);
-              router.replace(
-                q
-                  ? `/more/customers?q=${encodeURIComponent(q)}`
-                  : "/more/customers",
-              );
-            }}
+            iconSrc="/approved/icons/people-search.svg"
+            value={query}
+            onChange={changeQuery}
+            placeholder="Search name, phone or code"
           />
-        </label>
+          {query && (
+            <IconButton
+              icon="return-close"
+              surface="inset"
+              label="Clear search"
+              onClick={() => changeQuery("")}
+            />
+          )}
+        </div>
         {error ? (
           <div role="alert">
             <p>{error}</p>
@@ -202,6 +210,7 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
     back = /^\/more\/customers(?:\?[^#]*)?$/.test(rawReturn)
       ? rawReturn
       : "/more/customers";
+  const [account, setAccount] = useState<CustomerAccount | null>(null);
   const [customer, setCustomer] = useState<CustomerContact | null>(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
@@ -242,19 +251,60 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
       });
     return () => controller.abort();
   }, [entity, id, attempt]);
+  useEffect(() => {
+    if (!entity) return;
+    const controller = new AbortController();
+    setAccount(null);
+    void fetch(
+      `/api/workspace/party-account?${new URLSearchParams({ entity, party: id, kind: "customer" })}`,
+      { signal: controller.signal, cache: "no-store" },
+    )
+      .then(async (response) => {
+        if (!response.ok) return;
+        const current = readCustomerAccount(await response.json(), id, 0);
+        if (!controller.signal.aborted) setAccount(current);
+      })
+      .catch(() => {
+        /* The account link retains its own retry and full paginated history. */
+      });
+    return () => controller.abort();
+  }, [entity, id]);
+  const invoice = account?.entries.find((entry) => entry.kind === "invoice");
+  const returned = account?.entries.find((entry) => entry.kind === "return");
+  const history = [
+    invoice && "Invoice " + invoice.reference,
+    returned && "Return " + returned.reference,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const refund = account?.summary.refundDue;
+  const accountCaption =
+    refund && refund > 0
+      ? [money(refund) + " refund payable", returned?.reference]
+          .filter(Boolean)
+          .join(" · ")
+      : "Balance, spendable credit and recorded refunds";
   return (
     <section
       className="wf-master-screen wf-people"
-      data-figma-node="2188:17498"
+      data-figma-node="2965:34560"
     >
-      <header className="wf-task-header">
-        <Back href={back} label="Back to Customers" />
-        <h1>Customer details</h1>
-        {customer ? (
-          <Button onClick={() => setEditing(true)}>Edit</Button>
-        ) : null}
-      </header>
-      <div className="wf-master-body wf-people-detail">
+      <TaskHeader
+        title="Customer details"
+        back={back}
+        backLabel="Back to Customers"
+        action={
+          customer && (
+            <Button
+              className="more-customer-edit"
+              onClick={() => setEditing(true)}
+            >
+              Edit
+            </Button>
+          )
+        }
+      />
+      <div className="wf-master-body wf-people-detail more-customer-detail">
         {created && customer ? (
           <p className="more-save-confirmation" role="status">
             Customer added
@@ -272,6 +322,9 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
         {customer ? (
           <>
             <CustomerIdentity customer={customer} />
+            {customer.type === "Wholesale" && (
+              <PeopleDatum label="Customer type" value={customer.type} />
+            )}
             <PeopleDatum
               label="Phone"
               value={
@@ -280,23 +333,39 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
                   : "Not added"
               }
             />
-            <PeopleDatum label="Customer type" value={customer.type} />
-            <PeopleDatum label="Contact note" value={customer.contactNote} />
-            {customer.address ? (
-              <PeopleDatum label="Address" value={customer.address} />
-            ) : null}
-            {customer.gstin ? (
+            {customer.type !== "Wholesale" &&
+              (customer.contactNote || !invoice) && (
+                <PeopleDatum label="Customer type" value={customer.type} />
+              )}
+            {customer.contactNote && (
+              <PeopleDatum label="Contact note" value={customer.contactNote} />
+            )}
+            {customer.state && (
+              <PeopleDatum
+                label="Billing state"
+                value={gstStates[customer.state] || customer.state}
+              />
+            )}
+            {(customer.gstin || customer.type === "Wholesale") && (
               <PeopleDatum label="GSTIN" value={customer.gstin} />
-            ) : null}
+            )}
+            {(customer.address || customer.type === "Wholesale") && (
+              <PeopleDatum
+                label={
+                  customer.type === "Wholesale" ? "Shipping address" : "Address"
+                }
+                value={customer.address}
+              />
+            )}
             <PeopleRecord
-              href={`/more/customers/${id}/account?return=${encodeURIComponent(back)}`}
+              href={`/more/customers/${id}/account?view=transactions&return=${encodeURIComponent(back)}`}
               title="Transactions"
-              detail="Invoices, receipts, returns and credits"
+              detail={history || "Invoices, receipts, returns and credits"}
             />
             <PeopleRecord
               href={`/more/customers/${id}/account?return=${encodeURIComponent(back)}#refunds`}
               title="Customer account"
-              detail="Balance, spendable credit and recorded refunds"
+              detail={accountCaption}
             />
           </>
         ) : null}

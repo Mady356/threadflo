@@ -1247,3 +1247,40 @@
 .godown-master .godown-detail-row { text-decoration: none; }
 
 .godown-editor-fields[data-figma-node="2965:39178"] { padding-top: 0; }
+
+/* More people directory, saved records and full-screen contact forms. */
+.tf-app.tf-approved .more-customer-edit { min-width: 90px; }
+.tf-app.tf-approved .more-customer-detail { gap: 0; }
+.more-customer-detail .wf-people-identity { padding: 8px 0 20px; }
+.tf-app.tf-approved .more-customer-detail .wf-people-datum {
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+  gap: 16px; min-height: 52px; padding: 12px 0; border-bottom: 1px solid var(--tf-border);
+}
+.more-customer-detail .wf-people-datum > span { color: var(--tf-ink); font: var(--tf-type-item); }
+.more-customer-detail .wf-people-datum > p { text-align: right; font: var(--tf-type-item); }
+.tf-app.tf-approved .more-person-editor .wf-people-form { gap: 24px; padding: 18px var(--tf-gutter); }
+.tf-app.tf-approved .more-person-editor .wf-people-form fieldset { gap: 12px; }
+.tf-app.tf-approved .more-person-editor label.tf-editable-field {
+  display: flex; justify-content: center; flex-direction: column; gap: 3px; padding: 8px 12px;
+  min-height: 59px; border: 1px solid var(--tf-border); border-radius: 12px; background: var(--tf-card);
+}
+.tf-app.tf-approved .more-person-editor label.tf-editable-field > span { color: var(--tf-muted); font: var(--tf-type-support); }
+.tf-app.tf-approved .more-person-editor label.tf-editable-field > :is(input,select) {
+  border: 0; border-radius: 0; min-height: 20px; height: 20px; padding: 0; font: var(--tf-type-item); color: var(--tf-ink); background: transparent;
+}
+.more-person-editor .wf-customer-tax > summary {
+  display: grid; align-content: center; min-height: 64px; padding: 8px 24px 8px 0;
+  border-bottom: 1px solid var(--tf-border); background: url('/approved/icons/people-chevron.svg') no-repeat right center / 18px;
+}
+.more-person-editor .wf-customer-tax > summary span { color: var(--tf-ink); font: var(--tf-type-item); }
+.more-person-editor .wf-customer-tax > summary small { font: var(--tf-type-support); }
+.tf-app.tf-approved .more-person-editor .wf-people-footer { min-height: 76px; padding: 12px var(--tf-gutter) max(12px,env(safe-area-inset-bottom)); }
+
+.tf-app.tf-approved .wf-people-identity h2 { margin: 0; font: 600 18px/25px var(--tf-font); }
+.tf-app.tf-approved .more-employee-detail { gap: 8px; }
+.tf-app.tf-approved .more-employee-detail .more-fact {
+  display: flex; align-items: center; justify-content: space-between; flex-direction: row; gap: 12px;
+  min-height: 44px; padding: 8px 0; border-bottom: 1px solid var(--tf-border);
+}
+.more-employee-detail .more-fact > span { color: var(--tf-ink); font: 400 13px/20px var(--tf-font); }
+.more-employee-detail .more-fact > strong { text-align: right; font: 400 13px/20px var(--tf-font); }

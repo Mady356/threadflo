@@ -299,6 +299,8 @@ export function SearchInput({
   onChange,
   placeholder = "Search",
   autoFocus = false,
+  label,
+  maxLength,
   density = "standard",
   icon,
   iconSrc,
@@ -308,6 +310,8 @@ export function SearchInput({
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  label?: string;
+  maxLength?: number;
   autoFocus?: boolean;
   density?: "standard" | "directory" | "item";
   icon?: ReactNode;
@@ -319,7 +323,8 @@ export function SearchInput({
     <label className={`tf-search tf-search-${density}`}>
       {icon ?? (iconSrc ? <Image src={iconSrc} width={20} height={20} alt="" unoptimized/> : <img src="/approved/icons/search.svg" width="19" height="19" alt="" />)}
       <input
-        aria-label={placeholder}
+        aria-label={label || placeholder}
+        maxLength={maxLength}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -338,6 +343,15 @@ export function SearchInput({
     </label>
   );
 }
+/** Identity on customer and employee records and their full-screen forms. */
+export function PeopleIdentity({name,detail,heading=false}: {name:string;detail:string;heading?:boolean}) {
+  const title = name.trim() || "Name not added";
+  return <div className="wf-people-identity">
+    <span aria-hidden="true">{title.split(/\s+/).slice(0,2).map(part => part[0]).join("")}</span>
+    <div>{heading ? <h2>{title}</h2> : <strong>{title}</strong>}<small>{detail}</small></div>
+  </div>;
+}
+
 export function RecordIdentity({ name, detail }: { name: string; detail: string }) {
   return (
     <span className="tf-directory-identity">
@@ -353,15 +367,22 @@ export function DirectoryRecord({
   detail,
   href,
   onClick,
+  value,
+  disabled,
+  label,
 }: {
   name: string;
   detail: string;
   href?: string;
   onClick?: () => void;
+  value?: string;
+  disabled?: boolean;
+  label?: string;
 }) {
   const content = (
     <>
       <RecordIdentity name={name} detail={detail} />
+      {value && <span className="tf-directory-value">{value}</span>}
       <img
         src="/approved/icons/people-chevron.svg"
         width="16"
@@ -371,11 +392,11 @@ export function DirectoryRecord({
     </>
   );
   return href ? (
-    <Link href={href} prefetch={false} className="tf-directory-row">
+    <Link href={href} prefetch={false} className="tf-directory-row" aria-label={label}>
       {content}
     </Link>
   ) : (
-    <button type="button" className="tf-directory-row" onClick={onClick}>
+    <button type="button" className="tf-directory-row" aria-label={label} disabled={disabled} onClick={onClick}>
       {content}
     </button>
   );

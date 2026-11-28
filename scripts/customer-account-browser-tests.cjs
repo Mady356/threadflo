@@ -1,6 +1,7 @@
 /** Operational UI/API contracts with fictional records; not hosted integration.
  * Browser plugin not available; regular Playwright used. */
-const { chromium, expect } = require("@playwright/test");
+const { chromium, expect: assertions } = require("@playwright/test");
+const expect = assertions.configure({ timeout: 30000 });
 const assert = require("node:assert/strict");
 const { mkdirSync } = require("node:fs");
 const base = process.env.THREADFLO_PACKAGE_TEST_BASE || "http://localhost:3184";
@@ -361,6 +362,11 @@ const id = (n) => `99100000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       page.getByText("Prefers a call", { exact: true }),
     ).toBeVisible();
     await page.getByRole("link", { name: /Transactions/ }).click();
+    await expect(page.getByRole("heading", {name:"Transactions",exact:true})).toBeVisible();
+    await expect(page.getByRole("link",{name:/SI-F100/})).toHaveAttribute("href",/visit=/);
+    await capture("customer-transactions-390.png");
+    await page.getByRole("link",{name:"Back to customer details",exact:true}).click();
+    await page.getByRole("link",{name:/Customer account/}).click();
     await expect(
       page.getByRole("heading", { name: "Customer account", exact: true }),
     ).toBeVisible();

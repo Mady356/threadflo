@@ -384,6 +384,16 @@ async function main() {
       ),
       0,
     );
+    await page.goto(base + "/more/customers/" + customer);
+    await page.getByRole("link",{name:/Transactions/}).click();
+    await expect(page.getByRole("heading",{name:"Transactions",exact:true})).toBeVisible();
+    const invoiceLink=page.locator(".tf-directory-list a").filter({hasText:"Sales invoice"});
+    await expect(invoiceLink).toHaveCount(1);
+    assert.equal(new URL(await invoiceLink.getAttribute("href"),base).searchParams.get("visit"),visit);
+    await expect(page.locator(".tf-directory-list")).toContainText("₹32,000");
+    await expect(page.locator(".tf-directory-list")).toContainText("₹12,000");
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({path:output+"/customer-transactions.png",animations:"disabled"});
     await fs.writeFile(
       output + "/captures.json",
       JSON.stringify(captures, null, 2),
