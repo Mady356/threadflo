@@ -38,12 +38,12 @@ export const ZOHO_FORBIDDEN_SCOPES = [
   "ZohoBooks.fullaccess.all", "ZohoBooks.FullAccess.all", "ZohoInventory.FullAccess.all",
 ];
 
-type Ds = { key: string; label: string; path: string; list: string; id: string; detail?: string; range?: boolean; doc?: "pdf" | "attachment" | "receipt"; listTier?: "summary" | "detail"; note?: string };
+type Ds = { key: string; label: string; path: string; list: string; id: string; detail?: string; range?: boolean; doc?: "pdf" | "attachment" | "receipt"; listTier?: "summary" | "detail"; unpaged?: boolean; note?: string };
 export const ZOHO_DATASETS: Ds[] = [
-  { key: "organization", label: "Organization profile (currency, fiscal year, plan, GSTIN)", path: "/organizations", list: "organizations", id: "organization_id", listTier: "detail" },
+  { key: "organization", label: "Organization profile (currency, fiscal year, business configuration)", path: "/organizations", list: "organizations", id: "organization_id", detail: "organization", listTier: "detail" },
   { key: "currencies", label: "Currencies", path: "/settings/currencies", list: "currencies", id: "currency_id", listTier: "detail" },
   { key: "taxes", label: "Taxes", path: "/settings/taxes", list: "taxes", id: "tax_id", listTier: "detail" },
-  { key: "locations", label: "Locations / branches / warehouses", path: "/locations", list: "locations", id: "location_id", listTier: "detail" },
+  { key: "locations", label: "Locations / branches / warehouses", path: "/locations", list: "locations", id: "location_id", listTier: "detail", unpaged: true },
   { key: "chart_of_accounts", label: "Chart of accounts", path: "/chartofaccounts", list: "chartofaccounts", id: "account_id", detail: "chart_of_account" },
   { key: "items", label: "Items (SKU, HSN, rates, per-location stock where enabled)", path: "/items", list: "items", id: "item_id", detail: "item" },
   { key: "pricebooks", label: "Price lists", path: "/pricebooks", list: "pricebooks", id: "pricebook_id", listTier: "detail", note: "path name per Zoho navigation 'Price Lists'; unverified" },
@@ -51,10 +51,10 @@ export const ZOHO_DATASETS: Ds[] = [
   { key: "salesorders", label: "Sales orders", path: "/salesorders", list: "salesorders", id: "salesorder_id", detail: "salesorder", range: true },
   { key: "invoices", label: "Invoices", path: "/invoices", list: "invoices", id: "invoice_id", detail: "invoice", range: true, doc: "pdf" },
   { key: "creditnotes", label: "Credit notes", path: "/creditnotes", list: "creditnotes", id: "creditnote_id", detail: "creditnote", range: true },
-  { key: "customerpayments", label: "Customer payments and invoice allocations", path: "/customerpayments", list: "customerpayments", id: "payment_id", detail: "payment", range: true },
+  { key: "customerpayments", label: "Customer payments and invoice allocations", path: "/customerpayments", list: "customer_payments", id: "payment_id", detail: "payment" },
   { key: "purchaseorders", label: "Purchase orders", path: "/purchaseorders", list: "purchaseorders", id: "purchaseorder_id", detail: "purchaseorder", range: true },
   { key: "bills", label: "Vendor bills (with original uploaded attachment)", path: "/bills", list: "bills", id: "bill_id", detail: "bill", range: true, doc: "attachment" },
-  { key: "vendorcredits", label: "Vendor credits", path: "/vendorcredits", list: "vendor_credits", id: "vendor_credit_id", detail: "vendor_credit", range: true },
+  { key: "vendorcredits", label: "Vendor credits", path: "/vendorcredits", list: "vendorcredits", id: "vendor_credit_id", detail: "vendor_credit", range: true },
   { key: "vendorpayments", label: "Vendor payments and bill allocations", path: "/vendorpayments", list: "vendorpayments", id: "payment_id", detail: "vendorpayment", range: true },
   { key: "expenses", label: "Expenses", path: "/expenses", list: "expenses", id: "expense_id", detail: "expense", range: true, doc: "receipt" },
   { key: "journals", label: "Manual journals", path: "/journals", list: "journals", id: "journal_id", detail: "journal", range: true },
@@ -96,12 +96,13 @@ function endpoints(dc: ZohoDc): EndpointRule[] {
   const { api, accounts } = ZOHO_DATA_CENTRES[dc];
   const rules: EndpointRule[] = [
     { host: api, method: "GET", path: "/books/v3/organizations" },
+    { host: api, method: "GET", path: "/books/v3/organizations/{id}" },
     { host: accounts, method: "POST", path: "/oauth/v2/token", purpose: "auth" },
     { host: accounts, method: "POST", path: "/oauth/v2/token/revoke", purpose: "auth", query: ["token"] },
   ];
   for (const d of ZOHO_DATASETS) {
     if (d.key === "organization") continue;
-    rules.push({ host: api, method: "GET", path: `/books/v3${d.path}`, query: d.range ? LIST_QUERY : LIST_QUERY.slice(0, 3) });
+    rules.push({ host: api, method: "GET", path: `/books/v3${d.path}`, query: d.unpaged ? ["organization_id"] : d.range ? LIST_QUERY : LIST_QUERY.slice(0, 3) });
     // Put the literal PDF route before the generic detail path for the v1 endpoint guard.
     if (d.doc === "pdf") rules.push({ host: api, method: "GET", path: "/books/v3/invoices/pdf", query: ["organization_id", "invoice_ids"], purpose: "document", maxBytes: 25 * 1024 * 1024 });
     if (d.detail) rules.push({ host: api, method: "GET", path: `/books/v3${d.path}/{id}`, query: ["organization_id"] });
@@ -114,8 +115,8 @@ export const objectTypeOf = (key: string) => key.endsWith("ies") ? `${key.slice(
 const descriptor = (d: Ds): DatasetDescriptor => ({
   key: d.key, label: d.label, objectTypes: [objectTypeOf(d.key)],
   identity: { field: d.id, semantics: "Zoho record id (string), unique within the organization", scope: "account" },
-  pagination: { kind: "page", maxPageSize: 200, reportsTotal: false },
-  history: { available: true, note: d.range ? "all history the plan retains; date_start/date_end range reads supported" : "current list" },
+  pagination: { kind: d.unpaged || d.key === "organization" ? "none" : "page", maxPageSize: 200, reportsTotal: false },
+  history: { available: true, rangeSupported: !!d.range, note: d.range ? "all history the plan retains; date_start/date_end range reads supported" : "current list" },
   incremental: { supported: false, note: d.key === "invoices" ? "Zoho documents last_modified_time filtering, but a snapshot or advancing cursor has not been verified. Repeated full scans preserve observations." : "No reliable modification feed verified. Repeated full scans preserve observations." },
   deletion: { semantics: d.key === "invoices" || d.key === "bills" ? "status_field" : "invisible", note: "voided documents keep status 'void'; deleted records disappear and are not reported" },
   listCompleteness: d.listTier ?? "summary",
@@ -128,9 +129,18 @@ function check(res: HttpResponse) {
   const code = isPlainObject(body) && typeof body.code === "number" ? body.code : null;
   if (res.status === 401) throw new AuthorizationRequired();
   if (res.status === 429 || code === 44 || code === 45 || code === 1070) {
-    // 44 per-minute, 45 daily, 1070 concurrency. Daily exhaustion is surfaced to the engine as a bounded wait.
-    const after = Number(res.headers["retry-after"] ?? 0) * 1000;
-    throw new RateLimited(Math.min(after || (code === 45 ? 60_000 : 2_000), 60_000));
+    // Preserve the provider's entire wait. The shared worker durably defers long waits and
+    // rejects waits over its supported bound; clipping here would retry before permission.
+    const value = res.headers["retry-after"];
+    let after = code === 45 ? 60_000 : 2_000;
+    if (value !== undefined) {
+      const text = value.trim();
+      if (/^\d+(?:\.\d+)?$/.test(text)) after = Number(text) * 1000;
+      else if (/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(text)) after = Math.max(0, Date.parse(text) - Date.now());
+      else throw new InvalidProviderResponse("Zoho returned an invalid Retry-After");
+      if (!Number.isFinite(after) || after < 0) throw new InvalidProviderResponse("Zoho returned an invalid Retry-After");
+    }
+    throw new RateLimited(after);
   }
   if (res.status >= 500) throw new TransientProviderError(`Zoho ${res.status}`);
   if (res.status !== 200 || !isPlainObject(body) || (code !== null && code !== 0)) throw new InvalidProviderResponse(`Zoho returned ${res.status}${code !== null ? ` code ${code}` : ""}`);
@@ -177,7 +187,8 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter & { oauth: ZohoOAuth } {
   const readDetail = async (ctx: AdapterContext, d: Ds, externalId: string) => {
     if (!d.detail || !ZOHO_ID.test(externalId)) throw new InvalidProviderResponse("Invalid Zoho detail identity");
     const organizationId = org(ctx);
-    const response = await get(ctx, `${d.path}/${externalId}`, { organization_id: organizationId });
+    if (d.key === "organization" && externalId !== organizationId) throw new InvalidProviderResponse("Zoho organization profile must match the bound account");
+    const response = await get(ctx, `${d.path}/${externalId}`, d.key === "organization" ? {} : { organization_id: organizationId });
     if (response.status === 404) return null;
     const body = check(response);
     const detail = body[d.detail];
@@ -214,9 +225,12 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter & { oauth: ZohoOAuth } {
       rateLimit: { requestsPerSecond: 1.5, maxRetries: 4, baseBackoffMs: 1000 },
       capabilities: { oauth: true, fetchRecord: true, documents: true, health: false, revoke: true, discoverDatasets: false },
       datasets: ZOHO_DATASETS.map(descriptor),
-      sensitivePaths: ["email", "phone", "mobile", "contact_persons", "billing_address", "shipping_address", "address", "bank_account_number", "account_number", "ifsc", "pan_no", "gst_no", "customer_name", "vendor_name", "card"],
+      identifierSemantics: [...new Set(ZOHO_DATASETS.map((dataset) => dataset.id))].map((path) => ({ path, kind: "provider_id" as const, pattern: "^[0-9]{1,30}$" })),
+      sensitivePaths: ["email", "phone", "mobile", "fax", "contact_name", "company_id_value", "associated_users", "contact_persons", "billing_address", "shipping_address", "address", "bank_account_number", "account_number", "ifsc", "pan_no", "gst_no", "customer_name", "vendor_name", "card"],
       limitations: [
         "Organization selection requires the shared worker-backed OAuth account chooser.",
+        "Initial consent requires provider-reported effective READ permissions; their availability is unverified because official token examples omit scope. Missing proof refuses connection.",
+        "Currencies and other paged datasets refuse missing termination metadata; some official response examples do not provide enough evidence to prove a complete live scan.",
         "Invoice modification filtering is documented. Safe watermark advancement across mutable pages and deletion evidence remain unverified.",
         "Financial reports (P&L, balance sheet, trial balance, aging) have no confirmed Books API; merchant-exported files are the supported route.",
         "Warehouse batches, serials, transfer orders and inventory adjustments belong to Zoho Inventory (separate API, not built).",
@@ -240,13 +254,15 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter & { oauth: ZohoOAuth } {
       const d = requireDs(req.dataset);
       if (req.mode === "incremental") throw new InvalidProviderResponse("incremental reads are not supported for Zoho Books");
       if (d.key === "organization") {
-        const body = check(await get(ctx, "/organizations"));
-        const mine = (body.organizations ?? []).filter((o: any) => idText(o.organization_id) === org(ctx));
-        if (mine.length !== 1 || mine[0].is_org_active === false) throw new AuthorizationRequired("the connected Zoho organization is unavailable");
-        return { records: mine.map((o: any) => toRecord(d, o, "detail")), nextCursor: null, expectedTotal: mine.length };
+        const profile = await readDetail(ctx, d, org(ctx));
+        if (!profile || profile.is_org_active === false) throw new AuthorizationRequired("the connected Zoho organization is unavailable");
+        return { records: [toRecord(d, profile, "detail")], nextCursor: null, expectedTotal: 1 };
       }
+      if (d.unpaged && req.cursor !== null) throw new InvalidProviderResponse("Zoho unpaged dataset received a cursor");
       const page = typeof req.cursor === "number" ? req.cursor : 1;
-      const q: Record<string, string> = { organization_id: org(ctx), page: String(page), per_page: String(Math.min(req.pageSize, 200)) };
+      const q: Record<string, string> = d.unpaged
+        ? { organization_id: org(ctx) }
+        : { organization_id: org(ctx), page: String(page), per_page: String(Math.min(req.pageSize, 200)) };
       if (req.mode === "range") {
         if (!d.range) throw new InvalidProviderResponse(`${d.key} has no date range reads`);
         if (req.since) q.date_start = req.since.slice(0, 10);
@@ -257,15 +273,16 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter & { oauth: ZohoOAuth } {
       const items = body[d.list];
       if (!Array.isArray(items)) throw new InvalidProviderResponse(`Zoho page missing ${d.list}[]`);
       const pc = body.page_context;
-      if (!isPlainObject(pc) || typeof pc.has_more_page !== "boolean") throw new InvalidProviderResponse("Zoho pagination could not be verified (page_context.has_more_page)");
+      if (!d.unpaged && (!isPlainObject(pc) || typeof pc.has_more_page !== "boolean")) throw new InvalidProviderResponse("Zoho pagination could not be verified (page_context.has_more_page)");
+      if (d.unpaged && pc !== undefined) throw new InvalidProviderResponse("Zoho unpaged response unexpectedly contains pagination; completeness must be reverified");
       for (const row of items) {
         if (!isPlainObject(row) || !ZOHO_ID.test(idText(row[d.id]))) throw new InvalidProviderResponse(`Zoho ${d.key} object without ${d.id}`);
         fenceOrg(row, q.organization_id);
       }
       return {
         records: items.map((r: any) => toRecord(d, r, d.listTier ?? "summary")),
-        nextCursor: pc.has_more_page ? page + 1 : null,
-        page: { number: page },
+        nextCursor: !d.unpaged && pc.has_more_page ? page + 1 : null,
+        ...(d.unpaged ? { expectedTotal: items.length } : { page: { number: page } }),
       };
     },
 
@@ -334,7 +351,7 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter & { oauth: ZohoOAuth } {
       authorizationUrl: ({ state, redirectUri, codeChallenge }) =>
         `https://${accounts}/oauth/v2/auth?${new URLSearchParams({ scope: ZOHO_READ_SCOPES.join(","), client_id: oauthClient(dc).clientId, response_type: "code", access_type: "offline", prompt: "consent", redirect_uri: redirectUri, state, code_challenge: codeChallenge, code_challenge_method: "S256" })}`,
       async exchangeCode({ code, callback, redirectUri, codeVerifier, http }) {
-        if (callback && (callback.kind !== "zoho" || (callback.location && callback.location !== dc) ||
+        if (callback && (callback.kind !== "zoho" || (callback.location && callback.location !== (dc === "com" ? "us" : dc)) ||
           (callback.accountsServer && new URL(callback.accountsServer).origin !== `https://${accounts}`))) {
           throw new AuthorizationRequired("the OAuth callback identifies another Zoho data centre");
         }

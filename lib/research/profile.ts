@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { withActor, type Db, type Tx } from "./db";
 import { AccessDenied } from "./contract";
 import { canonicalJson, isPlainObject, RawNumber } from "./json";
-import { isSensitiveValue, pathIsSensitive } from "./sensitive";
+import { isSensitiveValue, pathIsSensitive, type IdentifierSemantics } from "./sensitive";
 import { audit } from "./audit";
 import { getAdapter } from "./registry";
 
@@ -76,7 +76,7 @@ class Acc {
   idHashes = new Set<string>();
   sensitiveValues = 0;
   lastRecord = -1;
-  constructor(public sensitive: boolean) {}
+  constructor(public sensitive: boolean, private path: string, private identifiers: IdentifierSemantics) {}
 
   add(v: unknown, record: number) {
     this.occurrences++;
@@ -91,7 +91,7 @@ class Acc {
     }
     if (k === "object") return;
     this.nonNull++;
-    if (typeof v === "string" && isSensitiveValue(v)) this.sensitiveValues++;
+    if (isSensitiveValue(v, this.path, this.identifiers)) this.sensitiveValues++;
     const f = format(v);
     this.formats[f] = (this.formats[f] ?? 0) + 1;
     const key = v instanceof RawNumber ? v.source : typeof v === "string" ? v : canonicalJson(v);
@@ -131,15 +131,15 @@ class Acc {
 }
 
 /** Walk one payload, recording every path occurrence. Array elements use the "[]" path segment. */
-function walk(v: unknown, path: string, record: number, accs: Map<string, Acc>, declared: string[]) {
+function walk(v: unknown, path: string, record: number, accs: Map<string, Acc>, declared: string[], identifiers: IdentifierSemantics) {
   if (path) {
     let a = accs.get(path);
-    if (!a) accs.set(path, (a = new Acc(pathIsSensitive(path, declared))));
+    if (!a) accs.set(path, (a = new Acc(pathIsSensitive(path, declared), path, identifiers)));
     a.add(v, record);
   }
   // Tabular cells are profiled per column: cells[header=SKU].raw rather than one mixed cells[].raw.
-  if (Array.isArray(v)) for (const el of v) walk(el, isPlainObject(el) && typeof el.header === "string" && "raw" in el && /^[^\].]{1,80}$/.test(el.header) ? `${path}[header=${el.header}]` : `${path}[]`, record, accs, declared);
-  else if (isPlainObject(v)) for (const [k, child] of Object.entries(v)) walk(child, path ? `${path}.${k}` : k, record, accs, declared);
+  if (Array.isArray(v)) for (const el of v) walk(el, isPlainObject(el) && typeof el.header === "string" && "raw" in el && /^[^\].]{1,80}$/.test(el.header) ? `${path}[header=${el.header}]` : `${path}[]`, record, accs, declared, identifiers);
+  else if (isPlainObject(v)) for (const [k, child] of Object.entries(v)) walk(child, path ? `${path}.${k}` : k, record, accs, declared, identifiers);
 }
 
 export async function computeProfile(db: Db, actor: string, datasetId: string, opts: { sampleLimit?: number } = {}) {
@@ -151,7 +151,8 @@ export async function computeProfile(db: Db, actor: string, datasetId: string, o
          from research.datasets d join research.connections c on c.id = d.connection_id where d.id = $1`, [datasetId])).rows[0];
     if (!ds) throw new AccessDenied();
     let declared: string[] = [];
-    try { declared = getAdapter(ds.provider).manifest.sensitivePaths; } catch { /* adapter not registered in this process */ }
+    let identifiers: IdentifierSemantics = [];
+    try { const manifest = getAdapter(ds.provider).manifest; declared = manifest.sensitivePaths; identifiers = manifest.identifierSemantics ?? []; } catch { /* adapter not registered in this process */ }
     const accs = new Map<string, Acc>();
     let after = "00000000-0000-0000-0000-000000000000";
     let n = 0;
@@ -165,7 +166,7 @@ export async function computeProfile(db: Db, actor: string, datasetId: string, o
         `select r.id, r.source_state, v.payload from research.source_records r join research.record_versions v on v.id = r.current_version_id
           where r.dataset_id = $1 and r.id > $2 order by r.id limit $3`, [datasetId, after, take])).rows;
       if (!rows.length) break;
-      for (const row of rows) { walk(row.payload, "", n++, accs, declared); states[row.source_state] = (states[row.source_state] ?? 0) + 1; }
+      for (const row of rows) { walk(row.payload, "", n++, accs, declared, identifiers); states[row.source_state] = (states[row.source_state] ?? 0) + 1; }
       after = rows.at(-1).id;
     }
     const total = Number(ds.total);

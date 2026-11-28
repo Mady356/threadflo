@@ -1,7 +1,9 @@
+import { getAdapter } from "@/lib/research/registry";
+import { fixtureTesting } from "@/lib/research/gate";
+import { accountingFixtureConsent } from "@/scripts/research/accounting-fixture-config";
 import { NextResponse } from "next/server";
 import { writeFileSync } from "node:fs";
 import { requireResearcher, devIdentityAllowed } from "@/lib/research/access";
-import { getAdapter } from "@/lib/research/registry";
 import { ResearchError } from "@/lib/research/contract";
 import { enqueueRun, cancelRun, retryRun } from "@/lib/research/engine";
 import { requestConnect, beginOAuth, completeOAuth, disconnect, requestHealth, requestDocument, requestDiscovery, awaitOperation, operationStatus, listOAuthAccounts, requestOAuthAccountSelection } from "@/lib/research/connections";
@@ -36,6 +38,14 @@ function sameOrigin(request: Request) {
   if (origin && origin !== new URL(request.url).origin) throw new ResearchError("Cross-origin request refused", "bad_origin", 403);
 }
 
+function configuredCallback(): string {
+  try {
+    const url = new URL(process.env.RESEARCH_OAUTH_CALLBACK_URL ?? "");
+    if (url.protocol === "https:" && !url.username && !url.password && !url.search && !url.hash && url.pathname === "/api/internal/research/oauth/callback") return url.href;
+  } catch { /* Configuration must be explicit; incoming host headers are not authorization configuration. */ }
+  throw new ResearchError("Research OAuth callback is not configured", "provider_not_configured", 503);
+}
+
 export async function GET(request: Request) {
   try {
     const { db, actor } = await requireResearcher();
@@ -64,7 +74,7 @@ export async function GET(request: Request) {
           return { id: o.id, kind: o.kind, status: o.status, result: o.result, error: o.error, code: o.error_code };
         }
         case "oauth_callback": {
-          const { operation } = await completeOAuth(db, actor, { state: q.get("state") ?? "", code: q.get("code") ?? "", callbackQuery: q.toString() });
+          const { operation } = await completeOAuth(db, actor, { state: q.get("state") ?? "", code: q.get("code") ?? "", callbackQuery: new URL(request.url).search.slice(1) });
           const done = await awaitOperation(db, actor, operation);
           return NextResponse.redirect(new URL(done === null ? `/internal/research?pending=${operation}` : done?.accountSelection?.id ? `/internal/research?select=${done.accountSelection.id}` : "/internal/research?connected=1", request.url));
         }
@@ -94,23 +104,14 @@ export async function POST(request: Request) {
         case "connect": return viaWorker(db, actor, requestConnect(db, actor, { tenantId: id(body.tenant, "tenant"), provider: String(body.provider), credentials: body.credentials ?? {}, host: body.host ? String(body.host) : undefined }));
         case "oauth_select": return viaWorker(db, actor, requestOAuthAccountSelection(db, actor, id(body.selection, "selection"), id(body.choice, "choice")));
         case "oauth_begin": {
-          const provider = String(body.provider);
-          const adapter = getAdapter(provider);
-          const tenantId = id(body.tenant, "tenant");
-          const host = body.host ? String(body.host) : undefined;
-          const connectionId = body.connection ? id(body.connection, "connection") : undefined;
-          let redirectUri = new URL("/api/internal/research?op=oauth_callback", request.url);
-          if (!adapter.manifest.synthetic) {
-            const configured = process.env.RESEARCH_OAUTH_CALLBACK_URL;
-            try {
-              redirectUri = new URL(configured ?? "");
-              if (redirectUri.protocol !== "https:" || redirectUri.username || redirectUri.password || redirectUri.port ||
-                redirectUri.search || redirectUri.hash || redirectUri.pathname !== "/api/internal/research/oauth/callback") throw new Error("invalid callback");
-            } catch {
-              throw new ResearchError("Research OAuth callback is not configured", "provider_not_configured", 503);
-            }
-          }
-          return beginOAuth(db, actor, { tenantId, provider, host, connectionId, redirectUri: redirectUri.href });
+          const provider = String(body.provider), adapter = getAdapter(provider);
+          if (adapter.manifest.synthetic && !devIdentityAllowed()) throw new ResearchError("Synthetic consent requires local research development", "fixture_only", 403);
+          const fixture = fixtureTesting() && devIdentityAllowed();
+          const redirectUri = adapter.manifest.synthetic ? new URL("/api/internal/research?op=oauth_callback", request.url).href
+            : fixture ? new URL("/api/internal/research/oauth/callback", request.url).href : configuredCallback();
+          const result = await beginOAuth(db, actor, { tenantId: id(body.tenant, "tenant"), provider, host: body.host ? String(body.host) : undefined, connectionId: body.connection ? id(body.connection, "connection") : undefined, redirectUri });
+          const consent = fixture ? accountingFixtureConsent(provider, result.state, redirectUri) : null;
+          return consent ? { ...result, url: consent, simulated: true } : result;
         }
         case "discover": return viaWorker(db, actor, requestDiscovery(db, actor, id(body.connection, "connection")));
         case "disconnect": return disconnect(db, actor, id(body.connection, "connection"));

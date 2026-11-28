@@ -17,7 +17,7 @@ for (const k of ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_DB_URL", "DATABASE_URL"])
 const { createResearchPool, migrate, withActor } = await import("../../lib/research/db");
 await import("../../lib/research/adapters/index");
 const { enqueueRun, workOnce, retryRun } = await import("../../lib/research/engine");
-const { connectWithCredentials, beginOAuth, completeOAuth, fetchProviderDocument, checkHealth, useWorkerPool } = await import("../../lib/research/testing");
+const { connectWithCredentials, beginOAuth, completeOAuth, fetchProviderDocument, checkHealth, useWorkerPool: configureWorkerPool } = await import("../../lib/research/testing");
 const { runComparison } = await import("../../lib/research/compare");
 const svc = await import("../../lib/research/service");
 const { getAdapter, registerAdapter } = await import("../../lib/research/registry");
@@ -27,7 +27,7 @@ const { MutationBlocked } = await import("../../lib/research/contract");
 const { TallyCompanySim, SyntheticBridgeChannel } = await import("../../lib/research/simulators/tally");
 const { ZohoBooksSim, ZohoOrgSim, zohoTransport, syntheticAttachment } = await import("../../lib/research/simulators/zoho");
 const { createTallyBridgeResearchClient } = await import("../../lib/research/hosts/tally-bridge-client");
-const { ZOHO_READ_SCOPES } = await import("../../lib/research/adapters/zoho");
+const { ZOHO_READ_SCOPES, ZOHO_DATA_CENTRES } = await import("../../lib/research/adapters/zoho");
 const { tallyResearch } = await import("../../lib/research/adapters/tally");
 const { tallyExperiments, zohoExperiments } = await import("../../lib/research/experiments/tally-zoho");
 
@@ -46,7 +46,7 @@ if (typeof cluster === "string") { console.error(`BLOCKED: ${cluster}`); process
 const db = createResearchPool(`postgresql://postgres@127.0.0.1:${cluster.port}/research_tally_zoho`, 12);
 const webDb = createResearchPool(`postgresql://research_web@127.0.0.1:${cluster.port}/research_tally_zoho`, 4);
 const workerDb = createResearchPool(`postgresql://research_collector@127.0.0.1:${cluster.port}/research_tally_zoho`, 4);
-useWorkerPool(workerDb);
+configureWorkerPool(workerDb);
 const owner = (sql: string, p: unknown[] = []) => db.query(sql, p);
 const one = async (sql: string, p: unknown[] = []) => (await owner(sql, p)).rows[0];
 let experimentEvidence: unknown = null;
@@ -106,11 +106,28 @@ try {
   await check("TZ01", "Contract kit: Tally (local connector) and every Zoho data-centre adapter", async () => {
     const k = await runAdapterContract(tallyResearch, { transport: zt, credentials: tallyCreds("erp-1", "dev-1", co1.guid), local: localFor({ tenantId: T1 }), maxPages: 200, maxPendingPolls: 200, sourceFile: join(process.cwd(), "lib/research/adapters/tally.ts") });
     assert.deepEqual(k.failures, []);
-    zoho.tokens.set("kit-token", { dc: "in", orgs: [orgA.orgId], scope: readScope });
-    const z = await runAdapterContract(getAdapter("zoho.books.in"), { transport: zt, credentials: { access_token: "kit-token", scope: readScope }, maxPages: 50, sourceFile: join(process.cwd(), "lib/research/adapters/zoho.ts") });
-    assert.deepEqual(z.failures, []);
-    const dcs = ["in", "com", "eu", "au", "jp", "ca", "sa", "ae"].map((d) => getAdapter(`zoho.books.${d}`).manifest.id);
-    note(`tally: ${k.checks.length} checks; zoho.books.in: ${z.checks.length} checks; ${dcs.length} Zoho data-centre adapters registered and valid`);
+    note(`tally: ${k.checks.length} contract checks`);
+    for (const dc of Object.keys(ZOHO_DATA_CENTRES) as Array<keyof typeof ZOHO_DATA_CENTRES>) {
+      const account = dc === "in" ? orgA : dc === "com" ? orgUS : new ZohoOrgSim(`80000000000${String(Object.keys(ZOHO_DATA_CENTRES).indexOf(dc)).padStart(3, "0")}`, `SYNTHETIC ${dc} organization`);
+      zoho.addOrg(dc, account);
+      const token = `kit-token-${dc}`;
+      zoho.tokens.set(token, { dc, orgs: [account.orgId], scope: readScope });
+      const regionAdapter = getAdapter(`zoho.books.${dc}`);
+      const regionHttp = createGuardedHttp(regionAdapter.manifest, zt);
+      const code = `kit-code-${dc}`;
+      zoho.grant(code, dc, [account.orgId], readScope);
+      const location = dc === "com" ? "us" : dc;
+      if (dc === "com") {
+        const before = zoho.requests.length;
+        for (const callback of [{ kind: "zoho" as const, location: "in", accountsServer: "https://accounts.zoho.com" }, { kind: "zoho" as const, location: "us", accountsServer: "https://accounts.zoho.in" }, { kind: "zoho" as const, location: "com", accountsServer: "https://accounts.zoho.com" }])
+          await assert.rejects(regionAdapter.oauth!.exchangeCode({ code, redirectUri: "https://research.local/cb", codeVerifier: "fixture-verifier", host: null, http: regionHttp, callback }), /another Zoho data centre/);
+        assert.equal(zoho.requests.length, before, "invalid callback regions fail before any token endpoint contact");
+      }
+      await regionAdapter.oauth!.exchangeCode({ code, redirectUri: "https://research.local/cb", codeVerifier: "fixture-verifier", host: null, http: regionHttp, callback: { kind: "zoho", location, accountsServer: `https://${ZOHO_DATA_CENTRES[dc].accounts}` } });
+      const z = await runAdapterContract(regionAdapter, { transport: zt, credentials: { access_token: token, scope: readScope }, maxPages: 50, sourceFile: join(process.cwd(), "lib/research/adapters/zoho.ts") });
+      assert.deepEqual(z.failures, [], dc);
+      note(`zoho.books.${dc}: ${z.checks.length} contract checks across all 20 datasets`);
+    }
   });
 
   await check("TZ02", "Tally connect and full collection preserves native nested allocations, identifiers and decimals", async () => {
@@ -245,10 +262,17 @@ try {
     }
     bridge.fault = "offline";
     const { run } = await enqueueRun(webDb, ALICE, { connectionId: tallyConn, dataset: "units", mode: "full" });
-    for (let i = 0; i < 4; i++) { await workOnce(W as any); await owner("update research.import_runs set next_attempt_at = now() where id = $1 and status = 'queued'", [run.id]); }
-    const off = await runOf(run.id);
-    assert.ok(off.issues.some((i: any) => i.code === "transient_retry"), "offline device → transient retry");
-    bridge.fault = null;
+    let off = await runOf(run.id);
+    try {
+      for (let i = 0; i < 20 && !off.issues.some((issue: any) => issue.code === "provider_retry_deferred" && issue.reason === "transient"); i++) {
+        await owner("update research.import_runs set next_attempt_at=now() where id=$1 and status='queued'", [run.id]);
+        await workOnce(W as any);
+        off = await runOf(run.id);
+      }
+      assert.equal(off.status, "queued");
+      assert.equal(off.lease_token, null);
+      assert.ok(off.issues.some((i: any) => i.code === "provider_retry_deferred" && i.reason === "transient"), "offline device → durable transient retry");
+    } finally { bridge.fault = null; }
     assert.equal((await finish(run.id)).status, "completed");
     assert.equal((await one("select last_complete_run_id from research.datasets where id = $1", [await dsId(tallyConn, "vouchers")])).last_complete_run_id, split.id);
     void complete;
@@ -340,6 +364,7 @@ try {
       const r = await collect(ALICE, zohoConn, d, "full", {}, { transport: zt, pageSize: 2 });
       assert.equal(r.status, "completed", `${d}: ${r.error} ${JSON.stringify(r.issues)}`);
     }
+    await assert.rejects(enqueueRun(webDb, ALICE, { connectionId: zohoConn, dataset: "customerpayments", mode: "range", since: "2025-05-01", until: "2025-06-01" }), /does not support date.range|does not support range/);
     const inv = await runOf((await one("select last_run_id from research.datasets where id = $1", [await dsId(zohoConn, "invoices")])).last_run_id);
     assert.equal(inv.pages, 3, "5 invoices at 2 per page");
     zoho.rateLimitNext = 3;
@@ -348,6 +373,31 @@ try {
     const daily = await collect(ALICE, zohoConn, "contacts", "full", {}, { transport: zt });
     zoho.dailyLimitNext = 0;
     assert.equal(daily.status, "interrupted");
+    // A two-hour provider wait on page two must preserve page one and free the lease.
+    const { run: delayed } = await enqueueRun(webDb, ALICE, { connectionId: zohoConn, dataset: "invoices", mode: "full" });
+    let limited = false;
+    const longWaitTransport: typeof zt = async (req, limits) => {
+      const u = new URL(req.url);
+      if (!limited && u.pathname === "/books/v3/invoices" && u.searchParams.get("page") === "2") {
+        limited = true; zoho.retryAfter = "7200"; zoho.rateLimitNext = 1;
+      }
+      return zt(req, limits);
+    };
+    const sleeps: number[] = [];
+    assert.equal((await workOnce({ ...W, transport: longWaitTransport, pageSize: 2, sleep: async (ms) => { sleeps.push(ms); } }))?.status, "queued");
+    zoho.retryAfter = "0";
+    const waiting = await runOf(delayed.id);
+    assert.equal(waiting.pages, 1);
+    assert.equal(waiting.lease_token, null);
+    assert.equal(waiting.lease_expires_at, null);
+    assert.ok(new Date(waiting.next_attempt_at).getTime() - Date.now() > 119 * 60_000);
+    assert.ok(sleeps.every((ms) => ms <= 1000), "only short request pacing may sleep; provider deferral releases the worker");
+    assert.equal(await workOnce({ ...W, transport: zt }), null, "deferred work is not reclaimed before due");
+    assert.equal((await finish(delayed.id, { transport: zt, pageSize: 2 })).status, "completed");
+    const resumed = await runOf(delayed.id);
+    assert.equal(resumed.pages, 3);
+    assert.equal(resumed.versions_created, 0, "resumption preserves existing content versions");
+    assert.deepEqual((await owner("select seq from research.import_checkpoints where run_id=$1 order by seq", [delayed.id])).rows.map((row) => row.seq), [1, 2, 3]);
     // Expired access token → refresh with the server-side research client; revoked refresh → authorization_required.
     const t = (await one("select 1 as x")); void t;
     for (const [k] of [...zoho.tokens.entries()].filter(([, v]) => v.orgs.includes(orgA.orgId) && v.dc === "in")) zoho.tokens.delete(k);
@@ -365,7 +415,7 @@ try {
     assert.equal(range.status, "completed");
     assert.equal(range.distinct_count, 3, "date_start/date_end subset (21, 23 and 31 May)");
     await assert.rejects(enqueueRun(webDb, ALICE, { connectionId: zohoConn, dataset: "invoices", mode: "incremental" }), /does not support incremental/);
-    note("all 20 Zoho datasets collected with page_context pagination; per-minute 429 retried; daily limit → interrupted; expired token refreshed; revoked → authorization_required; missing page_context → failed; date range returned the 3 invoices in range; incremental refused (not documented)");
+    note("all 20 Zoho datasets collected with declared pagination; Locations uses its documented unpaged response; per-minute 429 retried; two-hour wait releases the lease, retains page one and resumes without duplicate versions; daily limit → interrupted; expired token refreshed; revoked → authorization_required; missing page_context → failed; date range returned the 3 invoices in range; incremental refused (not documented)");
   });
 
   await check("TZ10", "Zoho partial vs detail records, edits and voids", async () => {
@@ -441,7 +491,8 @@ try {
   });
 
   await check("TZ13", "Research experiments E01–E10 (synthetic fixtures)", async () => {
-    // Detail records are required for Zoho allocations; collected in TZ10.
+    // Experiments use only their pinned completed full scans. Later per-record detail
+    // runs are not interchangeable with that full collection basis.
     for (const k of ["vouchers", "ledgers", "items", "batches", "bills"]) await collect(ALICE, tallyConn, k);
     const t = await tallyExperiments(db, ALICE, tallyConn);
     const z = await zohoExperiments(db, ALICE, zohoConn);
@@ -452,17 +503,26 @@ try {
     assert.deepEqual(by(t, "E02").evidence.table.find((r: any) => r.field === "alias").duplicates, ["SYN-CD-004"]);
     assert.ok(by(t, "E03").evidence.lotIdentified > 0 && by(t, "E03").evidence.unattributed > 0);
     assert.ok(by(t, "E03").evidence.purchaseCostCohorts.some((row: any) => row.sourcePurchaseRate && row.receivedQuantity));
-    assert.equal(by(t, "E05").status, "evidence_supported");
+    assert.equal(by(t, "E05").status, "insufficient_evidence", "an absent native bill or voucher allocation is unknown, not an observed zero");
+    const unknownBills = by(t, "E05").evidence.bills.filter((row: any) => row.status === "insufficient_evidence");
+    assert.ok(unknownBills.length > 0);
+    assert.ok(unknownBills.every((row: any) => row.fromVouchers === null || row.native === null));
     assert.ok(by(t, "E05").evidence.bills.some((row: any) => row.kind === "payable" && row.status === "match"));
     assert.equal(by(t, "E07").evidence.orders[0].order, "JW-ORD-01");
     assert.ok(by(t, "E08").evidence.counts.shopify >= 3 && by(t, "E08").evidence.counts.razorpay_payment >= 2);
     assert.ok(by(t, "E09").evidence.backdated.some((b: string) => b.startsWith("syn-vch-pur-003")));
-    assert.equal(by(t, "E10").status, "evidence_supported", JSON.stringify(by(t, "E10").evidence.unbalancedVouchers));
+    // TZ07 removed the salary voucher while this adversarial fixture deliberately
+    // retains the previous native closing balances. Pinned complete scans must expose it.
+    assert.equal(by(t, "E10").status, "discrepancy_found");
+    assert.deepEqual(by(t, "E10").evidence.unbalancedVouchers, []);
+    note("E10 closing discrepancies are intentional stale synthetic ledger input after salary-voucher deletion, not an assertion about live Tally behavior.");
+    assert.deepEqual(by(t, "E10").evidence.ledgers.filter((row: any) => row.status === "mismatch").map((row: any) => [row.ledger, row.reconstructed - row.native]).sort(), [["HDFC Bank (synthetic)", -60000], ["Salaries (aggregated)", 60000]]);
+    assert.equal(by(t, "E10").sourceEvidence.basis, "last_complete_run");
+    assert.ok(!by(t, "E10").sourceEvidence.datasets.find((dataset: any) => dataset.dataset === "vouchers").versions.some((version: any) => version.externalId === "syn-vch-jv-salary"), "deleted voucher is absent from the pinned complete scan");
     assert.equal(by(z, "E01").status, "insufficient_evidence");
     assert.deepEqual(by(z, "E02").evidence.table.find((r: any) => r.field === "sku").duplicates, ["DUP-IND-04"]);
-    assert.equal(by(z, "E05").status, "discrepancy_found");
-    assert.deepEqual(by(z, "E05").evidence.invoices.filter((i: any) => i.status === "mismatch").map((i: any) => i.invoice), ["INV-00005"]);
-    assert.deepEqual(by(z, "E05").evidence.supplierBills.map((row: any) => [row.nativeBalance, row.status]).sort(), [[5960, "match"], [6300, "match"]]);
+    assert.equal(by(z, "E02").status, "insufficient_evidence");
+    assert.equal(by(z, "E05").status, "insufficient_evidence");
     assert.equal(by(z, "E07").status, "insufficient_evidence");
     assert.equal(by(z, "E10").status, "insufficient_evidence");
     experimentEvidence = { synthetic: true, note: "Fixture results only; no live merchant experiment has been run.", tally: t, zoho: z };
@@ -495,6 +555,76 @@ try {
     assert.equal((await legitimate.status(taskId)).state, "queued");
     assert.equal((await legitimate.status(taskId)).state, "done");
     note("The cursor is checked against both the host business and the exact Bridge-owned task before any result can be read.");
+  });
+
+  await check("TZ17", "Zoho documented shapes, grant-preserving refresh, revocation and conservative ID masking", async () => {
+    const { maskPayload } = await import("../../lib/research/sensitive");
+    const adapter = getAdapter("zoho.books.in");
+    const sim = new ZohoBooksSim();
+    const account = new ZohoOrgSim("900000000001234", "SYNTHETIC protocol contract");
+    sim.addOrg("in", account);
+    sim.grant("auth", "in", [account.orgId], readScope);
+    const transport = zohoTransport(sim);
+    const http = createGuardedHttp(adapter.manifest, transport);
+    const token = await adapter.oauth!.exchangeCode({ code: "auth", host: null, redirectUri: "https://research.local/cb", codeVerifier: "fixture-verifier", callback: { kind: "zoho", location: "in", accountsServer: "https://accounts.zoho.in" }, http });
+    const ctx = { connection: { id: "fixture", tenantId: T1, externalAccountId: account.orgId, host: null }, credentials: token.credentials, http };
+    const req = (dataset: string) => ({ dataset, mode: "full" as const, cursor: null, pageSize: 1, positionKey: "fixture" });
+    const profile = await adapter.fetchPage(ctx, req("organization"));
+    assert.equal(profile.records[0].completeness, "detail");
+    const safeProfile = maskPayload(profile.records[0].payload, adapter.manifest.sensitivePaths, "", adapter.manifest.identifierSemantics) as any;
+    assert.match(safeProfile.contact_name, /masked/);
+    assert.match(safeProfile.tax_id_value, /masked/);
+    assert.equal(safeProfile.organization_id, account.orgId);
+    assert.equal((profile.records[0].payload as any).fiscal_year_start_month, "april");
+    assert.equal(sim.requests.at(-1)!.path, `/books/v3/organizations/${account.orgId}`);
+    assert.equal(sim.requests.at(-1)!.query, "", "profile binds organization in its documented path");
+    await assert.rejects(adapter.fetchRecord!(ctx, "organization", "900000000009999"), /must match the bound account/);
+    const mismatchedProfile = createGuardedHttp(adapter.manifest, async () => ({ status: 200, headers: {}, bytes: new TextEncoder().encode(JSON.stringify({ code: 0, organization: { ...account.profile, organization_id: "900000000009999" } })) }));
+    await assert.rejects(adapter.fetchPage({ ...ctx, http: mismatchedProfile }, req("organization")), /identity does not match/);
+    const locations = await adapter.fetchPage(ctx, req("locations"));
+    assert.equal(locations.records.length, 2, "documented unpaged list ignores requested page size");
+    assert.equal(locations.nextCursor, null);
+    const last = sim.requests.at(-1)!;
+    assert.deepEqual([...new URLSearchParams(last.query).keys()], ["organization_id"]);
+    assert.equal((await adapter.fetchPage(ctx, req("customerpayments"))).records.length, 1, "native customer_payments response key");
+    assert.equal((await adapter.fetchPage(ctx, req("vendorcredits"))).records.length, 1, "native vendorcredits response key");
+    sim.brokenPageContext = true;
+    for (const dataset of ["currencies", "contacts", "customerpayments", "vendorcredits"])
+      await assert.rejects(adapter.fetchPage(ctx, req(dataset)), /pagination could not be verified/, dataset);
+    sim.brokenPageContext = false;
+    const limited = (retryAfter: string) => createGuardedHttp(adapter.manifest, async () => ({ status: 429, headers: { "retry-after": retryAfter }, bytes: new TextEncoder().encode('{"code":44}') }));
+    for (const invalid of ["NaN", "-1", "Infinity", "not-a-date", ""])
+      await assert.rejects(adapter.fetchPage({ ...ctx, http: limited(invalid) }, req("contacts")), /invalid Retry-After/);
+    const future = new Date(Date.now() + 2 * 60 * 60_000).toUTCString();
+    await assert.rejects(adapter.fetchPage({ ...ctx, http: limited(future) }, req("contacts")), (error: any) => error.code === "rate_limited" && error.retryAfterMs > 119 * 60_000);
+    await assert.rejects(adapter.fetchPage({ ...ctx, http: limited("90000") }, req("contacts")), (error: any) => error.code === "rate_limited" && error.retryAfterMs === 90_000_000, "adapter preserves over-budget waits for the shared worker to fail closed");
+    const same = await adapter.refreshCredentials!(ctx);
+    assert.equal(same.credentials.refresh_token, token.credentials.refresh_token, "documented access refresh retains its proven refresh grant");
+    assert.equal(same.credentials.scope, readScope);
+    const rotating = (scope?: string) => createGuardedHttp(adapter.manifest, async (r, limits) => {
+      if (r.method === "POST" && new URL(r.url).pathname === "/oauth/v2/token") {
+        sim.tokens.set("new-access", { dc: "in", orgs: [account.orgId], scope: scope ?? "" });
+        return { status: 200, headers: { "content-type": "application/json" }, bytes: new TextEncoder().encode(JSON.stringify({ access_token: "new-access", refresh_token: "new-refresh", api_domain: "https://www.zohoapis.in", expires_in: 3600, ...(scope === undefined ? {} : { scope }) })) };
+      }
+      return transport(r, limits);
+    });
+    await assert.rejects(adapter.refreshCredentials!({ ...ctx, http: rotating() }), /verifiable granted scopes/);
+    await assert.rejects(adapter.refreshCredentials!({ ...ctx, http: rotating(`${readScope},ZohoBooks.invoices.CREATE`) }), /write access/);
+    assert.equal((await adapter.refreshCredentials!({ ...ctx, http: rotating(readScope) })).credentials.refresh_token, "new-refresh");
+    // Updated credentials must still authorize exactly the permanently bound organization.
+    const grant = [...sim.refresh.values()][0];
+    grant.orgs = [];
+    await assert.rejects(adapter.refreshCredentials!(ctx), /does not cover/);
+    grant.orgs = [account.orgId];
+    await adapter.revoke!(ctx);
+    await assert.rejects(adapter.validate(ctx), /authorization is invalid or expired/);
+    assert.equal(sim.refresh.size, 0);
+    assert.equal([...sim.tokens.values()].filter((g) => g === grant).length, 0, "revoked refresh grant invalidates all issued access tokens");
+    const number = "4111111111111111";
+    const masked = maskPayload({ invoice_id: number, unrelated_id: number, card_number: number, tax_id: number, account_number: number }, adapter.manifest.sensitivePaths, "", adapter.manifest.identifierSemantics) as any;
+    assert.equal(masked.invoice_id, number);
+    for (const field of ["unrelated_id", "card_number", "tax_id", "account_number"]) assert.match(masked[field], /masked/);
+    note("Official response keys and Locations shape modeled; missing paged termination refused; unchanged refresh grant retains verified proof, rotated grant needs new proof and same selected org; revoked grant removes its access tokens; sensitive names and undeclared IDs remain masked.");
   });
 
   await check("TZ16", "Bridge-owned SQL queue and authorized device transport", async () => {

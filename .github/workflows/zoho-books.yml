@@ -21,7 +21,8 @@ on:
       - 'package*.json'
       - '.github/workflows/zoho-books.yml'
   pull_request:
-    branches: [main]
+    # Provider review is stacked on the shared research foundation.
+    branches: [main, codex/integration-research-foundation, codex/research-integrated-candidate]
 permissions:
   contents: read
 # Only a newer commit on the same PR supersedes a run. Main/feature pushes and

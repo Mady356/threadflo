@@ -220,7 +220,7 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
         if (e instanceof AuthorizationRequired) throw new ResearchError("The provider rejected these credentials.", "authorization_required", 401);
         throw e;
       }
-      return W((tx) => storeConnection(tx, op.requested_by, op.tenant_id, adapter, identity, creds, host, keys));
+      return W(tx => storeConnection(tx, op.requested_by, op.tenant_id, adapter, identity, creds, host, keys));
     }
     case "oauth_connect": {
       if (!adapter.oauth || !sec.aux_ciphertext) throw new ResearchError("OAuth state is invalid, expired or already used", "invalid_state", 400);

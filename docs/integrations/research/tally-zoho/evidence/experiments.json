@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-11-27T21:26:53.185Z",
+  "ran_at": "2026-11-28T01:06:34.698Z",
   "synthetic": true,
   "note": "Fixture results only; no live merchant experiment has been run.",
   "tally": [
@@ -89,50 +89,285 @@
           {
             "item": "Kanjeevaram Saree Cream",
             "godown": "Damaged Goods",
-            "movement": 1
+            "movement": 1,
+            "status": "observed"
           },
           {
             "item": "Patola Saree (job work output)",
             "godown": "Main Location",
-            "movement": 2
+            "movement": 2,
+            "status": "observed"
           },
           {
             "item": "Raw Silk Fabric",
             "godown": "Karigar - Synthetic Weaver A",
-            "movement": 2
+            "movement": 2,
+            "status": "observed"
           },
           {
             "item": "Raw Silk Fabric",
             "godown": "Main Location",
-            "movement": 18
+            "movement": 18,
+            "status": "observed"
           },
           {
             "item": "Banarasi Silk Saree Red",
             "godown": "Main Location",
-            "movement": 1
+            "movement": 1,
+            "status": "observed"
           },
           {
             "item": "Cotton Dupatta Indigo",
             "godown": "Main Location",
-            "movement": 15
+            "movement": 15,
+            "status": "observed"
           },
           {
             "item": "Kanjeevaram Saree Cream",
             "godown": "Main Location",
-            "movement": -1
+            "movement": -1,
+            "status": "observed"
           },
           {
             "item": "Banarasi Silk Saree Green",
             "godown": "Main Location",
-            "movement": 5
+            "movement": 5,
+            "status": "observed"
           },
           {
             "item": "Banarasi Silk Saree Red",
             "godown": "Shop Floor",
-            "movement": 3
+            "movement": 3,
+            "status": "observed"
           }
         ],
         "excludedVouchers": 2
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "items",
+            "datasetId": "f906cd06-556b-47e6-b6d5-5fde0354e403",
+            "runId": "fc78045f-bbb2-44ed-92ac-421940a2ed5a",
+            "finishedAt": "2026-11-28T01:06:33.703Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "c9a66712-6605-48c6-bd5f-b8fb0ed9fd4f",
+                "externalId": "syn-item-bg",
+                "versionId": "69be4952-845f-447c-8207-007750414e09",
+                "observationId": "393",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "cc04c04a-fd5d-4968-ae8a-04588faf76a4",
+                "externalId": "syn-item-br",
+                "versionId": "48565a5f-fee1-4703-bfee-353744ce446c",
+                "observationId": "392",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "3883dabe-57d4-4f90-ab23-c8ad775db351",
+                "externalId": "syn-item-cd",
+                "versionId": "4f40ca26-4fa3-410a-9c6b-03e8cb82218b",
+                "observationId": "395",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0d62c4cb-8b58-446c-a7a6-c638bc78d667",
+                "externalId": "syn-item-dup",
+                "versionId": "6b6aeffe-e42b-4312-8319-3f2de63335d1",
+                "observationId": "396",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "394631a4-bcde-4796-a760-82f5055af516",
+                "externalId": "syn-item-kc",
+                "versionId": "0622d780-3d40-4398-a761-96bba7d14015",
+                "observationId": "394",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8a7de4a4-f476-47e1-a1ed-a2771272fb31",
+                "externalId": "syn-item-pt",
+                "versionId": "0d1421ce-12e2-4717-924a-b6577e91cd5f",
+                "observationId": "398",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "1145203d-20b9-4940-b20a-e9d608f3c254",
+                "externalId": "syn-item-silk",
+                "versionId": "bbad1895-f1df-4c6e-a108-3021e32a97e3",
+                "observationId": "397",
+                "completeness": "detail"
+              }
+            ]
+          },
+          {
+            "dataset": "vouchers",
+            "datasetId": "d304aedd-c988-4ac6-9a3b-5281437105f6",
+            "runId": "be477f19-cd24-4bf5-a78b-3a743c32aefa",
+            "finishedAt": "2026-11-28T01:06:33.648Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "180256f9-573f-46b4-86ac-3f08c0bddeb4",
+                "externalId": "syn-vch-cn-001",
+                "versionId": "e4b9318f-7f26-48da-a69d-8fb22c6aa184",
+                "observationId": "356",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "f470b4cf-c258-4dd8-9bc2-86e8736f8f46",
+                "externalId": "syn-vch-jv-courier",
+                "versionId": "18ab5b09-09ad-42b4-b751-7e036f40a058",
+                "observationId": "363",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7dab47da-dc7e-4d28-bbe8-aa55b98f6773",
+                "externalId": "syn-vch-jv-jobwork",
+                "versionId": "3125195c-b267-4634-86bf-38292d288892",
+                "observationId": "359",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c75873cc-23b6-4734-87ac-7aecdc593aa1",
+                "externalId": "syn-vch-jv-meta",
+                "versionId": "3e2c1807-af48-471c-8389-3128c6b98e14",
+                "observationId": "364",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "da1f027b-a1dd-4d70-a8f0-13e453dc25de",
+                "externalId": "syn-vch-jv-pack",
+                "versionId": "48b5b443-00b6-4916-be45-1fb183ca7266",
+                "observationId": "362",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9c8356a2-4093-46d0-97e4-714e4dbb5fb0",
+                "externalId": "syn-vch-jv-rent",
+                "versionId": "ad09a9a1-7926-49bc-ab97-2ad0343e0016",
+                "observationId": "361",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9785bf54-e02c-4918-b844-5e0a681f3874",
+                "externalId": "syn-vch-jv-settle",
+                "versionId": "21bb1bc7-f200-47fb-9150-04eba57b8257",
+                "observationId": "354",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "2258ff8a-209c-4d6f-84d8-23579b240d65",
+                "externalId": "syn-vch-mi-001",
+                "versionId": "c7df337d-f0e1-474c-94bc-b6c940f15cbb",
+                "observationId": "358",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0c5835e7-b436-4f9c-83c9-e1340123d966",
+                "externalId": "syn-vch-mo-001",
+                "versionId": "c73c9bce-5016-4520-b01e-2d5d190f0458",
+                "observationId": "357",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f5db242-ebd2-4db5-9d3e-b50f34437254",
+                "externalId": "syn-vch-os-1001",
+                "versionId": "95818f22-cb4a-4e98-8751-5a6db31171ac",
+                "observationId": "346",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f8429ba-6844-44a4-9256-1743f8b79855",
+                "externalId": "syn-vch-os-1002",
+                "versionId": "ceecc1d8-d110-4c5b-8ab4-5db60b9ffdeb",
+                "observationId": "347",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4b7b977a-5941-4a1c-a7a1-254267d34732",
+                "externalId": "syn-vch-os-1004",
+                "versionId": "23ff5187-c547-415e-9dcf-6da5a93f6ed9",
+                "observationId": "349",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "cdb56579-7f87-4357-9f29-288665a6c53e",
+                "externalId": "syn-vch-pay-001",
+                "versionId": "1c025cce-a8f8-4689-b514-599c82188270",
+                "observationId": "355",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "833d3be8-00ed-4d83-96f1-4e7a8e9a0bb6",
+                "externalId": "syn-vch-pur-001",
+                "versionId": "cb1acb2d-add3-481a-a45f-808beafd6155",
+                "observationId": "344",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7a65d0b1-3fb9-4bab-874a-bccf1fce6ea9",
+                "externalId": "syn-vch-pur-002",
+                "versionId": "b7d86b4d-7a7e-412f-b4a3-751efd1a4d4a",
+                "observationId": "345",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "48951566-f8b0-4117-af92-f06937e25be9",
+                "externalId": "syn-vch-pur-003",
+                "versionId": "1ad6d676-7bd5-4e32-8bb5-d855eaf304fa",
+                "observationId": "365",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "70c5b63e-5776-4ce5-a818-af659dcf7d04",
+                "externalId": "syn-vch-rct-001",
+                "versionId": "db3478e6-455c-4026-96a1-53f7b285620e",
+                "observationId": "352",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "5a34576d-c508-4505-88f4-5acdda4c0d67",
+                "externalId": "syn-vch-rct-002",
+                "versionId": "52e7f552-5ee2-4ee2-976a-2ed69f171c1e",
+                "observationId": "353",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "e7f466e1-d731-4bd0-9986-42f13be392fa",
+                "externalId": "syn-vch-s-0003",
+                "versionId": "c825e1a6-0f98-46b4-a315-4cf7663411de",
+                "observationId": "348",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "3ca19e7f-228b-46ce-8cee-d4a82145da29",
+                "externalId": "syn-vch-s-0005",
+                "versionId": "7c55fed6-3426-4dd3-a2d6-51720549d957",
+                "observationId": "350",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c61ca561-d7b8-4b66-82ad-f4bf945653c2",
+                "externalId": "syn-vch-s-0006",
+                "versionId": "5874d6d8-880e-4869-8d75-088f37a560fc",
+                "observationId": "351",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a2b61640-7eb3-468e-9474-0ab95b6f458f",
+                "externalId": "syn-vch-sj-001",
+                "versionId": "95c69670-2e9e-41bb-b9d1-69b08b74ba06",
+                "observationId": "360",
+                "completeness": "detail"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -180,6 +415,69 @@
             "native": "no native barcode field in the fetched methods"
           }
         ]
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "items",
+            "datasetId": "f906cd06-556b-47e6-b6d5-5fde0354e403",
+            "runId": "fc78045f-bbb2-44ed-92ac-421940a2ed5a",
+            "finishedAt": "2026-11-28T01:06:33.703Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "c9a66712-6605-48c6-bd5f-b8fb0ed9fd4f",
+                "externalId": "syn-item-bg",
+                "versionId": "69be4952-845f-447c-8207-007750414e09",
+                "observationId": "393",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "cc04c04a-fd5d-4968-ae8a-04588faf76a4",
+                "externalId": "syn-item-br",
+                "versionId": "48565a5f-fee1-4703-bfee-353744ce446c",
+                "observationId": "392",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "3883dabe-57d4-4f90-ab23-c8ad775db351",
+                "externalId": "syn-item-cd",
+                "versionId": "4f40ca26-4fa3-410a-9c6b-03e8cb82218b",
+                "observationId": "395",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0d62c4cb-8b58-446c-a7a6-c638bc78d667",
+                "externalId": "syn-item-dup",
+                "versionId": "6b6aeffe-e42b-4312-8319-3f2de63335d1",
+                "observationId": "396",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "394631a4-bcde-4796-a760-82f5055af516",
+                "externalId": "syn-item-kc",
+                "versionId": "0622d780-3d40-4398-a761-96bba7d14015",
+                "observationId": "394",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8a7de4a4-f476-47e1-a1ed-a2771272fb31",
+                "externalId": "syn-item-pt",
+                "versionId": "0d1421ce-12e2-4717-924a-b6577e91cd5f",
+                "observationId": "398",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "1145203d-20b9-4940-b20a-e9d608f3c254",
+                "externalId": "syn-item-silk",
+                "versionId": "bbad1895-f1df-4c6e-a108-3021e32a97e3",
+                "observationId": "397",
+                "completeness": "detail"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -197,6 +495,7 @@
             "godown": "Main Location",
             "batch": "SW1/INV/0091",
             "qty": 4,
+            "status": "observed",
             "provenance": "source lot: one matching purchase batch",
             "candidateVouchers": [
               "syn-vch-pur-001"
@@ -207,6 +506,7 @@
             "godown": "Main Location",
             "batch": "SW1/INV/0088",
             "qty": 2,
+            "status": "observed",
             "provenance": "source lot: one matching purchase batch",
             "candidateVouchers": [
               "syn-vch-pur-003"
@@ -217,6 +517,7 @@
             "godown": "Main Location",
             "batch": "Primary Batch",
             "qty": 7,
+            "status": "observed",
             "provenance": "unattributed batch",
             "candidateVouchers": []
           },
@@ -225,6 +526,7 @@
             "godown": "Shop Floor",
             "batch": "Primary Batch",
             "qty": 3,
+            "status": "observed",
             "provenance": "unattributed batch",
             "candidateVouchers": []
           },
@@ -233,6 +535,7 @@
             "godown": "Main Location",
             "batch": "SW1/INV/0091",
             "qty": 6,
+            "status": "observed",
             "provenance": "source lot: one matching purchase batch",
             "candidateVouchers": [
               "syn-vch-pur-001"
@@ -243,6 +546,7 @@
             "godown": "Main Location",
             "batch": "Primary Batch",
             "qty": 5,
+            "status": "observed",
             "provenance": "unattributed batch",
             "candidateVouchers": []
           },
@@ -251,6 +555,7 @@
             "godown": "Main Location",
             "batch": "SW2-77",
             "qty": 20,
+            "status": "observed",
             "provenance": "source lot: one matching purchase batch",
             "candidateVouchers": [
               "syn-vch-pur-002"
@@ -261,6 +566,7 @@
             "godown": "Main Location",
             "batch": "Primary Batch",
             "qty": 25,
+            "status": "observed",
             "provenance": "unattributed batch",
             "candidateVouchers": []
           },
@@ -269,6 +575,7 @@
             "godown": "Main Location",
             "batch": "Primary Batch",
             "qty": 3,
+            "status": "observed",
             "provenance": "unattributed batch",
             "candidateVouchers": []
           },
@@ -277,6 +584,7 @@
             "godown": "Damaged Goods",
             "batch": "Primary Batch",
             "qty": 1,
+            "status": "observed",
             "provenance": "unattributed batch",
             "candidateVouchers": []
           },
@@ -285,6 +593,7 @@
             "godown": "Main Location",
             "batch": "JW-ORD-01",
             "qty": 2,
+            "status": "observed",
             "provenance": "unattributed batch",
             "candidateVouchers": []
           },
@@ -293,6 +602,7 @@
             "godown": "Main Location",
             "batch": "SW2-77",
             "qty": 18,
+            "status": "observed",
             "provenance": "source lot: one matching purchase batch",
             "candidateVouchers": [
               "syn-vch-pur-002"
@@ -303,6 +613,7 @@
             "godown": "Karigar - Synthetic Weaver A",
             "batch": "SW2-77",
             "qty": 2,
+            "status": "observed",
             "provenance": "source lot: one matching purchase batch",
             "candidateVouchers": [
               "syn-vch-pur-002"
@@ -313,6 +624,7 @@
             "godown": "Main Location",
             "batch": "Primary Batch",
             "qty": 40,
+            "status": "observed",
             "provenance": "unattributed batch",
             "candidateVouchers": []
           }
@@ -420,6 +732,339 @@
             "allocatedLineAmount": "-3100.00"
           }
         ]
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "batches",
+            "datasetId": "c96a091e-224d-4de7-81ee-bbea886dd5b5",
+            "runId": "a4b85d6f-ee40-4469-bbb0-7ec2c43047eb",
+            "finishedAt": "2026-11-28T01:06:33.858Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "3679c809-823b-4c9a-bf5c-ea25c8237e2f",
+                "externalId": "syn-item-bg:BATCH:be007fada6f834d8b78b884fd14b42f4ebba8b1eb96bfa272109274eddb7b2d6",
+                "versionId": "406a403f-0d38-4f14-b657-a499bd2286a2",
+                "observationId": "400",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "370d07d5-78f1-48e2-a503-18a64bd3e537",
+                "externalId": "syn-item-bg:BATCH:cf751b2ba7031979b309a9c3c84158b514eb82fdf7e611b2c3b8b103438deb72",
+                "versionId": "9537115b-8de8-47c9-bc33-59d653e88c1d",
+                "observationId": "401",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "35331443-05ee-439c-89e5-ed1cd1286a50",
+                "externalId": "syn-item-bg:BATCH:e25955d769bed47f981cfbdfcd56218f3927180f008967f54b571d3b2d621648",
+                "versionId": "1d197823-2345-4ab8-aace-2ab6f74f61e0",
+                "observationId": "399",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "975beb2d-b471-4b4a-abcb-8997685a8570",
+                "externalId": "syn-item-br:BATCH:ba41e89001b345953f839e0a21f713e8caf873e4ec803061f502628e0fdefe9a",
+                "versionId": "d725fc2f-026f-4bc5-ac67-5b7f49baddd4",
+                "observationId": "404",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "6182170a-9f43-489a-be26-a6cc58cd40eb",
+                "externalId": "syn-item-br:BATCH:be007fada6f834d8b78b884fd14b42f4ebba8b1eb96bfa272109274eddb7b2d6",
+                "versionId": "a97472d0-e12c-47fb-9d74-6b7dd25e2981",
+                "observationId": "403",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "65d9dfaf-5d85-4418-a4b3-684436560997",
+                "externalId": "syn-item-br:BATCH:e25955d769bed47f981cfbdfcd56218f3927180f008967f54b571d3b2d621648",
+                "versionId": "e74a4082-ed23-47d8-be3b-844e75bb8208",
+                "observationId": "402",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "ddeca536-8843-4679-894a-8c637ba98447",
+                "externalId": "syn-item-cd:BATCH:474fcb29d307912803a71333dc7f30b9021d2fe095725165795a2e54b9e81e12",
+                "versionId": "e675c885-114c-437c-a7aa-758229060ec7",
+                "observationId": "406",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "75cb4236-4f6f-48a9-bac4-d41564ee2c06",
+                "externalId": "syn-item-cd:BATCH:e25955d769bed47f981cfbdfcd56218f3927180f008967f54b571d3b2d621648",
+                "versionId": "eca4e1d3-b416-4611-9d35-7cabf2907012",
+                "observationId": "405",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "51cab841-d014-4767-9c65-348ddef1c88c",
+                "externalId": "syn-item-kc:BATCH:e25955d769bed47f981cfbdfcd56218f3927180f008967f54b571d3b2d621648",
+                "versionId": "6e34b64c-976f-46b9-8679-306dd1adcbff",
+                "observationId": "407",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7f409c41-bce9-476f-bd07-a8a726d4d925",
+                "externalId": "syn-item-kc:BATCH:f2921210d555ac1f75bbdab19e9b7a764e817ef2eafc85136762a6c557d2d389",
+                "versionId": "8d1c3b1c-39b4-4037-8f4c-b77791d9665a",
+                "observationId": "408",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "b268c701-2d49-4b50-8daa-495f93c4fe36",
+                "externalId": "syn-item-pt:BATCH:55a934999677cd30e6aa19dfcfac8cee3597fc2c759ad9c10f4fc5809cbed198",
+                "versionId": "cc056b4d-422f-4b46-bd96-a28cb593f588",
+                "observationId": "409",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "368fbe1e-4cb1-4884-bba2-91381a0ee7ee",
+                "externalId": "syn-item-silk:BATCH:474fcb29d307912803a71333dc7f30b9021d2fe095725165795a2e54b9e81e12",
+                "versionId": "d4d68eb4-6c1c-4de1-a04b-2228f0a299d6",
+                "observationId": "411",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "93598bd3-5c3c-48f3-8d09-cef5b42379fd",
+                "externalId": "syn-item-silk:BATCH:9c3fb9d8fa26f0aa3c5a4c9776814bd2398804b7f2f03125e8ae78b515628a37",
+                "versionId": "ff19d9ad-7fe4-4041-aa8d-69915d79a162",
+                "observationId": "412",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "fc063eb9-7251-4591-b7b4-7568b94dd13e",
+                "externalId": "syn-item-silk:BATCH:e25955d769bed47f981cfbdfcd56218f3927180f008967f54b571d3b2d621648",
+                "versionId": "08df4af3-8778-4506-b9ed-c235619141ca",
+                "observationId": "410",
+                "completeness": "detail"
+              }
+            ]
+          },
+          {
+            "dataset": "vouchers",
+            "datasetId": "d304aedd-c988-4ac6-9a3b-5281437105f6",
+            "runId": "be477f19-cd24-4bf5-a78b-3a743c32aefa",
+            "finishedAt": "2026-11-28T01:06:33.648Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "180256f9-573f-46b4-86ac-3f08c0bddeb4",
+                "externalId": "syn-vch-cn-001",
+                "versionId": "e4b9318f-7f26-48da-a69d-8fb22c6aa184",
+                "observationId": "356",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "f470b4cf-c258-4dd8-9bc2-86e8736f8f46",
+                "externalId": "syn-vch-jv-courier",
+                "versionId": "18ab5b09-09ad-42b4-b751-7e036f40a058",
+                "observationId": "363",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7dab47da-dc7e-4d28-bbe8-aa55b98f6773",
+                "externalId": "syn-vch-jv-jobwork",
+                "versionId": "3125195c-b267-4634-86bf-38292d288892",
+                "observationId": "359",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c75873cc-23b6-4734-87ac-7aecdc593aa1",
+                "externalId": "syn-vch-jv-meta",
+                "versionId": "3e2c1807-af48-471c-8389-3128c6b98e14",
+                "observationId": "364",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "da1f027b-a1dd-4d70-a8f0-13e453dc25de",
+                "externalId": "syn-vch-jv-pack",
+                "versionId": "48b5b443-00b6-4916-be45-1fb183ca7266",
+                "observationId": "362",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9c8356a2-4093-46d0-97e4-714e4dbb5fb0",
+                "externalId": "syn-vch-jv-rent",
+                "versionId": "ad09a9a1-7926-49bc-ab97-2ad0343e0016",
+                "observationId": "361",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9785bf54-e02c-4918-b844-5e0a681f3874",
+                "externalId": "syn-vch-jv-settle",
+                "versionId": "21bb1bc7-f200-47fb-9150-04eba57b8257",
+                "observationId": "354",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "2258ff8a-209c-4d6f-84d8-23579b240d65",
+                "externalId": "syn-vch-mi-001",
+                "versionId": "c7df337d-f0e1-474c-94bc-b6c940f15cbb",
+                "observationId": "358",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0c5835e7-b436-4f9c-83c9-e1340123d966",
+                "externalId": "syn-vch-mo-001",
+                "versionId": "c73c9bce-5016-4520-b01e-2d5d190f0458",
+                "observationId": "357",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f5db242-ebd2-4db5-9d3e-b50f34437254",
+                "externalId": "syn-vch-os-1001",
+                "versionId": "95818f22-cb4a-4e98-8751-5a6db31171ac",
+                "observationId": "346",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f8429ba-6844-44a4-9256-1743f8b79855",
+                "externalId": "syn-vch-os-1002",
+                "versionId": "ceecc1d8-d110-4c5b-8ab4-5db60b9ffdeb",
+                "observationId": "347",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4b7b977a-5941-4a1c-a7a1-254267d34732",
+                "externalId": "syn-vch-os-1004",
+                "versionId": "23ff5187-c547-415e-9dcf-6da5a93f6ed9",
+                "observationId": "349",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "cdb56579-7f87-4357-9f29-288665a6c53e",
+                "externalId": "syn-vch-pay-001",
+                "versionId": "1c025cce-a8f8-4689-b514-599c82188270",
+                "observationId": "355",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "833d3be8-00ed-4d83-96f1-4e7a8e9a0bb6",
+                "externalId": "syn-vch-pur-001",
+                "versionId": "cb1acb2d-add3-481a-a45f-808beafd6155",
+                "observationId": "344",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7a65d0b1-3fb9-4bab-874a-bccf1fce6ea9",
+                "externalId": "syn-vch-pur-002",
+                "versionId": "b7d86b4d-7a7e-412f-b4a3-751efd1a4d4a",
+                "observationId": "345",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "48951566-f8b0-4117-af92-f06937e25be9",
+                "externalId": "syn-vch-pur-003",
+                "versionId": "1ad6d676-7bd5-4e32-8bb5-d855eaf304fa",
+                "observationId": "365",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "70c5b63e-5776-4ce5-a818-af659dcf7d04",
+                "externalId": "syn-vch-rct-001",
+                "versionId": "db3478e6-455c-4026-96a1-53f7b285620e",
+                "observationId": "352",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "5a34576d-c508-4505-88f4-5acdda4c0d67",
+                "externalId": "syn-vch-rct-002",
+                "versionId": "52e7f552-5ee2-4ee2-976a-2ed69f171c1e",
+                "observationId": "353",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "e7f466e1-d731-4bd0-9986-42f13be392fa",
+                "externalId": "syn-vch-s-0003",
+                "versionId": "c825e1a6-0f98-46b4-a315-4cf7663411de",
+                "observationId": "348",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "3ca19e7f-228b-46ce-8cee-d4a82145da29",
+                "externalId": "syn-vch-s-0005",
+                "versionId": "7c55fed6-3426-4dd3-a2d6-51720549d957",
+                "observationId": "350",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c61ca561-d7b8-4b66-82ad-f4bf945653c2",
+                "externalId": "syn-vch-s-0006",
+                "versionId": "5874d6d8-880e-4869-8d75-088f37a560fc",
+                "observationId": "351",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a2b61640-7eb3-468e-9474-0ab95b6f458f",
+                "externalId": "syn-vch-sj-001",
+                "versionId": "95c69670-2e9e-41bb-b9d1-69b08b74ba06",
+                "observationId": "360",
+                "completeness": "detail"
+              }
+            ]
+          },
+          {
+            "dataset": "items",
+            "datasetId": "f906cd06-556b-47e6-b6d5-5fde0354e403",
+            "runId": "fc78045f-bbb2-44ed-92ac-421940a2ed5a",
+            "finishedAt": "2026-11-28T01:06:33.703Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "c9a66712-6605-48c6-bd5f-b8fb0ed9fd4f",
+                "externalId": "syn-item-bg",
+                "versionId": "69be4952-845f-447c-8207-007750414e09",
+                "observationId": "393",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "cc04c04a-fd5d-4968-ae8a-04588faf76a4",
+                "externalId": "syn-item-br",
+                "versionId": "48565a5f-fee1-4703-bfee-353744ce446c",
+                "observationId": "392",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "3883dabe-57d4-4f90-ab23-c8ad775db351",
+                "externalId": "syn-item-cd",
+                "versionId": "4f40ca26-4fa3-410a-9c6b-03e8cb82218b",
+                "observationId": "395",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0d62c4cb-8b58-446c-a7a6-c638bc78d667",
+                "externalId": "syn-item-dup",
+                "versionId": "6b6aeffe-e42b-4312-8319-3f2de63335d1",
+                "observationId": "396",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "394631a4-bcde-4796-a760-82f5055af516",
+                "externalId": "syn-item-kc",
+                "versionId": "0622d780-3d40-4398-a761-96bba7d14015",
+                "observationId": "394",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8a7de4a4-f476-47e1-a1ed-a2771272fb31",
+                "externalId": "syn-item-pt",
+                "versionId": "0d1421ce-12e2-4717-924a-b6577e91cd5f",
+                "observationId": "398",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "1145203d-20b9-4940-b20a-e9d608f3c254",
+                "externalId": "syn-item-silk",
+                "versionId": "bbad1895-f1df-4c6e-a108-3021e32a97e3",
+                "observationId": "397",
+                "completeness": "detail"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -435,14 +1080,211 @@
         "withGstin": 3,
         "withPhone": 6,
         "renamedSinceFirstSeen": 0
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "ledgers",
+            "datasetId": "0e1cdfae-b927-4ae4-b2ad-b46282a5ace6",
+            "runId": "788f502d-81f8-4f9c-a8b2-754278d4e978",
+            "finishedAt": "2026-11-28T01:06:33.676Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "99e78d5b-8734-4860-bec9-7bbb7d4d88d3",
+                "externalId": "syn-led-capital",
+                "versionId": "470c95d1-ea79-4a87-a3b5-c93bcb5e1125",
+                "observationId": "378",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "6b31fcff-9932-42de-a0b6-08539b49bc8e",
+                "externalId": "syn-led-cash",
+                "versionId": "11934c3c-0d7a-4327-9009-b0d3758bcdf8",
+                "observationId": "377",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a456a361-d73b-44fc-bb0e-96a0d4449f1d",
+                "externalId": "syn-led-courier",
+                "versionId": "493e78a3-7e27-46da-b4df-85252f7fac39",
+                "observationId": "381",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "22b44c74-2725-4609-b3dc-22a254c19eac",
+                "externalId": "syn-led-cust-1",
+                "versionId": "303f7a77-26e0-45eb-85ce-af787b9d0e9e",
+                "observationId": "366",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "12c8fd73-4e2f-45a1-8c63-df679a109b94",
+                "externalId": "syn-led-cust-2",
+                "versionId": "d31098d3-1188-42d6-9fca-19820f69bc30",
+                "observationId": "367",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a1e6a5d9-864e-4ac0-891e-c75a29f038b4",
+                "externalId": "syn-led-cust-3",
+                "versionId": "002944b5-b494-42c3-9250-d24203f12d2c",
+                "observationId": "368",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "b0761e21-f72a-4175-9548-ef47958e22ca",
+                "externalId": "syn-led-cust-4",
+                "versionId": "26ea329c-8994-497a-aeef-3a62606b1b78",
+                "observationId": "369",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "db47e66b-e3e3-4e1b-9abf-9f7cf98ecaea",
+                "externalId": "syn-led-cust-5",
+                "versionId": "013ca738-e0ac-41f6-9c0e-3d685ccddfda",
+                "observationId": "370",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a6d1a002-dedf-4989-9a3b-d252b26c19f4",
+                "externalId": "syn-led-cust-6",
+                "versionId": "e6a1dcb1-74ad-494d-9843-ddd656ca9c1c",
+                "observationId": "371",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "6938595a-a49d-40ae-96b1-c6ac2a951969",
+                "externalId": "syn-led-discount",
+                "versionId": "3b995b67-1874-40da-9792-d5412270da33",
+                "observationId": "391",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "2ed73dda-fcba-4b6c-afb0-0ab30b5bb473",
+                "externalId": "syn-led-freight",
+                "versionId": "f3e1063e-b320-4b2c-b85d-a97cf6119445",
+                "observationId": "386",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "6b0e8dc8-b3f7-4764-93f8-395a2223a38a",
+                "externalId": "syn-led-hdfc",
+                "versionId": "80475c2e-6fcc-4dcc-916b-b015df8a300d",
+                "observationId": "375",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "09f17343-748a-4b2c-84c0-8e68745930fa",
+                "externalId": "syn-led-igst-in",
+                "versionId": "695dfb49-fac5-42b5-a735-b1d622e94e95",
+                "observationId": "390",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4eb22104-7b96-4a50-847d-85a98f4063c4",
+                "externalId": "syn-led-igst-out",
+                "versionId": "b9e9d841-871c-4881-867c-ea1132b204b5",
+                "observationId": "389",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4de2868d-9166-49b5-a1ff-ce5fc147d137",
+                "externalId": "syn-led-jobwork",
+                "versionId": "37b5ec6b-b6f4-4811-9134-8c5f785a7270",
+                "observationId": "384",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "b187bea5-4e92-41ae-8c8c-5e3e8c413709",
+                "externalId": "syn-led-meta",
+                "versionId": "f42add88-fd10-4be1-8a69-525c69acea57",
+                "observationId": "382",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "e70324c7-0479-40d9-8b6b-2bf982e52587",
+                "externalId": "syn-led-packaging",
+                "versionId": "59cbf557-93fd-4877-8015-a629a365ecb8",
+                "observationId": "380",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "ea1c6835-3a9e-4482-9d63-cef4a21ec843",
+                "externalId": "syn-led-purchase",
+                "versionId": "89ca7e61-ce0d-4b2f-a7da-d8b37ef3091e",
+                "observationId": "388",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7213e258-7d4e-4583-8b48-47b2694b98a6",
+                "externalId": "syn-led-rent",
+                "versionId": "b7fdaf30-b905-4c00-9334-c6dc36b53a3d",
+                "observationId": "379",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a5244d22-db6d-4472-a6c4-942439da8d30",
+                "externalId": "syn-led-rzp-clearing",
+                "versionId": "956af4d8-6c0f-450f-95fb-ff1968515149",
+                "observationId": "376",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c96c9a9b-971e-4033-9c07-3a0986f3913a",
+                "externalId": "syn-led-rzp-fee",
+                "versionId": "39387796-61a3-43fd-8ac9-f08a36561b50",
+                "observationId": "383",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4a91340e-8203-4967-a48e-1e8dce8bf076",
+                "externalId": "syn-led-salary",
+                "versionId": "f59595f3-1f31-41df-a65b-250cd8bc2fd2",
+                "observationId": "385",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "34bc881d-6d69-4a2f-a312-92785ce585f8",
+                "externalId": "syn-led-sales",
+                "versionId": "3f983556-7dd9-4b01-a19b-020a442d8b11",
+                "observationId": "387",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "ba968fe2-87c0-40d7-b2aa-529f891bd26e",
+                "externalId": "syn-led-sup-1",
+                "versionId": "96bb525f-a55c-4f4d-8cc2-ffa19e2cb50a",
+                "observationId": "372",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0cfeff3f-393e-47f1-9381-0c5ab3e92f83",
+                "externalId": "syn-led-sup-2",
+                "versionId": "7ff14a8e-9475-4878-a570-e1d436a5f596",
+                "observationId": "373",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "bd98158f-ab8a-4575-ba97-6bc34762bf26",
+                "externalId": "syn-led-sup-3",
+                "versionId": "a948d1d7-00b9-4a79-9d9e-fc23d94f72db",
+                "observationId": "374",
+                "completeness": "detail"
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "id": "E05",
       "title": "Invoices, allocations, credit notes, outstanding",
       "provider": "tally",
-      "status": "evidence_supported",
+      "status": "insufficient_evidence",
       "reasons": [
+        "Native bill or voucher allocation balances are missing or nonfinite",
         "Invoice recognition (sales bill), collection (receipt Agst Ref), gateway deduction (fee ledger) and bank settlement (journal to bank) are separate vouchers."
       ],
       "evidence": {
@@ -468,8 +1310,8 @@
             "bill": "OS-1001",
             "kind": "receivable",
             "fromVouchers": 0,
-            "native": 0,
-            "status": "match"
+            "native": null,
+            "status": "insufficient_evidence"
           },
           {
             "party": "Synthetic Customer 2",
@@ -531,6 +1373,423 @@
             ]
           }
         ]
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "ledgers",
+            "datasetId": "0e1cdfae-b927-4ae4-b2ad-b46282a5ace6",
+            "runId": "788f502d-81f8-4f9c-a8b2-754278d4e978",
+            "finishedAt": "2026-11-28T01:06:33.676Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "99e78d5b-8734-4860-bec9-7bbb7d4d88d3",
+                "externalId": "syn-led-capital",
+                "versionId": "470c95d1-ea79-4a87-a3b5-c93bcb5e1125",
+                "observationId": "378",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "6b31fcff-9932-42de-a0b6-08539b49bc8e",
+                "externalId": "syn-led-cash",
+                "versionId": "11934c3c-0d7a-4327-9009-b0d3758bcdf8",
+                "observationId": "377",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a456a361-d73b-44fc-bb0e-96a0d4449f1d",
+                "externalId": "syn-led-courier",
+                "versionId": "493e78a3-7e27-46da-b4df-85252f7fac39",
+                "observationId": "381",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "22b44c74-2725-4609-b3dc-22a254c19eac",
+                "externalId": "syn-led-cust-1",
+                "versionId": "303f7a77-26e0-45eb-85ce-af787b9d0e9e",
+                "observationId": "366",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "12c8fd73-4e2f-45a1-8c63-df679a109b94",
+                "externalId": "syn-led-cust-2",
+                "versionId": "d31098d3-1188-42d6-9fca-19820f69bc30",
+                "observationId": "367",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a1e6a5d9-864e-4ac0-891e-c75a29f038b4",
+                "externalId": "syn-led-cust-3",
+                "versionId": "002944b5-b494-42c3-9250-d24203f12d2c",
+                "observationId": "368",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "b0761e21-f72a-4175-9548-ef47958e22ca",
+                "externalId": "syn-led-cust-4",
+                "versionId": "26ea329c-8994-497a-aeef-3a62606b1b78",
+                "observationId": "369",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "db47e66b-e3e3-4e1b-9abf-9f7cf98ecaea",
+                "externalId": "syn-led-cust-5",
+                "versionId": "013ca738-e0ac-41f6-9c0e-3d685ccddfda",
+                "observationId": "370",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a6d1a002-dedf-4989-9a3b-d252b26c19f4",
+                "externalId": "syn-led-cust-6",
+                "versionId": "e6a1dcb1-74ad-494d-9843-ddd656ca9c1c",
+                "observationId": "371",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "6938595a-a49d-40ae-96b1-c6ac2a951969",
+                "externalId": "syn-led-discount",
+                "versionId": "3b995b67-1874-40da-9792-d5412270da33",
+                "observationId": "391",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "2ed73dda-fcba-4b6c-afb0-0ab30b5bb473",
+                "externalId": "syn-led-freight",
+                "versionId": "f3e1063e-b320-4b2c-b85d-a97cf6119445",
+                "observationId": "386",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "6b0e8dc8-b3f7-4764-93f8-395a2223a38a",
+                "externalId": "syn-led-hdfc",
+                "versionId": "80475c2e-6fcc-4dcc-916b-b015df8a300d",
+                "observationId": "375",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "09f17343-748a-4b2c-84c0-8e68745930fa",
+                "externalId": "syn-led-igst-in",
+                "versionId": "695dfb49-fac5-42b5-a735-b1d622e94e95",
+                "observationId": "390",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4eb22104-7b96-4a50-847d-85a98f4063c4",
+                "externalId": "syn-led-igst-out",
+                "versionId": "b9e9d841-871c-4881-867c-ea1132b204b5",
+                "observationId": "389",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4de2868d-9166-49b5-a1ff-ce5fc147d137",
+                "externalId": "syn-led-jobwork",
+                "versionId": "37b5ec6b-b6f4-4811-9134-8c5f785a7270",
+                "observationId": "384",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "b187bea5-4e92-41ae-8c8c-5e3e8c413709",
+                "externalId": "syn-led-meta",
+                "versionId": "f42add88-fd10-4be1-8a69-525c69acea57",
+                "observationId": "382",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "e70324c7-0479-40d9-8b6b-2bf982e52587",
+                "externalId": "syn-led-packaging",
+                "versionId": "59cbf557-93fd-4877-8015-a629a365ecb8",
+                "observationId": "380",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "ea1c6835-3a9e-4482-9d63-cef4a21ec843",
+                "externalId": "syn-led-purchase",
+                "versionId": "89ca7e61-ce0d-4b2f-a7da-d8b37ef3091e",
+                "observationId": "388",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7213e258-7d4e-4583-8b48-47b2694b98a6",
+                "externalId": "syn-led-rent",
+                "versionId": "b7fdaf30-b905-4c00-9334-c6dc36b53a3d",
+                "observationId": "379",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a5244d22-db6d-4472-a6c4-942439da8d30",
+                "externalId": "syn-led-rzp-clearing",
+                "versionId": "956af4d8-6c0f-450f-95fb-ff1968515149",
+                "observationId": "376",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c96c9a9b-971e-4033-9c07-3a0986f3913a",
+                "externalId": "syn-led-rzp-fee",
+                "versionId": "39387796-61a3-43fd-8ac9-f08a36561b50",
+                "observationId": "383",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4a91340e-8203-4967-a48e-1e8dce8bf076",
+                "externalId": "syn-led-salary",
+                "versionId": "f59595f3-1f31-41df-a65b-250cd8bc2fd2",
+                "observationId": "385",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "34bc881d-6d69-4a2f-a312-92785ce585f8",
+                "externalId": "syn-led-sales",
+                "versionId": "3f983556-7dd9-4b01-a19b-020a442d8b11",
+                "observationId": "387",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "ba968fe2-87c0-40d7-b2aa-529f891bd26e",
+                "externalId": "syn-led-sup-1",
+                "versionId": "96bb525f-a55c-4f4d-8cc2-ffa19e2cb50a",
+                "observationId": "372",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0cfeff3f-393e-47f1-9381-0c5ab3e92f83",
+                "externalId": "syn-led-sup-2",
+                "versionId": "7ff14a8e-9475-4878-a570-e1d436a5f596",
+                "observationId": "373",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "bd98158f-ab8a-4575-ba97-6bc34762bf26",
+                "externalId": "syn-led-sup-3",
+                "versionId": "a948d1d7-00b9-4a79-9d9e-fc23d94f72db",
+                "observationId": "374",
+                "completeness": "detail"
+              }
+            ]
+          },
+          {
+            "dataset": "vouchers",
+            "datasetId": "d304aedd-c988-4ac6-9a3b-5281437105f6",
+            "runId": "be477f19-cd24-4bf5-a78b-3a743c32aefa",
+            "finishedAt": "2026-11-28T01:06:33.648Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "180256f9-573f-46b4-86ac-3f08c0bddeb4",
+                "externalId": "syn-vch-cn-001",
+                "versionId": "e4b9318f-7f26-48da-a69d-8fb22c6aa184",
+                "observationId": "356",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "f470b4cf-c258-4dd8-9bc2-86e8736f8f46",
+                "externalId": "syn-vch-jv-courier",
+                "versionId": "18ab5b09-09ad-42b4-b751-7e036f40a058",
+                "observationId": "363",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7dab47da-dc7e-4d28-bbe8-aa55b98f6773",
+                "externalId": "syn-vch-jv-jobwork",
+                "versionId": "3125195c-b267-4634-86bf-38292d288892",
+                "observationId": "359",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c75873cc-23b6-4734-87ac-7aecdc593aa1",
+                "externalId": "syn-vch-jv-meta",
+                "versionId": "3e2c1807-af48-471c-8389-3128c6b98e14",
+                "observationId": "364",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "da1f027b-a1dd-4d70-a8f0-13e453dc25de",
+                "externalId": "syn-vch-jv-pack",
+                "versionId": "48b5b443-00b6-4916-be45-1fb183ca7266",
+                "observationId": "362",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9c8356a2-4093-46d0-97e4-714e4dbb5fb0",
+                "externalId": "syn-vch-jv-rent",
+                "versionId": "ad09a9a1-7926-49bc-ab97-2ad0343e0016",
+                "observationId": "361",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9785bf54-e02c-4918-b844-5e0a681f3874",
+                "externalId": "syn-vch-jv-settle",
+                "versionId": "21bb1bc7-f200-47fb-9150-04eba57b8257",
+                "observationId": "354",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "2258ff8a-209c-4d6f-84d8-23579b240d65",
+                "externalId": "syn-vch-mi-001",
+                "versionId": "c7df337d-f0e1-474c-94bc-b6c940f15cbb",
+                "observationId": "358",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0c5835e7-b436-4f9c-83c9-e1340123d966",
+                "externalId": "syn-vch-mo-001",
+                "versionId": "c73c9bce-5016-4520-b01e-2d5d190f0458",
+                "observationId": "357",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f5db242-ebd2-4db5-9d3e-b50f34437254",
+                "externalId": "syn-vch-os-1001",
+                "versionId": "95818f22-cb4a-4e98-8751-5a6db31171ac",
+                "observationId": "346",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f8429ba-6844-44a4-9256-1743f8b79855",
+                "externalId": "syn-vch-os-1002",
+                "versionId": "ceecc1d8-d110-4c5b-8ab4-5db60b9ffdeb",
+                "observationId": "347",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4b7b977a-5941-4a1c-a7a1-254267d34732",
+                "externalId": "syn-vch-os-1004",
+                "versionId": "23ff5187-c547-415e-9dcf-6da5a93f6ed9",
+                "observationId": "349",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "cdb56579-7f87-4357-9f29-288665a6c53e",
+                "externalId": "syn-vch-pay-001",
+                "versionId": "1c025cce-a8f8-4689-b514-599c82188270",
+                "observationId": "355",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "833d3be8-00ed-4d83-96f1-4e7a8e9a0bb6",
+                "externalId": "syn-vch-pur-001",
+                "versionId": "cb1acb2d-add3-481a-a45f-808beafd6155",
+                "observationId": "344",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7a65d0b1-3fb9-4bab-874a-bccf1fce6ea9",
+                "externalId": "syn-vch-pur-002",
+                "versionId": "b7d86b4d-7a7e-412f-b4a3-751efd1a4d4a",
+                "observationId": "345",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "48951566-f8b0-4117-af92-f06937e25be9",
+                "externalId": "syn-vch-pur-003",
+                "versionId": "1ad6d676-7bd5-4e32-8bb5-d855eaf304fa",
+                "observationId": "365",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "70c5b63e-5776-4ce5-a818-af659dcf7d04",
+                "externalId": "syn-vch-rct-001",
+                "versionId": "db3478e6-455c-4026-96a1-53f7b285620e",
+                "observationId": "352",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "5a34576d-c508-4505-88f4-5acdda4c0d67",
+                "externalId": "syn-vch-rct-002",
+                "versionId": "52e7f552-5ee2-4ee2-976a-2ed69f171c1e",
+                "observationId": "353",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "e7f466e1-d731-4bd0-9986-42f13be392fa",
+                "externalId": "syn-vch-s-0003",
+                "versionId": "c825e1a6-0f98-46b4-a315-4cf7663411de",
+                "observationId": "348",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "3ca19e7f-228b-46ce-8cee-d4a82145da29",
+                "externalId": "syn-vch-s-0005",
+                "versionId": "7c55fed6-3426-4dd3-a2d6-51720549d957",
+                "observationId": "350",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c61ca561-d7b8-4b66-82ad-f4bf945653c2",
+                "externalId": "syn-vch-s-0006",
+                "versionId": "5874d6d8-880e-4869-8d75-088f37a560fc",
+                "observationId": "351",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a2b61640-7eb3-468e-9474-0ab95b6f458f",
+                "externalId": "syn-vch-sj-001",
+                "versionId": "95c69670-2e9e-41bb-b9d1-69b08b74ba06",
+                "observationId": "360",
+                "completeness": "detail"
+              }
+            ]
+          },
+          {
+            "dataset": "bills",
+            "datasetId": "5a7a4d92-1654-474f-be09-a7c981482bab",
+            "runId": "bd931cd5-59ac-4bf7-bcba-d3113998c434",
+            "finishedAt": "2026-11-28T01:06:34.350Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "0cf7dde5-f288-4aa1-9260-7f68ffcb5e25",
+                "externalId": "syn-led-cust-2:BILL:c75d973634de88955251131c71308aa5e0c6567ce0761b733f18d4060dafab73",
+                "versionId": "2597e076-2ad9-4764-8cf5-c166d2f7654c",
+                "observationId": "413",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "aeb37f77-f0fa-4bfd-b0f6-26e652fe8d8b",
+                "externalId": "syn-led-cust-3:BILL:5f6a2f262adab57f20cb928e741788d41f3025b046e605ab1ea8ec5034427157",
+                "versionId": "bf542ebf-f58d-4b02-929a-89220dfbd2dd",
+                "observationId": "414",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c332a3bc-7a2b-4070-9353-0fbce56109af",
+                "externalId": "syn-led-cust-4:BILL:bde33811e5016eacbd1a8abecd2486389c7892285a63357f56d185c0ff6529e4",
+                "versionId": "ffb976f4-76d1-44b2-be78-69b92c9c81f0",
+                "observationId": "415",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "00fecc01-8337-4389-8c77-2ff227ae0ce1",
+                "externalId": "syn-led-sup-1:BILL:041752106b06cf84e6aa0639cb349a6f974c77ce56a1a116b9666dd09c7367aa",
+                "versionId": "e2075034-2fa4-4721-8cef-261b74ca000d",
+                "observationId": "417",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "f7e753b6-8d6f-4951-8c3a-af057c02781a",
+                "externalId": "syn-led-sup-1:BILL:e6fd527fc5f4ca934e3fe9305f2323434d29be2cef71d6473cbd9ba4b99f0d61",
+                "versionId": "49885f4a-e646-4efc-a74e-7a00417e2008",
+                "observationId": "416",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "377bb8f6-aa42-4674-af66-142fa4799c45",
+                "externalId": "syn-led-sup-2:BILL:51cc3b2cf4314bfc400c6bcad96de634642a74366400ec5f9acb600c6bb5b365",
+                "versionId": "18b4038e-46e6-4fd3-9bac-72cc138dbf3d",
+                "observationId": "418",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "1c7369b8-34ee-4adf-90dc-c8d6051073ca",
+                "externalId": "syn-led-sup-3:BILL:1f93eb135280b0d15d9c245ad48166c194f1be29e37efa7764b30e6febb4b3a4",
+                "versionId": "6699493a-17b9-4573-b3ae-bd4971fbaf2b",
+                "observationId": "419",
+                "completeness": "detail"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -574,12 +1833,6 @@
             "voucher": "JV-RENT"
           },
           {
-            "ledger": "Salaries (aggregated)",
-            "amount": "-60000.00",
-            "granularity": "business only",
-            "voucher": "JV-SALARY"
-          },
-          {
             "ledger": "Razorpay Gateway Charges",
             "amount": "-130.80",
             "granularity": "business only",
@@ -598,6 +1851,365 @@
             "voucher": "PUR-001"
           }
         ]
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "ledgers",
+            "datasetId": "0e1cdfae-b927-4ae4-b2ad-b46282a5ace6",
+            "runId": "788f502d-81f8-4f9c-a8b2-754278d4e978",
+            "finishedAt": "2026-11-28T01:06:33.676Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "99e78d5b-8734-4860-bec9-7bbb7d4d88d3",
+                "externalId": "syn-led-capital",
+                "versionId": "470c95d1-ea79-4a87-a3b5-c93bcb5e1125",
+                "observationId": "378",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "6b31fcff-9932-42de-a0b6-08539b49bc8e",
+                "externalId": "syn-led-cash",
+                "versionId": "11934c3c-0d7a-4327-9009-b0d3758bcdf8",
+                "observationId": "377",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a456a361-d73b-44fc-bb0e-96a0d4449f1d",
+                "externalId": "syn-led-courier",
+                "versionId": "493e78a3-7e27-46da-b4df-85252f7fac39",
+                "observationId": "381",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "22b44c74-2725-4609-b3dc-22a254c19eac",
+                "externalId": "syn-led-cust-1",
+                "versionId": "303f7a77-26e0-45eb-85ce-af787b9d0e9e",
+                "observationId": "366",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "12c8fd73-4e2f-45a1-8c63-df679a109b94",
+                "externalId": "syn-led-cust-2",
+                "versionId": "d31098d3-1188-42d6-9fca-19820f69bc30",
+                "observationId": "367",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a1e6a5d9-864e-4ac0-891e-c75a29f038b4",
+                "externalId": "syn-led-cust-3",
+                "versionId": "002944b5-b494-42c3-9250-d24203f12d2c",
+                "observationId": "368",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "b0761e21-f72a-4175-9548-ef47958e22ca",
+                "externalId": "syn-led-cust-4",
+                "versionId": "26ea329c-8994-497a-aeef-3a62606b1b78",
+                "observationId": "369",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "db47e66b-e3e3-4e1b-9abf-9f7cf98ecaea",
+                "externalId": "syn-led-cust-5",
+                "versionId": "013ca738-e0ac-41f6-9c0e-3d685ccddfda",
+                "observationId": "370",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a6d1a002-dedf-4989-9a3b-d252b26c19f4",
+                "externalId": "syn-led-cust-6",
+                "versionId": "e6a1dcb1-74ad-494d-9843-ddd656ca9c1c",
+                "observationId": "371",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "6938595a-a49d-40ae-96b1-c6ac2a951969",
+                "externalId": "syn-led-discount",
+                "versionId": "3b995b67-1874-40da-9792-d5412270da33",
+                "observationId": "391",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "2ed73dda-fcba-4b6c-afb0-0ab30b5bb473",
+                "externalId": "syn-led-freight",
+                "versionId": "f3e1063e-b320-4b2c-b85d-a97cf6119445",
+                "observationId": "386",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "6b0e8dc8-b3f7-4764-93f8-395a2223a38a",
+                "externalId": "syn-led-hdfc",
+                "versionId": "80475c2e-6fcc-4dcc-916b-b015df8a300d",
+                "observationId": "375",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "09f17343-748a-4b2c-84c0-8e68745930fa",
+                "externalId": "syn-led-igst-in",
+                "versionId": "695dfb49-fac5-42b5-a735-b1d622e94e95",
+                "observationId": "390",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4eb22104-7b96-4a50-847d-85a98f4063c4",
+                "externalId": "syn-led-igst-out",
+                "versionId": "b9e9d841-871c-4881-867c-ea1132b204b5",
+                "observationId": "389",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4de2868d-9166-49b5-a1ff-ce5fc147d137",
+                "externalId": "syn-led-jobwork",
+                "versionId": "37b5ec6b-b6f4-4811-9134-8c5f785a7270",
+                "observationId": "384",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "b187bea5-4e92-41ae-8c8c-5e3e8c413709",
+                "externalId": "syn-led-meta",
+                "versionId": "f42add88-fd10-4be1-8a69-525c69acea57",
+                "observationId": "382",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "e70324c7-0479-40d9-8b6b-2bf982e52587",
+                "externalId": "syn-led-packaging",
+                "versionId": "59cbf557-93fd-4877-8015-a629a365ecb8",
+                "observationId": "380",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "ea1c6835-3a9e-4482-9d63-cef4a21ec843",
+                "externalId": "syn-led-purchase",
+                "versionId": "89ca7e61-ce0d-4b2f-a7da-d8b37ef3091e",
+                "observationId": "388",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7213e258-7d4e-4583-8b48-47b2694b98a6",
+                "externalId": "syn-led-rent",
+                "versionId": "b7fdaf30-b905-4c00-9334-c6dc36b53a3d",
+                "observationId": "379",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a5244d22-db6d-4472-a6c4-942439da8d30",
+                "externalId": "syn-led-rzp-clearing",
+                "versionId": "956af4d8-6c0f-450f-95fb-ff1968515149",
+                "observationId": "376",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c96c9a9b-971e-4033-9c07-3a0986f3913a",
+                "externalId": "syn-led-rzp-fee",
+                "versionId": "39387796-61a3-43fd-8ac9-f08a36561b50",
+                "observationId": "383",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4a91340e-8203-4967-a48e-1e8dce8bf076",
+                "externalId": "syn-led-salary",
+                "versionId": "f59595f3-1f31-41df-a65b-250cd8bc2fd2",
+                "observationId": "385",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "34bc881d-6d69-4a2f-a312-92785ce585f8",
+                "externalId": "syn-led-sales",
+                "versionId": "3f983556-7dd9-4b01-a19b-020a442d8b11",
+                "observationId": "387",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "ba968fe2-87c0-40d7-b2aa-529f891bd26e",
+                "externalId": "syn-led-sup-1",
+                "versionId": "96bb525f-a55c-4f4d-8cc2-ffa19e2cb50a",
+                "observationId": "372",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0cfeff3f-393e-47f1-9381-0c5ab3e92f83",
+                "externalId": "syn-led-sup-2",
+                "versionId": "7ff14a8e-9475-4878-a570-e1d436a5f596",
+                "observationId": "373",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "bd98158f-ab8a-4575-ba97-6bc34762bf26",
+                "externalId": "syn-led-sup-3",
+                "versionId": "a948d1d7-00b9-4a79-9d9e-fc23d94f72db",
+                "observationId": "374",
+                "completeness": "detail"
+              }
+            ]
+          },
+          {
+            "dataset": "vouchers",
+            "datasetId": "d304aedd-c988-4ac6-9a3b-5281437105f6",
+            "runId": "be477f19-cd24-4bf5-a78b-3a743c32aefa",
+            "finishedAt": "2026-11-28T01:06:33.648Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "180256f9-573f-46b4-86ac-3f08c0bddeb4",
+                "externalId": "syn-vch-cn-001",
+                "versionId": "e4b9318f-7f26-48da-a69d-8fb22c6aa184",
+                "observationId": "356",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "f470b4cf-c258-4dd8-9bc2-86e8736f8f46",
+                "externalId": "syn-vch-jv-courier",
+                "versionId": "18ab5b09-09ad-42b4-b751-7e036f40a058",
+                "observationId": "363",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7dab47da-dc7e-4d28-bbe8-aa55b98f6773",
+                "externalId": "syn-vch-jv-jobwork",
+                "versionId": "3125195c-b267-4634-86bf-38292d288892",
+                "observationId": "359",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c75873cc-23b6-4734-87ac-7aecdc593aa1",
+                "externalId": "syn-vch-jv-meta",
+                "versionId": "3e2c1807-af48-471c-8389-3128c6b98e14",
+                "observationId": "364",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "da1f027b-a1dd-4d70-a8f0-13e453dc25de",
+                "externalId": "syn-vch-jv-pack",
+                "versionId": "48b5b443-00b6-4916-be45-1fb183ca7266",
+                "observationId": "362",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9c8356a2-4093-46d0-97e4-714e4dbb5fb0",
+                "externalId": "syn-vch-jv-rent",
+                "versionId": "ad09a9a1-7926-49bc-ab97-2ad0343e0016",
+                "observationId": "361",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9785bf54-e02c-4918-b844-5e0a681f3874",
+                "externalId": "syn-vch-jv-settle",
+                "versionId": "21bb1bc7-f200-47fb-9150-04eba57b8257",
+                "observationId": "354",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "2258ff8a-209c-4d6f-84d8-23579b240d65",
+                "externalId": "syn-vch-mi-001",
+                "versionId": "c7df337d-f0e1-474c-94bc-b6c940f15cbb",
+                "observationId": "358",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0c5835e7-b436-4f9c-83c9-e1340123d966",
+                "externalId": "syn-vch-mo-001",
+                "versionId": "c73c9bce-5016-4520-b01e-2d5d190f0458",
+                "observationId": "357",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f5db242-ebd2-4db5-9d3e-b50f34437254",
+                "externalId": "syn-vch-os-1001",
+                "versionId": "95818f22-cb4a-4e98-8751-5a6db31171ac",
+                "observationId": "346",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f8429ba-6844-44a4-9256-1743f8b79855",
+                "externalId": "syn-vch-os-1002",
+                "versionId": "ceecc1d8-d110-4c5b-8ab4-5db60b9ffdeb",
+                "observationId": "347",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4b7b977a-5941-4a1c-a7a1-254267d34732",
+                "externalId": "syn-vch-os-1004",
+                "versionId": "23ff5187-c547-415e-9dcf-6da5a93f6ed9",
+                "observationId": "349",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "cdb56579-7f87-4357-9f29-288665a6c53e",
+                "externalId": "syn-vch-pay-001",
+                "versionId": "1c025cce-a8f8-4689-b514-599c82188270",
+                "observationId": "355",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "833d3be8-00ed-4d83-96f1-4e7a8e9a0bb6",
+                "externalId": "syn-vch-pur-001",
+                "versionId": "cb1acb2d-add3-481a-a45f-808beafd6155",
+                "observationId": "344",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7a65d0b1-3fb9-4bab-874a-bccf1fce6ea9",
+                "externalId": "syn-vch-pur-002",
+                "versionId": "b7d86b4d-7a7e-412f-b4a3-751efd1a4d4a",
+                "observationId": "345",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "48951566-f8b0-4117-af92-f06937e25be9",
+                "externalId": "syn-vch-pur-003",
+                "versionId": "1ad6d676-7bd5-4e32-8bb5-d855eaf304fa",
+                "observationId": "365",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "70c5b63e-5776-4ce5-a818-af659dcf7d04",
+                "externalId": "syn-vch-rct-001",
+                "versionId": "db3478e6-455c-4026-96a1-53f7b285620e",
+                "observationId": "352",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "5a34576d-c508-4505-88f4-5acdda4c0d67",
+                "externalId": "syn-vch-rct-002",
+                "versionId": "52e7f552-5ee2-4ee2-976a-2ed69f171c1e",
+                "observationId": "353",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "e7f466e1-d731-4bd0-9986-42f13be392fa",
+                "externalId": "syn-vch-s-0003",
+                "versionId": "c825e1a6-0f98-46b4-a315-4cf7663411de",
+                "observationId": "348",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "3ca19e7f-228b-46ce-8cee-d4a82145da29",
+                "externalId": "syn-vch-s-0005",
+                "versionId": "7c55fed6-3426-4dd3-a2d6-51720549d957",
+                "observationId": "350",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c61ca561-d7b8-4b66-82ad-f4bf945653c2",
+                "externalId": "syn-vch-s-0006",
+                "versionId": "5874d6d8-880e-4869-8d75-088f37a560fc",
+                "observationId": "351",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a2b61640-7eb3-468e-9474-0ab95b6f458f",
+                "externalId": "syn-vch-sj-001",
+                "versionId": "95c69670-2e9e-41bb-b9d1-69b08b74ba06",
+                "observationId": "360",
+                "completeness": "detail"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -606,7 +2218,8 @@
       "provider": "tally",
       "status": "evidence_supported",
       "reasons": [
-        "Relationships come from Material Out/In vouchers and their order numbers; an expense ledger alone never links a garment to a karigar."
+        "Material Out/In references remain candidates scoped to the same job worker; missing references and reused order text across workers do not establish a relationship.",
+        "Charge narration is a text candidate, never a native or physical-piece link."
       ],
       "evidence": {
         "orders": [
@@ -629,12 +2242,184 @@
             "charges": [
               {
                 "voucher": "JV-JOBWORK",
-                "basis": "order number in narration (text match, not a native link)"
+                "basis": "Unique collected order-number text candidate; no native charge relationship is established"
+              }
+            ],
+            "status": "reference_candidate"
+          }
+        ],
+        "unlinkedVouchers": [],
+        "ambiguousOrders": [],
+        "unlinkedCharges": [],
+        "unlinkedJobWorkExpenses": 0
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "vouchers",
+            "datasetId": "d304aedd-c988-4ac6-9a3b-5281437105f6",
+            "runId": "be477f19-cd24-4bf5-a78b-3a743c32aefa",
+            "finishedAt": "2026-11-28T01:06:33.648Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "180256f9-573f-46b4-86ac-3f08c0bddeb4",
+                "externalId": "syn-vch-cn-001",
+                "versionId": "e4b9318f-7f26-48da-a69d-8fb22c6aa184",
+                "observationId": "356",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "f470b4cf-c258-4dd8-9bc2-86e8736f8f46",
+                "externalId": "syn-vch-jv-courier",
+                "versionId": "18ab5b09-09ad-42b4-b751-7e036f40a058",
+                "observationId": "363",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7dab47da-dc7e-4d28-bbe8-aa55b98f6773",
+                "externalId": "syn-vch-jv-jobwork",
+                "versionId": "3125195c-b267-4634-86bf-38292d288892",
+                "observationId": "359",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c75873cc-23b6-4734-87ac-7aecdc593aa1",
+                "externalId": "syn-vch-jv-meta",
+                "versionId": "3e2c1807-af48-471c-8389-3128c6b98e14",
+                "observationId": "364",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "da1f027b-a1dd-4d70-a8f0-13e453dc25de",
+                "externalId": "syn-vch-jv-pack",
+                "versionId": "48b5b443-00b6-4916-be45-1fb183ca7266",
+                "observationId": "362",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9c8356a2-4093-46d0-97e4-714e4dbb5fb0",
+                "externalId": "syn-vch-jv-rent",
+                "versionId": "ad09a9a1-7926-49bc-ab97-2ad0343e0016",
+                "observationId": "361",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9785bf54-e02c-4918-b844-5e0a681f3874",
+                "externalId": "syn-vch-jv-settle",
+                "versionId": "21bb1bc7-f200-47fb-9150-04eba57b8257",
+                "observationId": "354",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "2258ff8a-209c-4d6f-84d8-23579b240d65",
+                "externalId": "syn-vch-mi-001",
+                "versionId": "c7df337d-f0e1-474c-94bc-b6c940f15cbb",
+                "observationId": "358",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0c5835e7-b436-4f9c-83c9-e1340123d966",
+                "externalId": "syn-vch-mo-001",
+                "versionId": "c73c9bce-5016-4520-b01e-2d5d190f0458",
+                "observationId": "357",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f5db242-ebd2-4db5-9d3e-b50f34437254",
+                "externalId": "syn-vch-os-1001",
+                "versionId": "95818f22-cb4a-4e98-8751-5a6db31171ac",
+                "observationId": "346",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f8429ba-6844-44a4-9256-1743f8b79855",
+                "externalId": "syn-vch-os-1002",
+                "versionId": "ceecc1d8-d110-4c5b-8ab4-5db60b9ffdeb",
+                "observationId": "347",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4b7b977a-5941-4a1c-a7a1-254267d34732",
+                "externalId": "syn-vch-os-1004",
+                "versionId": "23ff5187-c547-415e-9dcf-6da5a93f6ed9",
+                "observationId": "349",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "cdb56579-7f87-4357-9f29-288665a6c53e",
+                "externalId": "syn-vch-pay-001",
+                "versionId": "1c025cce-a8f8-4689-b514-599c82188270",
+                "observationId": "355",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "833d3be8-00ed-4d83-96f1-4e7a8e9a0bb6",
+                "externalId": "syn-vch-pur-001",
+                "versionId": "cb1acb2d-add3-481a-a45f-808beafd6155",
+                "observationId": "344",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7a65d0b1-3fb9-4bab-874a-bccf1fce6ea9",
+                "externalId": "syn-vch-pur-002",
+                "versionId": "b7d86b4d-7a7e-412f-b4a3-751efd1a4d4a",
+                "observationId": "345",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "48951566-f8b0-4117-af92-f06937e25be9",
+                "externalId": "syn-vch-pur-003",
+                "versionId": "1ad6d676-7bd5-4e32-8bb5-d855eaf304fa",
+                "observationId": "365",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "70c5b63e-5776-4ce5-a818-af659dcf7d04",
+                "externalId": "syn-vch-rct-001",
+                "versionId": "db3478e6-455c-4026-96a1-53f7b285620e",
+                "observationId": "352",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "5a34576d-c508-4505-88f4-5acdda4c0d67",
+                "externalId": "syn-vch-rct-002",
+                "versionId": "52e7f552-5ee2-4ee2-976a-2ed69f171c1e",
+                "observationId": "353",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "e7f466e1-d731-4bd0-9986-42f13be392fa",
+                "externalId": "syn-vch-s-0003",
+                "versionId": "c825e1a6-0f98-46b4-a315-4cf7663411de",
+                "observationId": "348",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "3ca19e7f-228b-46ce-8cee-d4a82145da29",
+                "externalId": "syn-vch-s-0005",
+                "versionId": "7c55fed6-3426-4dd3-a2d6-51720549d957",
+                "observationId": "350",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c61ca561-d7b8-4b66-82ad-f4bf945653c2",
+                "externalId": "syn-vch-s-0006",
+                "versionId": "5874d6d8-880e-4869-8d75-088f37a560fc",
+                "observationId": "351",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a2b61640-7eb3-468e-9474-0ab95b6f458f",
+                "externalId": "syn-vch-sj-001",
+                "versionId": "95c69670-2e9e-41bb-b9d1-69b08b74ba06",
+                "observationId": "360",
+                "completeness": "detail"
               }
             ]
           }
-        ],
-        "unlinkedJobWorkExpenses": 0
+        ]
       }
     },
     {
@@ -647,7 +2432,7 @@
         "Coverage depends on merchant data-entry habits."
       ],
       "evidence": {
-        "scanned": 23,
+        "scanned": 22,
         "counts": {
           "shopify": 4,
           "razorpay_payment": 2,
@@ -685,6 +2470,174 @@
           ],
           "marketplace_other": []
         }
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "vouchers",
+            "datasetId": "d304aedd-c988-4ac6-9a3b-5281437105f6",
+            "runId": "be477f19-cd24-4bf5-a78b-3a743c32aefa",
+            "finishedAt": "2026-11-28T01:06:33.648Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "180256f9-573f-46b4-86ac-3f08c0bddeb4",
+                "externalId": "syn-vch-cn-001",
+                "versionId": "e4b9318f-7f26-48da-a69d-8fb22c6aa184",
+                "observationId": "356",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "f470b4cf-c258-4dd8-9bc2-86e8736f8f46",
+                "externalId": "syn-vch-jv-courier",
+                "versionId": "18ab5b09-09ad-42b4-b751-7e036f40a058",
+                "observationId": "363",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7dab47da-dc7e-4d28-bbe8-aa55b98f6773",
+                "externalId": "syn-vch-jv-jobwork",
+                "versionId": "3125195c-b267-4634-86bf-38292d288892",
+                "observationId": "359",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c75873cc-23b6-4734-87ac-7aecdc593aa1",
+                "externalId": "syn-vch-jv-meta",
+                "versionId": "3e2c1807-af48-471c-8389-3128c6b98e14",
+                "observationId": "364",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "da1f027b-a1dd-4d70-a8f0-13e453dc25de",
+                "externalId": "syn-vch-jv-pack",
+                "versionId": "48b5b443-00b6-4916-be45-1fb183ca7266",
+                "observationId": "362",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9c8356a2-4093-46d0-97e4-714e4dbb5fb0",
+                "externalId": "syn-vch-jv-rent",
+                "versionId": "ad09a9a1-7926-49bc-ab97-2ad0343e0016",
+                "observationId": "361",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9785bf54-e02c-4918-b844-5e0a681f3874",
+                "externalId": "syn-vch-jv-settle",
+                "versionId": "21bb1bc7-f200-47fb-9150-04eba57b8257",
+                "observationId": "354",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "2258ff8a-209c-4d6f-84d8-23579b240d65",
+                "externalId": "syn-vch-mi-001",
+                "versionId": "c7df337d-f0e1-474c-94bc-b6c940f15cbb",
+                "observationId": "358",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0c5835e7-b436-4f9c-83c9-e1340123d966",
+                "externalId": "syn-vch-mo-001",
+                "versionId": "c73c9bce-5016-4520-b01e-2d5d190f0458",
+                "observationId": "357",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f5db242-ebd2-4db5-9d3e-b50f34437254",
+                "externalId": "syn-vch-os-1001",
+                "versionId": "95818f22-cb4a-4e98-8751-5a6db31171ac",
+                "observationId": "346",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f8429ba-6844-44a4-9256-1743f8b79855",
+                "externalId": "syn-vch-os-1002",
+                "versionId": "ceecc1d8-d110-4c5b-8ab4-5db60b9ffdeb",
+                "observationId": "347",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4b7b977a-5941-4a1c-a7a1-254267d34732",
+                "externalId": "syn-vch-os-1004",
+                "versionId": "23ff5187-c547-415e-9dcf-6da5a93f6ed9",
+                "observationId": "349",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "cdb56579-7f87-4357-9f29-288665a6c53e",
+                "externalId": "syn-vch-pay-001",
+                "versionId": "1c025cce-a8f8-4689-b514-599c82188270",
+                "observationId": "355",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "833d3be8-00ed-4d83-96f1-4e7a8e9a0bb6",
+                "externalId": "syn-vch-pur-001",
+                "versionId": "cb1acb2d-add3-481a-a45f-808beafd6155",
+                "observationId": "344",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7a65d0b1-3fb9-4bab-874a-bccf1fce6ea9",
+                "externalId": "syn-vch-pur-002",
+                "versionId": "b7d86b4d-7a7e-412f-b4a3-751efd1a4d4a",
+                "observationId": "345",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "48951566-f8b0-4117-af92-f06937e25be9",
+                "externalId": "syn-vch-pur-003",
+                "versionId": "1ad6d676-7bd5-4e32-8bb5-d855eaf304fa",
+                "observationId": "365",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "70c5b63e-5776-4ce5-a818-af659dcf7d04",
+                "externalId": "syn-vch-rct-001",
+                "versionId": "db3478e6-455c-4026-96a1-53f7b285620e",
+                "observationId": "352",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "5a34576d-c508-4505-88f4-5acdda4c0d67",
+                "externalId": "syn-vch-rct-002",
+                "versionId": "52e7f552-5ee2-4ee2-976a-2ed69f171c1e",
+                "observationId": "353",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "e7f466e1-d731-4bd0-9986-42f13be392fa",
+                "externalId": "syn-vch-s-0003",
+                "versionId": "c825e1a6-0f98-46b4-a315-4cf7663411de",
+                "observationId": "348",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "3ca19e7f-228b-46ce-8cee-d4a82145da29",
+                "externalId": "syn-vch-s-0005",
+                "versionId": "7c55fed6-3426-4dd3-a2d6-51720549d957",
+                "observationId": "350",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c61ca561-d7b8-4b66-82ad-f4bf945653c2",
+                "externalId": "syn-vch-s-0006",
+                "versionId": "5874d6d8-880e-4869-8d75-088f37a560fc",
+                "observationId": "351",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a2b61640-7eb3-468e-9474-0ab95b6f458f",
+                "externalId": "syn-vch-sj-001",
+                "versionId": "95c69670-2e9e-41bb-b9d1-69b08b74ba06",
+                "observationId": "360",
+                "completeness": "detail"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -710,13 +2663,181 @@
         "backdated": [
           "syn-vch-pur-003 dated 20250405, entered after 20250701"
         ]
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "vouchers",
+            "datasetId": "d304aedd-c988-4ac6-9a3b-5281437105f6",
+            "runId": "be477f19-cd24-4bf5-a78b-3a743c32aefa",
+            "finishedAt": "2026-11-28T01:06:33.648Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "180256f9-573f-46b4-86ac-3f08c0bddeb4",
+                "externalId": "syn-vch-cn-001",
+                "versionId": "e4b9318f-7f26-48da-a69d-8fb22c6aa184",
+                "observationId": "356",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "f470b4cf-c258-4dd8-9bc2-86e8736f8f46",
+                "externalId": "syn-vch-jv-courier",
+                "versionId": "18ab5b09-09ad-42b4-b751-7e036f40a058",
+                "observationId": "363",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7dab47da-dc7e-4d28-bbe8-aa55b98f6773",
+                "externalId": "syn-vch-jv-jobwork",
+                "versionId": "3125195c-b267-4634-86bf-38292d288892",
+                "observationId": "359",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c75873cc-23b6-4734-87ac-7aecdc593aa1",
+                "externalId": "syn-vch-jv-meta",
+                "versionId": "3e2c1807-af48-471c-8389-3128c6b98e14",
+                "observationId": "364",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "da1f027b-a1dd-4d70-a8f0-13e453dc25de",
+                "externalId": "syn-vch-jv-pack",
+                "versionId": "48b5b443-00b6-4916-be45-1fb183ca7266",
+                "observationId": "362",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9c8356a2-4093-46d0-97e4-714e4dbb5fb0",
+                "externalId": "syn-vch-jv-rent",
+                "versionId": "ad09a9a1-7926-49bc-ab97-2ad0343e0016",
+                "observationId": "361",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9785bf54-e02c-4918-b844-5e0a681f3874",
+                "externalId": "syn-vch-jv-settle",
+                "versionId": "21bb1bc7-f200-47fb-9150-04eba57b8257",
+                "observationId": "354",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "2258ff8a-209c-4d6f-84d8-23579b240d65",
+                "externalId": "syn-vch-mi-001",
+                "versionId": "c7df337d-f0e1-474c-94bc-b6c940f15cbb",
+                "observationId": "358",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0c5835e7-b436-4f9c-83c9-e1340123d966",
+                "externalId": "syn-vch-mo-001",
+                "versionId": "c73c9bce-5016-4520-b01e-2d5d190f0458",
+                "observationId": "357",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f5db242-ebd2-4db5-9d3e-b50f34437254",
+                "externalId": "syn-vch-os-1001",
+                "versionId": "95818f22-cb4a-4e98-8751-5a6db31171ac",
+                "observationId": "346",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f8429ba-6844-44a4-9256-1743f8b79855",
+                "externalId": "syn-vch-os-1002",
+                "versionId": "ceecc1d8-d110-4c5b-8ab4-5db60b9ffdeb",
+                "observationId": "347",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4b7b977a-5941-4a1c-a7a1-254267d34732",
+                "externalId": "syn-vch-os-1004",
+                "versionId": "23ff5187-c547-415e-9dcf-6da5a93f6ed9",
+                "observationId": "349",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "cdb56579-7f87-4357-9f29-288665a6c53e",
+                "externalId": "syn-vch-pay-001",
+                "versionId": "1c025cce-a8f8-4689-b514-599c82188270",
+                "observationId": "355",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "833d3be8-00ed-4d83-96f1-4e7a8e9a0bb6",
+                "externalId": "syn-vch-pur-001",
+                "versionId": "cb1acb2d-add3-481a-a45f-808beafd6155",
+                "observationId": "344",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7a65d0b1-3fb9-4bab-874a-bccf1fce6ea9",
+                "externalId": "syn-vch-pur-002",
+                "versionId": "b7d86b4d-7a7e-412f-b4a3-751efd1a4d4a",
+                "observationId": "345",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "48951566-f8b0-4117-af92-f06937e25be9",
+                "externalId": "syn-vch-pur-003",
+                "versionId": "1ad6d676-7bd5-4e32-8bb5-d855eaf304fa",
+                "observationId": "365",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "70c5b63e-5776-4ce5-a818-af659dcf7d04",
+                "externalId": "syn-vch-rct-001",
+                "versionId": "db3478e6-455c-4026-96a1-53f7b285620e",
+                "observationId": "352",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "5a34576d-c508-4505-88f4-5acdda4c0d67",
+                "externalId": "syn-vch-rct-002",
+                "versionId": "52e7f552-5ee2-4ee2-976a-2ed69f171c1e",
+                "observationId": "353",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "e7f466e1-d731-4bd0-9986-42f13be392fa",
+                "externalId": "syn-vch-s-0003",
+                "versionId": "c825e1a6-0f98-46b4-a315-4cf7663411de",
+                "observationId": "348",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "3ca19e7f-228b-46ce-8cee-d4a82145da29",
+                "externalId": "syn-vch-s-0005",
+                "versionId": "7c55fed6-3426-4dd3-a2d6-51720549d957",
+                "observationId": "350",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c61ca561-d7b8-4b66-82ad-f4bf945653c2",
+                "externalId": "syn-vch-s-0006",
+                "versionId": "5874d6d8-880e-4869-8d75-088f37a560fc",
+                "observationId": "351",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a2b61640-7eb3-468e-9474-0ab95b6f458f",
+                "externalId": "syn-vch-sj-001",
+                "versionId": "95c69670-2e9e-41bb-b9d1-69b08b74ba06",
+                "observationId": "360",
+                "completeness": "detail"
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "id": "E10",
       "title": "Reconcile extracted vouchers with native ledger balances",
       "provider": "tally",
-      "status": "evidence_supported",
+      "status": "discrepancy_found",
       "reasons": [
         "Native report exports (Trial Balance, Stock Summary) are not read: their report IDs are unverified; ledger CLOSINGBALANCE is Tally's own computed balance and is used instead."
       ],
@@ -792,9 +2913,9 @@
           },
           {
             "ledger": "HDFC Bank (synthetic)",
-            "reconstructed": -143659.2,
+            "reconstructed": -203659.2,
             "native": -143659.2,
-            "status": "match"
+            "status": "mismatch"
           },
           {
             "ledger": "Input IGST",
@@ -852,9 +2973,9 @@
           },
           {
             "ledger": "Salaries (aggregated)",
-            "reconstructed": -60000,
+            "reconstructed": 0,
             "native": -60000,
-            "status": "match"
+            "status": "mismatch"
           },
           {
             "ledger": "Sales GST 5%",
@@ -882,6 +3003,365 @@
           }
         ],
         "sumOfClosing": 0
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "ledgers",
+            "datasetId": "0e1cdfae-b927-4ae4-b2ad-b46282a5ace6",
+            "runId": "788f502d-81f8-4f9c-a8b2-754278d4e978",
+            "finishedAt": "2026-11-28T01:06:33.676Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "99e78d5b-8734-4860-bec9-7bbb7d4d88d3",
+                "externalId": "syn-led-capital",
+                "versionId": "470c95d1-ea79-4a87-a3b5-c93bcb5e1125",
+                "observationId": "378",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "6b31fcff-9932-42de-a0b6-08539b49bc8e",
+                "externalId": "syn-led-cash",
+                "versionId": "11934c3c-0d7a-4327-9009-b0d3758bcdf8",
+                "observationId": "377",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a456a361-d73b-44fc-bb0e-96a0d4449f1d",
+                "externalId": "syn-led-courier",
+                "versionId": "493e78a3-7e27-46da-b4df-85252f7fac39",
+                "observationId": "381",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "22b44c74-2725-4609-b3dc-22a254c19eac",
+                "externalId": "syn-led-cust-1",
+                "versionId": "303f7a77-26e0-45eb-85ce-af787b9d0e9e",
+                "observationId": "366",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "12c8fd73-4e2f-45a1-8c63-df679a109b94",
+                "externalId": "syn-led-cust-2",
+                "versionId": "d31098d3-1188-42d6-9fca-19820f69bc30",
+                "observationId": "367",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a1e6a5d9-864e-4ac0-891e-c75a29f038b4",
+                "externalId": "syn-led-cust-3",
+                "versionId": "002944b5-b494-42c3-9250-d24203f12d2c",
+                "observationId": "368",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "b0761e21-f72a-4175-9548-ef47958e22ca",
+                "externalId": "syn-led-cust-4",
+                "versionId": "26ea329c-8994-497a-aeef-3a62606b1b78",
+                "observationId": "369",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "db47e66b-e3e3-4e1b-9abf-9f7cf98ecaea",
+                "externalId": "syn-led-cust-5",
+                "versionId": "013ca738-e0ac-41f6-9c0e-3d685ccddfda",
+                "observationId": "370",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a6d1a002-dedf-4989-9a3b-d252b26c19f4",
+                "externalId": "syn-led-cust-6",
+                "versionId": "e6a1dcb1-74ad-494d-9843-ddd656ca9c1c",
+                "observationId": "371",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "6938595a-a49d-40ae-96b1-c6ac2a951969",
+                "externalId": "syn-led-discount",
+                "versionId": "3b995b67-1874-40da-9792-d5412270da33",
+                "observationId": "391",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "2ed73dda-fcba-4b6c-afb0-0ab30b5bb473",
+                "externalId": "syn-led-freight",
+                "versionId": "f3e1063e-b320-4b2c-b85d-a97cf6119445",
+                "observationId": "386",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "6b0e8dc8-b3f7-4764-93f8-395a2223a38a",
+                "externalId": "syn-led-hdfc",
+                "versionId": "80475c2e-6fcc-4dcc-916b-b015df8a300d",
+                "observationId": "375",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "09f17343-748a-4b2c-84c0-8e68745930fa",
+                "externalId": "syn-led-igst-in",
+                "versionId": "695dfb49-fac5-42b5-a735-b1d622e94e95",
+                "observationId": "390",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4eb22104-7b96-4a50-847d-85a98f4063c4",
+                "externalId": "syn-led-igst-out",
+                "versionId": "b9e9d841-871c-4881-867c-ea1132b204b5",
+                "observationId": "389",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4de2868d-9166-49b5-a1ff-ce5fc147d137",
+                "externalId": "syn-led-jobwork",
+                "versionId": "37b5ec6b-b6f4-4811-9134-8c5f785a7270",
+                "observationId": "384",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "b187bea5-4e92-41ae-8c8c-5e3e8c413709",
+                "externalId": "syn-led-meta",
+                "versionId": "f42add88-fd10-4be1-8a69-525c69acea57",
+                "observationId": "382",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "e70324c7-0479-40d9-8b6b-2bf982e52587",
+                "externalId": "syn-led-packaging",
+                "versionId": "59cbf557-93fd-4877-8015-a629a365ecb8",
+                "observationId": "380",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "ea1c6835-3a9e-4482-9d63-cef4a21ec843",
+                "externalId": "syn-led-purchase",
+                "versionId": "89ca7e61-ce0d-4b2f-a7da-d8b37ef3091e",
+                "observationId": "388",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7213e258-7d4e-4583-8b48-47b2694b98a6",
+                "externalId": "syn-led-rent",
+                "versionId": "b7fdaf30-b905-4c00-9334-c6dc36b53a3d",
+                "observationId": "379",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a5244d22-db6d-4472-a6c4-942439da8d30",
+                "externalId": "syn-led-rzp-clearing",
+                "versionId": "956af4d8-6c0f-450f-95fb-ff1968515149",
+                "observationId": "376",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c96c9a9b-971e-4033-9c07-3a0986f3913a",
+                "externalId": "syn-led-rzp-fee",
+                "versionId": "39387796-61a3-43fd-8ac9-f08a36561b50",
+                "observationId": "383",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4a91340e-8203-4967-a48e-1e8dce8bf076",
+                "externalId": "syn-led-salary",
+                "versionId": "f59595f3-1f31-41df-a65b-250cd8bc2fd2",
+                "observationId": "385",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "34bc881d-6d69-4a2f-a312-92785ce585f8",
+                "externalId": "syn-led-sales",
+                "versionId": "3f983556-7dd9-4b01-a19b-020a442d8b11",
+                "observationId": "387",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "ba968fe2-87c0-40d7-b2aa-529f891bd26e",
+                "externalId": "syn-led-sup-1",
+                "versionId": "96bb525f-a55c-4f4d-8cc2-ffa19e2cb50a",
+                "observationId": "372",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0cfeff3f-393e-47f1-9381-0c5ab3e92f83",
+                "externalId": "syn-led-sup-2",
+                "versionId": "7ff14a8e-9475-4878-a570-e1d436a5f596",
+                "observationId": "373",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "bd98158f-ab8a-4575-ba97-6bc34762bf26",
+                "externalId": "syn-led-sup-3",
+                "versionId": "a948d1d7-00b9-4a79-9d9e-fc23d94f72db",
+                "observationId": "374",
+                "completeness": "detail"
+              }
+            ]
+          },
+          {
+            "dataset": "vouchers",
+            "datasetId": "d304aedd-c988-4ac6-9a3b-5281437105f6",
+            "runId": "be477f19-cd24-4bf5-a78b-3a743c32aefa",
+            "finishedAt": "2026-11-28T01:06:33.648Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "180256f9-573f-46b4-86ac-3f08c0bddeb4",
+                "externalId": "syn-vch-cn-001",
+                "versionId": "e4b9318f-7f26-48da-a69d-8fb22c6aa184",
+                "observationId": "356",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "f470b4cf-c258-4dd8-9bc2-86e8736f8f46",
+                "externalId": "syn-vch-jv-courier",
+                "versionId": "18ab5b09-09ad-42b4-b751-7e036f40a058",
+                "observationId": "363",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7dab47da-dc7e-4d28-bbe8-aa55b98f6773",
+                "externalId": "syn-vch-jv-jobwork",
+                "versionId": "3125195c-b267-4634-86bf-38292d288892",
+                "observationId": "359",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c75873cc-23b6-4734-87ac-7aecdc593aa1",
+                "externalId": "syn-vch-jv-meta",
+                "versionId": "3e2c1807-af48-471c-8389-3128c6b98e14",
+                "observationId": "364",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "da1f027b-a1dd-4d70-a8f0-13e453dc25de",
+                "externalId": "syn-vch-jv-pack",
+                "versionId": "48b5b443-00b6-4916-be45-1fb183ca7266",
+                "observationId": "362",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9c8356a2-4093-46d0-97e4-714e4dbb5fb0",
+                "externalId": "syn-vch-jv-rent",
+                "versionId": "ad09a9a1-7926-49bc-ab97-2ad0343e0016",
+                "observationId": "361",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "9785bf54-e02c-4918-b844-5e0a681f3874",
+                "externalId": "syn-vch-jv-settle",
+                "versionId": "21bb1bc7-f200-47fb-9150-04eba57b8257",
+                "observationId": "354",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "2258ff8a-209c-4d6f-84d8-23579b240d65",
+                "externalId": "syn-vch-mi-001",
+                "versionId": "c7df337d-f0e1-474c-94bc-b6c940f15cbb",
+                "observationId": "358",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "0c5835e7-b436-4f9c-83c9-e1340123d966",
+                "externalId": "syn-vch-mo-001",
+                "versionId": "c73c9bce-5016-4520-b01e-2d5d190f0458",
+                "observationId": "357",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f5db242-ebd2-4db5-9d3e-b50f34437254",
+                "externalId": "syn-vch-os-1001",
+                "versionId": "95818f22-cb4a-4e98-8751-5a6db31171ac",
+                "observationId": "346",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "8f8429ba-6844-44a4-9256-1743f8b79855",
+                "externalId": "syn-vch-os-1002",
+                "versionId": "ceecc1d8-d110-4c5b-8ab4-5db60b9ffdeb",
+                "observationId": "347",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "4b7b977a-5941-4a1c-a7a1-254267d34732",
+                "externalId": "syn-vch-os-1004",
+                "versionId": "23ff5187-c547-415e-9dcf-6da5a93f6ed9",
+                "observationId": "349",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "cdb56579-7f87-4357-9f29-288665a6c53e",
+                "externalId": "syn-vch-pay-001",
+                "versionId": "1c025cce-a8f8-4689-b514-599c82188270",
+                "observationId": "355",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "833d3be8-00ed-4d83-96f1-4e7a8e9a0bb6",
+                "externalId": "syn-vch-pur-001",
+                "versionId": "cb1acb2d-add3-481a-a45f-808beafd6155",
+                "observationId": "344",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "7a65d0b1-3fb9-4bab-874a-bccf1fce6ea9",
+                "externalId": "syn-vch-pur-002",
+                "versionId": "b7d86b4d-7a7e-412f-b4a3-751efd1a4d4a",
+                "observationId": "345",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "48951566-f8b0-4117-af92-f06937e25be9",
+                "externalId": "syn-vch-pur-003",
+                "versionId": "1ad6d676-7bd5-4e32-8bb5-d855eaf304fa",
+                "observationId": "365",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "70c5b63e-5776-4ce5-a818-af659dcf7d04",
+                "externalId": "syn-vch-rct-001",
+                "versionId": "db3478e6-455c-4026-96a1-53f7b285620e",
+                "observationId": "352",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "5a34576d-c508-4505-88f4-5acdda4c0d67",
+                "externalId": "syn-vch-rct-002",
+                "versionId": "52e7f552-5ee2-4ee2-976a-2ed69f171c1e",
+                "observationId": "353",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "e7f466e1-d731-4bd0-9986-42f13be392fa",
+                "externalId": "syn-vch-s-0003",
+                "versionId": "c825e1a6-0f98-46b4-a315-4cf7663411de",
+                "observationId": "348",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "3ca19e7f-228b-46ce-8cee-d4a82145da29",
+                "externalId": "syn-vch-s-0005",
+                "versionId": "7c55fed6-3426-4dd3-a2d6-51720549d957",
+                "observationId": "350",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "c61ca561-d7b8-4b66-82ad-f4bf945653c2",
+                "externalId": "syn-vch-s-0006",
+                "versionId": "5874d6d8-880e-4869-8d75-088f37a560fc",
+                "observationId": "351",
+                "completeness": "detail"
+              },
+              {
+                "recordId": "a2b61640-7eb3-468e-9474-0ab95b6f458f",
+                "externalId": "syn-vch-sj-001",
+                "versionId": "95c69670-2e9e-41bb-b9d1-69b08b74ba06",
+                "observationId": "360",
+                "completeness": "detail"
+              }
+            ]
+          }
+        ]
       }
     }
   ],
@@ -896,16 +3376,66 @@
         "Reconstruction from bills/invoices alone would omit adjustments and transfers and is therefore not attempted."
       ],
       "evidence": {
-        "itemsWithLocationStock": 4,
+        "itemsWithLocationStock": 0,
         "items": 5
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "items",
+            "datasetId": "8d04b7d1-dc31-42a2-a86b-249fb2275575",
+            "runId": "ebedda76-5836-48d7-8eae-59649112e6c4",
+            "finishedAt": "2026-11-28T01:06:33.430Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "8920ed3a-03ff-455f-8a9a-ddfc35bf87c8",
+                "externalId": "4600000000001000",
+                "versionId": "c7147183-da02-4e63-818c-bcf9dd213968",
+                "observationId": "315",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "dc7a7141-8edb-4afe-a6c7-a88963d1e308",
+                "externalId": "4600000000001001",
+                "versionId": "c4733b18-37a2-49ac-b6f0-5da6d16840d0",
+                "observationId": "316",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "40e1dc12-532b-4461-8b80-8bead10db22e",
+                "externalId": "4600000000001002",
+                "versionId": "5fceb80a-9044-4833-bc70-41711c409bd3",
+                "observationId": "317",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "9fbac2f8-81d3-4e00-a2ff-307353c32650",
+                "externalId": "4600000000001003",
+                "versionId": "9ee5d1c0-3390-4463-9fa3-10823b99773f",
+                "observationId": "318",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "fd620b2c-8325-433f-9d9e-1c58091756ca",
+                "externalId": "4600000000001004",
+                "versionId": "5f1b9421-47b4-46fe-b993-610f703219af",
+                "observationId": "319",
+                "completeness": "summary"
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "id": "E02",
       "title": "SKU / barcode / article code / native ID completeness",
       "provider": "zoho",
-      "status": "evidence_supported",
+      "status": "insufficient_evidence",
       "reasons": [
+        "custom fields appear only on item detail; collect detail records first",
         "SKU uniqueness is advised, not enforced, by Zoho; duplicates are reported, not resolved."
       ],
       "evidence": {
@@ -928,9 +3458,9 @@
           },
           {
             "field": "article_code",
-            "populated": 3,
+            "populated": 0,
             "of": 5,
-            "distinct": 3,
+            "distinct": 0,
             "duplicates": []
           },
           {
@@ -939,6 +3469,55 @@
             "of": 5,
             "distinct": 0,
             "duplicates": []
+          }
+        ]
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "items",
+            "datasetId": "8d04b7d1-dc31-42a2-a86b-249fb2275575",
+            "runId": "ebedda76-5836-48d7-8eae-59649112e6c4",
+            "finishedAt": "2026-11-28T01:06:33.430Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "8920ed3a-03ff-455f-8a9a-ddfc35bf87c8",
+                "externalId": "4600000000001000",
+                "versionId": "c7147183-da02-4e63-818c-bcf9dd213968",
+                "observationId": "315",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "dc7a7141-8edb-4afe-a6c7-a88963d1e308",
+                "externalId": "4600000000001001",
+                "versionId": "c4733b18-37a2-49ac-b6f0-5da6d16840d0",
+                "observationId": "316",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "40e1dc12-532b-4461-8b80-8bead10db22e",
+                "externalId": "4600000000001002",
+                "versionId": "5fceb80a-9044-4833-bc70-41711c409bd3",
+                "observationId": "317",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "9fbac2f8-81d3-4e00-a2ff-307353c32650",
+                "externalId": "4600000000001003",
+                "versionId": "9ee5d1c0-3390-4463-9fa3-10823b99773f",
+                "observationId": "318",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "fd620b2c-8325-433f-9d9e-1c58091756ca",
+                "externalId": "4600000000001004",
+                "versionId": "5f1b9421-47b4-46fe-b993-610f703219af",
+                "observationId": "319",
+                "completeness": "summary"
+              }
+            ]
           }
         ]
       }
@@ -953,6 +3532,34 @@
       ],
       "evidence": {
         "bills": 2
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "bills",
+            "datasetId": "f169361b-9819-43e6-9b41-9b22c78fa04f",
+            "runId": "8af1d506-b7f5-4c7c-a253-5cb145a41452",
+            "finishedAt": "2026-11-28T01:06:33.333Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "4c7cdbc7-b497-4230-8c0c-b60686eecfde",
+                "externalId": "4600000000009001",
+                "versionId": "2b5b7a5f-36f7-4938-b058-0f7a6eaa91ce",
+                "observationId": "292",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "75a3e2f2-8fcb-4843-b412-d40812176767",
+                "externalId": "4600000000009002",
+                "versionId": "df2712a6-8df1-49a6-b01a-9e637e1bcd30",
+                "observationId": "293",
+                "completeness": "summary"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -968,79 +3575,230 @@
         "withEmail": 4,
         "withPhone": 4,
         "withGstin": 2
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "contacts",
+            "datasetId": "d2c639f4-d532-4ddf-a263-1050d3bb1e45",
+            "runId": "3fee9a93-8aba-4bf3-bdf7-c5faaa7c8046",
+            "finishedAt": "2026-11-28T01:06:33.390Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "12ff503b-9747-4cdc-bc4a-abc9a03244d9",
+                "externalId": "4600000000002000",
+                "versionId": "3badbbe3-c499-428c-8d4a-071fe4c6abab",
+                "observationId": "304",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "303671fe-95d3-4846-9b87-7b8323855b91",
+                "externalId": "4600000000002001",
+                "versionId": "50e5ce4e-7683-438a-9cc2-0a4185638a93",
+                "observationId": "305",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "1569f4d3-0357-45ad-a114-6b57ad73447b",
+                "externalId": "4600000000002002",
+                "versionId": "4629ecdc-4bd1-496a-89ed-fa1126751fdc",
+                "observationId": "306",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "38d48afc-d9b3-45bc-affb-ebf58e5bfee9",
+                "externalId": "4600000000002003",
+                "versionId": "d5312a28-7e71-4f01-bda8-3095012092e4",
+                "observationId": "307",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "3ee63e8b-c172-4ce8-8792-9940d8383510",
+                "externalId": "4600000000002004",
+                "versionId": "f160df58-6883-4644-afcd-e9a45e9169e5",
+                "observationId": "308",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "0724c8f4-887e-4883-8cf7-3f807f6ee7b3",
+                "externalId": "4600000000002005",
+                "versionId": "37c61520-4b9d-4f81-a67e-5d4017604014",
+                "observationId": "309",
+                "completeness": "summary"
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "id": "E05",
       "title": "Invoices, allocations, credit notes, outstanding",
       "provider": "zoho",
-      "status": "discrepancy_found",
+      "status": "insufficient_evidence",
       "reasons": [
-        "Recognition (invoice), collection (customer payment allocation), gateway deduction (bank_charges) and settlement (bank transaction/journal) are separate records."
+        "payment and credit-note allocations are present only on detail records; list summaries cannot reconcile balances"
       ],
       "evidence": {
-        "invoices": [
+        "paymentDetail": false,
+        "creditNoteDetail": false,
+        "supplierBills": [],
+        "supplierMissing": [
+          "Vendor payment allocation detail is missing",
+          "Vendor credit allocation detail is missing"
+        ]
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
           {
-            "invoice": "INV-00001",
-            "expectedBalance": 0,
-            "nativeBalance": 0,
-            "status": "match"
+            "dataset": "invoices",
+            "datasetId": "e97a3544-8078-4944-821e-23a96582b4da",
+            "runId": "978d6769-3f19-4bee-939c-9b0efbbde8c8",
+            "finishedAt": "2026-11-28T01:06:33.562Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "820ae11e-c76c-4737-9283-76e7243eb7f2",
+                "externalId": "4600000000005001",
+                "versionId": "1e3772d8-9c73-442c-8ea5-98c82a86a7a4",
+                "observationId": "339",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "5bff24d7-2c8a-4879-92dc-5bb876b140c2",
+                "externalId": "4600000000005002",
+                "versionId": "00d39fc2-f1a0-4dd1-93ae-e85c400b0f66",
+                "observationId": "340",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "97673214-9082-4886-92c8-958e55b4d270",
+                "externalId": "4600000000005003",
+                "versionId": "cf069823-a086-45a5-aa61-87ba57471e67",
+                "observationId": "341",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "636a8be9-f47f-475c-8327-8ad3970b6d5a",
+                "externalId": "4600000000005004",
+                "versionId": "5f29317b-17cf-42af-938a-0261836ef6fb",
+                "observationId": "342",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "423aabb3-81a1-4351-8310-7758c653e02a",
+                "externalId": "4600000000005005",
+                "versionId": "40b3fb9b-e2e9-40a2-98b9-32385d18f911",
+                "observationId": "343",
+                "completeness": "summary"
+              }
+            ]
           },
           {
-            "invoice": "INV-00002",
-            "expectedBalance": 1520,
-            "nativeBalance": 1520,
-            "status": "match"
+            "dataset": "customerpayments",
+            "datasetId": "71f1ca43-db12-4458-94e6-e0157a91e9ad",
+            "runId": "c84b5de5-de59-4488-b2f8-d1c3e7c41834",
+            "finishedAt": "2026-11-28T01:06:33.320Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "02a0d735-4152-4baa-8852-1d89f3ab0dd7",
+                "externalId": "4600000000007001",
+                "versionId": "f184fa17-228b-4b18-88d3-3e8a565dba7f",
+                "observationId": "288",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "8b02c17d-1eb6-47a4-9128-14e4fc16536b",
+                "externalId": "4600000000007002",
+                "versionId": "c39935b3-ebde-46a3-9492-27fca68633a0",
+                "observationId": "289",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "0c66c012-1647-4442-9277-c929b2922894",
+                "externalId": "4600000000007003",
+                "versionId": "d442f613-6fec-4093-b9e5-5aab81314c89",
+                "observationId": "290",
+                "completeness": "summary"
+              }
+            ]
           },
           {
-            "invoice": "INV-00003",
-            "expectedBalance": 0,
-            "nativeBalance": 0,
-            "status": "match"
+            "dataset": "creditnotes",
+            "datasetId": "6bb14dda-1fd2-4f83-9037-9614a0b38728",
+            "runId": "303dcaf5-fd82-40cc-99e6-da5c94eacfe0",
+            "finishedAt": "2026-11-28T01:06:33.310Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "3edbf6a6-0d65-48ac-bea2-8f196f54870a",
+                "externalId": "4600000000006001",
+                "versionId": "07b4887d-eb72-48ca-8610-e98c68474df8",
+                "observationId": "287",
+                "completeness": "summary"
+              }
+            ]
           },
           {
-            "invoice": "INV-00005",
-            "expectedBalance": 420,
-            "nativeBalance": 0,
-            "status": "mismatch"
+            "dataset": "bills",
+            "datasetId": "f169361b-9819-43e6-9b41-9b22c78fa04f",
+            "runId": "8af1d506-b7f5-4c7c-a253-5cb145a41452",
+            "finishedAt": "2026-11-28T01:06:33.333Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "4c7cdbc7-b497-4230-8c0c-b60686eecfde",
+                "externalId": "4600000000009001",
+                "versionId": "2b5b7a5f-36f7-4938-b058-0f7a6eaa91ce",
+                "observationId": "292",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "75a3e2f2-8fcb-4843-b412-d40812176767",
+                "externalId": "4600000000009002",
+                "versionId": "df2712a6-8df1-49a6-b01a-9e637e1bcd30",
+                "observationId": "293",
+                "completeness": "summary"
+              }
+            ]
+          },
+          {
+            "dataset": "vendorpayments",
+            "datasetId": "f84fae33-46cb-4875-8d1b-36758fe825c3",
+            "runId": "8e4ee32c-e07f-444d-97b6-d16e711c2ccb",
+            "finishedAt": "2026-11-28T01:06:33.346Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "a5758527-40f6-45a6-9f6c-b6f30094ed67",
+                "externalId": "4600000000010001",
+                "versionId": "5a8858f0-697c-453a-854d-33ebeaf763de",
+                "observationId": "295",
+                "completeness": "summary"
+              }
+            ]
+          },
+          {
+            "dataset": "vendorcredits",
+            "datasetId": "9b9977ad-885f-44a3-8a83-af8870be4382",
+            "runId": "3561190b-a9ad-4dc4-b8f6-60ea78bc5b84",
+            "finishedAt": "2026-11-28T01:06:33.340Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "9b371ade-3832-445b-96b1-8d9eaacb168e",
+                "externalId": "4600000000009501",
+                "versionId": "a4ec9a90-e3d5-4264-a32b-5b0d3c71138b",
+                "observationId": "294",
+                "completeness": "summary"
+              }
+            ]
           }
-        ],
-        "payments": [
-          {
-            "payment": "PMT-1",
-            "mode": "Razorpay",
-            "amount": "5040.00",
-            "gatewayFee": "100.80"
-          },
-          {
-            "payment": "PMT-2",
-            "mode": "Razorpay",
-            "amount": "1000.00",
-            "gatewayFee": "20.00"
-          },
-          {
-            "payment": "PMT-3",
-            "mode": "Bank Transfer",
-            "amount": "5292.00",
-            "gatewayFee": "0.00"
-          }
-        ],
-        "supplierBills": [
-          {
-            "bill": "MILL1/0091",
-            "expectedBalance": 5960,
-            "nativeBalance": 5960,
-            "status": "match"
-          },
-          {
-            "bill": "MILL2-77",
-            "expectedBalance": 6300,
-            "nativeBalance": 6300,
-            "status": "match"
-          }
-        ],
-        "supplierMissing": [],
-        "settlements": 2
+        ]
       }
     },
     {
@@ -1074,6 +3832,48 @@
             "granularity": "location"
           }
         ]
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "expenses",
+            "datasetId": "5321166a-ed4a-4cd8-96f7-cccf71ab9ffe",
+            "runId": "cf721404-64c7-467d-a468-2c727e4b5e63",
+            "finishedAt": "2026-11-28T01:06:33.356Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "b03e284c-7bce-44f0-810f-55f953499749",
+                "externalId": "460000000001101",
+                "versionId": "9f275893-822e-423c-b41d-70b2617e7823",
+                "observationId": "296",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "64b90d48-bac1-41c4-af1d-4e3c51ba6697",
+                "externalId": "460000000001102",
+                "versionId": "55f9111b-34f6-489c-867e-33f804ee5d15",
+                "observationId": "297",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "a91a98f1-43f5-41b2-b307-2af2b127b905",
+                "externalId": "460000000001103",
+                "versionId": "36743f6d-76bb-4464-91d2-c129e0c53e68",
+                "observationId": "298",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "6828991c-7171-45c8-a142-b4418e4e7399",
+                "externalId": "460000000001104",
+                "versionId": "9b67b57c-7c95-4cf5-b534-c836801d041b",
+                "observationId": "299",
+                "completeness": "summary"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -1086,6 +3886,48 @@
       ],
       "evidence": {
         "jobWorkExpenses": 1
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "expenses",
+            "datasetId": "5321166a-ed4a-4cd8-96f7-cccf71ab9ffe",
+            "runId": "cf721404-64c7-467d-a468-2c727e4b5e63",
+            "finishedAt": "2026-11-28T01:06:33.356Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "b03e284c-7bce-44f0-810f-55f953499749",
+                "externalId": "460000000001101",
+                "versionId": "9f275893-822e-423c-b41d-70b2617e7823",
+                "observationId": "296",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "64b90d48-bac1-41c4-af1d-4e3c51ba6697",
+                "externalId": "460000000001102",
+                "versionId": "55f9111b-34f6-489c-867e-33f804ee5d15",
+                "observationId": "297",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "a91a98f1-43f5-41b2-b307-2af2b127b905",
+                "externalId": "460000000001103",
+                "versionId": "36743f6d-76bb-4464-91d2-c129e0c53e68",
+                "observationId": "298",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "6828991c-7171-45c8-a142-b4418e4e7399",
+                "externalId": "460000000001104",
+                "versionId": "9b67b57c-7c95-4cf5-b534-c836801d041b",
+                "observationId": "299",
+                "completeness": "summary"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -1101,11 +3943,11 @@
         "scanned": 14,
         "counts": {
           "shopify": 3,
-          "razorpay_payment": 4,
+          "razorpay_payment": 3,
           "razorpay_settlement": 1,
           "delhivery": 1,
-          "shiprocket": 1,
-          "awb": 2,
+          "shiprocket": 0,
+          "awb": 1,
           "marketplace_other": 1
         },
         "records": {
@@ -1116,7 +3958,6 @@
           ],
           "razorpay_payment": [
             "4600000000005001",
-            "4600000000005002",
             "4600000000007001",
             "4600000000007002"
           ],
@@ -1126,17 +3967,162 @@
           "delhivery": [
             "460000000001102"
           ],
-          "shiprocket": [
-            "4600000000005002"
-          ],
+          "shiprocket": [],
           "awb": [
-            "4600000000005002",
             "460000000001102"
           ],
           "marketplace_other": [
             "4600000000005005"
           ]
         }
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "invoices",
+            "datasetId": "e97a3544-8078-4944-821e-23a96582b4da",
+            "runId": "978d6769-3f19-4bee-939c-9b0efbbde8c8",
+            "finishedAt": "2026-11-28T01:06:33.562Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "820ae11e-c76c-4737-9283-76e7243eb7f2",
+                "externalId": "4600000000005001",
+                "versionId": "1e3772d8-9c73-442c-8ea5-98c82a86a7a4",
+                "observationId": "339",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "5bff24d7-2c8a-4879-92dc-5bb876b140c2",
+                "externalId": "4600000000005002",
+                "versionId": "00d39fc2-f1a0-4dd1-93ae-e85c400b0f66",
+                "observationId": "340",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "97673214-9082-4886-92c8-958e55b4d270",
+                "externalId": "4600000000005003",
+                "versionId": "cf069823-a086-45a5-aa61-87ba57471e67",
+                "observationId": "341",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "636a8be9-f47f-475c-8327-8ad3970b6d5a",
+                "externalId": "4600000000005004",
+                "versionId": "5f29317b-17cf-42af-938a-0261836ef6fb",
+                "observationId": "342",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "423aabb3-81a1-4351-8310-7758c653e02a",
+                "externalId": "4600000000005005",
+                "versionId": "40b3fb9b-e2e9-40a2-98b9-32385d18f911",
+                "observationId": "343",
+                "completeness": "summary"
+              }
+            ]
+          },
+          {
+            "dataset": "salesorders",
+            "datasetId": "9bb88c3b-6de3-4228-abb3-65a51f270ec8",
+            "runId": "b23d52ad-73f1-4936-96c3-bc69bed5baff",
+            "finishedAt": "2026-11-28T01:06:33.291Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "2444a04f-6f4e-412f-aff4-19ac92037392",
+                "externalId": "4600000000004001",
+                "versionId": "7c472cdb-6ba4-430e-9429-970f6137aa65",
+                "observationId": "281",
+                "completeness": "summary"
+              }
+            ]
+          },
+          {
+            "dataset": "customerpayments",
+            "datasetId": "71f1ca43-db12-4458-94e6-e0157a91e9ad",
+            "runId": "c84b5de5-de59-4488-b2f8-d1c3e7c41834",
+            "finishedAt": "2026-11-28T01:06:33.320Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "02a0d735-4152-4baa-8852-1d89f3ab0dd7",
+                "externalId": "4600000000007001",
+                "versionId": "f184fa17-228b-4b18-88d3-3e8a565dba7f",
+                "observationId": "288",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "8b02c17d-1eb6-47a4-9128-14e4fc16536b",
+                "externalId": "4600000000007002",
+                "versionId": "c39935b3-ebde-46a3-9492-27fca68633a0",
+                "observationId": "289",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "0c66c012-1647-4442-9277-c929b2922894",
+                "externalId": "4600000000007003",
+                "versionId": "d442f613-6fec-4093-b9e5-5aab81314c89",
+                "observationId": "290",
+                "completeness": "summary"
+              }
+            ]
+          },
+          {
+            "dataset": "expenses",
+            "datasetId": "5321166a-ed4a-4cd8-96f7-cccf71ab9ffe",
+            "runId": "cf721404-64c7-467d-a468-2c727e4b5e63",
+            "finishedAt": "2026-11-28T01:06:33.356Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "b03e284c-7bce-44f0-810f-55f953499749",
+                "externalId": "460000000001101",
+                "versionId": "9f275893-822e-423c-b41d-70b2617e7823",
+                "observationId": "296",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "64b90d48-bac1-41c4-af1d-4e3c51ba6697",
+                "externalId": "460000000001102",
+                "versionId": "55f9111b-34f6-489c-867e-33f804ee5d15",
+                "observationId": "297",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "a91a98f1-43f5-41b2-b307-2af2b127b905",
+                "externalId": "460000000001103",
+                "versionId": "36743f6d-76bb-4464-91d2-c129e0c53e68",
+                "observationId": "298",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "6828991c-7171-45c8-a142-b4418e4e7399",
+                "externalId": "460000000001104",
+                "versionId": "9b67b57c-7c95-4cf5-b534-c836801d041b",
+                "observationId": "299",
+                "completeness": "summary"
+              }
+            ]
+          },
+          {
+            "dataset": "journals",
+            "datasetId": "46da8ca8-e087-415f-a061-ba2f4f0d2844",
+            "runId": "d784fc26-13df-413e-8802-72bf5012498b",
+            "finishedAt": "2026-11-28T01:06:33.363Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "6c4f748f-bdfb-41de-9e82-415706fbe20e",
+                "externalId": "4600000000012001",
+                "versionId": "a543a6bc-c566-4363-bfe5-87734991646a",
+                "observationId": "300",
+                "completeness": "summary"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -1150,11 +4136,7 @@
       ],
       "evidence": {
         "editedSinceFirstSeen": [
-          "4600000000005001",
-          "4600000000005002",
-          "4600000000005003",
-          "4600000000005004",
-          "4600000000005005"
+          "4600000000005002"
         ],
         "voided": [
           "4600000000005004"
@@ -1163,17 +4145,66 @@
           {
             "id": "4600000000005001",
             "lastModified": "2025-05-13T00:00:00+0530",
-            "firstObserved": "2026-11-27T21:26:52.106Z"
+            "firstObserved": "2026-11-28T01:06:33.296Z"
           },
           {
             "id": "4600000000005002",
-            "lastModified": "2025-05-17T00:00:00+0530",
-            "firstObserved": "2026-11-27T21:26:52.106Z"
+            "lastModified": "2025-09-01T10:00:00+0530",
+            "firstObserved": "2026-11-28T01:06:33.296Z"
           },
           {
             "id": "4600000000005003",
             "lastModified": "2025-05-22T00:00:00+0530",
-            "firstObserved": "2026-11-27T21:26:52.109Z"
+            "firstObserved": "2026-11-28T01:06:33.299Z"
+          }
+        ]
+      },
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": [
+          {
+            "dataset": "invoices",
+            "datasetId": "e97a3544-8078-4944-821e-23a96582b4da",
+            "runId": "978d6769-3f19-4bee-939c-9b0efbbde8c8",
+            "finishedAt": "2026-11-28T01:06:33.562Z",
+            "complete": true,
+            "versions": [
+              {
+                "recordId": "820ae11e-c76c-4737-9283-76e7243eb7f2",
+                "externalId": "4600000000005001",
+                "versionId": "1e3772d8-9c73-442c-8ea5-98c82a86a7a4",
+                "observationId": "339",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "5bff24d7-2c8a-4879-92dc-5bb876b140c2",
+                "externalId": "4600000000005002",
+                "versionId": "00d39fc2-f1a0-4dd1-93ae-e85c400b0f66",
+                "observationId": "340",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "97673214-9082-4886-92c8-958e55b4d270",
+                "externalId": "4600000000005003",
+                "versionId": "cf069823-a086-45a5-aa61-87ba57471e67",
+                "observationId": "341",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "636a8be9-f47f-475c-8327-8ad3970b6d5a",
+                "externalId": "4600000000005004",
+                "versionId": "5f29317b-17cf-42af-938a-0261836ef6fb",
+                "observationId": "342",
+                "completeness": "summary"
+              },
+              {
+                "recordId": "423aabb3-81a1-4351-8310-7758c653e02a",
+                "externalId": "4600000000005005",
+                "versionId": "40b3fb9b-e2e9-40a2-98b9-32385d18f911",
+                "observationId": "343",
+                "completeness": "summary"
+              }
+            ]
           }
         ]
       }
@@ -1186,7 +4217,11 @@
       "reasons": [
         "No Zoho Books reports API (P&L, balance sheet, trial balance, aging) could be confirmed; merchant-exported report files (CSV/XLSX upload) are the supported route."
       ],
-      "evidence": {}
+      "evidence": {},
+      "sourceEvidence": {
+        "basis": "last_complete_run",
+        "datasets": []
+      }
     }
   ]
 }

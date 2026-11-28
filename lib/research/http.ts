@@ -108,10 +108,15 @@ export function validateConnectionHost(manifest: AdapterManifest, host: string |
 }
 
 function ruleFor(manifest: AdapterManifest, connectionHost: string | null, method: string, url: URL): EndpointRule | undefined {
-  return manifest.endpoints.find((e) =>
+  const matching = manifest.endpoints.filter((e) =>
     e.method === method &&
     (e.host === "{connection}" ? connectionHost !== null && url.hostname === connectionHost : url.hostname === e.host) &&
     matchTemplate(e.path, url.pathname));
+  const query = [...url.searchParams.keys()];
+  if (new Set(query).size !== query.length) throw new MutationBlocked("duplicate provider query parameters are not allowed");
+  const candidates = matching.filter((e) => query.every((key) => (e.query ?? []).includes(key)));
+  if (candidates.length > 1) throw new MutationBlocked(`${method} ${url.hostname}${url.pathname} matches ambiguous endpoint rules`);
+  return candidates[0];
 }
 
 const decoder = new TextDecoder("utf-8", { fatal: false });

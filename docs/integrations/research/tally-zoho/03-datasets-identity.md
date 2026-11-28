@@ -29,6 +29,8 @@
 
 **Cross-provider relationships.** No native shared identity exists between Tally, Zoho, Shopify or Razorpay. Candidate links are text references:
 
+Default masking exempts only exact validated identifier declarations. Some secondary references, including Zoho `vendor_id` and `purchaseorder_ids[]`, remain conservatively masked; native payloads are retained and authorized sensitive inspection is audited. This branch does not claim that every relationship ID is unmasked by default.
+
 - `REFERENCE` / `reference_number` such as "SHOPIFY #1001";
 - Razorpay `pay_`/`setl_` ids in narration;
 - AWBs in expense or sales text.

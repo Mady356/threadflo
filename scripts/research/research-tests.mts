@@ -947,6 +947,9 @@ try {
     assertWebEnvironment(good);
     for (const extra of [{ RESEARCH_CREDENTIAL_PRIVATE_KEYS: K1.privateKey }, { RESEARCH_CREDENTIAL_KEY: "x" }, { RESEARCH_DATABASE_URL: urlFor("postgres") }, { RESEARCH_WORKER_DATABASE_URL: urlFor("research_collector") }])
       assert.throws(() => assertWebEnvironment({ ...good, ...extra }), /must not hold/, Object.keys(extra)[0]);
+    for (const name of ["ZOHO_RESEARCH_CLIENT_SECRET_IN", "ZOHO_RESEARCH_CLIENT_SECRET_COM", "ZOHO_RESEARCH_CLIENT_SECRET_AE", "RESEARCH_META_CLIENT_SECRET", "RESEARCH_FUTURE_CLIENT_SECRET_EU"])
+      assert.throws(() => assertWebEnvironment({ ...good, [name]: "synthetic-app-secret" }), /must not hold/, name);
+    assertWebEnvironment({ ...good, ZOHO_CLIENT_SECRET: "synthetic-operational-client" }); // The separate operational connector is outside the research credential namespace.
     assert.throws(() => assertWebEnvironment({ RESEARCH_WEB_DATABASE_URL: "x" }), /PUBLIC_KEY/);
     assert.throws(() => assertWebEnvironment({ ...good, RESEARCH_FIXTURE_TESTING: "1" }), /test harnesses only/);
     // This harness holds private keys, so the real web entry point refuses to serve here.
@@ -1182,23 +1185,22 @@ try {
     note(`${opRows.length} operation results, overviews, providers, audit and JSON/CSV exports, and ${logged.length} log lines contain no token, key, auth code, envelope or private-key material`);
   });
 
-  await acceptance("B18", "Existing adapters remain compatible (contract v1 unchanged)", async () => {
+  await acceptance("B18", "Immutable legacy adapters and behavioral compatibility of additive v1 extensions", async () => {
     assert.equal(RESEARCH_CONTRACT_VERSION, "1");
     const baseline = "d5d4462969862c7f8bd4ca2fed9d52edaf62201b";
-    const files = execFileSync("git", ["ls-files", "lib/research/adapters", "lib/research/contract-kit.ts", "lib/research/registry.ts"]).toString().trim().split("\n");
-    let compared = 0;
-    const changed: string[] = [];
-    for (const f of files) {
-      let before: string;
-      try { before = execFileSync("git", ["show", `${baseline}:${f}`], { stdio: ["ignore", "pipe", "ignore"] }).toString(); } catch { continue; }
-      compared++;
-      if (f === "lib/research/adapters/index.ts") {
-        const registrations = readFileSync(f, "utf8").split("\n").filter((line) => !/tallyResearch|zohoResearchAdapters/.test(line)).join("\n");
-        if (registrations.trim() !== before.trim()) changed.push(f);
-      } else if (before !== readFileSync(f, "utf8")) changed.push(f);
+    // Require the independently reviewed baseline. A shallow clone must fetch it;
+    // silently skipping this security assertion is not an acceptance result.
+    execFileSync("git", ["cat-file", "-e", `${baseline}^{commit}`]);
+    const files = [
+      "lib/research/contract-kit.ts", "lib/research/registry.ts",
+      "lib/research/adapters/file-upload.ts", "lib/research/adapters/synthetic-storefront.ts", "lib/research/adapters/synthetic-ledger.ts",
+      "lib/research/adapters/examples/shopify-graphql.ts", "lib/research/adapters/examples/razorpay-partner.ts", "lib/research/adapters/examples/tally-bridge.ts",
+    ];
+    for (const file of files) {
+      const before = execFileSync("git", ["show", `${baseline}:${file}`], { stdio: ["ignore", "pipe", "ignore"] }).toString();
+      assert.equal(readFileSync(file, "utf8"), before, `${file}: immutable reviewed legacy contract consumer`);
     }
-    assert.deepEqual(changed, [], "adapter kit, registry and existing adapters are byte-identical to the frozen revision");
-    note(compared ? `${compared} contract/adapter files byte-identical to ${baseline.slice(0, 8)}; storefront, ledger, Shopify-, Razorpay- and Tally-style adapters exercised through the worker path in A01–A13, B03–B08, A29` : "baseline commit not in this clone (shallow checkout); byte comparison skipped, behavioural compatibility shown by A01–A13, B03–B08, A29");
+    note(`${files.length} legacy adapter/contract-kit/registry files remain byte-identical to ${baseline.slice(0, 8)}; additive callback/account-selection/sourceChanged/identifier declarations retain contract v1; original adapters execute through leased worker operations in A01–A13, B03–B08 and A29`);
   });
 
   await acceptance("A24", "Disconnecting a provider prevents further collection", async () => {

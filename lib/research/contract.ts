@@ -23,7 +23,7 @@ export interface DatasetDescriptor {
   /** How a record's externalId is formed and what it is unique within. */
   identity: { field: string; semantics: string; scope: "account" | "dataset" | "parent" };
   pagination: { kind: "cursor" | "page" | "offset" | "collection" | "async_task" | "none"; maxPageSize: number; reportsTotal: boolean };
-  history: { available: boolean; earliest?: string; note: string };
+  history: { available: boolean; earliest?: string; note: string; rangeSupported?: boolean };
   incremental:
     | { supported: false; note: string }
     | { supported: true; kind: "updated_since" | "change_cursor"; deletions: "tombstones" | "status_field" | "not_exposed"; note: string };
@@ -264,6 +264,7 @@ export function validateDataset(d: DatasetDescriptor): string[] {
   if (!d.objectTypes?.length) p.push(`${d.key}: objectTypes required`);
   if (!(d.pagination?.maxPageSize >= 1 && d.pagination.maxPageSize <= 1000)) p.push(`${d.key}: maxPageSize must be 1..1000`);
   if (!d.identity?.field || !d.history || !d.incremental || !d.deletion || !d.consistency || !d.listCompleteness) p.push(`${d.key}: identity, history, incremental, deletion, consistency and listCompleteness are required`);
+  if (d.history?.rangeSupported !== undefined && typeof d.history.rangeSupported !== "boolean") p.push(`${d.key}: history.rangeSupported must be boolean when declared`);
   return p;
 }
 

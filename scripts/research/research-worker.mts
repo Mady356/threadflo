@@ -6,43 +6,52 @@
  */
 const { createResearchPool, verifyStore, assertLoginRole } = await import("../../lib/research/db");
 await import("../../lib/research/adapters/index");
-const { drain } = await import("../../lib/research/engine");
+const { drain, CheckpointInterrupted } = await import("../../lib/research/engine");
 const { drainOps } = await import("../../lib/research/operations");
 const { pinnedHttpsTransport } = await import("../../lib/research/http");
 const { workerKeys, keyIdOf, parsePublicKey } = await import("../../lib/research/sealing");
-const { liveStatus } = await import("../../lib/research/gate");
+const { localSimulatorMode, liveStatus } = await import("../../lib/research/gate");
 const { WorkerConnectorRegistry } = await import("../../lib/research/local-connectors");
 
 if (process.env.RESEARCH_FIXTURE_TESTING) throw new Error("RESEARCH_FIXTURE_TESTING is for test harnesses only; the worker refuses to start with it");
 const once = process.argv.includes("--once");
-const concurrency = Math.min(8, Number(process.env.RESEARCH_WORKER_CONCURRENCY || 2));
+const concurrency = Math.min(8, Number(process.env.RESEARCH_WORKER_CONCURRENCY || 1));
 const db = createResearchPool(process.env.RESEARCH_WORKER_DATABASE_URL);
 await verifyStore(db);
 await assertLoginRole(db, "worker");
 const keys = workerKeys();
-const connectors = new WorkerConnectorRegistry();
-if (liveStatus().live && process.env.RESEARCH_TALLY_BRIDGE_ORIGIN) {
-  const { createAuthorizedTallyConnector } = await import("../../lib/research/hosts/tally-bridge-http");
-  connectors.register("tally.bridge", createAuthorizedTallyConnector);
-}
+// Production Tally remains unregistered until its Bridge transport has an independent verifier.
+// An inherited origin/token must not silently activate the older production channel.
+let connectors = new WorkerConnectorRegistry();
 if (process.env.RESEARCH_CREDENTIAL_PUBLIC_KEY && keyIdOf(parsePublicKey(process.env.RESEARCH_CREDENTIAL_PUBLIC_KEY)) !== keys.current)
   throw new Error("RESEARCH_CREDENTIAL_PUBLIC_KEY does not match the worker's current private key; the web tier would seal to the wrong key");
 console.log(`[research-worker] sealing key ${keys.current} (${keys.keys.size - 1} retained for rotation); live research: ${liveStatus().reason}`);
 
 let transport = pinnedHttpsTransport;
-if (process.env.RESEARCH_SIMULATORS === "1" && process.env.NODE_ENV !== "production") {
-  const { StorefrontSim, LedgerSim, simulatorTransport, applyDevFaults } = await import("../../lib/research/simulators/index");
-  const storefront = new StorefrontSim(), ledger = new LedgerSim();
-  const inner = simulatorTransport({ storefront, ledger });
-  transport = async (req, limits) => { storefront.codes.add("synthetic-auth-code"); applyDevFaults(storefront, ledger); return inner(req, limits); };
-  console.log("[research-worker] SYNTHETIC simulators active (development only)");
+if (process.env.RESEARCH_SIMULATORS === "1") {
+  if (!localSimulatorMode()) throw new Error("Synthetic fixtures require isolated loopback development");
+  const { acquireFixtureWorkerLock } = await import("../../lib/research/simulators/worker-lock");
+  const { join } = await import("node:path");
+  const release = acquireFixtureWorkerLock(process.env.RESEARCH_FIXTURE_STATE_FILE ?? join(process.cwd(), ".research-dev", "fixture-state.json"));
+  process.once("exit", release);
+  const { createAccountingFixtures } = await import("../../lib/research/simulators/accounting");
+  const fixtures = createAccountingFixtures();
+  transport = fixtures.transport; connectors = fixtures.connectors;
+  console.log(`[research-worker] SYNTHETIC original + Tally/Zoho fixtures active (${fixtures.registry.registrations().length} exact hosts); no network fallback`);
 }
+const localConnector = connectors.resolver(db);
+const onPage = localSimulatorMode() ? async ({ seq }: { seq: number }) => {
+  const { readFileSync } = await import("node:fs");
+  let interruptAt = 0;
+  try { interruptAt = Number(JSON.parse(readFileSync(process.env.RESEARCH_DEV_FAULTS_FILE ?? "", "utf8")).scenario?.interruptAfterPages ?? 0); } catch { /* Optional local control. */ }
+  if (Number.isSafeInteger(interruptAt) && interruptAt > 0 && seq === interruptAt) throw new CheckpointInterrupted("SYNTHETIC host interruption after an atomic checkpoint");
+} : undefined;
 const ac = new AbortController();
 for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => { console.log("[research-worker] stopping; leased work resumes after lease expiry"); ac.abort(); });
 let lastRetention = 0;
 while (!ac.signal.aborted) {
-  for (const r of await drainOps({ db, workerId: `ops-${process.pid}`, transport, keys, localConnector: connectors.resolver(db) })) console.log(`[research-worker] operation ${r.opId} (${r.kind}) → ${r.status}`);
-  const results = await drain({ db, workerId: `worker-${process.pid}`, transport, concurrency, signal: ac.signal, leaseSeconds: 60, keys, localConnector: connectors.resolver(db) });
+  for (const r of await drainOps({ db, workerId: `ops-${process.pid}`, transport, keys, localConnector })) console.log(`[research-worker] operation ${r.opId} (${r.kind}) → ${r.status}`);
+  const results = await drain({ db, workerId: `worker-${process.pid}`, transport, localConnector, concurrency, onPage, pageSize: localSimulatorMode() ? 50 : undefined, signal: ac.signal, leaseSeconds: 60, keys });
   for (const r of results) console.log(`[research-worker] run ${r.runId} → ${r.status}`);
   if (Date.now() - lastRetention > 3_600_000) {
     lastRetention = Date.now();

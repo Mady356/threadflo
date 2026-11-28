@@ -1,6 +1,6 @@
 # Foundation coordination and remaining limitations
 
-The branch incorporates the `dd2622ab` worker-only credential lifecycle, SQL migration 003 and split web and worker logins. Provider tests and the local seed use `lib/research/testing.ts`. That module delegates lifecycle operations to the standard worker operation queue.
+The branch incorporates shared foundation `c6ab7201`, research migrations003/005/006 and split web/worker logins. Provider tests use `lib/research/testing.ts`, which delegates lifecycle operations to the standard worker operation queue. The ordinary development workflow seeds identities, tenants and grants only; its standard worker routes the original synthetic providers plus Tally and all eight Zoho regions through exact-host/provider registration. The historical seed script is not ordinary Explorer acceptance.
 
 Agent 1's shared OAuth chooser and migration 005 were brought forward from checkpoint `a5bc16e0`, with unrelated logistics code left on its own branch. The chooser keeps a short-lived sealed grant and records the selected organization before persistence. The same foundation supplies the worker connector registry contract. The integrated candidate and the PR branch have distinct verification records. The candidate uses synthetic dispatch and exercises the shared Explorer separately.
 
@@ -8,8 +8,8 @@ The A30 test permits only exact pure Bridge task, parser and builder imports fro
 
 ## Remaining implementation and verification
 
-- A reviewed Windows research build, test-device enrollment, exact company authorization, Bridge result cleanup and merchant consent are still required. The queue implementation has no dependency on operational refund, print or restart changes from PRs #43/#44. Release integration must preserve those changes.
+- Independently verified requester/run/connection/epoch authority, transport release review, a reviewed Windows build, test-device enrollment, exact company authorization, result cleanup and consent remain required. The old HTTP endpoints are quarantined even with legacy flags enabled. The queue has no dependency on operational refund, print or restart changes from PRs #43/#44. A non-mutating merge-tree check against the complete #43→#44 stack succeeded; refund planning, durable journal recovery and desktop files remained identical to that stack. No PR was merged.
 - Native Tally reports and Tally UDF coverage require product version and authorized sample verification. The collection path carries fields the fixed Export returns. Zoho report access uses UI exports with explicit provenance.
 - Books' invoice modification filter is documented. Advancing a durable incremental watermark, exact API costs under throttling, deletion evidence and every regional account entitlement remain unverified. Use the full-scan approach in [history and reports](05-history-reports-documents.md).
-- Exact ID masking and continuation with the unified fixture dispatcher may differ from the separately reviewed integrated candidate. The shared source-change signal prevents a changed Tally scan from advancing the last-complete snapshot.
+- Exact native identifier declarations and the shared per-request fences, source-change signals, deferred retries and observation provenance are reconciled with the reviewed foundation. Provider-only local Explorer acceptance and the seven-provider candidate retain separate measured evidence.
 - The shared document contract retrieves one artifact per record. Zoho invoice attachment lists and report selectors need further shared support. Zoho Inventory remains discovery scope.

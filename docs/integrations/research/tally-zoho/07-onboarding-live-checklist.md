@@ -1,13 +1,13 @@
 # Authorization and connection prerequisites
 
-Live provider access remains disabled by default. Complete the foundation's [authorization and environment requirements](../17-live-research-checklist.md) before enabling an isolated test installation.
+Live provider access remains unauthorized. The production Tally research endpoints are unconditionally quarantined. Complete the foundation's [authorization and environment requirements](../17-live-research-checklist.md) and the independent transport release review before any authorized test installation can use HTTP research transport.
 
 ## TallyPrime
 
 - Confirm operational business identity and research tenant linkage, consent and retention. The Bridge grant sponsor and collecting researchers need current research import grants. Preserve the separate worker and web database logins.
 - Pair the authorized test device through existing Bridge device authentication and verify the Tally ERP connection and exact GUID. The company must be open and the Tally HTTP target must match the device's approved configuration.
 - Once the Bridge migration is reviewed and applied in the approved isolated environment, provision the Bridge grant using the schema in [Bridge design](04-tally-bridge-design.md). Generate a random 32-byte token and store only its SHA-256 in the grant. Record the same approval reference as the research store, an expiration, the sponsor, tenant, business, device, company GUID and ERP connection. Enter the raw token through the authorized Explorer credential form so it is sealed for the worker. Bind its operational business through the research tenant record.
-- Configure `BRIDGE_TALLY_RESEARCH_ENABLED=1` for the Bridge server and `RESEARCH_TALLY_BRIDGE_ORIGIN` for the worker. Put `tally.bridge` on the shared research provider allowlist. Launch the new native engine with `THREADFLO_BRIDGE_TALLY_RESEARCH=1` and schedule result cleanup on the Bridge side.
+- The historical `BRIDGE_TALLY_RESEARCH_ENABLED`, `RESEARCH_TALLY_BRIDGE_ORIGIN` and native research flags do not open this branch's HTTP endpoints or register its production worker connector. A separately reviewed independent invocation verifier/issuer and current run/connection/epoch validation are prerequisites. Do not substitute a caller actor ID, web-held signing key or company bearer. Future approved release configuration must also arrange Bridge-side result cleanup.
 - Verify connect, interrupted collection and resumed collection on a local test company. Revoke the Bridge grant and exercise the denial paths before opening any live research. Open PRs [#43](https://github.com/Mady356/threadflo/pull/43) and [#44](https://github.com/Mady356/threadflo/pull/44) carry separate operational work. Use an isolated Windows build that contains reviewed code for the intended release.
 
 ## Zoho Books

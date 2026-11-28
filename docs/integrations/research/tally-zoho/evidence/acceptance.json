@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-11-27T21:26:53.185Z",
+  "ran_at": "2026-11-28T01:06:34.698Z",
   "synthetic": true,
   "results": [
     {
@@ -7,7 +7,15 @@
       "title": "Contract kit: Tally (local connector) and every Zoho data-centre adapter",
       "status": "PASS",
       "evidence": [
-        "tally: 17 checks; zoho.books.in: 24 checks; 8 Zoho data-centre adapters registered and valid"
+        "tally: 17 contract checks",
+        "zoho.books.in: 24 contract checks across all 20 datasets",
+        "zoho.books.com: 24 contract checks across all 20 datasets",
+        "zoho.books.eu: 24 contract checks across all 20 datasets",
+        "zoho.books.au: 24 contract checks across all 20 datasets",
+        "zoho.books.jp: 24 contract checks across all 20 datasets",
+        "zoho.books.ca: 24 contract checks across all 20 datasets",
+        "zoho.books.sa: 24 contract checks across all 20 datasets",
+        "zoho.books.ae: 24 contract checks across all 20 datasets"
       ]
     },
     {
@@ -39,7 +47,7 @@
       "title": "Accounting write tasks and request injection are refused before any device",
       "status": "PASS",
       "evidence": [
-        "7 write/injection attempts refused at the host client; rogue adapter run failed; all 177 plans that ever reached Bridge were read-only get_shop_data Export collections pinned to a company GUID"
+        "7 write/injection attempts refused at the host client; rogue adapter run failed; all 255 plans that ever reached Bridge were read-only get_shop_data Export collections pinned to a company GUID"
       ]
     },
     {
@@ -79,7 +87,7 @@
       "title": "Zoho collection: pagination, rate limits, retries, expired credentials, ranges",
       "status": "PASS",
       "evidence": [
-        "all 20 Zoho datasets collected with page_context pagination; per-minute 429 retried; daily limit → interrupted; expired token refreshed; revoked → authorization_required; missing page_context → failed; date range returned the 3 invoices in range; incremental refused (not documented)"
+        "all 20 Zoho datasets collected with declared pagination; Locations uses its documented unpaged response; per-minute 429 retried; two-hour wait releases the lease, retains page one and resumes without duplicate versions; daily limit → interrupted; expired token refreshed; revoked → authorization_required; missing page_context → failed; date range returned the 3 invoices in range; incremental refused (not documented)"
       ]
     },
     {
@@ -111,8 +119,9 @@
       "title": "Research experiments E01–E10 (synthetic fixtures)",
       "status": "PASS",
       "evidence": [
-        "Tally: E01=discrepancy_found, E02=evidence_supported, E03=evidence_supported, E04=evidence_supported, E05=evidence_supported, E06=evidence_supported, E07=evidence_supported, E08=evidence_supported, E09=evidence_supported, E10=evidence_supported",
-        "Zoho: E01=insufficient_evidence, E02=evidence_supported, E03=insufficient_evidence, E04=evidence_supported, E05=discrepancy_found, E06=evidence_supported, E07=insufficient_evidence, E08=evidence_supported, E09=evidence_supported, E10=insufficient_evidence"
+        "E10 closing discrepancies are intentional stale synthetic ledger input after salary-voucher deletion, not an assertion about live Tally behavior.",
+        "Tally: E01=discrepancy_found, E02=evidence_supported, E03=evidence_supported, E04=evidence_supported, E05=insufficient_evidence, E06=evidence_supported, E07=evidence_supported, E08=evidence_supported, E09=evidence_supported, E10=discrepancy_found",
+        "Zoho: E01=insufficient_evidence, E02=insufficient_evidence, E03=insufficient_evidence, E04=evidence_supported, E05=insufficient_evidence, E06=evidence_supported, E07=insufficient_evidence, E08=evidence_supported, E09=evidence_supported, E10=insufficient_evidence"
       ]
     },
     {
@@ -129,6 +138,14 @@
       "status": "PASS",
       "evidence": [
         "The cursor is checked against both the host business and the exact Bridge-owned task before any result can be read."
+      ]
+    },
+    {
+      "id": "TZ17",
+      "title": "Zoho documented shapes, grant-preserving refresh, revocation and conservative ID masking",
+      "status": "PASS",
+      "evidence": [
+        "Official response keys and Locations shape modeled; missing paged termination refused; unchanged refresh grant retains verified proof, rotated grant needs new proof and same selected org; revoked grant removes its access tokens; sensitive names and undeclared IDs remain masked."
       ]
     },
     {

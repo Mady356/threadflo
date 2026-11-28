@@ -1,4 +1,3 @@
-import type { LocalConnectorResolver } from "./local-connectors";
 import { asOwner, withActor, type Db, type Tx } from "./db";
 import { assertLiveRecorded, assertProviderPermitted } from "./gate";
 import { connectionBinding, open, seal, workerKeys, workerPublicKey } from "./sealing";
@@ -11,12 +10,19 @@ import { canonicalJson, sha256 } from "./json";
 import { persistRecords } from "./records";
 import { getAdapter } from "./registry";
 import { audit } from "./audit";
+import type { LocalConnectorResolver } from "./local-connectors";
+
+/** Host-requested interruption after an atomic checkpoint; subsequent retry resumes that checkpoint. */
+export class CheckpointInterrupted extends ResearchError {
+  constructor(message = "Collection interrupted after a durable checkpoint") { super(message, "collection_interrupted", 409); }
+}
 
 export type RunMode = "full" | "incremental" | "range" | "single";
 export type RunStatus = "queued" | "running" | "completed" | "partially_completed" | "failed" | "interrupted" | "cancelled" | "authorization_required";
 export interface Issue { code: string; detail?: string; at?: string; [k: string]: unknown }
 
 export const MAX_PAGE_RECORDS = 1000;
+export const MAX_SYNC_TOKEN_BYTES = 4096;
 const LIVE = ["queued", "running"];
 
 /** Static datasets from the manifest, plus datasets discovered for this connection (validated when discovered). */
@@ -38,13 +44,14 @@ export async function ensureDataset(tx: Tx, connection: { id: string; tenant_id:
 /** Queue a collection. Repeating the request while one is live returns the live run instead of a second one. */
 export async function enqueueRun(db: Db, actor: string, input: { connectionId: string; dataset: string; mode: RunMode; since?: string; until?: string; externalId?: string }) {
   return withActor(db, actor, async (tx) => {
-    const conn = (await tx.query("select id, tenant_id, provider, status, discovered_datasets from research.connections where id = $1", [input.connectionId])).rows[0];
+    let conn = (await tx.query("select id, tenant_id, provider, status, discovered_datasets, external_account_id, credential_epoch from research.connections where id = $1", [input.connectionId])).rows[0];
     if (!conn) throw new AccessDenied();
     if (conn.status !== "active") throw new ResearchError(`connection is ${conn.status}`, "connection_inactive", 409);
     const adapter = getAdapter(conn.provider);
     assertProviderPermitted(adapter.manifest);
     const ds = await ensureDataset(tx, conn, input.dataset);
     const desc = ds.descriptor;
+    if (input.mode === "range" && desc.history?.rangeSupported === false) throw new ResearchError(`${input.dataset} does not support date-range collection`, "unsupported", 422);
     if (input.mode === "incremental" && !desc.incremental?.supported) throw new ResearchError(`${input.dataset} does not support incremental collection`, "unsupported", 422);
     if (input.mode === "single" && (!adapter.fetchRecord || !input.externalId)) throw new ResearchError("single-record retrieval needs fetchRecord and an externalId", "unsupported", 422);
     if (input.mode === "range" && !input.since) throw new ResearchError("range collection needs a start", "invalid", 422);
@@ -104,6 +111,11 @@ export interface WorkerOptions {
 
 class LostLease extends Error {}
 class Stopped extends Error {}
+class DeferredRetry extends Error {
+  constructor(readonly waitMs: number, readonly attempt: number, readonly reason: "rate_limit" | "transient") { super("Provider retry deferred"); }
+}
+export const MAX_INLINE_BACKOFF_MS = 1000;
+export const MAX_DEFERRED_BACKOFF_MS = 24 * 60 * 60_000;
 
 const realSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -200,17 +212,30 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
     await finishOwner(opts.db, runId, token, "failed", (e as Error).message, { code: "credential_unreadable" });
     return "failed";
   }
-  const http: HttpClient = createGuardedHttp(m, throttled(opts.transport ?? pinnedHttpsTransport, conn.id, m.rateLimit.requestsPerSecond, sleep), { connectionHost: conn.account_host });
+  const assertCurrent = async () => {
+    if (opts.signal?.aborted) throw new Stopped();
+    const live = await W(async (tx) => (await tx.query(
+      `select r.cancel_requested, c.status, c.credential_epoch from research.import_runs r join research.connections c on c.id = r.connection_id
+        where r.id = $1 and r.lease_token = $2 and r.status = 'running' and r.lease_expires_at > now()`, [runId, token])).rows[0]);
+    if (!live || live.cancel_requested || live.status !== "active" || live.credential_epoch !== conn.credential_epoch) {
+      if (live) await finishOwner(opts.db, runId, token, !live.cancel_requested && live.status === "authorization_required" ? "authorization_required" : "cancelled", live.cancel_requested ? "cancelled by researcher" : `connection ${live.status}`, { code: live.cancel_requested ? "cancelled" : "connection_inactive" });
+      throw new LostLease();
+    }
+  };
+  const guardedTransport: Transport = async (...args) => { await assertCurrent(); return (opts.transport ?? pinnedHttpsTransport)(...args); };
+  const http: HttpClient = createGuardedHttp(m, throttled(guardedTransport, conn.id, m.rateLimit.requestsPerSecond, sleep), { connectionHost: conn.account_host });
   let local: LocalConnectorClient | undefined;
-  if (m.kind === "local_connector" && opts.localConnector) {
+  if (m.kind === "local_connector") {
     try {
-      const resolved = await opts.localConnector({ id: conn.id, tenantId: conn.tenant_id, provider: m.id, actor, credentials });
-      if (resolved) local = guardLocal(m, resolved);
-    } catch (error) {
-      const reason = error instanceof ResearchError ? error.message : "Local connector unavailable";
-      const status = error instanceof AuthorizationRequired ? "authorization_required" : "failed";
-      await finishOwner(opts.db, runId, token, status, reason, { code: "local_connector_unavailable" });
-      return status;
+      const client = await opts.localConnector?.({ id: conn.id, tenantId: conn.tenant_id, provider: conn.provider, actor, credentials });
+      if (!client) throw new ResearchError("The authorized local connector is unavailable", "connector_unavailable", 503);
+      local = guardLocal(m, {
+        submit: async (task) => { await assertCurrent(); return client.submit(task); },
+        status: async (taskId) => { await assertCurrent(); return client.status(taskId); },
+      });
+    } catch (e) {
+      await finishOwner(opts.db, runId, token, "failed", e instanceof ResearchError ? e.message : "The authorized local connector is unavailable", { code: e instanceof ResearchError ? e.code : "connector_unavailable" });
+      return "failed";
     }
   }
   const ctx = (): AdapterContext => ({ connection: { id: conn.id, tenantId: conn.tenant_id, externalAccountId: conn.external_account_id, host: conn.account_host ?? null }, credentials, http, local, signal: opts.signal });
@@ -218,18 +243,17 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
   const params = run.params ?? {};
   const pageSize = Math.min(opts.pageSize ?? desc.pagination.maxPageSize, desc.pagination.maxPageSize, MAX_PAGE_RECORDS);
   let refreshed = false;
+  let seq = cps.length;
+  // Retry attempts are durable per page position; asynchronous polling does not consume this budget.
+  const sinceManualRetry = (run.issues ?? []).reduce((start: number, issue: Issue, i: number) => issue.code === "manual_retry" ? i + 1 : start, 0);
+  const deferred = (run.issues ?? []).slice(sinceManualRetry).filter((issue: Issue) => issue.code === "provider_retry_deferred" && issue.pageSeq === seq).at(-1);
+  let pageRetryAttempt = Number(deferred?.retryAttempt ?? 0);
 
   // Retries for rate limits and transient faults within the page; exhaustion is surfaced, never swallowed.
   const call = async <T>(fn: () => Promise<T>): Promise<T> => {
-    for (let attempt = 0; ; attempt++) {
-      if (opts.signal?.aborted) throw new Stopped();
+    for (let attempt = pageRetryAttempt; ; attempt++) {
       // Fence before every provider call: a disconnect or cancellation stops use of the credentials held in memory.
-      const live = await W(async (tx) => (await tx.query(
-        `select r.cancel_requested, c.status, c.credential_epoch from research.import_runs r join research.connections c on c.id = r.connection_id where r.id = $1 and r.lease_token = $2`, [runId, token])).rows[0]);
-      if (!live || live.cancel_requested || live.status !== "active" || live.credential_epoch !== conn.credential_epoch) {
-        if (live) await finishOwner(opts.db, runId, token, !live.cancel_requested && live.status === "authorization_required" ? "authorization_required" : "cancelled", live.cancel_requested ? "cancelled by researcher" : `connection ${live.status}`, { code: live.cancel_requested ? "cancelled" : "connection_inactive" });
-        throw new LostLease();
-      }
+      await assertCurrent();
       try {
         return await fn();
       } catch (e) {
@@ -237,6 +261,11 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
           refreshed = true;
           const next = await adapter.refreshCredentials(ctx());
           credentials = next.credentials;
+          const identity = await adapter.validate(ctx());
+          if (identity.externalAccountId !== conn.external_account_id || (m.connectionHost && identity.accountHost !== conn.account_host))
+            throw new AuthorizationRequired("Refreshed credentials do not confirm the connected account");
+          if ((m.auth.forbiddenPermissions ?? []).some((permission) => identity.grantedPermissions.includes(permission)))
+            throw new AuthorizationRequired("Refreshed credentials exceed the permitted read scope");
           // Never re-store credentials for a connection that was disconnected meanwhile.
           const stored = await W((tx) => tx.query("update research.connections set credential_ciphertext = $2, credential_expires_at = $3, updated_at = now() where id = $1 and status = 'active' and credential_epoch = $4",
             [conn.id, seal(credentials, connectionBinding(conn), workerPublicKey(keys)), next.expiresAt ?? null, conn.credential_epoch]));
@@ -244,9 +273,14 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
           continue;
         }
         const retryable = e instanceof RateLimited || e instanceof TransientProviderError;
-        if (!retryable || attempt >= m.rateLimit.maxRetries) throw e;
+        if (!retryable || attempt >= Math.min(m.rateLimit.maxRetries, run.max_attempts - 1)) throw e;
         const backoff = Math.min(60_000, m.rateLimit.baseBackoffMs * 2 ** attempt);
-        await sleep(e instanceof RateLimited ? Math.max(e.retryAfterMs, backoff) : backoff);
+        const requested = e instanceof RateLimited ? e.retryAfterMs : backoff;
+        if (!Number.isFinite(requested) || requested < 0) throw new InvalidProviderResponse("Provider returned an invalid retry delay");
+        const wait = Math.max(requested, backoff);
+        if (wait > MAX_DEFERRED_BACKOFF_MS) throw new ResearchError("Provider retry delay exceeds the supported deferred retry window; retry manually after the provider permits access", "retry_delay_exceeded", 429);
+        if (wait > MAX_INLINE_BACKOFF_MS) throw new DeferredRetry(wait, attempt + 1, e instanceof RateLimited ? "rate_limit" : "transient");
+        await sleep(wait);
       }
     }
   };
@@ -266,7 +300,6 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
     run.pending_since = null;
   }
 
-  let seq = cps.length;
   // A pending asynchronous read resumes at its stored position; otherwise at the last committed page.
   let cursor = run.pending_cursor ?? cps.at(-1)?.cursor_out ?? null;
   let pageNo: number | null = cps.at(-1)?.page_number ?? null;
@@ -291,6 +324,7 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
       if (repeated) pageIssues.push({ code: "repeated_cursor", detail: "provider returned a cursor already visited; collection stopped to avoid a loop", gap: true });
       await commitPage(opts, actor, runId, token, conn, ds, seq, cursor, page.nextCursor, page.records, page, pageIssues, repeated ? `${nextHash}:repeat:${seq}` : nextHash);
       seq++;
+      pageRetryAttempt = 0;
       seen.add(nextHash);
       issues.push(...pageIssues);
       lastPage = page;
@@ -299,11 +333,13 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
       if (page.nextCursor === null || pageIssues.some((i) => i.code === "repeated_cursor")) break;
       cursor = page.nextCursor;
     }
-    if (lastPage?.hasMore) issues.push({ code: "unexpected_termination", detail: "provider ended the cursor while reporting more data", gap: true });
-    if (lastPage?.page?.totalPages && (lastPage.page.number ?? 0) < lastPage.page.totalPages) issues.push({ code: "unexpected_termination", detail: `stopped at page ${lastPage.page.number} of ${lastPage.page.totalPages}`, gap: true });
     return finalize(opts.db, actor, runId, token, { issues, syncToken: lastPage?.syncToken });
   } catch (e) {
     if (e instanceof Stopped || e instanceof LostLease) throw e;
+    if (e instanceof DeferredRetry) {
+      await asWorker(opts.db, "select research.finish_run($1, $2, 'queued', $3, $4::jsonb, $5)", [runId, token, "Provider retry deferred", JSON.stringify({ code: "provider_retry_deferred", reason: e.reason, pageSeq: seq, retryAttempt: e.attempt, waitMs: e.waitMs, at: new Date().toISOString() }), Math.ceil(e.waitMs / 1000)]);
+      return "queued";
+    }
     if (e instanceof AuthorizationRequired) {
       const flagged = await W((tx) => tx.query("update research.connections set status = 'authorization_required', status_reason = $2, updated_at = now() where id = $1 and status = 'active'", [conn.id, e.message]));
       if (!flagged.rowCount) {
@@ -313,6 +349,10 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
       }
       await finishOwner(opts.db, runId, token, "authorization_required", e.message, { code: "authorization_required" });
       return "authorization_required";
+    }
+    if (e instanceof CheckpointInterrupted) {
+      await finishOwner(opts.db, runId, token, "interrupted", e.message, { code: e.code });
+      return "interrupted";
     }
     if (e instanceof RateLimited) {
       await finishOwner(opts.db, runId, token, "interrupted", "provider rate limit persisted after retries; resume later", { code: "rate_limit_exhausted" });
@@ -329,8 +369,14 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
   }
 }
 
+function validateSyncToken(token: unknown): asserts token is string | undefined {
+  if (token !== undefined && (typeof token !== "string" || !token.trim() || Buffer.byteLength(token) > MAX_SYNC_TOKEN_BYTES))
+    throw new InvalidProviderResponse(`syncToken must be a nonempty string of at most ${MAX_SYNC_TOKEN_BYTES} bytes`);
+}
+
 function validatePage(page: PageResult, kind: string, prevPage: number | null, pageSize: number): Issue[] {
   if (!page || !Array.isArray(page.records) || page.nextCursor === undefined) throw new InvalidProviderResponse("adapter returned an invalid page shape");
+  validateSyncToken(page.syncToken);
   if (page.records.length > Math.max(pageSize, MAX_PAGE_RECORDS)) throw new InvalidProviderResponse(`page has ${page.records.length} records, more than requested`);
   const issues: Issue[] = [];
   if (kind === "page" && page.page) {
@@ -338,6 +384,10 @@ function validatePage(page: PageResult, kind: string, prevPage: number | null, p
     if (page.page.number !== expected) issues.push({ code: "missing_page", detail: `expected page ${expected}, received ${page.page.number}`, gap: true });
   }
   if (page.truncated) issues.push({ code: "provider_truncated", detail: "provider marked the response as truncated", gap: true });
+  // Terminal consistency must commit with the page, before a host callback or process crash can interrupt finalization.
+  if (page.nextCursor === null && page.hasMore) issues.push({ code: "unexpected_termination", detail: "provider ended the cursor while reporting more data", gap: true });
+  if (page.nextCursor === null && page.page?.totalPages && (page.page.number ?? 0) < page.page.totalPages)
+    issues.push({ code: "unexpected_termination", detail: `stopped at page ${page.page.number} of ${page.page.totalPages}`, gap: true });
   if (page.sourceChanged !== undefined) {
     if (!page.sourceChanged || typeof page.sourceChanged.reason !== "string" || !page.sourceChanged.reason.trim() || page.sourceChanged.reason.length > 1000)
       throw new InvalidProviderResponse("sourceChanged requires a nonempty bounded reason");
@@ -357,7 +407,7 @@ async function commitPage(opts: WorkerOptions, actor: string, runId: string, tok
     if (!fence) throw new LostLease();
     if (fence.cancel_requested) throw new LostLease();
     const res = await persistRecords(tx, { tenantId: conn.tenant_id, connectionId: conn.id, datasetId: ds.id, runId, apiVersion: page.apiVersion }, records);
-    if (res.changedDuringRun.length) issues.push({ code: "source_changed_during_run", detail: `${res.changedDuringRun.length} records changed while collecting`, sample: res.changedDuringRun.slice(0, 5) });
+    if (res.changedDuringRun.length) issues.push({ code: "source_changed_during_run", detail: `${res.changedDuringRun.length} records changed while collecting`, sample: res.changedDuringRun.slice(0, 5), gap: true });
     if (res.outOfOrder) issues.push({ code: "out_of_order_observations", detail: `${res.outOfOrder} observations older than held evidence` });
     await tx.query(
       `insert into research.import_checkpoints(run_id, tenant_id, seq, cursor_in, cursor_out, cursor_hash, page_number, record_count, page_hash)
@@ -367,8 +417,10 @@ async function commitPage(opts: WorkerOptions, actor: string, runId: string, tok
     );
     await tx.query(
       `update research.import_runs set pages = pages + 1, retrieved_count = retrieved_count + $2, versions_created = versions_created + $3,
-         expected_count = coalesce($4, expected_count), issues = issues || $5::jsonb, pending_cursor = null, pending_since = null where id = $1`,
-      [runId, records.length, res.versionsCreated, page.expectedTotal ?? null, JSON.stringify(issues.map((i) => ({ ...i, at: new Date().toISOString() })))],
+         expected_count = coalesce($4, expected_count), issues = issues || $5::jsonb, pending_cursor = null, pending_since = null,
+         params = case when $6::text is null then params - 'checkpoint_sync_token'
+           else jsonb_set(params - 'checkpoint_sync_token', '{checkpoint_sync_token}', to_jsonb($6::text), true) end where id = $1`,
+      [runId, records.length, res.versionsCreated, page.expectedTotal ?? null, JSON.stringify(issues.map((i) => ({ ...i, at: new Date().toISOString() }))), page.syncToken ?? null],
     );
   }, "research_worker").catch(async (e) => {
     if (e instanceof LostLease) {
@@ -388,6 +440,8 @@ async function finalize(db: Db, actor: string, runId: string, token: string, inp
   return withActor(db, actor, async (tx) => {
     const run = (await tx.query("select * from research.import_runs where id = $1 and lease_token = $2 and status = 'running'", [runId, token])).rows[0];
     if (!run) throw new LostLease();
+    const syncToken = input.syncToken ?? run.params?.checkpoint_sync_token;
+    validateSyncToken(syncToken);
     const distinct = Number((await tx.query("select count(distinct record_id) as n from research.record_observations where run_id = $1", [runId])).rows[0].n);
     const all: Issue[] = [...(run.issues ?? []), ...input.issues];
     if (run.mode === "full" && run.expected_count != null && distinct < run.expected_count) {
@@ -407,7 +461,7 @@ async function finalize(db: Db, actor: string, runId: string, token: string, inp
          last_complete_at = case when $3 then now() else last_complete_at end,
          sync_token = case when $4::text is not null and $5 then to_jsonb($4::text) else sync_token end
        where id = $1`,
-      [run.dataset_id, runId, status === "completed" && run.mode === "full", input.syncToken ?? null, status === "completed"],
+      [run.dataset_id, runId, status === "completed" && run.mode === "full", syncToken ?? null, status === "completed"],
     );
     if (status === "completed") await tx.query("update research.connections set last_success_at = now() where id = $1", [run.connection_id]);
     await audit(tx, actor, run.tenant_id, "import_finished", runId, { status, distinct, pages: run.pages });
