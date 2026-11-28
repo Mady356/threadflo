@@ -370,6 +370,7 @@ export function DirectoryRecord({
   value,
   disabled,
   label,
+  className,
 }: {
   name: string;
   detail: string;
@@ -378,7 +379,9 @@ export function DirectoryRecord({
   value?: string;
   disabled?: boolean;
   label?: string;
+  className?: string;
 }) {
+  const rowClass = ["tf-directory-row", className].filter(Boolean).join(" ");
   const content = (
     <>
       <RecordIdentity name={name} detail={detail} />
@@ -392,11 +395,11 @@ export function DirectoryRecord({
     </>
   );
   return href ? (
-    <Link href={href} prefetch={false} className="tf-directory-row" aria-label={label}>
+    <Link href={href} prefetch={false} className={rowClass} aria-label={label}>
       {content}
     </Link>
   ) : (
-    <button type="button" className="tf-directory-row" aria-label={label} disabled={disabled} onClick={onClick}>
+    <button type="button" className={rowClass} aria-label={label} disabled={disabled} onClick={onClick}>
       {content}
     </button>
   );

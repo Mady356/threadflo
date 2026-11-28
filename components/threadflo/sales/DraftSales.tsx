@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { ApprovedIcon } from "../ApprovedIcon";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
@@ -7,8 +9,10 @@ import { visitLabel, visitTotals, type SalesVisit } from "@/lib/threadflo/sales-
 import { number } from "@/lib/threadflo/voucher-config";
 import {localParkedDrafts,unconfirmedParkedDrafts} from "@/lib/threadflo/sales-drafts";
 import {clearDraftRejection,validDraftOperation,type DraftOperation} from "@/lib/threadflo/sales-draft-recovery";
-import { Button, IconButton, Sheet, TaskHeader, money } from "../ui";
+import { Button, RecordIdentity, Sheet, TaskHeader, money } from "../ui";
 import "./sales-v2.css";
+const DraftScanner = dynamic(() => import("@/components/os/ProductCodeScannerDialog").then(module => module.ProductCodeScannerDialog));
+
 type Draft = {
   id: string; revision: number; status: "active" | "discarded";
   document: SalesVisit; updated_at: string; localOnly?:boolean;
@@ -34,6 +38,7 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
     from = params.get("fromVisit") || "",
     currentId = uuid.test(from) ? from : "";
   const [rows, setRows] = useState<Draft[]>([]), [removed, setRemoved] = useState<Draft[]>([]),
+    [scanning, setScanning] = useState(false),
     [query, setQuery] = useState(""), [count, setCount] = useState(0),
     [offset, setOffset] = useState(0), [next, setNext] = useState<number | null>(null),
     [removedOffset, setRemovedOffset] = useState(0), [removedNext, setRemovedNext] = useState<number | null>(null),
@@ -111,12 +116,13 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
       router.push("/sales?"+values);
     } else router.push(`/sales?visit=${row.id}`);
   };
-  return <section className="sales-v2 sales-v2-drafts" data-figma-node="2440:6615">
+  return <section className="sales-v2 sales-v2-drafts" data-figma-node={rename ? "2960:33367" : rows.length ? "2956:27323" : "2956:27366"}>
     <TaskHeader title="Draft Sales" back={back} backLabel="Back to Sales"/>
     <div className="sales-v2-drafts-body">
       <div className="tf-approved-context-search">
         <img src="/approved/icons/sales-draft-search.svg" width="20" height="20" alt=""/>
         <input aria-label="Search draft or customer" placeholder="Search draft or customer" maxLength={100} value={query} onChange={event=>{setQuery(event.target.value);setOffset(0);}}/>
+        <button type="button" aria-label="Scan draft or customer" onClick={()=>setScanning(true)}><ApprovedIcon name="scan"/></button>
       </div>
       <p className="sales-v2-drafts-count" role="status">{loading&&!rows.length?"Loading draft sales…":query?`${count} matching ${count===1?"draft":"drafts"}`:count?`${count} saved ${count===1?"draft":"drafts"}`:"0 parked drafts"}</p>
       {error?<div role="alert">{error}<Button onClick={()=>setAttempt(value=>value+1)}>Reload drafts</Button></div>:null}
@@ -126,18 +132,22 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
         const visit=row.document,count=visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0);
         return <article className="sales-v2-draft-row" key={row.id}>
           <button type="button" className="sales-v2-draft-resume" disabled={locked} onClick={()=>resume(row)} aria-label={`Resume ${visitLabel(visit)}`}>
-            <span className="sales-v2-draft-name">{visitLabel(visit)}</span>
-            <small>{visit.document.h.draft_name&&visit.document.h.customer_name?`Customer: ${visit.document.h.customer_name} · ${count} pcs`:`${count} ${count===1?"piece":"pieces"} · ${money(visitTotals(visit).net)}`}</small>
-            <time dateTime={row.updated_at}>{row.localOnly?'On this device · ':''}{savedTime(row.updated_at)}</time>
-            <img className="sales-v2-draft-chevron" src="/approved/icons/sales-draft-resume.svg" width="17" height="17" alt=""/>
+            <RecordIdentity name={visitLabel(visit)} detail={[
+              visit.document.h.customer_name && visit.document.h.customer_name !== visitLabel(visit) ? visit.document.h.customer_name : "",
+              `${count} pcs`, money(visitTotals(visit).net),
+              row.localOnly ? "On this device" : "", savedTime(row.updated_at).replace(/^Saved (?=\d)/,"")
+            ].filter(Boolean).join(" · ")}/>
           </button>
-          <IconButton icon="plus" iconSrc="/approved/icons/sales-draft-rename.svg" label={`Rename ${visitLabel(visit)}`} disabled={locked||row.localOnly} onClick={()=>{setRename(row);setName(String(visit.document.h.draft_name||visitLabel(visit)));}}/>
+          <button type="button" className="sales-v2-rename-action" aria-label={`Rename ${visitLabel(visit)}`} disabled={locked||row.localOnly} onClick={()=>{setRename(row);setName(String(visit.document.h.draft_name||visitLabel(visit)));}}>
+            Rename <span aria-hidden="true">›</span>
+          </button>
         </article>;
       })}
       {!loading&&!error&&!rows.length?<div className="sales-v2-drafts-empty"><h2>{query?"No matching drafts":"No saved drafts yet"}</h2><p>{query?"Try a different draft label or customer.":"Your active sale is automatically preserved. Drafts appear here when you deliberately set a sale aside."}</p></div>:null}
       {next!==null?<Button disabled={loading} onClick={()=>setOffset(next)}>Load more drafts</Button>:null}
       {removed.length?<details className="sales-v2-drafts-recovery"><summary>Recently discarded</summary>{removed.map(row=><div key={row.id}><span>{visitLabel(row.document)}</span><Button disabled={locked} onClick={()=>void run(row,"restore")}>Restore draft</Button></div>)}{removedNext!==null?<Button disabled={loading} onClick={()=>setRemovedOffset(removedNext)}>Earlier discarded drafts</Button>:null}</details>:null}
     </div>
+    {scanning?<DraftScanner open title="Scan draft or customer" manualPlaceholder="Type a draft label or customer name" onClose={()=>setScanning(false)} onScanValue={async value=>{setQuery(value.trim().slice(0,100));setOffset(0);setScanning(false);return true;}}/>:null}
     {rename?<div className="sales-v2-draft-rename"><Sheet title="Rename draft" onClose={()=>{if(!busy)setRename(null);}} paused={busy} initialFocus="container" headerAction={<span aria-hidden="true"/>}>
       <p>This changes the draft label, not the customer record.</p>
       <label>Draft name<input aria-label="Draft name" maxLength={120} disabled={locked} value={name} onChange={event=>setName(event.target.value)}/></label>

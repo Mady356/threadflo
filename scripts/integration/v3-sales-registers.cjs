@@ -1,0 +1,228 @@
+/** Signed-in register navigation and draft editing against the isolated local application. */
+const assert = require("node:assert/strict");
+const { randomUUID } = require("node:crypto");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { Client } = require("pg");
+const { expect: assertions } = require("@playwright/test");
+const { base, openLocalOwner } = require("./v3-local-owner.cjs");
+const expect = assertions.configure({ timeout: 30000 });
+
+async function main() {
+  const [configFile, output] = process.argv.slice(2);
+  const config = JSON.parse(await fs.readFile(configFile));
+  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  const { branch, browser, context } = await openLocalOwner(
+    configFile,
+    "Registers",
+  );
+  const db = new Client({ connectionString: config.DB_URL });
+  try {
+    await db.connect();
+    const me = await context.request.get(base + "/api/auth/me");
+    assert.equal(me.status(), 200);
+    const group = (await me.json()).user.businessId;
+    const location = (
+      await db.query(
+        "select id from inventory_locations where company_entity_id=$1 and business_group_id=$2 order by id limit 1",
+        [branch, group],
+      )
+    ).rows[0].id;
+    const page = await context.newPage();
+    const captures = [],
+      errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await fs.mkdir(output, { recursive: true });
+    const button = (name) => page.getByRole("button", { name, exact: true });
+    async function capture(node, target) {
+      await expect(target).toBeVisible();
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        document.activeElement?.blur();
+      });
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth,
+        ),
+        false,
+      );
+      const file = node.replace(":", "-") + ".png";
+      await page.screenshot({
+        path: path.join(output, file),
+        animations: "disabled",
+      });
+      captures.push({ node, file, route: new URL(page.url()).pathname });
+    }
+    await page.goto(base + "/sales/drafts");
+    await capture(
+      "2956:27366",
+      page.getByRole("heading", { name: "No saved drafts yet" }),
+    );
+    const product = randomUUID(),
+      customer = randomUUID(),
+      orderId = randomUUID();
+    await db.query(
+      "insert into products(id,business_group_id,title,sku,status,current_entity_id,price) values($1,$2,'Cotton kurta',$3,'active',$4,1050)",
+      [product, group, product, branch],
+    );
+    await db.query(
+      "insert into customers(id,business_group_id,name) values($1,$2,'Meera Textiles')",
+      [customer, group],
+    );
+    const savedAt = new Date().toISOString();
+    async function save(route, data) {
+      const r = await context.request.post(base + route, { data });
+      assert(
+        r.ok(),
+        route + " " + r.status() + " " + (r.ok() ? "" : (await r.json()).error),
+      );
+      return r.json();
+    }
+    let first;
+    for (const [index, name] of [
+      "Meera Textiles",
+      "Walk-in · Sale 03",
+    ].entries()) {
+      const id = randomUUID(),
+        date = savedAt.slice(0, 10);
+      if (!index) first = id;
+      const doc = {
+        id,
+        revision: 0,
+        status: "active",
+        createdAt: savedAt,
+        updatedAt: savedAt,
+        operator: "Fictional owner",
+        document: {
+          id,
+          form: "si",
+          h: {
+            retail_workflow_version: 1,
+            company_entity_id: branch,
+            godown: location,
+            from: location,
+            party: index ? "" : customer,
+            customer_name: index ? "" : "Meera Textiles",
+            draft_name: name,
+            draft_state: "parked",
+            date,
+            acc_date: date,
+            sale_type: "Retail",
+            tax_inclusive: true,
+          },
+          lines: [
+            {
+              id: randomUUID(),
+              pid: product,
+              name: "Cotton kurta",
+              code: product,
+              qty: index ? 2 : 3,
+              unit: "pcs",
+              rate: 1050,
+            },
+          ],
+          conf: {},
+          history: [],
+        },
+        context: { buyingFor: "", age: "", occasion: "", budget: "", note: "" },
+        reactions: {},
+        requests: [],
+        filters: {
+          query: "",
+          category: "",
+          occasion: "",
+          liked: false,
+          maxPrice: "",
+        },
+        view: "items",
+        scroll: 0,
+        payments: [],
+        noPurchaseReason: "",
+      };
+      await save("/api/sales/visits", {
+        id,
+        revision: 0,
+        eventId: randomUUID(),
+        action: "save",
+        document: doc,
+      });
+    }
+    await page.reload();
+    await expect(
+      page.getByText("2 saved drafts", { exact: true }),
+    ).toBeVisible();
+    await capture("2956:27323", button("Resume Meera Textiles"));
+    await button("Rename Meera Textiles").click();
+    await capture("2960:33367", page.getByLabel("Draft name", { exact: true }));
+    await page
+      .getByLabel("Draft name", { exact: true })
+      .fill("Meera · Wedding");
+    await button("Save name").click();
+    await capture("2960:33375", button("Resume Meera · Wedding"));
+    await button("Scan draft or customer").click();
+    const manual = page.getByPlaceholder("Type a draft label or customer name");
+    await manual.fill("Wedding");
+    await manual.press("Enter");
+    await expect(
+      page.getByText("1 matching draft", { exact: true }),
+    ).toBeVisible();
+    await button("Resume Meera · Wedding").click();
+    await expect(page).toHaveURL(new RegExp("visit=" + first));
+    const order = {
+      id: orderId,
+      entity: branch,
+      reference: "",
+      revision: 0,
+      status: "open",
+      customer: { id: customer, name: "Meera Textiles", phone: "" },
+      neededBy: "",
+      lines: [
+        {
+          id: randomUUID(),
+          kind: "ready",
+          productId: product,
+          name: "Cotton kurta",
+          code: product,
+          colour: "Navy",
+          quantity: 4,
+          unit: "pcs",
+          estimatedRate: 1050,
+          fulfilment: "Ready",
+          instructions: "",
+        },
+      ],
+    };
+    await save("/api/sales/orders", {
+      entity: branch,
+      operation: randomUUID(),
+      action: "save",
+      order,
+    });
+    await page.goto(base + "/sales/orders");
+    const link = page
+      .locator("a.so-order-row")
+      .filter({ hasText: "Meera Textiles" });
+    await capture("2956:27156", link);
+    assert.equal(
+      await link.getAttribute("href"),
+      "/sales/orders?id=" + orderId,
+    );
+    await link.click();
+    await expect(page).toHaveURL(new RegExp("id=" + orderId));
+    assert.deepEqual(errors, []);
+    await fs.writeFile(
+      path.join(output, "captures.json"),
+      JSON.stringify(captures, null, 2),
+    );
+    console.log(
+      "PASS authenticated empty and saved drafts, scoped scan search, rename and resume of the original visit, and source order navigation.",
+    );
+  } finally {
+    await db.end();
+    await browser.close();
+  }
+}
+main().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

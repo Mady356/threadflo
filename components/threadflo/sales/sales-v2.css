@@ -76,16 +76,14 @@
 .tf-app .sales-v2 .sv-customer img { flex: none; }
 .tf-app .sales-v2 .sales-v2-drafts-button { width:138px; height:44px; flex:none; }
 .tf-app .sales-v2-drafts { min-height:100dvh; }
-.tf-app .sales-v2-drafts-body { padding:2px 20px 24px; display:flex; flex-direction:column; gap:12px; }
+.tf-app .sales-v2-drafts-body { padding:12px 20px 24px; display:flex; flex-direction:column; gap:8px; }
 .tf-app .sales-v2-drafts-body > .tf-approved-context-search { flex:none; }
-.tf-app .sales-v2-drafts-count { height:18px; margin:0; font:400 12px/18px var(--tf-font); color:var(--tf-muted); }
-.tf-app .sales-v2-draft-row { position:relative; min-height:104px; border:1px solid var(--tf-border); border-radius:16px; background:var(--tf-card); }
-.tf-app .sales-v2-draft-resume { width:100%; min-height:102px; display:flex; flex-direction:column; gap:12px; padding:12px 62px 14px 13px; border:0; background:transparent; text-align:left; color:var(--tf-ink); }
-.tf-app .sales-v2-draft-name { font:400 14px/20px var(--tf-font); width:calc(100% - 36px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.tf-app .sales-v2-draft-resume small { font:400 12px/18px var(--tf-font); color:var(--tf-muted); }
-.tf-app .sales-v2-draft-resume time { font:400 11px/17px var(--tf-font); color:var(--tf-muted); margin-top:-4px; }
-.tf-app .sales-v2-draft-chevron { position:absolute; top:15px; right:76px; }
-.tf-app .sales-v2-draft-row > .tf-icon-action { position:absolute; top:5px; right:15px; }
+.tf-app .sales-v2-drafts-count { margin:0; min-height:28px; display:flex; align-items:center; font:var(--tf-type-body); color:var(--tf-ink); }
+.tf-app .sales-v2-draft-row { display:flex; align-items:center; gap:8px; min-height:61px; border-bottom:1px solid var(--tf-border); background:var(--tf-card); }
+.tf-app .sales-v2-draft-resume { display:flex; flex:1; align-items:center; min-width:0; align-self:stretch; padding:8px 0; border:0; background:transparent; text-align:left; color:var(--tf-ink); }
+.tf-app .sales-v2-rename-action { display:flex; align-items:center; gap:10px; min-height:44px; padding:0 4px; border:0; background:transparent; color:var(--tf-ink); font:var(--tf-type-support); }
+.tf-app .sales-v2-rename-action span { font-size:18px; color:var(--tf-muted); }
+
 .tf-app .sales-v2-drafts-empty { margin:2px 0 0; color:var(--tf-muted); font:400 12px/18px var(--tf-font); text-align:center; }
 .tf-app .sales-v2-drafts-empty h2 { margin:0; color:var(--tf-ink); font:400 16px/24px var(--tf-font); }
 .tf-app .sales-v2-drafts-empty p { margin:15px 0 0; font:400 12px/18px var(--tf-font); }
@@ -1259,7 +1257,8 @@
   overflow: auto;
   padding: 9px 20px 18px;
 }
-.tf-app .sales-v2 .so-worklist { background:#f9f8fa; }
+.tf-app .sales-v2 .so-worklist { background:var(--tf-card); }
+.tf-app .sales-v2-service-worklist .so-worklist { background:#f9f8fa; }
 .tf-app .sales-v2 .so-worklist > .tf-approved-context-search { margin:0; }
 .tf-app .sales-v2 .so-worklist > .tf-approved-context-search > button { position:relative; }
 .tf-app .sales-v2 .so-worklist > .tf-approved-context-search > button::before { content:""; position:absolute; right:54px; width:1px; height:26px; background:var(--tf-border); }
@@ -1330,6 +1329,9 @@
   font-size: 12px;
   color: var(--tf-muted);
 }
+.tf-app .sales-v2 .so-order-row.tf-directory-row { min-height:61px; margin:0; padding:8px 0; flex-direction:row; justify-content:space-between; border:0; border-bottom:1px solid var(--tf-border); border-radius:0; }
+.tf-app .sales-v2 .so-order-row.tf-directory-row strong { color:var(--tf-ink); font:var(--tf-type-item); }
+.tf-app .sales-v2 .so-order-row.tf-directory-row small { font:var(--tf-type-support); }
 .tf-app .sales-v2-orders-footer {
   background: var(--tf-card);
   padding: 10px 20px 18px;
@@ -1344,6 +1346,7 @@
 .tf-app .sales-v2-order-service-entry > span:first-child { position:absolute; top:12px; left:11px; right:27px; font:400 12px/normal var(--tf-font); }
 .tf-app .sales-v2-order-service-entry > span:last-child { position:absolute; top:9px; right:10px; width:17px; font:400 15px/normal var(--tf-font); color:var(--tf-muted); }
 .tf-app .sales-v2-service-worklist .sales-v2-order-secondary { margin-top:22px; }
+.tf-app .sales-v2:not(.sales-v2-service-worklist) .sales-v2-orders-footer .tf-button { height:48px; min-height:48px; }
 .tf-app .sales-v2-service-worklist .so-order-row { min-height:83px; border-radius:13px; padding:9px 11px; gap:8px; }
 .tf-app .sales-v2-service-worklist .so-order-row strong { font:600 13px/24px var(--tf-font); }
 .tf-app .sales-v2-service-worklist .so-order-row :is(span,small) { font:400 11px/22px var(--tf-font); }

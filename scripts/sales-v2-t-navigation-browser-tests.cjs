@@ -451,9 +451,9 @@ visits.get(id(1702)).document.document.h.draft_name = "Walk-in · Sale 03";
       );
       assert(await page.evaluate(() => document.fonts.check("13px Manrope")));
       if(state==='T05'||state==='T10'){
-        assert.equal((await page.locator('.sales-v2-orders-footer .tf-button').boundingBox()).height,46);
+        assert.equal((await page.locator('.sales-v2-orders-footer .tf-button').boundingBox()).height,state==='T05'?48:46);
         assert.equal(await page.locator('.so-worklist > .tf-approved-context-search > button').evaluate(e=>getComputedStyle(e,'::before').height),'26px');
-        assert.equal(await page.locator('.so-worklist').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(249, 248, 250)');
+        assert.equal(await page.locator('.so-worklist').evaluate(e=>getComputedStyle(e).backgroundColor),state==='T05'?'rgb(255, 255, 255)':'rgb(249, 248, 250)');
       }
       const path = `${out}/${state}.png`;
       await page.screenshot({ path, animations: "disabled" });

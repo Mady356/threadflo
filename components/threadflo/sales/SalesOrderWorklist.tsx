@@ -5,7 +5,7 @@ import {useRouter,useSearchParams} from "next/navigation";
 import dynamic from "next/dynamic";
 import {HomeHeader} from "../foundation";
 import {ApprovedIcon} from "../ApprovedIcon";
-import {Button,IconButton,Sheet} from "../ui";
+import {Button,DirectoryRecord,IconButton,Sheet} from "../ui";
 import {SalesNavigator} from "./SalesNavigator";
 import {SalesNewAction} from "./SalesSaleGuard";
 import {readServiceWorkPage,serviceStageLabel,type ServiceWorkRow} from "@/lib/threadflo/sales-service-worklist";
@@ -49,7 +49,7 @@ export function SalesOrderWorklist({entity,scope}:{entity:string;scope:string}) 
   },[entity,ready,query,fingerprint,offset,attempt,serviceView]);
   const reset=(value:OrderWorkFilters)=>{setOrders([]);setServices([]);setSummaries({});setOffset(0);setNext(null);setFilters(value);setSheet(null);};
   const activeFilters=filters.work.length+Number(filters.statuses.length===1&&filters.statuses[0]==="partial")+Number(Boolean(filters.customer))+Number(Boolean(filters.from||filters.to));
-  return <section className={`so-screen final-sales-orders sales-v2${serviceView?' sales-v2-service-worklist':''}`} data-figma-node={serviceView?"2548:13486":"2548:13347"}>
+  return <section className={`so-screen final-sales-orders sales-v2${serviceView?' sales-v2-service-worklist':''}`} data-figma-node={serviceView?"2548:13486":filters.work.length===1&&filters.work[0]==="production"?"2956:27244":"2956:27156"}>
     <HomeHeader title="Sales" action={<SalesNewAction onClick={()=>router.push(active?`/sales?visit=${active}&startNew=1`:`/sales?visit=${crypto.randomUUID()}`)}/>}/>
     <SalesNavigator active="orders" sellHref={sellHref}/>
     <div className="so-body so-worklist">
@@ -57,7 +57,11 @@ export function SalesOrderWorklist({entity,scope}:{entity:string;scope:string}) 
       <div className="sales-v2-order-tools">{filters.work.length?<div className="sales-v2-order-applied">{filters.work.map(value=><button type="button" key={value} aria-label={`Remove ${workOptions.find(([key])=>key===value)?.[1]} filter`} onClick={()=>reset({...filters,work:filters.work.filter(v=>v!==value)})}>{workOptions.find(([key])=>key===value)?.[1]} <span aria-hidden="true">×</span></button>)}</div>:null}<span className="tf-filter-tool"><IconButton icon="filter" label="Filter Sales Orders" aria-haspopup="dialog" aria-expanded={sheet==="filter"} onClick={()=>setSheet("filter")}/>{activeFilters?<span className="final-filter-count">{activeFilters}</span>:null}</span><IconButton icon="sort" label="Sort Sales Orders" aria-haspopup="dialog" aria-expanded={sheet==="sort"} onClick={()=>setSheet("sort")}/></div>
       <h2>{serviceView?"Customer alterations":filters.work.length===1?workOptions.find(([key])=>key===filters.work[0])?.[1]:"Open Sales Orders"}</h2>
       {error?<div role="alert">{error}<Button onClick={()=>setAttempt(n=>n+1)}>Retry</Button></div>:null}
-      {serviceView?services.map(row=><Link className="so-order-row" href={`/sales/services?id=${row.id}`} key={row.id}><div><strong>{row.customer}</strong><span>{row.reference} ›</span></div><small>1 {row.garment} · Customer owned · {serviceStageLabel[row.stage]}</small></Link>):orders.map(order=><Link className="so-order-row" href={`/sales/orders?id=${order.id}`} key={order.id}><div><strong>{order.customer.name}</strong><span>{order.reference} ›</span></div><small>{orderWorkSummary(order,summaries[order.id],filters.work.length===1&&filters.work[0]==='production')}</small></Link>)}
+      {serviceView?services.map(row=><Link className="so-order-row" href={`/sales/services?id=${row.id}`} key={row.id}><div><strong>{row.customer}</strong><span>{row.reference} ›</span></div><small>1 {row.garment} · Customer owned · {serviceStageLabel[row.stage]}</small></Link>):orders.map(order=>(
+        <DirectoryRecord key={order.id} className="so-order-row" name={order.customer.name}
+          detail={[order.reference,orderWorkSummary(order,summaries[order.id],filters.work.length===1&&filters.work[0]==='production')].filter(Boolean).join(" · ")}
+          href={`/sales/orders?id=${order.id}`} />
+      ))}
       {loading?<p role="status">Loading Sales Orders…</p>:!error&&!(serviceView?services:orders).length?<p className="sales-v2-orders-empty">{serviceView?(next!==null?"No customer alterations on this page. Continue to older orders.":query||activeFilters?"No matching customer alterations.":"No open customer alterations."):query||activeFilters?"No matching Sales Orders.":"No open Sales Orders."}</p>:null}
       {next!==null?<Button disabled={loading} onClick={()=>setOffset(next)}>Load more orders</Button>:null}
       {!loading&&!error?<div className="sales-v2-order-secondary">{serviceView?<Link href={active?`/sales/orders?fromVisit=${active}`:"/sales/orders"}>All Sales Orders　›</Link>:<><Link className="sales-v2-order-service-entry" href={active?`/sales/orders?view=alterations&fromVisit=${active}`:"/sales/orders?view=alterations"}><span>Customer alterations</span><span aria-hidden="true">›</span></Link><Link href={active?`/sales/drafts?fromVisit=${active}`:"/sales/drafts"}>Saved drafts　›</Link></>}</div>:null}
