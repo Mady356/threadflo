@@ -519,7 +519,7 @@
     "suite": "test:share",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "Six sharing checks passed including role, source, cross-tenant isolation and original-document availability."
   },
   {
     "suite": "test:sharing-v2",
@@ -897,7 +897,7 @@
     "suite": "sales-v2-order-advance",
     "result": "FAIL",
     "scope": "Local browser with fixture HTTP",
-    "detail": "The legacy suite expects a later order-advance entry action. The accepted Sales delivery explicitly excludes that action. Original advance allocation, linked history and the current advance-management suite were tested independently."
+    "detail": "The legacy suite read the superseded ledger endpoint and selector and later expected entry of an additional advance. The accepted Sales delivery excludes that entry. Current history evidence is recorded separately."
   },
   {
     "suite": "sales-v2-minimal-return",
@@ -1002,10 +1002,16 @@
     "detail": "PASS actual Purchase route, receipt distinction, same recorded record and durable label request: /private/tmp/threadflo-v3-verification-1128/additional-browser/retail"
   },
   {
-    "suite": "customer-account supplemental browser",
+    "suite": "Employee directory, scope and immutable employee identity",
     "result": "PASS",
-    "scope": "Rendered local browser",
-    "detail": "PASS mocked operational More → Customers → optional-phone create → interrupted save/refresh/original retry → shared edit → persisted detail → read-only account/source links → search/back; supplier account; fail"
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated employee directory, original identities, saved phone, branch location, independent app access and persisted new employee."
+  },
+  {
+    "suite": "More customer master persistence and original duplicate identity",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated customer directory, retained search, original matching customer, contact notes, wholesale billing and creation."
   },
   {
     "suite": "Purchase return PDF pagination and allocated values",
@@ -1122,6 +1128,12 @@
     "detail": "PASS real local full stack: login, supplier creation/duplicate detection/exact replay, saved draft, preview/confirm, partial stock + full liability, receiving replay, supplier/article grouping across colours, source return + replay, kept-unit correction + later corrected return, immutable stock, private Storage hashes + separate original/correction/return evidence replay and actual browser form upload/link/reload, role/CSRF/stale guards and responsive actual UI."
   },
   {
+    "suite": "customer-account supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS mocked operational More → Customers → optional-phone create → interrupted save/refresh/original retry → shared edit → persisted detail → read-only account/source links → search/back; supplier account; failed read never shows zero; 360/390/412/1440 overflow; no runtime errors."
+  },
+  {
     "suite": "Historical stock-security pre-fix reproduction",
     "result": "NOT RUN",
     "scope": "Security",
@@ -1143,6 +1155,6 @@
     "suite": "npm run lint",
     "result": "PASS",
     "scope": "Local lint",
-    "detail": "0 errors and 165 warnings."
+    "detail": "0 errors and 160 warnings."
   }
 ]

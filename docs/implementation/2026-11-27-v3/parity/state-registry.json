@@ -16,8 +16,8 @@
       "FAIL": 9
     },
     "More": {
-      "PARTIAL": 146,
-      "BLOCKED": 57
+      "PARTIAL": 158,
+      "BLOCKED": 45
     },
     "Bridge": {
       "PARTIAL": 52
@@ -1733,7 +1733,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "Two selected pieces were allocated to two eligible locations. The interface validates both quantities but does not retain individual selected barcode IDs.",
-          "sha256": "c832d0f7c9928961b2defa09e76f0bd6ff9dd43867e821be39e0a96f99bfd9e3"
+          "sha256": "be1978532e306383895ad873c54bfbffa2c8b0c0ecfbded479082e223f6bd0c8"
         }
       ],
       "discrepancy": "Two selected pieces were allocated to two eligible locations. The interface validates both quantities but does not retain individual selected barcode IDs."
@@ -1808,7 +1808,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
-          "sha256": "b82075d02afaddc64496c13940e85591df7045dd7e829498b0e7a2b3b2d547ce"
+          "sha256": "57cad852807076d7eddca3caabbd8ac93d24bf9e5b8015eb669ccdf2fed05199"
         }
       ],
       "discrepancy": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor."
@@ -1871,7 +1871,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
-          "sha256": "af2fdecc9fb45206131e0b8f8880888c85d997aaf34b5feb88ca6814928e6ecc"
+          "sha256": "a1b1756cdb4b153fd557199ef9f189fc319c1e51ff2a2017f49f13532e0d573c"
         }
       ],
       "discrepancy": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor."
@@ -1913,7 +1913,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example.",
-          "sha256": "c4402ebf0ac8c93fbd33a3fa7bed610d37ca49f3336c23676b7db485ba9ee34c"
+          "sha256": "310b7f86139445e3571edd766c56001054b9e306ab50ad0da861e3c11f5c7328"
         },
         {
           "file": "actual/2873-92431-fixture.png",
@@ -1921,7 +1921,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example.",
-          "sha256": "c4402ebf0ac8c93fbd33a3fa7bed610d37ca49f3336c23676b7db485ba9ee34c"
+          "sha256": "70d6ff52ff90f54797a2d4ca823f1dfe02e6558b007fc8a24afd258c19a5627a"
         }
       ],
       "discrepancy": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example."
@@ -1942,7 +1942,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example.",
-          "sha256": "294a63e0971e5a7c0fc4b7b836625cb24a596a6a55ef7dc3921cb0dfad7365ca"
+          "sha256": "475c07020d2b5b39e239c012d66e647901b892dc3525b4d54b299c404314f7f0"
         },
         {
           "file": "actual/2873-92447-fixture.png",
@@ -1950,7 +1950,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example.",
-          "sha256": "294a63e0971e5a7c0fc4b7b836625cb24a596a6a55ef7dc3921cb0dfad7365ca"
+          "sha256": "18c94ca63feb7f323530e962fbab0c0db3aeccaf4e5abb43f2a01e8653c9473b"
         }
       ],
       "discrepancy": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example."
@@ -1971,7 +1971,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example.",
-          "sha256": "fb2a8874c3a97086e1b97bba10ec0e4082e6570de7904c6053e70d4b43c6bbc0"
+          "sha256": "7b2f96c7d7092714aa63065617c8ff8c4accc14aa017c9994e1ce16bcae14687"
         }
       ],
       "discrepancy": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example."
@@ -1992,7 +1992,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example.",
-          "sha256": "fb2a8874c3a97086e1b97bba10ec0e4082e6570de7904c6053e70d4b43c6bbc0"
+          "sha256": "ee488cbaf6fe9eb7d62a312601ee435de20cbdca9f90b18e0fc5886687acb3c8"
         }
       ],
       "discrepancy": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example."
@@ -2013,7 +2013,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example.",
-          "sha256": "fb2a8874c3a97086e1b97bba10ec0e4082e6570de7904c6053e70d4b43c6bbc0"
+          "sha256": "7b2f96c7d7092714aa63065617c8ff8c4accc14aa017c9994e1ce16bcae14687"
         }
       ],
       "discrepancy": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example."
@@ -2034,7 +2034,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example.",
-          "sha256": "5dd2c4365723ff9f628278ee206dab22a437455a2d3b45ee78351aa5afd4d62e"
+          "sha256": "21192c6c8ae0e234f3267dd9d725f779caa15f26b17cc1738855f8f7ff436909"
         }
       ],
       "discrepancy": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example."
@@ -2055,7 +2055,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example.",
-          "sha256": "fb2a8874c3a97086e1b97bba10ec0e4082e6570de7904c6053e70d4b43c6bbc0"
+          "sha256": "7b2f96c7d7092714aa63065617c8ff8c4accc14aa017c9994e1ce16bcae14687"
         }
       ],
       "discrepancy": "The item note opens for the selected article and source allocation. Cancel discards the edit. Save attaches the entered note to that article. The local text and source identifier differ from the approved example."
@@ -2075,19 +2075,19 @@
           "source": "Authenticated local Supabase",
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
-          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
-          "sha256": "6a7483fdf4674ff0c6011b5b48adf01e944d417cb3a780d32e63feec52c42770"
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
+          "sha256": "6ab7352c4490862b427febc5712cfc0ab4324644dd060772eb41af0a2c95b2ed"
         },
         {
           "file": "actual/2878-29218-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
-          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
-          "sha256": "dcd3a8fa90a55f01eb0d352231cfd829b9fda36869ac178bbf23703a218bcb01"
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
+          "sha256": "fdf8b1d54c6d74037a33b62333f459a0379952cffb190a75fcca21e9d82a69f4"
         }
       ],
-      "discrepancy": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection."
+      "discrepancy": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection."
     },
     {
       "module": "Purchase",
@@ -2104,19 +2104,19 @@
           "source": "Authenticated local Supabase",
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
-          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
-          "sha256": "47756acb507cf5fce1b09f513e901d76e2935e6d496428c15226de1128f8937c"
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
+          "sha256": "fb9bad4b5a31617e16d372a2889b70fff10d7ee269be68d846a1002807228f29"
         },
         {
           "file": "actual/2873-92331-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
-          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
-          "sha256": "fb0f82d20f203c52e0efba0d1c3536e3ce9645f244298c70157b7949c4f69c3e"
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
+          "sha256": "7065a59df8ede95c58c42629ad2ea527891d9cf536dc87499565defc7616f250"
         }
       ],
-      "discrepancy": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection."
+      "discrepancy": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection."
     },
     {
       "module": "Purchase",
@@ -2133,19 +2133,19 @@
           "source": "Authenticated local Supabase",
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
-          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
-          "sha256": "7accfd732ff7d7ffcfb445904023454a594f8705e2e40fe24fb296c4e578aa8b"
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
+          "sha256": "9729bd37cdbea15bfd715619e4bad009ddfd71abeb2144e61dc8fa0ae69f221d"
         },
         {
           "file": "actual/2873-92844-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
-          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
-          "sha256": "dce514bd75c65ed85d519008c2c20c87c206d812414fc2cce74df9e533e1d64c"
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
+          "sha256": "f437b731b8aa623fed993047f25784b2ffc9b6a2c2857c23a871b6b559378616"
         }
       ],
-      "discrepancy": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection."
+      "discrepancy": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection."
     },
     {
       "module": "Purchase",
@@ -2162,19 +2162,19 @@
           "source": "Authenticated local Supabase",
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
-          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
-          "sha256": "8674e690a95adf0d75752dfc361c6423c8790d8653efe82c9165965993178bf5"
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
+          "sha256": "209ad6ad3556d595b9ad44809c8ea18594e867068c6d418b19900deff8798d9a"
         },
         {
           "file": "actual/2873-92350-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
-          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection.",
-          "sha256": "3df644f28bb272c61abf19815f19e135f9d1c644597f3ad2aedb3c50c364e0d5"
+          "observation": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
+          "sha256": "22b6c06a90cc815a9f4315850e20705b76c024722f337b1fdf6c33cd42790916"
         }
       ],
-      "discrepancy": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. The additional Back action preserves the editable selection."
+      "discrepancy": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection."
     },
     {
       "module": "Purchase",
@@ -2192,7 +2192,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
-          "sha256": "8b0ecc3a36c11316e8a613da0fa5bbcc9492a1b71dea1f70ebe9f3b732d43a17"
+          "sha256": "d97701fc546fcb0dbbd5ef0a3ee75df74d1fa922730ed330db75cf882d888551"
         }
       ],
       "discrepancy": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation."
@@ -2213,7 +2213,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
-          "sha256": "c676aee9a19a01f077c76b7e959ac838cae939dd185be4f80d38f82bac12364a"
+          "sha256": "9faff3b8275b961c3275a526c4587f784554392930ec210a084476d57d434578"
         }
       ],
       "discrepancy": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation."
@@ -2234,7 +2234,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
-          "sha256": "d440124b852a8f5de8e1de15e15ab88c27c929f2083faec109da6eea7e2ca6af"
+          "sha256": "3e3d2199bcbfc07deb67904e9a3c33087973a69a9b0e5453317a13086dcf9df6"
         },
         {
           "file": "actual/2873-92457-fixture.png",
@@ -2242,7 +2242,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
-          "sha256": "1b6ab5cefecd9ef18b84acf7f96fab6f78b3d968bb47fdb21a7330ace7d89315"
+          "sha256": "fba9bd0d2f323014a3a5614afd5e76f54e39e3f38c7212289c71812a8db254df"
         }
       ],
       "discrepancy": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation."
@@ -2263,7 +2263,7 @@
           "suite": "v3-purchase-returns",
           "route": "/purchase/purchase-returns",
           "observation": "The share chooser handed the same PDF bytes as the document preview to a simulated native file target. Download and cancellation remain available. A physical share destination and OS chrome remain unverified.",
-          "sha256": "d23c7c29b5411025754bc0026f41ca57eb4f18381695c2fa0b6c53d2638918f0"
+          "sha256": "cac83445e2ead2ac3001abdc1d6c6665fd0eac65292de8f7302a0e22162b453c"
         }
       ],
       "discrepancy": "The share chooser handed the same PDF bytes as the document preview to a simulated native file target. Download and cancellation remain available. A physical share destination and OS chrome remain unverified."
@@ -7670,17 +7670,10 @@
         {
           "file": "actual/2965-34548-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "authenticated",
+          "suite": "v3-customers",
           "route": "/more/customers",
-          "observation": {
-            "headings": [
-              "Customers"
-            ],
-            "alerts": [],
-            "errors": [],
-            "horizontalOverflow": 0
-          },
-          "sha256": "6f338b58663e4577edee7a28ee1535ebea7b1994e63a32e8267d07b9c0720d40"
+          "observation": "The authenticated directory lists the original three contacts, their saved business codes and masked phone suffixes. The database sorts alphabetically. Its ordering and search icon placement differ from the board.",
+          "sha256": "67d92f2cf4fd9a87caf3dd765b1333d94c0b001b3c72c78c72a90c35d1f34bf9"
         },
         {
           "file": "actual/2965-34548-fixture.png",
@@ -7691,7 +7684,7 @@
           "sha256": "67e2ef7fa9c73641695e04c0d292a5174380d08c02ee1393aebe4cdb78e669aa"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The authenticated directory lists the original three contacts, their saved business codes and masked phone suffixes. The database sorts alphabetically. Its ordering and search icon placement differ from the board."
     },
     {
       "module": "More",
@@ -7704,6 +7697,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34560",
       "actual": [
         {
+          "file": "actual/2965-34560-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers/6da3d7e6-4c74-4144-a7ea-86abf2f6e5cd",
+          "observation": "The saved Meera identity, retail classification, masked phone, Edit, Transactions and Customer account actions are present. This new workspace has no invoices or refunds for Meera. Its links have generic descriptions.",
+          "sha256": "6833a11be876d75eaa54a9dcd17315d4b5cf3ce1293b12d5cf10d03a9b635f62"
+        },
+        {
           "file": "actual/2965-34560-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -7712,7 +7713,7 @@
           "sha256": "1c0bdc38cefa84f394fb5a530d8756374c02fcc2352516994995b52dba88b457"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The saved Meera identity, retail classification, masked phone, Edit, Transactions and Customer account actions are present. This new workspace has no invoices or refunds for Meera. Its links have generic descriptions."
     },
     {
       "module": "More",
@@ -7740,12 +7741,21 @@
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:34599",
       "state": "03 · S13 · New customer · core form",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-34599.png",
       "referenceSha256": "0de2ad345b77c33981f6dc27c76ac0ceaebb044ab666cf6e75a2181052d6662e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34599",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-34599-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers",
+          "observation": "The owner entered Nisha Verma and her phone in the approved full-screen core form. Customer type, optional address, tax disclosure and Save customer are available. Field type, native select and spacing differ slightly.",
+          "sha256": "70677111fa8b89b964817624db3447f6cd0c4652630b3fa4b54b2251d259e8eb"
+        }
+      ],
+      "discrepancy": "The owner entered Nisha Verma and her phone in the approved full-screen core form. Customer type, optional address, tax disclosure and Save customer are available. Field type, native select and spacing differ slightly."
     },
     {
       "module": "More",
@@ -7758,6 +7768,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34617",
       "actual": [
         {
+          "file": "actual/2965-34617-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers",
+          "observation": "Entering the existing secondary phone produced a duplicate warning. Its link opened the exact original Anika record. Names and identifiers differ from the duplicate example.",
+          "sha256": "2fc7e151b02368bdee1f1dd56c63372dd4b011bacc5ecc595557a03891ae9ff0"
+        },
+        {
           "file": "actual/2965-34617-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -7766,7 +7784,7 @@
           "sha256": "76672236b038e3c7d38f6baa44fedbf4d27c9260241a95836613788383368550"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Entering the existing secondary phone produced a duplicate warning. Its link opened the exact original Anika record. Names and identifiers differ from the duplicate example."
     },
     {
       "module": "More",
@@ -7779,6 +7797,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34629",
       "actual": [
         {
+          "file": "actual/2965-34629-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers/8a2b2cf2-9dab-49a5-a14f-b53c15430ebd",
+          "observation": "The save returned a new customer ID, and Customer added appeared on her details. The real created contact has no imported business code or financial history.",
+          "sha256": "df210681744ed95cb1e3a950ac501e7dde336ad5959353ecbb97b6544922c486"
+        },
+        {
           "file": "actual/2965-34629-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -7787,7 +7813,7 @@
           "sha256": "6bc5d750aa8fac54dea0c890ca8d098230ecc46f152a95620be7fa0e97dee1fd"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The save returned a new customer ID, and Customer added appeared on her details. The real created contact has no imported business code or financial history."
     },
     {
       "module": "More",
@@ -7800,6 +7826,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34639",
       "actual": [
         {
+          "file": "actual/2965-34639-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers",
+          "observation": "Opening optional tax fields exposed the real GSTIN and state inputs. Maharashtra remained selected after creating Nisha. The local record has no GSTIN.",
+          "sha256": "560d2f209206d7a6b6fdb71c8a98d683394d9c201ade4d6a44a0e1f26b9e2685"
+        },
+        {
           "file": "actual/2965-34639-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -7808,7 +7842,7 @@
           "sha256": "8eb7092ff7fe1a6ca6d2410f71a829de5128f077a801fb8b91c5a3730615cda0"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Opening optional tax fields exposed the real GSTIN and state inputs. Maharashtra remained selected after creating Nisha. The local record has no GSTIN."
     },
     {
       "module": "More",
@@ -7821,6 +7855,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34659",
       "actual": [
         {
+          "file": "actual/2965-34659-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers/8a2b2cf2-9dab-49a5-a14f-b53c15430ebd",
+          "observation": "Nisha reopened in the edit form and accepted a contact note. The editable phone, optional tax disclosure and generated identity differ from the example.",
+          "sha256": "e856d05afebe4514949e96486ec80268829c61859911d91bdf85a05963f0881f"
+        },
+        {
           "file": "actual/2965-34659-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -7829,7 +7871,7 @@
           "sha256": "39a9b8a6a4d8a33a9f3d4d291f113732842cda6cae90f068d33200bb19aaa5f1"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Nisha reopened in the edit form and accepted a contact note. The editable phone, optional tax disclosure and generated identity differ from the example."
     },
     {
       "module": "More",
@@ -7842,6 +7884,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34672",
       "actual": [
         {
+          "file": "actual/2965-34672-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers/8a2b2cf2-9dab-49a5-a14f-b53c15430ebd",
+          "observation": "The original saved Nisha contact retained her phone, type, Maharashtra billing state and new note. Its local history and generated identifier differ from the example.",
+          "sha256": "8b5cf8ae492a13ca2dfcb27967611dd9708725c6e122c5dd2e166bef2c1950c1"
+        },
+        {
           "file": "actual/2965-34672-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -7850,91 +7900,162 @@
           "sha256": "c021721e5b96806b1db9e8e4777b771e85e9d078944e9bc4d73a8139fa178986"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The original saved Nisha contact retained her phone, type, Maharashtra billing state and new note. Its local history and generated identifier differ from the example."
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:35476",
       "state": "03 · C08 · Anika Rao · matching secondary record",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35476.png",
       "referenceSha256": "28aa663eef373f1c246d372af226369a25391c67e04a41b12e5fe27f88f2a663",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35476",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35476-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers/09fbaedb-932b-45db-9685-a2c400925b2d",
+          "observation": "Following the duplicate-phone result opened the existing Anika record CUS-205 with the masked 0214 suffix. The app also allows authorized editing and opening account or transaction history.",
+          "sha256": "91cdb22f1eb1767902329078d6061fb5f94224b506933ffaa7076faf9dfbfd3b"
+        }
+      ],
+      "discrepancy": "Following the duplicate-phone result opened the existing Anika record CUS-205 with the masked 0214 suffix. The app also allows authorized editing and opening account or transaction history."
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:35485",
       "state": "03 · C07 · Royal Designs · wholesale and billing context",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35485.png",
       "referenceSha256": "cbf43601ac8deec36ebd3e4e0ca6ae3f618334d9a4244419904630a4de116236",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35485",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35485-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers/91bd42eb-46d5-457f-afaf-55357544ae7f",
+          "observation": "The real wholesale contact retained its billing state of Maharashtra. Missing phone, GSTIN and address are shown from the saved profile. Tax-verification evidence and a per-order shipping selection are unavailable for this fixture.",
+          "sha256": "3d9f36ba22d486f4edcd36c779ae7e2c223911cca8798fac1994ac2a1f320843"
+        }
+      ],
+      "discrepancy": "The real wholesale contact retained its billing state of Maharashtra. Missing phone, GSTIN and address are shown from the saved profile. Tax-verification evidence and a per-order shipping selection are unavailable for this fixture."
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:35497",
       "state": "03 · C05 · Edit Meera · contact note",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35497.png",
       "referenceSha256": "9aa0ed7f6a73a8263bc3e4d477fd8562be8b68877920e3322e81fa4d4a4ae4d0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35497",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35497-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers/6da3d7e6-4c74-4144-a7ea-86abf2f6e5cd",
+          "observation": "The owner edited the note for CUS-204 in the full-screen form. Saving persisted the text to the original customer. Its editable phone shows the actual phone and the optional address and tax disclosure remains available.",
+          "sha256": "ee0f46e93104b038a707146d6cc2a4024e5f8cbe46afe4df082609c1f70b6ecd"
+        }
+      ],
+      "discrepancy": "The owner edited the note for CUS-204 in the full-screen form. Saving persisted the text to the original customer. Its editable phone shows the actual phone and the optional address and tax disclosure remains available."
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:35510",
       "state": "03 · C06 · Meera · linked invoice and return history",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35510.png",
       "referenceSha256": "7ebef7c1296fae008d591da035ef693fe84724dc31ea31cc29a5baf759835f09",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35510",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35510-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers/[id]/account?view=transactions",
+          "observation": "The owner opened Transactions from the original customer, saw the issued ₹32,000 invoice and actual collection receipts and verified the source invoice ID. The board uses a different customer, invoice and return; this local account has collections.",
+          "sha256": "daf5976e10507cc665d6bc20ac32d2042d81a9db0b4a83b479375de9a2a32c81"
+        },
+        {
+          "file": "actual/2965-35510-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-customers",
+          "route": "/more/customers/[id]/account?view=transactions",
+          "observation": "The entry returned to the customer and a separate account view retained balance, source links, recovery and legacy invoices. No payment or edit was made by viewing transactions.",
+          "sha256": "d090481a1d00b75295e27d49fb7547534e3a32397b7400ac85c64d978a18a0c4"
+        }
+      ],
+      "discrepancy": "The owner opened Transactions and verified the original invoice ID and collections. A separate browser checked the return to the customer and its account. The reference includes a specific sales return that is absent from the authenticated account."
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:35632",
       "state": "03 · C10 · Meera · updated contact note",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35632.png",
       "referenceSha256": "ea975d9b56a899922abae505a2e49ea4d7f0c74a5394bd268ff4aaec7cae7803",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35632",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35632-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers/6da3d7e6-4c74-4144-a7ea-86abf2f6e5cd",
+          "observation": "The original customer retained the saved preference after reload. The name, code and masked phone are unchanged. The isolated contact has no refund payable to show.",
+          "sha256": "ed8a070efc1004805092a9e3723fd3ce4de6cad302081b28647853eff0bfcdd7"
+        }
+      ],
+      "discrepancy": "The original customer retained the saved preference after reload. The name, code and masked phone are unchanged. The isolated contact has no refund payable to show."
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:35759",
       "state": "03 · C16 · Customer list · edited Meera destination retained",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35759.png",
       "referenceSha256": "ec0be6665234657227725085f48d7555905f0a2c10434934fddef921b7f8c716",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35759",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35759-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers",
+          "observation": "Returning after editing preserved the receiving customer identity. Opening and reloading Meera confirmed the new note persisted. Local directory order and record activity differ.",
+          "sha256": "67d92f2cf4fd9a87caf3dd765b1333d94c0b001b3c72c78c72a90c35d1f34bf9"
+        }
+      ],
+      "discrepancy": "Returning after editing preserved the receiving customer identity. Opening and reloading Meera confirmed the new note persisted. Local directory order and record activity differ."
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:35852",
       "state": "03 · C15 · Search result · updated Meera retained",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35852.png",
       "referenceSha256": "42846b0fc73a88428be005201f647e891792dbe02bcefbeb38595911c2322a65",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35852",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35852-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-customers",
+          "route": "/more/customers",
+          "observation": "The filtered directory contains only Meera Shah with CUS-204. Returning from her details kept the exact query. Clear restored all records. Small glyph and row spacing differences remain.",
+          "sha256": "34894ffe5d89e4f518cc304d83afe74fdc15eb05f5f79cfa45d219efff2d1028"
+        }
+      ],
+      "discrepancy": "The filtered directory contains only Meera Shah with CUS-204. Returning from her details kept the exact query. Clear restored all records. Small glyph and row spacing differences remain."
     },
     {
       "module": "More",
@@ -7961,17 +8082,10 @@
         {
           "file": "actual/2965-34681-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "authenticated",
+          "suite": "v3-employees",
           "route": "/more/staff",
-          "observation": {
-            "headings": [
-              "Employees"
-            ],
-            "alerts": [],
-            "errors": [],
-            "horizontalOverflow": 0
-          },
-          "sha256": "a5be37165bf50e50e34bd865d3c10cdf2c709be3e12a17be191d21806dd20b8f"
+          "observation": "The signed-in owner saw the three original employee identities with role and code, and could open each employee. The API sorts names alphabetically; the board puts Sunita before Ramesh.",
+          "sha256": "d6029fc5e06848f47ce693634a261cb30295027b4cc28c23bca033c75353d6d2"
         },
         {
           "file": "actual/2965-34681-fixture.png",
@@ -7982,7 +8096,7 @@
           "sha256": "310082ee08b6c005bdd3c9bafdbd4386fe96e12c27550f53ea778c69f556082d"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The signed-in owner saw the three original employee identities with role and code, and could open each employee. The API sorts names alphabetically; the board puts Sunita before Ramesh."
     },
     {
       "module": "More",
@@ -7995,6 +8109,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34693",
       "actual": [
         {
+          "file": "actual/2965-34693-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-employees",
+          "route": "/more/staff",
+          "observation": "Ananya’s saved code, role, Main Store, active status, phone and independent login state are visible. The owner opened work history and edited the same employee. The example and local employee have different activity.",
+          "sha256": "82c16345155014d431b50b4522f45109349df9914217305c0a7d13b926eeebc4"
+        },
+        {
           "file": "actual/2965-34693-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -8003,7 +8125,7 @@
           "sha256": "a60bfd6661cac66fcf0622a790bfadc0b76271cbc18c2e17503d4447dfef88e3"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Ananya’s saved code, role, Main Store, active status, phone and independent login state are visible. The owner opened work history and edited the same employee. The example and local employee have different activity."
     },
     {
       "module": "More",
@@ -8016,6 +8138,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34706",
       "actual": [
         {
+          "file": "actual/2965-34706-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-employees",
+          "route": "/more/staff",
+          "observation": "The owner opened Ananya’s own history by ID. The new workspace returned an empty history. The three assigned records shown on the approved board are absent.",
+          "sha256": "02f8a9142873b0a0fa7e944cbddf4e77e276509c6ef4dbfe101fba6e835de15c"
+        },
+        {
           "file": "actual/2965-34706-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -8024,7 +8154,7 @@
           "sha256": "9dd920250a692eeb31abbb32af8c946af9922b810ef93e9a466b13013e2f98b8"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The owner opened Ananya’s own history by ID. The new workspace returned an empty history. The three assigned records shown on the approved board are absent."
     },
     {
       "module": "More",
@@ -8037,6 +8167,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34718",
       "actual": [
         {
+          "file": "actual/2965-34718-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-employees",
+          "route": "/more/staff",
+          "observation": "The owner entered Arjun Shah as a sales associate in Main Store. The branch field is read-only and the active status and optional phone remain editable. App and native field typography differ slightly.",
+          "sha256": "d5f9125eed11c8382bdfe44facd88b2d42dad555dce92284b11eabef867d5bbb"
+        },
+        {
           "file": "actual/2965-34718-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -8045,7 +8183,7 @@
           "sha256": "6543ef50c7d084452c6c9e937f16d435def8f7fa91785f9d0ff1dd1d5b32f3a7"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The owner entered Arjun Shah as a sales associate in Main Store. The branch field is read-only and the active status and optional phone remain editable. App and native field typography differ slightly."
     },
     {
       "module": "More",
@@ -8058,6 +8196,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34731",
       "actual": [
         {
+          "file": "actual/2965-34731-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-employees",
+          "route": "/more/staff",
+          "observation": "The original Ananya contact gained the entered phone, using her original code and branch. A saved revision was required and the form preserved administrative status controls.",
+          "sha256": "98e1a3e89acfca89245b0108d2963aee32acadb960ce3668b49cea6a5be6ae88"
+        },
+        {
           "file": "actual/2965-34731-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -8066,7 +8212,7 @@
           "sha256": "3f864734fcbe33523b89dc3b9870320f147f92098c552b8fce5757aefb51e2c7"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The original Ananya contact gained the entered phone, using her original code and branch. A saved revision was required and the form preserved administrative status controls."
     },
     {
       "module": "More",
@@ -8079,6 +8225,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34745",
       "actual": [
         {
+          "file": "actual/2965-34745-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-employees",
+          "route": "/more/staff",
+          "observation": "Saving Arjun created one operational employee in the selected branch. App login remained independent. The local service generated its own employee code.",
+          "sha256": "fe65a1ccbd8e18ced05c03f10066858381c115aa498d87aba513c0158444b421"
+        },
+        {
           "file": "actual/2965-34745-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -8087,7 +8241,7 @@
           "sha256": "8c7257f7a13ce1df235a2165b5a1294a6b485e7c9cb4644d481235704967ef8e"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Saving Arjun created one operational employee in the selected branch. App login remained independent. The local service generated its own employee code."
     },
     {
       "module": "More",
@@ -8100,6 +8254,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34757",
       "actual": [
         {
+          "file": "actual/2965-34757-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-employees",
+          "route": "/more/staff",
+          "observation": "The saved employee detail showed the same ID with the updated phone. PostgreSQL verified the new value. Generated text and row spacing differ slightly.",
+          "sha256": "26d2ceb0afcccb42c95cf63ad0b53c2265115eb656723b615c4d658b3a6184fc"
+        },
+        {
           "file": "actual/2965-34757-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -8108,7 +8270,7 @@
           "sha256": "613e99a207e7439bd27e3a07bb7604ef25270c1d3fb6ebd92219419479c13bde"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The saved employee detail showed the same ID with the updated phone. PostgreSQL verified the new value. Generated text and row spacing differ slightly."
     },
     {
       "module": "More",
@@ -8121,6 +8283,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34770",
       "actual": [
         {
+          "file": "actual/2965-34770-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-employees",
+          "route": "/more/staff",
+          "observation": "Reopening the newly created Arjun allowed editing his saved role, status and phone and retained his branch. Back discarded the unsubmitted edit. The generated reference differs from the illustration.",
+          "sha256": "dde05caa47f870f68f232039d0c89a265ae89404e3cbfc61e1fa1782943429be"
+        },
+        {
           "file": "actual/2965-34770-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -8129,7 +8299,7 @@
           "sha256": "b3850b587b3bf40aeeb80c311bb67809cf3e9fe5dc305c5b227d9c76121d06c1"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Reopening the newly created Arjun allowed editing his saved role, status and phone and retained his branch. Back discarded the unsubmitted edit. The generated reference differs from the illustration."
     },
     {
       "module": "More",
@@ -8142,6 +8312,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34784",
       "actual": [
         {
+          "file": "actual/2965-34784-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-employees",
+          "route": "/more/staff",
+          "observation": "After reload the authenticated directory contained Arjun and each of the three original employees. The test confirmed four employee records and a single sign-in account. The generated Arjun code and directory order differ.",
+          "sha256": "3302c036c2f3a919095c63439923cd683708689e796e76adaf113a060b105584"
+        },
+        {
           "file": "actual/2965-34784-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -8150,43 +8328,70 @@
           "sha256": "2f8e68313dccadc833df80df1135a5e744426b6f48fd670a947f9cf7f096caac"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "After reload the authenticated directory contained Arjun and each of the three original employees. The test confirmed four employee records and a single sign-in account. The generated Arjun code and directory order differ."
     },
     {
       "module": "More",
       "family": "Employee Master · directory, role and details",
       "node": "2965:35519",
       "state": "03 · E08 · Sunita Patel · matching secondary record",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35519.png",
       "referenceSha256": "1d3cd8c4bf04eedfec199db89c2c9426f01f79a13375acd6557fd13a1cdec887",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35519",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35519-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-employees",
+          "route": "/more/staff",
+          "observation": "Sunita’s own EMP-021 record and sales-associate role were opened. Location and role appear together under Work profile. An Edit action and explicit login state remain available to the owner.",
+          "sha256": "97ef8392fcf5ef050c20fcac5ab42c0b20696ac4cc6053aaed495e1ff1141fcd"
+        }
+      ],
+      "discrepancy": "Sunita’s own EMP-021 record and sales-associate role were opened. Location and role appear together under Work profile. An Edit action and explicit login state remain available to the owner."
     },
     {
       "module": "More",
       "family": "Employee Master · directory, role and details",
       "node": "2965:35530",
       "state": "03 · E09 · Ramesh Kumar · main-file role retained",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35530.png",
       "referenceSha256": "086da3b6ea4ca394556f0f5d5ce96ab3d657d5f85f2c95328c0a02227fd95fce",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35530",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35530-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-employees",
+          "route": "/more/staff",
+          "observation": "The owner opened EMP-030 with the correct production-coordinator role and active state. The available editing, branch and work-history controls differ from the representative detail.",
+          "sha256": "4e26978fe6a997e189efeaf9234f1d884c98bcd535f04ed476175e6d677c542a"
+        }
+      ],
+      "discrepancy": "The owner opened EMP-030 with the correct production-coordinator role and active state. The available editing, branch and work-history controls differ from the representative detail."
     },
     {
       "module": "More",
       "family": "Employee Master · directory, role and details",
       "node": "2965:35540",
       "state": "03 · E12 · Search result · original Ananya",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35540.png",
       "referenceSha256": "28c8319942598be1ab9e48d09994732e5b5509d3c8f250c6fd20e33ab72db7fe",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35540",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35540-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-employees",
+          "route": "/more/staff",
+          "observation": "Searching Ananya returned exactly one original employee. Her employee ID and generated list result remained stable after editing. Clear search restored the directory.",
+          "sha256": "f7fa590674247d34d4ecdee4b09b4430d321f4c6a5f4dda85adc754f5e5a6a53"
+        }
+      ],
+      "discrepancy": "Searching Ananya returned exactly one original employee. Her employee ID and generated list result remained stable after editing. Clear search restored the directory."
     },
     {
       "module": "More",
@@ -9469,12 +9674,21 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2965:39205",
       "state": "04 · More · PUR-1042 / EX-1042 · Historical purchase invoice",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-39205.png",
       "referenceSha256": "00f86b3a33d9949a7f648240bc37c8e25d54223afd9363c177717e331edaf5dc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39205",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-39205-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-returns",
+          "route": "/more/purchases/[id]",
+          "observation": "The owner opened the archived invoice from its original More register entry. The PDF contained both original articles and ₹9,240 after separate purchase returns. Share used the reviewed purchase permission and the document could be closed back to the same record. Original reference, fixture values and some PDF spacing differ.",
+          "sha256": "41dd74fbbab638345820327f0dfc44234bf7aaa467e19ffa2d582bff4e2d885e"
+        }
+      ],
+      "discrepancy": "The owner opened the archived invoice from its original More register entry. The PDF contained both original articles and ₹9,240 after separate purchase returns. Share used the reviewed purchase permission and the document could be closed back to the same record. Original reference, fixture values and some PDF spacing differ."
     },
     {
       "module": "More",

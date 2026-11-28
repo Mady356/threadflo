@@ -6,7 +6,7 @@ The local acceptance branch continues the work at `04d7d276` on `feature/v3-desi
 
 ## Reproducing the local environment
 
-The worktree has its own installed dependencies, browser binaries and Next build directories. The Supabase project is `threadflo-v3-parity-1128`. Its API and database listen on `127.0.0.1:55721` and `127.0.0.1:55722`. The authenticated development app listens on `127.0.0.1:3218`. The production build used for the Purchase and payment reruns listens on `127.0.0.1:3224` and uses the same local development Supabase environment. Browser tests that intercept API responses use a second app on `127.0.0.1:3192`. Each project has its own data. Credentials and session storage belong in the ignored local workspace.
+The worktree has its own installed dependencies, browser binaries and Next build directories. The Supabase project is `threadflo-v3-parity-1128`. Its API and database listen on `127.0.0.1:55721` and `127.0.0.1:55722`. The authenticated development app used `127.0.0.1:3218`. The production build for the signed-in browser reruns uses `127.0.0.1:3224` and uses the same local development Supabase environment. Browser tests that intercept API responses used local development servers on ports 3192 and 3219. Each project has its own data. Credentials and session storage belong in the ignored local workspace.
 
 The active local settings come from the committed `supabase/config.toml` and migrations. A second worktree needs a distinct project name, free ports, and a separate install. For this checkout, prepare the ignored copy before starting the local Supabase CLI. This snippet refuses to overwrite an existing local configuration.
 
@@ -146,4 +146,19 @@ The return contract currently saves original variant and source-location quantit
 
 ```sh
 ./node_modules/.bin/tsx scripts/purchase-return-pdf-tests.ts
+```
+
+## Historical Purchase invoices and people records
+
+The signed-in Purchase test opened the archived invoice from its own More register entry after saving two separate returns. PDF text extraction confirmed both original articles and the original ₹9,240 invoice total. The three-piece return preserved its ₹1,438.50 credit. The invoice share action checked the owner's document permission and reused the same generated file as the preview. Six export and authorization checks passed independently. The actual return form, saved note, and share-sheet captures are linked to their individual frame entries.
+
+The authenticated customer suite created a retail customer, reopened the original matching customer from duplicate review, and saved a note on the existing contact. It also verified the wholesale billing state and the filtered directory after Back. A separate signed-in collection journey opened that customer's transactions and followed the original invoice ID. The example in Figma includes a sales return. This local transaction list contains the actual collections for the test invoice.
+
+The employee suite opened the three seeded employee records and the correct employee's work history. It changed Ananya Rao's phone and created Arjun Shah in Main Store. A database read verified the persisted phone, four operational employee records, and one app user. Ananya's work history was empty in that local business. The representative design includes three linked records.
+
+```sh
+export V3_AUTHENTICATED_BASE=http://127.0.0.1:3224
+export PLAYWRIGHT_BROWSERS_PATH=.threadflo-local/v3-browsers
+node scripts/integration/v3-customer-master.cjs .threadflo-local/v3-auth/status.json .threadflo-local/v3-results/customers
+node scripts/integration/v3-employee-master.cjs .threadflo-local/v3-auth/status.json .threadflo-local/v3-results/employees
 ```
