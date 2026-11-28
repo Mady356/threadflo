@@ -1,23 +1,23 @@
 {
   "summary": {
     "Purchase": {
-      "PARTIAL": 57,
-      "BLOCKED": 48,
-      "FAIL": 8
+      "PARTIAL": 60,
+      "FAIL": 8,
+      "BLOCKED": 45
     },
     "Production": {
-      "PARTIAL": 31,
-      "FAIL": 22,
-      "BLOCKED": 18
+      "PARTIAL": 42,
+      "FAIL": 16,
+      "BLOCKED": 13
     },
     "Sales": {
-      "PARTIAL": 111,
+      "PARTIAL": 116,
       "BLOCKED": 31,
-      "FAIL": 14
+      "FAIL": 9
     },
     "More": {
-      "PARTIAL": 139,
-      "BLOCKED": 64
+      "PARTIAL": 146,
+      "BLOCKED": 57
     },
     "Bridge": {
       "PARTIAL": 52
@@ -261,12 +261,21 @@
       "family": "Invoice capture, upload and recovery",
       "node": "2873:90094",
       "state": "APPROVED · P02 · Scan invoice",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-90094.png",
       "referenceSha256": "ed5bf6a567970ac254f886017a36b6e4e3e6b29045824e75b319c16dad2d25e5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-90094",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-90094-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-camera-recovery",
+          "route": "/purchase/purchase-entry",
+          "observation": "A signed-in owner opened the zero-page scanner with a loopback virtual camera showing the repository supplier invoice. Read invoice was disabled. The guide and real torch capability differ from the sample; a physical camera was not tested.",
+          "sha256": "0b51390d30293f44b8c50cf05ae7bdb4a3871073a329aa99bbcd1cfaaf046a17"
+        }
+      ],
+      "discrepancy": "A signed-in owner opened the zero-page scanner with a loopback virtual camera showing the repository supplier invoice. Read invoice was disabled. The guide and real torch capability differ from the sample; a physical camera was not tested."
     },
     {
       "module": "Purchase",
@@ -279,6 +288,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-90164",
       "actual": [
         {
+          "file": "actual/2873-90164-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-camera-recovery",
+          "route": "/purchase/purchase-entry",
+          "observation": "After retry the device held one page, enabled Read invoice and kept the original on reload. Remove returned to zero pages. The virtual feed and scan guidance differ from the Figma example.",
+          "sha256": "ff88812171a7e600066035482ad7b59fcecbf0efba72ed1bc3fc32fb7036fa11"
+        },
+        {
           "file": "actual/2873-90164-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "purchase",
@@ -287,7 +304,7 @@
           "sha256": "1f3833eb477d70d7b0c05946fb981093b0ee238a18c3962ad47d782e09a159b7"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "After retry the device held one page, enabled Read invoice and kept the original on reload. Remove returned to zero pages. The virtual feed and scan guidance differ from the Figma example."
     },
     {
       "module": "Purchase",
@@ -336,12 +353,21 @@
       "family": "Invoice capture, upload and recovery",
       "node": "2873:90579",
       "state": "APPROVED · P05 · Upload invoice",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-90579.png",
       "referenceSha256": "3d051fd5e503c48a711a4926a954d9d2f93750a117192bc170d055e9f9214b27",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-90579",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-90579-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-camera-recovery",
+          "route": "/purchase/purchase-entry",
+          "observation": "The 390 × 300 upload sheet opened over the authenticated scanner. Photo library accepted multiple images, Browse files accepted a single PDF and Cancel returned without a captured page. Text rasterization and the sheet perimeter differ slightly from the reference.",
+          "sha256": "b8b0f3fb9e867205fef4f350fa42aa47c186266cf7b4c3cc87fb0406b2984f95"
+        }
+      ],
+      "discrepancy": "The 390 × 300 upload sheet opened over the authenticated scanner. Photo library accepted multiple images, Browse files accepted a single PDF and Cancel returned without a captured page. Text rasterization and the sheet perimeter differ slightly from the reference."
     },
     {
       "module": "Purchase",
@@ -398,12 +424,21 @@
       "family": "Invoice capture, upload and recovery",
       "node": "2873:90611",
       "state": "APPROVED · P03S · Invoice photo not saved · inline recovery",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-90611.png",
       "referenceSha256": "c360a267abd0b9cb4af0b6caea0e328ffa4d4bb880a6370f4b8105e08630f318",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-90611",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-90611-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-camera-recovery",
+          "route": "/purchase/purchase-entry",
+          "observation": "A simulated device quota failure left the original virtual-camera frame visible and uncounted. Retry wrote one real IndexedDB page that survived reload. The app retains save diagnostics. Invoice imagery and hardware capability differ.",
+          "sha256": "8a8f548e820eea51dfa2aa3c8d946b24580f10cde5955d6f66479c330050611b"
+        }
+      ],
+      "discrepancy": "A simulated device quota failure left the original virtual-camera frame visible and uncounted. Retry wrote one real IndexedDB page that survived reload. The app retains save diagnostics. Invoice imagery and hardware capability differ."
     },
     {
       "module": "Purchase",
@@ -3046,7 +3081,7 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24015",
       "state": "27 · New transfer · receive now",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2941-24015.png",
       "referenceSha256": "9f9f408bec577c1bf13ff06f44943e9c14c739f4b7cc9e912a83a2fa41c6de61",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24015",
@@ -3054,51 +3089,50 @@
         {
           "file": "actual/2941-24015-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "authenticated",
-          "route": "/production",
-          "observation": {
-            "headings": [
-              "Production",
-              "Active transfers",
-              "New Transfer"
-            ],
-            "alerts": [],
-            "errors": [],
-            "horizontalOverflow": 0
-          },
-          "sha256": "d9be887252ebe95c87e612140a1776e145a3003b9b89b6443919c73072a739a0"
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The signed-in owner selected two individually tracked Cotton kurta pieces with their original barcodes and a Main Godown to Showroom route. Review and Save draft occupy the footer. The operational date input and barcode summary differ from the reference.",
+          "sha256": "041d1f35e409bdf8aac0822e8ad2085e636c71397264aa69273b917cdb293d71"
         },
         {
           "file": "actual/2941-24015-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "transfers",
-          "route": "http://localhost:3192/production?entity=75000000-0000-4000-8000-000000000001&section=transfer",
-          "observation": "P34",
-          "sha256": "d839f70b10e26d06ea2a43cb2e0f012cd0307ce9f94b1a362eb14bc73c0e853a"
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "Fixture UI exercised the same editor, review and saved-record path using lot-tracked garments. Source data and references differ.",
+          "sha256": "4b1c2890bdeb6248211785da460d394bc16659403476c2c1dddea5a94bcf32b0"
         }
       ],
-      "discrepancy": "Transfer editing, review or completion uses cards and different action placement. The approved state uses divided rows and keeps primary and secondary actions in its footer."
+      "discrepancy": "The signed-in owner selected two individually tracked Cotton kurta pieces with their original barcodes and a Main Godown to Showroom route. Review and Save draft occupy the footer. The operational date input and barcode summary differ from the reference."
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24112",
       "state": "28 · New transfer · dispatch",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2941-24112.png",
       "referenceSha256": "da182754ccd0773a33800e592d080871a085dd9091012d750cc7c37a569ea1fc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24112",
       "actual": [
         {
+          "file": "actual/2941-24112-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The same garment form in dispatch mode retained two different original barcodes. Review and Save draft remained available. The live date and the barcode selection row differ from the approved example.",
+          "sha256": "8854228499921dc60e78eadea2e4751cc92613cc4fa5b7a0012103bdbdb4b616"
+        },
+        {
           "file": "actual/2941-24112-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "transfers",
-          "route": "http://localhost:3192/production?entity=75000000-0000-4000-8000-000000000001&section=transfer",
-          "observation": "P37",
-          "sha256": "91dc31b292ed92d243676cd51b5fc237b7a7c18749cee41ae7599a484a316333"
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "Fixture UI exercised the same editor, review and saved-record path using lot-tracked garments. Source data and references differ.",
+          "sha256": "94ed467d709cad0e5357aeb3b6273da9e6fd81e11edf13961a948ac5add61703"
         }
       ],
-      "discrepancy": "Transfer editing, review or completion uses cards and different action placement. The approved state uses divided rows and keeps primary and secondary actions in its footer."
+      "discrepancy": "The same garment form in dispatch mode retained two different original barcodes. Review and Save draft remained available. The live date and the barcode selection row differ from the approved example."
     },
     {
       "module": "Production",
@@ -3136,108 +3170,166 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24209",
       "state": "29 · Review immediate transfer",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2941-24209.png",
       "referenceSha256": "f5ae2e9aa73fe21186a61dda568b9f710a39e9a24b7a592a9eb9423bb5eb430d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24209",
       "actual": [
         {
+          "file": "actual/2941-24209-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The real stock lookup showed 6 → 4 pcs at Main Godown and 0 → 2 pcs at Showroom. The two exact barcodes and both footer actions were checked. Returning to edit left the stock and transfer table unchanged. The representative destination starts with three pieces; the live review also identifies the unsaved transfer as a draft.",
+          "sha256": "434e63f693afb3c519dfe51c197c054f885397464efa9d7fbca411e2b419246b"
+        },
+        {
           "file": "actual/2941-24209-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "transfers",
-          "route": "http://localhost:3192/production?entity=75000000-0000-4000-8000-000000000001&section=transfer",
-          "observation": "P35",
-          "sha256": "8332ce804518dd789265eb57c783009ba9f83885ce21b554d4e52f8881dde23c"
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "Fixture UI exercised the same editor, review and saved-record path using lot-tracked garments. Source data and references differ.",
+          "sha256": "e097637925250069c6770c8fbe190bc09b4479e8a2b2729dd00f4b6fa1f6bb12"
         }
       ],
-      "discrepancy": "Transfer editing, review or completion uses cards and different action placement. The approved state uses divided rows and keeps primary and secondary actions in its footer."
+      "discrepancy": "The real stock lookup showed 6 → 4 pcs at Main Godown and 0 → 2 pcs at Showroom. The two exact barcodes and both footer actions were checked. Returning to edit left the stock and transfer table unchanged. The representative destination starts with three pieces; the live review also identifies the unsaved transfer as a draft."
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24256",
       "state": "30 · Review dispatch",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2941-24256.png",
       "referenceSha256": "f96b3cdc9a3a9502b38ac0fc166e9a8c1d08481817eb8ab67bd390b77f57864c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24256",
       "actual": [
         {
+          "file": "actual/2941-24256-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The owner reviewed the 4 → 2 source projection and two pieces in transit. Dispatch made the two original barcodes unavailable at the source. The example starts at six pieces and has a preassigned reference.",
+          "sha256": "6b130ddc10605428f77c5e9da8c1551c90518104a279c78cf98bfb6030704071"
+        },
+        {
           "file": "actual/2941-24256-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "transfers",
-          "route": "http://localhost:3192/production?entity=75000000-0000-4000-8000-000000000001&section=transfer",
-          "observation": "P38",
-          "sha256": "f3487565944127d6427ad8e244db304d0b1011ea271970dae11a913ac9383b43"
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "Fixture UI exercised the same editor, review and saved-record path using lot-tracked garments. Source data and references differ.",
+          "sha256": "347dd723b10e1f191b6142bd802f12f5b62534ba95d34414f6a25083685f7f34"
         }
       ],
-      "discrepancy": "Transfer editing, review or completion uses cards and different action placement. The approved state uses divided rows and keeps primary and secondary actions in its footer."
+      "discrepancy": "The owner reviewed the 4 → 2 source projection and two pieces in transit. Dispatch made the two original barcodes unavailable at the source. The example starts at six pieces and has a preassigned reference."
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24303",
       "state": "31 · Transfer record · completed",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2941-24303.png",
       "referenceSha256": "ff541b93d2907cd6c0e4b2ec8df451945abb71dfa119c70c671c126afd3d93b0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24303",
       "actual": [
         {
+          "file": "actual/2941-24303-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The completed record shows its generated reference, original item, two received and zero outstanding. The owner opened persisted source movements and closed with Done. The reference, date and secondary typography differ.",
+          "sha256": "8233b963c035cdb5015806bb0c28f79bfae9b4e92dee3c2ce28c919879303c6b"
+        },
+        {
           "file": "actual/2941-24303-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "transfers",
-          "route": "http://localhost:3192/production?entity=75000000-0000-4000-8000-000000000001&section=transfer",
-          "observation": "P36",
-          "sha256": "347bdf22de33e100ec88aabedebb7daaca293ed888e1334c635ee0f859cca79d"
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "Fixture UI exercised the same editor, review and saved-record path using lot-tracked garments. Source data and references differ.",
+          "sha256": "80b72ac6f9e0771deecde37f41d594316c9aa99d333d554ba0d8cc524047273b"
         }
       ],
-      "discrepancy": "Transfer editing, review or completion uses cards and different action placement. The approved state uses divided rows and keeps primary and secondary actions in its footer."
+      "discrepancy": "The completed record shows its generated reference, original item, two received and zero outstanding. The owner opened persisted source movements and closed with Done. The reference, date and secondary typography differ."
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24362",
       "state": "32 · Transfer record · in transit",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2941-24362.png",
       "referenceSha256": "86ef9e1c2cf274f8dffc2fe27dc4074a0d983cae09d23a22edfb2014901cba68",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24362",
       "actual": [
         {
+          "file": "actual/2941-24362-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The saved dispatch record showed zero received and two outstanding. Receive transfer opened the original custody rows. The generated reference and live destination opening stock differ from the board.",
+          "sha256": "7d49ef95ca739c8b175974a91761561d8415b71e7e87ad104c73d3979a2c3b1d"
+        },
+        {
           "file": "actual/2941-24362-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "transfers",
-          "route": "http://localhost:3192/production?entity=75000000-0000-4000-8000-000000000001&section=transfer",
-          "observation": "P39",
-          "sha256": "73be7362f113a481e7f446aeed0dd9979d6d3ac98f05622669fcff6a650f3cee"
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "Fixture UI exercised the same editor, review and saved-record path using lot-tracked garments. Source data and references differ.",
+          "sha256": "419db3436f82bd2d1d282fc700863d1a90d6973679ea63bdba5c0dc28d3d91ae"
+        },
+        {
+          "file": "actual/2941-24362-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The saved dispatch record showed zero received and two outstanding. Receive transfer opened the original custody rows. The generated reference and live destination opening stock differ from the board.",
+          "sha256": "a4f18f17f7ae9e063d10f644ebdb6750ec7bd3cd14d432a8f89464b1c4a86fa3"
         }
       ],
-      "discrepancy": "Transfer editing, review or completion uses cards and different action placement. The approved state uses divided rows and keeps primary and secondary actions in its footer."
+      "discrepancy": "The saved dispatch record showed zero received and two outstanding. Receive transfer opened the original custody rows. The generated reference and live destination opening stock differ from the board."
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24424",
       "state": "33 · Receive Transfer",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-24424.png",
       "referenceSha256": "f75c032f67cceefcdca4056262b567e8213055cc4e6bf6bcde68234344eb22f0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24424",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-24424-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The receipt lists both original barcodes, their checked marks, the fixed destination, verified count, and Confirm arrival. Typing each original into the scanner enabled confirmation. The local barcode IDs, scanner affordance and extra receipt-options disclosure differ from the representative state.",
+          "sha256": "f0495f9bbb382b19c8d0c7a526fde789cbd3e82f201391722694b76aa4f83795"
+        }
+      ],
+      "discrepancy": "The receipt lists both original barcodes, their checked marks, the fixed destination, verified count, and Confirm arrival. Typing each original into the scanner enabled confirmation. The local barcode IDs, scanner affordance and extra receipt-options disclosure differ from the representative state."
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:26703",
       "state": "66 · Transfer record · TR-102 arrived",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-26703.png",
       "referenceSha256": "346b41e27110da892d364f4fb91d8a1f3f53cffab753e28681f9a8b0b3b3b5dd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26703",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-26703-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "Both verified original barcodes arrived at Showroom, leaving zero outstanding. The read-only record uses the persisted transfer identity. Reference, stock history and some record typography differ from the example.",
+          "sha256": "82708e9f472464487e745084783efc771ef6e4177eb68f2e8ee3f6cb8460b5d9"
+        }
+      ],
+      "discrepancy": "Both verified original barcodes arrived at Showroom, leaving zero outstanding. The read-only record uses the persisted transfer identity. Reference, stock history and some record typography differ from the example."
     },
     {
       "module": "Production",
@@ -3277,9 +3369,17 @@
           "route": "http://localhost:3192/production?entity=75000000-0000-4000-8000-000000000001&section=transfer",
           "observation": "P43",
           "sha256": "6c7e89555443a5bb18ffe63f0b477cd71e9e0aa3cd80d432b637c55069d98c8b"
+        },
+        {
+          "file": "actual/2941-24562-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The connected partial receipt retained the other original barcode in transit. The result title, layout and navigation still differ from the approved record.",
+          "sha256": "f31f6093420b0b2ff13e195c123ca6f2b26ff571dc844f8febd46fe413d9888f"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The connected partial receipt retained the other original barcode in transit. The result title, layout and navigation still differ from the approved record."
     },
     {
       "module": "Production",
@@ -3315,13 +3415,21 @@
         {
           "file": "actual/2941-26125-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "transfers",
-          "route": "http://localhost:3192/production?entity=75000000-0000-4000-8000-000000000001&section=transfer",
-          "observation": "P60",
-          "sha256": "93460d39a7df2ea2a9592b630a94efc082d7eb05a446736dfbf2e271bb1e6525"
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The last outstanding fixture quantity was received without duplicating the earlier receipt. Its lot-tracked Cotton kurta and generated transfer reference differ from the representative serialized item.",
+          "sha256": "f4d4a1a0f20b9e0a7a388a3dd2e0a3d1d78a9692065ad73ff27dc7d225e3d874"
+        },
+        {
+          "file": "actual/2941-26125-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The last outstanding fixture quantity was received without duplicating the earlier receipt. Its lot-tracked Cotton kurta and generated transfer reference differ from the representative serialized item.",
+          "sha256": "40969fea815506fce53694009b0d2ce9a8995d612ccb67e880e0eb3d1b92db90"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The last outstanding fixture quantity was received without duplicating the earlier receipt. Its lot-tracked Cotton kurta and generated transfer reference differ from the representative serialized item."
     },
     {
       "module": "Production",
@@ -3370,36 +3478,63 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24756",
       "state": "38 · Raw material transfer",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-24756.png",
       "referenceSha256": "6701fa065244f18ee45da97703d047bfe143427129904edcec00df7ec6fd9a67",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24756",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-24756-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "A real 40-metre cotton-lining lot was selected and the owner chose 8 metres for dispatch. The live lot details can be reopened and the form can be saved. The date, lot-allocation control and field typography differ.",
+          "sha256": "0f342f4fba9f6c52a3107820a634227507e5e6b24b5e98f2a92ead0016ca228d"
+        }
+      ],
+      "discrepancy": "A real 40-metre cotton-lining lot was selected and the owner chose 8 metres for dispatch. The live lot details can be reopened and the form can be saved. The date, lot-allocation control and field typography differ."
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:25642",
       "state": "53 · Review raw material transfer",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-25642.png",
       "referenceSha256": "e910877b4877ddef587ad3263135dfedbee8e6fbf202c82d5ed1721c4a64e438",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25642",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-25642-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The review showed the actual 40 → 32 metre source projection, 8 metres in transit and a fixed destination. The operational lot code, unsaved reference and extra tracking detail differ from the board.",
+          "sha256": "eaccfa997a055d799922ccf5444be4404e7649243c00dda9e436f579cd7b06d2"
+        }
+      ],
+      "discrepancy": "The review showed the actual 40 → 32 metre source projection, 8 metres in transit and a fixed destination. The operational lot code, unsaved reference and extra tracking detail differ from the board."
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:25684",
       "state": "54 · Raw material transfer record",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-25684.png",
       "referenceSha256": "48dc6a889497306a1294318bb3dd897a12a49dfd758571759ba5d90ac9b080bc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25684",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-25684-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The saved fabric dispatch shows 0 metres received and 8 outstanding. Postgres retained 32 metres at the source. The real record also supports receiving the fabric at its destination. Generated references and footer actions differ.",
+          "sha256": "fdb986a29ad6cfd572d558722f6a75fded8d5b93b18eabdbc1aee72ace39f263"
+        }
+      ],
+      "discrepancy": "The saved fabric dispatch shows 0 metres received and 8 outstanding. Postgres retained 32 metres at the source. The real record also supports receiving the fabric at its destination. Generated references and footer actions differ."
     },
     {
       "module": "Production",
@@ -5779,7 +5914,7 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31335",
       "state": "05.04 · Record ₹8,000 cash",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2959-31335.png",
       "referenceSha256": "69e2c81b48c7ed82a959da4d8a9459bc00e6b52b9f168da711ce9c3559e9a6d9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31335",
@@ -5789,18 +5924,19 @@
           "source": "Authenticated local Supabase",
           "suite": "v3-invoice-payment-review",
           "route": "/sales/record-sale",
-          "observation": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout.",
-          "sha256": "da67e8e9dbefb4d9280f06f26ae4eab403c6a51cfa27a5df216fd36aeecad777"
+          "observation": "Cash entry shows the actual outstanding and previous receipts, an editable amount, payment date and counter. The retained Split payment action is additional. The operational invoice number and date differ from the example.",
+          "sha256": "bee3cb83feb40a910c57b53cac3fa4c87460cea2c6aedbea42d6e9e04ccddbe7"
         },
         {
           "file": "actual/2959-31335-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales collections",
-          "observation": "I07",
-          "sha256": "32ce7b4982895b9c5defc4e255c92f144382dd3ebfebcde1c7abaf70bca3c200"
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "Cash entry shows the actual outstanding and previous receipts, an editable amount, payment date and counter. The retained Split payment action is additional. The operational invoice number and date differ from the example.",
+          "sha256": "ea84e975ffe0960b78799bef69c68a99c21d2b177a3984cbbd014fcdef1ff75f"
         }
       ],
-      "discrepancy": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout."
+      "discrepancy": "Cash entry shows the actual outstanding and previous receipts, an editable amount, payment date and counter. The retained Split payment action is additional. The operational invoice number and date differ from the example."
     },
     {
       "module": "Sales",
@@ -5817,26 +5953,26 @@
           "source": "Authenticated local Supabase",
           "suite": "v3-invoice-payment-review",
           "route": "/sales/record-sale",
-          "observation": "The real authenticated owner reviewed the ₹8,000 cash collection or final ₹12,000 bank collection on the ₹32,000 invoice. Back created no receipt. Confirmation created exactly one receipt. The test has its generated invoice number and actual date. Header rendering and text alignment retain small differences.",
-          "sha256": "7a764c82cf93ed335b283197dbdb2b9c1d4e1a3b1aa83704879315795e92ffe2"
+          "observation": "The owner reviewed ₹8,000 cash and ₹20,000 before / ₹12,000 after. Back created no receipt. Text rendering and the generated invoice number differ from the native example.",
+          "sha256": "faaa4ea6d748c90729cd43027a494b687f251f85e8f10f745e68b55f207984b9"
         },
         {
           "file": "actual/2959-31393-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "v3-invoice-payment-review",
           "route": "/sales/record-sale",
-          "observation": "The cash payment opens a full-screen review with received amount, date, counter and before/after balances. Cancel and retry preserved the original transaction. Native typography and app header positioning still differ.",
+          "observation": "The owner reviewed ₹8,000 cash and ₹20,000 before / ₹12,000 after. Back created no receipt. Text rendering and the generated invoice number differ from the native example.",
           "sha256": "6add4d666bb4ce0881ffa25aebda5e7c99930949e0dc4646eae04b99b4c8978b"
         }
       ],
-      "discrepancy": "The real authenticated owner reviewed the ₹8,000 cash collection or final ₹12,000 bank collection on the ₹32,000 invoice. Back created no receipt. Confirmation created exactly one receipt. The test has its generated invoice number and actual date. Header rendering and text alignment retain small differences."
+      "discrepancy": "The owner reviewed ₹8,000 cash and ₹20,000 before / ₹12,000 after. Back created no receipt. Text rendering and the generated invoice number differ from the native example."
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31444",
       "state": "05.06 · Payment receipt · RC-8201",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2959-31444.png",
       "referenceSha256": "a47a80cbbd4f1f3821505e1949a7193581e89b110aabeadcb8e23b3d738c4ab1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31444",
@@ -5846,18 +5982,19 @@
           "source": "Authenticated local Supabase",
           "suite": "v3-invoice-payment-review",
           "route": "/sales/record-sale",
-          "observation": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout.",
-          "sha256": "d69b8b70c153f6f1f78a35405b40395f8cfe8844c5604546665409fa5ea04b45"
+          "observation": "Confirmation opens the immutable numbered receipt with the original issuer, customer, counter, receipt amount and remaining ₹12,000. Share receipt and Done are available. Generated references, date and some text metrics differ.",
+          "sha256": "0993c4f50d203659a814c3d7456ddd32db987e2636c4dabb836124f7cf75ef1e"
         },
         {
           "file": "actual/2959-31444-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales collections",
-          "observation": "I09",
-          "sha256": "2880742ffb6b7e570a55144270c99ada0f71f63ae60a6d66ad5212ae1df2e2d6"
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "Confirmation opens the immutable numbered receipt with the original issuer, customer, counter, receipt amount and remaining ₹12,000. Share receipt and Done are available. Generated references, date and some text metrics differ.",
+          "sha256": "5236c376e3d2a7e7935f970ad95dc65fb7a6465bf1c138b846f82ce5de265bf0"
         }
       ],
-      "discrepancy": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout."
+      "discrepancy": "Confirmation opens the immutable numbered receipt with the original issuer, customer, counter, receipt amount and remaining ₹12,000. Share receipt and Done are available. Generated references, date and some text metrics differ."
     },
     {
       "module": "Sales",
@@ -5876,7 +6013,7 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31586",
       "state": "05.08 · Record final ₹12,000 bank",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2959-31586.png",
       "referenceSha256": "415f8184a67993be07b28cd051fc7382e5057ee55ce70a12d363dcaebbe49b04",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31586",
@@ -5886,18 +6023,27 @@
           "source": "Authenticated local Supabase",
           "suite": "v3-invoice-payment-review",
           "route": "/sales/record-sale",
-          "observation": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout.",
-          "sha256": "1fe5f30c9eaa456c6c765286d57b038b21bbf8a2e38fa8053e7393927d8a12a8"
+          "observation": "The bank editor shows ₹12,000 outstanding, ₹20,000 previously received, UTR 7281 and a projected zero balance. The screen retains editable split methods and uses a generated invoice reference.",
+          "sha256": "4278c778ff3be8e0f674f8306ef1bd0c3e3f38c147eb7d9895558884fcf6e457"
         },
         {
           "file": "actual/2959-31586-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales collections",
-          "observation": "I11",
-          "sha256": "9406a68ca03152bb40c6e0c24db123a02e12b34bb616659ea32fce9bf423302a"
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "The bank editor shows ₹12,000 outstanding, ₹20,000 previously received, UTR 7281 and a projected zero balance. The screen retains editable split methods and uses a generated invoice reference.",
+          "sha256": "9f73f4dc1bb20270eff283e4ca34547a0f4f7a0a2c4691dc2912967f4499e7ff"
+        },
+        {
+          "file": "actual/2959-31586-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "The connected PostgreSQL browser settled a ₹250 bank payment after a ₹600 split receipt. It verified one source invoice, preserved stock, stable replay and authorized PDF bytes. This separate fixture uses its own amounts and references.",
+          "sha256": "8b4955e0a9d391cee3ab3b646afd2d8f3b2608417996b4ae88b1290cc85ea9d5"
         }
       ],
-      "discrepancy": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout."
+      "discrepancy": "The bank editor shows ₹12,000 outstanding, ₹20,000 previously received, UTR 7281 and a projected zero balance. The screen retains editable split methods and uses a generated invoice reference."
     },
     {
       "module": "Sales",
@@ -5914,15 +6060,15 @@
           "source": "Authenticated local Supabase",
           "suite": "v3-invoice-payment-review",
           "route": "/sales/record-sale",
-          "observation": "The real authenticated owner reviewed the ₹8,000 cash collection or final ₹12,000 bank collection on the ₹32,000 invoice. Back created no receipt. Confirmation created exactly one receipt. The test has its generated invoice number and actual date. Header rendering and text alignment retain small differences.",
-          "sha256": "9b296236e90f802478aae7d3e957e433ad4df58dce4c43c808d588bdfbfa0e26"
+          "observation": "The full-screen bank review shows the reference and final balance. Back made no write and confirmation created one receipt. Data and text rendering vary with the source invoice.",
+          "sha256": "3f66210b53c1b562e770c95cd73b4c25e731891bb34fbb28e677eacbadf23d87"
         },
         {
           "file": "actual/2959-31644-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "v3-invoice-payment-review",
           "route": "/sales/record-sale",
-          "observation": "The final bank payment opens a full-screen review with UTR 7281 and a zero projected balance. Both actions and the receipt fields match the approved arrangement. Header, footer outline and text rendering differ slightly.",
+          "observation": "The full-screen bank review shows the reference and final balance. Back made no write and confirmation created one receipt. Data and text rendering vary with the source invoice.",
           "sha256": "be26093cd6d01f247679d0d543a50573705071e70060f99957e9d1694be1a4a6"
         },
         {
@@ -5930,18 +6076,18 @@
           "source": "Connected PostgreSQL with fixture workspace",
           "suite": "v3-invoice-payment-review",
           "route": "/sales/record-sale",
-          "observation": "The connected browser reviewed a ₹250 final bank payment and persisted it once after a split collection. The confirmed invoice totals, receipt snapshots and stock quantity were verified in PostgreSQL. Test values and the operational header differ.",
-          "sha256": "e1f8990ed5bb26be053664a45760c5515387f65d506e3b9fa84187f1fb2f08f5"
+          "observation": "The connected PostgreSQL browser settled a ₹250 bank payment after a ₹600 split receipt. It verified one source invoice, preserved stock, stable replay and authorized PDF bytes. This separate fixture uses its own amounts and references.",
+          "sha256": "33b45ae789c361c932d9a577353db7725fe3ef52780e4c7d4d21f56f0e825054"
         }
       ],
-      "discrepancy": "The real authenticated owner reviewed the ₹8,000 cash collection or final ₹12,000 bank collection on the ₹32,000 invoice. Back created no receipt. Confirmation created exactly one receipt. The test has its generated invoice number and actual date. Header rendering and text alignment retain small differences."
+      "discrepancy": "The full-screen bank review shows the reference and final balance. Back made no write and confirmation created one receipt. Data and text rendering vary with the source invoice."
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31695",
       "state": "05.10 · Payment receipt · RC-8202",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2959-31695.png",
       "referenceSha256": "d43026806def266f5911c477ee7004583953f6fad09b026848d648c970fc0999",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31695",
@@ -5951,18 +6097,27 @@
           "source": "Authenticated local Supabase",
           "suite": "v3-invoice-payment-review",
           "route": "/sales/record-sale",
-          "observation": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout.",
-          "sha256": "420165df19756662d5780939f187c8e513dc742bf942dbebd73eb23e0f48c4c4"
+          "observation": "A final immutable bank receipt shows UTR 7281 and zero outstanding. Share receipt and Done match the approved action order. The generated receipt number, merchant date and some text metrics differ.",
+          "sha256": "fdb05e3812f6be01896eed18ea2950e9788d732cbcbeb42c64e219187652f899"
         },
         {
           "file": "actual/2959-31695-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales collections",
-          "observation": "I13",
-          "sha256": "5fe6a925b58920ad8b1433f9470ff70e3902c2b42eecf2f7d26f630038bd63ca"
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "A final immutable bank receipt shows UTR 7281 and zero outstanding. Share receipt and Done match the approved action order. The generated receipt number, merchant date and some text metrics differ.",
+          "sha256": "67ec0684a769c7ab90dbec8c188c8bbda74e815107d7b5b5f960912a44acc090"
+        },
+        {
+          "file": "actual/2959-31695-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "The connected PostgreSQL browser settled a ₹250 bank payment after a ₹600 split receipt. It verified one source invoice, preserved stock, stable replay and authorized PDF bytes. This separate fixture uses its own amounts and references.",
+          "sha256": "73b997d4b9d0f6d62cd7ce50783e1c1faaa3e6f9e2c222a83fa238b79e302752"
         }
       ],
-      "discrepancy": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout."
+      "discrepancy": "A final immutable bank receipt shows UTR 7281 and zero outstanding. Share receipt and Done match the approved action order. The generated receipt number, merchant date and some text metrics differ."
     },
     {
       "module": "Sales",
@@ -5981,20 +6136,29 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31846",
       "state": "05.12 · Overpayment blocked",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2959-31846.png",
       "referenceSha256": "5bfd2b26d3680c8f43e106cd69266f5c6f7590cdf873e0195995d61ba14ec8ee",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31846",
       "actual": [
         {
+          "file": "actual/2959-31846-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "The original ₹20,000 due and entered overpayment are retained. The outlined field, missing projected balance, visible warning and disabled review were exercised. Edit payment amount and Split payment remain available.",
+          "sha256": "c48188d00be2b963d6cf3e5795226ef0a0d236402c40c180eacfd43cc51a34b0"
+        },
+        {
           "file": "actual/2959-31846-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales collections",
-          "observation": "I24",
-          "sha256": "14129282448028e1b182748838d65ece40d95ed16e4a17643350ad5178c2c4dc"
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "The original ₹20,000 due and entered overpayment are retained. The outlined field, missing projected balance, visible warning and disabled review were exercised. Edit payment amount and Split payment remain available.",
+          "sha256": "fc72480bd2dd544f410f4e9f0062173a9c4fcbbc4fad19610f1eef9c5d111caf"
         }
       ],
-      "discrepancy": "The live collection editor places balances in cards. The approved screen uses single-line balances, inline counter details and a different footer summary. Original amount validation remains functional."
+      "discrepancy": "The original ₹20,000 due and entered overpayment are retained. The outlined field, missing projected balance, visible warning and disabled review were exercised. Edit payment amount and Split payment remain available."
     },
     {
       "module": "Sales",
@@ -9669,84 +9833,147 @@
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:39142",
       "state": "05 · Master · Add godown",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-39142.png",
       "referenceSha256": "15965e4828a7f2ed2f676886c239f3bc453e4388b0b579aaa40b7fbaf523b308",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39142",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-39142-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-godown-master",
+          "route": "/more/locations",
+          "observation": "The signed-in owner entered the approved new name and location note. The checked form has separate fields and a persistent Save action. There was no database row before confirmation. Header and field typography differ slightly from the device frame.",
+          "sha256": "040a41bea4c8f2235e3654611aa8ce2a006d6881c81205967724be0efacfa8f0"
+        }
+      ],
+      "discrepancy": "The signed-in owner entered the approved new name and location note. The checked form has separate fields and a persistent Save action. There was no database row before confirmation. Header and field typography differ slightly from the device frame."
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:39150",
       "state": "05 · Master · godown added",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-39150.png",
       "referenceSha256": "82bc38fd2c35000699493edf7accf5560aba4a0e3da5f60f79a963728058ae32",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39150",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-39150-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-godown-master",
+          "route": "/more/locations",
+          "observation": "The owner saw the new location once, above Main Godown. Zero stock was displayed after the scoped stock query returned no rows. The successful save and both directory actions were exercised. Header and line spacing differ.",
+          "sha256": "618b591abb6352b5772c4ec5aa3da0edc6c73a2ab73d02e6dd275118054f7b1c"
+        }
+      ],
+      "discrepancy": "The owner saw the new location once, above Main Godown. Zero stock was displayed after the scoped stock query returned no rows. The successful save and both directory actions were exercised. Header and line spacing differ."
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:39158",
       "state": "05 · Master · Overflow Godown details",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-39158.png",
       "referenceSha256": "a46851db5f57e349857e24c46b6c2c81d6a4e112d95ed3fd60e9aaba3697439e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39158",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-39158-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-godown-master",
+          "route": "/more/locations",
+          "observation": "The saved new-location record displays its name, actual note and verified empty stock with a return to Godowns. Field and confirmation text differ slightly in weight and wrapping.",
+          "sha256": "aaf39f19db23acfb94f0ea3561f7cd702f298d8557fc6a5c37d1f693547f697e"
+        }
+      ],
+      "discrepancy": "The saved new-location record displays its name, actual note and verified empty stock with a return to Godowns. Field and confirmation text differ slightly in weight and wrapping."
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:39167",
       "state": "05 · Godown detail · Main Godown",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-39167.png",
       "referenceSha256": "ef8476e343672bd522778f00a45d0651cec9970426cecec17dcc57d81ce2debe",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39167",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-39167-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-godown-master",
+          "route": "/more/locations",
+          "observation": "The owner opened Main Godown and its linked, seeded purchase movement. The item and stock entry and edit action remain available. The fixture has one purchase and the reference illustrates three different document types.",
+          "sha256": "2da60d76706157bd7c049cbd168d69d1b710e3070253c6d5cebc38999a5a71ac"
+        }
+      ],
+      "discrepancy": "The owner opened Main Godown and its linked, seeded purchase movement. The item and stock entry and edit action remain available. The fixture has one purchase and the reference illustrates three different document types."
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:39178",
       "state": "05 · Master · edit godown",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-39178.png",
       "referenceSha256": "d119635bd54ccadcc1749c31aea308518e31d072149a0c94a9f44c792fee2036",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39178",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-39178-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-godown-master",
+          "route": "/more/locations",
+          "observation": "The owner edited the existing Main Godown note and confirmed the original location identity. The editable controls, name context and Save changes action were compared to the native edit board. Browser type rendering differs.",
+          "sha256": "de1f5738d7fddfaf5f93595274018d7cb5e78f6b8e0c75c2d4052ba400c52869"
+        }
+      ],
+      "discrepancy": "The owner edited the existing Main Godown note and confirmed the original location identity. The editable controls, name context and Save changes action were compared to the native edit board. Browser type rendering differs."
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:39187",
       "state": "05 · Master · godown details updated",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-39187.png",
       "referenceSha256": "4c0206f9401d1ad82b7d90c20d724ad7d56db1b3a0283a17ed0aad298da62b46",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39187",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-39187-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-godown-master",
+          "route": "/more/locations",
+          "observation": "The confirmation shows the persisted note, stock and edit actions, and a way back to the directory. The real movement count and stock were unchanged by the edit. Header and field-label metrics differ.",
+          "sha256": "b8a7dd4dfba6b007975cddf821d87573640dcfb9f1f8dfcf7afa710cb5c58204"
+        }
+      ],
+      "discrepancy": "The confirmation shows the persisted note, stock and edit actions, and a way back to the directory. The real movement count and stock were unchanged by the edit. Header and field-label metrics differ."
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:39198",
       "state": "05 · Master · Godowns after details update",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-39198.png",
       "referenceSha256": "13028a94055487ac1368fbd4bd01c2b262d6d614a8fca275168a178af8fb4812",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39198",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-39198-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-godown-master",
+          "route": "/more/locations",
+          "observation": "The directory displays the edited Main Godown note after reload. Both real saved locations remain navigable; the representative board shows only Main Godown. Header and spacing differ.",
+          "sha256": "98bfc0805d7389d8c3509c3d4b9d5254b2abb4a76009183ea042a01ef0df915c"
+        }
+      ],
+      "discrepancy": "The directory displays the edited Main Godown note after reload. Both real saved locations remain navigable; the representative board shows only Main Godown. Header and spacing differ."
     },
     {
       "module": "More",

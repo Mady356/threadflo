@@ -102,10 +102,30 @@ The Purchase lifecycle passed on the built app with real Auth, Postgres and priv
 
 The Sales collection browser signed in as a new fictional owner and issued a ₹32,000 invoice with ₹12,000 already received. It reviewed ₹8,000 cash, returned to the editor without writing, then confirmed a single receipt. A later ₹12,000 bank receipt settled the invoice. Postgres confirmed both business dates, the original sale value and the issued stock. Running after midnight in India exposed a disagreement between the collection screen and the legacy SQL calendar. The local migration aligns payment validation with the existing India business-day rule. A future-dated owner collection and a backdated staff collection were both rejected without a new event.
 
-A separate connected PostgreSQL/browser run covered a split ₹600 collection and final ₹250 bank payment on a ₹1,050 invoice with ₹200 already received. It verified the immutable receipt, PDF access and exact replay. HTTP fixture runs also exercised cancellation, uncertain outcomes and account-origin navigation. The cash and bank review states have authenticated and fixture captures. The registry records the outstanding differences in payment entry and receipt presentation.
+A separate connected PostgreSQL/browser run covered a split ₹600 collection and final ₹250 bank payment on a ₹1,050 invoice with ₹200 already received. It verified the immutable receipt, PDF access and exact replay. HTTP fixture runs also exercised cancellation, uncertain outcomes and account-origin navigation. The seven authenticated captures show cash entry and review, the first receipt, the bank entry and review, the final receipt and an overpayment stopped before review. The receipt exposes its saved amount, original invoice, payment method and remaining balance, with Share and Done actions. The linked read-only record retains history, PDF and Bridge printing. The registry records the remaining typography, spacing and representative-data differences per screen.
 
 ```sh
 V3_AUTHENTICATED_BASE=http://127.0.0.1:3224 node scripts/integration/v3-invoice-payment-reviews.cjs .threadflo-local/v3-auth/status.json .threadflo-local/collection-evidence
+```
+
+## Purchase scanner and location master
+
+The Purchase browser read a fictional invoice through a Chromium virtual camera. A failed local page write left the scan count at zero. Retry saved exactly one page, reload restored it, and removing it restored the empty scanner. The photo and PDF actions opened the corresponding file choosers. The authenticated upload suite also checked that the original private bytes survived interruption. Physical camera optics, torch hardware and device scanning performance still require device evidence.
+
+The signed-in Godown test created Overflow Godown, verified zero available stock and reopened its saved note. It opened Main Godown and its original purchase movement, edited the location note, and reloaded the directory and the detail link. The same location IDs, stock quantity and movement count survived the edit. Seven browser captures are paired with their native frames. The example Main Godown has three sources in Figma. The test uses one real seeded purchase movement.
+
+```sh
+node scripts/integration/v3-godown-master.cjs .threadflo-local/v3-auth/status.json .threadflo-local/godown-evidence
+```
+
+## Production transfers
+
+The authenticated owner moved two original barcodes from Main Godown to Showroom, then dispatched two different pieces and verified both on receipt. The immediate review showed 6 → 4 at the source and 0 → 2 at the destination. Opening the review and returning to edit left both stock and the transfer register untouched. The fabric run dispatched 8 of 40 metres. The database confirmed 32 metres at Main Godown and 8 in transit. Eleven screenshots cover entry, review, confirmation and barcode receipt. Each is linked to its native frame in the registry.
+
+An independent browser exercised the same transfer API against a new local PostgreSQL database after applying 195 repository migrations. It checked partial and final arrival, discrepancy, same-operation replay, custody, costs, and actor attribution. Browser-only fixture coverage exercised the denied retry and absent-operation cases. The receipt scanner tests used the manual barcode entry path.
+
+```sh
+node scripts/integration/v3-transfer-states.cjs .threadflo-local/v3-auth/status.json .threadflo-local/transfer-evidence
 ```
 
 ## Bridge and external capabilities

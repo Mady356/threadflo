@@ -663,7 +663,7 @@
     "suite": "purchase-consolidated",
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
-    "detail": "PASS actual Purchase Home/inline selection, return validation + multi-location + lost-ack replay, supplier credit, genuine prepared PDF, amount correction replay, manual supplier/item preparation and responsive layouts: local evidence folder/purchase-picker-full"
+    "detail": "PASS actual Purchase Home/inline selection, return validation + multi-location + lost-ack replay, supplier credit, genuine prepared PDF, amount correction replay, manual supplier/item preparation and responsive layouts: local evidence folder/purchase-camera-fixture"
   },
   {
     "suite": "production-consolidated",
@@ -717,7 +717,7 @@
     "suite": "purchase-capture-recovery",
     "result": "PASS",
     "scope": "Authenticated local Supabase",
-    "detail": "PASS actual local capture recovery: real private source bytes survive interrupted reading, manual continuation and same-draft reload; no business posts."
+    "detail": "PASS local authenticated camera and capture recovery. A virtual invoice feed reached the empty scanner, upload choices and unsaved-page recovery. The real outbox retried, survived reload and removed the page. Private source bytes survived interrupted reading and manual continuation without a business post."
   },
   {
     "suite": "visual-decomposition",
@@ -897,7 +897,7 @@
     "suite": "sales-v2-order-advance",
     "result": "FAIL",
     "scope": "Local browser with fixture HTTP",
-    "detail": "The legacy test expects three events using the former ledger component. The current route renders SalesAdvanceManagement, which passed its separate suite."
+    "detail": "The legacy suite expects a later order-advance entry action. The accepted Sales delivery explicitly excludes that action. Original advance allocation, linked history and the current advance-management suite were tested independently."
   },
   {
     "suite": "sales-v2-minimal-return",
@@ -979,15 +979,15 @@
   },
   {
     "suite": "final-redesign supplemental browser",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Rendered local browser",
-    "detail": "locator.waitFor: Timeout 45000ms exceeded."
+    "detail": "PASS final redesign browser contracts"
   },
   {
     "suite": "workflow-corrections supplemental browser",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Rendered local browser",
-    "detail": "ExpectError: expect(locator).toBeVisible() failed"
+    "detail": "PASS operational workflow correction browser contracts:"
   },
   {
     "suite": "retail-master supplemental browser",
@@ -1006,6 +1006,36 @@
     "result": "PASS",
     "scope": "Rendered local browser",
     "detail": "PASS mocked operational More → Customers → optional-phone create → interrupted save/refresh/original retry → shared edit → persisted detail → read-only account/source links → search/back; supplier account; fail"
+  },
+  {
+    "suite": "Connected Production transfer custody and exact replay",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL with fixture workspace",
+    "detail": "PASS connected transfer browser -> actual API -> native PostgreSQL: exact serialized identities/custody, partial/final/discrepancy, replay/status recovery, unchanged costs and actor attribution."
+  },
+  {
+    "suite": "Authenticated Production transfers, receipts and material dispatch",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated owner completed an immediate two-piece transfer, dispatched and verified two original barcodes on arrival, viewed the linked movements and dispatched 8 of 40 metres. Eleven states rendered. Review and Back did not write. Postgres verified stock identities, quantities and the three transfer records."
+  },
+  {
+    "suite": "Godown directory, creation, persistence and movement history",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS real owner created one godown, viewed its saved note, opened the original godown and its seeded movement, and edited the note on the same location. Both locations persisted. Stock and movements were unchanged across seven rendered states."
+  },
+  {
+    "suite": "Account-origin collection and customer return",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS account-origin N23–N28 partial/final receipts, reviewed amounts, immutable invoice/stock, actual View invoice destination and exact scoped customer return. /private/tmp/threadflo-v3-verification-1128/account-landing"
+  },
+  {
+    "suite": "Issued invoice, read-only history, register and recovery",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS issued retail/wholesale native layouts, immutable amount source, real split receipt grouping, credit/advance separate from cash, corrected due, share/history/details/payment draft no writes, original missing amount stays unknown, native assets, narrow viewport."
   },
   {
     "suite": "Purchase scanned article and manual picker selection",
@@ -1107,6 +1137,6 @@
     "suite": "npm run lint",
     "result": "PASS",
     "scope": "Local lint",
-    "detail": "0 errors and 166 warnings."
+    "detail": "0 errors and 165 warnings."
   }
 ]
