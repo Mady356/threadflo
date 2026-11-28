@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/auth";
+import { canShare } from "@/lib/share/policy";
+import { HistoricalPurchaseInvoice } from "./HistoricalPurchaseInvoice";
 import { ActionLink, Button, TaskHeader, money } from "../ui";
 import { PrimaryActionBar } from "../foundation";
 import {
@@ -42,6 +45,8 @@ export function PurchaseRecordDetails({
   kind?: string;
   registerQuery?: string;
 }) {
+  const { user } = useAuth();
+  const [viewInvoice, setViewInvoice] = useState(false);
   const [original, setOriginal] = useState<Original | null>(null),
     [events, setEvents] = useState<Event[]>([]),
     [linked, setLinked] = useState<Linked | null>(null),
@@ -74,7 +79,7 @@ export function PurchaseRecordDetails({
       const history = await get(
         `/api/purchase-invoices/linked-records?purchase=${encodeURIComponent(purchaseId)}`,
       );
-      if (!history.purchase?.document)
+      if (!history.purchase?.document || history.purchase.id !== purchaseId)
         throw Error("The original Purchase document is unavailable.");
       let detail: Linked | null = null;
       if (eventId) {
@@ -282,6 +287,7 @@ export function PurchaseRecordDetails({
                 · {original.invoice}
               </small>
             </div>
+            {canShare(user?.role ?? null, "purchase", "document") && <Button variant="navigation" onClick={() => setViewInvoice(true)}>View purchase invoice <span aria-hidden="true">›</span></Button>}
             <ActionLink variant="navigation" href={`/r/${purchaseId}`}>
               Open purchase record <span>›</span>
             </ActionLink>
@@ -302,6 +308,7 @@ export function PurchaseRecordDetails({
           </>
         ) : null}
       </div>
+      {viewInvoice && original?.id === purchaseId && doc && !eventId && <HistoricalPurchaseInvoice id={purchaseId} document={doc} onClose={() => setViewInvoice(false)} />}
       {eventId ? (
         <PrimaryActionBar flow>
           <ActionLink variant="primary" href={recordHref}>

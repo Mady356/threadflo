@@ -559,22 +559,47 @@ async function main() {
     const fileUrl=await three.getByRole("link",{name:"Open original PDF"}).getAttribute("href");
     assert(fileUrl?.startsWith("blob:"));
     const bytes=await page.evaluate(async url=>Array.from(new Uint8Array(await(await fetch(url!)).arrayBuffer())),fileUrl);
+    async function pdfText(data:number[]) {
     const pdfjs=await import("pdfjs-dist/legacy/build/pdf.mjs");
-    const doc=await pdfjs.getDocument({data:new Uint8Array(bytes),useSystemFonts:true}).promise;
+    const doc=await pdfjs.getDocument({data:new Uint8Array(data),useSystemFonts:true}).promise;
     const text:string[]=[];
     for(let number=1;number<=doc.numPages;number++){
       const content=await (await doc.getPage(number)).getTextContent();
       text.push(...content.items.map(run=>"str" in run?run.str:""));
     }
     await doc.destroy();
+      return text.join(" ");
+    }
     const expectedCredit=source.lines.reduce((sum:number,row:{credit:number})=>sum+row.credit,0);
-    const contents=text.join(" ");
+    const contents=await pdfText(bytes);
     for(const expected of [source.id,"Purchase return","Order cancelled","Cotton kurta","Kids shirt",expectedCredit.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})]) assert(contents.includes(expected),"Saved PDF must include "+expected);
     await page.screenshot({path:out+"/v3-document-three.png"});
     await three.getByRole("button",{name:"Done",exact:true}).click();
     assert.equal(await currentStock(),stockBeforeThree-3);
     assert.deepEqual(await invoice(),invoiceBeforeThree);
     assert.deepEqual(await post("/api/purchase-invoices/return-batch",source),committed);
+    assert.equal(await currentStock(),stockBeforeThree-3);
+    const query = String(draft.h.bill_no);
+    await page.goto(base+"/more/purchases?q="+encodeURIComponent(query));
+    const savedLink=page.locator(`a[href^="/more/purchases/${purchase}"]`).first();
+    await expect(savedLink).toBeVisible();
+    await savedLink.click();
+    await page.getByRole("button",{name:/View purchase invoice/}).click();
+    const archived=page.getByRole("dialog",{name:"Purchase invoice",exact:true});
+    await expect(archived.locator("canvas")).toBeVisible({timeout:60000});
+    const invoiceUrl=await archived.getByRole("link",{name:"Open original PDF"}).getAttribute("href");
+    assert(invoiceUrl?.startsWith("blob:"));
+    const invoiceBytes=await page.evaluate(async url=>Array.from(new Uint8Array(await(await fetch(url!)).arrayBuffer())),invoiceUrl);
+    const archiveText=await pdfText(invoiceBytes);
+    for(const value of [query,"Cotton kurta","Kids shirt","9,240.00"])assert(archiveText.includes(value),"Historical invoice must retain "+value);
+    await page.screenshot({path:out+"/more-historical-purchase-invoice.png"});
+    await archived.getByRole("button",{name:"Share invoice",exact:true}).click();
+    const chooser=page.getByRole("dialog",{name:"Share invoice",exact:true});
+    await expect(chooser).toBeVisible();
+    await chooser.getByRole("button",{name:"Close",exact:true}).click();
+    await archived.getByRole("button",{name:"Done",exact:true}).click();
+    await expect(page.getByRole("heading",{name:"Purchase details",exact:true})).toBeVisible();
+    assert.deepEqual(await invoice(),invoiceBeforeThree);
     assert.equal(await currentStock(),stockBeforeThree-3);
     const unexpectedConsoleErrors = consoleErrors.filter((_, index) => !expectedConsoleIndexes.has(index)),
       unexpectedUiResponses = failedUiResponses.filter(response => !(response.status === 409 && response.path === "/api/purchase-invoices/share-post" && expectedRefusalDrafts.includes(response.documentId || "")));

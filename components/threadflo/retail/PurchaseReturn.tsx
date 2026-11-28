@@ -1058,7 +1058,7 @@ function PurchaseReturnFlow() {
               ? "Check / retry saved return"
               : "Confirm return"}
           </Button>
-          <Button disabled={busy || Boolean(intent)} onClick={()=>setMode("return")}>Back to return</Button>
+          <Button className="purchase-document-back" disabled={busy || Boolean(intent)} onClick={()=>setMode("return")}>Back to return</Button>
         </PrimaryActionBar>
       ) : null}
       {recorded ? (

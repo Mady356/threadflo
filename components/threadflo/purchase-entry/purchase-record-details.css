@@ -90,3 +90,12 @@
 }
 
 .purchase-details-content > .tf-action-navigation { justify-content: space-between; text-align: left; padding: 8px 0; border-radius: 0; border-bottom: 1px solid var(--tf-border); }
+
+.purchase-archive-document { height: 100dvh; }
+.purchase-archive-pages { flex: 1; min-height: 0; overflow: auto; padding: 14px var(--tf-gutter); }
+.purchase-archive-pages canvas { display: block; width: 100%; height: auto; border: 1px solid var(--tf-border); }
+.purchase-archive-pages .pe-pdf-original { font: var(--tf-type-support); color: var(--tf-muted); }
+.tf-app.tf-approved .purchase-archive-document .purchase-archive-done {
+  min-height: 44px; height: 44px; padding: 0 12px; background: transparent; border: 0;
+  color: var(--tf-muted); font: 500 12px/1.4 var(--tf-font);
+}

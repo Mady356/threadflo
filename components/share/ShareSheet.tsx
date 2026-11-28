@@ -38,7 +38,7 @@ type Phase =
 
 const keyOf = (s: ShareSelection) => `${s.optionId}|${s.assetIds.join(",")}`;
 
-async function audit(request: ShareAdapter["request"], intent: ShareIntent, body: Record<string, unknown>) {
+export async function recordShareAudit(request: ShareAdapter["request"], intent: ShareIntent, body: Record<string, unknown>) {
   const res = await fetch("/api/share/authorize", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -85,7 +85,7 @@ export function ShareSheet({ adapter, controls, onClose, onDone }: { adapter: Sh
       for (const choice of selectedOptions) {
         if (ctrl.signal.aborted) return;
         const selectedAssets = assetIds.filter((id) => choice.assets?.some((a) => a.id === id));
-        await audit({ ...adapter.request, sourceId: choice.sourceId || adapter.request.sourceId }, choice.intent, { phase: "prepared", format: choice.kind, files: choice.kind === "file" ? Math.max(1, selectedAssets.length) : 0 });
+        await recordShareAudit({ ...adapter.request, sourceId: choice.sourceId || adapter.request.sourceId }, choice.intent, { phase: "prepared", format: choice.kind, files: choice.kind === "file" ? Math.max(1, selectedAssets.length) : 0 });
         parts.push(await adapter.prepare({ optionId: choice.id, assetIds: selectedAssets, message: "" }, ctrl.signal));
       }
       const files = parts.flatMap((p) => p.files);
@@ -117,7 +117,7 @@ export function ShareSheet({ adapter, controls, onClose, onDone }: { adapter: Sh
     if (!withMessage || !option || handingOff.current) return;
     handingOff.current = true;
     void handOff(withMessage, { withText: true }).then((outcome) => {
-      for (const choice of selectedOptions) void audit({ ...adapter.request, sourceId: choice.sourceId || adapter.request.sourceId }, choice.intent, { phase: outcome.status === "failed" ? "failed" : "handoff", format: withMessage.format, files: choice.assets?.filter(asset => assetIds.includes(asset.id)).length ?? (choice.kind === "file" ? withMessage.files.length : 0), outcome: outcome.status }).catch(() => undefined);
+      for (const choice of selectedOptions) void recordShareAudit({ ...adapter.request, sourceId: choice.sourceId || adapter.request.sourceId }, choice.intent, { phase: outcome.status === "failed" ? "failed" : "handoff", format: withMessage.format, files: choice.assets?.filter(asset => assetIds.includes(asset.id)).length ?? (choice.kind === "file" ? withMessage.files.length : 0), outcome: outcome.status }).catch(() => undefined);
       if (outcome.status === "shared") {
         // Text that couldn't travel with the files is still one tap away.
         if (withMessage.files.length && withMessage.text && !support?.filesWithText) setNote("Files handed to your share options. The message didn't go with them on this device: copy it or open WhatsApp with it below.");
@@ -130,7 +130,7 @@ export function ShareSheet({ adapter, controls, onClose, onDone }: { adapter: Sh
   const download = () => {
     if (!withMessage?.files.length || !option) return;
     downloadFiles(withMessage.files);
-    for (const choice of selectedOptions) void audit({ ...adapter.request, sourceId: choice.sourceId || adapter.request.sourceId }, choice.intent, { phase: "handoff", format: withMessage.format, files: choice.assets?.filter(asset => assetIds.includes(asset.id)).length ?? (choice.kind === "file" ? withMessage.files.length : 0), outcome: "downloaded" }).catch(() => undefined);
+    for (const choice of selectedOptions) void recordShareAudit({ ...adapter.request, sourceId: choice.sourceId || adapter.request.sourceId }, choice.intent, { phase: "handoff", format: withMessage.format, files: choice.assets?.filter(asset => assetIds.includes(asset.id)).length ?? (choice.kind === "file" ? withMessage.files.length : 0), outcome: "downloaded" }).catch(() => undefined);
     setNote(`${withMessage.files.length === 1 ? "Download" : `${withMessage.files.length} downloads`} started.`);
   };
 

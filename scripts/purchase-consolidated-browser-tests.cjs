@@ -618,7 +618,7 @@ let browser;
   await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
   await page.screenshot({ path: out + "/return-item-note-390.png" });
   await expect(returnNote.getByLabel('Return item note', {exact:true})).toHaveCSS('font-size','14px');
-  await expect(returnNote.getByLabel('Return item note', {exact:true})).toHaveCSS('font-weight','500');
+  await expect(returnNote.getByLabel('Return item note', {exact:true})).toHaveCSS('font-weight','400');
   await expect(returnNote.getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('min-height','44px');
   await expect(returnNote.getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('background-color','rgb(226, 231, 239)');
   await returnNote.getByRole("button", { name: "Save note", exact: true }).click();

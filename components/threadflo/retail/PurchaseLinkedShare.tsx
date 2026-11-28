@@ -154,7 +154,7 @@ export function PurchaseLinkedShare({
           <Button variant="primary" disabled={!file} onClick={shareReturn}>
             Share return
           </Button>
-          <Button onClick={onClose}>Done</Button>
+          <Button className="purchase-document-back" onClick={onClose}>Done</Button>
         </PrimaryActionBar>
         {choosingFiles && (
           <Sheet
@@ -164,7 +164,7 @@ export function PurchaseLinkedShare({
             headerAction={<span aria-hidden="true" />}
             onClose={back}
           >
-            <a href={url} download={file?.name}>
+            <a href={url} download={file?.name} title={file?.name}>
               {file?.name}
             </a>
             <p role="status">{notice}</p>
