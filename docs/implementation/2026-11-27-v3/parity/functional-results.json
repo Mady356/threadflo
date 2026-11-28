@@ -561,7 +561,8 @@
     "suite": "sales-v2-invoice-navigation",
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
-    "detail": "PASS10 distinct native invoice-register captures through More; real filters/search/source navigation/secondary clear/Back, zero writes/runtime errors."
+    "detail": "PASS10 distinct native invoice-register captures through More; real filters/search/source navigation/secondary clear/Back, zero writes/runtime errors.",
+    "latestVerification": "Ten More register states, filters, original invoice and return navigation; zero writes."
   },
   {
     "suite": "sales-v2-invoice-recovery",
@@ -974,7 +975,8 @@
     "suite": "sales-v2-demand-planning supplemental browser",
     "result": "PASS",
     "scope": "Rendered local browser",
-    "detail": "PASS native O25/O26/O27/O28/O30/O31 operational planning UI, partial/source-safe allocations, explicit confirmation, draft/recovery/role change and no unexpected browser errors."
+    "detail": "PASS native O25/O26/O27/O28/O30/O31 operational planning UI, partial/source-safe allocations, explicit confirmation, draft/recovery/role change and no unexpected browser errors.",
+    "latestVerification": "Full-screen confirmation with canonical 81 px header, retained source evidence, original operations and role checks."
   },
   {
     "suite": "sales-v2 supplemental browser",
@@ -1010,7 +1012,8 @@
     "suite": "Connected Sales Orders to material custody and replayed final receipt",
     "result": "PASS",
     "scope": "Connected PostgreSQL with fixture workspace",
-    "detail": "PASS actual browser→Next→native PG: two SOs→shared PRD→one JI→5m custody→partial/final JR→five exact original-order-bound identities; lost final reply recovered once."
+    "detail": "PASS actual browser→Next→native PG: two SOs→shared PRD→one JI→5m custody→partial/final JR→five exact original-order-bound identities; lost final reply recovered once.",
+    "latestVerification": "Two orders, shared plan, confirmed picker selection, five metres in custody, partial and final receipts, five exact output identities and one recovery after a lost reply."
   },
   {
     "suite": "Sales order and draft registers, rename and resume",
@@ -1112,7 +1115,8 @@
     "suite": "Design directory and variant pricing",
     "result": "PASS",
     "scope": "Authenticated local Supabase",
-    "detail": "PASS authenticated design creation, two variant prices and zero stock, family counts, variant-code search and clear across 14 approved states."
+    "detail": "PASS authenticated design creation, two variant prices and zero stock, family counts, variant-code search and clear across 14 approved states.",
+    "latestVerification": "17 signed-in Item Master states, including original private photos, saved ₹8,000 and ₹1,950 prices, tax-review status, opening-stock quantities, and M/L/XL at 4/4/0."
   },
   {
     "suite": "Production amendments API",
@@ -1124,19 +1128,22 @@
     "suite": "Production amendments browser",
     "result": "PASS",
     "scope": "Connected PostgreSQL with fixture workspace",
-    "detail": "PASS actual eight-screen amendment browser flow at 390×844: selection/deselection, production-only metadata save, committed-reply loss+reload+same-operation retry, explicit acceptance, double-tap guard, linked pending/accepted PDF, Back, original JI/stock/money unchanged; no page errors."
+    "detail": "PASS actual eight-screen amendment browser flow at 390×844: selection/deselection, production-only metadata save, committed-reply loss+reload+same-operation retry, explicit acceptance, double-tap guard, linked pending/accepted PDF, Back, original JI/stock/money unchanged; no page errors.",
+    "latestVerification": "Active record, approved and declined changes, retained original issue, selectable declined piece, review and Back without any stock or financial write."
   },
   {
     "suite": "Production amendment boundaries",
     "result": "PASS",
     "scope": "Connected PostgreSQL",
-    "detail": "PASS native concurrent same-operation request replay, acceptance/refusal race, stale rollback proof, foreign store; raw-metre manufacture locks ambiguous garment quantities while allowing contact/delivery/notes; no premature finished identities."
+    "detail": "PASS native concurrent same-operation request replay, acceptance/refusal race, stale rollback proof, foreign store; raw-metre manufacture locks ambiguous garment quantities while allowing contact/delivery/notes; no premature finished identities.",
+    "latestVerification": "Verified concurrent replay, conflicting acceptance/refusal, ambiguous raw-material quantities and stock preservation."
   },
   {
     "suite": "Production amendment reissue",
     "result": "PASS",
     "scope": "Connected PostgreSQL",
-    "detail": "PASS real API/PG rejection → blocked direct reissue → actual boutique Job Receive → new linked Job Issue; original barcode/cost/history preserved, replay creates one link/slip, no payment or approved charge change."
+    "detail": "PASS real API/PG rejection → blocked direct reissue → actual boutique Job Receive → new linked Job Issue; original barcode/cost/history preserved, replay creates one link/slip, no payment or approved charge change.",
+    "latestVerification": "Verified boutique receipt before reissue, immutable original state and repeated return and reissue of the same barcode."
   },
   {
     "suite": "Production sequential reissue",
@@ -1199,5 +1206,11 @@
     "result": "PASS",
     "scope": "Local lint",
     "detail": "0 errors and 160 warnings."
+  },
+  {
+    "suite": "Connected Sales and Production order edits on the full migration chain",
+    "scope": "Connected PostgreSQL and rendered browser with fixture workspace identity",
+    "result": "PASS",
+    "detail": "All five stages passed sequentially using 195 repository migrations and only fictional prerequisites. Three Sales Orders and both plans were created through the UI. Checked original order links, quantities, keyboard editing, reload, refusal of over-demand changes, valid correction and no unrequested stock or financial writes."
   }
 ]

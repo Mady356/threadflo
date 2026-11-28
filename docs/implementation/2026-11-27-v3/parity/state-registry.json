@@ -5,16 +5,15 @@
       "BLOCKED": 26
     },
     "Production": {
-      "PARTIAL": 68,
-      "BLOCKED": 3
+      "PARTIAL": 71
     },
     "Sales": {
       "PARTIAL": 128,
       "BLOCKED": 28
     },
     "More": {
-      "PARTIAL": 158,
-      "BLOCKED": 45
+      "PARTIAL": 161,
+      "BLOCKED": 42
     },
     "Bridge": {
       "PARTIAL": 52
@@ -755,7 +754,7 @@
           "suite": "purchase-consolidated-browser-tests",
           "route": "/purchase/purchase-entry",
           "observation": "A three-article ₹14,280 invoice opens with an editable 12-piece size allocation beside the real article photo.",
-          "sha256": "d0038229aca5f00350e0c9f4c276258e40d16e1a8333f3e3aef413d4ae57fd79"
+          "sha256": "165b0ebbb21dfbb185d62cd1318f897ac5adc32d4e8f79eed8bb89bdd5903449"
         }
       ],
       "discrepancy": "The article tax and note actions use more vertical space. The inline editor uses a text size field and the retained photo differs.",
@@ -791,7 +790,7 @@
           "suite": "purchase-consolidated-browser-tests",
           "route": "/purchase/purchase-entry",
           "observation": "The operator entered M 8 and added a second size. The editor retained exactly four of the twelve units for that row.",
-          "sha256": "84cd3f5578cafb6fd6f64408dbb15d6dea846508b1ed57216a3b224f02ad18b3"
+          "sha256": "12d5c9a634f978057e9b82246b7d40c7b06daec1905eb80929e013bee6cc0cb9"
         }
       ],
       "discrepancy": "The size entry, article image, and adjacent metadata differ in spacing. The two size allocations and their persisted totals match the intended operation.",
@@ -818,7 +817,7 @@
           "suite": "purchase-consolidated-browser-tests",
           "route": "/purchase/purchase-entry",
           "observation": "Done persisted the original item’s M 8 and L 4 split and kept its invoice value.",
-          "sha256": "2df6bcdf723d4f6cce935320d9641f4361b339f86b3846f83e54d65c85cb22cb"
+          "sha256": "a7f0c53d7a27b0246071b29df6b631d566d471372524fa8c2cd4933751d0fafe"
         }
       ],
       "discrepancy": "The operational tax and note rows push the remaining articles lower than the board.",
@@ -857,7 +856,7 @@
           "suite": "purchase-consolidated-browser-tests",
           "route": "/purchase/purchase-entry",
           "observation": "Three invoice lines retain their ₹14,280 liability when 28 of 30 pieces are received. The first item has explicit M 8 and L 4 allocations.",
-          "sha256": "c3ff2ab87f50161e3ea2ca1e6bef2af3e5a96af440d6c6b885edb76a72b543c7"
+          "sha256": "9466fe2833e999aff56842b4afc33f671179a65ba76171c0cf11f67aed877ce7"
         }
       ],
       "discrepancy": "All articles are present. At 390×844 the extra tax and note rows push the third article below the fold.",
@@ -2631,12 +2630,27 @@
       "family": "Job Issue · selection, issue and slip",
       "node": "2941:26876",
       "state": "69 · Select Production Orders",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-26876.png",
       "referenceSha256": "2fb913fd15ce1ce0d0629af13412080c4f5a977aee800d7d3705d49ff5ee2155",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26876",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-26876-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue",
+          "route": "/production",
+          "observation": "An authenticated owner selected two real Production Orders together. Cancel discarded the first attempted selection. Confirm added both groups before a single issue was posted.",
+          "sha256": "99d6117a44339f768b5ae7d6ae0450e5a3297bef9b2cb56c215ddabd48c3a49e"
+        }
+      ],
+      "discrepancy": "The picker, frame title, selection indicators and footer match the reference structure. The local result list is in API order. Stock finishing appears first and uses metres rather than panels; the selected festive order appears second.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Production",
@@ -2886,7 +2900,7 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Two finished outputs (6 and 4 pieces) and their destination allocations were reviewed before confirmation.",
-          "sha256": "d90e171c33393bc08bc92fa9864f5d08a45f3ad2517ff53cb736e6e1226593db"
+          "sha256": "72d102bd220df0a878e5b9680364e27fc73634125b56bf6ef69e7ced35546a48"
         }
       ],
       "discrepancy": "The additional Remove finished item actions and separate location controls push the materials section lower than in Figma.",
@@ -2922,7 +2936,7 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Two finished outputs (3 and 2 pieces) retained the outstanding material with the original worker.",
-          "sha256": "47113a7d394596ea42dc9fef66f873de309dd60cd7fdf7997a5dbe3306893297"
+          "sha256": "7c0c092548a874b2c3c23a9347fa21437c5204586a767fcac1c0d674e007c9b9"
         }
       ],
       "discrepancy": "The extra removal controls and the location rows take more height than the partial editor in Figma.",
@@ -2958,7 +2972,7 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "All 10 issued pieces were returned unused across two input lines without creating a finished item.",
-          "sha256": "fa22d5b4d9883a0419fabd2ff6fdf99ecc5b4183cf5db1543cb6af85f7fb5feb"
+          "sha256": "00c1919818dc0da1cc03e1cc261b3c32d12378f7fa5fc6c7aa8f02227fb1d984"
         },
         {
           "file": "actual/2940-23545-v3-auth.png",
@@ -3001,7 +3015,7 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Two jobs with distinct workers and units were selected, with finished output, input consumption and returned materials tracked per job.",
-          "sha256": "090c6c677efb837077e93b9bb55f3bd3679caa12e1e2c9388a54665519c20006"
+          "sha256": "f92a6dcb5cd622328196c431ab4bff6020559a6819ba7d9d89f393b6cee988b9"
         }
       ],
       "discrepancy": "Each job retains its full reconciliation controls. The first job takes more height than the compact multi-issue editor in Figma.",
@@ -3036,7 +3050,7 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "An operator allocated 6 finished garments between two locations (4 and 2) and 4 further garments to the original location.",
-          "sha256": "0aa4ebe4abba5f741fd02ff64fa033964da23434b0b4504916311945010a03b4"
+          "sha256": "2e94af23aa5fe8c0786313fdf4fc8c2ac46a4ed0348effbd68e048753c767108"
         }
       ],
       "discrepancy": "Allocation fields are functional. The app keeps location deletion and source identity controls visible. Its editor starts above the first output.",
@@ -3052,12 +3066,27 @@
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:24090",
       "state": "21 · Partial material return",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2940-24090.png",
       "referenceSha256": "be15b2fcef8ae1255c105518653a9534548e322fdc8a1d5dbada57100cbbd21b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24090",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2940-24090-v3-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace identity",
+          "suite": "production-amendment-browser-tests",
+          "route": "/production/job-receive",
+          "observation": "Opened the recorded refusal, retrieved its original request and current custody, selected the actual permanent barcode and reviewed the original receipt without posting. Back retained the selection. Separate backend runs verified return-before-reissue and immutable custody history.",
+          "sha256": "fe3e4ba19c3d9878efd78258c5c374413f30892aeac434386819e0742cc5e7bd"
+        }
+      ],
+      "discrepancy": "One piece was selected and two remained with the fixture worker. Figma shows two selected and eight remaining. The application retains access to other receipt options and uses its recorded issue and plan references.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Production",
@@ -3075,7 +3104,7 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Complete review shows 10 finished pieces in two output rows and 6 and 4 used source pieces. Confirm records one receipt.",
-          "sha256": "580c00bf15397c506f6d52dc63e313228da84a4511f08ed3e40fa34c0a1dd276"
+          "sha256": "885a8e89e5a00c7661ec335c20838cd21bed9949431825243ea3b9914485cb04"
         }
       ],
       "discrepancy": "The expandable exact output barcodes control and operational names differ from the representative frame.",
@@ -3110,7 +3139,7 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Partial review shows five finished pieces and five source pieces remaining, grouped by their original items.",
-          "sha256": "1a6ca369df76393f10cc73bb7573d6904250657f0473f1dc955fb96ffabedeb0"
+          "sha256": "d2f1d9bc907b7dc690f7c2790e896a9fddcebb893d4f37a7356278701c32a86d"
         }
       ],
       "discrepancy": "The working barcode disclosure adds a row below the materials. The reference shows the shorter summary.",
@@ -3146,7 +3175,7 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Two original materials returned to Main Godown. Review shows 0 used and 0 still with worker and confirmation creates no finished output.",
-          "sha256": "aa487342c6a02a2bf91003d46912d88e35b03bf4647f613f5308b4202895a374"
+          "sha256": "b923a83cb0d2f8ba61e8982725a8bb0f4b576d9fcce18830fbafc75bf099de6a"
         },
         {
           "file": "actual/2940-23904-v3-auth.png",
@@ -3189,7 +3218,7 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Independent worker sections show each job’s finished goods, material movements and receiving location.",
-          "sha256": "82a9fd55e0dc07204a4162e93260bae7f0e7be5864b6b08011541779a22f3df9"
+          "sha256": "a27749b98a5e3c13e43ba3c76f12d4be9e46c019740acdfd6b28b475a76f20f4"
         }
       ],
       "discrepancy": "The working editor’s multi-job fixture includes additional returned materials and outstanding pieces. Barcode disclosures change the density.",
@@ -3224,7 +3253,7 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Reviewed the actual 4/2 destination split, second output and both input consumptions before confirming.",
-          "sha256": "fc3087446493274e1612ec3260732540f2878491259c2c92bdb281af413bd9bb"
+          "sha256": "8ad07006921a6cedc1fdc4d7dfeab50e61908a5253e81fc7a47f42fbbdcdc7c3"
         }
       ],
       "discrepancy": "The fixture’s second destination is Retail Godown. Grouping and row heights differ from the representative Showroom screen.",
@@ -3251,7 +3280,7 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Two pieces returned, eight stayed with the worker. The remaining-material detail expands and Back preserves the input.",
-          "sha256": "4bb3e6afccc9906d37323df69b9eae909a6de0eb894b7cb77da3928d7b93fa52"
+          "sha256": "8b05d102010ecde1dbbcfb958b298d21f2b3388203ed55b56061d3b233a78940"
         },
         {
           "file": "actual/2941-25280-v3-auth.png",
@@ -3653,15 +3682,24 @@
           "route": "/production",
           "observation": "Created a single-source plan, verified the saved allocation references SO-213 and waited for the enabled Create Job Issue action.",
           "sha256": "aea63aa50c5fa0dcc8d1161959fc0c20d43918fe1ec8939357aca9ff37bfd132"
+        },
+        {
+          "file": "actual/2941-25994-v3-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace identity",
+          "suite": "integration/o28-o43-ui-journey",
+          "route": "/production?section=orders",
+          "observation": "Single Sales Order record with the persisted plan ID, source order, planned item, instructions and original private evidence access. Editing the contact and notes left the source Sales Order and stock intact.",
+          "sha256": "6fa01729e649c8e50b2443655e73946225678e42cb2138569e2950394f7e57a2"
         }
       ],
-      "discrepancy": "The item’s progress and instructions occupy separate rows and differ in density from the record in Figma.",
+      "discrepancy": "The item’s progress and instructions occupy separate rows and differ in density from the record in Figma. The Sales entry point now also uses the record hierarchy. Its real long references wrap and the web header begins above the native content origin.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "BLOCKED",
         "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
         "actual": []
-      }
+      },
+      "reviewedBaseDiscrepancy": "The item’s progress and instructions occupy separate rows and differ in density from the record in Figma."
     },
     {
       "module": "Production",
@@ -3680,9 +3718,17 @@
           "route": "/production",
           "observation": "The batch record shows its real reference, source Sales Orders, planned items and enabled Create Job Issue.",
           "sha256": "acb5209f2e7a2feb2110c7c094a2a51441db10b3a76ecc9e0d1039c4b403f819"
+        },
+        {
+          "file": "actual/2941-25125-v3-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace identity",
+          "suite": "integration/o28-o43-ui-journey",
+          "route": "/production?section=orders",
+          "observation": "Sales-origin batch record with the original two Sales Order allocations, a grouped planned item, instructions and private-reference access. Keyboard edit opened the matched plan and returned to the originating Sales Order.",
+          "sha256": "4e5d210bc6fe0a998befd634c7917461a31094ffd1830898a1ca43db8b51429b"
         }
       ],
-      "discrepancy": "The app lists both source allocations individually. The reference groups a matching item and separates its instructions and reference files.",
+      "discrepancy": "The app lists both source allocations individually. The reference groups a matching item and separates its instructions and reference files. The Sales entry point now also uses the record hierarchy. Its real long references wrap and the web header begins above the native content origin.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -3697,7 +3743,8 @@
             "sha256": "b11aff87063596dd9f72caff00b47eadee64ca0fe9236b1d9f64d0b6acd32f60"
           }
         ]
-      }
+      },
+      "reviewedBaseDiscrepancy": "The app lists both source allocations individually. The reference groups a matching item and separates its instructions and reference files."
     },
     {
       "module": "Production",
@@ -3715,7 +3762,7 @@
           "suite": "production-orders-browser-tests",
           "route": "/production",
           "observation": "The saved stock plan shows its reference, unlinked stock status, planned output, instructions and enabled Create Job Issue.",
-          "sha256": "86e616512c2697a865922c70819e121cc29428e64eb1fe656ae2f096ef00d8e7"
+          "sha256": "301cffe7603cbff85f567e4e9ac2b2b5985fa5448d2a602e62dea615133c481d"
         }
       ],
       "discrepancy": "Additional item progress and a separate empty linked-work section extend the record below the reference.",
@@ -3740,12 +3787,27 @@
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:26054",
       "state": "60 · Production Order record · active",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-26054.png",
       "referenceSha256": "813ad90ce2b2a69f0d70d3ef28344c8fa9930b25b05f7a9ae59bed7b33618746",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26054",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-26054-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue",
+          "route": "/production",
+          "observation": "Opened the active Production Order after issuing materials. Its issued-work link matched the persisted Job Issue, and the record displayed the actual unissued-work boundary.",
+          "sha256": "c9aab695fcb064018f0d1b3d8511de18a61310463e0fc042d136544029c2f14d"
+        }
+      ],
+      "discrepancy": "The material-only issue has no verified garment count. The record displays the ambiguous quantity and disables further issue. The reference shows six identifiable issued garments and two adjustable garment lines.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Production",
@@ -5008,7 +5070,7 @@
           "suite": "sales-v2-worklist-browser-tests",
           "route": "/sales",
           "observation": "Full-screen chooser displays scoped matches and phone suffixes, a selection indicator, scan, use-selected and cancel actions.",
-          "sha256": "62e040ed70b8a70574fd3d9f101b9f541523b1d407e2d2dab312d5cbecdd4dd5"
+          "sha256": "2d2ca3be1d615e6faf0231d91f2f2baae58cf08f29be779d98becee6d9e5a6c9"
         },
         {
           "file": "actual/2956-28555-v3-auth.png",
@@ -5094,7 +5156,7 @@
           "suite": "sales-v2-worklist-browser-tests",
           "route": "/sales",
           "observation": "The full-screen retail review shows the item, rate, selling location, tax disclosure, amount received and zero outstanding.",
-          "sha256": "62578aff2408edb2205d680ea5b04be63a1ad3b7751e85a101c9bd62a1271fdd"
+          "sha256": "14eb55e018d791282d2296156dae8e2bbd3eb5b3729cb5b2c129474252ee07d4"
         },
         {
           "file": "actual/2956-28630-v3-auth.png",
@@ -5137,7 +5199,7 @@
           "suite": "sales-v2-worklist-browser-tests",
           "route": "/sales",
           "observation": "The wholesale review shows two items, ₹600 discount and ₹12,000 received against ₹32,000 total; Back and Finalize remain functional.",
-          "sha256": "f80bf5d44e4e8325c0ed491e574226e2078d125b51562cc126d065181bf34817"
+          "sha256": "f670053cf88f0b6c21b4d5bb469608f7cd8f9d0b35895a533e11c9cbc5a9a900"
         },
         {
           "file": "actual/2956-28694-v3-auth.png",
@@ -5180,7 +5242,7 @@
           "suite": "sales-v2-worklist-browser-tests",
           "route": "/sales",
           "observation": "The full-credit review shows ₹0 received. Issuing the ₹32,000 invoice created no receipt.",
-          "sha256": "93554f32e8113825d0be9afb7d1d5db21334ad12d4a16ffdaf3af3cad02de954"
+          "sha256": "36eba90c9623c193f9ce9b1c270fb3b9e0c93b7316f7e0c3157bbf2813d3a869"
         },
         {
           "file": "actual/2956-28777-v3-auth.png",
@@ -6757,7 +6819,7 @@
           "suite": "v3-invoice-payment-reviews",
           "route": "/sales",
           "observation": "₹12,000 received and ₹20,000 outstanding, with the original receipt linked.",
-          "sha256": "5a6b4124b00310986e70ce9ab905619c378e2b2a879fe930d372424c4f9a8f64"
+          "sha256": "81f3a7bf791945be80657be3b5a88f1c9f6553c29211427f1a7c6722fbf5c79e"
         }
       ],
       "discrepancy": "The signed-in record shows actual totals, item values and linked payments. The test invoice contains one garment and no discount. The board shows two items and a bill discount.",
@@ -6871,7 +6933,7 @@
           "suite": "v3-invoice-payment-reviews",
           "route": "/sales",
           "observation": "₹20,000 received and ₹12,000 outstanding after a confirmed ₹8,000 cash collection.",
-          "sha256": "b1a362c399bb9fe6d2e16c5bd100105906a56ea28320ffdf929549bf4e539919"
+          "sha256": "c0013deee3b14e727aaac062f44894f6148e7ae7a1c41b1522f598d181ed6d83"
         }
       ],
       "discrepancy": "The signed-in record shows actual totals, item values and linked payments. The test invoice contains one garment and no discount. The board shows two items and a bill discount.",
@@ -7009,7 +7071,7 @@
           "suite": "v3-invoice-payment-reviews",
           "route": "/sales",
           "observation": "₹32,000 received and ₹0 outstanding after the final ₹12,000 bank payment. View invoice opens the original issued document.",
-          "sha256": "26d763934606b281bc6959e95d046f8d42dee696b1b84dc129592199a17e9965"
+          "sha256": "0c596045a51333f6a063e2986e742a72fd8450fd5c5898ed0e43ceb401758485"
         }
       ],
       "discrepancy": "The signed-in record shows actual totals, item values and linked payments. The test invoice contains one garment and no discount. The board shows two items and a bill discount.",
@@ -8043,24 +8105,54 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35318",
       "state": "02 · R18 · Maroon lehenga",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35318.png",
       "referenceSha256": "2c3c6374ea6c6d5b41ef7bca13fcf7d8f76220607cff5328c246156ba22adf74",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35318",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35318-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-item-directory",
+          "route": "/more/products/e3483636-6ca5-4049-ad39-6c8103da732c",
+          "observation": "Private Maroon lehenga photo decoded in the authenticated browser. One linked one-size variant held one available piece.",
+          "sha256": "2858abe735c392e8bec22076593787b7d72ca30cb2c6a19e8ac5f309b6c03454"
+        }
+      ],
+      "discrepancy": "The design now shows the real ₹8,000 price, one available piece and tax review status. This unit is opening stock, while Figma shows a purchase receipt. The app retains Edit, Add variant and Item options.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35351",
       "state": "02 · R19 · Chikankari kurta",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35351.png",
       "referenceSha256": "b6166ddfd20e1e12521666dea8b713e9ee48e7b23b0694d440b45791885b9db8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35351",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35351-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-item-directory",
+          "route": "/more/products/5bd9d568-d9a8-401a-b916-5a481d23db25",
+          "observation": "Private Chikankari kurta photo decoded. Its Ivory / M variant was present with zero available pieces.",
+          "sha256": "30d9a95e813c8b54804d51552a75c0ab10b917cad1169b070eb676d0d92c576f"
+        }
+      ],
+      "discrepancy": "The correct ₹1,950 price, zero stock and unreviewed tax status render. There is no production receipt on the local variant; the app exposes its actual movement history and additional catalogue actions.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
@@ -8208,12 +8300,27 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35712",
       "state": "02 · R29 · Cotton design after XL added",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35712.png",
       "referenceSha256": "55e46c1a1945d291cd4ecea2e7973a798744d090d2d9bbb40e6f294d46184234",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35712",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35712-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-item-directory",
+          "route": "/more/products/05588128-f553-46f0-beff-fbca1755051c",
+          "observation": "After saving Navy XL, the parent design showed the original Navy M and L at four pieces each and the new XL at zero. The browser verified all three links.",
+          "sha256": "4e1bfdd762ceec3ce16a0169a4b7f032f87984a90ee1de1e481c0dda3165875b"
+        }
+      ],
+      "discrepancy": "The design lists M, L and XL in size order with the reference counts 4, 4 and 0. Figma shows a recent-addition status; the reopened parent retains the Add variant action.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",

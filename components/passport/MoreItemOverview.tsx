@@ -10,6 +10,7 @@ import { passportDetails, label } from "@/lib/passport/shared";
 import { MoreSurface } from "@/components/threadflo/MoreSurface";
 import { Button } from "@/components/threadflo/ui";
 import { PermanentLabels } from "@/components/threadflo/PermanentLabels";
+import { quantityUnit } from "@/lib/threadflo/quantity-unit";
 import { ItemTaxProfile } from "@/components/master/ItemTaxProfile";
 import {
   MoreCataloguePricing,
@@ -27,6 +28,15 @@ const attributes: Record<string, string> = {
   "work.appearance": "Work",
   "sleeve.length": "Sleeve",
 };
+const apparelSizes = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL"];
+function sizeRank(size = "") {
+  const normalized = size.toUpperCase().replace(/^2XL$/, "XXL").replace(/^XXXL$/, "3XL");
+  const position = apparelSizes.indexOf(normalized);
+  return position < 0 ? apparelSizes.length : position;
+}
+function availableLabel(quantity: number, unit = "pcs") {
+  return quantity + " " + (quantity === 1 && quantityUnit(unit) === "pcs" ? "pc" : unit);
+}
 type Section =
   | "item"
   | "pricing"
@@ -57,7 +67,10 @@ export function MoreItemOverview(props: PassportOverviewProps) {
   const variants =
       context?.variants.filter(
         (row) => row.id !== data.product.id && row.id !== context.parentId,
-      ) || [],
+      ).sort((a, b) => (a.colour || "").localeCompare(b.colour || "") ||
+        sizeRank(a.size) - sizeRank(b.size) ||
+        (a.size || "").localeCompare(b.size || "", undefined, {numeric:true})) || [],
+    onlyVariant = variants.length === 1 ? variants[0] : undefined,
     variant = Boolean(context?.parentId),
     available = stock?.locations.reduce(
       (total, row) => total + row.available,
@@ -210,7 +223,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                     </span>
                     <span>
                       {row.available !== undefined
-                        ? `${row.available} ${row.unit || "pcs"}`
+                        ? availableLabel(row.available, row.unit)
                         : null}
                     </span>
                     <span aria-hidden="true">›</span>
@@ -220,6 +233,18 @@ export function MoreItemOverview(props: PassportOverviewProps) {
               {context && !variants.length ? (
                 <p className="more-caption">No variants linked to this item.</p>
               ) : null}
+              {onlyVariant ? <>
+                <h3 className="more-caption more-section-label">Details</h3>
+                <button className="more-fact more-fact-action" onClick={() => setSection("pricing")}>
+                  <span>Selling price</span><strong>{catalogueMoney(onlyVariant.defaultPrice)}</strong>
+                </button>
+                <Link className="more-fact more-fact-action" href={`/more/products/${onlyVariant.id}?section=stock`}>
+                  <span>Available stock</span><strong>{onlyVariant.available === undefined ? "Unavailable" : availableLabel(onlyVariant.available, onlyVariant.unit)}</strong>
+                </Link>
+                <ItemTaxProfile key={onlyVariant.id} productId={onlyVariant.id} more fact />
+                {menu("Activity", "View recorded movements", () => setSection("activity"))}
+                {knownAttributes}
+              </> : <>
               <h3 className="more-caption more-section-label">
                 About this design
               </h3>
@@ -248,6 +273,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
               {menu("Activity", "Purchases, work issues and sales", () =>
                 setSection("activity"),
               )}
+              </>}
             </>
           ) : (
             <>
@@ -318,6 +344,10 @@ export function MoreItemOverview(props: PassportOverviewProps) {
               </button>
               {options ? (
                 <div className="more-actions">
+                  {onlyVariant && !variant && <>
+                    {menu("Stock & movements", "Availability across godowns", () => setSection("stock"))}
+                    {menu("Pricing & tax", "Rates and tax classification", () => setSection("pricing"))}
+                  </>}
                   <Link href="/more/products?view=inventory">
                     Stock, pricing &amp; photo sharing
                   </Link>

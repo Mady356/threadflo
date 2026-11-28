@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Button, SearchInput } from "../ui";
+import { ActionLink, Button, DirectoryRecord, RecordIdentity, SearchInput } from "../ui";
 import dynamic from "next/dynamic";
 import { ShareSheet } from "@/components/share/ShareSheet";
 import { productionAmendmentShareAdapter } from "@/lib/share/adapters/production";
@@ -124,6 +124,7 @@ export function ProductionOrderAmendments({
   canWrite,
   onBack,
   onSaved,
+  onIssue,
   initialView = "overview",
 }: {
   entity: string;
@@ -132,6 +133,7 @@ export function ProductionOrderAmendments({
   canWrite: boolean;
   onBack: () => void;
   onSaved?: () => void;
+  onIssue?: (order: AmendmentContext["order"]) => void;
   initialView?: "overview" | "edit";
 }) {
   const [context, setContext] = useState<AmendmentContext | null>(null),
@@ -532,6 +534,29 @@ export function ProductionOrderAmendments({
     else if (view === "response") setView("pending");
     else setView("overview");
   };
+  const activeRecord = view === "overview" && context?.order.status === "planned" &&
+    context.issues.some(issue => issue.status === "active");
+  const canRequestChange = context?.issues.some(issue => issue.pieces.some(piece => !piece.changeBlocked));
+  const requestRows = context?.requests.map(record => (
+            <button
+              type="button"
+              className="production-amendment-card production-amendment-history"
+              key={record.id}
+              onClick={() => openRequest(record)}
+            >
+              <strong>
+                Change {record.revision} ·{" "}
+                {record.response
+                  ? record.response.accepted
+                    ? "Accepted"
+                    : "Return to boutique required"
+                  : "Pending confirmation"}
+              </strong>
+              <small>
+                {record.pieces.map((piece) => piece.barcode).join(", ")}
+              </small>
+            </button>
+  ));
   const headerContext =
     view === "overview"
       ? [
@@ -571,9 +596,9 @@ export function ProductionOrderAmendments({
           ? "2941:25545"
           : view === "request" && selectionOpen
             ? "2941:25457"
-            : frames[view]
+            : activeRecord ? "2941:26054" : frames[view]
       }
-      className={`production-amendment-task ${view === "overview" ? "" : "production-amendment-v3"}`}
+      className={`production-amendment-task ${activeRecord ? "production-active-record production-amendment-v3" : view === "overview" ? "" : "production-amendment-v3"}`}
       locked={busy}
       onBack={back}
       footer={
@@ -593,21 +618,14 @@ export function ProductionOrderAmendments({
           </Button>
         ) : loading || !context ? undefined : view === "overview" ? (
           <>
+            {activeRecord && onIssue && <Button variant="primary"
+              disabled={blocked || context.items.some(row => row.ambiguous) || !context.items.some(row => row.unissued > 0)}
+              onClick={() => onIssue(context.order)}>Create Job Issue</Button>}
             <Button disabled={blocked} onClick={() => setView("edit")}>
               Edit order
             </Button>
-            <Button
-              variant="primary"
-              disabled={
-                blocked ||
-                !context.issues.some((issue) =>
-                  issue.pieces.some((piece) => !piece.changeBlocked),
-                )
-              }
-              onClick={() => startRequest()}
-            >
-              Request change
-            </Button>
+            {!activeRecord && <Button variant="primary" disabled={blocked || !canRequestChange}
+              onClick={() => startRequest()}>Request change</Button>}
           </>
         ) : view === "request" && selectionOpen ? (
           <>
@@ -691,6 +709,11 @@ export function ProductionOrderAmendments({
           </>
         ) : (
           <>
+            {canWrite && request && request.response?.accepted === false && requestJob?.status === "active" ? (
+              <ActionLink variant="primary" href={"/production/job-receive?" + new URLSearchParams({
+                entity, job:request.jobId, order:orderId, change:request.id,
+              })}>Receive affected pieces</ActionLink>
+            ) : (
             <Button
               variant="primary"
               disabled={!request?.response?.accepted}
@@ -698,6 +721,7 @@ export function ProductionOrderAmendments({
             >
               Share amended instructions
             </Button>
+            )}
             <Button onClick={() => setView("overview")}>Done</Button>
           </>
         )
@@ -726,6 +750,28 @@ export function ProductionOrderAmendments({
         </Button>
       ) : view === "overview" ? (
         <>
+          {activeRecord ? <>
+            <p className="demand-confirmed-status">In progress{context.order.due && " · due " + date(context.order.due)}</p>
+            <div className="tf-directory-row"><RecordIdentity name={context.order.name || context.order.reference}
+              detail={context.order.items.map(row => row.quantity + " " + row.unit + " " + row.description).join(" · ")} /></div>
+            <h2>Issued work</h2>
+            {context.issues.map(issue => <DirectoryRecord key={issue.id} name={[issue.reference, issue.workerName].filter(Boolean).join(" · ")}
+              detail={[...issue.items.map(row => row.description), issue.process, issue.status === "active" ? "" : "Issue closed"].filter(Boolean).join(" · ")}
+              href={"/production?" + new URLSearchParams({ entity, job: issue.id })} />)}
+            <h2>Unissued work</h2>
+            {context.items.filter(row => row.ambiguous || row.unissued > 0).map(row => {
+              const item = context.order.items.find(item => item.id === row.id);
+              return <div className="tf-directory-row" key={row.id}><RecordIdentity name={item?.description || "Planned item"}
+                detail={row.ambiguous ? "Issued quantity needs review" : row.unissued + " " + (item?.unit || "") + " remaining to issue"} /></div>;
+            })}
+            {context.items.every(row => !row.ambiguous && row.unissued === 0) && <p>No unissued quantities</p>}
+            <details className="demand-confirmed-detail">
+              <summary><RecordIdentity name="Change requests" detail="Pending and accepted revisions" /></summary>
+              {requestRows}
+              <small>Issued instructions are locked.</small>
+              <Button disabled={blocked || !canRequestChange} onClick={() => startRequest()}>Request change</Button>
+            </details>
+          </> : <>
           <Card>
             <strong className="production-amendment-order-name">
               {context.order.name}
@@ -771,6 +817,7 @@ export function ProductionOrderAmendments({
             </strong>
             <small>These quantities can still be adjusted.</small>
           </Card>
+          </>}
           {context.items.some((row) => row.ambiguous) ? (
             <small>
               Material-only work has no issued garment identities. Quantities
@@ -778,26 +825,7 @@ export function ProductionOrderAmendments({
               protected.
             </small>
           ) : null}
-          {context.requests.map((record) => (
-            <button
-              type="button"
-              className="production-amendment-card production-amendment-history"
-              key={record.id}
-              onClick={() => openRequest(record)}
-            >
-              <strong>
-                Change {record.revision} ·{" "}
-                {record.response
-                  ? record.response.accepted
-                    ? "Accepted"
-                    : "Return to boutique required"
-                  : "Pending confirmation"}
-              </strong>
-              <small>
-                {record.pieces.map((piece) => piece.barcode).join(", ")}
-              </small>
-            </button>
-          ))}
+          {!activeRecord && requestRows}
         </>
       ) : view === "edit" && editItems ? (
         <>

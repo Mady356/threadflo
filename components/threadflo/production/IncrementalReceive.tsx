@@ -12,6 +12,8 @@ import { Button, RecordIdentity, Sheet } from "../ui";
 import { ProductionTask } from "./ProductionTask";
 import { OutputVariantPicker } from "./OutputVariantPicker";
 import { readReviewedReceipt } from "@/lib/production/output-identity-review";
+import type { AmendmentPiece } from "@/lib/production/amendments";
+import { quantityUnit } from "@/lib/threadflo/quantity-unit";
 import type { ProductionData } from "./useProduction";
 import "./fulfilment-receive.css";
 import { operationHash } from "@/lib/production/operation-hash";
@@ -63,6 +65,7 @@ const rounded = (n: number) => Math.round(n * 1000) / 1000;
  * Unknown responses cannot unlock editing or manufacture a second operation. */
 export function IncrementalReceive({
   jobs: initialJobs,
+  declinedPieces,
   data,
   user,
   selectionCache,
@@ -70,6 +73,7 @@ export function IncrementalReceive({
   onRecorded,
 }: {
   jobs: Job[];
+  declinedPieces?: AmendmentPiece[];
   data: ProductionData;
   user: string;
   selectionCache: string;
@@ -78,6 +82,7 @@ export function IncrementalReceive({
 }) {
   const basis = useRef(initialJobs).current;
   const [jobs, setJobs] = useState(basis);
+  const [allItems, setAllItems] = useState(false);
   const [edits, setEdits] = useState<Record<string, ReceiptEdit>>(() =>
     Object.fromEntries(
       initialJobs.map((job) => [
@@ -687,6 +692,23 @@ export function IncrementalReceive({
     );
   }
   const title = view === "review" ? "Review Job Receive" : "Job Receive";
+  const issue = jobs[0];
+  const affected = (declinedPieces || []).flatMap(piece => {
+    const input = issue.inputs.find(row => row.stockId === piece.stockId && row.orderItemId === piece.itemId);
+    if (!input || quantityUnit(input.unit) !== "pcs" || materialRemaining(input) !== 1) return [];
+    const row = edits[issue.id].materials.find(row => row.inputId === input.id);
+    return row ? [{piece, input, row}] : [];
+  });
+  const affectedInputs = new Set(affected.map(({input}) => input.id));
+  const edit = edits[issue.id];
+  // A retained mixed receipt must remain fully visible and editable.
+  const declinedEditor = Boolean(declinedPieces) && !allItems && !edit.outputs.length &&
+    edit.materials.every(row => !Number(row.used) && (!Number(row.unused) ||
+      (affectedInputs.has(row.inputId) && Number(row.unused) === 1 && row.allocations.length === 1)));
+  const selectedPieces = affected.filter(({row}) => Number(row.unused) === 1);
+  const destinations = new Set(selectedPieces.map(({row}) => row.allocations[0].location));
+  const pieceEditor = declinedEditor && destinations.size <= 1;
+  const destination = selectedPieces[0]?.row.allocations[0].location || affected[0]?.row.allocations[0]?.location || issue.source;
   const context =
     count > 1
       ? `${count} Job Issues${view === "edit" ? " · selected" : ""}`
@@ -767,7 +789,7 @@ export function IncrementalReceive({
   return (
     <ProductionTask
       title={title}
-      context={context}
+      context={pieceEditor && view === "edit" ? issue.reference + " · Change declined" : context}
       onBack={() =>
         view === "review" && !pending
           ? (setPrepared(null), setView("edit"))
@@ -793,7 +815,7 @@ export function IncrementalReceive({
             ))}
         </>
       }
-      node={node}
+      node={pieceEditor && view === "edit" ? "2940:24090" : node}
     >
       {error ? (
         <p role="alert" className="production-error">
@@ -844,6 +866,33 @@ export function IncrementalReceive({
                   No finished items received.
                 </p>
               )}
+              {pieceEditor ? <>
+                <h2>Affected source pieces</h2>
+                {affected.map(({piece, input, row}) => <button key={input.id} type="button"
+                  className="tf-directory-row production-picker-row declined-piece" disabled={blocked}
+                  aria-pressed={Number(row.unused) === 1}
+                  onClick={() => patch(job.id, current => {
+                    const material = current.materials.find(line => line.inputId === input.id)!;
+                    material.unused = Number(material.unused) === 1 ? "0" : "1";
+                    material.allocations = [{location:destination,quantity:material.unused}];
+                  })}>
+                  <span className="tf-selection-circle" aria-hidden="true" data-selected={Number(row.unused) === 1} />
+                  <RecordIdentity name={piece.barcode} detail={input.name} /><span className="tf-directory-value">1 pc</span>
+                </button>)}
+                {!affected.length && <p role="status">No individually identified pieces from this change are available to return.</p>}
+                {!!affected.length && <div className="declined-return-location">
+                  <label>Receiving location<select value={destination} disabled={blocked} onChange={event => {
+                    const location = event.target.value;
+                    patch(job.id, current => { for (const row of current.materials) {
+                      if (affectedInputs.has(row.inputId)) row.allocations = [{location, quantity:row.unused}];
+                    } });
+                  }}>{locations.map(location => <option value={location.id} key={location.id}>{location.name}</option>)}</select></label>
+                  <label>Qty · pcs<output>{selectedPieces.length}</output></label>
+                </div>}
+                <div className="tf-review-value"><span>Still with worker</span><span>{totalOrZero(left)}</span></div>
+                <p className="production-caption">Receive the declined-change pieces back at the boutique before a new issue.</p>
+                <button type="button" className="production-tertiary" disabled={blocked} onClick={() => setAllItems(true)}>Other receipt options</button>
+              </> : <>
               {edits[job.id].outputs.map((output) => {
                 const group = job.orderGroups?.find(
                     (group) => group.id === output.orderGroupId,
@@ -1025,6 +1074,7 @@ export function IncrementalReceive({
                   </article>
                 );
               })}
+              </>}
             </section>
           ))}
         </>

@@ -130,7 +130,7 @@ async function main() {
         saved.ok(),
         "Save order: " + (saved.ok() ? "" : (await saved.json()).error),
       );
-      refs.push({ name, item, stock, product, qty, unit, opening });
+      refs.push({ name, item, stock, product, qty, unit, opening, plan });
     }
     const page = await context.newPage(),
       errors = [],
@@ -177,15 +177,28 @@ async function main() {
       "2940:22772",
       task.getByRole("button", { name: /Karigar Ramesh/ }),
     );
+    const orderSearch = task.getByRole("textbox", { name: "Find Production Order", exact: true });
+    await orderSearch.click();
+    const orders = page.getByRole("dialog", { name: "Select Production Orders", exact: true });
+    const add = button(orders, "Add selected orders");
+    const first = orders.getByRole("button", { name: new RegExp(refs[0].name) });
+    await expect(add).toBeDisabled();
+    await first.click();
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    await button(orders, "Cancel").click();
+    await expect(button(task, "Add material")).toHaveCount(0);
+    await orderSearch.click();
+    await expect(add).toBeDisabled();
     for (const [i, row] of refs.entries()) {
-      await task
-        .getByRole("textbox", { name: "Find Production Order", exact: true })
-        .click();
-      await page
-        .getByRole("dialog", { name: "Select Production Order" })
-        .getByRole("button", { name: new RegExp(row.name) })
-        .click();
-      await button(task, "Add material").last().click();
+      const option = orders.getByRole("button", { name: new RegExp(row.name) });
+      await option.click();
+      await expect(option).toHaveAttribute("aria-pressed", "true");
+      if (refs.length === 2 && i === 0) await capture("2941:26876", add);
+    }
+    await add.click();
+    await expect(button(task, "Add material")).toHaveCount(refs.length);
+    for (const [i, row] of refs.entries()) {
+      await button(task, "Add material").nth(i).click();
       const picker = page.getByRole("dialog", {
         name: "Add material",
         exact: true,
@@ -258,6 +271,14 @@ async function main() {
     assert.equal(jobs.rows[0].workspace.status, "active");
     assert.equal(jobs.rows[0].workspace.orderGroups.length, planCount);
     await button(recorded, "Back to Jobs").click();
+    if (planCount === 2) {
+      await page.goto(base + "/production?" + new URLSearchParams({section:"orders", entity:branch, order:refs[0].plan}));
+      const active = page.getByRole("dialog", { name:"Production Order", exact:true });
+      await expect(active.getByRole("heading",{name:"Issued work",exact:true})).toBeVisible();
+      await expect(active.getByRole("link",{name:/Ramesh/})).toHaveAttribute("href",new RegExp(jobs.rows[0].workspace.id));
+      await capture("2941:26054", button(active, "Edit order"));
+      await page.goto(base + "/production");
+    }
     await button(page, "Receive").first().click();
     const receive = page.getByRole("dialog", { name: "Job Receive", exact: true });
     const returned = planCount === 1 ? 1 : refs[0].qty;

@@ -65,3 +65,22 @@
 .production-receive-v3 .production-task-content h2 { display:flex; align-items:center; min-height:28px; font:var(--tf-type-section); margin:0; }
 .production-receive-v3 .production-reviewed-barcodes { font:var(--tf-type-support); overflow-wrap:anywhere; }
 .production-receive-v3 .production-receipt-status { font:var(--tf-type-support); color:var(--tf-muted); min-height:24px; display:flex; align-items:center; margin:0; }
+
+.tf-app .declined-piece {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+}
+.declined-return-location { display: flex; gap: 8px; margin: 12px 0; }
+.declined-return-location label { display: grid; gap: 4px; min-width: 0; font-size: 12px; color: var(--tf-muted); }
+.declined-return-location label:first-child { flex: 1; }
+.declined-return-location select, .declined-return-location output {
+  padding: 8px 12px;
+  color: var(--tf-ink);
+  background: var(--tf-card);
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+  font: inherit;
+}

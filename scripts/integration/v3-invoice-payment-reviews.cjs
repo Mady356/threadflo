@@ -301,6 +301,9 @@ async function main() {
       await expect(record.locator(".tf-review-value").filter({has:page.getByText("Received",{exact:true})})).toContainText("₹"+received.toLocaleString("en-IN"));
       await expect(record.locator(".tf-review-value").filter({has:page.getByText("Outstanding",{exact:true})})).toContainText("₹"+balance.toLocaleString("en-IN"));
       await expect(record.getByRole("heading",{name:"Linked payments",exact:true})).toBeVisible();
+      const links = record.locator("button.tf-directory-row");
+      const amounts = balance === 20000 ? [12000] : balance === 12000 ? [12000,8000] : [12000,8000,12000];
+      await expect(links.locator(".tf-directory-value")).toHaveText(amounts.map(amount => "₹" + amount.toLocaleString("en-IN")));
       await capture(node);
       return record;
     }

@@ -885,6 +885,11 @@ export function ProductionOrders({
           entity={entity}
           orderId={draft.id}
           user={user}
+          onIssue={order => {
+            onIssue(order);
+            setDraft(null);
+            setView("home");
+          }}
           canWrite={canWrite}
           onBack={() => {
             const destination = productionDetailReturnPath(

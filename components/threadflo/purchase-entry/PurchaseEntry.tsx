@@ -163,6 +163,11 @@ export function PurchaseEntry(p: Props) {
   const [invoiceUpload, setInvoiceUpload] = useState<PurchasePhoto | null>(
     null,
   );
+  const originalTypes = invoiceUpload?.invoiceFiles?.length
+    ? invoiceUpload.invoiceFiles.map(file => file.type)
+    : (invoiceUpload?.invoicePages || []).map(file => file.mime);
+  const photoPageCount = originalTypes.length && originalTypes.every(type => type?.startsWith("image/"))
+    ? originalTypes.length : undefined;
   const [ingestionId,setIngestionId]=useState(String(doc.h.invoice_ingestion||''));
   useEffect(()=>{
     if(!ingestionId||doc.h.capture_run===ingestionId)return;
@@ -1163,7 +1168,7 @@ export function PurchaseEntry(p: Props) {
         {opened ? <p role="status">Sharing opened. Delivery is not confirmed.</p> : null}
       </section> : null}
       {colourFlow&&!locked&&doc.lines.some(l=>!l.colourGroupId||!l.photo&&!l.photoUploadId)?<button className="pe-secondary" onClick={()=>continueColourPhotos()}>Continue colour photos</button>:null}
-      {retailFlow?<RetailPurchaseReview onContextChange={setReviewContext} onLocationCreated={src.retry} sourcePages={invoiceUpload?.invoicePages?.length || invoiceUpload?.invoiceFiles?.length} hasOriginal={Boolean(invoiceUpload?.invoiceFiles?.length||invoiceUpload?.invoicePages?.length)} onReceiptSaved={p.onReceiptSaved} manage={()=>setActions(true)} taxWarnings={taxWarnings} original={()=>setShowSource(true)} locations={src.locations} doc={doc} errors={errors} busy={p.busy} photoFor={photoFor} update={p.update} edit={setEditor} photo={(index,partitionId)=>setCamera({index,partitionId,retake:true})} post={()=>void postPurchase()} leave={p.onClose} share={()=>setSharing(true)}/>:!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
+      {retailFlow?<RetailPurchaseReview onContextChange={setReviewContext} onLocationCreated={src.retry} sourcePages={photoPageCount} hasOriginal={Boolean(invoiceUpload?.invoiceFiles?.length||invoiceUpload?.invoicePages?.length)} onReceiptSaved={p.onReceiptSaved} manage={()=>setActions(true)} taxWarnings={taxWarnings} original={()=>setShowSource(true)} locations={src.locations} doc={doc} errors={errors} busy={p.busy} photoFor={photoFor} update={p.update} edit={setEditor} photo={(index,partitionId)=>setCamera({index,partitionId,retake:true})} post={()=>void postPurchase()} leave={p.onClose} share={()=>setSharing(true)}/>:!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
         photoFor={photoFor} update={p.update} onEdit={setEditor}
         onPhoto={index=>{if(colourFlow&&!doc.lines[index].colourGroupId)setColourLineId(doc.lines[index].id);else setCamera({index,retake:true});}} onRemove={setRemoveLine}
         onRetryPhoto={index=>void purchasePhotos(photoScope).then(rows=>{

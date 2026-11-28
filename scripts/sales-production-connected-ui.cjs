@@ -461,12 +461,13 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
       ) {
         await task.getByLabel("Find Production Order", { exact: true }).click();
         sheet = page.getByRole("dialog", {
-          name: "Select Production Order",
+          name: "Select Production Orders",
           exact: true,
         });
         await sheet
           .getByRole("button", { name: new RegExp(plan.reference) })
           .click();
+        await sheet.getByRole("button", { name: "Add selected orders", exact: true }).click();
       } else
         await task
           .getByRole("button", { name: "Done editing", exact: true })

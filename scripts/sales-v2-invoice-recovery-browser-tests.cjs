@@ -16,7 +16,7 @@ const expect = baseExpect.configure({ timeout: 30000 });
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 const navigationOnly = process.env.INVOICE_NAVIGATION_ONLY === "1";
-const out = `/private/tmp/threadflo-sales-v2-qa/${navigationOnly ? "invoice-navigation" : "invoice-recovery"}`;
+const out = process.env.DESIGN_TEST_OUT || `/private/tmp/threadflo-sales-v2-qa/${navigationOnly ? "invoice-navigation" : "invoice-recovery"}`;
 fs.mkdirSync(out, { recursive: true });
 const store = structuredClone(initialStore);
 store.businessGroup.name = "Example Studio";

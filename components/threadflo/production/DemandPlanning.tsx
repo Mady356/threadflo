@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { ApprovedIcon } from "../ApprovedIcon";
-import { Button, Sheet, TaskHeader, TertiaryAction } from "../ui";
+import { Button, DirectoryRecord, RecordIdentity, Sheet, TaskHeader, TertiaryAction } from "../ui";
 import { PrimaryActionBar, QuantityInput } from "../foundation";
 import { ProductionFlow } from "./ProductionFlow";
 import {
@@ -520,12 +520,22 @@ export function DemandPlanning({
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
     );
+  const confirmed = stage === "created" && created;
+  const allocations = created?.sourceAllocations || [];
+  const sourceRefs = [...new Set(allocations.map(row => row.reference))];
+  const batch = sourceRefs.length > 1;
+  function openCreatedOrder() {
+    if (!created) return;
+    const href = productionDetailHref(created, entity, initialOrder, fulfilmentMode);
+    finish();
+    router.push(href);
+  }
   const title = fulfilmentMode
     ? "Plan production"
     : stage === "select"
       ? "Select Sales Orders"
       : stage === "created"
-        ? "Production Order created"
+        ? "Production Order"
         : directEdit
           ? "New production"
           : sources.length > 1
@@ -542,8 +552,9 @@ export function DemandPlanning({
     >
       <TaskHeader
         title={title}
+        context={confirmed ? created.reference : undefined}
         backIcon={
-          fulfilmentMode ? undefined : directEdit ? "invoice" : "people"
+          confirmed || fulfilmentMode ? undefined : directEdit ? "invoice" : "people"
         }
         onBack={
           fulfilmentMode
@@ -566,7 +577,7 @@ export function DemandPlanning({
         }
       />
       <div
-        className={`demand-planning-content ${stage === "select" ? "demand-selection" : ""}`}
+        className={`demand-planning-content ${stage === "select" ? "demand-selection" : confirmed ? "demand-confirmed" : ""}`}
         data-figma-node={
           fulfilmentMode
             ? "2471:10537"
@@ -577,9 +588,9 @@ export function DemandPlanning({
                   ? "2464:15100"
                   : "2464:14959"
               : stage === "created"
-                ? (created?.sourceAllocations?.length || 0) > 1
-                  ? "2464:15042"
-                  : "2464:15988"
+                ? batch
+                  ? "2941:25125"
+                  : "2941:25994"
                 : directEdit
                   ? "2464:14170"
                   : sources.length > 1
@@ -902,83 +913,29 @@ export function DemandPlanning({
           </>
         ) : created ? (
           <>
-            <section className="demand-card demand-source-card">
-              <div>
-                <span>{created.name}</span>
-                <small>{created.reference}</small>
-              </div>
-              <p>
-                {created.sourceAllocations
-                  ?.map(
-                    (row) =>
-                      `${row.reference}: ${row.quantity} ${created.items.find((item) => item.id === row.itemId)?.unit || ""}`,
-                  )
-                  .join(" · ")}
-              </p>
-            </section>
+            <p className="demand-confirmed-status">Planned · {batch ? "no Job Issue yet" : "from " + (sourceRefs[0] || created.sourceReference || "Sales Order")}</p>
+            <DirectoryRecord name={created.name || created.reference} label="View Production Order"
+              detail={batch ? allocations.map(row => {
+                const unit = created.items.find(item => item.id === row.itemId)?.unit || "";
+                return row.reference + ": " + row.quantity + " " + unit;
+              }).join(" · ") : [sourceRefs[0] || created.sourceReference, created.workType].filter(Boolean).join(" · ")}
+              onClick={openCreatedOrder} disabled={busy} />
+            <h2>Planned items</h2>
             {createdDemandGroups(created.items).map(({ items, quantity }) => {
               const item = items[0];
-              return (
-                <section
-                  className="demand-card demand-created-item"
-                  key={item.id}
-                >
-                  <strong>{item.description}</strong>
-                  <p>
-                    <span>
-                      {quantity} {item.unit} ·{" "}
-                      {String(item.instructions.sourceSnapshot?.code || "")}
-                    </span>
-                    {/* O28/O43 Edit opens the canonical C01 detail; C01 owns all edit guards. */}
-                    <Button
-                      variant="navigation"
-                      disabled={busy}
-                      onClick={() => {
-                        const href = productionDetailHref(
-                          created,
-                          entity,
-                          initialOrder,
-                          fulfilmentMode,
-                        );
-                        finish();
-                        router.push(href);
-                      }}
-                    >
-                      Edit ›
-                    </Button>
-                  </p>
-                  <p>
-                    {item.instructions.text || "No additional instructions"}
-                  </p>
-                  <details>
-                    <summary>Photos &amp; instructions ›</summary>
-                    {items.map((sourceItem) => (
-                      <ProductionSourceEvidence
-                        key={sourceItem.id}
-                        entity={entity}
-                        plan={created.id}
-                        item={sourceItem}
-                      />
-                    ))}
-                  </details>
-                </section>
-              );
+              return <DirectoryRecord key={item.id} className="demand-created-item"
+                name={item.description} detail={[quantity + " " + item.unit, item.instructions.sourceSnapshot?.code].filter(Boolean).join(" · ")}
+                label={"Edit planned item " + item.description} onClick={openCreatedOrder} disabled={busy} />;
             })}
-            <section className="demand-card demand-created-work">
-              <span>No Job Issue yet</span>
-              <p>
-                {created.items.reduce((n, item) => n + item.quantity, 0)}{" "}
-                {created.items[0]?.unit} planned · work not started
-              </p>
-            </section>
-            <p className="demand-planning-caption">
-              {(created.sourceAllocations?.length || 0) > 1
-                ? "Batch created; original customer allocations stay traceable."
-                : "Plan created; no stock moved. Issue source materials to start work."}{" "}
-              {(created.sourceAllocations?.length || 0) > 1
-                ? "No stock moved."
-                : null}
-            </p>
+            <details className="demand-confirmed-detail">
+              <summary><RecordIdentity name="Instructions" detail={[...new Set(created.items.map(item => item.instructions.text).filter(Boolean))].join(" · ") || "No additional instructions"} /></summary>
+              {created.items.map(item => <p key={item.id}>{item.description} · {item.instructions.text || "No additional instructions"}</p>)}
+            </details>
+            <details className="demand-confirmed-detail">
+              <summary><RecordIdentity name="Reference files" detail="Photos and instructions" /></summary>
+              {created.items.map(item => <ProductionSourceEvidence key={item.id} entity={entity} plan={created.id} item={item} />)}
+            </details>
+            <p className="demand-planning-caption">{batch ? "No stock moved. Issue source materials to begin work." : "No Job Issue yet. No stock has moved."}</p>
           </>
         ) : null}
       </div>
@@ -1039,11 +996,11 @@ export function DemandPlanning({
           <p>Production remains linked to this Sales Order</p>
         ) : stage !== "select" ? (
           <Button
-            variant="navigation"
+            variant={stage === "created" ? "secondary" : "navigation"}
             disabled={busy}
             onClick={() => (stage === "created" ? finish() : retain())}
           >
-            {stage === "created" ? "Back to Production Orders" : "Save draft"}
+            {stage === "created" ? "Done" : "Save draft"}
           </Button>
         ) : null}
       </PrimaryActionBar>

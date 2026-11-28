@@ -216,11 +216,12 @@ async function main() {
     await task
       .getByRole("textbox", { name: "Find Production Order", exact: true })
       .click();
-    sheet = task.getByRole("dialog", {
-      name: "Select Production Order",
+    sheet = page.getByRole("dialog", {
+      name: "Select Production Orders",
       exact: true,
     });
-    await sheet.getByRole("button", { name: /Cotton kurta · PRD-101/ }).click();
+    await sheet.getByRole("button", { name: /Cotton kurta.*PRD-101/ }).click();
+    await sheet.getByRole("button", { name: "Add selected orders", exact: true }).click();
     async function addMaterial(index, quantity, item) {
       await task
         .getByRole("button", { name: "Add material", exact: true })
@@ -255,13 +256,14 @@ async function main() {
     await addMaterial(0, 2, plans[0].items[0].id);
     await capture("P04", "2435:4474");
     await task.getByRole("textbox", { name: "Find Production Order", exact: true }).click();
-    sheet = task.getByRole("dialog", {
-      name: "Select Production Order",
+    sheet = page.getByRole("dialog", {
+      name: "Select Production Orders",
       exact: true,
     });
     await sheet
-      .getByRole("button", { name: /Cotton lining · PRD-102/ })
+      .getByRole("button", { name: /Cotton lining.*PRD-102/ })
       .click();
+    await sheet.getByRole("button", { name: "Add selected orders", exact: true }).click();
     await addMaterial(1, 2, plans[1].items[0].id);
     await capture("P05", "2435:4504");
     assert.equal(

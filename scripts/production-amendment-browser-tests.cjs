@@ -206,6 +206,7 @@ async function main() {
     for (const record of leftovers) {
       assert.equal(record.requested_by, user);
       assert.equal(record.instructions, "Add gold trim to cuff of 2 kurtas");
+      await task.getByText("Change requests", { exact: true }).click();
       await task
         .getByRole("button", {
           name: `Change ${record.revision} · Pending confirmation`,
@@ -282,6 +283,7 @@ async function main() {
       .getByRole("button", { name: "Save changes", exact: true })
       .click();
     task = page.getByRole("dialog", { name: "Production Order", exact: true });
+    await task.getByText("Change requests", { exact: true }).click();
     await expect(
       task.getByRole("button", { name: "Request change", exact: true }),
     ).toBeEnabled();
@@ -454,6 +456,7 @@ async function main() {
       page.getByRole("dialog", { name: "Production Order", exact: true }),
     ).toBeVisible();
     task = page.getByRole("dialog", { name: "Production Order", exact: true });
+    await task.getByText("Change requests", { exact: true }).click();
     await task
       .getByRole("button", { name: "Request change", exact: true })
       .click();
@@ -497,19 +500,30 @@ async function main() {
     await expect(
       task.getByText(/^Declined · return required · /),
     ).toBeVisible();
-    await expect(
-      task.getByRole("button", {
-        name: "Share amended instructions",
-        exact: true,
-      }),
-    ).toBeDisabled();
+    const receiveAffected = task.getByRole("link", {name:"Receive affected pieces", exact:true});
+    await expect(receiveAffected).toBeVisible();
     await shot("PCE-refused");
     assert.deepEqual(
       await before(),
       unchanged,
       "Explicit refusal cannot return a piece or release money",
     );
-    await task.getByRole("button", { name: "Done", exact: true }).click();
+    await receiveAffected.click();
+    const receive = page.getByRole("dialog",{name:"Job Receive",exact:true});
+    task = receive;
+    await expect(receive.getByRole("heading",{name:"Affected source pieces",exact:true})).toBeVisible();
+    const affected = receive.locator(".declined-piece");
+    await expect(affected).toHaveCount(1);
+    await affected.click();
+    await expect(affected).toHaveAttribute("aria-pressed","true");
+    await expect(receive.getByRole("button",{name:"Review Job Receive",exact:true})).toBeEnabled();
+    await shot("2940-24090");
+    await receive.getByRole("button",{name:"Review Job Receive",exact:true}).click();
+    const review = page.getByRole("dialog",{name:"Review Job Receive",exact:true});
+    await expect(review.getByRole("button",{name:"Confirm Job Receive",exact:true})).toBeEnabled();
+    assert.deepEqual(await before(), unchanged, "Selecting and reviewing a refused piece cannot move stock");
+    await review.getByRole("button",{name:"Back to receipt",exact:true}).click();
+    await expect(affected).toHaveAttribute("aria-pressed","true");
     assert.deepEqual(errors, []);
     assert.equal(
       await page

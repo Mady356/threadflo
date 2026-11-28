@@ -44,6 +44,7 @@ import "../workflows.css";
 import { WorkflowBrand } from "../WorkflowBrand";
 import { jobNextAction, jobScanQuery } from "@/lib/production/presentation";
 import dynamic from "next/dynamic";
+const DeclinedChangeReceive = dynamic(() => import('./DeclinedChangeReceive').then(module => module.DeclinedChangeReceive));
 const IncrementalReceive = dynamic(() => import('./IncrementalReceive').then(module => module.IncrementalReceive));
 // Loaded when scanning starts; the dialog depends on the operational store.
 const ProductCodeScannerDialog = dynamic(() =>
@@ -195,7 +196,10 @@ export function ProductionWorkspace({
     setJob(structuredClone(j));
     saved.current = JSON.stringify(j);
     setDirty(false);
-    const jobUrl = `/production?job=${encodeURIComponent(j.id)}&entity=${encodeURIComponent(j.entity)}`;
+    const originalChange = entry === "receive" && next === "receive" && params.get("job") === j.id &&
+      params.get("order") && params.get("change");
+    const jobUrl = originalChange ? "/production/job-receive?" + params.toString()
+      : `/production?job=${encodeURIComponent(j.id)}&entity=${encodeURIComponent(j.entity)}`;
     if (replace || latest.current?.id === j.id) window.history.replaceState(window.history.state, "", jobUrl);
     else window.history.pushState({...window.history.state, productionView: "job"}, "", jobUrl);
     openSheet(fetchDetail ? null : next);
@@ -2033,7 +2037,11 @@ export function ProductionWorkspace({
           }}
         />
       ) : null}
-      {sheet==='receive'&&job?.receiptWorkflowVersion===2?<IncrementalReceive key={job.id} jobs={[job]} data={data} user={auth.user?.id||''} selectionCache={`threadflo:receive-selection:v1:${scope}`} onClose={returnToJobs} onRecorded={returnToJobs}/>:sheet==='receive'&&job?.receiptMode==='grouped'?<JobReceive key={`${job.id}:${job.revision}`} job={job} data={data} user={auth.user?.id||''} disabled={locked} error={api.error} uncertain={api.uncertain} onClose={closeSheet} record={payload=>run('receive',payload)} check={()=>void api.check()} retry={()=>void api.retry()}/>:null}
+      {sheet==='receive' && job?.receiptWorkflowVersion===2 && entry==="receive" && params.get("job")===job.id && params.get("order") && params.get("change")
+        ? <DeclinedChangeReceive key={job.id+params.get("change")} order={params.get("order")!} change={params.get("change")!}
+            jobs={[job]} data={data} user={auth.user?.id||''} selectionCache={`threadflo:receive-selection:v1:${scope}`}
+            onClose={returnToJobs} onRecorded={returnToJobs}/>
+        : sheet==='receive'&&job?.receiptWorkflowVersion===2?<IncrementalReceive key={job.id} jobs={[job]} data={data} user={auth.user?.id||''} selectionCache={`threadflo:receive-selection:v1:${scope}`} onClose={returnToJobs} onRecorded={returnToJobs}/>:sheet==='receive'&&job?.receiptMode==='grouped'?<JobReceive key={`${job.id}:${job.revision}`} job={job} data={data} user={auth.user?.id||''} disabled={locked} error={api.error} uncertain={api.uncertain} onClose={closeSheet} record={payload=>run('receive',payload)} check={()=>void api.check()} retry={()=>void api.retry()}/>:null}
       {batchReceive?batchReceive.jobs.every(job=>job.receiptWorkflowVersion===2)?<IncrementalReceive jobs={batchReceive.jobs} data={batchReceive.data} user={auth.user?.id||''} selectionCache={`threadflo:receive-selection:v1:${scope}`} onClose={returnToJobs} onRecorded={returnToJobs}/>:<MultiIssueReceive jobs={batchReceive.jobs} data={batchReceive.data} user={auth.user?.id||''} onClose={()=>{setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});}} onRecorded={()=>{localStorage.removeItem(`threadflo:receive-selection:v1:${scope}`);setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});void api.load();}}/>:null}
       {composing?<JobIssueComposer key={`${entity}:${job?.id||'new'}`} entity={entity} user={auth.user?.id||''} data={data} initialOrder={fromOrder} initialJob={draft&&job?.orderGroups?.length?job:undefined} disabled={locked} command={api.command} onClose={()=>{setComposing(false);setFromOrder(undefined);}} onSaved={savedJob=>{setComposing(false);setFromOrder(undefined);selectJob(savedJob,null,false);}}/>:null}
     </section>

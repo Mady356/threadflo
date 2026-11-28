@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
+const { Client } = require("pg");
 const { expect: assertions } = require("@playwright/test");
 const { base, data, openLocalOwner } = require("./v3-local-owner.cjs");
 const expect = assertions.configure({ timeout: 30000 });
@@ -15,7 +16,11 @@ async function main() {
   );
   await fs.mkdir(output, { recursive: true });
   const { auth, branch, browser, context } = await openLocalOwner(configFile, "Catalogue");
+  const config = JSON.parse(await fs.readFile(configFile));
+  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  const db = new Client({connectionString: config.DB_URL});
   try {
+    await db.connect();
     async function seed(title, code, extra = {}) {
       const r = await context.request.post(base + "/api/item-master", {
         headers: { origin: base },
@@ -77,14 +82,38 @@ async function main() {
       return item;
     }
     await design("Printed dupatta", "DP09", "dupatta");
-    await design("Chikankari kurta", "CH24", "chikankari");
-    await design("Maroon lehenga", "EX-LH48", "lehenga");
+    const ivory = await design("Chikankari kurta", "CH24", "chikankari");
+    const ivoryM = await seed("Chikankari kurta · Ivory / M", "CH24-IV-M", {parent:ivory.id, colour:"Ivory", size:"M"});
+    const maroon = await design("Maroon lehenga", "EX-LH48", "lehenga");
+    const one = await seed("Maroon lehenga · One size", "EX-LH48-OS", {parent:maroon.id, size:"One size"});
     const cotton = await design("Cotton kurta", "CK18", "cotton");
-    await seed("Cotton kurta · Navy / M", "CK18-NV-M", {
+    const navyM = await seed("Cotton kurta · Navy / M", "CK18-NV-M", {
       parent: cotton.id,
       colour: "Navy",
       size: "M",
     });
+    const navyL = await seed("Cotton kurta · Navy / L", "CK18-NV-L", {parent:cotton.id, colour:"Navy", size:"L"});
+    const actor = (await (await context.request.get(base + "/api/auth/me")).json()).user;
+    const response = await context.request.get(base + "/api/workspace/locations?entity=" + branch);
+    assert(response.ok());
+    const location = (await response.json()).locations.find(row => !["transit","external_party"].includes(row.location_type));
+    assert(location);
+    for (const [product, amount] of [[one.id, 8000], [ivoryM.id, 1950]]) {
+      const details = await context.request.get(base + "/api/item-master?product=" + product);
+      assert(details.ok());
+      const revision = (await details.json()).price.revision;
+      const price = await context.request.post(base + "/api/item-master", {headers:{origin:base},
+        data:{action:"price",product,amount,revision,operationId:randomUUID()}});
+      if (!price.ok()) throw Error("Saving the default price returned " + price.status() + ": " + (await price.json()).error);
+    }
+    await db.query("begin");
+    for (const [product, code, qty] of [[one.id,"EX-LH48-OS",1],[navyM.id,"CK18-NV-M",4],[navyL.id,"CK18-NV-L",4]]) {
+      await db.query("insert into inventory_units(product_id,quantity,company_entity_id,location_id,status,sku) values($1,$2,$3,$4,'in_stock',$5)",
+        [product,qty,branch,location.id,code]);
+      await db.query("insert into inventory_movements(business_group_id,product_id,to_entity_id,to_location_id,movement_type,quantity,reason) values($1,$2,$3,$4,'inward',$5,'Fictional opening stock')",
+        [actor.businessId,product,branch,location.id,qty]);
+    }
+    await db.query("commit");
     const page = await context.newPage(),
       errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
@@ -200,7 +229,25 @@ async function main() {
     }
     await directory("2965:34130", "Design directory", 4);
     await filter("2965:35303", "Cotton", "Cotton kurta");
+    for (const [item, node, title, variantLabel] of [
+      [maroon, "2965:35318", "Maroon lehenga", /One size.*1 pcs?/],
+      [ivory, "2965:35351", "Chikankari kurta", /Ivory \/ M.*0 pcs/],
+    ]) {
+      await go("/more/products/" + item.id);
+      await expect(page.getByText("Needs review", {exact:true})).toBeVisible();
+      await expect(page.getByRole("button",{name:/Selling price/})).toContainText(item === maroon ? "₹8,000" : "₹1,950");
+      await capture(node, title, page.getByRole("link", {name:variantLabel}));
+      const photo = page.locator(".more-identity-media img").first();
+      await expect(photo).toBeVisible();
+      assert(await photo.evaluate(img => img.complete && img.naturalWidth > 0));
+    }
     await variant(cotton.id, "Navy", "XL", "CK18-NV-XL", 1050, "2965:35410");
+    await go("/more/products/" + cotton.id);
+    for (const [size, qty] of [["M",4],["L",4],["XL",0]]) {
+      await expect(page.getByRole("link",{name:new RegExp("Navy / " + size + ".*" + qty + " pcs")})).toBeVisible();
+    }
+    await expect(page.locator(".more-variant-row strong")).toHaveText(["Navy / M", "Navy / L", "Navy / XL"]);
+    await capture("2965:35712", "Cotton design after XL added", page.getByRole("link",{name:/Navy \/ XL/}));
     await directory("2965:35819", "Designs after Navy XL", 4);
     await filter("2965:35900", "Cotton", "Cotton kurta");
     await page.getByRole("link", { name: "New item", exact: true }).click();
@@ -239,6 +286,7 @@ async function main() {
         " approved states.",
     );
   } finally {
+    await db.end();
     await browser.close();
   }
 }

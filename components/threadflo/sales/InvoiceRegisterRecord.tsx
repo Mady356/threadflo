@@ -17,7 +17,11 @@ export function InvoiceRegisterRecord({ record, onBack, onCollect, onInvoice, on
 }) {
   const { h, lines } = record.document.document;
   const balance = invoiceBalance(record);
-  const events = issuedReceiptEvents(record);
+  const events = issuedReceiptEvents(record).sort((a, b) =>
+    a.date.slice(0, 10).localeCompare(b.date.slice(0, 10)) ||
+    a.rows[0].created_at.localeCompare(b.rows[0].created_at) ||
+    a.id.localeCompare(b.id),
+  );
   const received = events.reduce((sum, event) => sum + Math.round(event.amount * 100), 0) / 100;
   const status = invoicePaymentStatus(record);
   const valueRow = (label: string, amount: number) => (

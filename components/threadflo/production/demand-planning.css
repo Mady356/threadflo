@@ -461,3 +461,42 @@
   border: 1px solid var(--tf-border);
   border-radius: 12px;
 }
+
+.tf-app .demand-confirmed {
+  background: var(--tf-card);
+  padding: 0 var(--tf-gutter) 24px;
+}
+.demand-confirmed-status, .demand-confirmed > .demand-planning-caption {
+  font-size: 12px;
+  color: var(--tf-muted);
+  margin: 12px 0;
+}
+.demand-confirmed-status::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--tf-primary);
+}
+.demand-confirmed h2 { margin: 16px 0 0; font-size: 15px; font-weight: 600; }
+.tf-app .demand-confirmed .tf-directory-row { width: 100%; border-radius: 0; }
+.demand-confirmed-detail { border-bottom: 1px solid var(--tf-border); }
+.demand-confirmed-detail summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+  cursor: pointer;
+  list-style: none;
+}
+.demand-confirmed-detail summary::-webkit-details-marker { display: none; }
+.demand-confirmed-detail summary::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: url("/approved/icons/people-chevron.svg") center / contain no-repeat;
+}
+.demand-confirmed-detail[open] summary::after { transform: rotate(90deg); }

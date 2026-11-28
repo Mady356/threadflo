@@ -86,6 +86,8 @@ export function JobIssueComposer({
     [orderOffset, setOrderOffset] = useState(0),
     [orderNext, setOrderNext] = useState<number | null>(null),
     [orderLoading, setOrderLoading] = useState(false),
+    [orderError, setOrderError] = useState(""),
+    [orderAttempt, setOrderAttempt] = useState(0),
     [scanOrder, setScanOrder] = useState(false),
     [error, setError] = useState(""),
     [picker, setPicker] = useState<string | null>(null),
@@ -128,6 +130,7 @@ export function JobIssueComposer({
   useEffect(() => {
     const controller = new AbortController();
     setOrderLoading(true);
+    setOrderError("");
     const timer = setTimeout(
       () =>
         void fetch(
@@ -163,7 +166,7 @@ export function JobIssueComposer({
             }
           })
           .catch((reason) => {
-            if (!controller.signal.aborted) setError(reason.message);
+            if (!controller.signal.aborted) setOrderError(reason.message);
           })
           .finally(() => {
             if (!controller.signal.aborted) setOrderLoading(false);
@@ -174,7 +177,7 @@ export function JobIssueComposer({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [entity, orderQuery, orderOffset]);
+  }, [entity, orderQuery, orderOffset, orderAttempt]);
   useEffect(() => {
     const abort = new AbortController();
     const timer = setTimeout(() => {
@@ -472,6 +475,8 @@ export function JobIssueComposer({
         orders={orders}
         orderQuery={orderQuery}
         orderLoading={orderLoading}
+        orderError={orderError}
+        retryOrders={() => setOrderAttempt(attempt => attempt + 1)}
         orderNext={orderNext}
         setOrderQuery={(value) => {
           setOrderQuery(value);

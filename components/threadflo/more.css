@@ -1286,3 +1286,25 @@
 .more-employee-detail .more-fact > strong { text-align: right; font: 400 13px/20px var(--tf-font); }
 
 .tf-app .more-employee-record { background: var(--tf-card); }
+
+.tf-app .more-body:has(> .more-variant-list) > .more-fact,
+.tf-app .more-body:has(> .more-variant-list) > .more-tax-classification > .more-fact {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  min-height: 64px;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--tf-border);
+  border-radius: 0;
+  background: var(--tf-card);
+  color: var(--tf-muted);
+  cursor: pointer;
+  font: 400 12px/18px var(--tf-font);
+  text-align: left;
+}
+.tf-app .more-body:has(> .more-variant-list) .more-fact > strong {
+  color: var(--tf-ink);
+  font-weight: 600;
+}

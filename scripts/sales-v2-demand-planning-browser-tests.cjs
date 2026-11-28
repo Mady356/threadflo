@@ -5,7 +5,7 @@ const { chromium, expect } = require("@playwright/test"),
   fs = require("node:fs");
 const fixture = require("./fixtures/design-fidelity.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
-  out = "/private/tmp/threadflo-sales-v2-qa/demand-planning";
+  out = process.env.DESIGN_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/demand-planning";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 fs.mkdirSync(out, { recursive: true });
 const captures = [];
@@ -193,7 +193,10 @@ const captures = [];
       );
       const header = await task.locator(">.tf-task-header").boundingBox();
       assert.equal(header.y, 0);
-      assert.equal(header.height, 76);
+      const confirmed = await task.locator('[data-figma-node="2941:25125"], [data-figma-node="2941:25994"]').count();
+      // Both current record frames use the 81px header with the real PRD reference.
+      assert.equal(header.height, confirmed ? 81 : 76);
+      if (confirmed) await expect(task.locator(".tf-task-context-title")).toContainText(saved.reference);
       assert.equal((await task.boundingBox()).width, page.viewportSize().width);
     }
     await page.goto(`${base}/production?section=orders&sourceOrder=${pending[0].id}&entity=${fixture.entity}`);
@@ -319,7 +322,7 @@ const captures = [];
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Production Order created",
+        name: "Production Order",
         exact: true,
       }),
     ).toBeVisible();
@@ -342,7 +345,7 @@ const captures = [];
       .click();
     await expect(
       page.getByRole("dialog", {
-        name: "Production Order created",
+        name: "Production Order",
         exact: true,
       }),
     ).toHaveCount(0);

@@ -130,7 +130,7 @@ export function ManualPurchaseDetails({
           <section>
             <h2>Optional</h2>
             <NavigationAction aria-label="View saved supplier invoice" onClick={original}>
-              <span>Original supplier invoice{sourcePages ? ` · ${sourcePages} ${sourcePages === 1 ? "page" : "pages"}` : ""}</span><small>View saved photo</small>
+              <span>Original supplier invoice{sourcePages ? ` · ${sourcePages} ${sourcePages === 1 ? "page" : "pages"}` : ""}</span><small>{sourcePages ? "View saved photo" : "View saved original"}</small>
             </NavigationAction>
             <NavigationAction onClick={charges}><span>Discounts, charges &amp; GST</span><small>Edit only when needed</small></NavigationAction>
           </section>

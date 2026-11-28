@@ -2,7 +2,6 @@
 import dynamic from "next/dynamic";
 import { useState, type ReactNode } from "react";
 import { Button, DirectoryRecord, EditableActionField, EditableField, RecordIdentity, SearchInput, Sheet } from "../ui";
-import { ApprovedIcon } from "../ApprovedIcon";
 import { ProductionTask } from "./ProductionTask";
 import type { ProductionData } from "./useProduction";
 import type { Job, Stock, Material } from "@/lib/production/workspace";
@@ -20,6 +19,8 @@ type Props = {
   orders: ProductionOrder[];
   orderQuery: string;
   orderLoading: boolean;
+  orderError: string;
+  retryOrders: () => void;
   orderNext: number | null;
   setOrderQuery: (value: string) => void;
   moreOrders: () => void;
@@ -74,6 +75,7 @@ export function JobIssueSurface(props: Props) {
     [scanWorker, setScanWorker] = useState(false),
     [candidate, setCandidate] = useState(job.worker),
     [orderSheet, setOrderSheet] = useState(false),
+    [selectedOrders, setSelectedOrders] = useState<ProductionOrder[]>([]),
     [selectedStock, setSelectedStock] = useState<Stock | null>(null),
     [quantity, setQuantity] = useState(""),
     [planned, setPlanned] = useState(""),
@@ -129,6 +131,42 @@ export function JobIssueSurface(props: Props) {
     (String(selectedStock.metadata.physicalIdentityVersion) !== "1" ||
       Number(quantity) === 1),
   );
+  function openOrders() {
+    setSelectedOrders([]);
+    props.setOrderQuery("");
+    setOrderSheet(true);
+  }
+
+  const eligibleOrders = orders.filter(order =>
+    validProductionPlan(order, job.entity) && order.status === "planned" &&
+    !job.orderGroups?.some(group => group.orderId === order.id),
+  );
+  const query = props.orderQuery.trim().toLowerCase();
+  const visibleOrders = eligibleOrders.filter(order =>
+    [order.reference, order.name, order.customer?.name, order.sourceReference,
+      ...order.items.map(item => item.description),
+      ...(order.sourceAllocations || []).map(source => source.reference)]
+      .filter(Boolean).join(" ").toLowerCase().includes(query),
+  );
+
+  function addSelectedOrders() {
+    edit(current => {
+      current.orderGroups ||= [];
+      for (const selected of selectedOrders) {
+        const order = orders.find(row => row.id === selected.id) || selected;
+        if (!validProductionPlan(order, current.entity) || order.status !== "planned" ||
+            current.orderGroups.some(group => group.orderId === order.id)) continue;
+        current.orderGroups.push({
+          id: crypto.randomUUID(), orderId: order.id,
+          orderRevision: order.revision, snapshot: structuredClone(order),
+        });
+        current.process ||= order.workType;
+      }
+    });
+    setOrderSheet(false);
+    setMeta(false);
+  }
+
   function material(groupId: string, input?: Material) {
     setSelectedStock(
       input
@@ -179,7 +217,7 @@ export function JobIssueSurface(props: Props) {
         </>
       }
     >
-      {props.error ? <p role="alert">{props.error}</p> : null}
+      {!orderSheet && (props.error || props.orderError) ? <p role="alert">{props.error || props.orderError}</p> : null}
       {meta ? (
         <>
           <EditableField label="Issue name">
@@ -220,8 +258,8 @@ export function JobIssueSurface(props: Props) {
           label={`Edit issue details for ${workerLabel}`} disabled={disabled} onClick={() => setMeta(true)} />
       )}
       <ProductionSearchScan label="Find Production Order" placeholder="Find Production Order"
-        onOpen={() => setOrderSheet(true)} disabled={disabled} scanLabel="Scan Production Order"
-        onScan={() => { setOrderSheet(true); props.scanOrder(); }} />
+        onOpen={openOrders} disabled={disabled} scanLabel="Scan Production Order"
+        onScan={() => { openOrders(); props.scanOrder(); }} />
       {!job.orderGroups?.length && <p className="production-caption">Select an order and its source materials.</p>}
       {job.orderGroups?.map(group => {
         const instructions = group.snapshot.items.map(item => item.instructions.text).filter(Boolean);
@@ -273,84 +311,36 @@ export function JobIssueSurface(props: Props) {
         </ProductionTask>
       ) : null}
       {orderSheet && !props.scanner ? (
-        <Sheet
-          title="Select Production Order"
-          onClose={() => setOrderSheet(false)}
-        >
-          <div className="production-issue-sheet">
-            <div className="tf-approved-context-search">
-              <ApprovedIcon name="search" />
-              <input
-                aria-label="Find Production Order"
-                value={props.orderQuery}
-                onChange={(event) => props.setOrderQuery(event.target.value)}
-                placeholder="Find Production Order"
-              />
-            </div>
-            <div className="production-issue-options">
-              {orders
-                .filter(
-                  (order) =>
-                    validProductionPlan(order, job.entity) && order.status === "planned" &&
-                    !job.orderGroups?.some(
-                      (group) => group.orderId === order.id,
-                    ) &&
-                    `${order.name} ${order.reference} ${order.customer?.name || ""}`
-                      .toLowerCase()
-                      .includes(props.orderQuery.toLowerCase()),
-                )
-                .map((order) => (
-                  <button
-                    key={order.id}
-                    type="button"
-                    disabled={props.orderLoading}
-                    onClick={() => {
-                      edit((job) => {
-                        job.orderGroups!.push({
-                          id: crypto.randomUUID(),
-                          orderId: order.id,
-                          orderRevision: order.revision,
-                          snapshot: structuredClone(order),
-                        });
-                        job.process ||= order.workType;
-                      });
-                      setOrderSheet(false);
-                      setMeta(false);
-                    }}
-                  >
-                    {order.name || order.reference} · {order.reference}
-                    <small>
-                      {order.workType} ·{" "}
-                      {order.items
-                        .map(
-                          (item) =>
-                            `${item.description} ${item.quantity} ${item.unit}`,
-                        )
-                        .join(" / ")}
-                    </small>
-                  </button>
-                ))}
-              {props.orderLoading ? (
-                <p role="status">Finding Production Orders…</p>
-              ) : null}
-              {!props.orderLoading && !orders.length ? (
-                <p>No matching active Production Orders.</p>
-              ) : null}
-              {props.orderNext !== null ? (
-                <Button
-                  disabled={props.orderLoading}
-                  onClick={props.moreOrders}
-                >
-                  More Production Orders
-                </Button>
-              ) : null}
-            </div>
-            <p className="production-caption">
-              Only existing uncompleted plans can be issued. Adding a plan does
-              not hand over its stock.
-            </p>
-          </div>
-        </Sheet>
+        <ProductionTask title="Select Production Orders" context="Job Issue" node="2941:26876"
+          className="production-issue-picker" onBack={() => setOrderSheet(false)}
+          footer={<>
+            <Button variant="primary"
+              disabled={disabled || props.orderLoading || Boolean(props.orderError) || !selectedOrders.length}
+              onClick={addSelectedOrders}>Add selected orders</Button>
+            <Button onClick={() => setOrderSheet(false)}>Cancel</Button>
+          </>}>
+          <SearchInput value={props.orderQuery} onChange={props.setOrderQuery}
+            label="Find Production Order" placeholder="Search production order or item"
+            onScan={props.scanOrder} scanLabel="Scan Production Order" />
+          {visibleOrders.map(order => {
+            const checked = selectedOrders.some(row => row.id === order.id);
+            const sources = [...new Set([order.sourceReference, ...(order.sourceAllocations || []).map(row => row.reference)].filter(Boolean))];
+            const detail = [order.reference, sources.join(" / ") || "For stock",
+              sources.length ? order.workType : order.items.map(item => item.quantity + " " + item.unit).join(" / ")];
+            return <button type="button" key={order.id} className="tf-directory-row production-picker-row"
+              disabled={disabled || props.orderLoading || Boolean(props.orderError)} aria-pressed={checked}
+              onClick={() => setSelectedOrders(rows => rows.some(row => row.id === order.id)
+                ? rows.filter(row => row.id !== order.id) : [...rows, order])}>
+              <span className="tf-selection-circle" aria-hidden="true" data-selected={checked} />
+              <RecordIdentity name={order.name || order.reference} detail={detail.filter(Boolean).join(" · ")} />
+            </button>;
+          })}
+          {props.orderLoading && <p role="status">Finding Production Orders…</p>}
+          {props.orderError && <p role="alert">{props.orderError} <Button onClick={props.retryOrders}>Retry</Button></p>}
+          {!props.orderLoading && !props.orderError && !visibleOrders.length && <p>No matching active Production Orders.</p>}
+          {props.orderNext !== null && <Button disabled={props.orderLoading} onClick={props.moreOrders}>More Production Orders</Button>}
+          <p className="production-caption">Select one or more active orders for this karigar.</p>
+        </ProductionTask>
       ) : null}
       {picker && group && !props.scanner ? (
         <ProductionTask title="Add material" context={[group.snapshot.reference, group.snapshot.name].filter(Boolean).join(" · ")}

@@ -21,9 +21,11 @@ const today = () =>
 export function ItemTaxProfile({
   productId,
   more = false,
+  fact = false,
 }: {
   productId: string;
   more?: boolean;
+  fact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<Result>();
@@ -83,10 +85,13 @@ export function ItemTaxProfile({
     >
       <summary
         className={
-          more ? "more-menu-row" : "cursor-pointer text-sm font-semibold"
+          fact ? "more-fact more-fact-action" : more ? "more-menu-row" : "cursor-pointer text-sm font-semibold"
         }
       >
-        {more ? (
+        {fact ? <>
+          <span>Tax status</span>
+          <strong>{message ? "Unavailable" : !data ? "Checking…" : current?.status === "approved" ? "Approved" : "Needs review"}</strong>
+        </> : more ? (
           <>
             <span>
               <strong>Tax classification</strong>

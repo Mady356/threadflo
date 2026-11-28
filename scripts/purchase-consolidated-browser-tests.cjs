@@ -1529,6 +1529,7 @@ let browser;
     const row = {...reviewedPhoto.lines[index === 2 ? 1 : 0], id:randomUUID(), name:"Article "+code, supplierCode:code, qty, receivedQty:qty, rate};
     delete row.receiptPartitions;
     if (!index) row.photo="/visual-decomposition/kurta_front.png";
+    if (index === 1) { row.pid = randomUUID(); delete row.photo; delete row.photoUploadId; }
     return row;
   });
   const articleKey = `threadflo:draft:v1:bg-main:u-owner:${entity}:pe:${articleDraft.id}`;
