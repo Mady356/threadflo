@@ -82,7 +82,7 @@ const adapter: ResearchAdapter = {
 registerAdapter(adapter);
 
 try {
-  await migrate(owner);
+  await migrate(owner, { fixtureOnly: true });
   const alice = (await q("insert into research.researchers(external_user_id,display_name) values ('oauth-alice','SYNTHETIC Alice') returning id")).id;
   const bob = (await q("insert into research.researchers(external_user_id,display_name) values ('oauth-bob','SYNTHETIC Bob') returning id")).id;
   const tenant = (await q("insert into research.tenants(label,consent_reference,consent_recorded_at) values ('SYNTHETIC OAuth','SYNTHETIC-ONLY',now()) returning id")).id;
@@ -163,6 +163,10 @@ try {
     assert.equal(failed.status, "failed");
     assert.equal((await q("select external_account_id from research.connections where id=$1", [connected.id])).external_account_id, accountA);
     refreshedAccounts = [accountA];
+    const before = requests.length;
+    assert.equal((await opResult((await requestRefresh(web, alice, connected.id)).operation)).error_code, "authorization_required");
+    assert.equal(requests.length, before, "ambiguous rotation cannot be repeated");
+    assert.equal((await authorize([accountA], connected.id)).status, "succeeded");
   });
   await check("hours-long provider waits release the operation lease durably", async () => {
     rateLimitMs = 2 * 60 * 60 * 1000;
@@ -176,6 +180,7 @@ try {
     afterRefresh = async () => { await q("update research.connection_ops set lease_expires_at=now()-interval '1 second' where kind='refresh' and status='running'"); };
     const before = requests.length; const failed = await opResult((await requestRefresh(web, alice, connected.id)).operation);
     assert.equal(failed.error_code, "lease_lost"); assert.equal(requests.length, before + 1); afterRefresh = undefined;
+    assert.equal((await authorize([accountA], connected.id)).status, "succeeded");
   });
   await check("disconnect blocks every subsequent provider call during an in-flight operation", async () => {
     afterRefresh = async () => { await disconnect(web, alice, connected.id); };

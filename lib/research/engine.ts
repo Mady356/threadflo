@@ -10,6 +10,7 @@ import { canonicalJson, sha256 } from "./json";
 import { persistRecords } from "./records";
 import { getAdapter } from "./registry";
 import { audit } from "./audit";
+import { refreshUnderReservation } from "./refresh";
 import type { LocalConnectorResolver } from "./local-connectors";
 
 /** Host-requested interruption after an atomic checkpoint; subsequent retry resumes that checkpoint. */
@@ -168,14 +169,14 @@ export async function drain(opts: WorkerOptions & { concurrency?: number; maxRun
 
 async function processRun(opts: WorkerOptions, runId: string, actor: string, token: string): Promise<RunStatus> {
   const sleep = opts.sleep ?? realSleep;
-  const W = (fn: (tx: Tx) => Promise<any>) => withActor(opts.db, actor, fn, "research_worker");
+  const W = <T>(fn: (tx: Tx) => Promise<T>) => withActor(opts.db, actor, fn, "research_worker");
   const loaded = await W(async (tx) => {
     const run = (await tx.query("select * from research.import_runs where id = $1", [runId])).rows[0];
-    const conn = run && (await tx.query("select id, tenant_id, provider, external_account_id, status, account_host, credential_epoch from research.connections where id = $1", [run.connection_id])).rows[0];
+    const conn = run && (await tx.query("select id, tenant_id, provider, external_account_id, status, account_host, credential_epoch, credential_revision from research.connections where id = $1", [run.connection_id])).rows[0];
     const ds = run && (await tx.query("select * from research.datasets where id = $1", [run.dataset_id])).rows[0];
     let secret: string | null = null;
     if (conn?.status === "active") {
-      await assertLiveRecorded(tx, getAdapter(conn.provider).manifest);
+      await assertLiveRecorded(tx, getAdapter(conn.provider).manifest, conn.tenant_id, !!opts.transport);
       // Released only to this run's lease holder, under the requester's current import grant.
       secret = (await tx.query("select research.run_secret($1, $2) as s", [runId, token])).rows[0].s;
     }
@@ -213,9 +214,12 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
   }
   const assertCurrent = async () => {
     if (opts.signal?.aborted) throw new Stopped();
-    const live = await W(async (tx) => (await tx.query(
+    const live = await W(async (tx) => {
+      await assertLiveRecorded(tx, m, conn.tenant_id, !!opts.transport);
+      return (await tx.query(
       `select r.cancel_requested, c.status, c.credential_epoch from research.import_runs r join research.connections c on c.id = r.connection_id
-        where r.id = $1 and r.lease_token = $2 and r.status = 'running' and r.lease_expires_at > now()`, [runId, token])).rows[0]);
+        where r.id = $1 and r.lease_token = $2 and r.status = 'running' and r.lease_expires_at > now()`, [runId, token])).rows[0];
+    });
     if (!live || live.cancel_requested || live.status !== "active" || live.credential_epoch !== conn.credential_epoch) {
       if (live) await finishOwner(opts.db, runId, token, !live.cancel_requested && live.status === "authorization_required" ? "authorization_required" : "cancelled", live.cancel_requested ? "cancelled by researcher" : `connection ${live.status}`, { code: live.cancel_requested ? "cancelled" : "connection_inactive" });
       throw new LostLease();
@@ -258,17 +262,22 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
       } catch (e) {
         if (e instanceof AuthorizationRequired && adapter.refreshCredentials && !refreshed) {
           refreshed = true;
-          const next = await adapter.refreshCredentials(ctx());
-          credentials = next.credentials;
-          const identity = await adapter.validate(ctx());
-          if (identity.externalAccountId !== conn.external_account_id || (m.connectionHost && identity.accountHost !== conn.account_host))
-            throw new AuthorizationRequired("Refreshed credentials do not confirm the connected account");
-          if ((m.auth.forbiddenPermissions ?? []).some((permission) => identity.grantedPermissions.includes(permission)))
-            throw new AuthorizationRequired("Refreshed credentials exceed the permitted read scope");
-          // Never re-store credentials for a connection that was disconnected meanwhile.
-          const stored = await W((tx) => tx.query("update research.connections set credential_ciphertext = $2, credential_expires_at = $3, updated_at = now() where id = $1 and status = 'active' and credential_epoch = $4",
-            [conn.id, seal(credentials, connectionBinding(conn), workerPublicKey(keys)), next.expiresAt ?? null, conn.credential_epoch]));
-          if (!stored.rowCount) throw new AuthorizationRequired("connection is no longer active");
+          const renew = adapter.refreshCredentials;
+          const result = await refreshUnderReservation(opts.db, W, conn, { kind: "run", id: runId, lease: token }, credentials, () => renew(ctx()), async replacement => {
+            const identity = await adapter.validate({ ...ctx(), credentials: replacement });
+            if (identity.externalAccountId !== conn.external_account_id || (m.connectionHost && identity.accountHost !== conn.account_host))
+              throw new AuthorizationRequired("Refreshed credentials do not confirm the connected account");
+            if ((m.auth.forbiddenPermissions ?? []).some((permission) => identity.grantedPermissions.includes(permission)))
+              throw new AuthorizationRequired("Refreshed credentials exceed the permitted read scope");
+          }, next => seal(next, connectionBinding(conn), workerPublicKey(keys)), !!opts.transport).catch(error => {
+            if (error instanceof RateLimited) throw new DeferredRetry(error.retryAfterMs, attempt + 1, "rate_limit");
+            throw error;
+          });
+          if (result) credentials = result.credentials;
+          else {
+            const latest = await W(async tx => (await tx.query("select research.run_secret($1,$2) as secret", [runId, token])).rows[0].secret);
+            credentials = open(latest, connectionBinding(conn), keys);
+          }
           continue;
         }
         const retryable = e instanceof RateLimited || e instanceof TransientProviderError;
@@ -288,7 +297,7 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
   let cursor = run.pending_cursor ?? cps.at(-1)?.cursor_out ?? null;
   let pageNo: number | null = cps.at(-1)?.page_number ?? null;
   const seen = new Set<string>(cps.map((c: any) => c.cursor_hash));
-  if (seq > 0 && cursor === null) return finalize(opts.db, actor, runId, token, { issues: [] });
+  if (seq > 0 && cursor === null) return finalize(opts, actor, runId, token, { issues: [] });
   const issues: Issue[] = [];
   let lastPage: PageResult | null = null;
 
@@ -296,7 +305,7 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
     if (run.mode === "single") {
       const rec = await call(() => adapter.fetchRecord!(ctx(), ds.dataset_key, params.externalId));
       await commitPage(opts, actor, runId, token, conn, ds, seq, null, null, rec ? [rec] : [], { records: rec ? [rec] : [], nextCursor: null }, rec ? [] : [{ code: "record_not_found", detail: params.externalId }]);
-      return finalize(opts.db, actor, runId, token, { issues: rec ? [] : [{ code: "record_not_found" }] });
+      return finalize(opts, actor, runId, token, { issues: rec ? [] : [{ code: "record_not_found" }] });
     }
     for (;;) {
       if (opts.signal?.aborted) throw new Stopped();
@@ -317,7 +326,7 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
       if (page.nextCursor === null || pageIssues.some((i) => i.code === "repeated_cursor")) break;
       cursor = page.nextCursor;
     }
-    return finalize(opts.db, actor, runId, token, { issues, syncToken: lastPage?.syncToken });
+    return finalize(opts, actor, runId, token, { issues, syncToken: lastPage?.syncToken });
   } catch (e) {
     if (e instanceof Stopped || e instanceof LostLease) throw e;
     if (e instanceof DeferredRetry) {
@@ -382,12 +391,14 @@ function validatePage(page: PageResult, kind: string, prevPage: number | null, p
 
 async function commitPage(opts: WorkerOptions, actor: string, runId: string, token: string, conn: any, ds: any, seq: number, cursorIn: unknown, cursorOut: unknown, records: SourceRecordInput[], page: PageResult, issues: Issue[], cursorHash = "END") {
   await withActor(opts.db, actor, async (tx) => {
+    await assertLiveRecorded(tx, getAdapter(conn.provider).manifest, conn.tenant_id, !!opts.transport);
     // Fence: lease still ours, run not cancelled, connection still active. All in the same transaction as the data.
     const fence = (await tx.query(
       `update research.import_runs r set lease_expires_at = now() + make_interval(secs => $3), heartbeat_at = now()
-        where r.id = $1 and r.lease_token = $2 and r.status = 'running'
-          and exists (select 1 from research.connections c where c.id = r.connection_id and c.status = 'active')
-        returning r.cancel_requested`, [runId, token, opts.leaseSeconds ?? 60])).rows[0];
+        where r.id = $1 and r.lease_token = $2 and r.status = 'running' and r.lease_expires_at > clock_timestamp()
+          and research.can(r.tenant_id, 'import')
+          and exists (select 1 from research.connections c where c.id = r.connection_id and c.status = 'active' and c.credential_epoch=$4)
+        returning r.cancel_requested`, [runId, token, opts.leaseSeconds ?? 60, conn.credential_epoch])).rows[0];
     if (!fence) throw new LostLease();
     if (fence.cancel_requested) throw new LostLease();
     const res = await persistRecords(tx, { tenantId: conn.tenant_id, connectionId: conn.id, datasetId: ds.id, runId, apiVersion: page.apiVersion }, records);
@@ -420,10 +431,13 @@ async function commitPage(opts: WorkerOptions, actor: string, runId: string, tok
   });
 }
 
-async function finalize(db: Db, actor: string, runId: string, token: string, input: { issues: Issue[]; syncToken?: string }): Promise<RunStatus> {
-  return withActor(db, actor, async (tx) => {
-    const run = (await tx.query("select * from research.import_runs where id = $1 and lease_token = $2 and status = 'running'", [runId, token])).rows[0];
+async function finalize(opts: WorkerOptions, actor: string, runId: string, token: string, input: { issues: Issue[]; syncToken?: string }): Promise<RunStatus> {
+  return withActor(opts.db, actor, async (tx) => {
+    const run = (await tx.query("select * from research.import_runs where id = $1 and lease_token = $2 and status = 'running' and lease_expires_at > clock_timestamp() and not cancel_requested and research.can(tenant_id,'import') for update", [runId, token])).rows[0];
     if (!run) throw new LostLease();
+    const connection = (await tx.query("select provider from research.connections where id=$1 and status='active'", [run.connection_id])).rows[0];
+    if (!connection) throw new LostLease();
+    await assertLiveRecorded(tx, getAdapter(connection.provider).manifest, run.tenant_id, !!opts.transport);
     const syncToken = input.syncToken ?? run.params?.checkpoint_sync_token;
     validateSyncToken(syncToken);
     const distinct = Number((await tx.query("select count(distinct record_id) as n from research.record_observations where run_id = $1", [runId])).rows[0].n);

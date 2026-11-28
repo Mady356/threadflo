@@ -37,7 +37,7 @@ try {
     const dbName = `bench_${n}`;
     const db = createResearchPool(`postgresql://postgres@127.0.0.1:${cluster.port}/${dbName}`, 10);
     await (await cluster.connect(dbName)).end();
-    await migrate(db);
+    await migrate(db, { fixtureOnly: true });
     const actor = (await db.query(`insert into research.researchers(external_user_id, display_name) values ('bench','bench') returning id`)).rows[0].id;
     const tenant = (await db.query(`insert into research.tenants(label, consent_reference, consent_recorded_at) values ('Synthetic bench','SYNTHETIC',now()) returning id`)).rows[0].id;
     await db.query(`insert into research.grants(researcher_id, tenant_id, scopes, granted_by, reason) values ($1,$2,'{read,import,manage}','bench','bench')`, [actor, tenant]);

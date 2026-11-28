@@ -84,7 +84,7 @@ const web = createResearchPool(url("research_web"));
 const worker = createResearchPool(url("research_collector"));
 const one = async (sql: string, params: unknown[] = []) => (await owner.query(sql, params)).rows[0];
 try {
-  await migrate(owner);
+  await migrate(owner, { fixtureOnly: true });
   await assertLoginRole(web, "web");
   await assertLoginRole(worker, "worker");
   const actor = (await one("insert into research.researchers(external_user_id,display_name) values ('synthetic-hardening','SYNTHETIC hardening researcher') returning id")).id;

@@ -7,6 +7,7 @@ import {
 import { createGuardedHttp, MAX_DOCUMENT_BYTES, pinnedHttpsTransport, validateConnectionHost, type Transport } from "./http";
 import { getAdapter } from "./registry";
 import { audit } from "./audit";
+import { refreshUnderReservation } from "./refresh";
 import { sha256 } from "./json";
 import { assertLiveRecorded } from "./gate";
 import { accountSelectionBinding, connectionBinding, envelopeKeyId, oauthBinding, open, operationBinding, seal, workerKeys, workerPublicKey } from "./sealing";
@@ -175,7 +176,7 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
   const m = adapter.manifest;
   const sec = await W(async (tx) => {
     // Revocation only removes access, so it is attempted even if live access was withdrawn since; the transport gate still applies.
-    if (op.kind !== "revoke") await assertLiveRecorded(tx, m);
+    if (op.kind !== "revoke") await assertLiveRecorded(tx, m, op.tenant_id, !!opts.transport);
     return (await tx.query("select * from research.op_secret($1, $2)", [op.id, op.lease_token])).rows[0];
   }).catch((e) => {
     if (e instanceof ResearchError) throw e;
@@ -186,7 +187,7 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
   const conn = sec.connection;
   const assertCurrent = () => W(async tx => {
     if (op.kind !== "revoke") {
-      await assertLiveRecorded(tx, m);
+      await assertLiveRecorded(tx, m, op.tenant_id, !!opts.transport);
       if (conn && !(await tx.query("select 1 from research.connections where id=$1 and tenant_id=$2 and provider=$3 and status='active' and credential_epoch=$4", [conn.id, op.tenant_id, op.provider, conn.credential_epoch])).rowCount) throw inactive(op.kind === "refresh" ? "connection is no longer active; refreshed credentials were discarded" : undefined);
     }
   });
@@ -362,15 +363,15 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
     }
     case "refresh": {
       if (!adapter.refreshCredentials) throw new ResearchError("this adapter does not refresh credentials", "unsupported", 422);
-      const next = await adapter.refreshCredentials(await storedContext());
-      const identity = await adapter.validate(ctxFor(adapter, transport, next.credentials, connCtx(conn), await localFor(next.credentials)));
-      checkIdentity(adapter, identity, conn.account_host ?? null);
-      if (identity.externalAccountId !== conn.external_account_id) throw new AuthorizationRequired("Refreshed credentials belong to a different provider account");
-      // Written only while the connection is still active in the same credential epoch: a refresh never revives a disconnected connection.
-      const u = await W((tx) => tx.query("update research.connections set credential_ciphertext = $2, credential_expires_at = $3, updated_at = now() where id = $1 and status = 'active' and credential_epoch = $4",
-        [conn.id, seal(next.credentials, connectionBinding(conn), workerPublicKey(keys)), next.expiresAt ?? null, conn.credential_epoch]));
-      if (!u.rowCount) throw inactive("connection is no longer active; refreshed credentials were discarded");
-      return { refreshed: true, expiresAt: next.expiresAt ?? null };
+      const renew = adapter.refreshCredentials;
+      const previous = stored();
+      const renewed = await refreshUnderReservation(opts.db, W, conn, { kind: "operation", id: op.id, lease: op.lease_token }, previous,
+        async () => renew(ctxFor(adapter, transport, previous, connCtx(conn), await localFor(previous))), async replacement => {
+        const identity = await adapter.validate(ctxFor(adapter, transport, replacement, connCtx(conn), await localFor(replacement)));
+        checkIdentity(adapter, identity, conn.account_host ?? null);
+        if (identity.externalAccountId !== conn.external_account_id) throw new AuthorizationRequired("Refreshed credentials belong to a different provider account");
+      }, next => seal(next, connectionBinding(conn), workerPublicKey(keys)), !!opts.transport);
+      return renewed ? { refreshed: true, expiresAt: renewed.expiresAt ?? null } : { refreshed: true, reused: true };
     }
     case "revoke": {
       let outcome: "revoked" | "not_supported" | "failed" = "not_supported";

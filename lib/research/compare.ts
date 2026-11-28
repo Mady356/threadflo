@@ -1,7 +1,7 @@
 import { withActor, type Db, type Tx } from "./db";
 import { AccessDenied, ResearchError } from "./contract";
 import { canonicalJson, getPath, RawNumber } from "./json";
-import { isSensitiveValue, pathIsSensitive, redactValue, type IdentifierSemantics } from "./sensitive";
+import { isSensitiveValue, isMaskedValue, pathIsSensitive, redactValue, type IdentifierSemantics } from "./sensitive";
 export { pathIsSensitive };
 import { getAdapter } from "./registry";
 import { audit } from "./audit";
@@ -32,6 +32,7 @@ const MAX_RESULT_ROWS = 20_000;
 const PATH = /^[A-Za-z0-9_$\-]+(\[\]|\[[A-Za-z0-9_]+=[^\].]{1,80}\])?(\.[A-Za-z0-9_$\-]+(\[\]|\[[A-Za-z0-9_]+=[^\].]{1,80}\])?)*$/;
 
 function scalarText(v: unknown): string | null {
+  if (isMaskedValue(v)) return null;
   if (v === null || v === undefined) return null;
   if (v instanceof RawNumber) return v.source;
   if (typeof v === "object") return canonicalJson(v);
@@ -95,18 +96,21 @@ export async function runComparison(db: Db, actor: string, config: CompareConfig
     const load = async (side: CompareSide, ds: any) => {
       const index = new Map<string, string[]>();
       const versionOf = new Map<string, string>();
+      const observationOf = new Map<string, string | null>();
       const missing: string[] = [];
       const payloads = new Map<string, unknown>();
       let sensitiveKeys = false;
       let after = "00000000-0000-0000-0000-000000000000";
       for (;;) {
         const rows = (await tx.query(basis === "current"
-          ? `select r.id, v.id as vid, v.payload from research.source_records r join research.record_versions v on v.id = r.current_version_id
+          ? `select r.id, v.id as vid,
+               (select o.id::text from research.record_observations o where o.record_id=r.id and o.version_id=v.id order by o.observed_at desc,o.id desc limit 1) as oid,
+               research.version_data(v.id,'payload',$3) as payload from research.source_records r join research.record_versions v on v.id = r.current_version_id
               where r.dataset_id = $1 and r.id > $2 and r.source_state = 'present' order by r.id limit 2000`
-          : `select distinct on (r.id) r.id, v.id as vid, v.payload, v.source_state from research.record_observations o
+          : `select distinct on (r.id) r.id, v.id as vid, o.id::text as oid, research.version_data(v.id,'payload',$4) as payload, v.source_state from research.record_observations o
                join research.source_records r on r.id = o.record_id join research.record_versions v on v.id = o.version_id
-              where o.run_id = $3 and r.dataset_id = $1 and r.id > $2 order by r.id, v.version_no desc limit 2000`,
-          basis === "current" ? [side.datasetId, after] : [side.datasetId, after, ds.last_complete_run_id])).rows;
+              where o.run_id = $3 and r.dataset_id = $1 and r.id > $2 order by r.id, v.version_no desc,o.observed_at desc,o.id desc limit 2000`,
+          basis === "current" ? [side.datasetId, after, canSensitive] : [side.datasetId, after, ds.last_complete_run_id, canSensitive])).rows;
         if (!rows.length) break;
         for (const row of rows) {
           after = row.id;
@@ -118,10 +122,11 @@ export async function runComparison(db: Db, actor: string, config: CompareConfig
           if (rawKeys.some((key) => isSensitiveValue(key, side.keyPath, identifiersFor(ds.provider)))) sensitiveKeys = true;
           for (const k of keys) (index.get(k) ?? index.set(k, []).get(k)!).push(row.id);
           versionOf.set(row.id, row.vid);
+          observationOf.set(row.id, row.oid);
           if (config.fields?.length) payloads.set(row.id, row.payload);
         }
       }
-      return { index, missing, payloads, versionOf, sensitiveKeys };
+      return { index, missing, payloads, versionOf, observationOf, sensitiveKeys };
     };
     return { L, R, sensitivity, canSensitive, left: await load(config.left, L), right: await load(config.right, R), snapshotAt: new Date().toISOString() };
   }, "research_app", "repeatable read");
@@ -179,10 +184,10 @@ export async function runComparison(db: Db, actor: string, config: CompareConfig
       [L.tenant_id, L.id, R.id, JSON.stringify({ ...config, basis }), JSON.stringify(marker(L)), JSON.stringify(marker(R)), JSON.stringify(summary), Date.now() - started, actor])).rows[0];
     const kept = rows.slice(0, MAX_RESULT_ROWS);
     for (let i = 0; i < kept.length; i += 2000) {
-      const chunk = kept.slice(i, i + 2000).map((r, j) => ({ seq: i + j + 1, category: r.category, match_key: r.key, l: r.l, r: r.r, lv: r.l.map((id) => left.versionOf.get(id)), rv: r.r.map((id) => right.versionOf.get(id)), d: r.disc }));
+      const chunk = kept.slice(i, i + 2000).map((r, j) => ({ seq: i + j + 1, category: r.category, match_key: r.key, l: r.l, r: r.r, lv: r.l.map((id) => left.versionOf.get(id)), rv: r.r.map((id) => right.versionOf.get(id)), lo: r.l.map((id) => left.observationOf.get(id) ?? null), ro: r.r.map((id) => right.observationOf.get(id) ?? null), d: r.disc }));
       await tx.query(
-        `insert into research.comparison_results(comparison_id, tenant_id, seq, category, match_key, left_record_ids, right_record_ids, left_version_ids, right_version_ids, discrepancies)
-         select $1, $2, x.seq, x.category, x.match_key, x.l, x.r, x.lv, x.rv, x.d from jsonb_to_recordset($3::jsonb) as x(seq int, category text, match_key text, l uuid[], r uuid[], lv uuid[], rv uuid[], d jsonb)`,
+        `insert into research.comparison_results(comparison_id, tenant_id, seq, category, match_key, left_record_ids, right_record_ids, left_version_ids, right_version_ids, left_observation_ids, right_observation_ids, discrepancies)
+         select $1, $2, x.seq, x.category, x.match_key, x.l, x.r, x.lv, x.rv, x.lo, x.ro, x.d from jsonb_to_recordset($3::jsonb) as x(seq int, category text, match_key text, l uuid[], r uuid[], lv uuid[], rv uuid[], lo bigint[], ro bigint[], d jsonb)`,
         [cmp.id, L.tenant_id, JSON.stringify(chunk)]);
     }
     await audit(tx, actor, L.tenant_id, "comparison_run", cmp.id, { left: L.dataset_key, right: R.dataset_key, basis });
