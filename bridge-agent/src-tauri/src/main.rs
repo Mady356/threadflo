@@ -11,6 +11,7 @@ mod cloud;
 mod config;
 mod engine;
 mod erp;
+mod research_tally;
 mod logs;
 mod model;
 mod printers;

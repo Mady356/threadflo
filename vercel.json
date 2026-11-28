@@ -16,7 +16,8 @@
       "codex/integration-research-foundation": false,
       "codex/research-foundation-hardening": false,
       "codex/research-tally-zoho": false,
-      "codex/research-meta-ads": false
+      "codex/research-meta-ads": false,
+      "codex/tally-bridge-transport-review": false
     }
   }
 }

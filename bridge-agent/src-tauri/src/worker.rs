@@ -281,6 +281,10 @@ impl Agent {
             spawn(async move { a.poll_loop().await });
             let a = me.clone();
             spawn(async move { a.sync_loop().await });
+            if std::env::var("THREADFLO_BRIDGE_TALLY_RESEARCH").as_deref() == Ok("1") {
+                let a = me.clone();
+                spawn(async move { a.tally_research_loop().await });
+            }
             let a = me.clone();
             spawn(async move { a.outbox_loop().await });
         });
@@ -661,6 +665,39 @@ impl Agent {
             self.in_flight.lock().unwrap_or_else(|p| p.into_inner()).insert(id.clone());
             self.run_sync(job).await;
             self.in_flight.lock().unwrap_or_else(|p| p.into_inner()).remove(&id);
+        }
+    }
+
+    // Cloud leases recover reads after restart without using the operational journal.
+    async fn tally_research_loop(self: Arc<Self>) {
+        use crate::research_tally;
+        use base64::{engine::general_purpose::STANDARD, Engine};
+        use serde_json::{json, Value};
+        loop {
+            tokio::time::sleep(Duration::from_secs(3)).await;
+            if !self.cloud.has_credentials().await { continue; }
+            let Ok(response) = self.cloud.tally_research::<_, research_tally::Poll>(&json!({"action": "poll"})).await else {
+                tokio::time::sleep(Duration::from_secs(12)).await;
+                continue;
+            };
+            let Some(claim) = response.task else { continue };
+            let request = |action: &str| json!({"action": action, "jobId": claim.job_id, "lease": claim.lease});
+            let Ok(export) = self.cloud.tally_research::<_, research_tally::Export>(&request("prepare")).await else { continue };
+            let Some(result) = research_tally::execute(&export, &self.cfg(), || async {
+                self.cloud.tally_research::<_, Value>(&request("authorize")).await.ok()
+                    .and_then(|row| row.get("ok").and_then(Value::as_bool)).unwrap_or(false)
+            }).await else { continue };
+            let mut body = request("complete");
+            match result {
+                Ok(xml) => body["encodedXml"] = json!(STANDARD.encode(xml)),
+                Err(code) => body["errorCode"] = json!(code),
+            }
+            for _ in 0..2 {
+                match self.cloud.tally_research::<_, Value>(&body).await {
+                    Ok(_) | Err(CloudError::Rejected { .. } | CloudError::Revoked | CloudError::Unauthorized) => break,
+                    Err(CloudError::Offline(_)) => tokio::time::sleep(Duration::from_secs(1)).await,
+                }
+            }
         }
     }
 

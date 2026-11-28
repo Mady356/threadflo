@@ -19,6 +19,7 @@ import {
 import type { JsonValue } from "../json";
 
 const READ = "tally.read_collection", SUMMARY = "tally.read_summary", INFO = "tally.company_info";
+class TallySourceChanged extends Error {}
 const SCOPE_ERRORS = /^(scope_mismatch|company_mismatch|tally_company_mismatch)/;
 
 type Flat = { key: string; label: string; objectType: string; note?: string; sensitive?: string[] };
@@ -83,6 +84,7 @@ async function poll(ctx: AdapterContext, task: string): Promise<{ result: any } 
   if (s.state === "done") return { result: s.result };
   const err = s.error ?? "failed";
   if (SCOPE_ERRORS.test(err)) throw new AuthorizationRequired(`Tally identity check failed: ${err}`);
+  if (err.startsWith("source_changed")) throw new TallySourceChanged("Tally company could not be verified after the read");
   if (err.startsWith("oversized")) return "oversized";
   if (/^(malformed|invalid_reply)/.test(err)) throw new InvalidProviderResponse(`Tally reply rejected: ${err}`);
   throw new TransientProviderError(`Bridge task failed: ${err}`);
@@ -237,9 +239,14 @@ export const tallyResearch: ResearchAdapter = {
 
   async fetchPage(ctx, req) {
     if (req.mode !== "full") throw new InvalidProviderResponse("Tally research reads are full scans only");
-    if (req.dataset in PARENTED) return parentedPage(ctx, req, req.dataset as keyof typeof PARENTED);
-    const f = FLAT.find((x) => x.key === req.dataset);
-    if (!f) throw new InvalidProviderResponse(`unknown Tally dataset ${req.dataset}`);
-    return flatPage(ctx, req, f);
+    try {
+      if (Object.hasOwn(PARENTED, req.dataset)) return await parentedPage(ctx, req, req.dataset as keyof typeof PARENTED);
+      const dataset = FLAT.find((entry) => entry.key === req.dataset);
+      if (!dataset) throw new InvalidProviderResponse(`unknown Tally dataset ${req.dataset}`);
+      return await flatPage(ctx, req, dataset);
+    } catch (error) {
+      if (!(error instanceof TallySourceChanged)) throw error;
+      return { records: [], nextCursor: null, sourceChanged: { reason: error.message } };
+    }
   },
 };
