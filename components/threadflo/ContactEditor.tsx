@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
 import { useOSStore } from "@/lib/os-store";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
@@ -10,8 +10,29 @@ import {
   validateContactGst,
   type ContactGstStatus,
 } from "@/lib/threadflo/contact-gst";
-import { Button, Sheet } from "./ui";
+import {
+  Button,
+  EditableActionField,
+  EditableField,
+  IconButton,
+  Sheet,
+} from "./ui";
 import { ProductionFlow } from "./production/ProductionFlow";
+function ContactLabel({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <label>
+      {label}
+      {children}
+    </label>
+  );
+}
+
 type Form = {
   id: string;
   operationId: string;
@@ -148,6 +169,7 @@ export function ContactEditor({
     };
   }, [cache, entity, party]);
   function patch(value: Partial<Form>) {
+    setError("");
     setForm((old) => ({ ...old, ...value }));
     if (
       (value.name !== undefined && value.name !== form.name) ||
@@ -263,18 +285,20 @@ export function ContactEditor({
         : "";
   const canRetainGstin = Boolean(
     party &&
-      gstBaseline.status === "Registered" &&
-      !validateContactGst("Registered", gstBaseline.gstin, gstBaseline.state),
+    gstBaseline.status === "Registered" &&
+    !validateContactGst("Registered", gstBaseline.gstin, gstBaseline.state),
   );
+  const editSupplier = supplier && Boolean(party);
+  const ContactField = supplier ? EditableField : ContactLabel;
   const noteInput = party ? (
-    <label>
-      Contact note (optional)
+    <ContactField label="Contact note (optional)">
       <input
         maxLength={2000}
+        placeholder={editSupplier ? "Add a note" : undefined}
         value={form.note}
         onChange={(event) => patch({ note: event.target.value })}
       />
-    </label>
+    </ContactField>
   ) : null;
   return (
     <ProductionFlow
@@ -301,14 +325,19 @@ export function ContactEditor({
             : `${party ? "Edit" : "New"} ${label}`}
         </h1>
       </header>
-      <div className="wf-master-body wf-master-form">
+      <div
+        className={`wf-master-body wf-master-form${editSupplier ? " more-supplier-editor" : supplier ? " more-supplier-editor more-supplier-create" : ""}`}
+      >
         <fieldset
           hidden={matching}
           disabled={busy || duplicateBusy || Boolean(pending) || !ready}
         >
           <div className="more-contact-name">
-            <label>
-              {supplier ? "Business name *" : worker ? "Worker name *" : "Name"}
+            <ContactField
+              label={
+                supplier ? "Business name *" : worker ? "Worker name *" : "Name"
+              }
+            >
               <input
                 maxLength={150}
                 value={form.name}
@@ -318,26 +347,36 @@ export function ContactEditor({
                 onBlur={() => setNameTouched(true)}
                 onChange={(event) => patch({ name: event.target.value })}
               />
-            </label>
+            </ContactField>
+            {supplier && !party && form.name && (
+              <IconButton
+                icon="return-close"
+                surface="inset"
+                label="Clear business name"
+                onClick={() => {
+                  patch({ name: "" });
+                  setNameTouched(true);
+                }}
+              />
+            )}
             {nameIssue ? (
               <p id={nameErrorId} className="more-inline-validation">
                 {nameIssue}
               </p>
             ) : null}
           </div>
-          <label>
-            Phone (optional)
+          <ContactField label={supplier ? "Phone" : "Phone (optional)"}>
             <input
               type="tel"
+              aria-label={supplier && !party ? "Phone (optional)" : undefined}
               maxLength={40}
               value={form.phone}
               onChange={(event) => patch({ phone: event.target.value })}
             />
-          </label>
+          </ContactField>
           {supplier ? (
             <>
-              <label>
-                State
+              <ContactField label="State">
                 <select
                   aria-label="State"
                   value={form.state}
@@ -350,27 +389,39 @@ export function ContactEditor({
                     </option>
                   ))}
                 </select>
-              </label>
+              </ContactField>
               {noteInput}
-              <button
-                className="more-menu-row more-gst-choice"
-                type="button"
-                aria-label="GST status"
-                onClick={() => setGstChoice(true)}
-              >
-                <span>
-                  <strong>GST registration (optional)</strong>
-                  <small>{form.gstStatus}</small>
-                </span>
-                <span aria-hidden="true">›</span>
-              </button>
+              {editSupplier ? (
+                <EditableActionField
+                  label="GST registration"
+                  value={form.gstStatus}
+                  aria-label="GST status"
+                  onClick={() => setGstChoice(true)}
+                />
+              ) : (
+                <button
+                  className="more-menu-row more-gst-choice"
+                  type="button"
+                  aria-label="GST status"
+                  onClick={() => setGstChoice(true)}
+                >
+                  <span>
+                    <strong>GST registration (optional)</strong>
+                    <small>{form.gstStatus}</small>
+                  </span>
+                  <span aria-hidden="true">›</span>
+                </button>
+              )}
               {form.gstStatus === "Registered" ? (
                 <>
                   {canRetainGstin ? (
                     <small>Current GSTIN: {gstBaseline.gstin}</small>
                   ) : null}
-                  <label>
-                    {canRetainGstin ? "Replace GSTIN (optional)" : "GSTIN *"}
+                  <ContactField
+                    label={
+                      canRetainGstin ? "Replace GSTIN (optional)" : "GSTIN *"
+                    }
+                  >
                     <input
                       maxLength={15}
                       placeholder={
@@ -393,7 +444,7 @@ export function ContactEditor({
                         });
                       }}
                     />
-                  </label>
+                  </ContactField>
                 </>
               ) : null}
               {form.gstStatus === "Registered" ? (
@@ -530,7 +581,7 @@ export function ContactEditor({
             </details>
           </section>
         ) : null}
-        {pending ? (
+        {pending && !busy ? (
           <p role="status">
             Save status not confirmed. Check the original request before
             editing.
@@ -569,7 +620,7 @@ export function ContactEditor({
       </footer>
       {gstChoice ? (
         <Sheet title="GST registration" onClose={() => setGstChoice(false)}>
-          <div className="more-contact-choice-sheet">
+          <div className="more-contact-choice-sheet more-gst-options">
             <p className="more-caption">
               Select the supplier’s known tax status
             </p>
@@ -579,6 +630,7 @@ export function ContactEditor({
                   className="more-menu-row"
                   type="button"
                   key={status}
+                  aria-pressed={form.gstStatus === status}
                   onClick={() => {
                     patch({
                       gstStatus: status,
@@ -600,7 +652,6 @@ export function ContactEditor({
                           : "No GSTIN"}
                     </small>
                   </span>
-                  <span aria-hidden="true">›</span>
                 </button>
               ),
             )}

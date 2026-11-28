@@ -63,6 +63,11 @@ const captures = [];
         },
       ],
     }));
+    // A Sales Order with more than one unplanned line opens the source selector.
+    pending[0].lines.push({
+      ...pending[0].lines[0], id: fixture.id(1702), name: "Navy lining",
+      code: "LINING", quantity: 1, instructions: "Separate lining work",
+    });
     let saved = null,
       postCount = 0,
       fail = false,
@@ -191,13 +196,7 @@ const captures = [];
       assert.equal(header.height, 76);
       assert.equal((await task.boundingBox()).width, page.viewportSize().width);
     }
-    await page.goto(`${base}/production?section=orders`);
-    await page
-      .getByRole("button", { name: "New Production Order", exact: true })
-      .click();
-    await page
-      .getByRole("button", { name: "From Sales Orders", exact: true })
-      .click();
+    await page.goto(`${base}/production?section=orders&sourceOrder=${pending[0].id}&entity=${fixture.entity}`);
     const task = page.getByRole("dialog", {
       name: "Select Sales Orders",
       exact: true,

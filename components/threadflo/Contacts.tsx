@@ -11,7 +11,14 @@ import { gstStates } from "@/lib/tax/states";
 import { safeMoreReturn } from "@/lib/threadflo/more-stock";
 import { MoreSurface } from "./MoreSurface";
 import { ContactEditor } from "./ContactEditor";
-import { Button, DirectoryRecord, NewAction, SearchInput, money } from "./ui";
+import {
+  Button,
+  DirectoryRecord,
+  IconButton,
+  NewAction,
+  SearchInput,
+  money,
+} from "./ui";
 const recordedCode = (party: ExternalParty) =>
   party.supplier_code || String(party.metadata?.supplier_code || "");
 const initials = (name: string) =>
@@ -92,33 +99,43 @@ function ScopedContacts({
       controller.abort();
     };
   }, [kind, entity, query, offset, attempt]);
+  function changeQuery(value: string) {
+    setQuery(value);
+    setRows([]);
+    setOffset(0);
+    setNext(null);
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set("q", value);
+    else url.searchParams.delete("q");
+    window.history.replaceState(
+      window.history.state,
+      "",
+      url.pathname + url.search,
+    );
+  }
   const context = `/more/${kind}${query ? `?${new URLSearchParams({ q: query })}` : ""}`;
   return (
     <MoreSurface
       title={kind === "suppliers" ? "Suppliers" : "Job workers"}
       node={kind === "suppliers" ? "2655:6811" : "2642:6365"}
-      action={
-        canWrite ? <NewAction onClick={() => setAdding(true)} /> : null
-      }
+      action={canWrite ? <NewAction onClick={() => setAdding(true)} /> : null}
     >
-      <SearchInput
-        value={query}
-        onChange={(value) => {
-          setQuery(value);
-          setRows([]);
-          setOffset(0);
-          setNext(null);
-          const url = new URL(window.location.href);
-          if (value) url.searchParams.set("q", value);
-          else url.searchParams.delete("q");
-          window.history.replaceState(
-            window.history.state,
-            "",
-            url.pathname + url.search,
-          );
-        }}
-        placeholder="Search name, phone or code"
-      />
+      <div className="more-contact-search">
+        <SearchInput
+          onChange={changeQuery}
+          value={query}
+
+          placeholder="Search name, phone or code"
+        />
+        {query && (
+          <IconButton
+            icon="return-close"
+            surface="inset"
+            label="Clear search"
+            onClick={() => changeQuery("")}
+          />
+        )}
+      </div>
       {loading ? <p role="status">Loading contacts…</p> : null}
       {error ? (
         <p role="alert">
@@ -501,7 +518,13 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
       ) : null}
       {party && !error ? (
         <>
-          <div className="more-identity">
+          <div
+            className={
+              supplier
+                ? "more-identity more-supplier-identity"
+                : "more-identity"
+            }
+          >
             <span className="wf-initials">{initials(party.name)}</span>
             <span>
               <h2>{party.name}</h2>
@@ -535,7 +558,14 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
           ) : null}
           {pane === "details" ? (
             <>
-              {fact("Phone", party.phone || "")}
+              {supplier
+                ? party.phone
+                  ? fact(
+                      "Phone",
+                      "•••• " + party.phone.replace(/\D/g, "").slice(-4),
+                    )
+                  : null
+                : fact("Phone", party.phone || "")}
               {!supplier && !customer
                 ? fact("Type", String(party.metadata?.workerType || ""))
                 : null}

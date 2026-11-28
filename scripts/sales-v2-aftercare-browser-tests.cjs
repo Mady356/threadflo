@@ -61,6 +61,9 @@ mkdirSync(out, { recursive: true });
       custody: {
         id: id(983),
         order_id: id(983),
+        business_id: store.businessGroup.id,
+        company_entity_id: entity,
+        service_line_id: id(988),
         customer_id: customer.id,
         location_id: location,
         garment: "Blue silk blouse",
@@ -210,6 +213,8 @@ mkdirSync(out, { recursive: true });
             custody: {
               id: b.id,
               order_id: b.id,
+              business_id: store.businessGroup.id,
+              company_entity_id: entity,
               service_line_id: b.request.serviceLineId,
               customer_id: b.request.customer,
               location_id: b.request.location,
@@ -567,25 +572,18 @@ mkdirSync(out, { recursive: true });
     await shot("service-issued-320");
     await page.setViewportSize({ width: 390, height: 844 });
     await page
-      .getByRole("link", { name: "Record garment handover", exact: true })
+      .getByRole("button", { name: "Record garment handover", exact: true })
       .click();
-    await expect(
-      page.getByRole("heading", { name: "Work ready", exact: true }),
-    ).toBeVisible();
+    const handover = page.getByRole("dialog", { name: "Confirm handover", exact: true });
+    await expect(handover).toContainText("1 customer-owned piece");
     assert.equal(
       custody.custody.stage,
       "ready",
       "Viewing the handover destination does not hand over",
     );
-    await page
-      .getByRole("button", { name: "Confirm customer handover", exact: true })
-      .click();
-    await page
-      .getByRole("dialog", { name: "Customer handover", exact: true })
-      .getByRole("button", { name: "Confirm handover", exact: true })
-      .click();
+    await handover.getByRole("button", { name: "Confirm handover", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Handed over", exact: true }),
+      page.getByRole("heading", { name: "Handed to customer", exact: true }),
     ).toBeVisible();
     assert.equal(
       writes.filter(

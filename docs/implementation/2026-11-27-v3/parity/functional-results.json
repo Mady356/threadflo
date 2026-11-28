@@ -895,9 +895,9 @@
   },
   {
     "suite": "sales-v2-order-invoice",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Local browser with fixture HTTP",
-    "detail": "The historical geometry assertion still expects a 74px header. The rendered progress register requires comparison against its own approved state."
+    "detail": "PASS I31 actual-route browser: 9 captures, native 390 geometry, loading/empty/unavailable/retry/malformed/returned/extra-items-credit/short-long/paging-race states, source/advance/fulfilment navigation, no writes or runtime errors. Browser console collected; only explicitly simulated resource failures allowed. Fictional HTTP is not DB evidence."
   },
   {
     "suite": "sales-v2-order-advance",
@@ -967,21 +967,21 @@
   },
   {
     "suite": "sales-v2-aftercare supplemental browser",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Rendered local browser",
-    "detail": "ExpectError: expect(locator).toBeVisible() failed"
+    "detail": "PASS Source reference-to-actual review, customer custody physical transitions, service-only checkout actual money entry/review and 320px overflow."
   },
   {
     "suite": "sales-v2-demand-planning supplemental browser",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Rendered local browser",
-    "detail": "locator.click: Timeout 30000ms exceeded."
+    "detail": "PASS native O25/O26/O27/O28/O30/O31 operational planning UI, partial/source-safe allocations, explicit confirmation, draft/recovery/role change and no unexpected browser errors."
   },
   {
     "suite": "sales-v2 supplemental browser",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Rendered local browser",
-    "detail": "ExpectError: expect(locator).toBeVisible() failed"
+    "detail": "PASS Sales V2 actual-route browser: nonblocking add, cart one/same/mixed quantities, exact-piece gate, retail checkout, tax fail-closed review, Sales Orders navigation, together/partial fulfilment and 320px overflow."
   },
   {
     "suite": "final-redesign supplemental browser",
@@ -997,9 +997,9 @@
   },
   {
     "suite": "retail-master supplemental browser",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Rendered local browser",
-    "detail": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    "detail": "PASS actual Item Master, shared choices and exact barcode correction UI (isolated API fixtures)."
   },
   {
     "suite": "retail-purchase supplemental browser",
@@ -1012,6 +1012,12 @@
     "result": "PASS",
     "scope": "Rendered local browser",
     "detail": "PASS mocked operational More → Customers → optional-phone create → interrupted save/refresh/original retry → shared edit → persisted detail → read-only account/source links → search/back; supplier account; fail"
+  },
+  {
+    "suite": "Supplier creation, tax and duplicate review",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS 18 authenticated supplier screens, search, required fields, GST transitions, persistent edits and duplicate resolution."
   },
   {
     "suite": "Item Master private extraction",

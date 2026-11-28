@@ -86,6 +86,16 @@ The reservation-conflict browser test rechecked the exact pieces, opened replace
 
 The Production amendment suite ran against a new database on the worktree-owned PostgreSQL server at port 55498. It applied 193 repository migrations, used the repository's `production-connected-seed.ts` fixture and exercised the local Production API at port 3220. The eight-screen browser journey exercised the standalone unissued-item editor and piece selector, including cancel, selection and deselection. It checked the saved metadata, lost-response recovery and explicit worker acceptance. Seven states have paired V3 frame exports and connected browser captures. Connected tests also checked refusal, return to the boutique, reissue, and a second return and reissue of the same permanent barcode. Set `THREADFLO_AMENDMENT_BASE` to the loopback application and `THREADFLO_AMENDMENT_QA_OUT` to a dedicated output directory when running those suites. The connected browser uses a fictional workspace bootstrap.
 
+## Supplier setup and Sales source navigation
+
+The supplier suite opens a new fictional business through local GoTrue and creates three example suppliers using the application API. Its signed-in owner then creates Riya Fabrics in the browser, edits GST registration, reloads the saved record, and opens the existing supplier from duplicate review. The 18 captures cover the actual database-backed states. The local directory assigns its own supplier codes and sorts them by name. The complete More browser suite also ran its 162-state fixture journey after these changes.
+
+```sh
+node scripts/integration/v3-supplier-states.cjs .threadflo-local/v3-auth/status.json .threadflo-local/supplier-evidence
+```
+
+The Sales regression opened both source invoices and their three linked advance events. It followed the current advance history, verified the zero unapplied balance, returned to the original progress screen and exercised invoice history pagination and recovery. The customer-property run followed the service invoice to explicit handover and checked the saved custody transition. The planning run entered through the Sales Order source and exercised per-line allocations, retained drafts and same-operation retry after a role change.
+
 ## Bridge and external capabilities
 
 PR #44 depends on the combined operational baseline from PR #43. Its two Bridge-specific commits were applied on the feature branch after dependency and migration inspection. Its 51 desktop states and More companion state are represented in the registry. Printer, scanner, credential and ERP states exercised through local adapters retain that provenance.

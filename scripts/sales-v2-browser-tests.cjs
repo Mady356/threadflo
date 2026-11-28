@@ -116,6 +116,7 @@ mkdirSync(out, { recursive: true });
       order,
       preference: "together",
       revision: 0,
+      hasMore: false,
       pieces: [0, 1, 2].map((n) => ({
         id: id(970 + n),
         product_id: store.products[0].id,
@@ -389,8 +390,9 @@ mkdirSync(out, { recursive: true });
     await shot("fulfilment-together-390");
     await page.getByRole("button", { name: /Deliver together/ }).click();
     await page
-      .getByRole("button", { name: "Allow partial delivery", exact: true })
+      .getByRole("radio", { name: /Allow partial delivery/ })
       .click();
+    await page.getByRole("button", { name: "Save · allow partial delivery", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Invoice 3 ready pieces", exact: true }),
     ).toBeVisible();

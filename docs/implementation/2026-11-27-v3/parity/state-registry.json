@@ -16,9 +16,8 @@
       "FAIL": 16
     },
     "More": {
-      "PARTIAL": 137,
-      "BLOCKED": 65,
-      "FAIL": 1
+      "PARTIAL": 139,
+      "BLOCKED": 64
     },
     "Bridge": {
       "PARTIAL": 52
@@ -7224,7 +7223,7 @@
           "suite": "more-redesign",
           "route": "/more/customers",
           "observation": "S11 · Customers · searchable directory",
-          "sha256": "518336909f561eed6cc7b00fd1ea49835ae887b4164f120badf235c4e869e7ea"
+          "sha256": "67e2ef7fa9c73641695e04c0d292a5174380d08c02ee1393aebe4cdb78e669aa"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -7318,7 +7317,7 @@
           "file": "actual/2965-34629-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/customers/0bdbc8d1-a8dd-4fdc-b90a-126179f809e0?return=%2Fmore%2Fcustomers",
+          "route": "/more/customers/552cc613-7c7f-481e-a999-6edebdaf4293?return=%2Fmore%2Fcustomers",
           "observation": "S13C · Customer details · just created",
           "sha256": "6bc5d750aa8fac54dea0c890ca8d098230ecc46f152a95620be7fa0e97dee1fd"
         }
@@ -7360,7 +7359,7 @@
           "file": "actual/2965-34659-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/customers/0bdbc8d1-a8dd-4fdc-b90a-126179f809e0?return=%2Fmore%2Fcustomers",
+          "route": "/more/customers/552cc613-7c7f-481e-a999-6edebdaf4293?return=%2Fmore%2Fcustomers",
           "observation": "S13E · Edit newly created customer · Nisha",
           "sha256": "39a9b8a6a4d8a33a9f3d4d291f113732842cda6cae90f068d33200bb19aaa5f1"
         }
@@ -7381,7 +7380,7 @@
           "file": "actual/2965-34672-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/customers/0bdbc8d1-a8dd-4fdc-b90a-126179f809e0?return=%2Fmore%2Fcustomers",
+          "route": "/more/customers/552cc613-7c7f-481e-a999-6edebdaf4293?return=%2Fmore%2Fcustomers",
           "observation": "S13F · Customer details · saved record",
           "sha256": "c021721e5b96806b1db9e8e4777b771e85e9d078944e9bc4d73a8139fa178986"
         }
@@ -7870,7 +7869,7 @@
           "file": "actual/2965-34882-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/81487c83-d401-47ca-87ea-9aeae3423e09?return=%2Fmore%2Fkarigars",
+          "route": "/more/parties/1f32b024-006b-47ba-9c92-a059d5537bfe?return=%2Fmore%2Fkarigars",
           "observation": "S19D · Worker created · Saira details",
           "sha256": "b2474997146860f4e985e5c21b45a9cc6c7767060a7c7ace37a0874367f7ac58"
         }
@@ -7956,7 +7955,7 @@
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000061",
           "observation": "S19H · Select work types · Edit Ramesh",
-          "sha256": "847e56f50dbdf859b237e6a6cb95da2f4aa45c26db747e706505a235e3a15bf2"
+          "sha256": "872ecfef4fd4ab3c4d5153a19b776774c9db2fef7fb1070cf1c24252d17ba797"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -7996,7 +7995,7 @@
           "file": "actual/2965-34973-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/81487c83-d401-47ca-87ea-9aeae3423e09?return=%2Fmore%2Fkarigars",
+          "route": "/more/parties/1f32b024-006b-47ba-9c92-a059d5537bfe?return=%2Fmore%2Fkarigars",
           "observation": "S19J · Edit job worker · Saira",
           "sha256": "e04fdec014bba0e2bdcb78385889e338b671ecaf78880dde61a38342bb3ac12b"
         }
@@ -8121,17 +8120,10 @@
         {
           "file": "actual/2965-34986-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "authenticated",
+          "suite": "v3-suppliers-authenticated",
           "route": "/more/suppliers",
-          "observation": {
-            "headings": [
-              "Suppliers"
-            ],
-            "alerts": [],
-            "errors": [],
-            "horizontalOverflow": 0
-          },
-          "sha256": "83246979dd4e74115be56a4afef8bbd67f5953548d14c683b0c2c3f8f57de45e"
+          "observation": "The local directory lists all three seeded suppliers. The API sorts by name and assigned new codes. The board shows a different order and codes.",
+          "sha256": "44717d9ee9467ed24e455c36bc697e16fbe52ab834b91aced094e43affcef9b4"
         },
         {
           "file": "actual/2965-34986-fixture.png",
@@ -8142,7 +8134,7 @@
           "sha256": "e7dc110fbdd1294ab37274927ef68266c58c117e16787016c0b9eb696ed3c12b"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The local directory lists all three seeded suppliers. The API sorts by name and assigned new codes. The board shows a different order and codes."
     },
     {
       "module": "More",
@@ -8160,7 +8152,7 @@
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000060?return=%2Fmore%2Fsuppliers",
           "observation": "S21 · Supplier details · Example Textiles",
-          "sha256": "376b18cc423a875596da93743e02f2672f0067501c4cb5e0cae1d20affaa1a2a"
+          "sha256": "00f1899bc346d0a7aea68cd6f976cdb08f9161cd49d00888134bf512d3dc4a66"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -8181,7 +8173,7 @@
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000060?view=purchases",
           "observation": "S21B · Example Textiles · Purchases",
-          "sha256": "8aeefa348b246e31f90d9d8ab1a78e264e6fe0df512c146deecae6aa4c5d7b82"
+          "sha256": "623b34cb4ebd3a6f3b7b6295044d7f6474692518f2200a9e75958370e8825ead"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -8202,7 +8194,7 @@
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000060/account",
           "observation": "S21C · Example Textiles · Supplier account",
-          "sha256": "62a9d7ba3a86aecc0734bbe5e36b7890175ddf7ba6b036157983e67cf8b599a6"
+          "sha256": "e3f18860da24cb467c16ed536397d515a4ce3cc279c89f26ec280408a153a94c"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -8230,15 +8222,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35041",
       "actual": [
         {
+          "file": "actual/2965-35041-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/parties/b35d9fc7-4634-4f70-a082-06b48f3bba01",
+          "observation": "Demo Weaves has an Unregistered tax status and no purchases. The signed-in owner can edit it. Live supplier code and header action differ.",
+          "sha256": "2f6879eaae500e3a37dce569e1e6b67f5ae4d5411be4a6a5652f29d116cf3164"
+        },
+        {
           "file": "actual/2965-35041-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000160",
           "observation": "S21E · Supplier details · Demo Weaves",
-          "sha256": "dedca66fb3155bc245df0b8021adb9846bb878286a9fe9ac879cb239be0a0058"
+          "sha256": "2e8fdd92faed9b785445c0fa7e11018a895935a8c298924a23c2e7fed01acad3"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Demo Weaves has an Unregistered tax status and no purchases. The signed-in owner can edit it. Live supplier code and header action differ."
     },
     {
       "module": "More",
@@ -8251,15 +8251,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35051",
       "actual": [
         {
+          "file": "actual/2965-35051-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/parties/9b922594-e867-4c10-ae9a-04dfeb06d56f",
+          "observation": "Sona has no supplied tax status or purchases. The live code and owner Edit action differ from the board.",
+          "sha256": "e588004c795a165c83920f2d5c48256d8e915c56dbf11d8c234b3e895963eaf6"
+        },
+        {
           "file": "actual/2965-35051-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000161",
           "observation": "S21F · Supplier details · Sona",
-          "sha256": "f6842f8bff5fbf85447324d0f37f73610cfd33d6ed0b1424048f7bff576219cf"
+          "sha256": "08a9d7aef6ae3e518a4e686ef6c594dc57c0301490e5a1b2e4d27ae800e3b665"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Sona has no supplied tax status or purchases. The live code and owner Edit action differ from the board."
     },
     {
       "module": "More",
@@ -8272,15 +8280,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35061",
       "actual": [
         {
+          "file": "actual/2965-35061-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/suppliers",
+          "observation": "The populated form contains the canonical name, phone and state. Clear resets the name and disables Save. The tax row and some type weights differ.",
+          "sha256": "353b953e8a0b596cbcb7ee59a58c9bb9aa59a7e8101838dba9ad4c9fd5ea1ff1"
+        },
+        {
           "file": "actual/2965-35061-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22 · New supplier · base form",
-          "sha256": "123d9e9b22f2d4bce9eee773e82adbc7376584b59f2d09339495fd6eff34cc1c"
+          "sha256": "be2d24aad27af8221186bcf7e88d42983f401267ec5ca79ef2eaf3f17ca77374"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The populated form contains the canonical name, phone and state. Clear resets the name and disables Save. The tax row and some type weights differ."
     },
     {
       "module": "More",
@@ -8293,15 +8309,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35073",
       "actual": [
         {
+          "file": "actual/2965-35073-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/suppliers",
+          "observation": "The GST registration sheet selects each supported status, marks the current choice and can be dismissed. The sheet height and close control differ.",
+          "sha256": "dceeb2291b0021078becb87d827d2e3c632c4ff4bd583fbf9a3ca940f912c2c4"
+        },
+        {
           "file": "actual/2965-35073-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22B · Select GST registration · bottom sheet",
-          "sha256": "db5c6ba144744b070f804ebbfe934a1e8df6ae4f88d2b40204848d217d0d1315"
+          "sha256": "052b03c3e1994c717d4d1dfd249fe5307bcf6fc368b94ec1028b4061e50f483e"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The GST registration sheet selects each supported status, marks the current choice and can be dismissed. The sheet height and close control differ."
     },
     {
       "module": "More",
@@ -8314,15 +8338,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35098",
       "actual": [
         {
+          "file": "actual/2965-35098-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/suppliers",
+          "observation": "The form requires a GSTIN for Registered and clears a corrected validation error. The app includes verification guidance below the real GSTIN.",
+          "sha256": "2267953b3c42a8b5c4f0b83de1cc742a8cea33350a205caddabe9222bd466c14"
+        },
+        {
           "file": "actual/2965-35098-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22C · Registered supplier · GSTIN details",
-          "sha256": "6daf5d142082e557009cdc1328e6b9c8a026bbca7f6bfebce2556117b03ae58b"
+          "sha256": "b98b83533800fa5c91e19a425e13419cab0061c5fc63b7e310f14f4560212efc"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The form requires a GSTIN for Registered and clears a corrected validation error. The app includes verification guidance below the real GSTIN."
     },
     {
       "module": "More",
@@ -8335,15 +8367,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35111",
       "actual": [
         {
+          "file": "actual/2965-35111-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/parties/7613708c-486c-44bc-80cf-0da96d25c231",
+          "observation": "The just-saved Riya record shows the masked phone, Rajasthan, unknown registration and zero purchases. Its generated code and row spacing differ.",
+          "sha256": "c23698938ba6e547af13c77e896ebe0ae50dd8fe9b5ab57642723c45a845c085"
+        },
+        {
           "file": "actual/2965-35111-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/1648b257-9d2d-491c-b61b-d1fdd13d878e?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/d99cf01e-5124-4014-b9d7-f5da2f5525b6?return=%2Fmore%2Fsuppliers",
           "observation": "S22D · Supplier created · Riya Fabrics",
-          "sha256": "516cea27de621af06900e221f09a222e3003038779115ae1b1a721043e78edc4"
+          "sha256": "aad40a1a52f1e2e79f4ba05a6a4561647d46ef7b5a015714f3db2ecd6d3e9602"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The just-saved Riya record shows the masked phone, Rajasthan, unknown registration and zero purchases. Its generated code and row spacing differ."
     },
     {
       "module": "More",
@@ -8356,6 +8396,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35123",
       "actual": [
         {
+          "file": "actual/2965-35123-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/suppliers",
+          "observation": "The saved supplier appears once alongside the three originals. The API sorts the complete results by name and supplies generated codes.",
+          "sha256": "b708edf7d42421e19e8c423bcc660b0076c42303e38a7f9326ef12c521e4d55d"
+        },
+        {
           "file": "actual/2965-35123-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -8364,7 +8412,7 @@
           "sha256": "52cb60fcdaa2cad96de98fb7bcc44e18863d72e204427998c847e8ec9c246c9d"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The saved supplier appears once alongside the three originals. The API sorts the complete results by name and supplies generated codes."
     },
     {
       "module": "More",
@@ -8382,7 +8430,7 @@
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000060",
           "observation": "S22F · Edit supplier · Example Textiles",
-          "sha256": "ab03a76908f7859f142568225d2d2f1393cc8146d30bfdf9f945722808a7fc27"
+          "sha256": "2e4f628f6e82e992a1708129cd333dd2a9a1de9affccf9f21192c68fe03b6409"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -8403,7 +8451,7 @@
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000060",
           "observation": "S22G · Supplier details · updated Example Textiles",
-          "sha256": "36af6e45d7e3fa0f2e21d5d70bc3f933b264f86174430032ed9e7de4d9b48ed2"
+          "sha256": "bd46539e9d7ef95da7c3e99a3093bc2eba3ed84b1d65ad0586200f4b6b0592fc"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -8419,15 +8467,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35164",
       "actual": [
         {
+          "file": "actual/2965-35164-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/suppliers",
+          "observation": "The attempted duplicate retains the entered phone, state and Unregistered status. It leads to review before a new record can be written. The GST status control differs.",
+          "sha256": "95a6d8ca98dcf12f13762580608c90910c50a69c767402c72d08a12662c13dcd"
+        },
+        {
           "file": "actual/2965-35164-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22H · New supplier · duplicate entry",
-          "sha256": "c1539f00b959112cff8042bdd97e18b78fca390642074e8b1c3a0e8bb1cfc60e"
+          "sha256": "72a062b3d4fe08fbb26ceca5bf234d24dc480851e785d633473b091050592098"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The attempted duplicate retains the entered phone, state and Unregistered status. It leads to review before a new record can be written. The GST status control differs."
     },
     {
       "module": "More",
@@ -8440,15 +8496,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35176",
       "actual": [
         {
+          "file": "actual/2965-35176-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/suppliers",
+          "observation": "The real duplicate check returns the existing Riya supplier. Opening it preserves the original ID. The app also retains a disclosure for legitimately distinct contacts.",
+          "sha256": "8fa707516a25abd9797e976f810d85c4eff4dfcca069db5e89051eaba652c91b"
+        },
+        {
           "file": "actual/2965-35176-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22I · Existing supplier match",
-          "sha256": "96c41f6be3341b9a2cff1c97d5828ca2c22900ec9baaf2db387a824fefe9281c"
+          "sha256": "e36c5e12da8f996587f19835fbd6851f3fc35331cedac92d5109715ca3c47c91"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The real duplicate check returns the existing Riya supplier. Opening it preserves the original ID. The app also retains a disclosure for legitimately distinct contacts."
     },
     {
       "module": "More",
@@ -8461,15 +8525,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35188",
       "actual": [
         {
+          "file": "actual/2965-35188-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/suppliers",
+          "observation": "An empty, blurred business name shows the inline validation message and disables Save. The other fields keep the phone and Rajasthan. The tax row still wraps differently.",
+          "sha256": "36f923e655f3a39da4dae6cfc2178f3ba94fc7dc571e158638c13aad68008df3"
+        },
+        {
           "file": "actual/2965-35188-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22J · New supplier · required name",
-          "sha256": "b5009b8d09691f05957a435fbdadf0dbd42b3d5e8abbeb2a7b92218ccc661695"
+          "sha256": "4b652624ef6febfd234cfc5fe5f517d5939568d26048491ca5571517177a1373"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "An empty, blurred business name shows the inline validation message and disables Save. The other fields keep the phone and Rajasthan. The tax row still wraps differently."
     },
     {
       "module": "More",
@@ -8482,15 +8554,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35200",
       "actual": [
         {
+          "file": "actual/2965-35200-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/parties/7613708c-486c-44bc-80cf-0da96d25c231",
+          "observation": "The saved registered supplier retains its real GSTIN and verification status. The board presents a shorter on-file description.",
+          "sha256": "d4ce6a033f43043e8bd9ada2fecfb6143b60b0f7785c40df831c0f2c650af211"
+        },
+        {
           "file": "actual/2965-35200-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/0010f4df-dfa1-4e1b-a291-9d89a70adc88?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/98284cb5-7fb4-4fdf-91f9-df2ec6c1a332?return=%2Fmore%2Fsuppliers",
           "observation": "S22K · Registered supplier saved · Riya Fabrics",
-          "sha256": "3812467b411d1d2e9cfeecff6102a631fae4333f70e6573c2133ece7f073bea3"
+          "sha256": "f4bac89632d92b9844b7cb7d374a1320c854f9b15aea43717fb9d84556c95cbd"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The saved registered supplier retains its real GSTIN and verification status. The board presents a shorter on-file description."
     },
     {
       "module": "More",
@@ -8503,15 +8583,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35213",
       "actual": [
         {
+          "file": "actual/2965-35213-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/parties/7613708c-486c-44bc-80cf-0da96d25c231",
+          "observation": "The live form opens with the stored registration and phone. It provides the five approved controls and enabled Save. Header rendering and field text weights still differ.",
+          "sha256": "00dbd0dd569423cb6c50700a01157902bf0c67432fd6bcb23bba6e87587d2daa"
+        },
+        {
           "file": "actual/2965-35213-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/1648b257-9d2d-491c-b61b-d1fdd13d878e?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/d99cf01e-5124-4014-b9d7-f5da2f5525b6?return=%2Fmore%2Fsuppliers",
           "observation": "S22L · Edit supplier · Riya Fabrics",
-          "sha256": "b0838635b01c925028accb06c5199e694270f6e66a241a9c99044db3383093ac"
+          "sha256": "6f480cb2deda5821733584e6c47057344468476246becda3610f77c2ca46ae55"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The live form opens with the stored registration and phone. It provides the five approved controls and enabled Save. Header rendering and field text weights still differ."
     },
     {
       "module": "More",
@@ -8524,15 +8612,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35226",
       "actual": [
         {
+          "file": "actual/2965-35226-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/suppliers",
+          "observation": "The new form shows Unregistered without a GSTIN field. The operational tax choice has a second line and uses a different row height.",
+          "sha256": "95a6d8ca98dcf12f13762580608c90910c50a69c767402c72d08a12662c13dcd"
+        },
+        {
           "file": "actual/2965-35226-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22M · New supplier · Unregistered selected",
-          "sha256": "c1539f00b959112cff8042bdd97e18b78fca390642074e8b1c3a0e8bb1cfc60e"
+          "sha256": "72a062b3d4fe08fbb26ceca5bf234d24dc480851e785d633473b091050592098"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The new form shows Unregistered without a GSTIN field. The operational tax choice has a second line and uses a different row height."
     },
     {
       "module": "More",
@@ -8545,15 +8641,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35238",
       "actual": [
         {
+          "file": "actual/2965-35238-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/parties/7613708c-486c-44bc-80cf-0da96d25c231",
+          "observation": "After saving and reloading, the supplier remains Unregistered. The record shows masked phone and Rajasthan. The generated code and fact-row spacing differ.",
+          "sha256": "25244c5cf63a3dba385a9babcd8590e7ae173860f03202bba815e7dbfe64e9b1"
+        },
+        {
           "file": "actual/2965-35238-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/0010f4df-dfa1-4e1b-a291-9d89a70adc88?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/98284cb5-7fb4-4fdf-91f9-df2ec6c1a332?return=%2Fmore%2Fsuppliers",
           "observation": "S22N · Unregistered supplier saved · Riya",
-          "sha256": "b1116284c5cf1705b9296394fea2552427b7b28ba5697ec287bbebb64b885d83"
+          "sha256": "a9f5eb87f7108b610880605896799295dfb061dc4eacb4c7422076ecd5331311"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "After saving and reloading, the supplier remains Unregistered. The record shows masked phone and Rajasthan. The generated code and fact-row spacing differ."
     },
     {
       "module": "More",
@@ -8566,48 +8670,73 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35250",
       "actual": [
         {
+          "file": "actual/2965-35250-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/parties/7613708c-486c-44bc-80cf-0da96d25c231",
+          "observation": "Changing registration exposes the real GSTIN field. The signed-in owner submitted the registered value and persisted it. The app has additional verification guidance.",
+          "sha256": "77bf09bf811d7ba734d84fa01c9c190df05e1297fd3c9a08b218e34f762bbb6d"
+        },
+        {
           "file": "actual/2965-35250-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/0010f4df-dfa1-4e1b-a291-9d89a70adc88?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/98284cb5-7fb4-4fdf-91f9-df2ec6c1a332?return=%2Fmore%2Fsuppliers",
           "observation": "S22O · Edit Riya · Registered supplier",
-          "sha256": "05b18221e75b2931c550cacf77b3045b1030bd6f330199c8e7db7cc33e02dfc3"
+          "sha256": "39cafd809830574453decc92390083f7555862b5ab7e178670b07fce66389006"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Changing registration exposes the real GSTIN field. The signed-in owner submitted the registered value and persisted it. The app has additional verification guidance."
     },
     {
       "module": "More",
       "family": "Supplier Master · tax and accounts",
       "node": "2965:35264",
       "state": "03 · S22P · Edit Riya · Unregistered supplier",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2965-35264.png",
       "referenceSha256": "3452c608cc3c9512fdbc078361b58ad6499d1a2a65613638c9b444b8a898c110",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35264",
       "actual": [
         {
+          "file": "actual/2965-35264-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/parties/7613708c-486c-44bc-80cf-0da96d25c231",
+          "observation": "The five editable fields and Save action match the approved arrangement with the same supplier name, phone, state and registration. Against the native export, the body had 1.09% of pixels differing by more than 24 RGB levels. Header and type rendering still differ.",
+          "sha256": "c13310e092dc1a5e62745269bddda94b93919f14fd99fb753fd1330fb5d492a6"
+        },
+        {
           "file": "actual/2965-35264-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/0010f4df-dfa1-4e1b-a291-9d89a70adc88?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/98284cb5-7fb4-4fdf-91f9-df2ec6c1a332?return=%2Fmore%2Fsuppliers",
           "observation": "S22P · Edit Riya · Unregistered supplier",
-          "sha256": "aad9747d711c0bc44a3c83ebcacdecee4c8d2e3c859cbae8c790390460ef3b8c"
+          "sha256": "49aedf5792251805a9073bc81c654fae7677d1baede4642f0ca6109de78e6ca0"
         }
       ],
-      "discrepancy": "The supplier editor places captions above the field and renders a native state dropdown. Figma places labels and values together inside each field with tighter vertical spacing."
+      "discrepancy": "The five editable fields and Save action match the approved arrangement with the same supplier name, phone, state and registration. Against the native export, the body had 1.09% of pixels differing by more than 24 RGB levels. Header and type rendering still differ."
     },
     {
       "module": "More",
       "family": "Supplier Master · tax and accounts",
       "node": "2965:35580",
       "state": "03 · S18 · Search results · Demo Weaves",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35580.png",
       "referenceSha256": "0489ed599b769e3fb36dfc1385af895d8084e96322c3fcf9d5e5077c75d267a8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35580",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35580-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-suppliers-authenticated",
+          "route": "/more/suppliers",
+          "observation": "Searching Demo returned only Demo Weaves. Clear occupies the search field and restores the whole list. The generated supplier code differs from the design example.",
+          "sha256": "e5702ab74554cc8f40bfed1c21a1b2b7fc0df6977acd3dae34196a0e64509f4a"
+        }
+      ],
+      "discrepancy": "Searching Demo returned only Demo Weaves. Clear occupies the search field and restores the whole list. The generated supplier code differs from the design example."
     },
     {
       "module": "More",
@@ -9375,7 +9504,7 @@
           "suite": "more-redesign",
           "route": "/more/stock-movements?location=77000000-0000-4000-8000-000000000008",
           "observation": "S24C · Stock movements · North Store filtered (empty)",
-          "sha256": "0d640cdfb45f891cbd6dde125a2a41e9cefcbdc20ef13cf670250b0cf6b0e849"
+          "sha256": "e4782fac9e9e1382d4ff24cff21e4df961bb73017acdc609c8db7b46e47f3b94"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -9396,7 +9525,7 @@
           "suite": "more-redesign",
           "route": "/more/stock-movements",
           "observation": "S24D · Stock movements · All locations selector expanded",
-          "sha256": "b47314da1ae9f7fe0d2704caec1f67ff4b5cfa1e59d79c6cb90eefae848b2e93"
+          "sha256": "33a94509373801d91a0b292ac17569000c84a721a8053beb88092c76d071d46b"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -9438,7 +9567,7 @@
           "suite": "more-redesign",
           "route": "/more/stock-movements?location=77000000-0000-4000-8000-000000000008",
           "observation": "S24F · Stock movements · North Store selector expanded",
-          "sha256": "2afb596b8671697abd0e6fe87d3af94868f94ef176e6708c972908e4fae1eb66"
+          "sha256": "a31657b1fba3060736a0dfad3925ffe2846b6255f7be99510dcc4f3942134c10"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -10344,7 +10473,7 @@
           "suite": "more-redesign",
           "route": "/more/naming-logic",
           "observation": "S28K · Codes & names · Finished goods slash draft",
-          "sha256": "32ea6bcf97f739f3f368bd2b795d0bd334b6a54d8ba5f6ee136d49c256eae2a0"
+          "sha256": "fe9667cf027f4daa3fe0430a544f52b37c13114574bc73490c8dde877fe62ab4"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
