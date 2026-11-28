@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 const checks = process.argv.includes('--checks');
 const env = { ...process.env, NODE_ENV: 'development' };
 for (const key of Object.keys(env)) {
-  if (/^(?:RESEARCH_(?:DATABASE_URL|WEB_DATABASE_URL|WORKER_DATABASE_URL|CREDENTIAL_.*|LIVE_.*|FIXTURE_TESTING|SIMULATORS|DEV_.*|EXPLORER_ENABLED)|DATABASE_URL|SUPABASE_DB_URL|SUPABASE_SERVICE_ROLE_KEY|NEXT_PUBLIC_SUPABASE_.*|ZOHO_RESEARCH_CLIENT_.*)$/.test(key)) delete env[key];
+  if (/^(?:RESEARCH_(?:DATABASE_URL|WEB_DATABASE_URL|WORKER_DATABASE_URL|IDENTITY_.*|REFRESH_.*|CREDENTIAL_.*|LIVE_.*|FIXTURE_TESTING|SIMULATORS|DEV_.*|EXPLORER_ENABLED)|DATABASE_URL|SUPABASE_DB_URL|SUPABASE_SERVICE_ROLE_KEY|NEXT_PUBLIC_SUPABASE_.*|ZOHO_RESEARCH_CLIENT_.*)$/.test(key)) delete env[key];
 }
 // The tests install their own synthetic app secrets and identity. Do not let a
 // developer's real app secret leak into a fixture worker or its diagnostics.
@@ -23,6 +23,7 @@ env.POST_PHASE7_OPERATIONAL_RESULTS_PATH = join(output, "operational-regression-
 const node = (script, args = []) => [process.execPath, ['--import', 'tsx', script, ...args]];
 const suites = [
   ['registry-coverage', ...node('scripts/ci/research-registry.mts', ['--json'])],
+  ['final-security-boundaries', ...node('scripts/research/final-security-tests.mts')],
   ['foundation-security', ...node('scripts/research/research-tests.mts')],
   ['connector-registration', ...node('scripts/research/connector-registration-tests.mts')],
   ['fixture-registration', ...node('scripts/research/fixture-registration-tests.mts')],

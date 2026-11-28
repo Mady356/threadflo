@@ -40,6 +40,7 @@ export function isDeclaredIdentifier(v: unknown, path: string, identifiers: Iden
 export function isSensitiveValue(v: unknown, path = "", identifiers: IdentifierSemantics = []) {
   const text = typeof v === "string" ? v.trim() : v instanceof RawNumber ? v.source : typeof v === "number" ? String(v) : null;
   if (text === null || NOT_PERSONAL.test(text)) return false;
+  if (isMaskedValue(text)) return true;
   if (/^\d+$/.test(text) && isDeclaredIdentifier(v, path, identifiers)) return false;
   return SENSITIVE_VALUE.some((re) => re.test(text));
 }
@@ -50,8 +51,10 @@ export function redactValue(v: string | null, fieldSensitive: boolean, path = ""
   return fieldSensitive || v.split(" | ").some((x) => isSensitiveValue(x, path, identifiers)) ? String(maskScalar(v)) : v;
 }
 
+export const isMaskedValue = (value: unknown): boolean => typeof value === "string" && /^‹masked (?:text · [0-9]+ chars|number · [0-9]+ chars|nested value)›$/.test(value);
+
 export function maskScalar(v: unknown): unknown {
-  if (v === null || typeof v === "boolean") return v;
+  if (v === null || typeof v === "boolean" || isMaskedValue(v)) return v;
   const s = v instanceof RawNumber ? v.source : String(v);
   return `‹masked ${typeof v === "string" ? "text" : "number"} · ${s.length} chars›`;
 }

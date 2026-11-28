@@ -19,11 +19,11 @@ const webEnv = { ...base, RESEARCH_WEB_DATABASE_URL: `postgresql://research_web@
 const workerEnv = { ...base, RESEARCH_WORKER_DATABASE_URL: `postgresql://research_collector@127.0.0.1:${cluster.port}/logistics_explorer`, RESEARCH_CREDENTIAL_PUBLIC_KEY: keys.publicKey, RESEARCH_CREDENTIAL_PRIVATE_KEYS: keys.privateKey, RESEARCH_SIMULATORS: "1" };
 let worker: ReturnType<typeof spawn> | undefined, web: ReturnType<typeof spawn> | undefined;
 try {
-  await migrate(owner);
+  await migrate(owner, { fixtureOnly: true });
   for (const account of ["A", "B"]) {
     const actor = (await owner.query("insert into research.researchers(external_user_id,display_name) values ($1,$2) returning id", [account === "A" ? "user-alice" : "user-bob", `Synthetic logistics researcher ${account}`])).rows[0].id;
     const tenant = (await owner.query("insert into research.tenants(label,consent_reference,consent_recorded_at) values ($1,$2,now()) returning id", [`SYNTHETIC logistics merchant ${account}`, `SYNTHETIC-INT-RESEARCH-06-${account}`])).rows[0].id;
-    await owner.query("insert into research.grants(researcher_id,tenant_id,scopes,granted_by,reason) values ($1,$2,$3,'logistics-review','fixture-only review')", [actor, tenant, ["read", "import", "export", "manage", "delete"]]);
+    await owner.query("insert into research.grants(researcher_id,tenant_id,scopes,granted_by,reason) values ($1,$2,$3,'logistics-review','fixture-only review')", [actor, tenant, ["read", "import", "export", "manage", "delete", "sensitive"]]);
   }
   await owner.query("insert into research.researchers(external_user_id,display_name) values ('user-nobody','No research grants')");
   writeFileSync(faultsFile, "{}", { mode: 0o600 });

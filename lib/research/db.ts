@@ -2,7 +2,8 @@ import pg from "pg";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseLossless } from "./json";
-import { ResearchError } from "./contract";
+import { AccessDenied, ResearchError } from "./contract";
+import type { ResearchIdentityTicket } from "./identity";
 
 export type Db = pg.Pool;
 export type Tx = pg.PoolClient;
@@ -52,6 +53,7 @@ const isolationError = (m: string) => new ResearchError(`credential isolation: $
 /** Variables that give a process worker or owner capability. None may be present in the web process. */
 export const WORKER_ONLY_ENV = [
   "RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL",
+  "RESEARCH_IDENTITY_DATABASE_URL", "RESEARCH_REFRESH_HMAC_KEY",
   "RESEARCH_SHOPIFY_CLIENT_SECRET", "RESEARCH_RAZORPAY_CLIENT_SECRET", "ZOHO_RESEARCH_CLIENT_SECRET", "RESEARCH_TALLY_BRIDGE_TOKEN",
 ];
 
@@ -74,11 +76,13 @@ export async function assertLoginRole(db: Db, tier: "web" | "worker") {
   const r = (await db.query(
     `select r.rolsuper, r.rolbypassrls, r.rolcreaterole,
             pg_has_role(current_user, 'research_worker', 'MEMBER') as worker, pg_has_role(current_user, 'research_app', 'MEMBER') as app,
+            pg_has_role(current_user, 'research_identity_broker', 'MEMBER') as broker,
             exists (select 1 from pg_namespace n where n.nspname = 'research' and pg_has_role(current_user, n.nspowner, 'MEMBER')) as owner,
             exists (select 1 from pg_auth_members m where m.member = r.oid and m.admin_option) as admin
        from pg_roles r where r.rolname = current_user`)).rows[0];
   if (!r) throw isolationError("cannot inspect the database login");
   const bad = [r.rolsuper && "superuser", r.rolbypassrls && "BYPASSRLS", r.rolcreaterole && "CREATEROLE", r.owner && "schema owner", r.admin && "role admin option"].filter(Boolean);
+  if (r.broker) bad.push("member of research_identity_broker");
   if (tier === "web") {
     if (r.worker) bad.push("member of research_worker");
     if (!r.app) bad.push("not a member of research_app");
@@ -96,14 +100,35 @@ export async function verifyStore(db: Db) {
   if (rows[0].superuser && process.env.NODE_ENV === "production") throw new ResearchError("production research connections must not use a superuser", "not_isolated", 503);
 }
 
+const identitySession = Symbol.for("threadflo.research.identity-session");
+type IdentityBoundDb = Db & { [identitySession]?: () => Promise<ResearchIdentityTicket | null> };
+
+/** Request-scoped handle. The underlying pool and any caller-set database variables carry no identity. */
+export function bindResearchIdentity(db: Db, issue: () => Promise<ResearchIdentityTicket | null>): Db {
+  return new Proxy(db, { get(target, name) {
+    if (name === identitySession) return issue;
+    const value = Reflect.get(target, name);
+    return typeof value === "function" ? value.bind(target) : value;
+  } });
+}
+
 /** Every research read/write runs inside a transaction as a non-owner role with the actor set, so RLS applies. */
 export async function withActor<T>(db: Db, actor: string, fn: (tx: Tx) => Promise<T>, role: Role = "research_app", isolation: "read committed" | "repeatable read" = "read committed"): Promise<T> {
+  const issue = (db as IdentityBoundDb)[identitySession];
+  const identity = issue && await issue();
+  if (issue && (identity?.actor !== actor || role !== "research_app")) throw new AccessDenied("Researcher authorization is no longer current");
   const tx = await db.connect();
   try {
     // Repeatable read gives multi-query reads (profiles, comparisons) one consistent snapshot even while imports commit.
     await tx.query(isolation === "repeatable read" ? "begin isolation level repeatable read" : "begin");
     await tx.query(`set local role ${role}`);
-    await tx.query("select set_config('research.actor', $1, true)", [actor]);
+    if (identity) {
+      const { rows: [bound] } = await tx.query("select research.activate_actor_ticket($1) as actor", [identity.ticket]);
+      if (bound?.actor !== actor) throw new AccessDenied("Researcher authorization is no longer current");
+    } else {
+      // Only the trusted collector and stores explicitly initialized as fixtures accept this setting.
+      await tx.query("select set_config('research.actor', $1, true)", [actor]);
+    }
     const out = await fn(tx);
     await tx.query("commit");
     return out;
@@ -121,7 +146,7 @@ export async function asOwner<T>(db: Db, fn: (tx: Tx) => Promise<T>): Promise<T>
   try { return await fn(tx); } finally { tx.release(); }
 }
 
-export async function migrate(db: Db) {
+export async function migrate(db: Db, { fixtureOnly = false }: { fixtureOnly?: boolean } = {}) {
   const dir = join(process.cwd(), "lib/research/migrations");
   await db.query("create table if not exists public.research_migrations(name text primary key, applied_at timestamptz default now())");
   const done = new Set((await db.query("select name from public.research_migrations")).rows.map((r) => r.name));
@@ -135,8 +160,21 @@ export async function migrate(db: Db) {
       await tx.query("commit");
     } catch (e) {
       await tx.query("rollback");
-      throw e;
+      throw new Error(`Research migration ${name} failed`, { cause: e });
     } finally { tx.release(); }
   }
+  const registry = await import("./registry");
+  await import("./adapters/index");
+  const rules = registry.listAdapters().map(({ manifest }) => ({
+    provider: manifest.id, paths: manifest.sensitivePaths, identifiers: manifest.identifierSemantics ?? [],
+  }));
+  await db.query(`insert into research.privacy_rules(provider,paths,identifiers)
+    select x.provider,x.paths,x.identifiers from jsonb_to_recordset($1::jsonb) as x(provider text,paths jsonb,identifiers jsonb)
+    on conflict (provider) do update set paths=excluded.paths,identifiers=excluded.identifiers`, [JSON.stringify(rules)]);
+  if (fixtureOnly) {
+    const { rows: [server] } = await db.query("select inet_server_addr() <<= inet '127.0.0.0/8' or inet_server_addr() = inet '::1' as loopback");
+    if (process.env.NODE_ENV === "production" || process.env.VERCEL_ENV || !server?.loopback)
+      throw new Error("Development identity can only be initialized on a loopback fixture store");
+    await db.query("insert into research.store_meta(key,value) values ('fixture_identity','enabled') on conflict (key) do nothing");
+  }
 }
-

@@ -6,13 +6,14 @@
  */
 import { withActor, type Db, type Tx } from "../db";
 import { RawNumber } from "../json";
+import { isMaskedValue } from "../sensitive";
 
 export type Status = "evidence_supported" | "discrepancy_found" | "insufficient_evidence";
 export interface ExperimentResult { id: string; title: string; provider: "tally" | "zoho"; status: Status; reasons: string[]; evidence: Record<string, unknown> }
 
 type Row = { id: string; external_id: string; source_state: string; payload: any; versions: number; first_seen_at: string };
 const arr = (x: any): any[] => (x === undefined || x === null || x === "" ? [] : Array.isArray(x) ? x : [x]);
-const text = (v: any): string => (v instanceof RawNumber ? v.source : v && typeof v === "object" && "#text" in v ? String(v["#text"]) : v === undefined || v === null ? "" : String(v));
+const text = (v: any): string => (isMaskedValue(v) ? "" : v instanceof RawNumber ? v.source : v && typeof v === "object" && "#text" in v ? String(v["#text"]) : v === undefined || v === null ? "" : String(v));
 const num = (v: any): number => { const t = text(v).replace(/[^\d.\-]/g, ""); return t ? Number(t) : NaN; };
 const qtyOf = (v: any) => { const m = /^\s*(-?[\d.]+)\s*(\S*)/.exec(text(v)); return m ? { q: Number(m[1]), unit: m[2] } : null; };
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -21,13 +22,13 @@ async function dataset(tx: Tx, connectionId: string, key: string) {
   const d = (await tx.query("select id, last_complete_run_id, last_complete_at from research.datasets where connection_id = $1 and dataset_key = $2", [connectionId, key])).rows[0];
   if (!d) return { complete: false, rows: [] as Row[] };
   const rows = (await tx.query(
-    `select r.id, r.external_id, r.source_state, v.payload, r.first_seen_at, (select count(*) from research.record_versions x where x.record_id = r.id)::int as versions
+    `select r.id, r.external_id, r.source_state, research.version_data(v.id,'payload') as payload, r.first_seen_at, (select count(*) from research.record_versions x where x.record_id = r.id)::int as versions
        from research.source_records r join research.record_versions v on v.id = r.current_version_id where r.dataset_id = $1 order by r.external_id`, [d.id])).rows as Row[];
   return { complete: !!d.last_complete_run_id, rows, datasetId: d.id as string };
 }
 async function history(tx: Tx, connectionId: string, key: string) {
   return (await tx.query(
-    `select r.external_id, v.version_no, v.payload, v.first_observed_at from research.record_versions v join research.source_records r on r.id = v.record_id
+    `select r.external_id, v.version_no, research.version_data(v.id,'payload') as payload, v.first_observed_at from research.record_versions v join research.source_records r on r.id = v.record_id
        join research.datasets d on d.id = r.dataset_id where d.connection_id = $1 and d.dataset_key = $2 order by r.external_id, v.version_no`, [connectionId, key])).rows;
 }
 const need = (sets: Record<string, { complete: boolean }>) => Object.entries(sets).filter(([, s]) => !s.complete).map(([k]) => `${k}: no complete scan`);

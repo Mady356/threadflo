@@ -157,16 +157,24 @@ export async function computeProfile(db: Db, actor: string, datasetId: string, o
     let after = "00000000-0000-0000-0000-000000000000";
     let n = 0;
     const limit = opts.sampleLimit ?? Infinity;
+    const canReadSensitive = (await tx.query("select research.can($1,'sensitive') as ok", [ds.tenant_id])).rows[0].ok as boolean;
     const states: Record<string, number> = {};
+    const evidence: Array<{ record_id: string; version_id: string; observation_id: string | null }> = [];
     // Keyset batches keep memory bounded to one batch of payloads plus per-path accumulators.
     for (;;) {
       const take = Math.min(BATCH, limit - n);
       if (take <= 0) break;
       const rows = (await tx.query(
-        `select r.id, r.source_state, v.payload from research.source_records r join research.record_versions v on v.id = r.current_version_id
-          where r.dataset_id = $1 and r.id > $2 order by r.id limit $3`, [datasetId, after, take])).rows;
+        `select r.id, r.source_state, v.id as version_id,
+          (select o.id::text from research.record_observations o where o.record_id=r.id and o.version_id=v.id order by o.observed_at desc,o.id desc limit 1) as observation_id,
+          research.version_data(v.id,'payload',$4) as payload from research.source_records r join research.record_versions v on v.id = r.current_version_id
+          where r.dataset_id = $1 and r.id > $2 order by r.id limit $3`, [datasetId, after, take, canReadSensitive])).rows;
       if (!rows.length) break;
-      for (const row of rows) { walk(row.payload, "", n++, accs, declared, identifiers); states[row.source_state] = (states[row.source_state] ?? 0) + 1; }
+      for (const row of rows) {
+        walk(row.payload, "", n++, accs, declared, identifiers);
+        states[row.source_state] = (states[row.source_state] ?? 0) + 1;
+        evidence.push({ record_id: row.id, version_id: row.version_id, observation_id: row.observation_id });
+      }
       after = rows.at(-1).id;
     }
     const total = Number(ds.total);
@@ -212,9 +220,9 @@ export async function computeProfile(db: Db, actor: string, datasetId: string, o
     const coverage = n < total ? "sample" : "full";
     const marker = { total_records: total, last_complete_run_id: ds.last_complete_run_id, last_version_at: ds.last_version_at, states };
     const row = (await tx.query(
-      `insert into research.field_profiles(tenant_id, dataset_id, coverage, records_scanned, total_records, dataset_marker, paths, schema_diff, duration_ms, created_by)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning id, created_at`,
-      [ds.tenant_id, datasetId, coverage, n, total, JSON.stringify(marker), JSON.stringify({ fields: paths, idSamples, relationships }), schemaDiff && JSON.stringify(schemaDiff), Date.now() - started, actor],
+      `insert into research.field_profiles(tenant_id, dataset_id, coverage, records_scanned, total_records, dataset_marker, paths, schema_diff, duration_ms, created_by, supporting_observations)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning id, created_at`,
+      [ds.tenant_id, datasetId, coverage, n, total, JSON.stringify(marker), JSON.stringify({ fields: paths, idSamples, relationships }), schemaDiff && JSON.stringify(schemaDiff), Date.now() - started, actor, JSON.stringify(evidence)],
     )).rows[0];
     await audit(tx, actor, ds.tenant_id, "profile_computed", datasetId, { coverage, records: n });
     return { id: row.id, createdAt: row.created_at, coverage, recordsScanned: n, totalRecords: total, fields: paths, relationships, schemaDiff, durationMs: Date.now() - started };

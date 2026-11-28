@@ -276,7 +276,7 @@ async function main() {
   const one = async (sql: string, values: unknown[] = []) => (await db.query(sql, values)).rows[0];
 
   try {
-    await migrate(db);
+    await migrate(db, { fixtureOnly: true });
     const actor = (await one("insert into research.researchers(external_user_id, display_name) values ('commerce-actor', 'Commerce Researcher') returning id")).id;
     const tenantId = (await one("insert into research.tenants(label, consent_reference, consent_recorded_at) values ('Synthetic Commerce', 'FIXTURE', now()) returning id")).id;
     const grant = async (researcher: string, scopes: string[]) => {

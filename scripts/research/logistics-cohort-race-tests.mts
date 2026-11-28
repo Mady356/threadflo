@@ -32,10 +32,10 @@ const pass = (name: string) => { checks.push(name); console.log(`PASS ${name}`);
 const one = async (sql: string, args: unknown[] = []) => (await owner.query(sql, args)).rows[0];
 
 try {
-  await migrate(owner); await assertLoginRole(web, "web"); await assertLoginRole(worker, "worker");
+  await migrate(owner, { fixtureOnly: true }); await assertLoginRole(web, "web"); await assertLoginRole(worker, "worker");
   const actor = (await one("insert into research.researchers(external_user_id,display_name) values ('cohort-race-user','Synthetic cohort researcher') returning id")).id;
   const tenant = (await one("insert into research.tenants(label,consent_reference,consent_recorded_at) values ('SYNTHETIC cohort merchant','SYN-COHORT-RACE-CONSENT',now()) returning id")).id;
-  await owner.query("insert into research.grants(researcher_id,tenant_id,scopes,granted_by,reason) values ($1,$2,$3,'fixture','synthetic race tests')", [actor, tenant, ["read", "import", "manage", "export"]]);
+  await owner.query("insert into research.grants(researcher_id,tenant_id,scopes,granted_by,reason) values ($1,$2,$3,'fixture','synthetic race tests')", [actor, tenant, ["read", "import", "manage", "export", "sensitive"]]);
   const credentials = (partitionIndex: number) => {
     const source = delhiveryFixtureReport("A", tenant);
     const partitions = partitionDelhiveryReportCohort(source.interpretation, { tenantId: tenant, accountId: source.cohort.accountId, clientName: source.cohort.clientName, reportDocumentId: source.cohort.report.documentId, reportSha256: source.cohort.report.sha256, authorizationRef: source.cohort.authorizationRef }, { maxSerializedBytes: 4096, maxAwbs: 1 });
@@ -121,7 +121,7 @@ try {
   // Existing durable work from a pre-fix producer: two initial connect operations
   // both observed no connection. Private key remains worker-only; test owner seeds envelopes.
   const tenant2 = (await one("insert into research.tenants(label,consent_reference,consent_recorded_at) values ('SYNTHETIC concurrent worker merchant','SYN-COHORT-RACE-CONSENT-2',now()) returning id")).id;
-  await owner.query("insert into research.grants(researcher_id,tenant_id,scopes,granted_by,reason) values ($1,$2,$3,'fixture','synthetic race tests')", [actor, tenant2, ["read", "import", "manage"]]);
+  await owner.query("insert into research.grants(researcher_id,tenant_id,scopes,granted_by,reason) values ($1,$2,$3,'fixture','synthetic race tests')", [actor, tenant2, ["read", "import", "manage", "sensitive"]]);
   const operationIds: string[] = [];
   for (let i = 0; i < 2; i++) {
     const id = randomUUID(); operationIds.push(id);

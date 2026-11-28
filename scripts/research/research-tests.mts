@@ -77,7 +77,7 @@ const owner = (sql: string, p: unknown[] = []) => ownerDb.query(sql, p);
 const one = async (sql: string, p: unknown[] = []) => (await owner(sql, p)).rows[0];
 
 try {
-  await migrate(ownerDb);
+  await migrate(ownerDb, { fixtureOnly: true });
   await verifyStore(db);
   await assertLoginRole(db, "web");
   await verifyStore(workerDb);
@@ -1054,9 +1054,20 @@ try {
   });
 
   await acceptance("B14", "Disconnect fences in-flight operations; refresh cannot restore a disconnected connection", async () => {
-    const t2c = (await one("select id from research.connections where tenant_id = $1 and provider = 'synthetic.storefront'", [T2])).id;
+    // One distinct provider grant for this disconnect race. Other cases deliberately
+    // reuse a synthetic grant and are refused by the shared-grant fence.
     const raceShop = new StorefrontSim();
+    raceShop.shop.id = new RawNumber("9007199254741999");
     const inner = simulatorTransport({ storefront: raceShop });
+    const authorize = await beginOAuth(db, BOB, { tenantId: T2, provider: "synthetic.storefront", redirectUri: "https://research.local/callback" });
+    const { connection } = await completeOAuth(db, BOB, { state: authorize.state, code: "synthetic-auth-code" }, inner);
+    const t2c = connection.id;
+    const held = await one("select * from research.connections where id=$1",[t2c]);
+    const credentials = open(held.credential_ciphertext, connectionBinding(held));
+    const raceRefresh = "synthetic-b14-distinct-grant";
+    raceShop.refresh.set(raceRefresh, credentials.access_token);
+    await owner("update research.connections set credential_ciphertext=$2 where id=$1",
+      [t2c, seal({ ...credentials, refresh_token: raceRefresh }, connectionBinding(held))]);
     let disc: any = null;
     // The researcher disconnects while the worker is talking to the provider for a refresh.
     const racing: Transport = async (req, limits) => {
@@ -1065,8 +1076,8 @@ try {
     };
     const { operation: ref } = await lib.requestRefresh(db, BOB, t2c);
     await drainOps({ ...OPS(racing), maxOps: 1 });
-    assert.equal(disc.revoke, "pending");
     const r = await one("select status, error_code, error from research.connection_ops where id = $1", [ref]);
+    assert.equal(disc?.revoke, "pending", r.error ?? "provider refresh must reach the race fixture");
     assert.equal(r.status, "failed");
     assert.match(r.error, /refreshed credentials were discarded/);
     assert.deepEqual(await one("select status, revoke_state, credential_ciphertext is not null as held from research.connections where id = $1", [t2c]), { status: "disconnected", revoke_state: "pending", held: true });
@@ -1146,11 +1157,16 @@ try {
       // The web tier accepts, but the worker also requires the approval recorded in the research store.
       await assert.rejects(viaWorker(ALICE, ask()), /not recorded in the research store/);
       await owner("insert into research.store_meta(key, value) values ('live_authorization', 'SYNTHETIC-APPROVAL-1')");
+      await assert.rejects(viaWorker(ALICE, ask()), /tenant approval or merchant consent/);
+      await owner("update research.tenants set consent_expires_at = now()+interval '1 hour', retention_until=current_date+1 where id=$1", [T1]);
+      await owner("insert into research.live_provider_approvals(tenant_id,provider,approval_reference,adapter_version,expires_at) values ($1,'live.ledger','SYNTHETIC-APPROVAL-1',$2,now()+interval '1 hour')", [T1, base.manifest.adapterVersion]);
       liveConn = (await viaWorker(ALICE, ask())).connection.id;
       queued = (await enqueueRun(db, ALICE, { connectionId: liveConn, dataset: "vouchers", mode: "full" })).run.id;
     } finally {
       for (const k of keys) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; }
       await owner("delete from research.store_meta where key = 'live_authorization'");
+      await owner("delete from research.live_provider_approvals where tenant_id=$1", [T1]);
+      await owner("update research.tenants set consent_expires_at=null,retention_until=null where id=$1", [T1]);
     }
     // Provider test suites: fixture-testing mode admits the adapter but the real transport still refuses every request.
     process.env.RESEARCH_FIXTURE_TESTING = "1";

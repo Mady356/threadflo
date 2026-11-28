@@ -50,13 +50,13 @@ const transport: Transport = (req, limits) => {
 };
 
 try {
-  await migrate(ownerDb); await verifyStore(db); await assertLoginRole(db, "web"); await assertLoginRole(workerDb, "worker");
+  await migrate(ownerDb, { fixtureOnly: true }); await verifyStore(db); await assertLoginRole(db, "web"); await assertLoginRole(workerDb, "worker");
   const alice = (await one("insert into research.researchers(external_user_id,display_name) values ('user-alice','Logistics fixture researcher') returning id")).id;
   const bob = (await one("insert into research.researchers(external_user_id,display_name) values ('user-bob','Second fixture merchant researcher') returning id")).id;
   await one("insert into research.researchers(external_user_id,display_name) values ('user-nobody','No logistics grants') returning id");
   const t1 = (await one("insert into research.tenants(label,consent_reference,consent_recorded_at) values ('SYNTHETIC logistics merchant A','SYNTHETIC-INT-RESEARCH-06-A',now()) returning id")).id;
   const t2 = (await one("insert into research.tenants(label,consent_reference,consent_recorded_at) values ('SYNTHETIC logistics merchant B','SYNTHETIC-INT-RESEARCH-06-B',now()) returning id")).id;
-  for (const [actor, tenant] of [[alice, t1], [bob, t2]]) await ownerDb.query("insert into research.grants(researcher_id,tenant_id,scopes,granted_by,reason) values ($1,$2,$3,'logistics-fixture-harness','synthetic only')", [actor, tenant, ["read", "import", "export", "manage", "delete"]]);
+  for (const [actor, tenant] of [[alice, t1], [bob, t2]]) await ownerDb.query("insert into research.grants(researcher_id,tenant_id,scopes,granted_by,reason) values ($1,$2,$3,'logistics-fixture-harness','synthetic only')", [actor, tenant, ["read", "import", "export", "manage", "delete", "sensitive"]]);
   const a = await connectWithCredentials(db, alice, { tenantId: t1, provider: shiprocket.manifest.id, credentials: shiprocketFixtureCredentials("A") }, transport);
   const b = await connectWithCredentials(db, bob, { tenantId: t2, provider: shiprocket.manifest.id, credentials: shiprocketFixtureCredentials("B") }, transport);
   const reportConnection = async (actor: string, tenantId: string, account: "A" | "B") => {

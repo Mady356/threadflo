@@ -5,7 +5,7 @@ import { maskPayload } from "./sensitive";
 import { getAdapter, listAdapters } from "./registry";
 import { audit } from "./audit";
 import { csvCell } from "./files/tabular";
-import { canSeeSensitive, redactComparison } from "./compare";
+import { canSeeSensitive } from "./compare";
 
 const declaredSensitive = (provider: string) => { try { return getAdapter(provider).manifest.sensitivePaths; } catch { return []; } };
 const masked = (payload: unknown, provider: string) => {
@@ -18,9 +18,9 @@ const masked = (payload: unknown, provider: string) => {
 async function observationHistory(tx: Tx, recordId: string, provider: string, unmask: boolean, versionId: string | null = null) {
   const limit = 200;
   const rows = (await tx.query(
-    `select id::text, version_id, run_id, observed_at, provenance, api_version, source_version, source_created_at, source_updated_at, metadata_state
+    `select id::text, version_id, run_id, observed_at, research.observation_data(id,$4) as provenance, api_version, source_version, source_created_at, source_updated_at, metadata_state
        from research.record_observations where record_id=$1 and ($2::uuid is null or version_id=$2)
-       order by observed_at desc, id desc limit $3`, [recordId, versionId, limit + 1])).rows;
+       order by observed_at desc, id desc limit $3`, [recordId, versionId, limit + 1, unmask])).rows;
   return { observation_history: rows.slice(0, limit).map((row) => ({ ...row, provenance: unmask ? toClientJson(row.provenance) : masked(row.provenance, provider) })),
     observation_history_truncated: rows.length > limit };
 }
@@ -79,10 +79,10 @@ export async function listRecords(db: Db, actor: string, datasetId: string, q: {
     const search = q.search?.trim().slice(0, 100) || null;
     // Content search can find records by a hidden value (an email, a phone): only researchers with the sensitive scope may search payloads.
     const contentSearch = !!search && await canSeeSensitive(tx, ds.tenant_id);
-    const where = `r.dataset_id = $1 and ($2::text is null or r.external_id ilike '%' || $2 || '%' or ($6 and v.payload::text ilike '%' || $2 || '%')) and ($3::text is null or r.source_state = $3)`;
+    const where = `r.dataset_id = $1 and ($2::text is null or r.external_id ilike '%' || $2 || '%' or ($6 and research.version_data(v.id,'payload',true)::text ilike '%' || $2 || '%')) and ($3::text is null or r.source_state = $3)`;
     const total = Number((await tx.query(`select count(*) as n from research.source_records r join research.record_versions v on v.id = r.current_version_id where ${where.replace("$6", "$4")}`, [datasetId, search, q.state || null, contentSearch])).rows[0].n);
     const rows = (await tx.query(
-      `select r.id, r.object_type, r.external_id, r.source_state, r.first_seen_at, r.last_seen_at, v.version_no, v.completeness, v.source_updated_at, v.payload,
+      `select r.id, r.object_type, r.external_id, r.source_state, r.first_seen_at, r.last_seen_at, v.version_no, v.completeness, v.source_updated_at, research.version_data(v.id,'payload') as payload,
               (select count(*) from research.record_versions x where x.record_id = r.id) as versions
          from research.source_records r join research.record_versions v on v.id = r.current_version_id where ${where}
         order by r.external_id limit $4 offset $5`, [datasetId, search, q.state || null, pageSize, (page - 1) * pageSize, contentSearch])).rows;
@@ -100,14 +100,14 @@ export async function recordDetail(db: Db, actor: string, recordId: string, opts
     if (!r) throw new AccessDenied();
     if (opts.unmask) {
       if (!(await tx.query("select research.can($1, 'sensitive') as ok", [r.tenant_id])).rows[0].ok) throw new AccessDenied("Viewing unmasked values needs the sensitive scope");
-      await audit(tx, actor, r.tenant_id, "sensitive_record_viewed", recordId, {});
     } else await audit(tx, actor, r.tenant_id, "record_viewed", recordId, {});
     const versions = (await tx.query(
       `select v.id, v.version_no, v.completeness, v.payload_hash, v.payload_bytes, v.source_state, v.source_created_at, v.source_updated_at, v.source_version, v.api_version,
-              v.changed_paths, v.previous_version_id, v.out_of_order, v.first_run_id, v.first_observed_at, v.provenance, v.payload,
+              research.version_data(v.id,'changed_paths',$2) as changed_paths, v.previous_version_id, v.out_of_order, v.first_run_id, v.first_observed_at,
+              research.version_data(v.id,'provenance',$2) as provenance, research.version_data(v.id,'payload',$2) as payload,
               (select count(*) from research.record_observations o where o.version_id = v.id) as observations,
               (select max(o.observed_at) from research.record_observations o where o.version_id = v.id) as last_observed_at
-         from research.record_versions v where v.record_id = $1 order by v.version_no`, [recordId])).rows;
+         from research.record_versions v where v.record_id = $1 order by v.version_no`, [recordId, !!opts.unmask])).rows;
     const view = (p: unknown) => (opts.unmask ? toClientJson(p) : masked(p, r.provider));
     const documents = (await tx.query("select id, filename, media_type, byte_size, sha256, origin, extraction_status, created_at from research.documents where record_id = $1", [recordId])).rows;
     return {
@@ -128,13 +128,16 @@ export async function listProfiles(db: Db, actor: string, datasetId: string) {
 
 export async function comparisonDetail(db: Db, actor: string, comparisonId: string, q: { category?: string; page?: number }) {
   return withActor(db, actor, async (tx) => {
-    const c = (await tx.query("select * from research.comparisons where id = $1", [comparisonId])).rows[0];
+    const c = (await tx.query(`select id,tenant_id,left_dataset_id,right_dataset_id,left_marker,right_marker,summary,duration_ms,created_by,created_at
+      from research.comparisons where id = $1`, [comparisonId])).rows[0];
     if (!c) throw new AccessDenied();
     const page = Math.max(q.page ?? 1, 1);
+    const unmask = await canSeeSensitive(tx, c.tenant_id);
+    c.config = (await tx.query("select research.comparison_config($1,$2) as config", [comparisonId, unmask])).rows[0].config;
     const rows = (await tx.query(
-      `select seq, category, match_key, left_record_ids, right_record_ids, left_version_ids, right_version_ids, discrepancies from research.comparison_results
-        where comparison_id = $1 and ($2::text is null or category = $2) order by seq limit 50 offset $3`, [comparisonId, q.category || null, (page - 1) * 50])).rows;
-    return { ...redactComparison(c, rows, await canSeeSensitive(tx, c.tenant_id)), page };
+      `select seq, category, left_record_ids, right_record_ids, left_version_ids, right_version_ids, left_observation_ids, right_observation_ids, research.comparison_values(comparison_id,seq,$4) as value from research.comparison_results
+        where comparison_id = $1 and ($2::text is null or category = $2) order by seq limit 50 offset $3`, [comparisonId, q.category || null, (page - 1) * 50, unmask])).rows;
+    return { comparison: c, rows: rows.map(({ value, ...row }) => ({ ...row, ...value })), page };
   });
 }
 
@@ -142,13 +145,13 @@ export async function comparisonDetail(db: Db, actor: string, comparisonId: stri
 export async function versionDetail(db: Db, actor: string, versionId: string, opts: { unmask?: boolean } = {}) {
   return withActor(db, actor, async (tx) => {
     const v = (await tx.query(
-      `select v.id, v.record_id, v.version_no, v.completeness, v.payload, v.payload_hash, v.source_state, v.source_updated_at, v.first_observed_at, r.external_id, r.current_version_id, c.provider, r.tenant_id
+      `select v.id, v.record_id, v.version_no, v.completeness, v.payload_hash, v.source_state, v.source_updated_at, v.first_observed_at, r.external_id, r.current_version_id, c.provider, r.tenant_id
          from research.record_versions v join research.source_records r on r.id = v.record_id join research.connections c on c.id = r.connection_id where v.id = $1`, [versionId])).rows[0];
     if (!v) throw new AccessDenied();
     const unmask = !!opts.unmask && await canSeeSensitive(tx, v.tenant_id);
     if (opts.unmask && !unmask) throw new AccessDenied("Viewing unmasked values needs the sensitive scope");
-    if (unmask) await audit(tx, actor, v.tenant_id, "sensitive_record_viewed", v.record_id, { version: v.id });
-    return { ...v, tenant_id: undefined, isCurrent: v.id === v.current_version_id, payload: unmask ? toClientJson(v.payload) : masked(v.payload, v.provider),
+    const payload = (await tx.query("select research.version_data($1,'payload',$2) as data", [versionId, unmask])).rows[0].data;
+    return { ...v, tenant_id: undefined, isCurrent: v.id === v.current_version_id, payload: unmask ? toClientJson(payload) : masked(payload, v.provider),
       ...await observationHistory(tx, v.record_id, v.provider, unmask, versionId) };
   });
 }
@@ -156,24 +159,21 @@ export async function versionDetail(db: Db, actor: string, versionId: string, op
 export async function listComparisons(db: Db, actor: string, tenantId: string) {
   return withActor(db, actor, async (tx) => {
     const rows = (await tx.query(
-      `select c.id, c.config, c.summary, c.left_marker, c.right_marker, c.duration_ms, c.created_at from research.comparisons c where c.tenant_id = $1 order by c.created_at desc limit 20`, [tenantId])).rows;
-    const can = await canSeeSensitive(tx, tenantId);
-    return rows.map((r) => redactComparison(r, [], can).comparison);
+      `select c.id, research.comparison_config(c.id) as config, c.summary, c.left_marker, c.right_marker, c.duration_ms, c.created_at from research.comparisons c where c.tenant_id = $1 order by c.created_at desc limit 20`, [tenantId])).rows;
+    return rows;
   });
 }
 
 export async function listDocuments(db: Db, actor: string, tenantId: string) {
   return withActor(db, actor, async (tx) => (await tx.query(
-    `select id, connection_id, record_id, filename, media_type, sha256, byte_size, origin, provenance, extraction_status, extraction_notes, created_at from research.documents where tenant_id = $1 order by created_at desc`, [tenantId])).rows);
+    `select id, connection_id, record_id, filename, media_type, sha256, byte_size, origin, research.document_info(id)->'provenance' as provenance, extraction_status, research.document_info(id)->'extraction_notes' as extraction_notes, created_at from research.documents where tenant_id = $1 order by created_at desc`, [tenantId])).rows);
 }
 
-/** Original bytes. Requires 'export' because the file leaves the system unmasked. */
+/** Original bytes are released only by the audited database function. */
 export async function downloadDocument(db: Db, actor: string, documentId: string) {
   return withActor(db, actor, async (tx) => {
-    const d = (await tx.query("select id, tenant_id, filename, media_type, content from research.documents where id = $1", [documentId])).rows[0];
-    if (!d) throw new AccessDenied();
-    if (!(await tx.query("select research.can($1, 'export') as ok", [d.tenant_id])).rows[0].ok) throw new AccessDenied("Downloading originals needs the export scope");
-    await audit(tx, actor, d.tenant_id, "document_downloaded", documentId, {});
+    const d = (await tx.query("select filename,media_type,content from research.original_document($1,'export')", [documentId])).rows[0];
+    if (!d) throw new AccessDenied("Downloading originals needs read, sensitive and export scopes");
     return d as { filename: string; media_type: string; content: Buffer };
   });
 }
@@ -188,8 +188,7 @@ export async function exportReport(db: Db, actor: string, tenantId: string, form
     const profiles = (await tx.query(
       `select distinct on (dataset_id) dataset_id, coverage, records_scanned, total_records, paths->'fields' as fields, created_at from research.field_profiles where tenant_id = $1 order by dataset_id, created_at desc`, [tenantId])).rows;
     // Exports leave the system: comparison filter values are always redacted, even for researchers with the sensitive scope.
-    const comparisons = (await tx.query("select id, config, summary, created_at from research.comparisons where tenant_id = $1 order by created_at desc limit 20", [tenantId])).rows
-      .map((r) => redactComparison(r, [], false).comparison);
+    const comparisons = (await tx.query("select id, research.comparison_config(id) as config, summary, created_at from research.comparisons where tenant_id = $1 order by created_at desc limit 20", [tenantId])).rows;
     await audit(tx, actor, tenantId, "report_exported", tenantId, { format });
     // Profiles already exclude sensitive top values; strip any remaining value samples for sensitive paths defensively.
     const fieldRows = profiles.flatMap((p) => (p.fields as any[]).map((f) => ({ dataset: datasets.find((d) => d.id === p.dataset_id)?.dataset_key, coverage: p.coverage, ...f, topValues: f.sensitive ? null : f.topValues, min: f.sensitive ? undefined : f.min, max: f.sensitive ? undefined : f.max })));

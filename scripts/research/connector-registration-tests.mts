@@ -9,7 +9,7 @@ if (typeof cluster === "string") throw new Error(cluster);
 const owner = createResearchPool(`postgresql://postgres@127.0.0.1:${cluster.port}/research_connector_scope`);
 let worker: ReturnType<typeof createResearchPool> | undefined;
 try {
-  await migrate(owner);
+  await migrate(owner, { fixtureOnly: true });
   worker = createResearchPool(`postgresql://research_collector@127.0.0.1:${cluster.port}/research_connector_scope`);
   const alice = (await owner.query("insert into research.researchers(external_user_id,display_name) values ('fixture-alice','SYNTHETIC connector owner') returning id")).rows[0].id;
   const reader = (await owner.query("insert into research.researchers(external_user_id,display_name) values ('fixture-reader','SYNTHETIC read-only researcher') returning id")).rows[0].id;

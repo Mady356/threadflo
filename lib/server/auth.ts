@@ -47,6 +47,15 @@ async function loadProfileForUser(userId: string): Promise<{ profile: UserProfil
   };
 }
 
+/** Session bearer forwarded only to the independently verifying research identity service. */
+export async function getResearchIdentityAccessToken(): Promise<string | null> {
+  if (!isSupabaseConfigured()) return null;
+  const bearer = (await headers()).get("authorization");
+  if (bearer?.startsWith("Bearer ")) return bearer.slice(7);
+  const supabase = await createSupabaseServerClient();
+  return (await supabase.auth.getSession()).data.session?.access_token ?? null;
+}
+
 export async function getCurrentUser(): Promise<AuthSessionUser | null> {
   if (!isSupabaseConfigured()) return null;
 

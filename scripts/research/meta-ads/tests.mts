@@ -168,7 +168,7 @@ if (typeof cluster === "string") {
   setWorkerPool(worker);
   const one = async (sql: string, values: unknown[] = []) => (await owner.query(sql, values)).rows[0];
   try {
-    await migrate(owner); await verifyStore(db); await assertLoginRole(db, "web"); await assertLoginRole(worker, "worker");
+    await migrate(owner, { fixtureOnly: true }); await verifyStore(db); await assertLoginRole(db, "web"); await assertLoginRole(worker, "worker");
     const actor = (await one("insert into research.researchers(external_user_id, display_name) values ('SYN-META-A','Synthetic Meta researcher A') returning id")).id;
     const other = (await one("insert into research.researchers(external_user_id, display_name) values ('SYN-META-B','Synthetic Meta researcher B') returning id")).id;
     const tenant = (await one("insert into research.tenants(label,consent_reference,consent_recorded_at) values ('SYN Meta Merchant A','SYNTHETIC-META-CONSENT',now()) returning id")).id;

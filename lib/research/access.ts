@@ -1,8 +1,9 @@
 import { cookies } from "next/headers";
-import { getCurrentUser } from "@/lib/server/auth";
+import { getResearchIdentityAccessToken } from "@/lib/server/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { researchPool, type Db } from "./db";
+import { bindResearchIdentity, researchPool, type Db } from "./db";
 import { AccessDenied, ResearchError } from "./contract";
+import { requestIdentityTicket } from "./identity";
 import "./adapters/index";
 
 export const researchEnabled = () => process.env.RESEARCH_EXPLORER_ENABLED === "1";
@@ -21,9 +22,23 @@ export const devIdentityAllowed = () =>
  */
 export async function requireResearcher(): Promise<{ db: Db; actor: string }> {
   if (!researchEnabled()) throw new ResearchError("Not found", "disabled", 404);
-  let external: string | null = null;
-  if (devIdentityAllowed()) external = (await cookies()).get("research_dev_user")?.value || process.env.RESEARCH_DEV_USER || null;
-  else external = (await getCurrentUser())?.id ?? null;
+  if (!devIdentityAllowed()) {
+    const token = await getResearchIdentityAccessToken();
+    if (!token) throw new ResearchError("Authentication required", "unauthenticated", 401);
+    const issue = () => requestIdentityTicket(token).catch(() => {
+      throw new ResearchError("Research identity unavailable", "identity_unavailable", 503);
+    });
+    let next = await issue();
+    if (!next) throw new AccessDenied("No research access for this account");
+    const actor = next.actor;
+    const db = bindResearchIdentity(await researchPool(), () => {
+      const initial = next;
+      next = null;
+      return initial ? Promise.resolve(initial) : issue();
+    });
+    return { db, actor };
+  }
+  const external = (await cookies()).get("research_dev_user")?.value || process.env.RESEARCH_DEV_USER;
   if (!external) throw new ResearchError("Authentication required", "unauthenticated", 401);
   const db = await researchPool();
   const tx = await db.connect();
@@ -34,5 +49,8 @@ export async function requireResearcher(): Promise<{ db: Db; actor: string }> {
     await tx.query("commit");
     if (!id) throw new AccessDenied("No research access for this account");
     return { db, actor: id };
+  } catch (error) {
+    await tx.query("rollback").catch(() => undefined);
+    throw error;
   } finally { tx.release(); }
 }

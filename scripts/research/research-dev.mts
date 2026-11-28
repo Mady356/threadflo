@@ -26,7 +26,7 @@ const base = {
   SATVASEEKR_STRICT_ENV: "", SATVASEEKR_APP_ENV: "development", BRIDGE_USE_MEMORY: "1",
   RESEARCH_FIXTURE_STATE_FILE: join(root, "fixture-state.json"), RESEARCH_CREDENTIAL_PUBLIC_KEY: readFileSync(pubFile, "utf8").trim(), RESEARCH_DEV_FAULTS_FILE: join(root, "faults.json"),
 };
-for (const k of ["RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL", "RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_FIXTURE_TESTING", "RESEARCH_LIVE_MODE", "RESEARCH_LIVE_AUTHORIZATION_REF", "RESEARCH_SHOPIFY_CLIENT_SECRET", "RESEARCH_RAZORPAY_CLIENT_SECRET", "ZOHO_RESEARCH_CLIENT_SECRET", "RESEARCH_TALLY_BRIDGE_ORIGIN", "RESEARCH_TALLY_BRIDGE_TOKEN"]) delete (base as Record<string, unknown>)[k];
+for (const k of ["RESEARCH_DATABASE_URL", "RESEARCH_WORKER_DATABASE_URL", "RESEARCH_IDENTITY_DATABASE_URL", "RESEARCH_IDENTITY_BROKER_ORIGIN", "RESEARCH_REFRESH_HMAC_KEY", "RESEARCH_CREDENTIAL_PRIVATE_KEYS", "RESEARCH_CREDENTIAL_KEY", "RESEARCH_FIXTURE_TESTING", "RESEARCH_LIVE_MODE", "RESEARCH_LIVE_AUTHORIZATION_REF", "RESEARCH_SHOPIFY_CLIENT_SECRET", "RESEARCH_RAZORPAY_CLIENT_SECRET", "ZOHO_RESEARCH_CLIENT_SECRET", "RESEARCH_TALLY_BRIDGE_ORIGIN", "RESEARCH_TALLY_BRIDGE_TOKEN"]) delete (base as Record<string, unknown>)[k];
 // Remove inherited regional/provider app configuration before applying synthetic worker secrets.
 for (const name of Object.keys(base)) if (/^(?:RESEARCH_[A-Z0-9_]*CLIENT_(?:ID|SECRET)(?:_[A-Z0-9_]+)?|ZOHO_RESEARCH_CLIENT_(?:ID|SECRET)(?:_[A-Z0-9_]+)?)$/.test(name) && !Object.hasOwn(fixturePublicEnv, name)) delete (base as Record<string, unknown>)[name];
 // The web process gets the research_web login and the public key only; it refuses to start with anything more.
@@ -46,7 +46,7 @@ if (!(await admin.query("select 1 from pg_database where datname = 'research_dev
 await admin.end();
 const { createResearchPool, migrate } = await import("../../lib/research/db");
 const owner = createResearchPool(db("postgres"));
-await migrate(owner);
+await migrate(owner, { fixtureOnly: true });
 if (!(await owner.query("select 1 from research.researchers limit 1")).rowCount) {
   const r = async (ext: string, name: string) => (await owner.query("insert into research.researchers(external_user_id, display_name) values ($1,$2) returning id", [ext, name])).rows[0].id;
   const alice = await r("user-alice", "Alice (synthetic researcher)"), bob = await r("user-bob", "Bob (synthetic researcher)");

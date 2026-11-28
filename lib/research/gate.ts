@@ -51,11 +51,22 @@ export function assertProviderPermitted(manifest: Pick<AdapterManifest, "id" | "
 }
 
 /** Worker-side second factor: the approval reference must also be recorded in the research store by an administrator. */
-export async function assertLiveRecorded(tx: { query: (sql: string, p?: unknown[]) => Promise<{ rows: any[] }> }, manifest: Pick<AdapterManifest, "id" | "synthetic">, env: NodeJS.ProcessEnv = process.env) {
-  assertProviderPermitted(manifest, env);
-  if (manifest.synthetic === true || fixtureTesting(env)) return;
-  const stored = (await tx.query("select value from research.store_meta where key = 'live_authorization'")).rows[0]?.value;
-  if (!stored || stored !== liveStatus(env).reference) throw refused("the live authorization reference is not recorded in the research store");
+export async function assertLiveRecorded(
+  tx: { query: (sql: string, p?: unknown[]) => Promise<{ rows: any[] }> },
+  manifest: Pick<AdapterManifest, "id" | "synthetic" | "adapterVersion">,
+  tenantId: string,
+  testTransport = false,
+) {
+  assertProviderPermitted(manifest);
+  if (manifest.synthetic === true || fixtureTesting()) return;
+  const reference = liveStatus().reference;
+  const { rows: [policy] } = await tx.query(`select
+    (select value from research.store_meta where key = 'live_authorization') as reference,
+    exists (select 1 from research.store_meta where key = 'fixture_identity') as fixture,
+    research.live_provider_approved($1,$2,$3,$4) as consent`, [tenantId, manifest.id, reference, manifest.adapterVersion]);
+  if (!policy?.reference || policy.reference !== reference) throw refused("the live authorization reference is not recorded in the research store");
+  if (policy.fixture && !(testTransport && process.env.NODE_ENV !== "production" && !process.env.VERCEL_ENV)) throw refused("fixture stores may only use test transports");
+  if (!policy.consent) throw refused("tenant approval or merchant consent has expired, been revoked, or is missing");
 }
 
 export function assertEgressPermitted(env: NodeJS.ProcessEnv = process.env) {

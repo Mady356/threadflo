@@ -55,7 +55,7 @@ const one = async (sql: string, p: unknown[] = []) => (await owner(sql, p)).rows
 let experimentEvidence: unknown = null;
 
 try {
-  await migrate(ownerDb);
+  await migrate(ownerDb, { fixtureOnly: true });
   await assertLoginRole(db, "web"); await assertLoginRole(workerDb, "worker");
   const researcher = async (ext: string) => (await one(`insert into research.researchers(external_user_id, display_name) values ($1, $1) returning id`, [ext])).id;
   const ALICE = await researcher("alice"), BOB = await researcher("bob"), CAROL = await researcher("carol");

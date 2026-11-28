@@ -27,8 +27,10 @@ async function storedOriginal(db: Db, actor: string, tenantId: string, documentI
   return withActor(db, actor, async tx => {
     const tenant = (await tx.query("select id,consent_reference from research.tenants where id=$1", [tenantId])).rows[0];
     if (!tenant || !(await tx.query("select research.can($1,'import') as ok", [tenantId])).rows[0].ok) throw new AccessDenied("Report interpretation requires the tenant import grant");
-    const doc = (await tx.query("select id,tenant_id,filename,sha256,content,origin from research.documents where id=$1 and tenant_id=$2", [documentId, tenantId])).rows[0];
-    if (!doc || doc.origin !== "upload") throw new AccessDenied("An authorized original uploaded report is required");
+    const doc = (await tx.query(`select d.id,original.filename,original.sha256,original.content
+      from research.documents d cross join lateral research.original_document(d.id,'interpret_upload') original
+      where d.id=$1 and d.tenant_id=$2`, [documentId, tenantId])).rows[0];
+    if (!doc) throw new AccessDenied("Interpreting an uploaded original requires the tenant sensitive scope");
     if (sha256(doc.content) !== doc.sha256) throw new ResearchError("Stored original checksum mismatch", "invalid_report", 422);
     return { tenant, doc };
   });
@@ -51,8 +53,10 @@ function sheetsFor(bytes: Buffer, filename: string, keys?: string[]): Sheet[] {
 export async function prepareLogisticsReport(db: Db, actor: string, input: { tenantId: string; filename: string; bytes: Buffer }) {
   if (input.bytes.length > MAX_UPLOAD_BYTES) throw new ResearchError("Report exceeds shared upload limit", "too_large", 413);
   const original = await ingestFile(db, actor, { ...input, documentOnly: true });
-  const { doc } = await storedOriginal(db, actor, input.tenantId, original.documentId);
-  const sheets = sheetsFor(doc.content, doc.filename);
+  const doc = await withActor(db, actor, async tx => (await tx.query(
+    "select id,filename,sha256 from research.documents where id=$1 and tenant_id=$2 and origin='upload'", [original.documentId,input.tenantId])).rows[0]);
+  if (!doc || sha256(input.bytes) !== doc.sha256) throw new ResearchError("Stored original checksum mismatch", "invalid_report", 422);
+  const sheets = sheetsFor(input.bytes, doc.filename);
   return {
     original: { documentId: doc.id, sha256: doc.sha256, filename: doc.filename, datasets: original.datasets },
     sheets: sheets.map((sheet, index) => ({ index, name: sheet.name, headers: sheet.headers, rows: sheet.rows.length, warnings: sheet.warnings })),

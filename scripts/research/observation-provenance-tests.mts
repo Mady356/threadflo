@@ -41,7 +41,7 @@ const url = (login: string) => `postgresql://${login}@127.0.0.1:${cluster.port}/
 const owner = createResearchPool(url("postgres")), web = createResearchPool(url("research_web")), worker = createResearchPool(url("research_collector"));
 const one = async (sql: string, params: unknown[] = []) => (await owner.query(sql, params)).rows[0];
 try {
-  await migrate(owner);
+  await migrate(owner, { fixtureOnly: true });
   await assertLoginRole(web, "web"); await assertLoginRole(worker, "worker");
   const actor = (await one("insert into research.researchers(external_user_id,display_name) values ('synthetic-provenance','SYNTHETIC provenance researcher') returning id")).id;
   const tenant = (await one("insert into research.tenants(label,consent_reference,consent_recorded_at) values ('SYNTHETIC attribution merchant','SYNTHETIC-CONSENT-ONLY',now()) returning id")).id;
