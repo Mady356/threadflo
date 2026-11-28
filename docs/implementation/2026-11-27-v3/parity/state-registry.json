@@ -6,9 +6,9 @@
       "FAIL": 12
     },
     "Production": {
-      "PARTIAL": 29,
+      "PARTIAL": 31,
       "FAIL": 22,
-      "BLOCKED": 20
+      "BLOCKED": 18
     },
     "Sales": {
       "PARTIAL": 109,
@@ -3446,23 +3446,32 @@
           "source": "Connected PostgreSQL with fixture workspace",
           "suite": "v3-production-amendments",
           "route": "/production?section=orders",
-          "observation": "The connected local app reached the metadata edit against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame.",
-          "sha256": "5a19596e5aabc9e6f7b65471e07b4c99aaa1c51b76e307c7109d9d1e1febaa09"
+          "observation": "The connected editor shows delivery, contact, notes and separate edit permissions for issued and unissued work. The links and issued-work heading differ from the approved rows.",
+          "sha256": "924b16b76c32fdd1421569efbd18ab8317e54b530bfb17ec9d84acada6678871"
         }
       ],
-      "discrepancy": "The connected local app reached the metadata edit against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame."
+      "discrepancy": "The connected editor shows delivery, contact, notes and separate edit permissions for issued and unissued work. The links and issued-work heading differ from the approved rows."
     },
     {
       "module": "Production",
       "family": "Production amendments · issued work protected",
       "node": "2941:25545",
       "state": "51 · Edit unissued items",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-25545.png",
       "referenceSha256": "95c9468e395f299d55b454a6a5347d43551ea3b5a864e16faf784bbe4e7e1f04",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25545",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-25545-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-production-amendments",
+          "route": "/production?section=orders",
+          "observation": "The full-screen unissued editor saves the original metadata and changed quantities through the guarded operation. Cancel retains the prior draft. Editable item descriptions and a zero-remaining row extend the example layout.",
+          "sha256": "4ac9249b188d7a92fc1dbdc3d3b7ed3251525595b62bb4ba6cef1ddc637d19ec"
+        }
+      ],
+      "discrepancy": "The full-screen unissued editor saves the original metadata and changed quantities through the guarded operation. Cancel retains the prior draft. Editable item descriptions and a zero-remaining row extend the example layout."
     },
     {
       "module": "Production",
@@ -3479,23 +3488,32 @@
           "source": "Connected PostgreSQL with fixture workspace",
           "suite": "v3-production-amendments",
           "route": "/production?section=orders",
-          "observation": "The connected local app reached the scoped change request against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame.",
-          "sha256": "71476cee8df7372606c70b5d95879902597fa1703384c5dcab6ff8c2d440d1b4"
+          "observation": "The scoped request shows revised and original instructions, reason and selected pieces. An extra selection label and the long fixture reference shift the record rows.",
+          "sha256": "a50ec4f770dea10bfbb49ef73981e2bc725d66c156d13f08b7a3f4b0f5b608d6"
         }
       ],
-      "discrepancy": "The connected local app reached the scoped change request against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame."
+      "discrepancy": "The scoped request shows revised and original instructions, reason and selected pieces. An extra selection label and the long fixture reference shift the record rows."
     },
     {
       "module": "Production",
       "family": "Production amendments · issued work protected",
       "node": "2941:25457",
       "state": "50 · Select affected pieces",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-25457.png",
       "referenceSha256": "42f44639c726d10400cd7d0b75c2e428585100d4732424c31384aec9be3abd46",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25457",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-25457-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-production-amendments",
+          "route": "/production?section=orders",
+          "observation": "The connected picker shows the original barcodes, names, eligibility, checkbox selection, search, scanner and a counted Done action. Selection and deselection were exercised. The fixture has three pieces, one blocked for return, against six eligible pieces in the example.",
+          "sha256": "319cdb2d981276202e2140caa6a27c6c0a3667d3c563541ac805ebfed4b12840"
+        }
+      ],
+      "discrepancy": "The connected picker shows the original barcodes, names, eligibility, checkbox selection, search, scanner and a counted Done action. Selection and deselection were exercised. The fixture has three pieces, one blocked for return, against six eligible pieces in the example."
     },
     {
       "module": "Production",
@@ -3512,11 +3530,11 @@
           "source": "Connected PostgreSQL with fixture workspace",
           "suite": "v3-production-amendments",
           "route": "/production?section=orders",
-          "observation": "The connected local app reached the pending request against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame.",
-          "sha256": "844aec66382eff8ac8a34fecda3c9cd57a247babc105573234797d9fba5babe6"
+          "observation": "The saved pending request shows its two barcodes, requested revision and author, retains contact and share, and recovers the same operation after a lost response. The fixture issue number, worker, dates and instruction length differ.",
+          "sha256": "03799ab5e0e5e3bb19efa84f6ce8932337fb7331d6d236bbb2c68d355e6a361d"
         }
       ],
-      "discrepancy": "The connected local app reached the pending request against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame."
+      "discrepancy": "The saved pending request shows its two barcodes, requested revision and author, retains contact and share, and recovers the same operation after a lost response. The fixture issue number, worker, dates and instruction length differ."
     },
     {
       "module": "Production",
@@ -3533,11 +3551,11 @@
           "source": "Connected PostgreSQL with fixture workspace",
           "suite": "v3-production-amendments",
           "route": "/production?section=orders",
-          "observation": "The connected local app reached the recorded worker response form against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame.",
-          "sha256": "b2ba4819c8dd0a8408f7ada338cbcc832908943df69c02ca9976e5257f2be5a9"
+          "observation": "The response form records explicit worker agreement, confirmation method and a staff note. The alternate refusal action activates after choosing No. The fixture worker and footer disabled treatment differ.",
+          "sha256": "83b8012045a3ce24d352091c200a7c701e88b69b3ebd83134e287e1d588b19cf"
         }
       ],
-      "discrepancy": "The connected local app reached the recorded worker response form against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame."
+      "discrepancy": "The response form records explicit worker agreement, confirmation method and a staff note. The alternate refusal action activates after choosing No. The fixture worker and footer disabled treatment differ."
     },
     {
       "module": "Production",
@@ -3554,11 +3572,11 @@
           "source": "Connected PostgreSQL with fixture workspace",
           "suite": "v3-production-amendments",
           "route": "/production?section=orders",
-          "observation": "The connected local app reached the accepted amendment record against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame.",
-          "sha256": "8cb142dee81d036e092aafb60baf9e043f2f3fdec112f899fba62a0d2488ae3e"
+          "observation": "The accepted amendment names the actual worker and recorder, distinguishes original and revised instructions, lists the two pieces and shares the linked record. Its fixture issue and dates differ, and the record spacing still differs.",
+          "sha256": "477dbd8aa75fa1f368aab43aa390b4877718d98eb0c0a5f645c894711d66677d"
         }
       ],
-      "discrepancy": "The connected local app reached the accepted amendment record against real PostgreSQL. The test checked the original issue, stock and financial records. The current layout and record content still require correction against this V3 frame."
+      "discrepancy": "The accepted amendment names the actual worker and recorder, distinguishes original and revised instructions, lists the two pieces and shares the linked record. Its fixture issue and dates differ, and the record spacing still differs."
     },
     {
       "module": "Sales",
@@ -6595,7 +6613,7 @@
           "suite": "more-redesign",
           "route": "/more/products",
           "observation": "S04 · Items · photo-and-code directory",
-          "sha256": "26eab48b0885f283bedc5395b2655f4a057b0314791b8e39b54ae2fd901d3ca5"
+          "sha256": "05c8f46840cd0815b68bb21a37752ce1043298487b0afbe63ad241fad23aec60"
         }
       ],
       "discrepancy": "The seeded directory shows the approved photos from private storage, in design order. Variant creation preserves the parent row count. Header action, typography and directory spacing retain small differences."
@@ -6616,7 +6634,7 @@
           "suite": "more-redesign",
           "route": "/more/products?product=77000000-0000-4000-8000-000000000012",
           "observation": "S05 · Item details · Cotton kurta",
-          "sha256": "6950a20d1cf955281cec7f6747faac2b97a4fe51878a6248d925b5c3e7e500d5"
+          "sha256": "34dfbf0475722fbb408f7ba10a271901f131603c93dd5c1b5d7744e9e8e06b10"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -6645,7 +6663,7 @@
           "suite": "more-redesign",
           "route": "/more/products/77000000-0000-4000-8000-000000000012",
           "observation": "S05B · Item details · Printed dupatta with visual attributes",
-          "sha256": "187f3296596edd94aed12a842dbe1ca6eb90e13510a7c9dfb5815cb609090859"
+          "sha256": "bf1dc92307141128e6624fad5c34c8b4b0d1ae9a5562846c384b182257cc9e3a"
         }
       ],
       "discrepancy": "The real owner opened a private, hash-verified kurta original and its saved decomposition. All three colour values and both crop boxes match the archived measurement. The photo and rail occupy 228/112 × 208 px. The canonical example uses a printed dupatta. Differences remain in source imagery and secondary typography."
@@ -7206,7 +7224,7 @@
           "suite": "more-redesign",
           "route": "/more/customers",
           "observation": "S11 · Customers · searchable directory",
-          "sha256": "67e2ef7fa9c73641695e04c0d292a5174380d08c02ee1393aebe4cdb78e669aa"
+          "sha256": "518336909f561eed6cc7b00fd1ea49835ae887b4164f120badf235c4e869e7ea"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -7300,7 +7318,7 @@
           "file": "actual/2965-34629-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/customers/b8182d4a-487b-481c-b19b-50dd28c58c5b?return=%2Fmore%2Fcustomers",
+          "route": "/more/customers/0bdbc8d1-a8dd-4fdc-b90a-126179f809e0?return=%2Fmore%2Fcustomers",
           "observation": "S13C · Customer details · just created",
           "sha256": "6bc5d750aa8fac54dea0c890ca8d098230ecc46f152a95620be7fa0e97dee1fd"
         }
@@ -7323,7 +7341,7 @@
           "suite": "more-redesign",
           "route": "/more/customers",
           "observation": "S13D · New customer · tax details expanded",
-          "sha256": "36ea13377a3f64d33233f02305a87e2d5b8514c3bf4ddb4812af60cd5ec9f9e9"
+          "sha256": "8eb7092ff7fe1a6ca6d2410f71a829de5128f077a801fb8b91c5a3730615cda0"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -7342,7 +7360,7 @@
           "file": "actual/2965-34659-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/customers/b8182d4a-487b-481c-b19b-50dd28c58c5b?return=%2Fmore%2Fcustomers",
+          "route": "/more/customers/0bdbc8d1-a8dd-4fdc-b90a-126179f809e0?return=%2Fmore%2Fcustomers",
           "observation": "S13E · Edit newly created customer · Nisha",
           "sha256": "39a9b8a6a4d8a33a9f3d4d291f113732842cda6cae90f068d33200bb19aaa5f1"
         }
@@ -7363,7 +7381,7 @@
           "file": "actual/2965-34672-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/customers/b8182d4a-487b-481c-b19b-50dd28c58c5b?return=%2Fmore%2Fcustomers",
+          "route": "/more/customers/0bdbc8d1-a8dd-4fdc-b90a-126179f809e0?return=%2Fmore%2Fcustomers",
           "observation": "S13F · Customer details · saved record",
           "sha256": "c021721e5b96806b1db9e8e4777b771e85e9d078944e9bc4d73a8139fa178986"
         }
@@ -7852,7 +7870,7 @@
           "file": "actual/2965-34882-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/39e04ee0-0991-4903-a322-765b2fb662d7?return=%2Fmore%2Fkarigars",
+          "route": "/more/parties/81487c83-d401-47ca-87ea-9aeae3423e09?return=%2Fmore%2Fkarigars",
           "observation": "S19D · Worker created · Saira details",
           "sha256": "b2474997146860f4e985e5c21b45a9cc6c7767060a7c7ace37a0874367f7ac58"
         }
@@ -7978,7 +7996,7 @@
           "file": "actual/2965-34973-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/39e04ee0-0991-4903-a322-765b2fb662d7?return=%2Fmore%2Fkarigars",
+          "route": "/more/parties/81487c83-d401-47ca-87ea-9aeae3423e09?return=%2Fmore%2Fkarigars",
           "observation": "S19J · Edit job worker · Saira",
           "sha256": "e04fdec014bba0e2bdcb78385889e338b671ecaf78880dde61a38342bb3ac12b"
         }
@@ -8184,7 +8202,7 @@
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000060/account",
           "observation": "S21C · Example Textiles · Supplier account",
-          "sha256": "e3f18860da24cb467c16ed536397d515a4ce3cc279c89f26ec280408a153a94c"
+          "sha256": "62a9d7ba3a86aecc0734bbe5e36b7890175ddf7ba6b036157983e67cf8b599a6"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -8238,7 +8256,7 @@
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000161",
           "observation": "S21F · Supplier details · Sona",
-          "sha256": "8e7a1eb1ef211cb21c12bb1efbdcd008982a3f6cf05d6eda764b62fc1eee9b12"
+          "sha256": "f6842f8bff5fbf85447324d0f37f73610cfd33d6ed0b1424048f7bff576219cf"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -8259,7 +8277,7 @@
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22 · New supplier · base form",
-          "sha256": "b6acb3ce93767b13a8255453dbfa92561383e76724c25bb3606138cdf3fd4204"
+          "sha256": "123d9e9b22f2d4bce9eee773e82adbc7376584b59f2d09339495fd6eff34cc1c"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -8320,7 +8338,7 @@
           "file": "actual/2965-35111-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/6f0cf664-59aa-4022-9dbe-3bd1809aa6e4?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/1648b257-9d2d-491c-b61b-d1fdd13d878e?return=%2Fmore%2Fsuppliers",
           "observation": "S22D · Supplier created · Riya Fabrics",
           "sha256": "516cea27de621af06900e221f09a222e3003038779115ae1b1a721043e78edc4"
         }
@@ -8364,7 +8382,7 @@
           "suite": "more-redesign",
           "route": "/more/parties/77000000-0000-4000-8000-000000000060",
           "observation": "S22F · Edit supplier · Example Textiles",
-          "sha256": "7f6a0e776a8d52858a8485fa8e093a86201e0e85285eb4c7b4045abf2d4565a0"
+          "sha256": "ab03a76908f7859f142568225d2d2f1393cc8146d30bfdf9f945722808a7fc27"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -8467,7 +8485,7 @@
           "file": "actual/2965-35200-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/579a685e-24b1-48d1-b5be-b6d7a76a7aa8?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/0010f4df-dfa1-4e1b-a291-9d89a70adc88?return=%2Fmore%2Fsuppliers",
           "observation": "S22K · Registered supplier saved · Riya Fabrics",
           "sha256": "3812467b411d1d2e9cfeecff6102a631fae4333f70e6573c2133ece7f073bea3"
         }
@@ -8488,7 +8506,7 @@
           "file": "actual/2965-35213-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/6f0cf664-59aa-4022-9dbe-3bd1809aa6e4?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/1648b257-9d2d-491c-b61b-d1fdd13d878e?return=%2Fmore%2Fsuppliers",
           "observation": "S22L · Edit supplier · Riya Fabrics",
           "sha256": "b0838635b01c925028accb06c5199e694270f6e66a241a9c99044db3383093ac"
         }
@@ -8530,7 +8548,7 @@
           "file": "actual/2965-35238-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/579a685e-24b1-48d1-b5be-b6d7a76a7aa8?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/0010f4df-dfa1-4e1b-a291-9d89a70adc88?return=%2Fmore%2Fsuppliers",
           "observation": "S22N · Unregistered supplier saved · Riya",
           "sha256": "b1116284c5cf1705b9296394fea2552427b7b28ba5697ec287bbebb64b885d83"
         }
@@ -8551,7 +8569,7 @@
           "file": "actual/2965-35250-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/579a685e-24b1-48d1-b5be-b6d7a76a7aa8?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/0010f4df-dfa1-4e1b-a291-9d89a70adc88?return=%2Fmore%2Fsuppliers",
           "observation": "S22O · Edit Riya · Registered supplier",
           "sha256": "05b18221e75b2931c550cacf77b3045b1030bd6f330199c8e7db7cc33e02dfc3"
         }
@@ -8572,7 +8590,7 @@
           "file": "actual/2965-35264-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
-          "route": "/more/parties/579a685e-24b1-48d1-b5be-b6d7a76a7aa8?return=%2Fmore%2Fsuppliers",
+          "route": "/more/parties/0010f4df-dfa1-4e1b-a291-9d89a70adc88?return=%2Fmore%2Fsuppliers",
           "observation": "S22P · Edit Riya · Unregistered supplier",
           "sha256": "aad9747d711c0bc44a3c83ebcacdecee4c8d2e3c859cbae8c790390460ef3b8c"
         }
@@ -9399,7 +9417,7 @@
           "suite": "more-redesign",
           "route": "/more/stock-movements?location=77000000-0000-4000-8000-000000000007",
           "observation": "S24E · Stock movements · Main Godown selector expanded",
-          "sha256": "1d75339ba66fe5ca738e521c42b733a654f7a9b723d18a33d89372b526b5ead4"
+          "sha256": "8382629a02e2041c9984624a9a926c7b0a4056f55105afa9ee246d5fe5ae440e"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."

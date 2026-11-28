@@ -5,7 +5,7 @@ import { writeFile } from "node:fs/promises";
 import { blankJob, type Stock } from "../lib/production/workspace";
 import type { ProductionOrder } from "../lib/production/orders";
 
-const output = process.env.THREADFLO_AMENDMENT_QA_OUT || "/private/tmp/threadflo-production-amendment-qa";
+import {base,output} from "./fixtures/production-amendment-env.cjs";
 const configured = process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL || "",
   url = new URL(configured);
 assert.equal(url.hostname, "127.0.0.1");
@@ -14,8 +14,7 @@ assert.match(
   url.pathname,
   /^\/threadflo_production_isolated_amendments_20261125[a-z]$/,
 );
-const base = "http://127.0.0.1:3211",
-  token = process.env.THREADFLO_PRODUCTION_TEST_TOKEN;
+const token = process.env.THREADFLO_PRODUCTION_TEST_TOKEN;
 assert(token);
 const id = (n: number) =>
   `77000000-0000-4000-8000-${String(n).padStart(12, "0")}`;

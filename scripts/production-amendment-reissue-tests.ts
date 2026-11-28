@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { blankJob } from "../lib/production/workspace";
-const output = process.env.THREADFLO_AMENDMENT_QA_OUT || "/private/tmp/threadflo-production-amendment-qa";
+import {base,output} from "./fixtures/production-amendment-env.cjs";
 const configured = process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL || "",
   url = new URL(configured),
   token = process.env.THREADFLO_PRODUCTION_TEST_TOKEN;
@@ -26,7 +26,7 @@ async function main() {
   await db.connect();
   const entity = trace.context.order.entity;
   const http = async (body: any, expected = 200) => {
-    const r = await fetch("http://127.0.0.1:3211/api/production/workspace", {
+    const r = await fetch(base + "/api/production/workspace", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

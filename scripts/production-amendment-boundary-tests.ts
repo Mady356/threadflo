@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Client } from "pg";
 import { blankJob } from "../lib/production/workspace";
-const output = process.env.THREADFLO_AMENDMENT_QA_OUT || "/private/tmp/threadflo-production-amendment-qa";
+import {base,output} from "./fixtures/production-amendment-env.cjs";
 const configured = process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL || "",
   url = new URL(configured),
   token = process.env.THREADFLO_PRODUCTION_TEST_TOKEN;
@@ -31,7 +31,7 @@ async function main() {
     cookie: "satvaseekr_dev_auth=1",
   };
   const http = async (path: string, body?: any) => {
-    const r = await fetch("http://127.0.0.1:3211" + path, {
+    const r = await fetch(base + path, {
       headers,
       ...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
     });
