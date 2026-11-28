@@ -8,24 +8,19 @@ import {
   readOrderCheckoutSource,
   orderCheckoutPresentation,
 } from "@/lib/threadflo/order-checkout-presentation";
-import { Button, Sheet, TaskHeader, money } from "../ui";
+import { Button, TaskHeader, money } from "../ui";
+import { FullScreenTask } from "../FullScreenTask";
 import { CheckoutAdvance } from "./CheckoutAdvance";
 import { loadCheckoutCredit } from "./CheckoutCredit";
 import "./order-invoice-checkout.css";
-const word = (n: number) =>
-  [
-    "zero",
-    "one",
-    "two",
-    "three",
-    "four",
-    "five",
-    "six",
-    "seven",
-    "eight",
-    "nine",
-    "ten",
-  ][n] || String(n);
+function InvoiceValue({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="tf-order-invoice-value">
+      <span>{label}</span>
+      <span>{value}</span>
+    </div>
+  );
+}
 /** F09/16/23 and F10/17/24 compose the same real checkout callbacks. No quote,
  * invoice number, payment or advance allocation is created by this display. */
 export function OrderInvoiceCheckout({
@@ -155,27 +150,73 @@ export function OrderInvoiceCheckout({
       disabled ||
       needsTaxReview ||
       Boolean(allocation?.remaining && !canCredit);
-  const note = model
-    ? model.kind === "combined"
-      ? `One invoice for all ${word(model.count)} pieces. No handover yet.`
-      : model.kind === "remaining"
-        ? `First invoice ${model.priorReferences.join(" / ") || "already recorded"} stays unchanged.`
-        : `${model.remaining} unfinished pieces remain unbilled on ${checked!.order.reference}.`
-    : "Original order must be verified before issue.";
+  const orderContext = checked
+    ? checked.order.reference + " · " + checked.order.customer.name
+    : undefined;
+  const combined = model?.kind === "combined";
+  const currentFrame = combined
+    ? "2957:29324"
+    : model?.kind === "remaining"
+      ? "2960:32563"
+      : "2960:32301";
+  const reviewFrame = combined
+    ? "2957:29396"
+    : model?.kind === "remaining"
+      ? "2960:32619"
+      : "2960:32357";
+  const outstanding = allocation
+    ? money(allocation.remaining)
+    : "Review amounts";
+  const paymentLabel = methods ? methods + " received" : "New payment";
+  function itemRows(reviewing: boolean) {
+    return model?.groups.map((group) => {
+      const originalNames = [
+        ...new Set(
+          visit.document.lines
+            .filter((line) =>
+              checked?.order.lines.some(
+                (source) =>
+                  source.id === line.sourceSalesOrderLineId &&
+                  source.kind === group.key,
+              ),
+            )
+            .map((line) => line.name)
+            .filter(Boolean),
+        ),
+      ];
+      const title =
+        group.key === "ready"
+          ? combined && reviewing
+            ? "Ready-made items"
+            : "Ready-made pieces"
+          : (model.kind === "remaining" ? "Finished " : "") +
+            (originalNames.join(" + ") || "Custom pieces");
+      const detail = reviewing
+        ? group.quantity +
+          (combined ? " pcs · exact barcodes" : " verified pieces")
+        : combined
+          ? group.description
+          : group.quantity +
+            " verified pieces · " +
+            (location || "Location unavailable");
+      return (
+        <div className="sales-v3-held-source" key={group.key}>
+          <strong>{title}</strong>
+          <span>{money(group.amount)}</span>
+          <small>{detail}</small>
+        </div>
+      );
+    });
+  }
   return (
     <section
       className="sales-v2-task tf-order-checkout"
       aria-label="Invoice checkout"
-      data-figma-node={
-        model?.kind === "combined"
-          ? "2470:8831"
-          : model?.kind === "remaining"
-            ? "2470:9363"
-            : "2470:9097"
-      }
+      data-figma-node={model ? currentFrame : undefined}
     >
       <TaskHeader
         title="Checkout"
+        context={orderContext}
         backIcon="invoice"
         disabled={busy}
         onBack={onBack}
@@ -195,45 +236,29 @@ export function OrderInvoiceCheckout({
         ) : null}
         {model && checked ? (
           <>
-            <header className="tf-order-checkout-source">
-              <strong>
-                {checked.order.reference} · {checked.order.customer.name}
-              </strong>
-              <p>
-                {model.kind === "combined"
-                  ? `Combined invoice · ${word(model.count)} pieces`
-                  : model.kind === "remaining"
-                    ? `Remaining invoice · ${word(model.count)} ${model.selectionLabel} pieces`
-                    : `Partial invoice · ${word(model.count)} ${model.selectionLabel} pieces`}
-              </p>
-              <small>Retail · {location}</small>
-            </header>
-            <div className="tf-order-checkout-title">
-              <h2>Invoice items</h2>
-              <small>
-                {model.kind === "combined"
-                  ? `${model.count} pcs`
-                  : "Selected quantities"}
-              </small>
-            </div>
-            <div className="tf-order-checkout-groups">
-              {model.groups.map((group) => (
-                <section key={group.key}>
-                  <div>
-                    <strong>{group.title}</strong>
-                    <b>{money(group.amount)}</b>
-                  </div>
-                  <p>{group.description}</p>
-                </section>
-              ))}
-            </div>
-            <div className="tf-order-checkout-quote">
-              <span>Invoice quote</span>
-              <strong>{money(totals.net)}</strong>
-            </div>
-            <h2 className="tf-order-checkout-payment-title">
-              Payment allocation
-            </h2>
+            {combined && (
+              <>
+                <header className="tf-order-checkout-source">
+                  <strong>{checked.order.customer.name}</strong>
+                  <small>
+                    {String(visit.document.h.sale_type || "Retail")} ·{" "}
+                    {location || "Location unavailable"}
+                  </small>
+                </header>
+                <h2>Invoice items</h2>
+              </>
+            )}
+            <div className="tf-order-checkout-groups">{itemRows(false)}</div>
+            <InvoiceValue
+              label={
+                combined
+                  ? "Total · GST " +
+                    (visit.document.h.tax_inclusive ? "inclusive" : "exclusive")
+                  : "Invoice total"
+              }
+              value={money(totals.net)}
+            />
+            <h2>{combined ? "Payment" : "Payment allocation"}</h2>
             <CheckoutAdvance
               visit={visit}
               total={totals.net}
@@ -247,33 +272,23 @@ export function OrderInvoiceCheckout({
                 open,
               }) => (
                 <div className="tf-order-checkout-advance">
-                  <small>Original order advance</small>
-                  <p>
-                    {model.originalAdvance
-                      ? `${money(model.originalAdvance)} collected earlier`
-                      : "No order advance recorded"}
-                  </p>
+                  <InvoiceValue
+                    label={
+                      combined
+                        ? "Order advance available"
+                        : "Unapplied order advance"
+                    }
+                    value={money(available)}
+                  />
                   <Button
                     variant="navigation"
+                    className="tf-order-advance-field"
                     disabled={advanceDisabled || (!available && !applied)}
                     onClick={open}
                   >
-                    <span>Apply to this invoice</span>
-                    <strong>{money(applied)}</strong>
+                    <small>Apply advance</small>
+                    <span>{money(applied)}</span>
                   </Button>
-                  <div className="tf-order-checkout-prior">
-                    <span>Already applied</span>
-                    <span>
-                      {money(model.alreadyApplied)}
-                      {model.priorReferences.length
-                        ? ` to ${model.priorReferences.join(" / ")}`
-                        : ""}
-                    </span>
-                  </div>
-                  <small className="tf-order-checkout-unused">
-                    Unused advance after issue ·{" "}
-                    {money(Math.max(0, available - applied))}
-                  </small>
                 </div>
               )}
             />
@@ -283,21 +298,38 @@ export function OrderInvoiceCheckout({
               disabled={busy}
               onClick={onPayment}
             >
-              <span>
-                <strong>
-                  New payment{methods ? ` · ${methods}` : " · not recorded"}
-                </strong>
-                <b>{money(payable)}</b>
-              </span>
-              <small>
-                Staff records receipt separately; no automatic gateway
-                verification.
-              </small>
+              <span>{paymentLabel}</span>
+              <span>{money(payable)}</span>
             </Button>
-            <p className="tf-order-checkout-tax-note">
-              HSN/GST and place of supply must be validated before invoice
-              issue.
-            </p>
+            {!combined && (
+              <InvoiceValue
+                label="Advance remaining"
+                value={money(Math.max(0, model.available - model.applied))}
+              />
+            )}
+            <InvoiceValue label="Outstanding" value={outstanding} />
+            {model.alreadyApplied > 0 && (
+              <details className="tf-order-invoice-history">
+                <summary>Earlier advance allocation</summary>
+                <p>
+                  {money(model.alreadyApplied)} applied
+                  {model.priorReferences.length
+                    ? " to " + model.priorReferences.join(" / ")
+                    : ""}
+                  .
+                </p>
+              </details>
+            )}
+            {needsTaxReview && (
+              <p className="tf-order-checkout-tax-note">
+                Review GST, HSN and place of supply before issuing the invoice.
+              </p>
+            )}
+            {!location && (
+              <p role="alert">
+                Return to the order and verify the selling godown.
+              </p>
+            )}
           </>
         ) : null}
         {error ? <p role="alert">{error}</p> : null}
@@ -310,7 +342,7 @@ export function OrderInvoiceCheckout({
       </div>
       <footer className="tf-order-checkout-footer">
         <strong>
-          {model?.count || 0} pcs · proposed {money(totals.net)}
+          {model?.count || 0} pcs · {money(totals.net)}
         </strong>
         <Button
           variant="primary"
@@ -319,92 +351,75 @@ export function OrderInvoiceCheckout({
         >
           Review invoice
         </Button>
-        <small>{note}</small>
       </footer>
       {review && model && checked ? (
-        <div
+        <FullScreenTask
+          title="Review invoice"
+          context={orderContext}
+          node={reviewFrame}
           className="tf-order-invoice-review"
-          data-figma-node={
-            model.kind === "combined"
-              ? "2470:8869"
-              : model.kind === "remaining"
-                ? "2470:9401"
-                : "2470:9135"
+          onBack={() => setReview(false)}
+          locked={busy}
+          footer={
+            <>
+              <Button
+                variant="primary"
+                disabled={reviewDisabled}
+                onClick={onConfirm}
+              >
+                {busy ? "Recording…" : "Finalize invoice"}
+              </Button>
+              <Button disabled={busy} onClick={() => setReview(false)}>
+                Back
+              </Button>
+            </>
           }
         >
-          <Sheet
-            title="Review invoice"
-            paused={busy}
-            onClose={() => setReview(false)}
-            closeIconSrc="/approved/icons/fulfilment-close.svg"
-          >
-            <p className="tf-order-review-context">
-              Retail · {checked.order.customer.name} · {checked.order.reference}
+          {itemRows(true)}
+          <InvoiceValue label="Invoice total" value={money(totals.net)} />
+          <InvoiceValue label="Advance applied" value={money(model.applied)} />
+          {visit.payments.map((payment) => (
+            <InvoiceValue
+              key={payment.id}
+              label={payment.mode + " received"}
+              value={money(payment.amount)}
+            />
+          ))}
+          <InvoiceValue label="Outstanding" value={outstanding} />
+          <p className="tf-order-review-note">
+            {combined
+              ? "Invoice issue does not record physical handover."
+              : "Invoice issue is separate from physical handover."}
+          </p>
+          {(model.priorAllocation || model.remaining > 0) && (
+            <details className="tf-order-invoice-history">
+              <summary>Order balance</summary>
+              {model.priorAllocation && (
+                <p>
+                  Prior {model.priorAllocation.reference} and its{" "}
+                  {money(model.priorAllocation.amount)} advance allocation
+                  remain unchanged.
+                </p>
+              )}
+              {model.remaining > 0 && (
+                <p>
+                  {model.remaining}{" "}
+                  {model.remainingCustom ? "custom pieces" : "pieces"} stay
+                  uninvoiced. Advance{" "}
+                  {money(Math.max(0, model.available - model.applied))} remains
+                  for a later invoice.
+                </p>
+              )}
+            </details>
+          )}
+          {needsTaxReview || (allocation?.remaining && !canCredit) ? (
+            <p role="alert">
+              Review tax details or obtain manager approval for the outstanding
+              amount.
             </p>
-            <div className="tf-order-review-items">
-              <div>
-                {model.groups.map((group) => (
-                  <div key={group.key}>
-                    <span>
-                      {group.key === "ready" ? "Ready-made" : "Custom pieces"} ×
-                      {group.quantity}
-                    </span>
-                    <strong>{money(group.amount)}</strong>
-                  </div>
-                ))}
-              </div>
-              <section>
-                <strong>Invoice total</strong>
-                <strong>{money(totals.net)}</strong>
-              </section>
-            </div>
-            <aside className="tf-order-review-tax">
-              <strong>Check tax and item availability</strong>
-              <p>
-                HSN/GST, selling location, exact barcodes and final quantities
-                must validate before issue.
-              </p>
-            </aside>
-            <div className="tf-order-review-payment">
-              <strong>Payment on this invoice</strong>
-              <p>
-                {[
-                  model.applied ? `Advance ${money(model.applied)}` : "",
-                  ...visit.payments.map(
-                    (payment) => `${payment.mode} ${money(payment.amount)}`,
-                  ),
-                ]
-                  .filter(Boolean)
-                  .join(" · ") || "No money received"}
-                {allocation?.remaining
-                  ? ` · ${money(allocation.remaining)} outstanding`
-                  : ""}
-              </p>
-            </div>
-            <p className="tf-order-review-note">
-              {model.kind === "combined"
-                ? `One invoice for all ${word(model.count)}. The physical handover still needs separate confirmation.`
-                : model.kind === "remaining"
-                  ? model.priorAllocation
-                    ? `Prior ${model.priorAllocation.reference} and its ${money(model.priorAllocation.amount)} advance allocation remain unchanged.`
-                    : `Prior ${model.priorReferences.join(" / ") || "invoices"} and their advance allocations remain unchanged.`
-                  : `${model.remaining} ${model.remainingCustom ? "custom pieces" : "pieces"} stay uninvoiced. Advance ${money(Math.max(0, model.available - model.applied))} remains for ${model.remainingCustom ? "the second" : "a later"} invoice.`}
-            </p>
-            {needsTaxReview || (allocation?.remaining && !canCredit) ? (
-              <p role="alert">
-                Review actual tax details, or obtain the existing manager
-                approval for this customer&apos;s outstanding amount.
-              </p>
-            ) : null}
-            <Button
-              variant="primary"
-              disabled={reviewDisabled}
-              onClick={onConfirm}
-            >
-              {busy ? "Recording…" : "Finalize invoice"}
-            </Button>
-          </Sheet>
-        </div>
+          ) : null}
+          {error && <p role="alert">{error}</p>}
+        </FullScreenTask>
       ) : null}
       {children}
     </section>

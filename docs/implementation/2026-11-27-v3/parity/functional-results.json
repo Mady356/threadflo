@@ -919,9 +919,9 @@
   },
   {
     "suite": "sales-v2-amount-correction",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Local browser with fixture HTTP",
-    "detail": "Recheck the current adjustment task and legacy sheet assertions."
+    "detail": "PASS all34 approved correction-state route captures plus source/loading/error/recovery/corrupt/320px cases; explicit legal/actual refund facts, immutable source and original-operation recovery; no external requests. Supplemental native gaps remain documented."
   },
   {
     "suite": "purchase-original-viewer-hydration",
@@ -931,9 +931,9 @@
   },
   {
     "suite": "sales-v2-exchange",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
-    "detail": "The original exchange, stock refusal, settlement, replay and picker cases ran. The most recent run timed out opening the original exchange link. An earlier complete run recorded a development stylesheet-preload warning in the strict console check."
+    "detail": "The original exchange, stock refusal, settlement, replay and picker cases ran. Console checks also passed."
   },
   {
     "suite": "Production seeded browser states",
@@ -949,15 +949,81 @@
   },
   {
     "suite": "Sales–Production bridge browser",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Isolated native PostgreSQL and local application",
-    "detail": "No completed passing result."
+    "detail": "PASS connected two-order Production→both SI→both physical handover: 22 current captures,actual JI/JR serial lineage,1050 explicit manager invoice rate+reviewed GST,5250 actual money,no double stock deduction,one issue/two receipts/two invoices. No hosted services."
   },
   {
     "suite": "Order-origin checkout",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
-    "detail": "AssertionError [ERR_ASSERTION]: Exact native tax-note gap after the payment card"
+    "detail": "PASS F checkout 21 captures; seven exact native states, source loading/error/foreign/stale, explicit advance, complete-credit fallback and retained unknown original."
+  },
+  {
+    "suite": "sales-v2-fulfilment-conflict supplemental browser",
+    "result": "FAIL",
+    "scope": "Rendered local browser",
+    "detail": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+  },
+  {
+    "suite": "sales-v2-customer-account supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered local browser",
+    "detail": "PASS customer linked account 21 captures: all9 native I20/N04/N06/N08/N17/N35/T04/T39/T44, genuine split source links/one-event paging and kept-unit corrections, retained old history on failure, current-sale/so"
+  },
+  {
+    "suite": "sales-v2-account-peek supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered local browser",
+    "detail": "PASS contextual account10 captures: actualSell→nativepeek→read-onlyaccount→sameempty-sale; genuineRC opens source receipt; existingpayment Back restores exactaccount/sale context; paid hideschip; failedread nev"
+  },
+  {
+    "suite": "sales-v2-aftercare supplemental browser",
+    "result": "FAIL",
+    "scope": "Rendered local browser",
+    "detail": "ExpectError: expect(locator).toBeVisible() failed"
+  },
+  {
+    "suite": "sales-v2-demand-planning supplemental browser",
+    "result": "FAIL",
+    "scope": "Rendered local browser",
+    "detail": "locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "suite": "sales-v2 supplemental browser",
+    "result": "FAIL",
+    "scope": "Rendered local browser",
+    "detail": "ExpectError: expect(locator).toBeVisible() failed"
+  },
+  {
+    "suite": "final-redesign supplemental browser",
+    "result": "FAIL",
+    "scope": "Rendered local browser",
+    "detail": "locator.waitFor: Timeout 45000ms exceeded."
+  },
+  {
+    "suite": "workflow-corrections supplemental browser",
+    "result": "FAIL",
+    "scope": "Rendered local browser",
+    "detail": "ExpectError: expect(locator).toBeVisible() failed"
+  },
+  {
+    "suite": "retail-master supplemental browser",
+    "result": "FAIL",
+    "scope": "Rendered local browser",
+    "detail": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+  },
+  {
+    "suite": "retail-purchase supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered local browser",
+    "detail": "PASS actual Purchase route, receipt distinction, same recorded record and durable label request: /private/tmp/threadflo-v3-verification-1128/additional-browser/retail"
+  },
+  {
+    "suite": "customer-account supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered local browser",
+    "detail": "PASS mocked operational More → Customers → optional-phone create → interrupted save/refresh/original retry → shared edit → persisted detail → read-only account/source links → search/back; supplier account; fail"
   },
   {
     "suite": "Historical stock-security pre-fix reproduction",

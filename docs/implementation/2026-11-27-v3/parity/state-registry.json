@@ -11,8 +11,8 @@
       "BLOCKED": 25
     },
     "Sales": {
-      "PARTIAL": 94,
-      "BLOCKED": 46,
+      "PARTIAL": 108,
+      "BLOCKED": 32,
       "FAIL": 16
     },
     "More": {
@@ -4576,24 +4576,58 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29324",
       "state": "03.21 · Combined order checkout",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-29324.png",
       "referenceSha256": "80c2bd11ef2e68a3aa479da5348ac5e19894c0ec904a90442d4cefe3199475dc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29324",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-29324-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales V3 checkout",
+          "route": "/sales",
+          "observation": "Rendered order checkout or full-screen invoice review. Financial assertions include the original advance, selected quantities, outstanding amount and cancellation.",
+          "sha256": "c3eb6a5a673b19b2086bcee38768d4349df927cb4fba43ba3ff444318f72ce79"
+        },
+        {
+          "file": "actual/2957-29324-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "Two-order connected Sales and Production journey",
+          "route": "/sales",
+          "observation": "Original completed production order with two finished pieces. SQL verifies the actual invoice, tender and physical handover. The combined example in Figma includes both ready-made and custom goods.",
+          "sha256": "55b9835ba0f26014d119e114f3cffdfd360d5fd3f55dce1954faab6ab9d0dc05"
+        }
+      ],
+      "discrepancy": "The combined, first-partial and final-partial routes use the approved contextual header, divided amount rows and bottom actions. Chromium verified draft preservation, allocation limits and deliberate issue. Actual order descriptions and supplementary order history vary with the source."
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29396",
       "state": "03.22 · Review combined invoice",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-29396.png",
       "referenceSha256": "2656324264153cca13d6ee7d907c4c6ba31d48f0aab628af1eb33151165fd058",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29396",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-29396-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales V3 checkout",
+          "route": "/sales",
+          "observation": "Rendered order checkout or full-screen invoice review. Financial assertions include the original advance, selected quantities, outstanding amount and cancellation.",
+          "sha256": "531cc38cf95bf7696ffb9d9b845bc20a27d38027d43f7df31940dcb84a3a4301"
+        },
+        {
+          "file": "actual/2957-29396-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "Two-order connected Sales and Production journey",
+          "route": "/sales",
+          "observation": "Original completed production order with two finished pieces. SQL verifies the actual invoice, tender and physical handover. The combined example in Figma includes both ready-made and custom goods.",
+          "sha256": "69fd812de1c693345c82c12be0107d0bafcc1aa3154a9f0d7094d419a5d65378"
+        }
+      ],
+      "discrepancy": "The combined, first-partial and final-partial routes use the approved contextual header, divided amount rows and bottom actions. Chromium verified draft preservation, allocation limits and deliberate issue. Actual order descriptions and supplementary order history vary with the source."
     },
     {
       "module": "Sales",
@@ -4756,24 +4790,42 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32301",
       "state": "03.32 · First partial checkout",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2960-32301.png",
       "referenceSha256": "78af981629762eaf0bfb3aadbc630479d64c248853cad9f2407346ccbd1fc11c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32301",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2960-32301-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales V3 checkout",
+          "route": "/sales",
+          "observation": "Rendered order checkout or full-screen invoice review. Financial assertions include the original advance, selected quantities, outstanding amount and cancellation.",
+          "sha256": "a4d3b7ecc87af2ccefa34fcc317031f50c1ae7312a8aac24d0664e8f31b55bba"
+        }
+      ],
+      "discrepancy": "The combined, first-partial and final-partial routes use the approved contextual header, divided amount rows and bottom actions. Chromium verified draft preservation, allocation limits and deliberate issue. Actual order descriptions and supplementary order history vary with the source."
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32357",
       "state": "03.33 · First partial invoice review",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2960-32357.png",
       "referenceSha256": "53e90f0820b0892d41bdd2ce361764603d85ff945f83778ef55d712517d77b46",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32357",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2960-32357-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales V3 checkout",
+          "route": "/sales",
+          "observation": "Rendered order checkout or full-screen invoice review. Financial assertions include the original advance, selected quantities, outstanding amount and cancellation.",
+          "sha256": "5b1325f80d5369bb029399bcc725efa6e4fa859765f7964d648874f784806cc0"
+        }
+      ],
+      "discrepancy": "The combined, first-partial and final-partial routes use the approved contextual header, divided amount rows and bottom actions. Chromium verified draft preservation, allocation limits and deliberate issue. Actual order descriptions and supplementary order history vary with the source."
     },
     {
       "module": "Sales",
@@ -4832,24 +4884,42 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32563",
       "state": "03.37 · Final partial checkout",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2960-32563.png",
       "referenceSha256": "0c246aa39ddc596c6d1706088a82ea0983a0c2d12e00420e720a696fd39cb7f6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32563",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2960-32563-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales V3 checkout",
+          "route": "/sales",
+          "observation": "Rendered order checkout or full-screen invoice review. Financial assertions include the original advance, selected quantities, outstanding amount and cancellation.",
+          "sha256": "1d6fcb6603dc51e96491fac2864d66fb528174c62d007e9c58096318c84abcc9"
+        }
+      ],
+      "discrepancy": "The combined, first-partial and final-partial routes use the approved contextual header, divided amount rows and bottom actions. Chromium verified draft preservation, allocation limits and deliberate issue. Actual order descriptions and supplementary order history vary with the source."
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32619",
       "state": "03.38 · Final partial invoice review",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2960-32619.png",
       "referenceSha256": "f0be48014bb4765340d0f3701fedcaaa9e00550ee7ee1c107e69fe8e83bc298c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32619",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2960-32619-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales V3 checkout",
+          "route": "/sales",
+          "observation": "Rendered order checkout or full-screen invoice review. Financial assertions include the original advance, selected quantities, outstanding amount and cancellation.",
+          "sha256": "8baa742c5dad42d1778cf8d4b2e9f4a8e9a2d4d613d8325192e772772c8665b9"
+        }
+      ],
+      "discrepancy": "The combined, first-partial and final-partial routes use the approved contextual header, divided amount rows and bottom actions. Chromium verified draft preservation, allocation limits and deliberate issue. Actual order descriptions and supplementary order history vary with the source."
     },
     {
       "module": "Sales",
@@ -5218,7 +5288,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales exchange",
           "observation": "X04",
-          "sha256": "877bff1c9a9b00cc3c66c6a61d93e36db25635c64e170a93b87afeb6726a8495"
+          "sha256": "d6e807ad0b7e5b3c9f569aa64da823c4480d9c6ddc1397e0454aee23622528e5"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -5238,7 +5308,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales exchange",
           "observation": "X05",
-          "sha256": "6deb95a8f7415927ba60b0b1f067f516f203bc9cd013837bb5562ded08e715c2"
+          "sha256": "2daf13b75ee2d32a2e9e0506697692157c5b02b9c7d26fa653d9077bfbaf0888"
         }
       ],
       "discrepancy": "The picker now renders divided selection rows, price, verified stock lookup, Use replacement and Cancel. Multiple physical labels require an explicit piece choice. The test uses fixture catalogue and stock responses."
@@ -5258,7 +5328,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales exchange",
           "observation": "X06",
-          "sha256": "22aa4835d300cfce2c4293e885b84c98b387df18df3ce4f50c351cbc5ec37066"
+          "sha256": "0bf1bfb58e5aea6017b6ed77cab30ec78d7b1111276c3b9d1f4821d336d4fd86"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -5298,7 +5368,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales exchange",
           "observation": "X10",
-          "sha256": "89092f58f621c53930e82fa97d540f37b1f565fba74536196bbf151d71204c7e"
+          "sha256": "a51840ff333c65de958af1cfdc119e923b37486f53c3474f8f64b35cd5f11511"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -5338,7 +5408,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales exchange",
           "observation": "X16",
-          "sha256": "7e381b2142d57c47c0a50372e1cf04ed467308c07adbf2fb14156f62b69f1453"
+          "sha256": "407ec159c8feae3006e90f6266c02e34fbfb028e34e849767ec560d28735784d"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -6038,7 +6108,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales amount-corrections",
           "observation": "A02",
-          "sha256": "42b6feeda7dab37848082e2fd5cd9ad06aa444bbcf92494460f7e52e5bd1f56b"
+          "sha256": "df70b9b1353b2ea20467dff09e725900313bcb64e6526fa4ed7538b7f0250481"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -6048,72 +6118,120 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32466",
       "state": "05.27 · Correct unpaid invoice",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-32466.png",
       "referenceSha256": "a2bdfae8b0237293a4c313dde1688ee6d14569022583d3347ed27e25a49f9cf9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32466",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-32466-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales amount-corrections",
+          "observation": "A14",
+          "sha256": "884da95ca250873582c22c353570da6a6073effe588ec9fca30712793c7fbca8"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32511",
       "state": "05.28 · Review paid adjustment · refund due",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-32511.png",
       "referenceSha256": "edb098dcd3cd6db6999eefecea860a3003409511c3d310c456a4e5026bb24e27",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32511",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-32511-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales amount-corrections",
+          "observation": "A07",
+          "sha256": "64b8c1192ed332200e9d533ff017557c5aca21ebd5620a08bd4933edda660497"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32563",
       "state": "05.29 · Review unpaid adjustment",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-32563.png",
       "referenceSha256": "a57d8c0c80c3d3fac1b04cada2c529185b8d8a445d6c0b82e6b869732d600c04",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32563",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-32563-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales amount-corrections",
+          "observation": "A15",
+          "sha256": "7cef345e197a54d63b71aaa18293f52b4cd61c40576a7aaebc5aa1f11a076920"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32615",
       "state": "05.30 · Review paid adjustment · store credit",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-32615.png",
       "referenceSha256": "5707bc673b865b674e991f8259beca2386634f5f4e36673617d26bf3e631c541",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32615",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-32615-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales amount-corrections",
+          "observation": "A08",
+          "sha256": "dc0f407e64f095eaca5a25f968f3f5344aad23d6bdd8d016574827017467fd46"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32667",
       "state": "05.31 · Amount adjustment document",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-32667.png",
       "referenceSha256": "48caa45825459eb6ac1a05add0441fe4f8adb5fcacba34fc7609fca1562b393f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32667",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-32667-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales amount-corrections",
+          "observation": "A25",
+          "sha256": "bf24a5f5ea11d48d2e319b90df4e4142dc7926fa91808bff93ac69dbfd5fd710"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32718",
       "state": "05.32 · Amount adjustment · unpaid",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-32718.png",
       "referenceSha256": "e690b44caba7154216b374a9ddc8d066953a752e877c630335a501ea431959b9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32718",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-32718-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales amount-corrections",
+          "observation": "A26",
+          "sha256": "6f2b0373e0e6b8b6326505a2bc13691a0dda92e68bb6a1a6219569fc37ea78d3"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
@@ -6152,24 +6270,40 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2960:33215",
       "state": "05.35 · Correction settlement",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2960-33215.png",
       "referenceSha256": "2b83f4ed9e9ade6fbdf8aa00c3356ab087759f21ca488f5900df4381ef358cdf",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-33215",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2960-33215-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales amount-corrections",
+          "observation": "A03",
+          "sha256": "4736394d1857ea64da100aac33b57655f2ccb574474c77cbdd1857a2edd9a86f"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2960:33262",
       "state": "05.36 · Amount adjustment · store credit",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2960-33262.png",
       "referenceSha256": "7e95c7d4fa72bd6d2237334dc93c4490f1b4208fe4d92290a9977be22a017ce8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-33262",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2960-33262-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales amount-corrections",
+          "observation": "A27",
+          "sha256": "e92e187ac1a51c97d2a87cdf35d612555054bebb56c040f91c233c48f80d44e0"
+        }
+      ],
+      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
     },
     {
       "module": "Sales",

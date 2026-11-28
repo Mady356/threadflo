@@ -249,23 +249,9 @@ fs.mkdirSync(out, { recursive: true });
         geometry: await page.evaluate(() =>
           Object.fromEntries(
             [
-              ".tf-order-checkout-source",
-              ".tf-order-checkout-title",
-              ".tf-order-checkout-groups",
-              ".tf-order-checkout-quote",
-              ".tf-order-checkout-payment-title",
-              ".tf-order-checkout-advance",
-              ".tf-order-checkout-new-payment",
-              ".tf-order-checkout-footer",
-              ".tf-order-checkout-tax-note",
-              ".tf-order-checkout .tf-task-header h1",
-              ".tf-order-review-items > section > strong",
-              ".tf-order-invoice-review .tf-sheet",
-              ".tf-order-review-context",
-              ".tf-order-review-items",
-              ".tf-order-review-tax",
-              ".tf-order-review-payment",
-              ".tf-order-review-note",
+              ".tf-order-checkout-source", ".tf-order-checkout-groups", ".tf-order-checkout-advance",
+              ".tf-order-checkout-new-payment", ".tf-order-checkout-footer", ".tf-order-invoice-review",
+              ".tf-order-invoice-review .tf-task-header", ".tf-order-invoice-review footer", ".tf-order-invoice-value",
             ].map((selector) => {
               const el = document.querySelector(selector);
               if (!el) return [selector, null];
@@ -310,19 +296,14 @@ fs.mkdirSync(out, { recursive: true });
       await shot(
         checkout,
         checkout === "F09"
-          ? "2470:8831"
+          ? "2957:29324"
           : checkout === "F16"
-            ? "2470:9097"
-            : "2470:9363",
+            ? "2960:32301"
+            : "2960:32563",
       );
-      const taxNote = await task
-        .locator(".tf-order-checkout-tax-note")
-        .boundingBox();
-      assert.equal(
-        taxNote.y,
-        kind === "combined" ? 668 : 605,
-        "Exact native tax-note gap after the payment card",
-      );
+      await expect(task.locator('.tf-order-invoice-value').filter({hasText:'Outstanding'})).toContainText('₹0');
+      assert.equal((await task.locator('.tf-task-header').boundingBox()).height,81);
+      await expect(task.getByRole('button',{name:'Review invoice',exact:true})).toBeInViewport();
       assert.equal(
         await task
           .locator(".tf-task-header h1")
@@ -334,40 +315,34 @@ fs.mkdirSync(out, { recursive: true });
         .click();
       const dialog = page.getByRole("dialog", { name: "Review invoice" });
       await expect(dialog).toBeVisible();
-      if (kind === "partial")
-        await expect(dialog.locator(".tf-order-review-note")).toHaveText(
-          "2 custom pieces stay uninvoiced. Advance ₹1,000 remains for the second invoice.",
-        );
-      if (kind === "remaining")
-        await expect(dialog.locator(".tf-order-review-note")).toHaveText(
-          "Prior SI-0101 and its ₹2,000 advance allocation remain unchanged.",
-        );
+      await expect(dialog.locator('.tf-order-review-note')).toHaveText(kind === "combined"
+        ? "Invoice issue does not record physical handover." : "Invoice issue is separate from physical handover.");
+      if (kind !== "combined") {
+        await dialog.getByText("Order balance",{exact:true}).click();
+        await expect(dialog.locator("details[open]")).toContainText(kind === "partial" ? "2 custom pieces stay uninvoiced. Advance ₹1,000" : "Prior SI-0101 and its ₹2,000 advance allocation");
+        await dialog.getByText("Order balance",{exact:true}).click();
+      }
       await expect(
         dialog.getByRole("button", { name: "Finalize invoice" }),
       ).toBeEnabled();
-      assert.equal(
-        await dialog
-          .locator(".tf-order-review-items > section > strong")
-          .first()
-          .evaluate((el) => getComputedStyle(el).fontWeight),
-        "600",
-      );
+      await expect(dialog.locator('.tf-order-invoice-value').filter({hasText:"Invoice total"})).toContainText('₹'+f.total.toLocaleString('en-IN'));
       await shot(
         review,
         review === "F10"
-          ? "2470:8869"
+          ? "2957:29396"
           : review === "F17"
-            ? "2470:9135"
-            : "2470:9401",
+            ? "2960:32357"
+            : "2960:32619",
       );
       const box = await dialog.boundingBox();
-      assert(Math.abs(box.height - 594) <= 1, JSON.stringify(box));
+      assert.deepEqual(box, {x:0,y:0,width:390,height:844});
+      assert.equal((await dialog.locator("footer .tf-primary").boundingBox()).height, 48);
       assert.equal(
         financial(f.record.document),
         before,
         "Review cannot allocate advance/payment",
       );
-      await dialog.getByRole("button", { name: "Close", exact: true }).click();
+      await dialog.locator("footer").getByRole("button", { name: "Back", exact: true }).click();
       await expect(dialog).toBeHidden();
     }
     // Existing advance editor, explicit reviewed allocation; opening/cancelling no writes.
@@ -379,7 +354,7 @@ fs.mkdirSync(out, { recursive: true });
     ).toBeEnabled();
     await page
       .locator(".tf-order-checkout-advance")
-      .getByRole("button", { name: /Apply to this invoice/ })
+      .getByRole("button", { name: /Apply advance/ })
       .click();
     await expect(
       page.getByRole("dialog", { name: "Apply order advance" }),
@@ -392,7 +367,7 @@ fs.mkdirSync(out, { recursive: true });
     assert.equal(writes.filter((w) => w.action === "confirm").length, 0);
     await page
       .locator(".tf-order-checkout-advance")
-      .getByRole("button", { name: /Apply to this invoice/ })
+      .getByRole("button", { name: /Apply advance/ })
       .click();
     await page
       .getByRole("dialog", { name: "Apply order advance" })
@@ -422,7 +397,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Apply payment", exact: true })
       .click();
     await expect(page.locator(".tf-order-checkout-new-payment")).toContainText(
-      "New payment · Cash",
+      "Cash received",
     );
     await expect.poll(() => f.record.document.payments?.[0]?.mode).toBe("Cash");
     assert.equal(f.record.document.payments[0].amount, 1730);
@@ -543,7 +518,7 @@ fs.mkdirSync(out, { recursive: true });
       pendingReview.getByRole("button", { name: "Recording…" }),
     ).toBeDisabled();
     await expect(
-      pendingReview.getByRole("button", { name: "Close", exact: true }),
+      pendingReview.locator("footer").getByRole("button", { name: "Back", exact: true }),
     ).toBeDisabled();
     await page.keyboard.press("Escape");
     await expect(pendingReview).toBeVisible();

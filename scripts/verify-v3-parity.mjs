@@ -41,7 +41,7 @@ for (const state of states) {
     rows.push({ module: state.module, family: state.family, body: [] });
   }
   const escape = value => value.replaceAll("|", "\\|").replaceAll("\n", " ");
-  const actual = state.actual.map(a => `[${a.source === "Authenticated local Supabase" ? "Authenticated" : a.source.startsWith("Desktop") ? "Desktop fixture" : "HTTP fixture"}](${a.file})`).join(" · ");
+  const actual = state.actual.map(a => `[${a.source === "Authenticated local Supabase" ? "Authenticated" : a.source.startsWith("Desktop") ? "Desktop fixture" : a.source.startsWith("Connected PostgreSQL") ? "Connected database" : "HTTP fixture"}](${a.file})`).join(" · ");
   rows.at(-1).body.push(`| [${escape(state.state)}](${state.figma}) | ${state.status} | [Design](${state.reference}) | ${actual || "—"} | ${escape(state.discrepancy)} |`);
 }
 assert.equal(inventory.size, 595);

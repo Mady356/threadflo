@@ -330,7 +330,7 @@ const expect = nativeExpect.configure({ timeout: 30000 });
         await page
           .getByRole("button", { name: "Review invoice", exact: true })
           .click();
-        const review = page.locator(".tf-sheet");
+        const review = page.getByRole("dialog", {name:"Review invoice",exact:true});
         await expect(review).toBeVisible();
         await shot(`connected-order-${index}-invoice-review`);
         const confirm = review.getByRole("button", {

@@ -571,16 +571,6 @@ body:has(.tf-approved){background:#f6f4f2}
   font: 500 13px/18px var(--tf-font);
 }
 /* F09/16/23 and F10/17/24: existing navigation/primary instances, not new variants. */
-.tf-app .tf-order-checkout-advance > .tf-action-navigation {display:grid;grid-template-columns:minmax(0,1fr) 96px;width:100%;min-height:20px;padding:0;border:0;background:transparent;text-align:left;font:400 12px/20px var(--tf-font);}
-.tf-app .tf-order-checkout-advance > .tf-action-navigation strong {font-weight:600;}
-.tf-app .tf-order-checkout .tf-order-checkout-new-payment {display:block;width:100%;min-height:59px;margin-top:8px;padding:9px 12px;border:0;border-radius:12px;background:var(--tf-primary-soft);text-align:left;}
-.tf-order-checkout-new-payment > span {display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center;height:20px;}
-.tf-order-checkout-new-payment strong {font:600 12px/20px var(--tf-font);}
-.tf-order-checkout-new-payment b {font:600 14px/22px var(--tf-font);}
-.tf-order-checkout-new-payment small {display:block;margin-top:4px;font:400 10px/17px var(--tf-font);color:var(--tf-muted);}
-.tf-app .tf-order-checkout-footer > .tf-action-primary {width:100%;height:48px;min-height:48px;margin-top:5px;}
-.tf-app.tf-approved .tf-order-invoice-review .tf-sheet-head h2 {font:600 19px/30px var(--tf-font);margin:0;}
-.tf-app .tf-order-invoice-review .tf-sheet > .tf-action-primary {width:100%;height:50px;min-height:50px;margin-top:auto;}
 .tf-app.tf-approved .sales-v2-wholesale-payment[data-credit-only="true"] {
   background: var(--tf-primary-soft);
 }
