@@ -3,7 +3,11 @@
 Branch `feature/v3-design-system` from `origin/main` `12b1b97d` (the verified production baseline).
 Figma file `ecM1Kq4dgHe4s4uuesqtK7`, foundations `2974:371`.
 
-## Status in one line
+## Current verification
+
+The worktree now has isolated local Supabase, authenticated Purchase and Production captures, and a state-by-state register covering all 595 approved frames. The baseline findings below describe the earlier environment. [Current evidence and outstanding discrepancies](parity/README.md)
+
+## Phase 0–3 status at the original checkpoint
 
 Phase 1 is settled from real Figma values (read through the Figma MCP): one 74px home header, the module tab role, the More group label, search, Action V2, the compact contextual action, the selection circle and the task footers are tokens in `app/globals.css`, measured on the routes that render locally.
 Phase 2 applies the shared system to every screen that renders locally: white V3 screens, one 76px task header, 52px search, the 20px gutter, flat More rows and the V3 catalogue price.

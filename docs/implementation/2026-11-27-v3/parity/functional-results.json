@@ -1,0 +1,710 @@
+[
+  {
+    "suite": "test:ops-security",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:integration:migrations",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:workspace-navigation",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:workflow-corrections",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:inventory",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:purchase-source",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:retail",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:production:contracts",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:production:planning",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:legacy",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales-refunds",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:extensions",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:aftercare",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:completion",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:v2:registry",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:more",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:accounting",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:reviewed-gst",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:gst-compliance",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:design-fidelity",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:final-redesign",
+    "result": "PASS",
+    "scope": "Application/domain",
+    "detail": ""
+  },
+  {
+    "suite": "test:more:schema",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:more:catalogue",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:retail:concurrency",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:production",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:production:workers",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:sales:catalogue",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:intelligence:explore",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:intelligence:v4:db",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:zoho:db",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "node:scripts/purchase-consolidated-concurrency-tests.ts",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "node:scripts/purchase-atomic-return-tests.ts",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "node:scripts/purchase-financial-concurrency-tests.ts",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "node:scripts/purchase-design-identity-concurrency-tests.ts",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "node:scripts/purchase-supplier-concurrency-tests.ts",
+    "result": "PASS",
+    "scope": "Isolated Postgres",
+    "detail": ""
+  },
+  {
+    "suite": "test:owner",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:workspace",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:demo-seed-meta",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:observability",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:branding",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:screen-performance",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-foundation",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-flags",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase7:flags",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:vision-phase7:dataset",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:design-review",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:jev-design-match",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:intelligence",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:intelligence:v4",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:performance-fixes",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "test:zoho",
+    "result": "PASS",
+    "scope": "Additional domain checks",
+    "detail": ""
+  },
+  {
+    "suite": "sales-v2-invoice",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS issued retail/wholesale native layouts, immutable amount source, real split receipt grouping, credit/advance separate from cash, corrected due, share/history/details/payment draft no writes, original missing amount stays unknown, native assets, narrow viewport."
+  },
+  {
+    "suite": "sales-v2-invoice-navigation",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS10 distinct native invoice-register captures through More; real filters/search/source navigation/secondary clear/Back, zero writes/runtime errors."
+  },
+  {
+    "suite": "sales-v2-invoice-recovery",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS 25 invoice-list/recovery captures, exact original request retention and 1 fictional confirmation"
+  },
+  {
+    "suite": "sales-v2-order",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS native custom Make/Source, structured size, draft-only edit, explicit Production impact review flag and named-customer guard; no karigar acknowledgement or resolution is invented. /private/tmp/threadflo-sales-v2-qa/orders"
+  },
+  {
+    "suite": "sales-v2-collection",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS collection entry/review/result/receipt/share/preview, native I25 uncertain/I26 denied/I40 original split receipt, corrected balance, no inferred cash, overcollection gate, split/ref draft recovery, cancelled review no write, original identity after lost response, explicit stable print request/native share cancellation, 390/320 Manrope and geometry. HTTP fixture only; persistence proved separately."
+  },
+  {
+    "suite": "sales-v2-cancellation",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS cancellation browser: native O20/O21 geometry/Manrope, reviewed current advance not original receipts, 44px advance destination, Keep open, unavailable/retry, lost-response/reload/403/exact-operation recovery, one cancellation, recorded reload, short viewport and long name; no uncaught errors."
+  },
+  {
+    "suite": "sales-v2-customer-navigation",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS 16 More/customer identity native+edge captures, exact IDs/no name merge, no customer/payment mutation, explicit verify, source failure/privacy and320px reachability."
+  },
+  {
+    "suite": "sales-v2-fulfilment-overview",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS F overview actual routes: 20 captures;12 native source-derived stages, original ordered count after partial invoices, distinct ready/held/plan/JR/invoice/handover states, staged preference, real destination links, loading/error/retry/malformed/old-database/short-long/mixed units. Fictional HTTP is not persistence evidence."
+  },
+  {
+    "suite": "sales-v2-handover",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS native handover actual routes: 11 captures; combined/first/final, deselection/empty, source/readiness/loading/unavailable/stale/short-long/corrupt/lost-response-denial-reload states; method/recipient staged until explicit confirmation; original event replay; no inferred invoice/payment operations. Fictional HTTP is not persistence proof."
+  },
+  {
+    "suite": "sales-v2-order-invoice-quantities",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS O44 + 12 supplemental states via actual Source Order entry; exact stock/variant/location and receipt-price draft bindings preserved; no financial commands."
+  },
+  {
+    "suite": "sales-v2-custody",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS 28 custody captures 5 fictional commits"
+  },
+  {
+    "suite": "sales-v2-worklist",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS 26 native Section 1 plus 36 native Section 2 states, native Sheet geometry/Manrope, cart preservation, staged price/adjustments/payments, tax and stock recovery, Share/no side effects, initial advance staging/lost-response/permission-denied recovery and no uncaught or unexpected console errors. /private/tmp/threadflo-sales-v2-qa/worklist-states"
+  },
+  {
+    "suite": "sales-v2-delivery",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS delivery sheet: native411px geometry, Manrope19px heading, exact SVG and44px controls; selection/keyboard/Cancel/Close/Escape write nothing, explicit Save only, saved reload, lost response + stale absence + later403 retains original request, exact recovery without second commit, short viewport and corrupt identity blocks writes."
+  },
+  {
+    "suite": "sales-v2-store-credit",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "{\"passed\":30,\"native\":15,\"errors\":[],\"commands\":2}"
+  },
+  {
+    "suite": "sales-v2-advance-management",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS ADV29 native states + 15 supplemental captures; exact source/target/action, no-write navigation, known rollback and unknown→403→reload immutable replay; no runtime/unexpected console errors."
+  },
+  {
+    "suite": "sales-v2-held-delivery",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS F30/F32 actual UI: 5 captures; native411/46/44 geometry; Close/Escape no write, keeping preserves exact holds, explicit atomic release flag, correct partial-held next action, short long customer and lost-response-denial-reload same identity. Fictional HTTP is not DB evidence."
+  },
+  {
+    "suite": "sales-v2-checkout-recovery",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "{\"passed\":28,\"native\":10,\"confirmAttempts\":14,\"pageErrors\":[]}"
+  },
+  {
+    "suite": "design-fidelity",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS design fidelity operational browser contracts local evidence folder/design"
+  },
+  {
+    "suite": "purchase-consolidated",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS actual Purchase Home/inline selection, return validation + multi-location + lost-ack replay, supplier credit, genuine prepared PDF, amount correction replay, manual supplier/item preparation and responsive layouts: local evidence folder/purchase"
+  },
+  {
+    "suite": "production-consolidated",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS Production P01/P09/P10, multiple selection/deselection/Cancel and zero writes; native geometry/assets/Manrope, no runtime errors."
+  },
+  {
+    "suite": "production-issue",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS Issue P02–08 operational UI: selection/material quantities/multiple plans/immutable instructions/one handover/recorded/slip/Back. Fictional HTTP only."
+  },
+  {
+    "suite": "production-orders",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS Production plan operational UI: active/choose/select/batch/partial/source lineage/stock instructions/Cancel and original unknown-reload recovery. Fictional HTTP only."
+  },
+  {
+    "suite": "production-transfers",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS transfer operational UI, immediate/dispatch/partial/final/discrepancy, invalid quantity, Back, original unknown/reload/403 recovery. Fictional HTTP, not DB proof."
+  },
+  {
+    "suite": "production-incremental",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "\"status\": \"passed\","
+  },
+  {
+    "suite": "more-redesign",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS More browser: navigation/connection thresholds; details/save-cancel/lost-response replay; inline version review and ambiguous aliases; non-mutating godown switching/zero; movement filters; production sources; separate-output journey; permissions/retry; responsive overflow."
+  },
+  {
+    "suite": "purchase-local-e2e",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS real local full stack: login, supplier creation/duplicate detection/exact replay, saved draft, preview/confirm, partial stock + full liability, receiving replay, supplier/article grouping across colours, source return + replay, kept-unit correction + later corrected return, immutable stock, private Storage hashes + separate original/correction/return evidence replay and actual browser form upload/link/reload, role/CSRF/stale guards and responsive actual UI."
+  },
+  {
+    "suite": "purchase-twenty-piece",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS actual local browser/API/Postgres: 20 invoiced / 16 received / later4; full9240 liability; same Purchase, immutable original pieces and barcodes, one accounting event, exact replay and reload."
+  },
+  {
+    "suite": "purchase-capture-recovery",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS actual local capture recovery: real private source bytes survive interrupted reading, manual continuation and same-draft reload; no business posts."
+  },
+  {
+    "suite": "visual-decomposition",
+    "result": "PASS",
+    "scope": "Local image pipeline",
+    "detail": "PASS visual decomposition: 133 kurta regions, 131 comparison regions, similarity 0.8350, version history preserved."
+  },
+  {
+    "suite": "visual-persistence",
+    "result": "PASS",
+    "scope": "Local image pipeline",
+    "detail": "PASS visual persistence: photographs, fenced jobs/partial results, corrections, explicit retry, legacy non-adoption, and tenant checks"
+  },
+  {
+    "suite": "real Auth password sign-in",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": "ownerA, salesA (GoTrue access tokens)"
+  },
+  {
+    "suite": "ownerA products: no business B rows",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": "1 rows visible"
+  },
+  {
+    "suite": "ownerA customers: no business B rows",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": "1 rows visible"
+  },
+  {
+    "suite": "ownerA external_parties: no business B rows",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": "2 rows visible"
+  },
+  {
+    "suite": "ownerA inventory_units: no business B rows",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": "1 rows visible"
+  },
+  {
+    "suite": "anon: no rows from products/customers/users/user_profiles/entity_access/business_settings",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": ""
+  },
+  {
+    "suite": "apply_stock_delta and both stock views refused for anon/authenticated through PostgREST",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": ""
+  },
+  {
+    "suite": "service role still reaches apply_stock_delta (zero-quantity guard)",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": ""
+  },
+  {
+    "suite": "business B stock unchanged after refused client calls",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": ""
+  },
+  {
+    "suite": "Vision/worker/Passport commands not client-executable",
+    "result": "PASS",
+    "scope": "Current local Supabase policy",
+    "detail": ""
+  },
+  {
+    "suite": "ownerA:more",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more"
+  },
+  {
+    "suite": "ownerA:customers",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/customers"
+  },
+  {
+    "suite": "ownerA:suppliers",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/suppliers"
+  },
+  {
+    "suite": "ownerA:karigars",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/karigars"
+  },
+  {
+    "suite": "ownerA:locations",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/locations"
+  },
+  {
+    "suite": "ownerA:products",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/products"
+  },
+  {
+    "suite": "ownerA:production",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/production"
+  },
+  {
+    "suite": "ownerA:naming",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/naming-logic"
+  },
+  {
+    "suite": "ownerA:staff",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/staff"
+  },
+  {
+    "suite": "salesA:more",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more"
+  },
+  {
+    "suite": "salesA:customers",
+    "result": "PASS",
+    "scope": "Authenticated local browser",
+    "detail": "/more/customers"
+  },
+  {
+    "suite": "Bridge unit",
+    "result": "PASS",
+    "scope": "Local Bridge renderer or contracts",
+    "detail": "Local suite completed."
+  },
+  {
+    "suite": "Bridge desktop interactions",
+    "result": "PASS",
+    "scope": "Local Bridge renderer or contracts",
+    "detail": "Local suite completed."
+  },
+  {
+    "suite": "Bridge app integration",
+    "result": "PASS",
+    "scope": "Local Bridge renderer or contracts",
+    "detail": "Local suite completed."
+  },
+  {
+    "suite": "Bridge contracts",
+    "result": "PASS",
+    "scope": "Local Bridge renderer or contracts",
+    "detail": "Local suite completed."
+  },
+  {
+    "suite": "sales-v2-piece-selection",
+    "result": "FAIL",
+    "scope": "Local browser with fixture HTTP",
+    "detail": "The old geometry check expects a 74px header. The selector currently renders at 76px and the approved contextual header is 81px."
+  },
+  {
+    "suite": "sales-v2-order-invoice",
+    "result": "FAIL",
+    "scope": "Local browser with fixture HTTP",
+    "detail": "The historical geometry assertion still expects a 74px header. The rendered progress register requires comparison against its own approved state."
+  },
+  {
+    "suite": "sales-v2-order-advance",
+    "result": "FAIL",
+    "scope": "Local browser with fixture HTTP",
+    "detail": "The legacy test expects three events using the former ledger component. The current route renders SalesAdvanceManagement, which passed its separate suite."
+  },
+  {
+    "suite": "sales-v2-minimal-return",
+    "result": "PASS",
+    "scope": "Local browser with fixture HTTP",
+    "detail": "PASS Minimal Returns20 M form/sheet states +8 SC settlement states, no draft writes, optional actual refund, immutable unknown→403 retry, empty/loading/error/reload; screenshots390x844 saved. Source invoice9 M states are separately owned."
+  },
+  {
+    "suite": "sales-v2-amount-correction",
+    "result": "FAIL",
+    "scope": "Local browser with fixture HTTP",
+    "detail": "Recheck the current adjustment task and legacy sheet assertions."
+  },
+  {
+    "suite": "purchase-original-viewer-hydration",
+    "result": "FAIL",
+    "scope": "Local browser with Supabase",
+    "detail": "The privately stored original returned HTTP 200. Browser image decoding during the source update is not verified."
+  },
+  {
+    "suite": "sales-v2-exchange",
+    "result": "FAIL",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "The original exchange, stock refusal, settlement, replay and picker cases ran. The strict console check recorded a Next development CSS-preload warning."
+  },
+  {
+    "suite": "Historical stock-security pre-fix reproduction",
+    "result": "NOT RUN",
+    "scope": "Security",
+    "detail": "Current-policy role, RLS, stock and tenant-isolation tests were run independently."
+  },
+  {
+    "suite": "Windows printing, physical devices, native Zoho credentials and ERP provider acceptance",
+    "result": "BLOCKED",
+    "scope": "External capability",
+    "detail": "Desktop rendering and simulated adapter recovery have local evidence. Physical and live provider results remain open."
+  },
+  {
+    "suite": "npm run build",
+    "result": "PASS",
+    "scope": "Local compilation",
+    "detail": "Next production build completed and generated its route manifest."
+  },
+  {
+    "suite": "npm run lint",
+    "result": "PASS",
+    "scope": "Local lint",
+    "detail": "0 errors and 166 warnings."
+  }
+]
