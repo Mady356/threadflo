@@ -26,7 +26,9 @@ import {
   readAdvanceReconciliation,
   readAdvanceRecovery,
 } from "@/lib/threadflo/sales-advance-management-recovery";
-import { Button, Field, Sheet, TaskHeader, money } from "../ui";
+import { OrderAdvanceHistory } from "./OrderAdvanceHistory";
+import { FullScreenTask } from "../FullScreenTask";
+import { Button, DirectoryRecord, Field, Sheet, TaskHeader, money } from "../ui";
 import "./advance-management.css";
 
 const choiceClose = "/approved/icons/advance-choice-close.svg";
@@ -779,19 +781,22 @@ function AdvanceManagementWorkspace({
         ? `Record ${money(reviewValue)}${reviewMethod === "Cash" ? "" : " " + reviewMethod} payout`
         : `Confirm ${money(reviewValue)}${reviewMethod === "Cash" ? " refunded" : " " + reviewMethod + " refund"}`;
 
+  const originalHistory = mode === "ledger" && Boolean(data && !stale && !pending && !last &&
+    !data.resolved && !data.transferIn && !data.transferOut);
   return (
     <div
       className="tf-advance-management"
-      data-figma-node={node}
+      data-figma-node={panel === "manage" ? "2959:31984" : originalHistory ? "2959:31931" : node}
       aria-busy={paused || undefined}
     >
       <TaskHeader
         title={title}
+        context={originalHistory ? source : undefined}
         backIcon="invoice-wholesale"
         onBack={leave}
         disabled={paused}
       />
-      <div className="advance-scroll" ref={scroll}>
+      <div className={originalHistory ? "advance-scroll advance-ledger-scroll" : "advance-scroll"} ref={scroll}>
         {recoveryError ? (
           <p className="advance-alert" role="alert">
             {recoveryError}
@@ -833,7 +838,9 @@ function AdvanceManagementWorkspace({
         {!data && loading ? (
           <p role="status">Opening original order advance…</p>
         ) : null}
-        {data ? (
+        {data && originalHistory ? (
+          <OrderAdvanceHistory data={data} loading={loading} onMore={() => void moreEvents()} />
+        ) : data ? (
           <div className="advance-content">
             <strong className="advance-source">{source}</strong>
             <p className="advance-subtitle">
@@ -998,12 +1005,12 @@ function AdvanceManagementWorkspace({
           </div>
         ) : null}
       </div>
-      <footer className="advance-footer">
-        <strong>
+      <footer className={originalHistory ? "advance-footer advance-ledger-footer" : "advance-footer"}>
+        {!originalHistory && <strong>
           {mode === "payout"
             ? `Refund due · ${money(payable?.remaining || 0)}`
             : `${data?.order.reference || order.reference} · ${data ? money(data.remaining) : "Balance unavailable"}${data ? " available" : ""}`}
-        </strong>
+        </strong>}
         <Button
           variant="primary"
           loading={busy}
@@ -1037,7 +1044,7 @@ function AdvanceManagementWorkspace({
                 ? "Review payout"
                 : "Review refund"}
         </Button>
-        <small>
+        {originalHistory ? (data && data.remaining > 0 && <Button onClick={leave} disabled={paused}>Done</Button>) : <small>
           {mode === "ledger"
             ? "Advance history stays linked to original order"
             : mode === "payout"
@@ -1045,17 +1052,24 @@ function AdvanceManagementWorkspace({
                 ? "Cash payment must already have occurred"
                 : "Advance was already adjusted"
               : "Review amount and source before posting"}
-        </small>
+        </small>}
       </footer>
-      {panel ? (
+      {panel === "manage" && data ? (
+        <FullScreenTask title="Manage advance" context={`${data.order.reference} · ${money(data.remaining)} available`}
+          node="2959:31984" className="advance-manage-task" onBack={close}>
+          <DirectoryRecord name="Refund advance" detail="Record refundable amount or actual payout"
+            disabled={!editable} onClick={() => enter("refund")} />
+          <DirectoryRecord name="Transfer advance" detail="Same verified customer · another order"
+            disabled={!editable} onClick={() => enter("transfer")} />
+          <p className="advance-note">Only unapplied advance can be refunded or transferred.</p>
+        </FullScreenTask>
+      ) : panel && panel !== "manage" ? (
         <div
           className={`advance-sheet advance-sheet-${panel}${mode === "payout" ? " advance-sheet-payout" : ""}`}
         >
           <Sheet
             title={
-              panel === "manage"
-                ? "Manage advance"
-                : panel === "method"
+              panel === "method"
                   ? mode === "payout"
                     ? `Pay refund due · ${money(validAmount ? value : 0)}`
                     : `Refund ${money(validAmount ? value : 0)}`
@@ -1070,24 +1084,6 @@ function AdvanceManagementWorkspace({
             initialFocus="container"
             closeIconSrc={panel === "review" ? reviewClose : choiceClose}
           >
-            {panel === "manage" ? (
-              <div className="advance-choices">
-                <Choice
-                  title="Refund unused advance"
-                  detail="Pay now or record refund due"
-                  onClick={() => enter("refund")}
-                />
-                <Choice
-                  title="Transfer to another order"
-                  detail="Same customer · no new payment"
-                  onClick={() => enter("transfer")}
-                />
-                <p className="advance-sheet-note">
-                  {data?.order.reference} · {money(data?.remaining || 0)}{" "}
-                  available
-                </p>
-              </div>
-            ) : null}
             {panel === "method" ? (
               <>
                 <p className="advance-method-description">

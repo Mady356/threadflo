@@ -382,11 +382,12 @@ const canonical = {
       page.getByRole("heading", { name: "Order advance" }),
     ).toBeVisible();
     await expect(
-      page.locator(".tf-advance-management .advance-event"),
+      page.locator(".tf-advance-management .advance-ledger-entry"),
     ).toHaveCount(3);
     await expect(
-      page.locator(".tf-advance-management footer>strong"),
-    ).toHaveText("SO-2072 · ₹0 available");
+      page.locator(".tf-advance-management .advance-ledger-summary dd").first(),
+    ).toHaveText("₹0");
+    await expect(page.locator(".tf-advance-management header")).toContainText("SO-2072");
     await page.getByRole("button", { name: "Done", exact: true }).click();
     await expect(page.locator(".sales-v2-order-invoices")).toBeVisible();
     await page.getByRole("link", { name: "View order fulfillment" }).click();

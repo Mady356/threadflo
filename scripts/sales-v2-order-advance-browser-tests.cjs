@@ -1,5 +1,4 @@
-/* Actual I32 route, fictional source responses. Browser plugin not available;
- * installed Playwright/Chrome. Native PG chronology is a separate test. */
+/* Original receipt and linked invoice history on the current order-advance route. */
 const { chromium, expect: baseExpect } = require("@playwright/test"),
   assert = require("node:assert/strict"),
   fs = require("node:fs");
@@ -51,8 +50,8 @@ fs.mkdirSync(out, { recursive: true });
       errors = [],
       captures = [],
       posts = [];
-    let fixture = fulfilmentFixture("complete"),
-      mode = "normal",
+    const fixture = fulfilmentFixture("complete");
+    let mode = "normal",
       held = null;
     page.setDefaultTimeout(30000);
     page.setDefaultNavigationTimeout(120000);
@@ -69,14 +68,20 @@ fs.mkdirSync(out, { recursive: true });
         method: "UPI",
         reference: "",
         visitId: null,
-      invoiceOrdinal:0,
+        invoiceOrdinal: 0,
+        sourceOrderId: fixture.state.order.id,
+        sourceOrderReference: fixture.state.order.reference,
+        targetOrderId: null,
+        targetOrderReference: null,
+        payableId: null,
+        payableRemaining: null,
         remainingAfter: 3000,
-        balanceExact: true,
         quantities: {},
         ready: 0,
         custom: 0,
       },
       applied = (n, amount, remaining) => ({
+        ...received,
         id: id(2600 + n),
         kind: "applied",
         amount,
@@ -85,15 +90,40 @@ fs.mkdirSync(out, { recursive: true });
         method: null,
         reference: `SI-010${n}`,
         visitId: id(2410 + n),
-      invoiceOrdinal:n,
+        invoiceOrdinal: n,
         remainingAfter: remaining,
-        balanceExact: true,
         quantities: { pcs: n === 1 ? 3 : 2 },
         ready: n === 1 ? 3 : 0,
         custom: n === 1 ? 0 : 2,
       });
+    function funding(event, remaining) {
+      return {
+        id: event.id,
+        rootAdvanceId: event.id,
+        kind: "receipt",
+        amount: event.amount,
+        remaining,
+        method: event.method,
+        reference: event.reference,
+        date: event.date,
+        sourceOrderId: event.sourceOrderId,
+        sourceOrderReference: event.sourceOrderReference,
+      };
+    }
     let ledger = {
-      version: 1,
+      version: 2,
+      entity,
+      orderId: fixture.state.order.id,
+      orderRevision: fixture.state.order.revision,
+      offset: 0,
+      resolved: 0,
+      refundDue: 0,
+      refunded: 0,
+      converted: 0,
+      transferIn: 0,
+      transferOut: 0,
+      payables: [],
+      funding: [funding(received, 0)],
       fulfilmentRevision: fixture.state.revision,
       order: fixture.state.order,
       received: 3000,
@@ -118,79 +148,60 @@ fs.mkdirSync(out, { recursive: true });
             activeEntityId: entity,
           },
         });
-      if (u.pathname === "/api/sales/fulfilment") {
-        if (req.method() === "GET") {
-          if (u.searchParams.get("view") === "advance") {
-            if (held) await held;
-            if (mode === "unavailable")
-              return route.fulfill({
-                status: 503,
-                json: { error: "Fictional original ledger unavailable" },
-              });
-            if (mode === "malformed")
-              return route.fulfill({ json: { ...ledger, remaining: -1 } });
-            if (mode === "paging" || mode === "changed") {
-              const offset = Number(u.searchParams.get("offset") || 0);
-              return route.fulfill({
-                json: {
-                  ...ledger,
-                  received: 43,
-                  applied: 0,
-                  remaining: 43,
-                  snapshot:
-                    mode === "changed" && offset
-                      ? "b".repeat(32)
-                      : "a".repeat(32),
-                  events: Array.from({ length: offset ? 3 : 40 }, (_, n) => ({
-                    ...received,
-                    id: id(2700 + offset + n),
-                    amount: 1,
-                    remainingAfter: offset + n + 1,
-                    recordedAt: `2026-11-23T10:00:${String(offset + n).padStart(2, "0")}Z`,
-                  })),
-                  next: offset ? null : 40,
-                },
-              });
-            }
-            return route.fulfill({ json: ledger });
-          }
-          return route.fulfill({ json: fixture.state });
-        }
-        const b = req.postDataJSON();
-        posts.push(b);
-        assert.equal(b.request.action, "advance");
-        assert.equal(b.request.received, true);
-        assert.equal(b.request.reference, "");
-        fixture.state.revision++;
-        ledger = {
-          ...ledger,
-          fulfilmentRevision: fixture.state.revision,
-          received: ledger.received + b.request.amount,
-          remaining: ledger.remaining + b.request.amount,
-          snapshot: "b".repeat(32),
-          events: [
-            ...ledger.events,
-            {
-              ...received,
-              id: b.operation,
-              amount: b.request.amount,
-              remainingAfter: ledger.remaining + b.request.amount,
-              recordedAt: "2026-11-24T10:00:00Z",
-              date: b.request.date,
-              method: b.request.method,
-            },
-          ],
-        };
-        return route.fulfill({ json: fixture.state });
+      if (req.method() !== "GET") {
+        posts.push({ path: u.pathname, body: req.postDataJSON() });
+        return route.fulfill({
+          status: 405,
+          json: { error: "Read-only history fixture" },
+        });
       }
-      assert.equal(req.method(), "GET", `Unexpected mutation ${u.pathname}`);
+      if (u.pathname === "/api/sales/fulfilment")
+        return route.fulfill({ json: fixture.state });
+      if (u.pathname === "/api/sales/advance-aftercare") {
+        if (held) await held;
+        if (mode === "unavailable")
+          return route.fulfill({
+            status: 503,
+            json: { error: "Fictional original ledger unavailable" },
+          });
+        if (mode === "malformed")
+          return route.fulfill({ json: { ...ledger, remaining: -1 } });
+        if (["paging", "changed", "overlap"].includes(mode)) {
+          const offset = Number(u.searchParams.get("offset") || 0);
+          const receipts = Array.from({ length: 43 }, (_, i) => ({
+            ...received,
+            id: id(2700 + i),
+            amount: 1,
+            remainingAfter: i + 1,
+            date: "2026-11-23",
+            recordedAt: `2026-11-23T10:00:${String(i).padStart(2, "0")}Z`,
+          }));
+          const events = receipts.slice(offset, offset + 40);
+          if (mode === "overlap" && offset) events[0] = receipts[offset - 1];
+          return route.fulfill({
+            json: {
+              ...ledger,
+              received: 43,
+              applied: 0,
+              remaining: 43,
+              funding: receipts.map((e) => funding(e, 1)),
+              snapshot:
+                mode === "changed" && offset ? "b".repeat(32) : ledger.snapshot,
+              events,
+              offset,
+              next: offset ? null : 40,
+            },
+          });
+        }
+        return route.fulfill({ json: ledger });
+      }
       return route.fulfill({ json: {} });
     });
     const url = () =>
         `${base}/sales/orders/fulfilment?id=${fixture.state.order.id}&entity=${entity}&view=advance`,
-      screen = page.locator(".sales-v2-order-advance");
+      screen = page.locator(".tf-advance-management");
     async function open() {
-      await page.goto(url());
+      await page.goto(url(), { waitUntil: "domcontentloaded" });
       await expect(
         page.getByRole("heading", { name: "Order advance", exact: true }),
       ).toBeVisible();
@@ -210,28 +221,23 @@ fs.mkdirSync(out, { recursive: true });
         ),
       );
       if (geometry) {
+        await expect(screen).toHaveAttribute("data-figma-node", "2959:31931");
         assert.equal(
           (await screen.locator(">header").boundingBox()).height,
-          74,
+          81,
         );
-        assert.equal(
-          (await screen.locator(">footer").boundingBox()).height,
-          123,
-        );
-        assert.equal(
-          (await screen.locator(">footer").boundingBox()).y,
-          page.viewportSize().height - 123,
-        );
-        for (const e of await screen
-          .locator(".sales-v2-order-invoice-event")
+        const footer = await screen.locator(">footer").boundingBox();
+        assert.equal(footer.y + footer.height, page.viewportSize().height);
+        for (const row of await screen
+          .locator(".advance-ledger-entry .tf-directory-row")
           .all())
-          assert.equal((await e.boundingBox()).height, 83);
-        assert.equal(
-          await screen
-            .locator(".sales-v2-order-invoices-summary>strong")
-            .evaluate((e) => getComputedStyle(e).fontSize),
-          "23px",
-        );
+          assert.equal((await row.boundingBox()).height, 61);
+        const value = screen.locator(".advance-ledger-summary dd").first();
+        await expect(value).toHaveCSS("font-size", "13px");
+        await expect(value).toHaveCSS("font-weight", "400");
+        await expect(
+          screen.getByRole("button", { name: "Done", exact: true }),
+        ).toBeVisible();
       }
       await page.screenshot({
         path: `${out}/${name}.png`,
@@ -240,12 +246,16 @@ fs.mkdirSync(out, { recursive: true });
       captures.push(name);
     }
     await open();
-    await expect(screen.locator(".sales-v2-order-invoice-event")).toHaveCount(
-      3,
+    await expect(screen.locator(".advance-ledger-entry")).toHaveCount(3);
+    const firstAllocation = screen.getByRole("button", {
+      name: "Applied to SI-0101",
+      exact: true,
+    });
+    await firstAllocation.click();
+    await expect(screen.locator(".advance-allocation").first()).toContainText(
+      "₹1,000 still available",
     );
-    await expect(
-      screen.locator(".sales-v2-order-invoice-event").nth(1),
-    ).toContainText("Remaining available · ₹1,000");
+    await firstAllocation.click();
     await expect(
       screen.getByRole("button", { name: "Record advance actually received" }),
     ).toHaveCount(0);
@@ -255,24 +265,36 @@ fs.mkdirSync(out, { recursive: true });
       screen.getByRole("link", { name: /Applied to SI-0101/ }),
     ).toHaveAttribute("href", "/sales?visit=" + id(2411));
     await expect(
-      screen.getByRole("link", { name: "View linked invoices", exact: true }),
-    ).toHaveAttribute("href", /view=progress/);
+      screen.getByRole("link", { name: /Applied to SI-0102/ }),
+    ).toHaveAttribute("href", "/sales?visit=" + id(2412));
+    await expect(screen.locator(".advance-ledger-entry").first()).toContainText(
+      "+₹3,000",
+    );
+    await expect(screen.locator(".advance-ledger-entry").nth(1)).toContainText(
+      "−₹2,000",
+    );
+    await screen
+      .getByRole("button", { name: "Applied to SI-0102", exact: true })
+      .click();
+    await expect(screen.locator(".advance-allocation").nth(1)).toContainText(
+      "₹0 still available",
+    );
+    await screen.getByRole("button", { name: "Done", exact: true }).click();
+    await expect(page).toHaveURL(
+      new RegExp("id=" + fixture.state.order.id + ".*view=progress"),
+    );
     mode = "unavailable";
     await open();
     await expect(screen.getByRole("alert")).toContainText(
       "original ledger unavailable",
     );
-    await expect(
-      screen.locator(".sales-v2-order-invoices-summary"),
-    ).toHaveCount(0);
+    await expect(screen.locator(".advance-ledger-summary")).toHaveCount(0);
     await shot("I32-unavailable-not-zero-390", false);
     mode = "normal";
     await screen
-      .getByRole("button", { name: "Reload original advance ledger" })
+      .getByRole("button", { name: "Reload original balance" })
       .click();
-    await expect(screen.locator(".sales-v2-order-invoice-event")).toHaveCount(
-      3,
-    );
+    await expect(screen.locator(".advance-ledger-entry")).toHaveCount(3);
     mode = "malformed";
     await open();
     await expect(screen.getByRole("alert")).toContainText(
@@ -284,89 +306,87 @@ fs.mkdirSync(out, { recursive: true });
     held = new Promise((resolve) => (release = resolve));
     await open();
     await expect(screen.getByRole("status")).toContainText(
-      "Opening original advance ledger",
+      "Opening original order advance",
     );
     await shot("I32-loading-390", false);
     held = null;
     release();
-    await expect(screen.locator(".sales-v2-order-invoice-event")).toHaveCount(
-      3,
-    );
+    await expect(screen.locator(".advance-ledger-entry")).toHaveCount(3);
     mode = "paging";
     await open();
-    await expect(screen.locator(".sales-v2-order-invoice-event")).toHaveCount(
-      40,
-    );
+    await expect(screen.locator(".advance-ledger-entry")).toHaveCount(40);
     await screen
       .getByRole("button", { name: "Show more advance events" })
       .click();
-    await expect(screen.locator(".sales-v2-order-invoice-event")).toHaveCount(
-      43,
-    );
+    await expect(screen.locator(".advance-ledger-entry")).toHaveCount(43);
     await shot("I32-paged-source-history-390", false);
     mode = "changed";
     await open();
-    await expect(screen.locator(".sales-v2-order-invoice-event")).toHaveCount(
-      40,
-    );
+    await expect(screen.locator(".advance-ledger-entry")).toHaveCount(40);
     await screen
       .getByRole("button", { name: "Show more advance events" })
       .click();
     await expect(screen.getByRole("alert")).toContainText(
-      "changed while loading",
+      "Advance history changed",
     );
-    await expect(screen.locator(".sales-v2-order-invoice-event")).toHaveCount(
-      40,
-    );
+    await expect(screen.locator(".advance-ledger-entry")).toHaveCount(40);
     await shot("I32-concurrent-page-preserved-390", false);
+    mode = "overlap";
+    await open();
+    await expect(screen.locator(".advance-ledger-entry")).toHaveCount(40);
+    await screen
+      .getByRole("button", { name: "Show more advance events" })
+      .click();
+    await expect(screen.getByRole("alert")).toContainText(
+      "Advance history changed",
+    );
+    await expect(screen.locator(".advance-ledger-entry")).toHaveCount(40);
     mode = "normal";
     ledger = {
       ...ledger,
       received: 0,
       applied: 0,
       remaining: 0,
+      funding: [],
       events: [],
-      order: fixture.state.order,
     };
     await open();
     await expect(
-      screen.getByText("No advance receipts recorded for this order."),
+      screen.getByText("No advance activity recorded for this order."),
     ).toBeVisible();
+    await expect(
+      screen.getByRole("button", { name: "Record advance actually received" }),
+    ).toHaveCount(0);
     await shot("I32-empty-source-390");
-    assert.equal(posts.length, 0);
-    fixture = fulfilmentFixture();
-    ledger.order = fixture.state.order;
+    // ADV01–29 offers refund or transfer of existing funding. Dismissing it must preserve the receipt.
+    ledger = {
+      ...ledger,
+      received: 3000,
+      remaining: 3000,
+      funding: [funding(received, 3000)],
+      events: [received],
+    };
     await open();
-    await screen
-      .getByRole("button", { name: "Record advance actually received" })
-      .click();
-    await page.getByLabel("Advance received", { exact: true }).fill("25.50");
+    await screen.getByRole("button", { name: "Manage advance" }).click();
+    const chooser = page.getByRole("dialog", { name: "Manage advance" });
     await expect(
-      page.getByRole("button", { name: "Confirm advance receipt" }),
-    ).toBeDisabled();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
-    assert.equal(posts.length, 0);
-    await screen
-      .getByRole("button", { name: "Record advance actually received" })
-      .click();
-    await page
-      .getByLabel("I confirm this money was actually received.")
-      .check();
-    await page.getByRole("button", { name: "Confirm advance receipt" }).click();
-    await expect.poll(() => posts.length).toBe(1);
+      chooser.getByRole("button", { name: /Refund advance/ }),
+    ).toBeVisible();
     await expect(
-      screen.locator(".sales-v2-order-invoices-summary"),
-    ).toContainText("₹25.5");
-    assert.equal(posts[0].request.amount, 25.5);
-    assert.equal(posts[0].request.method, "UPI");
-    await shot("I32-explicit-actual-receipt-no-reference-390", false);
+      chooser.getByRole("button", { name: /Transfer advance/ }),
+    ).toBeVisible();
+    await chooser.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(chooser).toHaveCount(0);
+    await expect(
+      screen.locator(".advance-ledger-summary dd").first(),
+    ).toHaveText("₹3,000");
+    await expect(screen.locator(".advance-ledger-entry")).toHaveCount(1);
+    assert.deepEqual(posts, []);
     ledger.order.customer.name =
       "Fictional customer with a very long name that must wrap safely";
     await page.setViewportSize({ width: 320, height: 568 });
     await open();
-    await expect(
-      screen.locator(".sales-v2-order-invoices-summary"),
-    ).toBeVisible();
+    await expect(screen.locator(".advance-ledger-summary")).toBeVisible();
     await shot("I32-short-long-customer-320", false);
     assert.deepEqual(errors, []);
     fs.writeFileSync(
@@ -377,14 +397,14 @@ fs.mkdirSync(out, { recursive: true });
           posts: posts.length,
           errors,
           source: "fictional HTTP; actual operational route",
-          browser: "Browser plugin unavailable; installed Playwright/Chrome",
+          browser: "Playwright Chromium",
         },
         null,
         2,
       ),
     );
     console.log(
-      `PASS I32: ${captures.length} captures; native74/83/123 and23px Manrope amount, chronological original balances, loading/empty/unavailable/malformed/paged/concurrent-snapshot/short-long states, original SI navigation, cancelled receipt edits no writes, one explicit actual25.50 receipt with optional blank reference, zero runtime errors. Fictional HTTP is not persistence proof.`,
+      `PASS original order advance: ${captures.length} captures, chronological receipt and both linked invoices, loading, empty, error recovery, pagination, changed and overlapping pages, narrow layout, original order navigation and cancellation without writes.`,
     );
   } finally {
     await browser.close();

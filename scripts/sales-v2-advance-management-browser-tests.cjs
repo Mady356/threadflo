@@ -395,7 +395,7 @@ function result(intent) {
     });
     const url = `${base}/sales/orders/fulfilment?id=${order.id}&entity=${entity}&view=advance`;
     const screen = page.locator(".tf-advance-management"),
-      dialog = () => screen.getByRole("dialog");
+      dialog = () => page.getByRole("dialog");
     const recoveryKey = `threadflo:advance-management:v2:demo-palki-2026:u-owner:${entity}:${order.id}`;
     async function open(reset = true) {
       console.log("Open ADV source",reset?"fresh":"retained");
@@ -417,7 +417,7 @@ function result(intent) {
       await expect(
         screen.getByRole("heading", { name: "Order advance", exact: true }),
       ).toBeVisible();
-      await expect(screen.locator(".advance-summary")).toBeVisible();
+      await expect(screen.locator(".advance-summary, .advance-ledger-summary")).toBeVisible();
     }
     async function shot(name, interaction, native = true) {
       console.log("Capture",name);
@@ -453,7 +453,22 @@ function result(intent) {
         ),
       );
       const frame = frames.find((f) => f.state === name);
-      if (native) {
+      const currentFrame = name === "ADV01" ? "2959:31931" : name === "ADV02" ? "2959:31984" : null;
+      if (currentFrame) {
+        await expect(screen).toHaveAttribute("data-figma-node",currentFrame);
+        const surface = name === "ADV01" ? screen : dialog();
+        await expect(surface.getByRole("heading", {name:name === "ADV01" ? "Order advance" : "Manage advance",exact:true})).toBeVisible();
+        await expect(surface.locator(".tf-directory-identity strong").first()).toHaveCSS("font-size","14px");
+        await expect(surface.locator(".tf-directory-identity small").first()).toHaveCSS("font-size","12px");
+        assert.equal((await surface.locator(".tf-directory-row").first().boundingBox()).height,61);
+        assert.equal((await surface.locator(">header").boundingBox()).height,81);
+        if (name === "ADV01") {
+          await expect(screen.locator(".advance-ledger-summary dd")).toHaveText(["₹1,000","₹3,000","₹2,000"]);
+          await expect(screen.getByRole("button",{name:"Done",exact:true})).toBeVisible();
+        } else {
+          assert.equal((await surface.boundingBox()).height,page.viewportSize().height);
+        }
+      } else if (native) {
         assert(frame);
         await expect(screen).toHaveAttribute("data-figma-node", frame.node);
         const font = async (selector, size, weight) => {
@@ -523,7 +538,7 @@ function result(intent) {
       await page.screenshot({ path, animations: "disabled" });
       captures.push({
         name,
-        node: frame?.node || null,
+        node: currentFrame || frame?.node || null,
         url: page.url(),
         viewport: page.viewportSize(),
         path,
@@ -536,7 +551,7 @@ function result(intent) {
         .getByRole("button", { name: "Manage advance", exact: true })
         .click();
       await dialog()
-        .getByRole("button", { name: /Refund unused advance/ })
+        .getByRole("button", { name: /Refund advance/ })
         .click();
     }
     async function choose(method) {
@@ -585,7 +600,7 @@ function result(intent) {
     }
 
     await open();
-    await expect(screen.locator(".advance-event")).toHaveCount(2);
+    await expect(screen.locator(".advance-ledger-entry")).toHaveCount(2);
     await shot(
       "ADV01",
       "Opens original SO, exact source balance and real allocation link; no write.",
@@ -707,7 +722,7 @@ function result(intent) {
       .getByRole("button", { name: "Manage advance", exact: true })
       .click();
     await dialog()
-      .getByRole("button", { name: /Transfer to another order/ })
+      .getByRole("button", { name: /Transfer advance/ })
       .click();
     await shot(
       "ADV07",
@@ -942,7 +957,7 @@ function result(intent) {
     );
     held = null;
     releaseLoad();
-    await expect(screen.locator(".advance-summary")).toBeVisible();
+    await expect(screen.locator(".advance-summary, .advance-ledger-summary")).toBeVisible();
     state = {
       ...initial(),
       received: 0,
@@ -968,7 +983,7 @@ function result(intent) {
       .getByRole("button", { name: "Manage advance", exact: true })
       .click();
     await dialog()
-      .getByRole("button", { name: /Transfer to another order/ })
+      .getByRole("button", { name: /Transfer advance/ })
       .click();
     targetMode = "foreign";
     await screen.getByRole("button", { name: /To Sales Order/ }).click();
