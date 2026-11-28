@@ -6,14 +6,14 @@
       "BLOCKED": 28
     },
     "Production": {
-      "PARTIAL": 42,
-      "FAIL": 16,
-      "BLOCKED": 13
+      "PARTIAL": 51,
+      "BLOCKED": 8,
+      "FAIL": 12
     },
     "Sales": {
-      "PARTIAL": 116,
+      "PARTIAL": 119,
       "BLOCKED": 31,
-      "FAIL": 9
+      "FAIL": 6
     },
     "More": {
       "PARTIAL": 158,
@@ -2468,7 +2468,7 @@
       "family": "Job Issue · selection, issue and slip",
       "node": "2940:22772",
       "state": "04 · New Job Issue",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-22772.png",
       "referenceSha256": "ed6a5ac235341734549f8e3d7ed02be6a9ccd25a12d819fead18644308e032ee",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-22772",
@@ -2476,30 +2476,21 @@
         {
           "file": "actual/2940-22772-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "authenticated",
+          "suite": "v3-job-materials",
           "route": "/production",
-          "observation": {
-            "headings": [
-              "Production",
-              "Active jobs",
-              "Job Issue"
-            ],
-            "alerts": [],
-            "errors": [],
-            "horizontalOverflow": 0
-          },
-          "sha256": "0bfe4d07f011f68c6cb8a158fcf99466f18e63b0c229474a860b08ca9cc1fac0"
+          "observation": "The signed-in owner selected Ramesh, named the issue, chose 3 and 8 November and opened the scoped godown. Browser date formatting, the generated reference and system status bar differ from the example.",
+          "sha256": "b6a1dc29a1cb76cfc90f070bd0b12c3181f4a4a9f462602cb1bb2041b0237672"
         },
         {
           "file": "actual/2940-22772-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "issues-final",
+          "suite": "v3-job-issue",
           "route": "/production",
-          "observation": "P02",
-          "sha256": "5e9e29ffcfd001a7cec625857e1989258048178e35d70bc3c6fd4dd9213189cb"
+          "observation": "The owner can edit the issue name and both dates, choose an authorised godown and find or scan a Production Order. The fixture has no selected worker at this point. Its locale, date picker, initial values and disabled draft differ from the populated native example.",
+          "sha256": "c321974aea7da6ee1972f9a31863ce582a0ce627a05c5fb94f7bb33e9aeba0ca"
         }
       ],
-      "discrepancy": "Job Issue still groups original plan, location and instruction controls in boxes. The approved screen uses a flatter editable sequence and less vertical space."
+      "discrepancy": "The signed-in owner selected Ramesh, named the issue, chose 3 and 8 November and opened the scoped godown. Browser date formatting, the generated reference and system status bar differ from the example."
     },
     {
       "module": "Production",
@@ -2557,42 +2548,58 @@
       "family": "Job Issue · selection, issue and slip",
       "node": "2941:26484",
       "state": "62 · Job Issue · one order",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2941-26484.png",
       "referenceSha256": "b4f9311d28374be3482c1425481e93ece734ef88648135b10280e4c3bd4b5f25",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26484",
       "actual": [
         {
+          "file": "actual/2941-26484-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-job-materials",
+          "route": "/production",
+          "observation": "PRD-101 retained the selected Navy M kurta, quantity, instructions and private image. The owner confirmed its real source stock. The representative board shows different material and secondary controls.",
+          "sha256": "d7346911cf9991d65025a67179d66d1fdcabaff3bd26352da933da7c78e5ef42"
+        },
+        {
           "file": "actual/2941-26484-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "issues-final",
+          "suite": "v3-job-issue",
           "route": "/production",
-          "observation": "P04",
-          "sha256": "31ebb7b0a578d62f41212bd7b72b690e9095f373e595afea7d04928ffa64d5f2"
+          "observation": "One selected PRD has a distinct heading, source material row, instructions and Add material. The two-order journey verified the original material, quantity, plan item and instructions. The fixture has one material and a different issue date.",
+          "sha256": "bb70f475454939d47389151f21032f1ecd87ab07793bb4deaea308296da78dc0"
         }
       ],
-      "discrepancy": "Job Issue still groups original plan, location and instruction controls in boxes. The approved screen uses a flatter editable sequence and less vertical space."
+      "discrepancy": "PRD-101 retained the selected Navy M kurta, quantity, instructions and private image. The owner confirmed its real source stock. The representative board shows different material and secondary controls."
     },
     {
       "module": "Production",
       "family": "Job Issue · selection, issue and slip",
       "node": "2940:22881",
       "state": "06 · Job Issue · two orders",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-22881.png",
       "referenceSha256": "6b4b36d5fbd08a430647008dba35acd5416a8608b61d533714cd3f5289daf311",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-22881",
       "actual": [
         {
+          "file": "actual/2940-22881-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-job-materials",
+          "route": "/production",
+          "observation": "One handover issued two separately linked allocations from PRD-101 and PRD-102. Their original instructions and quantities survived. Each order has its own Add material and instructions actions; the board uses a more compact arrangement.",
+          "sha256": "c1d35509266bef2e0060d5d1e2506eaa254ca90ab60d5cf2e59e4557b891464f"
+        },
+        {
           "file": "actual/2940-22881-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "issues-final",
+          "suite": "v3-job-issue",
           "route": "/production",
-          "observation": "P05",
-          "sha256": "fafbea54304272ba3870ac4bf47db2f9db0b935654be61e61fe092c316762fb5"
+          "observation": "Two separately identified PRDs retained their original items and quantities. One confirmation posted the fixture handover. The live layout retains a separate instructions action for each order and real stock metadata. The approved example shows a compact add link and a shared instruction note.",
+          "sha256": "43352e29caa6f3f12d7855f0aac0124d91189d5c933aa1781a1bdfae3ba960de"
         }
       ],
-      "discrepancy": "Job Issue still groups original plan, location and instruction controls in boxes. The approved screen uses a flatter editable sequence and less vertical space."
+      "discrepancy": "One handover issued two separately linked allocations from PRD-101 and PRD-102. Their original instructions and quantities survived. Each order has its own Add material and instructions actions; the board uses a more compact arrangement."
     },
     {
       "module": "Production",
@@ -2620,23 +2627,40 @@
       "family": "Job Issue · selection, issue and slip",
       "node": "2941:27090",
       "state": "71 · Job Issue slip · one order",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2941-27090.png",
       "referenceSha256": "7f9f2eeba66f31f0d078d0e7116f6275044c50292a8a5c468b0762c0a4aea347",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-27090",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2941-27090-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-job-materials",
+          "route": "/production",
+          "observation": "The one-order slip retained the original PDF and privately stored Reference-front.png. The original bytes were verified, both files could be selected, and Done returned to the same record. The generated issue reference, garment and some typography differ.",
+          "sha256": "8b53ceee981510776d267af0ea2390b973d6d435e4aa76481a005ffd8c9b6f8d"
+        }
+      ],
+      "discrepancy": "The one-order slip retained the original PDF and privately stored Reference-front.png. The original bytes were verified, both files could be selected, and Done returned to the same record. The generated issue reference, garment and some typography differ."
     },
     {
       "module": "Production",
       "family": "Job Issue · selection, issue and slip",
       "node": "2940:23017",
       "state": "08 · Job Issue slip",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-23017.png",
       "referenceSha256": "f889045f840997b08abfebb0e1546288883d2b108efed1497a7635ebd7fe13f4",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23017",
       "actual": [
+        {
+          "file": "actual/2940-23017-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-job-materials",
+          "route": "/production",
+          "observation": "The two-order slip shows both original plans and units. The signed-in owner downloaded the immutable PDF, verified the private image byte-for-byte and prepared both selected files. Item descriptions, generated identifiers and secondary spacing differ.",
+          "sha256": "f1d30e75516dfa78c27613aa397e882f7f5c9bd75005f8860e5989c9f11ca693"
+        },
         {
           "file": "actual/2940-23017-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -2646,7 +2670,7 @@
           "sha256": "48362829f0d78903cacc8ff19a98d0261431a834acd77334e46783491e92a68f"
         }
       ],
-      "discrepancy": "The issue slip opens with its original instructions, but its visual hierarchy and document actions differ from the approved slip."
+      "discrepancy": "The two-order slip shows both original plans and units. The signed-in owner downloaded the immutable PDF, verified the private image byte-for-byte and prepared both selected files. Item descriptions, generated identifiers and secondary spacing differ."
     },
     {
       "module": "Production",
@@ -2756,24 +2780,42 @@
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23256",
       "state": "11 · Job Receive · full",
-      "status": "BLOCKED",
+      "status": "FAIL",
       "reference": "reference/2940-23256.png",
       "referenceSha256": "ff15388789548afa98575940f08e7ed24a1bb33effb48d78e7cfb0d049ca6f86",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23256",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "actual": [
+        {
+          "file": "actual/2940-23256-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-job-receipt",
+          "route": "/production",
+          "observation": "The final-receipt editor exposed both original input balances and confirmed the remaining quantities. The connected screenshot is scrolled to the materials section. The app uses bordered quantity cards and exposes the save/recovery actions differently from the approved screen.",
+          "sha256": "0fb3e24549d1ca3a9cb9b359296d8b0c0910d9ceada1d14684c7d47be1a36c7e"
+        }
+      ],
+      "discrepancy": "The final-receipt editor exposed both original input balances and confirmed the remaining quantities. The connected screenshot is scrolled to the materials section. The app uses bordered quantity cards and exposes the save/recovery actions differently from the approved screen."
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23405",
       "state": "12 · Job Receive · partial",
-      "status": "BLOCKED",
+      "status": "FAIL",
       "reference": "reference/2940-23405.png",
       "referenceSha256": "0c34718d2605fbffc457cb5e1f8e95f435b6ede8ee508b61de586a6002227c83",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23405",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "actual": [
+        {
+          "file": "actual/2940-23405-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-job-receipt",
+          "route": "/production",
+          "observation": "The connected partial-receipt editor held the entered material consumption and the balance still with the worker. Its captured material section shows nested cards while the board uses flat rows.",
+          "sha256": "0e41c554fb69c3b606731466a9f9313bd65e73c373e33029b9c528c6aa9b9e5a"
+        }
+      ],
+      "discrepancy": "The connected partial-receipt editor held the entered material consumption and the balance still with the worker. Its captured material section shows nested cards while the board uses flat rows."
     },
     {
       "module": "Production",
@@ -2864,12 +2906,21 @@
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23857",
       "state": "16 · Review partial receipt",
-      "status": "BLOCKED",
+      "status": "FAIL",
       "reference": "reference/2940-23857.png",
       "referenceSha256": "18612e92c5d3e539edd26d797ebebf93ee868a290a23957fbecd14f9cc27cfde",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23857",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "actual": [
+        {
+          "file": "actual/2940-23857-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-job-receipt",
+          "route": "/production",
+          "observation": "The connected partial review listed a finished piece, its exact future barcode and four metres still with the worker. The operational summary groups fields in cards, and its original order and quantities differ from the board.",
+          "sha256": "2416fb18e77e4fb5bd6d77a102b997e6b84b8f3f7011c8187415210c796e28b2"
+        }
+      ],
+      "discrepancy": "The connected partial review listed a finished piece, its exact future barcode and four metres still with the worker. The operational summary groups fields in cards, and its original order and quantities differ from the board."
     },
     {
       "module": "Production",
@@ -2948,7 +2999,7 @@
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:24161",
       "state": "22 · Job receipt · complete",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-24161.png",
       "referenceSha256": "1901b38c0fcc97dada15fc1f579c2091435c5e2f4a66c4db5381ab9e0a86565c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24161",
@@ -2956,51 +3007,78 @@
         {
           "file": "actual/2940-24161-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental",
+          "suite": "v3-job-receipt",
           "route": "/production",
-          "sha256": "7414f9de0ae44ec92985ef5b8d5c22b7c15ca07519755f7a6bce7ee920ba9eb7"
+          "observation": "A checked, planned finished output is shown with the original issue and return quantities. The browser verified the original order item association. This fixture and the approved board have different item names and quantities.",
+          "sha256": "2d5e14e9cb9740f9fbcd483823b3c3832491e8dad5e5fb7cd32ed88e63fff479"
+        },
+        {
+          "file": "actual/2940-24161-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-job-receipt",
+          "route": "/production",
+          "observation": "The final reply was deliberately lost after a successful commit. The same command recovered the original receipt, with five distinct order-bound identities across both receipts, and no new posting. The board has different articles, quantities and system chrome.",
+          "sha256": "e0c460338ea55d2addbb8ed83128002a11a658b3e9d3436dc91689632eb1967f"
         }
       ],
-      "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "discrepancy": "The final reply was deliberately lost after a successful commit. The same command recovered the original receipt, with five distinct order-bound identities across both receipts, and no new posting. The board has different articles, quantities and system chrome."
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:24225",
       "state": "23 · Job receipt · partial",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2940-24225.png",
       "referenceSha256": "4891bd298007fcc05c8f4310b71cc41f93b752e257db4350b3bec8baafa28260",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24225",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "actual": [
+        {
+          "file": "actual/2940-24225-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-job-receipt",
+          "route": "/production",
+          "observation": "The partial receipt retained the original issue and two-customer plan. Four metres were still with the worker. Source-linked finished identities were verified in PostgreSQL. The canonical example uses other materials and piece counts.",
+          "sha256": "d41d602efe88476338b684a012e81af3afd5b9de37ab699fd2e88cc6dfe23241"
+        }
+      ],
+      "discrepancy": "The partial receipt retained the original issue and two-customer plan. Four metres were still with the worker. Source-linked finished identities were verified in PostgreSQL. The canonical example uses other materials and piece counts."
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:24289",
       "state": "24 · Job receipt · materials only",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-24289.png",
       "referenceSha256": "fe366452b3e88d4d9ec0d5b090c398924074e46a0d44399c71e0f25a617d2e3c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24289",
       "actual": [
         {
+          "file": "actual/2940-24289-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-job-receipt",
+          "route": "/production",
+          "observation": "The owner returned both materials without creating a finished item. The receipt retained source quantities and godown, shared its file and closed. PostgreSQL confirmed all source stock restored and zero remaining worker balance. The reference uses different articles and quantities.",
+          "sha256": "5f69299e05a230cabb0b5de9fab7bfa57f6566c674e93b3d3ada7c7f0a45c10d"
+        },
+        {
           "file": "actual/2940-24289-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental",
+          "suite": "v3-job-receipt",
           "route": "/production",
-          "sha256": "cbf87bc123fac7eee8cd3e5e2ea1bf60f4313c1268093374037efa241da51658"
+          "observation": "After a lost acknowledgement, the browser reloaded and retried the same operation. The original receipt showed both returned materials, zero finished output, and Done. The fixture uses different articles and dates.",
+          "sha256": "ad0fd70355cf6219108cc31ececb9ad7c57abb1d59686b5ca5ecad19fbc8bd5c"
         }
       ],
-      "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "discrepancy": "After a lost acknowledgement, the browser reloaded and retried the same operation. The original receipt showed both returned materials, zero finished output, and Done. The fixture uses different articles and dates."
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:24340",
       "state": "25 · Job receipt · two issues",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2940-24340.png",
       "referenceSha256": "e0302a43b650e78aab2de32ec80a0eca3e03ca2a389f46316f4cee0fe70be62c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24340",
@@ -3008,12 +3086,13 @@
         {
           "file": "actual/2940-24340-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental",
+          "suite": "v3-job-receipt",
           "route": "/production",
-          "sha256": "cf70e811e05b54e747cbdb664bad60759e203f34f219a8934b9ef49bf5cf52a8"
+          "observation": "Two separately acknowledged issue receipts show their own worker, issued materials and remaining balance. Both original issues and the file bundle are available. Fixture references, amounts and workers differ from the native example.",
+          "sha256": "21d3697f5311618cfa23a976de9515dc3a12f138fb33905a75d2dc3e92469db5"
         }
       ],
-      "discrepancy": "The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open."
+      "discrepancy": "Two separately acknowledged issue receipts show their own worker, issued materials and remaining balance. Both original issues and the file bundle are available. Fixture references, amounts and workers differ from the native example."
     },
     {
       "module": "Production",
@@ -3038,14 +3117,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25808",
       "actual": [
         {
+          "file": "actual/2941-25808-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-job-receipt",
+          "route": "/production",
+          "observation": "The owner returned one of two issued pieces. Its original issue and plan remained accessible and the receipt could be shared. PostgreSQL confirmed five pieces available and one still with the worker. This stock lot is non-serialized; the design lists individual barcodes.",
+          "sha256": "e77225342d6fd77e0062f3eca41f6073a8f8cb784b6c59a7b795a0620216c5cb"
+        },
+        {
           "file": "actual/2941-25808-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental",
+          "suite": "v3-job-receipt",
           "route": "/production",
-          "sha256": "05d2fa238edede0551d193cf568d2bf93b78698e9e5cee619d40e8f71fc6e22d"
+          "observation": "The browser returned two pieces, retained the unreturned balance, and could go back and edit before posting. This fixture has no individually scanned original barcodes.",
+          "sha256": "13475809d3e47b472e772d0d6d036714090f2fb80d17f0b9a12226a1c082747c"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The browser returned two pieces, retained the unreturned balance, and could go back and edit before posting. This fixture has no individually scanned original barcodes."
     },
     {
       "module": "Production",
@@ -4137,27 +4225,36 @@
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27156",
       "state": "01.09 · Sales Orders · active",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2956-27156.png",
       "referenceSha256": "f40e09e227a684d2f14a603662dcd00abb2e3976bee0c3e57d02c38540b5595e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27156",
       "actual": [
         {
+          "file": "actual/2956-27156-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-registers",
+          "route": "/sales/orders",
+          "observation": "The signed-in owner opened the original order ID from its flat customer row with the SO and quantity in the secondary line. The local tenant has one order. New sale, alteration and saved-draft navigation remain available beyond the example.",
+          "sha256": "5c6d518916704b9cd92ff281b83cf70bcc1f11604aec470fc0769dcfcbb0df72"
+        },
+        {
           "file": "actual/2956-27156-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales worklist-states",
-          "observation": "S06",
-          "sha256": "4edfb57af6800d9b6292ae36df39c65e6a5b1f9462b1e260c58d420de08e4601"
+          "suite": "v3-sales-registers",
+          "route": "/sales/orders",
+          "observation": "The list renders flat customer rows with SO, quantity and work status. The test verified the original order ID. Customer alterations and Saved drafts remain accessible. The seeded open orders differ from the example.",
+          "sha256": "0db121b495371cb59b85e8920bef31ccc24bf5ad98356da0010e62694587b518"
         }
       ],
-      "discrepancy": "The register renders grouped cards where the approved Sales Orders and Draft Sales views use flat record rows."
+      "discrepancy": "The list renders flat customer rows with SO, quantity and work status. The test verified the original order ID. Customer alterations and Saved drafts remain accessible. The seeded open orders differ from the example."
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27244",
       "state": "01.10 · Sales Orders · needs production",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2956-27244.png",
       "referenceSha256": "9b88e8513abdf7f652eb95e6a335b71234c5336585e7ebc363396fd09fc55a8a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27244",
@@ -4165,32 +4262,42 @@
         {
           "file": "actual/2956-27244-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales worklist-states",
-          "observation": "S07",
-          "sha256": "87a1dd19440075b2f6c9cd527c3ea6c7a4acbfa613308a2135182ba7425e68b1"
+          "suite": "v3-sales-registers",
+          "route": "/sales/orders",
+          "observation": "Filtering to Needs production returned only SO-2057 with ten needed, six planned and four unplanned. Clearing restored the complete list. The fixture returns one matching order; the reference shows two.",
+          "sha256": "8bb536845a6225fdde1b8af5bacda67d9db667f47bee179f8bfb8de2d98305ad"
         }
       ],
-      "discrepancy": "The register renders grouped cards where the approved Sales Orders and Draft Sales views use flat record rows."
+      "discrepancy": "Filtering to Needs production returned only SO-2057 with ten needed, six planned and four unplanned. Clearing restored the complete list. The fixture returns one matching order; the reference shows two."
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27323",
       "state": "01.11 · Draft Sales · saved list",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2956-27323.png",
       "referenceSha256": "341790288c79774333726c84209b75f4ed09851ceff6e6ec375d4fd3334641e7",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27323",
       "actual": [
         {
+          "file": "actual/2956-27323-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-registers",
+          "route": "/sales/drafts",
+          "observation": "The owner saw two real parked visits, with amounts, timestamp, separate Resume and Rename actions and working draft-name scan search. These visits have different amounts and save times from the example.",
+          "sha256": "672b07dd65828e76ffcfae2dbc4936cc494ca74bd0ee530d963c52a04669c3a6"
+        },
+        {
           "file": "actual/2956-27323-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales worklist-states",
-          "observation": "S08",
-          "sha256": "d7812559104f3e46f7fee2886d3b1ff4b65dd54583b6e819d9b0372882169918"
+          "suite": "v3-sales-registers",
+          "route": "/sales/drafts",
+          "observation": "The list has two flat drafts with a separate Rename action, their quantities and saved amounts. The browser checked resume, rename and recovery. Names, dates and totals differ from the example.",
+          "sha256": "f10a61449957d6da3ef71656ac43a719dcba6c33f796bb656ff092fa34e9401d"
         }
       ],
-      "discrepancy": "The register renders grouped cards where the approved Sales Orders and Draft Sales views use flat record rows."
+      "discrepancy": "The list has two flat drafts with a separate Rename action, their quantities and saved amounts. The browser checked resume, rename and recovery. Names, dates and totals differ from the example."
     },
     {
       "module": "Sales",
@@ -4203,6 +4310,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27366",
       "actual": [
         {
+          "file": "actual/2956-27366-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-registers",
+          "route": "/sales/drafts",
+          "observation": "The new owner had zero parked drafts. The draft search, scan and empty explanation rendered. Its help copy and system status area differ from the board.",
+          "sha256": "b8dff4e236cf12a7ad77d46f53b39ce94b0d8e7fb1e2be9ca5c477e1b6743469"
+        },
+        {
           "file": "actual/2956-27366-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales worklist-states",
@@ -4210,7 +4325,7 @@
           "sha256": "5265358cda5daebc6d7b6bd08859c6840733d10be84a02a4ed254ec799cd8877"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The new owner had zero parked drafts. The draft search, scan and empty explanation rendered. Its help copy and system status area differ from the board."
     },
     {
       "module": "Sales",
@@ -4223,6 +4338,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-33367",
       "actual": [
         {
+          "file": "actual/2960-33367-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-registers",
+          "route": "/sales/drafts",
+          "observation": "The owner opened the rename sheet on the same parked visit and entered the new name. The existing label and timestamps are local fixture values.",
+          "sha256": "a257648e8f416b5afbd7a5cd0f39752c0672ab2f0dd6573acd5ad707e5f6638e"
+        },
+        {
           "file": "actual/2960-33367-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales worklist-states",
@@ -4230,7 +4353,7 @@
           "sha256": "c426813f46bac8f6a1ec29ee0f24eff75850d7912b5ed97e81d671df45edba19"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The owner opened the rename sheet on the same parked visit and entered the new name. The existing label and timestamps are local fixture values."
     },
     {
       "module": "Sales",
@@ -4283,6 +4406,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-33375",
       "actual": [
         {
+          "file": "actual/2960-33375-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-registers",
+          "route": "/sales/drafts",
+          "observation": "Saving the new label kept the visit and customer IDs. Scanning the new label returned one original visit; resuming opened its original ID. The local fixture is named Meera and the board shows another example.",
+          "sha256": "5d74af0fe84609ed6b282590aed9e2d4d27cf741a5ab7115158fcce66c6236e0"
+        },
+        {
           "file": "actual/2960-33375-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales worklist-states",
@@ -4290,7 +4421,7 @@
           "sha256": "dfbd8515041d461e3e2a00ca0a93ee2a9b8e089304a0189c0e0915c0bf49f6e9"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Saving the new label kept the visit and customer IDs. Scanning the new label returned one original visit; resuming opened its original ID. The local fixture is named Meera and the board shows another example."
     },
     {
       "module": "Sales",
@@ -6400,14 +6531,22 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31931",
       "actual": [
         {
+          "file": "actual/2959-31931-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-order-advance",
+          "route": "/sales/orders/fulfilment?view=advance",
+          "observation": "The authenticated owner read the single original ₹3,000 UPI receipt and opened its saved reference. The same fixture-free journey cancelled refund and transfer, returned to the original order and verified an unchanged snapshot. The approved example has a separate ₹2,000 invoice allocation.",
+          "sha256": "0c604ebb3f630dd641aab9bdd42becdca180da89affa8e7321025c7bf57e8417"
+        },
+        {
           "file": "actual/2959-31931-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales advance",
           "observation": "ADV01",
-          "sha256": "f024a2c6ec9aa7d0c88297ae6b4e9814b22de46aa4069892e0fe53498ee6ad3d"
+          "sha256": "c36748e08e247423ce06a0d96bc7fa83357ee07bfaf2c945fb8522fc31dbec56"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The authenticated owner read the single original ₹3,000 UPI receipt and opened its saved reference. The same fixture-free journey cancelled refund and transfer, returned to the original order and verified an unchanged snapshot. The approved example has a separate ₹2,000 invoice allocation. The fixture shows SO-2072, Aditi Sharma, ₹3,000 collected and ₹2,000 applied to the original SI-0101. The refund, transfer and remaining-balance checks used the current route. The browser renders different font weights and divider positions."
     },
     {
       "module": "Sales",
@@ -6420,14 +6559,22 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31984",
       "actual": [
         {
+          "file": "actual/2959-31984-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-order-advance",
+          "route": "/sales/orders/fulfilment?view=advance",
+          "observation": "The owner opened the full-screen Manage advance task, entered both choices, and returned without posting. The generated SO, available ₹3,000 and some text weights and row dividers differ from the reference.",
+          "sha256": "c1f664d3394f6b86cc4b0af9b550aa89eb94b4ddf638f3c83fb5f21b1d0895d2"
+        },
+        {
           "file": "actual/2959-31984-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales advance",
           "observation": "ADV02",
-          "sha256": "dea000706f42c7726b06deb33112cf81eb9951869b54c74dfa65f9df53ae5e50"
+          "sha256": "0cfc6dc40a73eb2125d2f05d4b2e234018d65f40b6ca6c449be10784329648f8"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The owner opened the full-screen Manage advance task, entered both choices, and returned without posting. The generated SO, available ₹3,000 and some text weights and row dividers differ from the reference. The current full-screen chooser has both actions, the same order and ₹1,000 available. The browser and the reference differ slightly in header border, type weight and the row divider."
     },
     {
       "module": "Sales",
@@ -6444,7 +6591,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales advance",
           "observation": "ADV03",
-          "sha256": "5128029aa459d138618c747927ebd8019adc38a8346af89bca5855a7810b6322"
+          "sha256": "f0a181fe94d7c97c4578bd55d80e394c0d25ab324157f100a611cb31bb3f4a3e"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -6464,7 +6611,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales advance",
           "observation": "ADV05",
-          "sha256": "f24e35fb7bdfc2ac6bc48857ac4a4d91770a20aef36fa9868d494d4a849e1f0d"
+          "sha256": "374683529c1b19d060385da12dac1b81bb60fa3aab73b95a5fe4842900a0b59f"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -6504,7 +6651,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales advance",
           "observation": "ADV14",
-          "sha256": "ff44cb1c1f7feedf9ba32d62650d90dc5bbd0dcfd1aa463fab66beb85c0bca4a"
+          "sha256": "54b809d170f9622c3380ba68648bd5365d788fd884e559fb870e0c78a36f3d44"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -6524,7 +6671,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales advance",
           "observation": "ADV15",
-          "sha256": "eabcbc8d104fbc64801414472b147688da3b13da3f1826df65ec2382b8900aac"
+          "sha256": "f4ceb9ded578c95f68e192f57033ee3281f4826e93809906a6342cf9d68abaa8"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -6564,7 +6711,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales advance",
           "observation": "ADV07",
-          "sha256": "931d302f972ef2612e0ccaed7434a98ec22deed58c02f1098a08f98df44264a3"
+          "sha256": "0596cf49a623c43c2049befe6abe60d1805e51b5b952ab5403c63da7691eabb1"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -6584,7 +6731,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales advance",
           "observation": "ADV09",
-          "sha256": "c55989e4b5f9c04e13b859db8301da8bdae09b42c93f2ff91f0ba503d53511cb"
+          "sha256": "33e3f4188853d7d8fb0634d88eea80791d2d03b7a4781a1bb3f1fe2d42de29c0"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -6624,7 +6771,7 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales advance",
           "observation": "ADV11",
-          "sha256": "0a3c9ba38982a34691dbd74538d1540675fa9ec7cf589816b8afab4d826f3539"
+          "sha256": "67849eca9ae480a1f725201f97e0af18b26a9df89b88695aec8b4f9e29ccf22a"
         }
       ],
       "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
@@ -8085,7 +8232,7 @@
           "suite": "v3-employees",
           "route": "/more/staff",
           "observation": "The signed-in owner saw the three original employee identities with role and code, and could open each employee. The API sorts names alphabetically; the board puts Sunita before Ramesh.",
-          "sha256": "d6029fc5e06848f47ce693634a261cb30295027b4cc28c23bca033c75353d6d2"
+          "sha256": "f6b9ff81b151298cf46bed5c3ef05a44aaeb5c57ac567822937cfde0ca05c686"
         },
         {
           "file": "actual/2965-34681-fixture.png",
@@ -8143,7 +8290,7 @@
           "suite": "v3-employees",
           "route": "/more/staff",
           "observation": "The owner opened Ananya’s own history by ID. The new workspace returned an empty history. The three assigned records shown on the approved board are absent.",
-          "sha256": "02f8a9142873b0a0fa7e944cbddf4e77e276509c6ef4dbfe101fba6e835de15c"
+          "sha256": "b261ffb5eaad2ee38b638b61a9505c898ac6b19d4d948763377ea3dcab232ee6"
         },
         {
           "file": "actual/2965-34706-fixture.png",
@@ -8172,7 +8319,7 @@
           "suite": "v3-employees",
           "route": "/more/staff",
           "observation": "The owner entered Arjun Shah as a sales associate in Main Store. The branch field is read-only and the active status and optional phone remain editable. App and native field typography differ slightly.",
-          "sha256": "d5f9125eed11c8382bdfe44facd88b2d42dad555dce92284b11eabef867d5bbb"
+          "sha256": "acf6a7a8d7adc43e8a4ff2545af22995c6ac733969cf533b085d01dcd8f8bd15"
         },
         {
           "file": "actual/2965-34718-fixture.png",
@@ -8230,7 +8377,7 @@
           "suite": "v3-employees",
           "route": "/more/staff",
           "observation": "Saving Arjun created one operational employee in the selected branch. App login remained independent. The local service generated its own employee code.",
-          "sha256": "fe65a1ccbd8e18ced05c03f10066858381c115aa498d87aba513c0158444b421"
+          "sha256": "914d47ba87d90ece9728c29acb1d56f60388e4c80cd267f5c32c433ef99061de"
         },
         {
           "file": "actual/2965-34745-fixture.png",
@@ -8259,7 +8406,7 @@
           "suite": "v3-employees",
           "route": "/more/staff",
           "observation": "The saved employee detail showed the same ID with the updated phone. PostgreSQL verified the new value. Generated text and row spacing differ slightly.",
-          "sha256": "26d2ceb0afcccb42c95cf63ad0b53c2265115eb656723b615c4d658b3a6184fc"
+          "sha256": "0f2ec259ef7eb269f26abef94a99dbea0097da930a03aeefc098c7e01b8f6b13"
         },
         {
           "file": "actual/2965-34757-fixture.png",
@@ -8288,7 +8435,7 @@
           "suite": "v3-employees",
           "route": "/more/staff",
           "observation": "Reopening the newly created Arjun allowed editing his saved role, status and phone and retained his branch. Back discarded the unsubmitted edit. The generated reference differs from the illustration.",
-          "sha256": "dde05caa47f870f68f232039d0c89a265ae89404e3cbfc61e1fa1782943429be"
+          "sha256": "f406ca591474cb59e8f7a72f291417653566a4898136dde223dfe05895094752"
         },
         {
           "file": "actual/2965-34770-fixture.png",
@@ -8317,7 +8464,7 @@
           "suite": "v3-employees",
           "route": "/more/staff",
           "observation": "After reload the authenticated directory contained Arjun and each of the three original employees. The test confirmed four employee records and a single sign-in account. The generated Arjun code and directory order differ.",
-          "sha256": "3302c036c2f3a919095c63439923cd683708689e796e76adaf113a060b105584"
+          "sha256": "a7b67dc68af3240b35563ed8d3efc4a850704e18015c3224ae64deed8b5114a3"
         },
         {
           "file": "actual/2965-34784-fixture.png",

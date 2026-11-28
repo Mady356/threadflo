@@ -162,3 +162,17 @@ export PLAYWRIGHT_BROWSERS_PATH=.threadflo-local/v3-browsers
 node scripts/integration/v3-customer-master.cjs .threadflo-local/v3-auth/status.json .threadflo-local/v3-results/customers
 node scripts/integration/v3-employee-master.cjs .threadflo-local/v3-auth/status.json .threadflo-local/v3-results/employees
 ```
+
+## Sales order advances and Production receipts
+
+A signed-in owner opened the original ₹3,000 UPI payment from its order, inspected its receipt and entered both refund and transfer. Cancelling each left the same ledger snapshot and zero new financial events. The fixture browser independently checked two separate invoice allocations, their source links, pagination, overlapping pages, empty results and error recovery.
+
+Two other signed-in owners issued materials from one and two Production Orders. Each slip retained the original item quantities and plan instructions. The downloaded private image matched the uploaded original byte for byte. The issued PDF and the image could be shared separately or together. One owner returned one of two pieces. PostgreSQL showed five available and one still held by the worker. The other owner returned both materials, closed the job and restored both original stock totals. Their screenshots use real local issue references.
+
+The joined Sales and Production browser journey created two sales orders and one shared production plan. Five metres went into worker custody. Partial and final receipts assigned five distinct finished identities to their original sales orders. When the browser lost the final response, retrying returned the same receipt. The database and saved records were checked after recovery. This run used native PostgreSQL with a fixture workspace identity. Signed-in Supabase tests and fixture-browser captures are identified separately on each registry row.
+
+## Sales order and draft registers
+
+The order register uses the customer as the row title and combines its original order number with quantities and work status. Filtering the fixture to Needs production returned the original order with ten needed, six planned and four unplanned. Clearing the filter restored the list.
+
+A signed-in owner created two parked visits through the local Sales API. The register showed both drafts, their amounts and separate resume and rename actions. After renaming Meera’s draft, entering its new label in the scanner’s manual field returned one result. Resuming it opened the original visit ID. The order register independently opened the original saved Sales Order. Protected account data, stock ownership and payment posting continue to use the existing permission checks.

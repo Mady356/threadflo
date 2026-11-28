@@ -621,7 +621,7 @@
     "suite": "sales-v2-worklist",
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
-    "detail": "PASS 26 native Section 1 plus 36 native Section 2 states, native Sheet geometry/Manrope, cart preservation, staged price/adjustments/payments, tax and stock recovery, Share/no side effects, initial advance staging/lost-response/permission-denied recovery and no uncaught or unexpected console errors. local evidence folder/checkout-current"
+    "detail": "PASS 26 native Section 1 plus 36 native Section 2 states, native Sheet geometry/Manrope, cart preservation, staged price/adjustments/payments, tax and stock recovery, Share/no side effects, initial advance staging/lost-response/permission-denied recovery and no uncaught or unexpected console errors. local evidence folder/sales-registers-v3"
   },
   {
     "suite": "sales-v2-delivery",
@@ -741,7 +741,7 @@
     "suite": "ownerA products: no business B rows",
     "result": "PASS",
     "scope": "Current local Supabase policy",
-    "detail": "1 rows visible"
+    "detail": "5 rows visible"
   },
   {
     "suite": "ownerA customers: no business B rows",
@@ -753,13 +753,13 @@
     "suite": "ownerA external_parties: no business B rows",
     "result": "PASS",
     "scope": "Current local Supabase policy",
-    "detail": "2 rows visible"
+    "detail": "4 rows visible"
   },
   {
     "suite": "ownerA inventory_units: no business B rows",
     "result": "PASS",
     "scope": "Current local Supabase policy",
-    "detail": "1 rows visible"
+    "detail": "5 rows visible"
   },
   {
     "suite": "anon: no rows from products/customers/users/user_profiles/entity_access/business_settings",
@@ -895,9 +895,9 @@
   },
   {
     "suite": "sales-v2-order-advance",
-    "result": "FAIL",
+    "result": "PASS",
     "scope": "Local browser with fixture HTTP",
-    "detail": "The legacy suite read the superseded ledger endpoint and selector and later expected entry of an additional advance. The accepted Sales delivery excludes that entry. Current history evidence is recorded separately."
+    "detail": "PASS original order advance: 8 captures, chronological receipt and both linked invoices, loading, empty, error recovery, pagination, changed and overlapping pages, narrow layout, original order navigation and cancellation without writes."
   },
   {
     "suite": "sales-v2-minimal-return",
@@ -1000,6 +1000,36 @@
     "result": "PASS",
     "scope": "Rendered local browser",
     "detail": "PASS actual Purchase route, receipt distinction, same recorded record and durable label request: /private/tmp/threadflo-v3-verification-1128/additional-browser/retail"
+  },
+  {
+    "suite": "Connected Sales Orders to material custody and replayed final receipt",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL with fixture workspace",
+    "detail": "PASS actual browser→Next→native PG: two SOs→shared PRD→one JI→5m custody→partial/final JR→five exact original-order-bound identities; lost final reply recovered once."
+  },
+  {
+    "suite": "Sales order and draft registers, rename and resume",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated empty and saved drafts, scoped scan search, rename and resume of the original visit, and source order navigation."
+  },
+  {
+    "suite": "Single-order material issue, private slip and partial return",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated 1-plan material issue, original allocations, immutable slip PDF, byte-identical private reference, selected-file sharing and material-only return with verified source stock."
+  },
+  {
+    "suite": "Two-order handover, private slip and full material return",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated 2-plan material issue, original allocations, immutable slip PDF, byte-identical private reference, selected-file sharing and material-only return with verified source stock."
+  },
+  {
+    "suite": "Sales order initial advance, source receipt and cancellation",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS authenticated initial ₹3,000 UPI receipt, original order and customer, receipt reference, refund and transfer cancellation, unchanged source snapshot and zero writes from history."
   },
   {
     "suite": "Employee directory, scope and immutable employee identity",
@@ -1132,6 +1162,12 @@
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
     "detail": "PASS mocked operational More → Customers → optional-phone create → interrupted save/refresh/original retry → shared edit → persisted detail → read-only account/source links → search/back; supplier account; failed read never shows zero; 360/390/412/1440 overflow; no runtime errors."
+  },
+  {
+    "suite": "sales-v2-t-navigation supplemental browser",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS seven native T states +7 supplemental captures; source scope, no automatic credit, one explicit SO save; no runtime errors."
   },
   {
     "suite": "Historical stock-security pre-fix reproduction",
