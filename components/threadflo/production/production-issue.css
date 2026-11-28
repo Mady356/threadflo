@@ -470,3 +470,20 @@
 }
 .production-receipt-lines dd { margin: 0; text-align: right; }
 .production-job-receipt details { padding: 8px 0; font: var(--tf-type-support); overflow-wrap: anywhere; }
+
+.production-linked-receipt { display: grid; gap: 8px; }
+.production-linked-receipt h2 { margin: 0; font: var(--tf-type-section); }
+.production-linked-item, .production-linked-receipt > .tf-review-value {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 45px; padding: 8px 0; border-bottom: 1px solid var(--tf-border);
+  color: var(--tf-ink); text-decoration: none;
+}
+.production-linked-item { min-height: 61px; }
+.production-linked-item > span:last-child { flex: none; font: var(--tf-type-item); }
+.production-linked-item .tf-directory-identity { min-width: 0; }
+.production-linked-item .tf-directory-identity :is(strong,small) {
+  overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere;
+}
+.production-linked-receipt > .tf-review-value { font: 400 13px/20px var(--tf-font); }
+.production-linked-receipt > .tf-review-value > :last-child { text-align: right; overflow-wrap: anywhere; }
+.production-linked-details { margin-top: 8px; font: var(--tf-type-support); }

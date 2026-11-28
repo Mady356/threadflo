@@ -812,3 +812,16 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .purchase-workspace .ph-continue-return:disabled {
   background: var(--tf-primary); color: var(--tf-muted); border: 0; opacity: .45;
 }
+
+/* Task-specific variants of the shared action. */
+.tf-app.tf-approved .more-screen:has(.more-supplier-identity) .more-task-header > .tf-button {
+  border-color: transparent; background: var(--tf-primary-soft); border-radius: 14px;
+}
+.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet > .tf-button { min-height: 44px; height: 44px; }
+.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet > .tf-primary { min-height: 48px; height: 48px; }
+.tf-app.tf-approved .purchase-return-share-sheet.tf-sheet-compact > .tf-button { min-height: 48px; }
+.tf-app.tf-approved :is(.purchase-return-document,.purchase-return-workspace) .tf-button.purchase-document-back {
+  min-height: 44px; height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--tf-muted); font: 500 12px/1.4 var(--tf-font);
+}
+.tf-app .sales-v2:not(.sales-v2-service-worklist) .sales-v2-orders-footer .tf-button { height:48px; min-height:48px; }
+.tf-app .invoice-receipt-summary > .tf-primary-action-bar .tf-button { height: var(--tf-action-height); min-height: var(--tf-action-height); border-radius: var(--tf-radius-action); }

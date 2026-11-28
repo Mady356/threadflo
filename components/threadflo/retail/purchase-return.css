@@ -411,8 +411,7 @@
 .tf-app.tf-approved .purchase-return-reason-overlay[data-figma-node="2873:92431"] .tf-sheet.tf-sheet-compact { gap: 8px; }
 .tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet-compact .tf-sheet-head { height: 23px; min-height: 23px; padding: 0; }
 .tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet-head h2 { font: 600 16px/23px var(--tf-font); }
-.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet > .tf-button { width: 100%; min-height: 44px; height: 44px; }
-.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet > .tf-primary { min-height: 48px; height: 48px; }
+.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet > .tf-button { width: 100%; }
 .tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-editable-field { display: grid; grid-template-columns: 1fr; gap: 4px; align-content: center; min-height: 59px; height: 59px; padding: 8px 12px; margin: 0; }
 .tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-editable-field > :is(input, textarea) {
   width: 100%; min-height: 20px; height: 20px; border: 0; border-radius: 0; padding: 0; resize: none; font: 400 14px/20px var(--tf-font); color: var(--tf-ink);
@@ -425,11 +424,7 @@
 .purchase-return-share-sheet p { margin: 0; color: var(--tf-muted); font: 400 14px/20px var(--tf-font); }
 .tf-app.tf-approved .purchase-return-share-sheet.tf-sheet-compact .tf-sheet-head { min-height: 28px; height: auto; padding: 0; }
 .tf-app.tf-approved .purchase-return-share-sheet.tf-sheet-compact .tf-sheet-head h2 { font: 600 20px/28px var(--tf-font); }
-.tf-app.tf-approved .purchase-return-share-sheet.tf-sheet-compact > .tf-button { min-height: 48px; }
 .tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-editable-field > span { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
-.tf-app.tf-approved :is(.purchase-return-document,.purchase-return-workspace) .tf-button.purchase-document-back {
-  min-height: 44px; height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--tf-muted); font: 500 12px/1.4 var(--tf-font);
-}
 .purchase-return-review-total > span { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
 .purchase-return-review-total > strong { font: 600 15px/21px var(--tf-font); }
 

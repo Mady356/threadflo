@@ -1221,9 +1221,6 @@
 
 .tf-app.tf-approved .more-contact-search > .tf-icon-action::before,
 .tf-app.tf-approved .more-supplier-create .more-contact-name > .tf-icon-action::before { background: transparent; }
-.tf-app.tf-approved .more-screen:has(.more-supplier-identity) .more-task-header > .tf-button {
-  border-color: transparent; background: var(--tf-primary-soft); border-radius: 14px;
-}
 .tf-app.tf-approved .more-gst-options .more-menu-row { min-height: 60px; padding-block: 8px; }
 
 .godown-editor-fields { flex: 1; min-height: 0; overflow: auto; background: var(--tf-background); padding: 16px 20px; }

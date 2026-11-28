@@ -18,7 +18,7 @@ assert.equal(url.hostname, "127.0.0.1");
 assert.equal(url.port, "55498");
 assert.match(
   url.pathname,
-  /^\/threadflo_production_fixture_sales_bridge_combined_ui_c0[123]$/,
+  /^\/threadflo_production_fixture_sales_bridge_combined_ui_c0[1-4]$/,
 );
 assert(out.startsWith("/private/tmp/threadflo-sales-v2-qa/production-bridge/"));
 fs.mkdirSync(out, { recursive: true });
@@ -348,7 +348,7 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
       orders.map((row) => row.id).sort(),
     );
     assert.equal((await counts()).movements, 0);
-    if (/combined_ui_c0[23]$/.test(url.pathname)) {
+    if (/combined_ui_c0[2-4]$/.test(url.pathname)) {
       trace.planEdits ||= [];
       for (let index = 0; index < 2; index++) {
         let command = trace.planEdits[index]?.request;
@@ -587,6 +587,13 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         before,
         "Review/identity preparation never posts stock",
       );
+      const linkedReview = page.locator('[data-figma-node="2957:29820"] .production-linked-receipt');
+      const reviewedCodes = receipt ? (await linkedReview.innerText()).match(/UF-[A-F0-9]{32}/g) || [] : [];
+      if (receipt) {
+        assert.equal(reviewedCodes.length, rows.reduce((n, row) => n + row.quantity, 0));
+        assert.equal(new Set(reviewedCodes).size, reviewedCodes.length);
+        await expect(linkedReview.getByText("0 outstanding", { exact: true })).toBeVisible();
+      }
       await shot(
         receipt
           ? "JR-final-exact-future-identities"
@@ -636,6 +643,17 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         "Issued source snapshots remain byte-identical",
       );
       assert.equal(Number((await counts()).worker), receipt ? 0 : 4);
+      if (receipt) {
+        const linkedRecord = page.locator('[data-figma-node="2957:29871"] .production-linked-receipt');
+        const recordedCodes = await linkedRecord.locator(".production-linked-item strong").allTextContents();
+        assert.deepEqual(recordedCodes.sort(), [...reviewedCodes].sort());
+        const destinations = await linkedRecord.getByRole("link", { name: /Linked Sales Order/ }).evaluateAll(links =>
+          links.map(link => new URL(link.href).searchParams.get("id")).sort()
+        );
+        assert.deepEqual(destinations, orders.map(order => order.id).sort());
+        const posted = await db.query("select barcode from inventory_units where barcode = any($1::text[])", [recordedCodes]);
+        assert.deepEqual(posted.rows.map(row => row.barcode).sort(), recordedCodes);
+      }
       await shot(
         receipt
           ? "JR-final-recovered-original-ack"

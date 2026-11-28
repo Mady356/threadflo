@@ -8,8 +8,8 @@
       "PARTIAL": 71
     },
     "Sales": {
-      "PARTIAL": 128,
-      "BLOCKED": 28
+      "PARTIAL": 131,
+      "BLOCKED": 25
     },
     "More": {
       "PARTIAL": 161,
@@ -5522,12 +5522,27 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28754",
       "state": "03.11 · Production Order · linked record",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-28754.png",
       "referenceSha256": "a0b427e07f71787ae5ee79686ac641eb5bafcffa2200fc47108fc80420a31b19",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28754",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-28754-v3-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace identity",
+          "suite": "sales-v2-production-order-editing-browser-tests",
+          "route": "/production",
+          "observation": "Opened a Sales-origin Production Order after confirmation. The browser followed the original customer order and exercised its guarded amendment and return route.",
+          "sha256": "6fa01729e649c8e50b2443655e73946225678e42cb2138569e2950394f7e57a2"
+        }
+      ],
+      "discrepancy": "The approved board illustrates one full-sleeve lehenga. The live order shows its actual quantity of two, its longer source reference, instructions and a Done action.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
@@ -5857,24 +5872,54 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29820",
       "state": "03.28 · Job Receive · Sales Order handoff",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-29820.png",
       "referenceSha256": "81d27f8a4b152f691b90a80d2a5c24a744e6357daee67e4122cdcc84ef16a4bd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29820",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-29820-v3-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace identity",
+          "suite": "sales-production-connected-ui",
+          "route": "/production/job-receive",
+          "observation": "Reviewed four permanent output identities for two original Sales Orders. Review displayed the receiving godown and zero material outstanding. PostgreSQL counts remained unchanged until confirmation.",
+          "sha256": "840d04f7c8bf35655a7cc847339eb09a38e876b26ca60a90f64a99502887c317"
+        }
+      ],
+      "discrepancy": "The board illustrates two shorter codes for one order. The fixture shows four permanent full-length barcodes across two orders, with the full materials and allocations accessible in Receipt details.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29871",
       "state": "03.29 · Production receipt · linked to Sales",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-29871.png",
       "referenceSha256": "62a4f16860e00cc6f3ce75d9228abdace708ac787f368dfb8738d2374b031820",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29871",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-29871-v3-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace identity",
+          "suite": "sales-production-connected-ui",
+          "route": "/production/job-receive",
+          "observation": "Recovered the original confirmed receipt after a lost response. Four visible individual barcodes matched all four reviewed and posted identities. The receipt linked to the exact two original Sales Orders.",
+          "sha256": "af2b7398138ade08e8b5f2ac53fc449126eac4cae2884e12f58a452d6af5ee53"
+        }
+      ],
+      "discrepancy": "The board illustrates two finished pieces and one Sales Order. Full recorded references wrap and the application retains a disclosure for the original records.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",

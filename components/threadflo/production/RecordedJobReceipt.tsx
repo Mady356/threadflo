@@ -1,5 +1,6 @@
 "use client";
 
+import { LinkedReceiptRows, linkedReceiptOutputs, ReceiptDetails } from "./LinkedReceiptRows";
 import { useState } from "react";
 import "./production-issue.css";
 import { ShareSheet } from "@/components/share/ShareSheet";
@@ -120,6 +121,9 @@ export function RecordedJobReceipt({
   const primary = groups[0],
     materialOnly = !primary.outputs.length,
     partial = primary.job.status !== "completed";
+  const linked = !multiple && !partial && !primary.remaining.length
+    ? linkedReceiptOutputs(first.job, commands.find(command => command.id === first.job.id))
+    : [];
   const finished = grouped(primary.outputs);
   const status = multiple
     ? "Linked issue receipts recorded"
@@ -153,9 +157,9 @@ export function RecordedJobReceipt({
   return (
     <ProductionTask
       title="Job receipt"
-      context={context}
+      context={linked.length ? [first.job.reference, ...new Set(linked.map(row => row.plan.reference))].join(" · ") : context}
       onBack={onDone}
-      node={node}
+      node={linked.length ? "2957:29871" : node}
       className="production-issue-slip production-job-receipt"
       footer={
         <>
@@ -166,7 +170,9 @@ export function RecordedJobReceipt({
         </>
       }
     >
-      <p className="production-receipt-status">{status}</p>
+      <p className="production-receipt-status">{linked.length ? "Complete · " + finished.replace(/ pcs$/, " finished pieces") : status}</p>
+      {linked.length > 0 && <LinkedReceiptRows rows={linked} entity={first.job.entity} place={place} recorded />}
+      <ReceiptDetails collapsed={Boolean(linked.length)} summary="Receipt details and original records">
       {groups.map(
         ({ job, receipt, outputs, quantities, remaining, barcodes, split }) => {
           const document = !multiple && !split && !(materialOnly && partial);
@@ -304,6 +310,7 @@ export function RecordedJobReceipt({
           href={`/production?section=orders&order=${group.orderId}&entity=${first.job.entity}`}
         />
       ))}
+</ReceiptDetails>
       {multiple && (
         <DirectoryRecord
           name="Linked receipt files"

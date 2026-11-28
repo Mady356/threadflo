@@ -1,4 +1,5 @@
 "use client";
+import { LinkedReceiptRows, linkedReceiptOutputs, ReceiptDetails } from "./LinkedReceiptRows";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
@@ -623,16 +624,6 @@ export function IncrementalReceive({
     );
   }
   const count = jobs.length;
-  const sourceReview =
-    view === "review" &&
-    count === 1 &&
-    Boolean(
-      jobs[0].orderGroups?.some(
-        (group) =>
-          group.snapshot.sourceOrderId ||
-          group.snapshot.sourceAllocations?.length,
-      ),
-    );
   const materialOnly = jobs.every((job) => !edits[job.id].outputs.length);
   const returned = grouped(
     jobs.flatMap((job) =>
@@ -662,6 +653,10 @@ export function IncrementalReceive({
     })),
   );
   const withWorker = left.some((line) => line.quantity > 0);
+  const linked = view === "review" && count === 1 && !withWorker
+    ? linkedReceiptOutputs(jobs[0], (pending || prepared)?.commands.find(command => command.id === jobs[0].id))
+    : [];
+  const sourceReview = linked.length > 0;
   const finished = grouped(
     jobs.flatMap((job) =>
       edits[job.id].outputs.map((output) => ({
@@ -810,7 +805,7 @@ export function IncrementalReceive({
                 disabled={busy || Boolean(pending)}
                 onClick={backToReceipt}
               >
-                Back to receipt
+                {sourceReview ? "Back" : "Back to receipt"}
               </Button>
             ))}
         </>
@@ -1081,12 +1076,15 @@ export function IncrementalReceive({
       ) : (
         <>
           <p className="production-receipt-status">
-            {count > 1
+            {sourceReview ? finished.replace(/ pcs$/, " finished pcs") + " · 0 outstanding" : count > 1
               ? "Each issue posts separately"
               : materialOnly
                 ? `0 finished · ${returned.replace(/ pcs$/, " source pieces")} returned`
                 : `${finished.replace(/ pcs$/, " finished pieces")}${finished.endsWith(" pcs") ? "" : " finished"} · ${withWorker ? "job stays active" : "job complete"}`}
           </p>
+          {sourceReview && <LinkedReceiptRows rows={linked} entity={jobs[0].entity} place={place} recorded={false} />}
+          {sourceReview && <p className="production-caption">Finished pieces enter stock only after confirming the receipt.</p>}
+          <ReceiptDetails collapsed={sourceReview} summary="Receipt details">
           {jobs.map((job) => {
             const edit = edits[job.id];
             const materials = job.inputs.flatMap((input) => {
@@ -1236,7 +1234,8 @@ export function IncrementalReceive({
               </section>
             );
           })}
-          <p className="production-caption">
+</ReceiptDetails>
+          {!sourceReview && <p className="production-caption">
             {count > 1
               ? "Separate units and source records remain intact."
               : materialOnly
@@ -1246,7 +1245,7 @@ export function IncrementalReceive({
                 : withWorker
                   ? `The remaining ${grouped(left)} stay with the karigar.`
                   : "All issued materials are reconciled. Confirm to record finished stock."}
-          </p>
+          </p>}
         </>
       )}
       {adding ? (

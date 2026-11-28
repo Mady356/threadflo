@@ -3,133 +3,155 @@
     "suite": "test:ops-security",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:integration:migrations",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:workspace-navigation",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:workflow-corrections",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:inventory",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:purchase-source",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:retail",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:production:contracts",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:production:planning",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:legacy",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales-refunds",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:extensions",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:aftercare",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:completion",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:registry",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:more",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:accounting",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:reviewed-gst",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:gst-compliance",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:design-fidelity",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0 on rerun after moving task-specific button styles to the shared stylesheet."
   },
   {
     "suite": "test:final-redesign",
     "result": "PASS",
     "scope": "Application/domain",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:more:schema",
@@ -219,337 +241,393 @@
     "suite": "test:owner",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:workspace",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:demo-seed-meta",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:observability",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:branding",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:screen-performance",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-foundation",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-flags",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase7:flags",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase7:dataset",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:design-review",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:jev-design-match",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:intelligence",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:intelligence:v4",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:performance-fixes",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:zoho",
     "result": "PASS",
     "scope": "Additional domain checks",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:production-edits",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:production-navigation",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:production:completion-reads",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:records",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:order-link-guards",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:invoice-display",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:collections",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:worklist",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:initial-advance",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:receipt-prices",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:attachments",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:kept-corrections",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:demand-planning",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:order-overview",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:cancellation",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sales:v2:fulfilment",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:smart-capture",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:capture-v2",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-capture-session",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase2",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase3",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase3b",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase4",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase4:concurrency",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase5",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase5b",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase6",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase6b",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-real-schema",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:smart-capture-migrations",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:living-map",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:living-map-db",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:observability-db",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:communications",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:share",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": "Six sharing checks passed including role, source, cross-tenant isolation and original-document availability."
+    "detail": "Six sharing checks passed including role, source, cross-tenant isolation and original-document availability.",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:sharing-v2",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:integration:operational",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase7:scale",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase7:review-db",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "test:vision-phase7-worker-db",
     "result": "PASS",
     "scope": "Supplementary local regressions",
-    "detail": ""
+    "detail": "",
+    "latestVerification": "2026-11-28 sequential local run, exit 0."
   },
   {
     "suite": "sales-v2-invoice",
