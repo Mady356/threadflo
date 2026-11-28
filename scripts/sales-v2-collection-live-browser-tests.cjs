@@ -27,7 +27,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
   location = id(5),
   customer = id(6),
   product = id(7);
-const out = "/private/tmp/threadflo-sales-v2-qa/collections-live";
+const out = process.env.THREADFLO_COLLECTION_OUTPUT || "/private/tmp/threadflo-sales-v2-qa/collections-live";
 mkdirSync(out, { recursive: true });
 (async () => {
   const db = new Pool({ connectionString: database });
@@ -312,7 +312,7 @@ mkdirSync(out, { recursive: true });
     await page.screenshot({ path: `${out}/split-review-390.png` });
     assert.equal(commands.length, 0);
     await page
-      .getByRole("button", { name: "Confirm ₹600 received", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("button", { name: "Check recorded payments", exact: true }),
@@ -384,7 +384,7 @@ mkdirSync(out, { recursive: true });
       .click();
     await page.screenshot({ path: `${out}/final-bank-review-390.png` });
     await page
-      .getByRole("button", { name: "Confirm final payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {

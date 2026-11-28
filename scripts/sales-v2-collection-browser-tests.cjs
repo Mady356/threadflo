@@ -18,7 +18,7 @@ const {
 } = require("./fixtures/design-fidelity.cjs");
 const accountOnly = process.env.COLLECTION_ACCOUNT_CONTEXT_ONLY === "1";
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
-  out = `/private/tmp/threadflo-sales-v2-qa/${accountOnly ? "account-collections" : "collections"}`;
+  out = process.env.THREADFLO_COLLECTION_OUTPUT || `/private/tmp/threadflo-sales-v2-qa/${accountOnly ? "account-collections" : "collections"}`;
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
 (async () => {
@@ -722,7 +722,7 @@ mkdirSync(out, { recursive: true });
       .click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(
-      page.getByText("Cash + UPI · FICTIONAL-UPI-123", { exact: true }),
+      page.getByText("FICTIONAL-UPI-123", { exact: true }),
     ).toBeVisible();
     await page.keyboard.press("Escape");
     assert.equal(writes.length, 0);
@@ -736,28 +736,18 @@ mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Review ₹8,000 payment", exact: true })
       .click();
-    geometry.review = await page.getByRole("dialog").boundingBox();
-    assert.equal(
-      await page
-        .locator(".sales-v2-collection-scroll")
-        .evaluate((el) => el.scrollTop),
-      0,
-      "Review retains original invoice heading behind the sheet after date/input focus",
-    );
-    assert.equal(geometry.review.y, 414);
-    assert.equal(geometry.review.height, 430);
-    const close = page.getByRole("dialog").locator("img");
-    await expect(close).toHaveAttribute(
-      "src",
-      "/approved/icons/collection-close.svg",
-    );
-    const closeBox = await close.boundingBox();
-    assert.equal(closeBox.width, 20);
-    assert.equal(closeBox.height, 20);
+    const review = page.getByRole("dialog", {name: "Review payment"});
+    geometry.review = await review.boundingBox();
+    assert.equal(geometry.review.y, 0);
+    assert.equal(geometry.review.height, 844);
+    for (const [label, value] of [["Received", "₹8,000"], ["Method", "Cash"], ["Before", "₹19,900"], ["After", "₹11,900"]]) {
+      await expect(review.locator("dl > div").filter({has: page.getByText(label, {exact:true})}).locator("dd")).toHaveText(value);
+    }
+    await expect(review.getByRole("button", {name:"Confirm payment", exact:true})).toBeEnabled();
     await shot("review-390");
     await shot("T36");
     await page
-      .getByRole("button", { name: "Confirm ₹8,000 received", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .dblclick();
     await expect(
       page.getByRole("button", {
@@ -906,7 +896,7 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review ₹8,000 payment", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Confirm ₹8,000 received", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
@@ -947,7 +937,7 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review ₹8,000 payment", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Confirm ₹8,000 received", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
@@ -1089,7 +1079,7 @@ mkdirSync(out, { recursive: true });
       .click();
     await shot("I33");
     await page
-      .getByRole("button", { name: "Confirm ₹12,000 received", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
@@ -1208,7 +1198,7 @@ mkdirSync(out, { recursive: true });
       .click();
     await shot("I08");
     await page
-      .getByRole("button", { name: "Confirm ₹8,000 received", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
@@ -1240,7 +1230,7 @@ mkdirSync(out, { recursive: true });
       .click();
     await shot("I12");
     await page
-      .getByRole("button", { name: "Confirm final payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
@@ -1288,14 +1278,9 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review final payment", exact: true })
       .click();
     await shot("T42");
-    assert.equal(
-      await page
-        .locator(".sales-v2-collection-scroll")
-        .evaluate((el) => el.scrollTop),
-      0,
-    );
+    await expect(page.getByRole("dialog", {name:"Review payment"}).getByText("₹0", {exact:true})).toBeVisible();
     await page
-      .getByRole("button", { name: "Confirm final payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {

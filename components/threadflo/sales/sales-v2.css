@@ -3222,3 +3222,12 @@
 .tf-app .sales-v3-reservation-conflict .sales-v2-piece-scroll > .tf-search { margin-top: 12px; }
 .tf-app .sales-v3-reservation-conflict .sales-v2-piece-footer { gap: 8px; border: 0; padding: 12px 20px; }
 .tf-app .sales-v3-reservation-conflict .sales-v2-exact-selection > b:empty { display: none; }
+
+.tf-app .invoice-payment-review { background: var(--tf-card); }
+.invoice-payment-review-body { min-height: 0; flex: 1; overflow: auto; padding: 12px 20px; background: var(--tf-card); }
+.invoice-payment-review-body dl { display: grid; gap: 8px; margin: 0; }
+.invoice-payment-review-body dl > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 45px; padding: 8px 0 5px; background: linear-gradient(var(--tf-border), var(--tf-border)) left bottom 4px / 100% 1px no-repeat; }
+.invoice-payment-review-body dt, .invoice-payment-review-body dd { margin: 0; font: 400 13px/20px var(--tf-font); }
+.invoice-payment-review-body dd { overflow-wrap: anywhere; text-align: right; }
+.invoice-payment-review-body h2 { margin: 8px 0; font: 600 16px/28px var(--tf-font); }
+.invoice-payment-review-body > p { margin: 8px 0; color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }

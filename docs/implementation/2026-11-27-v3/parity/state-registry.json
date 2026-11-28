@@ -1,9 +1,9 @@
 {
   "summary": {
     "Purchase": {
-      "PARTIAL": 51,
-      "BLOCKED": 50,
-      "FAIL": 12
+      "PARTIAL": 57,
+      "BLOCKED": 48,
+      "FAIL": 8
     },
     "Production": {
       "PARTIAL": 31,
@@ -11,9 +11,9 @@
       "BLOCKED": 18
     },
     "Sales": {
-      "PARTIAL": 109,
+      "PARTIAL": 111,
       "BLOCKED": 31,
-      "FAIL": 16
+      "FAIL": 14
     },
     "More": {
       "PARTIAL": 139,
@@ -410,19 +410,28 @@
       "family": "Supplier, saved items and manual entry",
       "node": "2931:22397",
       "state": "APPROVED · Select supplier · scanned invoice",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2931-22397.png",
       "referenceSha256": "0e6761b678dc34626434bb1f984afb023d62ef147e80c613bebb870ac51510d7",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22397",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2931-22397-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-pickers",
+          "route": "/purchase/purchase-entry",
+          "observation": "The scanned draft opens its current supplier, shows saved supplier context, supports creation and requires confirmation. The board uses trailing chevrons and three example suppliers.",
+          "sha256": "910f913a32963eafa8aee69ec6828dc3932f449e956bcc5bb7f58081de9d1b98"
+        }
+      ],
+      "discrepancy": "The scanned draft opens its current supplier, shows saved supplier context, supports creation and requires confirmation. The board uses trailing chevrons and three example suppliers."
     },
     {
       "module": "Purchase",
       "family": "Supplier, saved items and manual entry",
       "node": "2931:22443",
       "state": "APPROVED · New supplier · scanned invoice",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2931-22443.png",
       "referenceSha256": "5375f41dcf8d50559f7ffcc6f0c416672087287206758bb2bf59b4973eec9fba",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22443",
@@ -430,25 +439,42 @@
         {
           "file": "actual/2931-22443-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-updated",
-          "route": "/purchase/purchase-entry?draft=e836f437-e64f-4e96-845b-fdf40c1f99e1",
-          "observation": "P10 · New supplier",
-          "sha256": "0ecbe8095f006e432368bdd31c9da8b5b06632b9332a41074f1e483004b2b702"
+          "suite": "v3-purchase-pickers",
+          "route": "/purchase/purchase-entry",
+          "observation": "The owner explicitly registered the scanned supplier as Unregistered. The status persisted in Supplier Master and replay retained the same ID. The form and fixture phone presentation still differ.",
+          "sha256": "cbab8e6f3974cd3992e9f824e30e21356633398dc58fa007830e779d6aa60e0c"
+        },
+        {
+          "file": "actual/2931-22443-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-pickers",
+          "route": "/purchase/purchase-entry",
+          "observation": "New supplier opens in the original scanned draft. The name, phone, address, optional GSTIN and explicit Unregistered choice are present. The fixture leaves the tax choice unspecified, and layout and sample data differ.",
+          "sha256": "664158aa51c5f1d7cd424f39f6e882dd7d5c46a4ffa5fff8484b07e66224b754"
         }
       ],
-      "discrepancy": "The operational purchase editor or chooser still groups fields in bordered cards. The approved screen uses separate full-width rows and different control spacing."
+      "discrepancy": "The owner explicitly registered the scanned supplier as Unregistered. The status persisted in Supplier Master and replay retained the same ID. The form and fixture phone presentation still differ."
     },
     {
       "module": "Purchase",
       "family": "Supplier, saved items and manual entry",
       "node": "2931:22481",
       "state": "APPROVED · Select saved item · scanned invoice",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2931-22481.png",
       "referenceSha256": "4534400eba66a416983e0860da64ffed2fc85b988d9c2bc280a278da3ebd9d3b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22481",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2931-22481-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "v3-purchase-pickers",
+          "route": "/purchase/purchase-entry",
+          "observation": "The scanned source article CK-18 and 12 pcs appear above possible saved matches. Confirming selected the existing line without duplicating it or changing its quantity, rate or receipt allocations. The fixture has one eligible saved variant against two in the example.",
+          "sha256": "20ec7ae19d8dae12150060ddfd584ff005f5b7d0b188dd036ba35c7e1eba1245"
+        }
+      ],
+      "discrepancy": "The scanned source article CK-18 and 12 pcs appear above possible saved matches. Confirming selected the existing line without duplicating it or changing its quantity, rate or receipt allocations. The fixture has one eligible saved variant against two in the example."
     },
     {
       "module": "Purchase",
@@ -526,11 +552,19 @@
       "family": "Supplier, saved items and manual entry",
       "node": "2947:26581",
       "state": "APPROVED · Select supplier · manual purchase",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2947-26581.png",
       "referenceSha256": "4432dbca8e345daa74ad1b307535be65443bb8b2359a7ebf418f62b4eae6c68d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26581",
       "actual": [
+        {
+          "file": "actual/2947-26581-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-pickers",
+          "route": "/purchase/purchase-entry",
+          "observation": "The authenticated owner searched for the newly created supplier and selected the exact saved ID. The action stayed disabled until selection. The board shows two short matches and the fictional test uses one generated name.",
+          "sha256": "b59d3b6b90926ead34f26506f6fb5423d1ec82d14cd589caa427f470091d2f30"
+        },
         {
           "file": "actual/2947-26581-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -540,14 +574,14 @@
           "sha256": "8090d56bf06df4a6b611d4fdd612fb570ead74e5f610de6b1d43706a5d2966d7"
         }
       ],
-      "discrepancy": "The operational purchase editor or chooser still groups fields in bordered cards. The approved screen uses separate full-width rows and different control spacing."
+      "discrepancy": "The authenticated owner searched for the newly created supplier and selected the exact saved ID. The action stayed disabled until selection. The board shows two short matches and the fictional test uses one generated name."
     },
     {
       "module": "Purchase",
       "family": "Supplier, saved items and manual entry",
       "node": "2947:26612",
       "state": "APPROVED · New supplier · manual purchase",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2947-26612.png",
       "referenceSha256": "c78ce56fb8674c0789d3ba46f526eac073e891b6680c4f905d2b3847daed3702",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26612",
@@ -555,13 +589,13 @@
         {
           "file": "actual/2947-26612-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-updated",
-          "route": "/purchase/purchase-entry?draft=92929dfd-2e50-41ce-ae10-e6580286b093",
-          "observation": "P10M · New supplier · from manual purchase · PROPOSED",
-          "sha256": "915ecea0cf5eb07bbd13780525e038eaf27a7b6cf91edafc34c2b213079106eb"
+          "suite": "v3-purchase-pickers",
+          "route": "/purchase/purchase-entry",
+          "observation": "The verified form uses flat editable rows and an explicit Unregistered choice. The capture shows that choice selected before saving. Editable phone and address formatting and field labels differ from the board.",
+          "sha256": "5e3bd5020e4623bfd25f8b32f7d54566d1462f4069f9236d4b4702649ec98016"
         }
       ],
-      "discrepancy": "The operational purchase editor or chooser still groups fields in bordered cards. The approved screen uses separate full-width rows and different control spacing."
+      "discrepancy": "The verified form uses flat editable rows and an explicit Unregistered choice. The capture shows that choice selected before saving. Editable phone and address formatting and field labels differ from the board."
     },
     {
       "module": "Purchase",
@@ -610,7 +644,7 @@
       "family": "Supplier, saved items and manual entry",
       "node": "2947:26644",
       "state": "APPROVED · Select saved item · manual purchase",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2947-26644.png",
       "referenceSha256": "aa433fe57ab63c84c199a94b9ad24c1b26033f4093371c273bc7dc2c9fcfcf71",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26644",
@@ -618,13 +652,13 @@
         {
           "file": "actual/2947-26644-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "purchase",
-          "route": "/purchase/purchase-entry?draft=64993bfe-e80d-4ec4-9ff5-df870705313a",
-          "observation": "P42M · Saved Item Master selection · from manual Purchase · PROPOSED",
-          "sha256": "5ebcbacba9a6a471972343534307bb0a34840ce3e29313cac31db0c5d98a6c18"
+          "suite": "v3-purchase-pickers",
+          "route": "/purchase/purchase-entry",
+          "observation": "A scoped saved variant was selected in the manual picker. Selection alone did not add an invoice line. The footer, selected indicator and heading were compared with the native frame. Search text, business code and font weight differ.",
+          "sha256": "4a898ff205fb458476a290fbe1c2218bd5fbe8b21518c5ceb76cf45169a44e1e"
         }
       ],
-      "discrepancy": "The operational purchase editor or chooser still groups fields in bordered cards. The approved screen uses separate full-width rows and different control spacing."
+      "discrepancy": "A scoped saved variant was selected in the manual picker. Selection alone did not add an invoice line. The footer, selected indicator and heading were compared with the native frame. Search text, business code and font weight differ."
     },
     {
       "module": "Purchase",
@@ -5751,6 +5785,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31335",
       "actual": [
         {
+          "file": "actual/2959-31335-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout.",
+          "sha256": "da67e8e9dbefb4d9280f06f26ae4eab403c6a51cfa27a5df216fd36aeecad777"
+        },
+        {
           "file": "actual/2959-31335-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales collections",
@@ -5758,27 +5800,36 @@
           "sha256": "32ce7b4982895b9c5defc4e255c92f144382dd3ebfebcde1c7abaf70bca3c200"
         }
       ],
-      "discrepancy": "The live collection editor places balances in cards. The approved screen uses single-line balances, inline counter details and a different footer summary. Original amount validation remains functional."
+      "discrepancy": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout."
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31393",
       "state": "05.05 · Review cash receipt",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2959-31393.png",
       "referenceSha256": "e50039cd37e6bb719f1419157319aae9225c74e5a14929965262e3a4c6b53a41",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31393",
       "actual": [
         {
+          "file": "actual/2959-31393-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "The real authenticated owner reviewed the ₹8,000 cash collection or final ₹12,000 bank collection on the ₹32,000 invoice. Back created no receipt. Confirmation created exactly one receipt. The test has its generated invoice number and actual date. Header rendering and text alignment retain small differences.",
+          "sha256": "7a764c82cf93ed335b283197dbdb2b9c1d4e1a3b1aa83704879315795e92ffe2"
+        },
+        {
           "file": "actual/2959-31393-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales collections",
-          "observation": "I08",
-          "sha256": "4a1732e2bee28a157abaaafcb440d41903f92bc78fc255aa898c7f272456d36b"
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "The cash payment opens a full-screen review with received amount, date, counter and before/after balances. Cancel and retry preserved the original transaction. Native typography and app header positioning still differ.",
+          "sha256": "6add4d666bb4ce0881ffa25aebda5e7c99930949e0dc4646eae04b99b4c8978b"
         }
       ],
-      "discrepancy": "The approved payment review is a full-screen task with Confirm and Back. The application opens a bottom sheet."
+      "discrepancy": "The real authenticated owner reviewed the ₹8,000 cash collection or final ₹12,000 bank collection on the ₹32,000 invoice. Back created no receipt. Confirmation created exactly one receipt. The test has its generated invoice number and actual date. Header rendering and text alignment retain small differences."
     },
     {
       "module": "Sales",
@@ -5791,6 +5842,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31444",
       "actual": [
         {
+          "file": "actual/2959-31444-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout.",
+          "sha256": "d69b8b70c153f6f1f78a35405b40395f8cfe8844c5604546665409fa5ea04b45"
+        },
+        {
           "file": "actual/2959-31444-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales collections",
@@ -5798,7 +5857,7 @@
           "sha256": "2880742ffb6b7e570a55144270c99ada0f71f63ae60a6d66ad5212ae1df2e2d6"
         }
       ],
-      "discrepancy": "The application opens a payment-recorded confirmation with separate source links. The approved landing state is the receipt with Share receipt and Done."
+      "discrepancy": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout."
     },
     {
       "module": "Sales",
@@ -5823,6 +5882,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31586",
       "actual": [
         {
+          "file": "actual/2959-31586-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout.",
+          "sha256": "1fe5f30c9eaa456c6c765286d57b038b21bbf8a2e38fa8053e7393927d8a12a8"
+        },
+        {
           "file": "actual/2959-31586-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales collections",
@@ -5830,27 +5897,44 @@
           "sha256": "9406a68ca03152bb40c6e0c24db123a02e12b34bb616659ea32fce9bf423302a"
         }
       ],
-      "discrepancy": "The live collection editor places balances in cards. The approved screen uses single-line balances, inline counter details and a different footer summary. Original amount validation remains functional."
+      "discrepancy": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout."
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31644",
       "state": "05.09 · Review final bank receipt",
-      "status": "FAIL",
+      "status": "PARTIAL",
       "reference": "reference/2959-31644.png",
       "referenceSha256": "a85bf5782b0287b799c77eec32397ee0b92b5065a45b67d811f94e95c0ac0fc8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31644",
       "actual": [
         {
+          "file": "actual/2959-31644-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "The real authenticated owner reviewed the ₹8,000 cash collection or final ₹12,000 bank collection on the ₹32,000 invoice. Back created no receipt. Confirmation created exactly one receipt. The test has its generated invoice number and actual date. Header rendering and text alignment retain small differences.",
+          "sha256": "9b296236e90f802478aae7d3e957e433ad4df58dce4c43c808d588bdfbfa0e26"
+        },
+        {
           "file": "actual/2959-31644-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sales collections",
-          "observation": "I12",
-          "sha256": "8b92671e51fd196c945b85590e461a6cd16eee5242062e527d7f7a1e7943950d"
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "The final bank payment opens a full-screen review with UTR 7281 and a zero projected balance. Both actions and the receipt fields match the approved arrangement. Header, footer outline and text rendering differ slightly.",
+          "sha256": "be26093cd6d01f247679d0d543a50573705071e70060f99957e9d1694be1a4a6"
+        },
+        {
+          "file": "actual/2959-31644-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace",
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "The connected browser reviewed a ₹250 final bank payment and persisted it once after a split collection. The confirmed invoice totals, receipt snapshots and stock quantity were verified in PostgreSQL. Test values and the operational header differ.",
+          "sha256": "e1f8990ed5bb26be053664a45760c5515387f65d506e3b9fa84187f1fb2f08f5"
         }
       ],
-      "discrepancy": "The approved payment review is a full-screen task with Confirm and Back. The application opens a bottom sheet."
+      "discrepancy": "The real authenticated owner reviewed the ₹8,000 cash collection or final ₹12,000 bank collection on the ₹32,000 invoice. Back created no receipt. Confirmation created exactly one receipt. The test has its generated invoice number and actual date. Header rendering and text alignment retain small differences."
     },
     {
       "module": "Sales",
@@ -5863,6 +5947,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31695",
       "actual": [
         {
+          "file": "actual/2959-31695-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-invoice-payment-review",
+          "route": "/sales/record-sale",
+          "observation": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout.",
+          "sha256": "420165df19756662d5780939f187c8e513dc742bf942dbebd73eb23e0f48c4c4"
+        },
+        {
           "file": "actual/2959-31695-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales collections",
@@ -5870,7 +5962,7 @@
           "sha256": "5fe6a925b58920ad8b1433f9470ff70e3902c2b42eecf2f7d26f630038bd63ca"
         }
       ],
-      "discrepancy": "The application opens a payment-recorded confirmation with separate source links. The approved landing state is the receipt with Share receipt and Done."
+      "discrepancy": "This real owner capture confirms the financial state and navigation. The current editor or confirmation still differs from the canonical payment-entry or receipt layout."
     },
     {
       "module": "Sales",

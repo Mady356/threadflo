@@ -663,7 +663,7 @@
     "suite": "purchase-consolidated",
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
-    "detail": "PASS actual Purchase Home/inline selection, return validation + multi-location + lost-ack replay, supplier credit, genuine prepared PDF, amount correction replay, manual supplier/item preparation and responsive layouts: local evidence folder/purchase"
+    "detail": "PASS actual Purchase Home/inline selection, return validation + multi-location + lost-ack replay, supplier credit, genuine prepared PDF, amount correction replay, manual supplier/item preparation and responsive layouts: local evidence folder/purchase-picker-full"
   },
   {
     "suite": "production-consolidated",
@@ -706,12 +706,6 @@
     "result": "PASS",
     "scope": "Authenticated local Supabase",
     "detail": "PASS authenticated purchase register, three exclusive selections, empty and matching searches, original details and restored search. No purchase writes."
-  },
-  {
-    "suite": "purchase-local-e2e",
-    "result": "PASS",
-    "scope": "Authenticated local Supabase",
-    "detail": "PASS real local full stack: login, supplier creation/duplicate detection/exact replay, saved draft, preview/confirm, partial stock + full liability, receiving replay, supplier/article grouping across colours, source return + replay, kept-unit correction + later corrected return, immutable stock, private Storage hashes + separate original/correction/return evidence replay and actual browser form upload/link/reload, role/CSRF/stale guards and responsive actual UI."
   },
   {
     "suite": "purchase-twenty-piece",
@@ -1014,6 +1008,18 @@
     "detail": "PASS mocked operational More → Customers → optional-phone create → interrupted save/refresh/original retry → shared edit → persisted detail → read-only account/source links → search/back; supplier account; fail"
   },
   {
+    "suite": "Purchase scanned article and manual picker selection",
+    "result": "PASS",
+    "scope": "Rendered browser with fixture HTTP",
+    "detail": "PASS additional populated-item, document and receiving states with fictional API fixtures"
+  },
+  {
+    "suite": "Connected Sales collection and immutable receipt",
+    "result": "PASS",
+    "scope": "Connected PostgreSQL with fixture workspace",
+    "detail": "PASS real browser/API/Postgres: original named 1050 invoice, actual 200 UPI, split 600 Cash/Bank collection + final 250 Bank, immutable numbered receipt snapshots/references, dropped committed response and exact replay, one source invoice/stock effect, authorised actual PDF, missing/unauthorised receipt denied. No hosted or external-accounting writes."
+  },
+  {
     "suite": "Supplier creation, tax and duplicate review",
     "result": "PASS",
     "scope": "Authenticated local Supabase",
@@ -1066,6 +1072,18 @@
     "result": "PASS",
     "scope": "Rendered browser with fixture HTTP",
     "detail": "PASS F28/F29: actual Drafts→Resume→Cart→Checkout retains SO own holds/receipt and negotiated rates against zero generic stock and changed current master; original held identity beyond201-row overview verified through exact source; stale revision and missing paging capability fail closed; original selection kept, explicit replacement review creates one new operation;100/100/4 picker paging and manual barcode beyond200 bind the same SO line; unknown503→403→reload retains original operation; approved reservation conflict header, exact-piece rows and two-action dock, zero runtime errors, only simulated resource console failures. Fictional HTTP is not persistence proof."
+  },
+  {
+    "suite": "Authenticated V3 invoice collections",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS real owner collected ₹8,000 cash and ₹12,000 bank on the same ₹32,000 invoice. Back created no receipt. Both confirmations created one correctly dated receipt each and the original stock remained issued. Future and unauthorized backdated collections created no event."
+  },
+  {
+    "suite": "purchase-local-e2e",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "PASS real local full stack: login, supplier creation/duplicate detection/exact replay, saved draft, preview/confirm, partial stock + full liability, receiving replay, supplier/article grouping across colours, source return + replay, kept-unit correction + later corrected return, immutable stock, private Storage hashes + separate original/correction/return evidence replay and actual browser form upload/link/reload, role/CSRF/stale guards and responsive actual UI."
   },
   {
     "suite": "Historical stock-security pre-fix reproduction",

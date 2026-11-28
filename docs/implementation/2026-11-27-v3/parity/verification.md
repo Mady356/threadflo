@@ -6,7 +6,7 @@ The local acceptance branch continues the work at `04d7d276` on `feature/v3-desi
 
 ## Reproducing the local environment
 
-The worktree has its own installed dependencies, browser binaries and Next build directories. The Supabase project is `threadflo-v3-parity-1128`. Its API and database listen on `127.0.0.1:55721` and `127.0.0.1:55722`. The authenticated app listens on `127.0.0.1:3218`. Browser tests that intercept API responses use a second app on `127.0.0.1:3192`. Each project has its own data. Credentials and session storage belong in the ignored local workspace.
+The worktree has its own installed dependencies, browser binaries and Next build directories. The Supabase project is `threadflo-v3-parity-1128`. Its API and database listen on `127.0.0.1:55721` and `127.0.0.1:55722`. The authenticated development app listens on `127.0.0.1:3218`. The production build used for the Purchase and payment reruns listens on `127.0.0.1:3224` and uses the same local development Supabase environment. Browser tests that intercept API responses use a second app on `127.0.0.1:3192`. Each project has its own data. Credentials and session storage belong in the ignored local workspace.
 
 The active local settings come from the committed `supabase/config.toml` and migrations. A second worktree needs a distinct project name, free ports, and a separate install. For this checkout, prepare the ignored copy before starting the local Supabase CLI. This snippet refuses to overwrite an existing local configuration.
 
@@ -95,6 +95,18 @@ node scripts/integration/v3-supplier-states.cjs .threadflo-local/v3-auth/status.
 ```
 
 The Sales regression opened both source invoices and their three linked advance events. It followed the current advance history, verified the zero unapplied balance, returned to the original progress screen and exercised invoice history pagination and recovery. The customer-property run followed the service invoice to explicit handover and checked the saved custody transition. The planning run entered through the Sales Order source and exercised per-line allocations, retained drafts and same-operation retry after a role change.
+
+## Purchase pickers and invoice collections
+
+The Purchase lifecycle passed on the built app with real Auth, Postgres and private Storage. The owner selected a saved supplier, created an explicitly unregistered supplier, retried the original operation, posted the invoice, received the remaining pieces and returned stock. The suite verified the original files, stock quantities, liability, and denials for unauthorized roles. The consolidated browser suite also checked that matching a scanned article updates its original line and retains its rate, quantity and receipt allocations. Unspecified supplier registration remains distinct from an explicit declaration.
+
+The Sales collection browser signed in as a new fictional owner and issued a ₹32,000 invoice with ₹12,000 already received. It reviewed ₹8,000 cash, returned to the editor without writing, then confirmed a single receipt. A later ₹12,000 bank receipt settled the invoice. Postgres confirmed both business dates, the original sale value and the issued stock. Running after midnight in India exposed a disagreement between the collection screen and the legacy SQL calendar. The local migration aligns payment validation with the existing India business-day rule. A future-dated owner collection and a backdated staff collection were both rejected without a new event.
+
+A separate connected PostgreSQL/browser run covered a split ₹600 collection and final ₹250 bank payment on a ₹1,050 invoice with ₹200 already received. It verified the immutable receipt, PDF access and exact replay. HTTP fixture runs also exercised cancellation, uncertain outcomes and account-origin navigation. The cash and bank review states have authenticated and fixture captures. The registry records the outstanding differences in payment entry and receipt presentation.
+
+```sh
+V3_AUTHENTICATED_BASE=http://127.0.0.1:3224 node scripts/integration/v3-invoice-payment-reviews.cjs .threadflo-local/v3-auth/status.json .threadflo-local/collection-evidence
+```
 
 ## Bridge and external capabilities
 

@@ -4,7 +4,8 @@ const { randomUUID, randomBytes } = require("node:crypto");
 const { chromium } = require("@playwright/test");
 const { createClient } = require("@supabase/supabase-js");
 const { createServerClient } = require("@supabase/ssr");
-const base = "http://127.0.0.1:3218";
+const base = process.env.V3_AUTHENTICATED_BASE || "http://127.0.0.1:3218";
+assert(["http://127.0.0.1:3218", "http://127.0.0.1:3224"].includes(base), "An isolated local authenticated app is required");
 function data(result) {
   if (result.error) throw Error(result.error.message);
   return result.data;

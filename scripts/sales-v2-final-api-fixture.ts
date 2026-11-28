@@ -7,10 +7,8 @@ async function main() {
   const db = await salesProductionBridgeFixture();
   try {
     for (const migration of [
-      "20261124073300_production_preferred_worker_plan",
       "20261124075506_sales_v2_customer_custody_receipts",
       "20261124093950_sales_v2_source_comparison_reads",
-      "20261124100639_production_execution_attachments",
       "20261124110444_sales_v2_worklist_reservation_projection",
       "20261124125013_sales_customer_service_worklist",
       "20261124213943_sales_v2_advance_aftercare",
