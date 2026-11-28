@@ -62,7 +62,7 @@
   border-bottom: 1px solid var(--tf-border);
 }
 .production-plan-task > .tf-approved-home-header {
-  height: 74px;
+  height: var(--tf-home-header-height);
   flex: none;
   background: var(--tf-card);
   padding: 14px 18px;

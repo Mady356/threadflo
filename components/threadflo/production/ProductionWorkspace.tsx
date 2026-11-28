@@ -574,8 +574,8 @@ export function ProductionWorkspace({
   }
   if (!data)
     return (
-      <section className="pr-workspace">
-        <header className="pr-header"><h1>Production</h1></header>
+      <section className="pr-workspace pr-loading">
+        <HomeHeader title="Production" />
         <div className="pr-search-row">
           <SearchInput
             value={query}

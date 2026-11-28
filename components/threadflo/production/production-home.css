@@ -10,9 +10,6 @@
   color: var(--tf-ink);
   font: 400 13px/normal var(--tf-font);
 }
-.production-home > .tf-approved-home-header h1 {
-  font: var(--tf-type-module);
-}
 .production-home .production-home-cancel {
   width: 80px;
   min-height: 40px;
@@ -32,11 +29,11 @@
   height: 44px;
   min-width: 0;
   border: 1px solid var(--tf-border);
-  border-radius: 9px;
+  border-radius: var(--tf-radius-tab);
   padding: 8px;
   background: var(--tf-card);
   color: var(--tf-ink);
-  font: 400 11px/normal var(--tf-font);
+  font: var(--tf-type-tab);
 }
 .production-home-tabs button[aria-selected="true"] {
   background: var(--tf-primary);

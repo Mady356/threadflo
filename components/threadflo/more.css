@@ -150,11 +150,6 @@
   opacity: 0.5;
   cursor: default;
 }
-.tf-approved .more-home .tf-approved-home-header {
-  height: 82px;
-  min-height: 82px;
-  align-items: center;
-}
 .tf-approved .more-home .tf-more-groups {
   padding: 10px 20px 6px;
   gap: 4px;
@@ -163,8 +158,6 @@
 }
 .tf-approved .more-home .tf-more-group h2 {
   margin: 0 2px 5px;
-  font: 600 11px/18px var(--tf-font);
-  color: var(--tf-muted);
   text-transform: none;
   letter-spacing: 0;
 }
@@ -544,9 +537,6 @@
 .tf-approved .more-purchase-records .pe-record-main strong {
   font-size: 14px;
   font-weight: 500;
-}
-.tf-approved .more-home .tf-approved-home-header {
-  align-items: flex-start;
 }
 .more-account {
   align-self: center;

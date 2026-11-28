@@ -77,11 +77,17 @@
   --tf-type-body: 400 13px/18px var(--tf-font);
   --tf-type-action: 500 13px/18px var(--tf-font);
   --tf-type-support: 400 12px/16px var(--tf-font);
+  /* Module tabs 2956:26732 / 2940:22556: 11px is the approved value; the selected tab adds weight 600. */
+  --tf-type-tab: 400 11px/15px var(--tf-font);
   --tf-gutter: 20px;
   --tf-touch: 44px;
+  --tf-home-header-height: 74px; /* every module home, 554:156 */
   --tf-search-height: 52px;
   --tf-action-height: 48px;
-  --tf-context-action-width: 200px;
+  --tf-radius-action: 14px; /* Action V2 1736:234 */
+  --tf-radius-tab: 9px;
+  --tf-context-action-width: 200px; /* × --tf-touch, 2947:369 */
+  --tf-selection-size: 22px; /* solid circle in a 24px slot, 2939:369 */
   --tf-nav-height: calc(76px + env(safe-area-inset-bottom, 0px));
   --tf-nav-offset: 0px;
   --tf-brand: var(--tf-primary);

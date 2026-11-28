@@ -5,15 +5,6 @@
   background: var(--tf-background);
   font: 400 13px/1.45 var(--tf-font);
 }
-.tf-app.tf-approved .sales-v2 > .tf-approved-home-header {
-  height: 94px;
-  min-height: 94px;
-  align-items: flex-start;
-  padding: 15px 18px 12px;
-}
-.tf-app.tf-approved .sales-v2 > .tf-approved-home-header h1 {
-  font: var(--tf-type-module);
-}
 .tf-app.tf-approved .sales-v2 .final-new-sale {
   background: transparent;
   border: 0;
@@ -26,15 +17,15 @@
 .tf-app .sales-v2 .final-new-sale img { flex: none; }
 .tf-app .sales-v2 .final-sales-tabs {
   gap: 8px;
-  margin: 0 20px 4px;
+  margin: var(--tf-space-3) var(--tf-gutter) 4px;
 }
 .tf-app .sales-v2 .final-sales-tabs > :is(a, button) {
   justify-content: center;
   padding: 8px;
   border: 1px solid var(--tf-border);
-  border-radius: 9px;
+  border-radius: var(--tf-radius-tab);
   background: var(--tf-card);
-  font: 400 11px/16px var(--tf-font);
+  font: var(--tf-type-tab);
 }
 .tf-app .sales-v2 .final-sales-tabs > [aria-current="page"] {
   background: var(--tf-primary);

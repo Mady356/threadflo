@@ -54,6 +54,10 @@ const palette = new Set(["rgb(246, 244, 242)", "rgb(255, 255, 255)", "rgb(26, 26
           h1: pick(".tf-app h1"),
           search: pick(".tf-app .tf-search, .tf-app [role=search], .tf-app input[type=search]"),
           primary: pick(".tf-app .tf-primary, .tf-app [data-variant=primary]"),
+          header: pick(".tf-app .tf-approved-home-header, .tf-app .pr-header"),
+          tab: pick(".tf-app .final-sales-tabs > [aria-current=page], .tf-app .production-home-tabs [aria-selected=true], .tf-app .pr-sections [aria-selected=true]"),
+          groupLabel: pick(".tf-app .tf-more-group h2"),
+          status: pick(".tf-app main [role=status], .tf-app section > [role=status]"),
           overflowX: document.documentElement.scrollWidth - window.innerWidth,
           fonts, sizes, offColours, smallTargets: [...new Set(smallTargets)].slice(0, 15),
         };
@@ -65,5 +69,5 @@ const palette = new Set(["rgb(246, 244, 242)", "rgb(255, 255, 255)", "rgb(26, 26
   }
   await browser.close();
   writeFileSync(`${out}/measure.json`, JSON.stringify(report, null, 2));
-  for (const [k, v] of Object.entries(report)) console.log(k, "h1", v.h1?.font, "search", v.search?.h, "overflowX", v.overflowX, "fonts", JSON.stringify(v.fonts));
+  for (const [k, v] of Object.entries(report)) console.log(k, "h1", v.h1?.font, "header", v.header?.h, "tab", v.tab?.font, v.tab?.h, "group", v.groupLabel?.font, "status x", v.status?.x, "search", v.search?.h, v.search?.radius, "overflowX", v.overflowX);
 })().catch((e) => { console.error(e); process.exit(1); });

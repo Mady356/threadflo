@@ -145,7 +145,8 @@ export const canonicalComponents = {
   },
   SearchInput: {
     file: "components/threadflo/ui.tsx",
-    frames: ["2188:12371", "2188:12314", "2251:296"],
+    frames: ["2188:12371", "2188:12314", "2251:296", "2956:26646"],
+    node: "1026:209",
     densities: { directory: 48, item: 44, standard: 52 },
     rule: "Approved search instances, not free-form heights; preserves controlled query and existing state.",
   },
@@ -666,6 +667,39 @@ export const canonicalComponents = {
       "2548:13433",
     ],
     rule: "Native74px header,135px summary,68px activity and123px dock project genuine SC/SR/SI documents and exact grant allocations. T08 View source invoice is a separately validated single-source account context (from plus view=source), not a replacement for SC09 Review next sale. Missing/multiple/incomplete source history cannot infer an invoice. No independent balance ledger, invented reference or example sale. Starting a new customer sale preserves any meaningful current draft first.",
+  },
+  // V3 shared shell and kit (2974:371 reference geometry). Tokens live in app/globals.css.
+  HomeHeader: {
+    file: "components/threadflo/foundation.tsx",
+    node: "554:156",
+    instances: ["2940:22551", "2956:26636", "2965:33123"],
+    rule: "One 74px module-home header (--tf-home-header-height) for every module, including the Production loading state; title uses --tf-type-module. Modules must not restate header height, padding or title font.",
+  },
+  ModuleTabs: {
+    nodes: ["2956:26732", "2940:22556"],
+    stylesheets: ["components/threadflo/sales/sales-v2.css", "components/threadflo/production/production-home.css"],
+    rule: "44px tabs, radius --tf-radius-tab, --tf-type-tab (11px is the approved value); selected tab is primary fill at weight 600.",
+  },
+  MoreGroupLabel: {
+    file: "components/threadflo/More.tsx",
+    node: "2965:33129",
+    rule: "Group labels use the section role (--tf-type-section) in muted ink, above 44px compact navigation rows 2965:33105.",
+  },
+  CompactHomeAction: {
+    node: "2947:369",
+    instances: ["2947:26415"],
+    rule: "Right-aligned secondary Action V2 at --tf-context-action-width × --tf-touch (200 × 44) under search, e.g. Job Receive and Purchase return.",
+  },
+  SelectionCircle: {
+    stylesheet: "components/threadflo/approved.css",
+    node: "2939:369",
+    row: "2939:367",
+    rule: "22px circle in a 24px slot: 1.5px primary ring unselected, solid primary fill selected. Never a tick.",
+  },
+  TaskFooter: {
+    file: "components/threadflo/foundation.tsx",
+    nodes: { single: "2939:414", double: "2939:400", transaction: "2955:26919" },
+    rule: "Card footer with 12px block and 20px inline padding and an 8px gap: 72px single, 128px double (plus the retained 1px top border). Full-width 48px Action V2.",
   },
 } as const;
 

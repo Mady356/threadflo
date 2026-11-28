@@ -5,15 +5,14 @@ Figma file `ecM1Kq4dgHe4s4uuesqtK7`, foundations `2974:371`.
 
 ## Status in one line
 
-Phase 1 typography tokens are consolidated and measured on the routes that render locally.
-Per-frame Figma parity is **BLOCKED**: this session can only view Figma anonymously, with no inspect and no readable frame detail.
-Purchase and connected Production screens are **BLOCKED** locally because no operational backend is available (see Environment).
+Phase 1 is settled from real Figma values (read through the Figma MCP): one 74px home header, the module tab role, the More group label, search, Action V2, the compact contextual action, the selection circle and the task footers are tokens in `app/globals.css`, measured on the routes that render locally.
+Purchase and connected Production screens are still **BLOCKED** locally because no operational backend is available (see Environment).
 
 ## Environment findings (pre-existing on main, not introduced here)
 
 | Finding | Evidence | Effect |
 | --- | --- | --- |
-| Figma is view-only and anonymous in the browser pane. There is no Figma connector, no plugin API and no Dev Mode. | "Sign up to comment, edit, inspect" banner; `typeof figma === "undefined"` | Frame-level values (header heights, row geometry) cannot be read. Only the foundations board was legible, and it matches the brief's tokens. |
+| ~~Figma is view-only and anonymous.~~ Resolved: the Figma MCP now reads the file. | `get_metadata` / `get_design_context` on `2974:371`, `554:152`, `2939:357`, `1736:209` and the module boards | Frame values below are read from Figma, not inferred. |
 | `npm run dev:test` has no operational backend. | `/purchase` renders only "Operational backend is not configured. Retry". | Purchase and connected Production states cannot be rendered. |
 | `npm run dev:comms` (local Postgres) fails while seeding. | `CommsError: Automatic messaging is disabled` at `scripts/communications-dev-seed.ts:25` | The only local database entry point is broken on main. |
 | `npm run test:design-fidelity:browser` fails on main. | It expects the heading `Workers` on `/more/karigars`; the app now says `Job workers` and its contacts API returns 503 without a backend. | The existing browser suite cannot pass locally until it is updated or given a backend. |
@@ -36,28 +35,62 @@ Colour tokens in `app/globals.css` already matched V3; `retail.css` `--brand-*`,
 - `scripts/v3-design-measure.cjs` renders module homes at 320, 360, 390, 430 and 1280px and records computed type, control size, off-palette colours and overflow.
 - The Tailwind `font-body` and `font-display` (Inter) classes are unchanged. Their consumers are owner, legacy and customer surfaces only.
 
-## Measured results (`v3-design-measure.cjs`, local test mode)
+## Figma values settled in Phase 1 (read via the Figma MCP)
 
-| Route | Module title before → after | Horizontal overflow | Off-palette rendered colours |
+| Item | Figma node | Figma value | Token / owner |
 | --- | --- | --- | --- |
-| `/production` | 28px/400 → 22px/600 | 0 at all widths | none |
-| `/more` | 24px/600 → 22px/600 | 0 | none |
-| `/sales` | 22px/600 (title now aligned with "New sale") | 0 | none |
+| Home header | `554:156`; instances `2940:22551`, `2956:26636`, `2965:33123` | 74px on every module home; padding 15/16/12; title 22/600 | `--tf-home-header-height`; `approved.css` base rule, title `--tf-type-module` |
+| Task header | `2974:460` | 76/81px reference | Unchanged (task headers are Phase 2) |
+| Module tabs | `2956:26732` Sales, `2940:22556` Production | 44px, radius 9, 11px: 400 idle and 600 selected on primary fill | `--tf-type-tab`, `--tf-radius-tab`. 11px is the approved value, not an error. |
+| More group label | `2965:33129` | 15/600, muted (the section role) | `--tf-type-section` in `approved.css`; the duplicate in `more.css` is removed |
+| Search | `1026:209`, `2956:26646` | 52px, radius 12, 1px border, 44px scan action | `--tf-search-height`, `--tf-radius-input` |
+| Primary and secondary action | `1736:210`, `1736:216` | 48px, radius 14, 13/500 | `--tf-action-height`, `--tf-radius-action` on `.tf-button` |
+| Compact contextual action | `2947:369` | 200×44 secondary, right-aligned under search | `--tf-context-action-width` × `--tf-touch` |
+| Selection | `2939:369` in row `2939:367` | 22px circle in a 24px slot; 1.5px primary ring, solid primary when selected | `--tf-selection-size`, `.tf-selection-circle` |
+| Task footer | `2939:414` single, `2939:400` double | Card; padding 12/20; gap 8; 72 / 128px | `foundation.css` canonical rule on space and gutter tokens |
+
+Duplicates removed rather than adding layers:
+- Home-header height overrides: More 93px and 82px, Sales 94px, Production `pr-workspace` 97px, and the redundant Sales `sv-workspace` rule.
+- Five restated module-title font rules. The title font now lives once, on the base header title.
+- More group-label font and colour, previously restated.
+- The Purchase/Production footer padding and gap overrides (`prototype-fidelity.css`, `purchase-home.css`).
+
+The Production loading state now uses the shared `HomeHeader` instead of a 56px transparent `pr-header`. Its content carries the 20px gutter: the prototype shell zeroes section padding.
+`component-map.ts` registers `HomeHeader`, `ModuleTabs`, `MoreGroupLabel`, `CompactHomeAction`, `SelectionCircle` and `TaskFooter` with their node IDs.
+
+## Measured results (`v3-design-measure.cjs`, local test mode, 320 / 390 / 430 / 1280)
+
+| Route | Home header before → after | Other measurements after | Horizontal overflow |
+| --- | --- | --- | --- |
+| `/production` (loading state; no backend) | 56px transparent `pr-header` → 74px shared header | Status, search and card at the 20px gutter (x=0 before); search 52px, radius 12 | 0 |
+| `/sales` | 94 → 74px | Sell tab 171×44 at x=20, radius 9, 11px/600 on primary, 12px below the header (`2956:26732`); 14px inline margins below 360px are unchanged | 0 |
+| `/more` | 93 → 74px | Group labels 11px/600 → 15px/600 muted | 0 |
 | `/purchase` | not rendered (no backend) | — | — |
+
+Controls mounted inside the running app with their real classes, at 390px:
+
+| Control | Result |
+| --- | --- |
+| Single and two-action footers | 12px 20px padding, 8px gap. Height 73 and 129px: Figma's 72 and 128 plus the retained 1px top border. |
+| Primary and secondary actions | 350×48, radius 14, `#8b9ec4` and `#e2e7ef` |
+| Compact contextual action | 200×44, radius 14, `#e2e7ef` |
+| Selection circle | 22×22, primary ring unselected, solid primary selected |
+
+Screenshots compared with Figma frames `2940:22547`, `2956:26634` and `2965:33119`. The Figma frames include a 32px device-status bar, which the web app does not render. Headers, tabs and gutters line up.
 
 ## Screen-family classification
 
 | Family | Figma | Status | Evidence / gap |
 | --- | --- | --- | --- |
-| Foundations: colour | 2974:371 | PASS | Tokens match the brief; no off-palette rendered colours on Sales or More. |
-| Foundations: type roles | 2974:371 | PARTIAL | Module and task titles are tokenised and measured. Off-scale text remains: Sales tabs 11px, a Sales 10px/500 label, and More group labels 11px/600. Figma-verified values could not be checked. |
-| Home header geometry | 554:152 | PARTIAL | Five competing header heights remain (74, 82, 93, 94, 97px); the approved height needs readable Figma. |
-| Production home | 2940:22546 | PARTIAL | Title fixed. The loading state has no 20px gutter (content sits at x=0). Connected states are blocked. |
-| Sales home / catalogue | 2956:26633 | PARTIAL | Header aligned; tab and filter typography is unverified. |
-| More home | 2965:33118 | PARTIAL | Title fixed. Group labels are 11px, outside the V3 scale, and need a Figma check. |
-| Purchase (all) | 2931:22226 | BLOCKED | No local operational backend. |
+| Foundations: colour | 2974:371 | PASS | Tokens match the board; no off-palette rendered colours on Sales or More. |
+| Foundations: type roles | 2974:371 | PASS (rendered routes) | Module title, section and tab roles are Figma-verified and tokenised. 11px tabs are the approved value (`2956:26732`, `2940:22556`). A Sales 10px/500 label is still unreviewed. |
+| Home header geometry | 554:152 | PASS (Production, Sales, More); BLOCKED (Purchase) | 74px at all four widths; one owner rule. Purchase uses the same `HomeHeader` but cannot render. |
+| Shared components: search, Action V2, compact contextual, selection, footers | 2939:357, 1736:209 | PASS (mounted) / BLOCKED (in context) | Geometry measured on real classes. In-context screens (job receive, piece selection, task footers) need connected data. |
+| Production home | 2940:22546 | PARTIAL | Loading state header and gutter fixed. The connected home (tabs, Job Receive, rows, footer) is blocked without a backend. |
+| Sales home / catalogue | 2956:26633 | PARTIAL | Header, tabs and spacing match. The catalogue card and filter typography is not yet compared node by node. |
+| More home | 2965:33118 | PARTIAL | Header and group labels match. Gap: Figma uses flat 44px compact navigation rows (`2965:33105`, 14/500, no card wrapper); the app still wraps rows in a 12px-radius card with 13/500 names. |
+| Purchase (all) | 2931:22226 | BLOCKED | No local operational backend. Footer and return-action widths are tokenised but not rendered. |
 | Bridge (all) | 2973:98491 | BLOCKED / not started | Phase 6. Open draft PR #44 already redesigns Bridge desktop and must be coordinated. |
-| Shared components, controls, rows, footers | 2939:357, 1736:209 | NOT STARTED | Inventory below. |
 
 ## Shared component inventory (files using each)
 
@@ -66,6 +99,7 @@ Colour tokens in `app/globals.css` already matched V3; `retail.css` `--brand-*`,
 
 ## Needed to continue
 
-1. Readable Figma access: the Figma Dev Mode MCP or a read-only personal access token supplied by the owner. Without it, Phases 2–7 can only enforce the written token contract, not frame parity.
+1. ~~Readable Figma access.~~ Done: the Figma MCP reads every frame used above.
 2. A working local operational backend: repair the `dev:comms` seed, or provide another seeded local database, so Purchase and connected Production and Sales states render.
 3. Update the stale `/more/karigars` expectation in `design-fidelity-browser-tests.cjs`.
+4. Phase 2 follow-up from this pass: replace the More home card wrapper with the flat 44px compact navigation row `2965:33105`, and compare the Sales catalogue cards and filters node by node.

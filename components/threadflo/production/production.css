@@ -503,3 +503,6 @@
 .tf-app section.pr-workspace:has(>.pr-sections)>.pr-header { min-height: 0; margin: 0; padding: 0; }
 .pr-orders { flex: 1; }
 .pr-orders>.tf-primary-action-bar,.pr-workspace>.tf-primary-action-bar { margin-top: auto; bottom: 0; }
+/* Loading state: the prototype shell zeroes section padding, so content carries the 20px gutter (2940:22547). */
+.tf-app section.pr-workspace.pr-loading > :not(header) { margin: var(--tf-space-3) var(--tf-gutter) 0; }
+.tf-app section.pr-workspace.pr-loading > .pr-search-row { grid-template-columns: minmax(0, 1fr); }
