@@ -363,15 +363,17 @@ const nativeFrames = JSON.parse(
         const header = await task.locator("> .tf-task-header").boundingBox(),
           footer = await task.locator("> footer").boundingBox();
         assert.equal(header.y, 0);
-        assert.equal(header.height, 76); // V3 shared task header 554:164
-        assert.equal(footer.height, 123);
-        assert.equal(footer.y, page.viewportSize().height - 123);
+        const issuedReview = node === "2957:28805";
+        assert.equal(header.height, issuedReview ? 81 : 76);
+        const dockHeight = issuedReview ? 128 : 123;
+        assert.equal(footer.height, dockHeight);
+        assert.equal(footer.y, page.viewportSize().height - dockHeight);
         for (const action of await task.locator("footer > .tf-button").all()) {
           assert.equal((await action.boundingBox()).height, 48);
         }
         assert.equal(
-          (await task.locator(".sales-v2-source-context").boundingBox()).width,
-          page.viewportSize().width - 36,
+          (await task.locator(issuedReview ? ".sales-issued-revision" : ".sales-v2-source-context").boundingBox()).width,
+          page.viewportSize().width - (issuedReview ? 40 : 36),
         );
       }
     }
@@ -674,10 +676,11 @@ const nativeFrames = JSON.parse(
         exact: true,
       }),
     ).toBeVisible();
-    await expect(
-      page.getByText("JI-FICTIONAL-630 · sent to karigar", { exact: true }),
-    ).toBeVisible();
-    await shot("production-impact-review-390");
+    const issuedWork = page.getByRole("link", { name: /JI-FICTIONAL-630/ });
+    await expect(issuedWork).toContainText("Karigar has instructions v1");
+    await expect(issuedWork).toHaveAttribute("href", "/production?" + new URLSearchParams({ entity, job: id(1506) }));
+    await expect(page.getByText("Requested revision", {exact:true})).toBeVisible();
+    await shot("2957-28805-production-impact-review-390");
     await page
       .getByRole("button", {
         name: "Save revision & flag work",
@@ -825,11 +828,11 @@ const nativeFrames = JSON.parse(
       { draft, entity },
     );
     await page.goto(base + "/sales/orders?new=1");
-    await expect(page.locator(".so-ready-group")).toContainText(
+    await expect(page.getByRole("button", {name:"Expand ready-made items"})).toContainText(
       "3 designs · 4 pieces",
     );
-    await shot("2464-13734-O02-new-ready-custom");
-    await page.getByRole("button", { name: /Custom lehenga.*Edit/ }).click();
+    await shot("2957-28163-new-ready-custom");
+    await page.getByRole("button", { name: /Custom lehenga.*Make.*REF-LH12/ }).click();
     await expect(
       page.getByRole("dialog", { name: "Custom item", exact: true }),
     ).toBeVisible();
@@ -860,9 +863,9 @@ const nativeFrames = JSON.parse(
       page.getByRole("dialog", { name: "Custom item", exact: true }),
     ).toHaveCount(0);
     await expect(
-      page.locator(".so-line").filter({ hasText: "Custom lehenga" }),
+      page.getByRole("button", {name:/Custom lehenga.*Source/}),
     ).toContainText("Source · REF-LH12");
-    await shot("2464-15269-O32-source-editor");
+    await shot("2957-28234-source-editor");
     assert.equal(
       writes.filter((w) => w.action === "save").length,
       2,
@@ -992,15 +995,15 @@ const nativeFrames = JSON.parse(
       await page
         .locator(".final-sales-orders")
         .evaluate((element) => getComputedStyle(element).backgroundColor),
-      "rgb(249, 248, 250)",
+      "rgb(255, 255, 255)",
     );
     assert.equal(
       await page
         .locator(".so-worklist")
         .evaluate((element) => getComputedStyle(element).backgroundColor),
-      "rgb(249, 248, 250)",
+      "rgb(255, 255, 255)",
     );
-    await shot("2464-13711-O01-all-open");
+    await shot("2956-27156-all-open");
     const neha = {
       ...structuredClone(originalOrder),
       id: id(1673),
@@ -1047,7 +1050,7 @@ const nativeFrames = JSON.parse(
       .getByRole("button", { name: "Show matching orders", exact: true })
       .click();
     await expect(
-      page.getByText("10 needed · 6 planned · 4 unplanned", { exact: true }),
+      page.getByRole("link", {name: /Arjun Textiles/}).filter({hasText: "10 needed · 6 planned · 4 unplanned"}),
     ).toBeVisible();
     const appliedFilter = page.getByRole("button", {
       name: "Remove Needs production filter",
@@ -1058,7 +1061,7 @@ const nativeFrames = JSON.parse(
       filterBox && filterBox.width >= 163 && filterBox.height >= 44,
       "Native filter visual width with at least44px target",
     );
-    await shot("2464-14664-O22-needs-production");
+    await shot("2956-27244-needs-production");
     assert.deepEqual(errors, []);
     assert.deepEqual(consoleErrors, []);
     writeFileSync(

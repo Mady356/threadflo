@@ -220,16 +220,19 @@ export function DemandPlanning({
     unit = rows[0]?.line.unit || "pcs",
     groups = demandPresentationGroups(rows, overrides),
     directEdit = direct && stage === "edit" && rows.length === 1,
-    orderPlan = directEdit && orderEntry && sources[0]?.id === initialOrder && ["pc", "pcs"].includes(unit),
     requestedSource = orders.find(
       (order) => order.id === initialOrder && order.sourceKind === "order",
     ),
-    fulfilmentMode =
+    fulfilmentEdit =
       fulfilmentEntry &&
       Boolean(initialOrder) &&
       stage === "edit" &&
       sources.length === 1 &&
       sources[0].id === initialOrder,
+    remainingPlan = fulfilmentEdit && directEdit && ["pc", "pcs"].includes(unit) &&
+      Boolean(fulfilmentSource?.state.order.lines.some(line => line.kind === "ready" && line.invoiced > 0)),
+    fulfilmentMode = fulfilmentEdit && !remainingPlan,
+    orderPlan = remainingPlan || (directEdit && orderEntry && sources[0]?.id === initialOrder && ["pc", "pcs"].includes(unit)),
     fulfilmentHref = `/sales/orders/fulfilment?id=${initialOrder}&entity=${entity}`;
   useEffect(() => {
     if (!open || !fulfilmentEntry || !requestedSource) return;
@@ -475,7 +478,7 @@ export function DemandPlanning({
         setSheet(null);
         onCreated();
         if (
-          fulfilmentEntry &&
+          fulfilmentEntry && !remainingPlan &&
           initialOrder &&
           body.planLines.every((row) => row.orderId === initialOrder)
         )
@@ -505,6 +508,7 @@ export function DemandPlanning({
     if (busy) return;
     if (created) {
       finish();
+      if (fulfilmentEntry && initialOrder) router.push(fulfilmentHref);
       return;
     }
     if (stage === "select" && !rows.length && !pending) {
@@ -594,7 +598,7 @@ export function DemandPlanning({
                 ? batch
                   ? "2941:25125"
                   : "2941:25994"
-                : orderPlan ? "2957:28688" : directEdit
+                : remainingPlan ? "2960:32907" : orderPlan ? "2957:28688" : directEdit
                   ? "2464:14170"
                   : sources.length > 1
                     ? "2464:15005"
@@ -758,7 +762,7 @@ export function DemandPlanning({
             onWorkType={setWorkType}
             onDue={setDue}
             onWorker={setPreferredWorker}
-            details={orderPlan ? {name, onName:setName, onQuantity:(value:number) => setSelected(current=>({...current,[demandLineKey(rows[0].order.id,rows[0].line.id)]:value}))} : undefined}
+            details={orderPlan ? {remaining: remainingPlan, name, onName:setName, onQuantity:(value:number) => setSelected(current=>({...current,[demandLineKey(rows[0].order.id,rows[0].line.id)]:value}))} : undefined}
           />
         ) : stage === "edit" ? (
           <>
@@ -980,7 +984,7 @@ export function DemandPlanning({
                   : void commit()
           }
         >
-          {fulfilmentMode
+          {fulfilmentMode || remainingPlan
             ? "Create Production Order"
             : stage === "select"
               ? `Continue with ${rows.length} line${rows.length === 1 ? "" : "s"}`
@@ -998,7 +1002,7 @@ export function DemandPlanning({
             no stock movement
           </small>
         ) : orderPlan ? (
-          <Button disabled={busy || Boolean(pending)} onClick={() => retain()}>Save draft</Button>
+          <Button disabled={busy || Boolean(pending)} onClick={() => remainingPlan ? close() : retain()}>Save draft</Button>
         ) : directEdit ? (
           <p>Production remains linked to this Sales Order</p>
         ) : stage !== "select" ? (

@@ -5,7 +5,13 @@ import type {
   SalesOrderLine,
   OrderProductionImpact,
 } from "@/lib/threadflo/sales-order";
-import { ActionLink, Button, TaskHeader } from "../ui";
+import {
+  ActionLink,
+  Button,
+  DirectoryRecord,
+  RecordIdentity,
+  TaskHeader,
+} from "../ui";
 import "./order-revision.css";
 
 /** O17–O19 are real revision states, not another editable order or a modal.
@@ -51,7 +57,9 @@ export function SalesOrderRevisionFlow({
     original = source.lines.find((l) => l.id === selected);
   const issues = [
     ...new Map(
-      impacts.flatMap((i) => i.issues || []).map((j) => [j.id, j]),
+      impacts
+        .flatMap((i) => i.issues || [])
+        .map((j) => [j.id + ":" + j.version, j]),
     ).values(),
   ];
   const linked = [
@@ -76,16 +84,20 @@ export function SalesOrderRevisionFlow({
             ) + 1,
       ),
   );
+  const issuedReview =
+    stage === "review" && issues.some((issue) => issue.status === "active");
   const locked = busy || pending;
   return (
     <section
       className="so-screen sales-v2-order-editor sales-v2-source-match sales-v2-order-revision"
       data-figma-node={
-        stage === "edit"
-          ? "2464:14490"
-          : stage === "review"
-            ? "2464:14523"
-            : "2464:14557"
+        issuedReview
+          ? "2957:28805"
+          : stage === "edit"
+            ? "2464:14490"
+            : stage === "review"
+              ? "2464:14523"
+              : "2464:14557"
       }
     >
       <TaskHeader
@@ -96,7 +108,12 @@ export function SalesOrderRevisionFlow({
               ? "Review changes"
               : "Revision saved"
         }
-        backIcon="invoice"
+        context={
+          issuedReview
+            ? [order.reference, linked].filter(Boolean).join(" · ")
+            : undefined
+        }
+        backIcon={issuedReview ? "people" : "invoice"}
         disabled={locked}
         onBack={back}
       />
@@ -110,6 +127,7 @@ export function SalesOrderRevisionFlow({
             </Button>
           </div>
         ) : null}
+        {!issuedReview && (
         <div className="sales-v2-source-context">
           <strong>
             {order.reference}
@@ -127,7 +145,77 @@ export function SalesOrderRevisionFlow({
                 : `Revision ${source.revision + 1}`}
           </small>
         </div>
-        {stage === "edit" ? (
+        )}
+        {issuedReview ? (
+          <div className="sales-issued-revision">
+            <p className="sales-issued-revision-status">Work already issued</p>
+            {issues.map((issue) => (
+              <DirectoryRecord
+                key={issue.id + ":" + issue.version}
+                name={issue.reference}
+                detail={
+                  (issue.status === "active"
+                    ? "Karigar has instructions v"
+                    : "Completed with instructions v") + issue.version
+                }
+                newTab
+                disabled={locked}
+                href={
+                  locked ? undefined : "/production?" + new URLSearchParams({ entity: order.entity, job: issue.id })
+                }
+              />
+            ))}
+            {impacts
+              .filter((impact) => !impact.issues?.length)
+              .map((impact) => (
+                <div
+                  key={impact.allocationId}
+                  className="sales-issued-revision-row"
+                >
+                  <RecordIdentity
+                    name={
+                      impact.productionReference || "Linked Production plan"
+                    }
+                    detail={
+                      "Original instructions v" +
+                      (impact.original.instructionVersion || 1)
+                    }
+                  />
+                </div>
+              ))}
+            <h2>Requested revision</h2>
+            {changedLines.map((line) => {
+              const version =
+                (source.lines.find((old) => old.id === line.id)
+                  ?.instructionVersion || 1) + 1;
+              const affected = impacts.some(
+                (impact) => impact.lineId === line.id,
+              );
+              return (
+                <div className="sales-issued-revision-row" key={line.id}>
+                  <RecordIdentity
+                    name={[
+                      "Version " + version,
+                      changedLines.length > 1 && line.name,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    detail={[
+                      line.instructions || "Updated reference files",
+                      affected ? "awaiting acknowledgement" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  />
+                </div>
+              );
+            })}
+            <p className="sales-issued-revision-note">
+              Existing issue, stock and costs remain recorded. Flag the update
+              for Production review.
+            </p>
+          </div>
+        ) : stage === "edit" ? (
           <>
             {eligible.length > 1 ? (
               <div
@@ -299,7 +387,7 @@ export function SalesOrderRevisionFlow({
                   </div>
                 ) : null}
                 {issues.map((j) => (
-                  <div className="sales-v2-source-detail" key={j.id}>
+                  <div className="sales-v2-source-detail" key={j.id + ":" + j.version}>
                     <strong>Job already issued</strong>
                     <small>
                       {j.reference} · original instructions v{j.version}

@@ -348,3 +348,27 @@ Both signed-in sheets were compared at native size with the approved Figma compo
 ### Add and edit godown
 
 The two editor screenshots use the same business names and notes as the native designs. The shared fields now use regular Manrope values and the reference label spacing. One saved location was created, the existing Main Godown kept its identity and its edited note survived reload. The seven-state signed-in suite confirmed that the stock and movement totals stayed intact.
+
+### Permanent piece scan
+
+Clearing a changed match, cancelling and rejecting duplicates were exercised. One stock ID remained in the reloaded cart and four purchased inventory rows were preserved.
+
+### Revision after material issue
+
+Opened the original issue, returned to the editor, saved the requested sleeve change and verified the initial instructions, stock movements, original slip and receipt count.
+
+### First partial order invoice
+
+Posted three original ready-made pieces for ₹2,730, applied ₹2,000 from a ₹3,000 advance and received ₹730 by UPI. Replaying the original command retained one invoice. Two custom pieces and ₹1,000 in advance remained.
+
+### Sales order browser regressions
+
+Three fixture browser suites passed sequentially. The two worklist screenshots use the current white Figma boards. The issued-work review uses the 81 px contextual header and 128 px action footer, verified both with a signed-in screenshot and with the original Job Issue link and version. The order suite captured 33 states. The linked-invoice suite captured nine including error recovery and pagination. The permanent-piece conflict suite preserved source IDs and rejected stale revisions.
+
+### Linked order planning, Job Receive and both invoices
+
+One custom allocation created one Job Issue. Its receipt created two permanent pieces held for that order line. The second issued invoice consumed those pieces and the last ₹1,000 advance. Replaying confirmation retained exactly two invoices, ₹2,730 and ₹8,000, with physical handover still pending.
+
+### Cancellation after partial delivery and material issue
+
+Confirmed three invoiced pieces remained, the exact two outstanding pieces were cancelled, and the ₹1,000 unapplied advance was preserved. The original active Job Issue, slip, receipt count and stock movement count were unchanged.

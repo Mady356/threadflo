@@ -120,7 +120,7 @@ export function SalesOrderDetails({
     total = order.lines.reduce((n, l) => n + l.quantity * l.estimatedRate, 0),
     canPlan = order.status === "open" && Boolean(unplanned);
   const base = `/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}`,
-    production = `/production?section=orders&sourceOrder=${order.id}&entity=${order.entity}`;
+    production = `/production?section=orders&sourceOrder=${order.id}&entity=${order.entity}` + (ready.some(line => line.invoiced > 0) ? "&sourceContext=fulfilment" : "");
   const source = custom.find(
     (l) => l.fulfilment === "Source" && l.quantity > l.invoiced + l.cancelled,
   );
@@ -139,7 +139,7 @@ export function SalesOrderDetails({
   const uniqueReference = planIds.length === 1 ? plans[0]?.reference : "";
   const planDestination =
     planIds.length === 1
-      ? `/production?section=orders&entity=${order.entity}&order=${planIds[0]}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`
+      ? `/production?section=orders&entity=${order.entity}&order=${planIds[0]}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}` + (ready.some(line => line.invoiced > 0) && plans.some(plan => plan.issued) ? "&salesSummary=" + order.id : "")
       : `/production?section=orders&entity=${order.entity}&sourceOrderFilter=${order.id}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`;
   const destination = overview?.custodyId
     ? `/sales/services?id=${overview.custodyId}`
@@ -171,6 +171,7 @@ export function SalesOrderDetails({
             : "Order fulfillment";
   if (
     overview &&
+    !justSaved &&
     canPlan &&
     planned === 0 &&
     overview.reserved === 0 &&

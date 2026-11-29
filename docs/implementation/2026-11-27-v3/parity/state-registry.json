@@ -10,8 +10,7 @@
       "PASS": 1
     },
     "Sales": {
-      "PARTIAL": 149,
-      "BLOCKED": 7
+      "PARTIAL": 156
     },
     "More": {
       "PARTIAL": 191,
@@ -5078,6 +5077,14 @@
           "route": "/sales/orders",
           "observation": "The list renders flat customer rows with SO, quantity and work status. The test verified the original order ID. Customer alterations and Saved drafts remain accessible. The seeded open orders differ from the example.",
           "sha256": "0db121b495371cb59b85e8920bef31ccc24bf5ad98356da0010e62694587b518"
+        },
+        {
+          "file": "actual/2956-27156-order-regression.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "sales-v2-order-browser-tests.cjs",
+          "route": "/sales/orders",
+          "observation": "The list returned the three original fixture customers with separate order details and quantities. The rendered scroll area has the approved white background.",
+          "sha256": "e2b7ea116437fb873fd24d903a17e61bdc1e4e46bb0652c4751f51792bdd41ed"
         }
       ],
       "discrepancy": "The list renders flat customer rows with SO, quantity and work status. The test verified the original order ID. Customer alterations and Saved drafts remain accessible. The seeded open orders differ from the example."
@@ -5099,6 +5106,14 @@
           "route": "/sales/orders",
           "observation": "Filtering to Needs production returned only SO-2057 with ten needed, six planned and four unplanned. Clearing restored the complete list. The fixture returns one matching order; the reference shows two.",
           "sha256": "8bb536845a6225fdde1b8af5bacda67d9db667f47bee179f8bfb8de2d98305ad"
+        },
+        {
+          "file": "actual/2956-27244-order-regression.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "sales-v2-order-browser-tests.cjs",
+          "route": "/sales/orders",
+          "observation": "Applied Needs production. The summary for Arjun Textiles reported ten needed, six planned and four unplanned. Returned orders retain their own IDs and names.",
+          "sha256": "437edfa13e43f5acadafa61809a9f37d04f178b609095330468f29cebeab260c"
         }
       ],
       "discrepancy": "Filtering to Needs production returned only SO-2057 with ten needed, six planned and four unplanned. Clearing restored the complete list. The fixture returns one matching order; the reference shows two."
@@ -5321,12 +5336,27 @@
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28109",
       "state": "02.04 · Scan permanent piece · retained template",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2956-28109.png",
       "referenceSha256": "c0ac07f1495c6d6e6663969d37433b66dbbdff3fa11830c2c64715e64aa0da05",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28109",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2956-28109-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-item-directory.cjs scan",
+          "route": "/sales?visit=bf198eb6-09e7-4891-b57d-9b5cb4db5a8c",
+          "observation": "Matched the original purchased Navy L piece, verified its business code and reloaded the cart with the same permanent stock ID.",
+          "sha256": "c7e849a7e8c33ec5631fb8789d3075b9c08acb7af9bad778ea45e41c26e2bade"
+        }
+      ],
+      "discrepancy": "The signed-in manual scan uses a live generated barcode, the real size L and a Start camera control. The board shows a physical camera aligned with a size M label. Hardware capture has not been verified.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
@@ -6081,24 +6111,54 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28805",
       "state": "03.12 · Order revision · work in progress",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-28805.png",
       "referenceSha256": "dacba2c426dd6e725d2195f163be23485fb4062cbcb9b8ae96c4c925b655a86d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28805",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-28805-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-order-source-states.cjs Make wip",
+          "route": "/sales/orders?id=59ce075b-add3-43d5-8556-81f3ecb8a532&actions=1",
+          "observation": "Compared Review changes for the actual issued job and followed the authorized job reference. The worker retained version one after saving version two.",
+          "sha256": "e741998dac17214215442463c9516866c7100a6bc63a32c35034046a5708e86a"
+        }
+      ],
+      "discrepancy": "The issued job, requested version and both actions match. The genuine order and plan references wrap in the header and the two record rows have different vertical spacing from the native example.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28847",
       "state": "03.13 · Cancel outstanding order items",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-28847.png",
       "referenceSha256": "153681cf281af3de438aaf241fc517622dbc621d9c507695f2d6df1201422a8f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28847",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-28847-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-partial-order.cjs cancel",
+          "route": "/sales/orders?id=2b1a99cd-d744-49c3-bc06-5909b8851161&cancel=1",
+          "observation": "Reviewed one outstanding custom piece and one ready-made piece, opened the original cancellation flow twice, preserved the order when backing out, then recorded the cancellation.",
+          "sha256": "e9cbf767644c9cea5c17fab5a37d0aab30887ef843a991cda35e882341f09a02"
+        }
+      ],
+      "discrepancy": "The genuine Production reference wraps within the custom item row. The backend cancels all outstanding lines together. Partial selections remain visible but cannot be posted.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
@@ -6540,12 +6600,27 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32404",
       "state": "03.34 · Issued invoice · SI-0101",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2960-32404.png",
       "referenceSha256": "0df18a75e42c80ba23b677dce6e6962f70d03fc25bee18be183cbc16812de07f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32404",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2960-32404-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-partial-order.cjs remaining",
+          "route": "/sales?visit=cb52a7ca-ae66-4648-8d0e-92e61cc40c71&fromOrder=ef3493a8-b58b-4c0a-a3c3-ba8f6cdd3c3e",
+          "observation": "The original three-piece invoice retained ₹2,730 after the second invoice was issued. Its original UPI receipt, applied advance and pending handover were independently verified.",
+          "sha256": "fbedb82d9d3ddb0cc4eb1f8a1fa613849ae47d03de25236a98f1fddef9997d17"
+        }
+      ],
+      "discrepancy": "The generated order reference wraps and increases the document card height. The financial rows and actions match the native first invoice.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
@@ -6634,12 +6709,27 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32666",
       "state": "03.39 · Issued invoice · SI-0102",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2960-32666.png",
       "referenceSha256": "3e68f102ceb7911020b1ab46a609bc5c1733015c774246589ee006aa96d46fd9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32666",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2960-32666-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-partial-order.cjs remaining",
+          "route": "/sales?visit=519ad7a4-8ba2-4ddf-87bf-cac0c4cc8a30&fromOrder=ef3493a8-b58b-4c0a-a3c3-ba8f6cdd3c3e",
+          "observation": "Read the separate second invoice after Job Receive created and reserved two serialized garments against the original order. Verified ₹8,000 total, ₹1,000 advance, ₹7,000 UPI and ₹0 due.",
+          "sha256": "10eea8821831404b67778f7cb48e52c771a2dd8dc6012f1cfab9b02d0b44e74e"
+        }
+      ],
+      "discrepancy": "The generated order reference wraps and increases the card height. The custom items, receipts and pending physical handover match the second invoice board.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
@@ -6726,24 +6816,54 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32907",
       "state": "03.44 · Plan remaining two custom pieces",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2960-32907.png",
       "referenceSha256": "2523049a4ec280c24821272fe45ccf0e17b31da05f6d32e7e0c975bed74cda2b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32907",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2960-32907-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-partial-order.cjs remaining",
+          "route": "/production?section=orders&sourceOrder=ef3493a8-b58b-4c0a-a3c3-ba8f6cdd3c3e&entity=1be218b1-8385-442e-9b44-179e57df53fd&sourceContext=fulfilment",
+          "observation": "Opened planning for the two uninvoiced custom pieces, inspected the original instructions, rejected a three-piece plan, restored the saved draft and created one allocation for two.",
+          "sha256": "3478754a7970a19897b94707a4e23b270c67b8d672d594b5d25d94d4618a3cdf"
+        }
+      ],
+      "discrepancy": "The generated order number wraps. An additional collapsed Planning options control preserves optional assignment and date editing. The field spacing and bottom action position differ slightly.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32952",
       "state": "03.45 · Linked production plan · two pieces",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2960-32952.png",
       "referenceSha256": "54645a4b0c5889695ef82a519afc279c5be00b30a004b57071d2629bb02ccbf2",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32952",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2960-32952-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-partial-order.cjs remaining",
+          "route": "/production?section=orders&entity=1be218b1-8385-442e-9b44-179e57df53fd&order=99b11d77-e684-46f1-b0bc-1326ebf0c412&returnTo=%2Fsales%2Forders%3Fid%3Def3493a8-b58b-4c0a-a3c3-ba8f6cdd3c3e&salesSummary=ef3493a8-b58b-4c0a-a3c3-ba8f6cdd3c3e",
+          "observation": "Opened the saved two-piece plan from its original Sales Order. Verified its actual Workshop Job Issue and followed View Job Receive to post the two permanent finished pieces.",
+          "sha256": "e422e786f6edf3e34a072161cb5df7859cc40588dad0e3c1422d3a6c759f387f"
+        }
+      ],
+      "discrepancy": "The full source references wrap. A separate disclosure explains why issued fabric does not establish the number of completed garments. The plan item also links to the full operational record.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",

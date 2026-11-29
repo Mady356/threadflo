@@ -366,6 +366,7 @@ export function DirectoryRecord({
   name,
   detail,
   href,
+  newTab = false,
   onClick,
   value,
   disabled,
@@ -376,6 +377,7 @@ export function DirectoryRecord({
   name: string;
   detail: string;
   href?: string;
+  newTab?: boolean;
   onClick?: () => void;
   value?: string;
   disabled?: boolean;
@@ -397,7 +399,7 @@ export function DirectoryRecord({
     </>
   );
   return href ? (
-    <Link href={href} prefetch={false} className={rowClass} aria-label={label}>
+    <Link href={href} prefetch={false} target={newTab ? "_blank" : undefined} rel={newTab ? "noreferrer" : undefined} className={rowClass} aria-label={label}>
       {content}
     </Link>
   ) : (

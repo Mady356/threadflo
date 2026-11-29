@@ -45,7 +45,8 @@ export function ProductCodeScannerDialog({
   /** Purchase can review an authorised match before adding it to a return. */
   reviewOnly?: boolean;
   renderPresentation?: (controls: {
-    cameraArea: ReactNode; status: string; manualCode: string;
+    cameraArea: ReactNode; cameraIdle: boolean; startCamera: () => Promise<void>;
+    status: string; manualCode: string;
     setManualCode: (value: string) => void; lookup: () => Promise<boolean>;
   }) => ReactNode;
 }) {
@@ -300,7 +301,7 @@ export function ProductCodeScannerDialog({
 
   if (!open) return null;
   if (renderPresentation) return renderPresentation({
-    cameraArea: renderCameraArea(), status, manualCode, setManualCode,
+    cameraArea: renderCameraArea(), cameraIdle: cameraState === "idle", startCamera, status, manualCode, setManualCode,
     lookup: () => openScannedValue(manualCode),
   });
 

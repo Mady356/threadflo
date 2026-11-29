@@ -51,11 +51,13 @@ import {
   type SalesVisit,
 } from "@/lib/threadflo/sales-visit";
 import { Button, Sheet, Photo, Empty, TaskHeader, money } from "../ui";
+import { SalesPieceScanner, type SalesLabelMatch } from "./SalesPieceScanner";
 import { SalesCatalogue } from "./SalesCatalogue";
 import {SalesNavigator} from './SalesNavigator';
 import {SalesSaleGuard, SalesNewAction} from './SalesSaleGuard';
 import {localParkedDrafts,unconfirmedParkedDrafts} from '@/lib/threadflo/sales-drafts';
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
+import { OrderInvoiceDocument, orderInvoiceDocumentValues } from "./OrderInvoiceDocument";
 import { InvoiceRegisterRecord } from "./InvoiceRegisterRecord";
 import { isMixedPieceInvoice } from "@/lib/threadflo/sales-issued-display";
 import { IssuedInvoiceRecord, InvoiceCollectionFooter } from "./IssuedInvoiceRecord";
@@ -590,6 +592,49 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     update(v=>{const index=v.document.lines.findIndex(l=>l.id===original.id);if(index<0)return;v.document.lines[index]=resolved;if(resolved.pieceSerialized&&number(original.qty)>1){const rest:VoucherLine={...original,id:crypto.randomUUID(),qty:number(original.qty)-1};delete rest.stockId;delete rest.stockBarcode;delete rest.stockRevision;delete rest.pieceColour;delete rest.pieceSerialized;v.document.lines.splice(index+1,0,rest);}});
     setPieceLineId(null);setScannedPiece(undefined);
   }
+  async function findSalesLabel(value: string): Promise<SalesLabelMatch | null> {
+    const params = new URLSearchParams({ entity: String(visit.document.h.company_entity_id), location: loc, barcode: value });
+    const response = await fetch("/api/sales/pieces?" + params, { cache: "no-store" });
+    const body = await response.json();
+    if (!response.ok) throw Error(body.error || "Could not verify scanned piece.");
+    if (body.pieces?.length > 1) throw Error("Several stock records share this label. Choose the exact piece.");
+    if (body.pieces?.length === 1 && body.pieces[0].serialized) {
+      const piece = body.pieces[0] as RetailPiece & { productId: string };
+      if (visit.document.lines.some(line => line.stockId === piece.id || line.stockBarcode === piece.barcode))
+        throw Error("This piece is already in the cart.");
+      const [item] = await catalogueData.lookup({ ids: [piece.productId] });
+      return item ? { value, item, piece } : null;
+    }
+    const matches = await catalogueData.lookup({ code: value });
+    if (matches.length > 1) throw Error("This label is ambiguous. Choose the exact design and piece.");
+    return matches.length ? { value, item: matches[0] } : null;
+  }
+  function addScannedLabel({ item, piece }: SalesLabelMatch) {
+    if (readOnly || !state.ready) throw Error("Open the active visit before adding a piece.");
+    if (!piece) {
+      if (pieceScanIntent.current) throw Error("Scan the permanent barcode for the selected cart item.");
+      const added = add(item);
+      if (added || new Set((item.variants || []).map(row => JSON.stringify([row.colour, row.size]))).size > 1)
+        setScan(false);
+      return Boolean(added);
+    }
+    const target = pieceScanIntent.current;
+    const intent = target ? visit.document.lines.find(line => line.id === target)
+      : visit.document.lines.find(line => line.pid === piece.productId && !line.stockId && !line.sourceSalesOrderId && !line.service && !line.reference);
+    if (target && intent?.pid !== piece.productId) throw Error("Choose a piece for the selected cart item.");
+    const line = intent || catalogueLine(item);
+    if (piece.colour) {
+      const resolved = stagePiece(line, piece, visit.document.lines.filter(row => row.id !== line.id));
+      if (intent) resolvePiece(resolved, intent.id);
+      else update(v => { addSaleLine(v, resolved); retailVisitEvent(v, "cart_added", piece.productId); });
+    } else {
+      if (!intent) update(v => { v.document.lines.push(line); retailVisitEvent(v, "cart_added", piece.productId); });
+      setScannedPiece(piece);
+      setPieceLineId(line.id);
+      setScan(false);
+    }
+    return true;
+  }
   async function action(kind: string, payload: Record<string, unknown> = {}) {
     if (await state.command(kind, payload)) {
       if(kind==='confirm'||kind==='exchange'){setCheckoutOpen(false);setCartOpen(false);router.replace(`/sales?visit=${visit.id}&issued=1`);}
@@ -708,6 +753,12 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     onInvoice={()=>{setSheet(null);setInvoicePanel({id:visit.id,view:'invoice'});}}
     onHistory={()=>{setSheet(null);setInvoicePanel({id:visit.id,view:'history'});}}
     onConfirm={payload=>state.command('payment',payload)} onReconcile={state.reconcile} onRetry={state.retry}/>;
+  if (issued && record && issuedOrderSource.data && params.get("fromOrder") === issuedOrderSource.orderId &&
+      !sheet && !state.uncertain && !state.error && !params.get("context")) {
+    const values = orderInvoiceDocumentValues(record, issuedOrderSource.data);
+    if (values) return <OrderInvoiceDocument key={record.id} record={record} values={values}
+      onBack={() => router.push(`/sales/orders/fulfilment?id=${issuedOrderSource.orderId}&entity=${issuedOrderSource.entity}&view=progress`)} />;
+  }
   const mixedAccountRecord = accountReturn && issued && record && isMixedPieceInvoice(record) &&
     !params.get("context") && !params.get("view") && !params.get("receipt") && !sheet && !invoiceDetails && !invoiceHistory &&
     !state.uncertain && !state.error;
@@ -781,7 +832,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
               }}
               customerControl={<>{customerControl}{!issued&&state.ready&&visit.document.h.party?<CustomerAccountPeek key={`${scope}:${visit.document.h.party}`} entity={String(visit.document.h.company_entity_id)} customer={String(visit.document.h.party)} disabled={state.busy||state.uncertain||guardBusy} onOpen={()=>void (async()=>{if(await state.resumeLater())router.push(`/more/customers/${visit.document.h.party}/account?${new URLSearchParams({entity:String(visit.document.h.company_entity_id),sale:visit.id,entry:visit.document.lines.length?'sale':'empty-sale'})}`);})()}/>:null}</>}
               filters={() => setSheet("filters")}
-              scan={()=>setScan(true)}
+              scan={()=>{pieceScanIntent.current=null;setScan(true);}}
               request={() => {
                 setRequest(
                   [
@@ -1810,7 +1861,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       )}
       {sheet==='product'&&product?<SalesProductDetails key={product.product.id} item={product} variants={variantItems} location={loc} locationName={workspace.data?.locations.find(l=>l.id===loc)?.name||''} visit={visit} busy={state.busy} canReviewPrice={canOverride} loading={variantLoading} error={variantError} retry={()=>setVariantAttempt(n=>n+1)} photo={productProfiles[0]?.photoUrl} close={close} use={candidate=>{const choice=catalogueLine(candidate),selected=visit.document.lines.some(l=>!l.service&&!l.reference&&sameSaleVariant(l,choice));return selected||Boolean(add(candidate));}}/>:null}
       {pieceLineId&&visit.document.lines.find(l=>l.id===pieceLineId)?<PiecePicker key={pieceLineId} line={visit.document.lines.find(l=>l.id===pieceLineId)!} entity={String(visit.document.h.company_entity_id)} location={loc} existing={visit.document.lines} initialPiece={scannedPiece} onSelect={resolvePiece} onScan={()=>{pieceScanIntent.current=pieceLineId;setPieceLineId(null);setScannedPiece(undefined);setScan(true);}} onClose={()=>{setPieceLineId(null);setScannedPiece(undefined);}}/>:null}
-      {scan ? (
+      {scan && !pieceScanIntent.current ? (
+        <SalesPieceScanner key={visit.id + ":" + loc} find={findSalesLabel} add={addScannedLabel} close={() => setScan(false)} />
+      ) : scan ? (
         <ProductCodeScannerDialog
           open
           keepScanning
@@ -1824,22 +1877,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
               const resolved=stagePiece(original,source.pieces[0],visit.document.lines.filter(l=>l.id!==original.id));
               resolvePiece(resolved,original.id);pieceScanIntent.current=null;setScan(false);return true;
             }
-            const q=new URLSearchParams({entity:String(visit.document.h.company_entity_id),location:loc,barcode:value});
-            const result=await fetch(`/api/sales/pieces?${q}`,{cache:'no-store'}),body=await result.json();
-            if(!result.ok)throw Error(body.error||'Could not verify scanned piece.');
-            if(body.pieces?.length===1&&body.pieces[0].serialized){
-              const piece=body.pieces[0] as RetailPiece&{productId:string};
-              if(visit.document.lines.some(l=>l.stockBarcode===piece.barcode))throw Error('This piece is already in the cart.');
-              const [item]=await catalogueData.lookup({ids:[piece.productId]});if(!item)return false;
-              const intent=visit.document.lines.find(l=>l.pid===piece.productId&&!l.stockId),line=intent||catalogueLine(item);
-              if(piece.colour){const resolved=stagePiece(line,piece,visit.document.lines.filter(l=>l.id!==line.id));if(intent)resolvePiece(resolved,intent.id);else update(v=>{addSaleLine(v,resolved);retailVisitEvent(v,'cart_added',piece.productId);});}
-              else{if(!intent)update(v=>{v.document.lines.push(line);retailVisitEvent(v,'cart_added',piece.productId);});setScannedPiece(piece);setPieceLineId(line.id);setScan(false);}
-              return true;
-            }
-            const matches=await catalogueData.lookup({code:value});
-            if(matches.length>1)throw Error('This label is ambiguous. Choose the exact design and piece.');
-            if(!matches.length)return false;
-            const added=add(matches[0]);if(added)setScan(false);return Boolean(added);
+            const match = await findSalesLabel(value);
+            return match ? addScannedLabel(match) : false;
           }}
           onResolved={(result) => {
             void catalogueData.lookup({ ids: [result.id] })

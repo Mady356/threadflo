@@ -178,7 +178,7 @@ export function OrderInvoiceProgress({
                   <Link
                     key={invoice.id}
                     className="sales-v2-order-invoice-event"
-                    href={`/sales?visit=${invoice.id}`}
+                    href={`/sales?visit=${invoice.id}&fromOrder=${id}`}
                   >
                     <div>
                       <strong>

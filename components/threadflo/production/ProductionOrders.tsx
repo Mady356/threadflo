@@ -885,6 +885,7 @@ export function ProductionOrders({
           key={`${user}:${entity}:${draft.id}`}
           entity={entity}
           orderId={draft.id}
+          salesSummary={params.get("salesSummary") || undefined}
           user={user}
           onIssue={order => {
             onIssue(order);

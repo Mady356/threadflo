@@ -125,6 +125,7 @@ export function ProductionOrderAmendments({
   onBack,
   onSaved,
   onIssue,
+  salesSummary,
   initialView = "overview",
 }: {
   entity: string;
@@ -134,8 +135,10 @@ export function ProductionOrderAmendments({
   onBack: () => void;
   onSaved?: () => void;
   onIssue?: (order: AmendmentContext["order"]) => void;
+  salesSummary?: string;
   initialView?: "overview" | "edit";
 }) {
+  const [fullPlan, setFullPlan] = useState(false);
   const [context, setContext] = useState<AmendmentContext | null>(null),
     [view, setView] = useState<View>(initialView),
     [loading, setLoading] = useState(true),
@@ -575,6 +578,35 @@ export function ProductionOrderAmendments({
             .filter(Boolean)
             .join(" · ")
         : `${requestJob?.reference || job?.reference || "Choose issued work"} · ${view === "pending" ? "pending confirmation" : view === "recorded" && request?.response?.accepted ? `amendment ${request.revision}` : requestJob?.workerName || job?.workerName || ""}`;
+  const allocation = context?.order.sourceAllocations?.[0];
+  const summaryItem = context?.order.items[0];
+  const singleIssue = context?.issues.length === 1 ? context.issues[0] : undefined;
+  if (activeRecord && context && singleIssue && allocation && summaryItem &&
+      salesSummary === allocation.orderId && context.order.sourceAllocations?.length === 1 &&
+      context.order.items.length === 1 && summaryItem.unit === "pcs" &&
+      !fullPlan && ready && !loading && !error && !pending && !quarantined && !context.requests.length) {
+    return (
+      <ProductionTask title="Production Order" context={headerContext} node="2960:32952"
+        className="checkout-native-task" onBack={onBack}
+        footer={<>
+          <ActionLink variant="primary" href={"/production/job-receive?" + new URLSearchParams({entity, job: singleIssue.id})}>
+            View Job Receive
+          </ActionLink>
+          <Button onClick={onBack}>Done</Button>
+        </>}>
+        <p className="demand-confirmed-status">Planned · {summaryItem.quantity} custom {summaryItem.quantity === 1 ? "piece" : "pieces"}</p>
+        <DirectoryRecord name={summaryItem.description} detail={summaryItem.instructions.sourceSnapshot?.code ? "Reference " + summaryItem.instructions.sourceSnapshot.code : context.order.name}
+          value={summaryItem.quantity + " " + summaryItem.unit} label={"View full Production Order for " + summaryItem.description} onClick={() => setFullPlan(true)}/>
+        <DirectoryRecord name="Job Issue" detail={[singleIssue.reference, singleIssue.workerName].filter(Boolean).join(" · ")}
+          href={"/production?" + new URLSearchParams({entity, job: singleIssue.id})}/>
+        <p className="source-mixed-note">Record actual output through Job Receive.</p>
+        {context.items.some(row => row.ambiguous) && <details className="demand-confirmed-detail">
+          <summary>Issued quantity details</summary>
+          <p>The issue contains material. Finished piece quantities become known at Job Receive.</p>
+        </details>}
+      </ProductionTask>
+    );
+  }
   return (
     <ProductionTask
       title={

@@ -298,6 +298,13 @@ async function main() {
       );
       console.log("Captured " + node + " " + name);
     }
+    if (process.argv[4] === "scan") {
+      await require("./v3-sales-piece-scanner.cjs").verify({
+        base, page, capture, db, context, purchaseId, branch, location,
+      });
+      assert.deepEqual(errors, []);
+      return;
+    }
     async function directory(node, title, count) {
       await go("/more/products");
       await expect(rows).toHaveCount(count);

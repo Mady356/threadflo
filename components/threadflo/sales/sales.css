@@ -770,3 +770,25 @@
 .sv-occasion legend{margin-bottom:10px;color:var(--tf-muted);font-size:14px}
 .sv-occasion button{min-height:44px;padding:8px 14px;border:1px solid var(--tf-border);border-radius:999px;background:white;color:var(--tf-ink);font:inherit}
 .sv-occasion button[aria-pressed=true]{background:var(--tf-surface);border-color:var(--tf-primary-dark);color:var(--tf-primary-dark)}
+
+.tf-app .sales-piece-scanner > .production-task-content {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 4px var(--tf-gutter) 20px; border-radius: 0;
+  background: var(--tf-background);
+}
+.sales-scanner-card {
+  display: grid; gap: 10px; padding: 16px; border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-card); background: var(--tf-card);
+}
+.tf-app .sales-scanner-card h2 { margin: 0; font: 500 13px/18px var(--tf-font); }
+.sales-scanner-card > div:has(video) { overflow: hidden; border-radius: 10px; }
+.sales-scanner-card > div:has(> svg) {
+  min-height: 0; align-items: start; padding: 0; gap: 8px; text-align: left; color: var(--tf-muted);
+}
+.sales-scanner-card > div:has(> svg) p { font: var(--tf-type-support); }
+.sales-scanner-card > small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.sales-scanner-card > .sales-scanner-camera-start { justify-self: start; }
+.sales-scanner-notice { margin: 0; background: var(--tf-primary-soft); border-radius: 12px; padding: 14px; font: 400 12px/17px var(--tf-font); }
+.sales-scanner-card .tf-editable-field { min-height: 60px; border-radius: 10px; }
+.sales-scanner-back { min-height: 44px; align-self: start; text-align: left; font: 500 13px/18px var(--tf-font); }
+.tf-app .sales-piece-scanner .production-task-dock { padding: 12px 16px; }

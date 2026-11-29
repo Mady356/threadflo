@@ -849,3 +849,8 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app .so-mixed-source .so-footer > .tf-button { height: 48px; min-height: 48px; border-radius: 14px; }
 .tf-app .source-mixed-picker > .source-order-footer > .tf-button { border-radius: 14px; }
 .tf-app .demand-order-plan .demand-planning-dock > .tf-button { min-height: 48px; height: 48px; border-radius: 14px; }
+
+/* Retained Sales scanner, approved template 2956:28109. */
+.tf-app .sales-scanner-card > .tf-button { border-radius: 16px; }
+.tf-app .sales-scanner-card > .sales-scanner-camera-start,
+.tf-app .sales-piece-scanner .production-task-dock .tf-button { height: 44px; min-height: 44px; }

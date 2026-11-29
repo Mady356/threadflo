@@ -1542,5 +1542,41 @@
     "scope": "Seven signed-in real location and movement states",
     "result": "PASS",
     "detail": "Compared two 390 px native form boards to their rendered application screens. Checked label and value fonts and spacing, confirmed one new location, reloaded the edited location, and confirmed the inventory quantity and movement count."
+  },
+  {
+    "suite": "Permanent piece scan",
+    "scope": "Authenticated local Supabase at 390 × 844",
+    "result": "PASS",
+    "detail": "Clearing a changed match, cancelling and rejecting duplicates were exercised. One stock ID remained in the reloaded cart and four purchased inventory rows were preserved."
+  },
+  {
+    "suite": "Revision after material issue",
+    "scope": "Authenticated local Supabase at 390 × 844",
+    "result": "PASS",
+    "detail": "Opened the original issue, returned to the editor, saved the requested sleeve change and verified the initial instructions, stock movements, original slip and receipt count."
+  },
+  {
+    "suite": "First partial order invoice",
+    "scope": "Authenticated local Supabase at 390 × 844",
+    "result": "PASS",
+    "detail": "Posted three original ready-made pieces for ₹2,730, applied ₹2,000 from a ₹3,000 advance and received ₹730 by UPI. Replaying the original command retained one invoice. Two custom pieces and ₹1,000 in advance remained."
+  },
+  {
+    "suite": "Sales order, exact-piece conflict and linked-invoice browser regressions",
+    "scope": "Three sequential Chromium suites with fixture HTTP",
+    "result": "PASS",
+    "detail": "Order suite captured 33 states including named customer, Make and Source, original JI and instruction versions, cancellation, and the two white register states. The conflict suite retained the original SO and piece identity. Invoice-history suite captured nine states including pagination and retry. Design fidelity and operations security suites passed separately."
+  },
+  {
+    "suite": "Linked order planning, Job Receive and both invoices",
+    "scope": "Authenticated local PostgreSQL and Supabase, mobile Chromium",
+    "result": "PASS",
+    "detail": "One custom allocation created one Job Issue. Its receipt created two permanent pieces held for that order line. The second issued invoice consumed those pieces and the last ₹1,000 advance. Replaying confirmation retained exactly two invoices, ₹2,730 and ₹8,000, with physical handover still pending."
+  },
+  {
+    "suite": "Cancellation after partial delivery and material issue",
+    "scope": "Authenticated local PostgreSQL and Supabase, mobile Chromium",
+    "result": "PASS",
+    "detail": "Confirmed three invoiced pieces remained, the exact two outstanding pieces were cancelled, and the ₹1,000 unapplied advance was preserved. The original active Job Issue, slip, receipt count and stock movement count were unchanged."
   }
 ]

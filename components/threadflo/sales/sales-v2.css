@@ -3368,3 +3368,22 @@
 .so-mixed-quote { min-height: 45px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--tf-border); font: 400 13px/20px var(--tf-font); }
 .tf-app .so-mixed-source .so-footer { min-height: 0; border: 0; margin: 0; gap: 8px; padding: 12px 20px max(12px,env(safe-area-inset-bottom)); }
 .tf-app .so-mixed-source .so-footer > strong { font: var(--tf-type-item); }
+
+.order-invoice-document .invoice-receipt-body h2,
+.order-invoice-document .invoice-receipt-body .invoice-receipt-total {
+  font: 500 14px/normal var(--tf-font);
+}
+.tf-app.tf-approved .final-sales-orders:not(.sales-v2-service-worklist) {
+  background: var(--tf-card);
+}
+.cancel-outstanding-order .cancel-selection-mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--tf-border);
+  border-radius: 50%;
+}
+.cancel-outstanding-order [aria-pressed="true"] .cancel-selection-mark {
+  border-color: var(--tf-primary);
+  background: var(--tf-primary);
+}

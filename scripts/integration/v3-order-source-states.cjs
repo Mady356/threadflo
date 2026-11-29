@@ -191,13 +191,7 @@ async function main() {
       captures.push({
         node,
         file,
-        route:
-          new URL(page.url()).pathname +
-          (node === "2957:28234" || node === "2957:28163"
-            ? "?new=1"
-            : fulfilment === "Source"
-              ? "?view=source"
-              : ""),
+        route: page.url().slice(base.length),
       });
       await fs.writeFile(
         path.join(output, "captures.json"),
@@ -308,7 +302,7 @@ async function main() {
       ).toBeVisible();
       const allocations = (
         await db.query(
-          "select sales_order_line_id,quantity,source_snapshot from production_plan_allocations where sales_order_id=$1",
+          "select production_order_id,sales_order_line_id,quantity,source_snapshot from production_plan_allocations where sales_order_id=$1",
           [orderId],
         )
       ).rows;
@@ -327,9 +321,15 @@ async function main() {
         ).rows[0].n,
         0,
       );
+      if (process.argv[5] === "wip") {
+        await require("./v3-sales-work-revision.cjs").verify({
+          base, page, context, db, group, branch, location, orderId, sourceLine,
+          planId: allocations[0].production_order_id, capture,
+        });
+      }
       assert.deepEqual(errors, []);
       console.log(
-        "PASS three signed-in made-to-order states, original reference photo, edited and recovered draft, one linked custom piece and zero inventory.",
+        "PASS three signed-in made-to-order states, original reference photo, edited and recovered draft, one linked custom piece and no inventory movement at planning.",
       );
       return;
     }

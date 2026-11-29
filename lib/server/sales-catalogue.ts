@@ -304,6 +304,7 @@ async function describe(
         name: p.title,
         code: businessDisplayCode(
           p.business_product_code,
+          p.metadata?.business_product_code,
           master?.business_item_code,
           p.internal_code,
           p.sku,
@@ -483,6 +484,7 @@ export async function salesCatalogueLookup(
           [
             p.id,
             p.business_product_code,
+            p.metadata?.business_product_code,
             p.barcode_value,
             p.barcode,
             p.sku,

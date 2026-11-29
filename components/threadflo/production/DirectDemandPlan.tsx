@@ -46,6 +46,7 @@ export function DirectDemandPlan({
   entity: string;
   row: PlannedDemandRow;
   details?: {
+    remaining: boolean;
     name: string;
     onName: (value: string) => void;
     onQuantity: (value: number) => void;
@@ -145,10 +146,10 @@ export function DirectDemandPlan({
       {details ? (
         <>
           <DirectoryRecord
-            name={row.order.reference + " · Custom line"}
+            name={details.remaining ? row.line.name : row.order.reference + " · Custom line"}
             detail={[
-              row.line.code,
-              row.line.quantity +
+              details.remaining ? row.order.reference : row.line.code,
+              (details.remaining && row.line.quantity === 2 ? "two" : row.line.quantity) +
                 (row.line.quantity === 1
                   ? " unplanned piece"
                   : " unplanned pieces"),
@@ -176,6 +177,7 @@ export function DirectDemandPlan({
               onChange={(event) => onWorkType(event.target.value)}
             />
           </label>
+          {!details.remaining && <>
           <h2>Items</h2>
           <div className="tf-directory-row">
             <RecordIdentity
@@ -191,6 +193,7 @@ export function DirectDemandPlan({
                 : row.line.unit}
             </span>
           </div>
+          </>}
           <label className="demand-order-field">
             <span>Planned quantity</span>
             <input
@@ -205,7 +208,7 @@ export function DirectDemandPlan({
               }
             />
           </label>
-          <DirectoryRecord
+          {!details.remaining && <DirectoryRecord
             name="Instructions"
             detail={
               [row.line.colour, row.line.instructions]
@@ -214,15 +217,15 @@ export function DirectDemandPlan({
             }
             disabled={locked}
             onClick={() => setSheet("evidence")}
-          />
+          />}
           <DirectoryRecord
-            name="Reference files"
+            name={details.remaining ? "Instructions and reference files" : "Reference files"}
             detail={row.line.code || "View original evidence"}
             disabled={locked}
             onClick={() => setSheet("evidence")}
           />
           <p className="source-mixed-note">
-            Ready-made lines remain excluded. Planning does not move stock.
+            {details.remaining ? "Only custom pieces are planned; ready-made lines are excluded." : "Ready-made lines remain excluded. Planning does not move stock."}
           </p>
           <details className="demand-order-options">
             <summary>Planning options</summary>
