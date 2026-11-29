@@ -10,9 +10,18 @@
 
 Meta refused adding the sandbox account to the portfolio ("You don't have access to this ad account"): sandbox accounts belong to the app, not a portfolio.
 
-## Open issue: business check
+## Seeding result (2026-11-29, approval `meta-seed-2026-11-29`)
 
-`metaAds.validate` refuses an ad account whose `business.id` differs from the connection's declared `business_id`. If the sandbox reports no business, the research connection cannot be validated. The seeder records what Meta reports as `account:business` in `.research-seed/meta-apply.json`. If it is `none`, the owner decides between:
+The owner accepted the sandbox ToS and issued the seeding token from the sandbox row's "Get access token" action. That token also carries page permissions; it was used only for the calls below.
+
+- Sandbox: INR, Asia/Kolkata, account_status 1, amount_spent 0 before and after.
+- Campaigns (PAUSED): `120330000260610401` TTT Diwali Sarees (TEST), OUTCOME_SALES; `120330000260613501` TTT Kurta Retargeting (TEST), OUTCOME_TRAFFIC.
+- Ad sets (PAUSED, REACH, ₹200/day, no destination): `120330000260611101`, `120330000260613901`. Ads: 0.
+- LINK_CLICKS and WEBSITE destination were rejected for Sales without a pixel; goals were probed with `execution_options=["validate_only"]`.
+
+## Open issue: business check (blocks the research connection)
+
+Meta returns `(#100) Requires business_management permission to access the field` for the account's `business` field. `metaAds.validate` requests `business` in `ACCOUNT_FIELDS` and then requires `business.id` to equal the declared `business_id`, while forbidding `business_management`. An `ads_read`-only token therefore cannot pass validation on this sandbox, and Meta would not add the sandbox to the portfolio. The owner decides between:
 
 - **(a)** a reviewed, trial-only exception that accepts an empty business for exactly `act_1549531426935220` (not implemented; needs owner approval of the exact wording); or
 - **(b)** stopping Meta at seeding and waiting for a real ad account owned by the portfolio.
