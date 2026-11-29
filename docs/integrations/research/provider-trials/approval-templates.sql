@@ -49,3 +49,10 @@ insert into research.trial_provider_approvals (deployment_id,environment_id,buil
 values (:'deployment_id',:'env_id',:'image_digest',:'tenant_id','zoho.books.com',:'approval_ref',:'zoho_adapter_version',
   :'organization_id','https://www.zohoapis.com','https://accounts.zoho.com','{invoices}',:'seed_day'::date,:'seed_day'::date,
   now()+interval '30 minutes',now()+interval '1 day');
+
+-- Meta app sandbox (only after the owner approves META-SBX-2026-11-001). The waiver must equal 'meta-sandbox:' || account.
+insert into research.trial_provider_approvals (deployment_id,environment_id,build_digest,tenant_id,provider,approval_reference,adapter_version,
+  external_account_id,provider_origin,datasets,collection_start,collection_end,enroll_until,expires_at,business_check_exception)
+values (:'deployment_id',:'env_id',:'image_digest',:'tenant_id','meta.ads',:'approval_ref','0.1.0',
+  'act_1549531426935220','https://graph.facebook.com','{ad_account,campaigns,insights_account_daily}',
+  :'seed_day'::date,:'seed_day'::date,now()+interval '30 minutes',now()+interval '1 day','meta-sandbox:act_1549531426935220');

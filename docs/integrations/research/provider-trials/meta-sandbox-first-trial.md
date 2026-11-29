@@ -23,10 +23,26 @@ The owner accepted the sandbox ToS and issued the seeding token from the sandbox
 
 Meta returns `(#100) Requires business_management permission to access the field` for the account's `business` field. `metaAds.validate` requests `business` in `ACCOUNT_FIELDS` and then requires `business.id` to equal the declared `business_id`, while forbidding `business_management`. An `ads_read`-only token therefore cannot pass validation on this sandbox, and Meta would not add the sandbox to the portfolio. The owner decides between:
 
-- **(a)** a reviewed, trial-only exception that accepts an empty business for exactly `act_1549531426935220` (not implemented; needs owner approval of the exact wording); or
+- **(a)** the sandbox business waiver below (owner chose to draft it on 2026-11-29); or
 - **(b)** stopping Meta at seeding and waiting for a real ad account owned by the portfolio.
 
-The gate is not changed without that decision.
+## Draft exception META-SBX-2026-11-001 (implemented, not approved)
+
+Code: migration `016_meta_sandbox_business_exception.sql`, `lib/research/adapters/meta-ads.ts` (`sandboxWaived`), the connect check in `lib/research/operations.ts`. Tests: P13 and D06 in `provider-trial-authority-tests.mts` (19/19); Meta adapter acceptance 27/27.
+
+What it changes, only when an owner-only trial approval row carries `business_check_exception = 'meta-sandbox:act_1549531426935220'`:
+
+1. The adapter does not request the `business` and `owner` account fields, and skips the business-portfolio match.
+2. Instead it requires `amount_spent` = `0` (a sandbox never delivers), and records `business_check: waived:meta-sandbox:act_…` in the connection metadata.
+
+What it does not change:
+
+- The token must still carry `ads_read` and nothing outside `ads_read`/`public_profile`; `ads_management`, `business_management` and page permissions are still refused at validation and at binding.
+- The account must still equal the approved `external_account_id`; the waiver value must name that same account (database check), exists only for `meta.ads`, and cannot be edited after insertion.
+- A connection presenting the waiver is refused unless the active trial approval names exactly the same waiver; outside a trial approval it is refused.
+- Endpoint allowlists, the trial request rule, egress pinning, windows and revocation are unchanged.
+
+Approval sentence for the owner, if accepted: *"I approve META-SBX-2026-11-001: for trial approvals of meta.ads on act_1549531426935220 only, waive the business-portfolio match and the business/owner field reads, requiring zero spend instead. Valid until the Meta first trial is revoked."*
 
 ## Seeding (after owner approval)
 

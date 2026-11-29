@@ -88,6 +88,8 @@ export interface TrialPolicy {
   connection_id: string | null;
   /** Owner-approved reference for a provider whose credential cannot be proven read-only. */
   broad_exception: string | null;
+  /** Owner-approved Meta sandbox waiver of the business-portfolio match: exactly "meta-sandbox:<account>". */
+  business_exception: string | null;
 }
 
 export function assertTrialAccount(policy: TrialPolicy | null | undefined, account: string, connection?: string) {

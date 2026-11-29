@@ -243,6 +243,9 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
         assertTrialAccount(policy, identity.externalAccountId);
         if (policy?.broad_exception && creds.write_access_exception_reference !== policy.broad_exception)
           throw new AccessDenied("The credential exception reference differs from the trial approval");
+        // The Meta sandbox business waiver is honoured only when the owner's trial approval names it exactly.
+        if ((creds.business_check_exception || null) !== (policy?.business_exception ?? null))
+          throw new AccessDenied("The business-check exception differs from the trial approval");
         if (reportPartition) {
           if (identity.externalAccountId !== reportPartition.accountId) throw new AccessDenied("Provider identity differs from the prepared report account");
           await lockReportAccount(tx, op.tenant_id, op.provider, reportPartition.accountId);

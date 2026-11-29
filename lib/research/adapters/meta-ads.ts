@@ -201,6 +201,11 @@ export const META_DATASETS: DatasetDescriptor[] = [
   ...META_REPORTS.map(reportDataset),
 ];
 
+/** Fields Meta returns only to business_management tokens; never requested under the sandbox waiver. */
+const BUSINESS_FIELDS = ["business", "owner"];
+/** The owner-approved sandbox waiver for exactly this account (checked against the trial approval at connect). */
+export const sandboxWaived = (ctx: AdapterContext, act: string) => ctx.credentials.business_check_exception === `meta-sandbox:${act}`;
+const accountFields = (ctx: AdapterContext, act: string) => (sandboxWaived(ctx, act) ? ACCOUNT_FIELDS.filter((f) => !BUSINESS_FIELDS.includes(f)) : ACCOUNT_FIELDS).join(",");
 const ACCOUNT_FIELDS = ["id", "account_id", "name", "account_status", "disable_reason", "currency", "timezone_name", "timezone_offset_hours_utc", "business", "owner", "amount_spent", "spend_cap", "balance", "is_prepay_account", "funding_source_details", "created_time", "attribution_spec"];
 
 function dateOnly(value: string, label: string) {
@@ -320,7 +325,7 @@ export const metaAds: ResearchAdapter = {
     id: "meta.ads", displayName: "Meta Ads (Marketing API, read only)", adapterVersion: "0.1.0", contractVersion: RESEARCH_CONTRACT_VERSION, synthetic: false, kind: "api",
     auth: {
       method: "token", requiredPermissions: ["ads_read"], forbiddenPermissions: META_FORBIDDEN_PERMISSIONS, readOnlyCredentials: "unknown",
-      credentialFields: ["access_token", "ad_account_id", "business_id"],
+      credentialFields: ["access_token", "ad_account_id", "business_id", "business_check_exception"],
       notes: "A business-integration system-user token issued through Facebook Login for Business with ads_read only, assigned the ad account's analyst (view performance) task. One connection per ad account; business_id is checked against the account's owning business. ads_read is not assumed intrinsically unable to write: endpoint allowlists are the enforcement boundary.",
     },
     endpoints: [
@@ -370,13 +375,17 @@ export const metaAds: ResearchAdapter = {
     if (granted.some((p) => META_FORBIDDEN_PERMISSIONS.includes(p))) throw new ResearchError("Token grants write-capable or private-data permissions", "write_permission_refused", 403);
     if (unexpected.length) throw new ResearchError("Token carries permissions outside the research allowlist", "write_permission_refused", 403);
     if (!granted.includes("ads_read")) throw new AuthorizationRequired("Token lacks ads_read");
-    const a = await get(ctx, `/${act}`, { fields: ACCOUNT_FIELDS.join(",") });
+    const waived = sandboxWaived(ctx, act);
+    const a = await get(ctx, `/${act}`, { fields: accountFields(ctx, act) });
     if (text(a.id) !== act || text(a.account_id) !== act.slice(4)) throw new InvalidProviderResponse("Meta returned a different ad account");
     const business = isPlainObject(a.business) ? text(a.business.id) : "";
-    if (!ctx.credentials.business_id || business !== ctx.credentials.business_id) throw new ResearchError("The ad account does not belong to the declared business portfolio", "business_mismatch", 409);
+    if (waived) {
+      // A sandbox never delivers; any recorded spend means this is not the approved sandbox account.
+      if (text(a.amount_spent) !== "0") throw new ResearchError("The sandbox business waiver applies only to an ad account with no spend", "business_mismatch", 409);
+    } else if (!ctx.credentials.business_id || business !== ctx.credentials.business_id) throw new ResearchError("The ad account does not belong to the declared business portfolio", "business_mismatch", 409);
     return {
       externalAccountId: act, displayName: `${text(a.name)} (${act})`, grantedPermissions: granted,
-      metadata: { business_id: business, business_name: isPlainObject(a.business) ? text(a.business.name) : "", currency: text(a.currency), timezone_name: text(a.timezone_name), account_status: text(a.account_status), api_version: META_API_VERSION },
+      metadata: { business_id: business, business_name: isPlainObject(a.business) ? text(a.business.name) : "", ...(waived ? { business_check: `waived:${ctx.credentials.business_check_exception}` } : {}), currency: text(a.currency), timezone_name: text(a.timezone_name), account_status: text(a.account_status), api_version: META_API_VERSION },
     };
   },
 
@@ -397,7 +406,7 @@ export const metaAds: ResearchAdapter = {
     const report = META_REPORTS.find((r) => r.key === req.dataset);
     if (report) return fetchReport(ctx, report, req, cursor);
     if (req.dataset === "ad_account") {
-      const a = await get(ctx, `/${act}`, { fields: ACCOUNT_FIELDS.join(",") });
+      const a = await get(ctx, `/${act}`, { fields: accountFields(ctx, act) });
       if (text(a.id) !== act || text(a.account_id) !== act.slice(4)) throw new InvalidProviderResponse("Account response is outside the connected account");
       return { records: [{ objectType: "ad_account", externalId: act, payload: a, completeness: "detail", sourceCreatedAt: typeof a.created_time === "string" ? a.created_time : undefined, state: text(a.account_status) === "101" ? "cancelled" : "present" }], nextCursor: null, apiVersion: META_API_VERSION };
     }

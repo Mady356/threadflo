@@ -214,6 +214,35 @@ const day = { since: "2026-11-20", until: "2026-11-21" };
   pass("P12 Explorer shows 'Complete collection authorization' only for an active identity-only Zoho connection");
 }
 
+// ---------- P13 Meta sandbox business waiver: exact account only, never reads business fields, requires zero spend ----------
+{
+  const { metaAds } = await import("../../lib/research/adapters/meta-ads");
+  const act = "act_1549531426935220";
+  const seen: string[] = [];
+  const http = (spent: string) => (async (req: { url: string }) => {
+    const u = new URL(req.url); seen.push(u.searchParams.get("fields") ?? "");
+    const body = u.pathname.endsWith("/me/permissions") ? { data: [{ permission: "ads_read", status: "granted" }, { permission: "public_profile", status: "granted" }] }
+      : (u.searchParams.get("fields") ?? "").split(",").some((f) => f === "business" || f === "owner")
+        ? { error: { message: "(#100) Requires business_management permission to access the field.", type: "OAuthException", code: 100 } }
+        : { id: act, account_id: act.slice(4), name: "Threadflo Test Textiles Sandbox", currency: "INR", timezone_name: "Asia/Kolkata", account_status: 1, amount_spent: spent };
+    const text = JSON.stringify(body);
+    return { status: "error" in body ? 400 : 200, headers: { "content-type": "application/json" }, bytes: new TextEncoder().encode(text), text };
+  }) as never;
+  const ctx = (creds: Record<string, string>, spent = "0") => ({ connection: { id: "pending", tenantId: "t", externalAccountId: "pending", host: null },
+    credentials: { access_token: "x", ad_account_id: act, business_id: "", ...creds }, http: http(spent) });
+  // Without the waiver the sandbox cannot be validated: Meta refuses the business field to an ads_read token.
+  await assert.rejects(metaAds.validate(ctx({})), /code 100/);
+  const id = await metaAds.validate(ctx({ business_check_exception: `meta-sandbox:${act}` }));
+  assert.equal(id.externalAccountId, act);
+  assert.equal(id.metadata?.business_check, `waived:meta-sandbox:${act}`);
+  assert.ok(!seen.at(-1)!.split(",").includes("business") && !seen.at(-1)!.split(",").includes("owner"));
+  await assert.rejects(metaAds.validate(ctx({ business_check_exception: "meta-sandbox:act_1" })), /code 100/, "waiver for another account is ignored");
+  await assert.rejects(metaAds.validate(ctx({ business_check_exception: `meta-sandbox:${act}` }, "125.50")), /no spend/);
+  const page = await metaAds.fetchPage(ctx({ business_check_exception: `meta-sandbox:${act}` }) as never, { dataset: "ad_account", mode: "full", cursor: null, pageSize: 1 } as never);
+  assert.equal(page.records[0].externalId, act);
+  pass("P13 Meta sandbox waiver applies to the exact account only, omits business/owner fields and requires zero spend");
+}
+
 // ---------- D: owner-only approval store on disposable PostgreSQL 17 ----------
 const cluster = await startCluster("research_provider_trial");
 if (typeof cluster === "string") { console.log(`SKIP D01-D05 ${cluster}`); process.exit(passed === 12 ? 0 : 1); }
@@ -306,6 +335,22 @@ try {
   }
   pass("D04 collector sessions cannot create live intent for any of the five providers");
 
+  // D06 the Meta sandbox business waiver is owner-only, names the exact account, and is immutable
+  // Replace the bound meta approval (revocation is the only way to change scope); D05 then revokes the replacement.
+  await owner.query("update research.trial_provider_approvals set revoked_at=now() where id=$1", [ids["meta.ads"]]);
+  const metaV = getAdapter("meta.ads").manifest.adapterVersion;
+  const waived = (provider: string, account: string, origin: string, exception: string | null) => one(`insert into research.trial_provider_approvals (deployment_id,environment_id,build_digest,tenant_id,provider,approval_reference,adapter_version,
+      external_account_id,provider_origin,datasets,expires_at,enroll_until,collection_start,collection_end,business_check_exception)
+      values ($1,'local-synthetic',$2,$3,$4,$5,$6,$7,$8,'{ad_account,campaigns}',now()+interval '1 hour',now()+interval '10 minutes','2026-11-29','2026-11-29',$9) returning id`,
+      [deploy, digest, tenant, provider, ref, provider === "meta.ads" ? metaV : getAdapter(provider).manifest.adapterVersion, account, origin, exception]);
+  await assert.rejects(waived("meta.ads", "act_1549531426935220", C.metaGraph, "meta-sandbox:act_1"), /violates check constraint/, "waiver must name the approved account");
+  await assert.rejects(waived("shopify.research", "gid://shopify/Shop/7001", "https://threadflo-test-textiles.myshopify.com", "meta-sandbox:act_1549531426935220"), /violates check constraint/, "meta only");
+  const w = (await waived("meta.ads", "act_1549531426935220", C.metaGraph, "meta-sandbox:act_1549531426935220")).id;
+  assert.equal((await assertLiveRecorded(worker, getAdapter("meta.ads").manifest, tenant))?.business_exception, "meta-sandbox:act_1549531426935220");
+  await assert.rejects(owner.query("update research.trial_provider_approvals set business_check_exception=null where id=$1", [w]), /replace the revoked/);
+  ids["meta.ads"] = w;
+  pass("D06 the Meta sandbox business waiver is meta-only, names the exact approved account, reaches the worker policy and cannot be edited");
+
   // D05 revocation and expiry close the policy
   await owner.query("update research.trial_provider_approvals set revoked_at=now() where id=$1", [ids["meta.ads"]]);
   await assert.rejects(assertLiveRecorded(worker, getAdapter("meta.ads").manifest, tenant), /account-specific approval/);
@@ -321,5 +366,5 @@ try {
   await Promise.allSettled([owner, worker, stale].map(db => db.end()));
   await cluster.stop();
 }
-console.log(`${passed}/17 provider trial authority checks passed`);
-if (passed !== 17) process.exit(1);
+console.log(`${passed}/19 provider trial authority checks passed`);
+if (passed !== 19) process.exit(1);
