@@ -43,3 +43,11 @@ The owner created **Threadflo Test Textiles** on Zoho Books **US Student Edition
 | Z8 | After the trial | https://accounts.zoho.com → **Sessions → Connected Apps** (or Security → Connected Apps) → revoke `Threadflo Research (test)`. Delete the Self Client from api-console.zoho.com. |
 
 I run everything else: seeding, the deployment and approval SQL, the collector session through the US-only egress proxy, the one-day collection, the comparison with the manifest, and the wrong-account and expiry checks.
+
+## Progress (29 November 2026)
+
+- Owner confirmed organization `949157003`. Stored in Keychain: research client ID (US), research client secret (US) and the seeding token.
+- **API entitlement confirmed on the account.** `GET /organizations` with the seeding token returned HTTP 200: Threadflo Test Textiles, USD, U.S.A, `version: us`, `plan_name: STUDENT EDITION`, `plan_period: 1 year`. Whether Student Edition's terms allow integration testing is still for the owner to confirm (step V1).
+- **Seeded** at 09:25 UTC with `SEED_APPROVED_ACCOUNT=zoho:com:949157003`: 6 contacts (4 customers, 2 vendors), 9 items, 4 invoices marked sent (no email), 4 customer payments, 1 credit note, all dated **2026-11-29**. Invoice totals in USD match `manifest/expected-results.json` exactly: TTT-1001 2396.00, TTT-1002 3248.10, TTT-1003 2297.00, TTT-1005 5545.00. Provider IDs are in the local apply log `.research-seed/zoho-apply.json`.
+- The first-trial invoice window is therefore **2026-11-29** (one day).
+- **Open:** the stored research client secret is the one that was exposed in the Terminal. Regenerate it in the API Console and re-store it before enrollment (Z7).

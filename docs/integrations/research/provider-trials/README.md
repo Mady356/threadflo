@@ -40,7 +40,7 @@ Existing resources audited: Vercel account `mady356` (six projects, production `
 
 ## 3. Fictional business
 
-`scripts/research/provider-test-data/business.ts` defines Threadflo Test Textiles: 5 products / 10 variants with SKUs and supplier article codes, 2 locations, 4 customers, 2 suppliers, 6 orders (discount, partial refund + credit note, cancellation + full refund, split shipment, failed payment, no-SKU line), tracking references, 2 paused campaigns with UTM tags, and deliberate gaps: a missing supplier article, a duplicate barcode, an accounting SKU without its last hyphen, two customers with the same name, a parcel with no tracking. `expectedResults()` derives the manifest; unsupported scenarios are listed per provider rather than fabricated (for example GST lines without a GSTIN, settlements in Razorpay test mode, Shiprocket scans without a booking, Meta Insights without delivery).
+`scripts/research/provider-test-data/business.ts` defines Threadflo Test Textiles: 5 products / 9 variants with SKUs and supplier article codes, 2 locations, 4 customers, 2 suppliers, 6 orders (discount, partial refund + credit note, cancellation + full refund, split shipment, failed payment, no-SKU line), tracking references, 2 paused campaigns with UTM tags, and deliberate gaps: a missing supplier article, a duplicate barcode, an accounting SKU without its last hyphen, two customers with the same name, a parcel with no tracking. `expectedResults()` derives the manifest; unsupported scenarios are listed per provider rather than fabricated (for example GST lines without a GSTIN, settlements in Razorpay test mode, Shiprocket scans without a booking, Meta Insights without delivery).
 
 ## 4. Setup scripts
 
