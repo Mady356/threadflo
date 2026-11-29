@@ -68,3 +68,33 @@ Nothing below is recorded until the owner approves it in chat. Until then the da
 | Provider calls this admits | Stage 1: token exchange and `GET /organizations`. Stage 2, after the owner binds the organization: token refresh, `GET /organizations` and `GET /books/v3/invoices?organization_id=949157003&date_start=2026-11-29&date_end=2026-11-29`. Nothing else. |
 | Researcher sign-in | Owner's choice (L2). Recommended: the existing production Supabase auth project, signing in with the owner's own Threadflo account. The broker only verifies the sign-in and writes nothing there. |
 - **Correction (owner decision, 29 Nov 2026):** researcher sign-in uses the **staging** Supabase project (`zfxf…`), not production (`heda…`) as the package first said. I had configured staging while calling it production. The local web app now declares `SATVASEEKR_APP_ENV=staging` so the app's environment-binding check accepts it. The broker only verifies sign-ins; nothing is written to that project.
+
+## First actual trial — results (29 November 2026, 09:53–09:57 UTC)
+
+**Outcome: passed, with two adapter findings.** This is the first real provider acceptance in the programme: one provider, one disposable organization, one approved day.
+
+| Check | Result |
+| --- | --- |
+| Release | `fd880f1e`, image `sha256:b0effab9…`, reviewer verification with zero problems before and during the session (`local-verify:sha256:df31e274…`, `…25971a19…`) |
+| Stage 1 (identity) | `oauth_connect` succeeded at 09:53:11. Connection `75322f90…`, org `949157003` "Threadflo Test Textiles", granted `ZohoBooks.settings.READ` only. The owner-approved binding was accepted by the database trigger. |
+| Stage 2 (collection grant) | Same connection, credential epoch 1, granted exactly `ZohoBooks.settings.READ, ZohoBooks.invoices.READ` (consent page listed only these two). |
+| First dataset | Invoices for 2026-11-29: 1 page, **4 records**: INV-000001…4 = TTT-1001 2396.00, TTT-1002 3248.10, TTT-1003 2297.00, TTT-1005 5545.00 USD, all paid. **Matches `expected-results.json` exactly.** |
+| Egress | 8 allowed connections in total, all to `accounts.zoho.com` or `www.zohoapis.com`. None to any other host. No new connection after any refusal. |
+| Out-of-scope dataset (`contacts`) | Refused before any provider call ("dataset … outside the trial approval") |
+| Out-of-window range (2026-11-28..29) | Refused before any provider call ("collection window … outside the trial approval") |
+| Repeat of the same day | Completed, but created 4 new versions (finding 1) |
+| Provider approval revoked | Next collection refused ("no current account-specific approval") with no egress |
+| Emergency stop | Collector and proxy stopped; 0 active approvals, 0 deployments, no live reference; release logins disabled. Evidence retained in the research DB. |
+| Not exercised live | Wrong account (no second organization exists; covered by P10 and the binding trigger); two-collector refresh race; expiry by elapsed time (covered by D05) |
+
+### Findings (need a reviewed adapter release before any merchant use)
+
+1. **Volatile `invoice_url` defeats version deduplication.** Zoho returns a different signed link on every request, so identical invoices produced a second version whose only changed path is `invoice_url`. Fix: exclude volatile signed-URL fields from the version hash, keeping them out of the stored payload or recording them as observation metadata. Fixtures never showed this behaviour.
+2. **`invoice_url` is a sensitive capability URL that is stored and displayed unmasked.** It is a `zohosecurepay.com` payment-portal link to the customer's invoice. Fix: add it (and `invoice_url`-style portal links on other modules) to `sensitivePaths`, or drop it. Here it points only at fictional invoices.
+3. **Explorer has no stage-2 control.** "Reauthorize" appears only when a connection has lost authorization. Stage 2 was started with the identical `oauth_begin` API request from the owner's session. Fix: show "Complete collection authorization" for a bound trial connection that holds only the identity grant.
+4. Local launcher defects found and fixed during the session: a plain-HTTP broker origin (refused by design), Next's origin differing behind a TLS front, and the web tier not receiving the trial settings (which would have requested all READ scopes; nothing was sent). Fixed in commits on PR #52; the collector release was unchanged.
+
+### Owner clean-up (still to do)
+
+- https://accounts.zoho.com → Security → **Connected Apps** (or Sessions → Connected Apps) → revoke **Threadflo Research**.
+- https://api-console.zoho.com → delete the **Threadflo Research** client (its secret was exposed) and the **Self Client** used for seeding.

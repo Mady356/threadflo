@@ -176,5 +176,52 @@
       "status": "PASS",
       "durationMs": 4003
     }
-  ]
+  ],
+  "zohoUsFirstTrial": {
+    "date": "2026-11-29",
+    "provider": "zoho.books.com",
+    "organization": "949157003",
+    "release": "fd880f1eb1e8b93c4ac4eee5b40003d7ba581cb8",
+    "buildDigest": "sha256:b0effab9813c87f642f313a787f587bb636ec6393d01fbd18efb323f8d80e63b",
+    "stage1Granted": [
+      "ZohoBooks.settings.READ"
+    ],
+    "stage2Granted": [
+      "ZohoBooks.settings.READ",
+      "ZohoBooks.invoices.READ"
+    ],
+    "collection": {
+      "window": "2026-11-29",
+      "pages": 1,
+      "records": 4,
+      "matchesManifest": true,
+      "totalsUSD": {
+        "TTT-1001": "2396.00",
+        "TTT-1002": "3248.10",
+        "TTT-1003": "2297.00",
+        "TTT-1005": "5545.00"
+      }
+    },
+    "egressAllowedConnections": 8,
+    "egressHosts": [
+      "accounts.zoho.com",
+      "www.zohoapis.com"
+    ],
+    "refusedBeforeEgress": [
+      "contacts dataset",
+      "window 2026-11-28..29",
+      "after approval revocation"
+    ],
+    "findings": [
+      "invoice_url volatile -> duplicate versions on unchanged invoices",
+      "invoice_url (zohosecurepay payment link) stored unmasked",
+      "no Explorer control for stage-2 reauthorization"
+    ],
+    "shutdown": {
+      "approvalsActive": 0,
+      "deploymentsActive": 0,
+      "liveReference": false,
+      "releaseLoginsDisabled": true
+    }
+  }
 }
