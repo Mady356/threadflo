@@ -115,7 +115,7 @@
   "meta": {
     "campaigns": 2,
     "adsets": 2,
-    "ads": 2,
+    "ads": 0,
     "status": "PAUSED",
     "utmCampaigns": [
       "ttt_diwali_sarees",

@@ -5,6 +5,7 @@
  *   SEED_APPROVAL_REF=... SHOPIFY_SEED_ADMIN_TOKEN=... node --import tsx .../seed.mts apply shopify <shop>.myshopify.com
  *   SEED_APPROVAL_REF=... ZOHO_SEED_ACCESS_TOKEN=...   node --import tsx .../seed.mts apply zoho <dc> <organization_id>
  *   SEED_APPROVAL_REF=... RAZORPAY_TEST_KEY_ID=... RAZORPAY_TEST_KEY_SECRET=... node --import tsx .../seed.mts apply razorpay orders|refunds
+ *   SEED_APPROVAL_REF=... META_SEED_ACCESS_TOKEN=... node --import tsx .../seed.mts apply meta act_<sandbox id>
  *
  * Seeding tokens are write-capable, test-only credentials read from the environment (never argv, never logged), on
  * the named disposable account only. Each apply verifies the target before writing and suppresses every notification.
@@ -293,6 +294,55 @@ export async function seedRazorpay(stage: "orders" | "refunds", opts: { fetch?: 
   return ids;
 }
 
+// ---------------------------------------------------------------- Meta (app sandbox ad account only)
+export const META_SEED_VERSION = "v27.0";
+/** Ad-set daily budget in the account's minor units; sandbox accounts never deliver, so nothing is spent. */
+const META_DAILY_BUDGET: Record<string, string> = { INR: "20000", USD: "500" };
+export async function seedMeta(act: string, opts: { fetch?: Fetch; token?: string; log?: (s: string) => void } = {}) {
+  const log = opts.log ?? console.log;
+  if (!/^act_[0-9]{1,32}$/.test(act)) throw new SeedRefused("ad account must be act_<digits>");
+  need("SEED_APPROVAL_REF");
+  approved(`meta:${act}`);
+  const token = opts.token ?? need("META_SEED_ACCESS_TOKEN");
+  const f = opts.fetch ?? fetch;
+  const call = async (method: "GET" | "POST", path: string, params: Record<string, string> = {}) => {
+    const q = new URLSearchParams(params);
+    const url = `https://graph.facebook.com/${META_SEED_VERSION}${path}${method === "GET" && q.size ? `?${q}` : ""}`;
+    const r = await f(url, { method, redirect: "error", headers: { authorization: `Bearer ${token}`, ...(method === "POST" ? { "content-type": "application/x-www-form-urlencoded" } : {}) },
+      body: method === "POST" ? q.toString() : undefined });
+    const out = await r.json().catch(() => ({})) as any;
+    if (!r.ok || out.error) throw new Error(`Meta ${method} ${path}: ${r.status} ${String(out?.error?.message ?? "").slice(0, 300)}`);
+    return out;
+  };
+  const a = await call("GET", `/${act}`, { fields: "id,account_id,name,currency,timezone_name,account_status,business,amount_spent" });
+  if (a.id !== act || !String(a.name ?? "").startsWith(BUSINESS.name)) throw new SeedRefused(`refusing: ${act} is not the approved "${BUSINESS.name}" sandbox ad account`);
+  if (String(a.amount_spent ?? "0") !== "0") throw new SeedRefused(`refusing: ${act} has spend recorded, so it is not an unused sandbox account`);
+  const budget = META_DAILY_BUDGET[a.currency];
+  if (!budget) throw new SeedRefused(`no fictional budget defined for currency ${a.currency}`);
+  const ids = loadLog("meta");
+  ids["account:currency"] = a.currency;
+  ids["account:timezone"] = a.timezone_name ?? "";
+  ids["account:business"] = a.business?.id ?? "none";
+  const save = () => saveLog("meta", act, ids);
+  save();
+  // Adopt objects created by an earlier partial run (matched by exact name) instead of duplicating them.
+  const existing = async (edge: string) => new Map(((await call("GET", `/${act}/${edge}`, { fields: "id,name", limit: "100" })).data as { id: string; name: string }[]).map((x) => [x.name, x.id]));
+  const camps = await existing("campaigns"), sets = await existing("adsets");
+  for (const c of CAMPAIGNS) {
+    ids[`campaign:${c.key}`] ??= camps.get(c.name) ?? (await call("POST", `/${act}/campaigns`, { name: c.name, objective: c.objective, status: "PAUSED",
+      special_ad_categories: "[]", is_adset_budget_sharing_enabled: "false" })).id;
+    save();
+    ids[`adset:${c.key}`] ??= sets.get(c.adset) ?? (await call("POST", `/${act}/adsets`, { name: c.adset, campaign_id: ids[`campaign:${c.key}`], status: "PAUSED",
+      daily_budget: budget, billing_event: "IMPRESSIONS", optimization_goal: "LINK_CLICKS", bid_strategy: "LOWEST_COST_WITHOUT_CAP", destination_type: "WEBSITE",
+      targeting: JSON.stringify({ geo_locations: { countries: ["IN"] }, targeting_automation: { advantage_audience: 0 } }) })).id;
+    save();
+    log(`campaign ${c.key}`);
+  }
+  // shortcut: no ads are created; an ad needs a Facebook Page creative, which this sandbox has none of. Add a test Page to seed ads.
+  log(`Meta seeding complete for ${act} (business ${ids["account:business"]}); all objects PAUSED`);
+  return ids;
+}
+
 // ---------------------------------------------------------------- plan (offline)
 export function plan() {
   return {
@@ -326,7 +376,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     } else if (cmd === "apply" && provider === "shopify") await seedShopify(rest[0]);
     else if (cmd === "apply" && provider === "zoho") await seedZoho(rest[0], rest[1]);
     else if (cmd === "apply" && provider === "razorpay" && (rest[0] === "orders" || rest[0] === "refunds")) await seedRazorpay(rest[0]);
-    else throw new SeedRefused("usage: plan [outDir] | apply shopify <shop> | apply zoho <dc> <org> | apply razorpay orders|refunds");
+    else if (cmd === "apply" && provider === "meta") await seedMeta(rest[0]);
+    else throw new SeedRefused("usage: plan [outDir] | apply shopify <shop> | apply zoho <dc> <org> | apply razorpay orders|refunds | apply meta act_<id>");
   } catch (e) {
     console.error(e instanceof SeedRefused ? `REFUSED: ${e.message}` : e);
     process.exit(1);

@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ORDERS, PRODUCTS, expectedResults, orderTotals } from "./business";
-import { SeedRefused, plan, seedRazorpay, seedShopify, seedZoho } from "./seed.mts";
+import { SeedRefused, plan, seedMeta, seedRazorpay, seedShopify, seedZoho } from "./seed.mts";
 
 let passed = 0;
 const pass = (n: string) => { passed++; console.log(`PASS ${n}`); };
@@ -139,7 +139,7 @@ try {
   await assert.rejects(seedZoho("xx", "60000000001", { token: "z" }), SeedRefused);
   // Seeders only ever call their pinned provider API host; no shipping, payment-capture or notification endpoint exists in them.
   const source = readFileSync(new URL("./seed.mts", import.meta.url), "utf8");
-  for (const forbidden of ["/courier/", "/assign/awb", "generate/pickup", "/wallet", "cmu/create", "/payments/create", "/capture", "/campaigns\"", "sendReceipt: true", "notifyCustomer: true", "send: \"true\""])
+  for (const forbidden of ["/courier/", "/assign/awb", "generate/pickup", "/wallet", "cmu/create", "/payments/create", "/capture", "sendReceipt: true", "notifyCustomer: true", "send: \"true\""])
     assert.ok(!source.includes(forbidden), forbidden);
   const z = zohoFake("Threadflo Test Textiles (Disposable)");
   await seedZoho("com", "60000000001", { fetch: z.f, token: "zoho_secret", log: () => {} });
@@ -168,9 +168,43 @@ try {
   delete process.env.SEED_APPROVAL_REF;
   await assert.rejects(seedRazorpay("refunds"), SeedRefused);
   pass("S05 Razorpay seeding accepts only test-mode keys and a recorded seeding approval");
+
+  // S06 Meta: only the approved sandbox, only PAUSED objects, idempotent by name, business recorded
+  process.env.SEED_APPROVAL_REF = "synthetic-seed-approval";
+  const act = "act_1549531426935220";
+  const metaFake = (acct: Record<string, unknown>, existing: { campaigns: any[]; adsets: any[] } = { campaigns: [], adsets: [] }) => {
+    const calls: { method: string; url: URL; body: URLSearchParams }[] = [];
+    const f = (async (u: string, init: RequestInit) => {
+      const url = new URL(u); const body = new URLSearchParams(String(init.body ?? ""));
+      calls.push({ method: String(init.method), url, body });
+      if (url.pathname === `/v27.0/${act}`) return json(acct);
+      if (init.method === "GET") return json({ data: url.pathname.endsWith("/campaigns") ? existing.campaigns : existing.adsets });
+      return json({ id: String(calls.length) });
+    }) as never;
+    return { f, calls };
+  };
+  const acct = { id: act, account_id: act.slice(4), name: "Threadflo Test Textiles Sandbox", currency: "INR", amount_spent: "0" };
+  process.env.SEED_APPROVED_ACCOUNT = "meta:act_999";
+  await assert.rejects(seedMeta(act, { fetch: metaFake(acct).f, token: "meta_secret", log: () => {} }), SeedRefused);
+  process.env.SEED_APPROVED_ACCOUNT = `meta:${act}`;
+  await assert.rejects(seedMeta(act, { fetch: metaFake({ ...acct, name: "Someone Else" }).f, token: "meta_secret", log: () => {} }), SeedRefused);
+  await assert.rejects(seedMeta(act, { fetch: metaFake({ ...acct, amount_spent: "120" }).f, token: "meta_secret", log: () => {} }), SeedRefused);
+  const m = metaFake(acct);
+  const mids = await seedMeta(act, { fetch: m.f, token: "meta_secret", log: () => {} });
+  const posts = m.calls.filter((c) => c.method === "POST");
+  assert.equal(posts.length, 4);
+  assert.ok(posts.every((c) => c.body.get("status") === "PAUSED" && c.url.host === "graph.facebook.com"));
+  assert.ok(posts.every((c) => !/\/ads$|adcreatives/.test(c.url.pathname)), "no ads or creatives");
+  assert.equal(mids["account:business"], "none");
+  assert.ok(!readFileSync(".research-seed/meta-apply.json", "utf8").includes("meta_secret"));
+  rmSync(".research-seed/meta-apply.json");
+  const rerun = metaFake(acct, { campaigns: [{ id: "c1", name: "TTT Diwali Sarees (TEST)" }, { id: "c2", name: "TTT Kurta Retargeting (TEST)" }], adsets: [{ id: "s1", name: "TTT Sarees Gujarat (TEST)" }, { id: "s2", name: "TTT Kurta Visitors (TEST)" }] });
+  await seedMeta(act, { fetch: rerun.f, token: "meta_secret", log: () => {} });
+  assert.equal(rerun.calls.filter((c) => c.method === "POST").length, 0, "rerun adopts by name");
+  pass("S06 Meta seeding writes only PAUSED campaigns/ad sets to the approved unused sandbox and adopts on rerun");
 } finally {
   process.chdir("/");
   rmSync(work, { recursive: true, force: true });
 }
-console.log(`${passed}/5 seed checks passed`);
-if (passed !== 5) process.exit(1);
+console.log(`${passed}/6 seed checks passed`);
+if (passed !== 6) process.exit(1);

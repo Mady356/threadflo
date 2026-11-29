@@ -182,7 +182,7 @@ export function expectedResults() {
       unsupported: ["COD remittance, freight invoices and production shipment reports"],
     },
     meta: {
-      campaigns: CAMPAIGNS.length, adsets: CAMPAIGNS.length, ads: CAMPAIGNS.length, status: "PAUSED",
+      campaigns: CAMPAIGNS.length, adsets: CAMPAIGNS.length, ads: 0, status: "PAUSED",
       utmCampaigns: CAMPAIGNS.map((c) => c.key), insightsRows: 0, spend: "0.00",
       firstTrialDatasets: ["ad_account", "campaigns", "insights_account_daily"],
       unsupported: ["delivered Insights metrics and attribution (sandbox ad accounts never deliver; zero rows is the correct result)"],
