@@ -1,0 +1,63 @@
+# Isolated local real-provider research environment. Separate from the synthetic launcher (.research-dev):
+# different project, database, volume, logins and keys. Start only through scripts/research/research-local.sh.
+name: threadflo-research-local
+networks:
+  # No route off-host: the collector can reach only the research DB and the egress proxy.
+  collector-internal:
+    internal: true
+  # The proxy's only outbound path; it forwards just the reviewed hosts for one provider.
+  egress: {}
+  # Host-loopback access to the research DB for the Explorer, broker, owner and retention jobs.
+  db-host: {}
+volumes:
+  research-db: {}
+services:
+  db:
+    image: postgres@sha256:2203e6282d9e7de7c24d7da234e2a744fb325df366a3fd8ed940e8abbee39527
+    environment:
+      POSTGRES_DB: research
+      POSTGRES_USER: research_owner
+      POSTGRES_PASSWORD: ${RESEARCH_LOCAL_OWNER_PASSWORD:?owner password from Keychain}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes: [research-db:/var/lib/postgresql/data]
+    networks: [collector-internal, db-host]
+    ports: ["127.0.0.1:${RESEARCH_LOCAL_DB_PORT:-55432}:5432"]
+    restart: "no"
+  egress-proxy:
+    image: ${RESEARCH_LOCAL_IMAGE:?release image}
+    command: ["node", "/app/research-egress-proxy.mjs"]
+    environment:
+      RESEARCH_EGRESS_PROVIDER: ${RESEARCH_EGRESS_PROVIDER:?one approved provider}
+      RESEARCH_EGRESS_SHOP: ${RESEARCH_EGRESS_SHOP:-}
+    networks: [collector-internal, egress]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    profiles: [session]
+  collector:
+    image: ${RESEARCH_LOCAL_IMAGE:?release image}
+    command: ["node", "/app/research-collector.mjs", "--session", "--max-seconds=${RESEARCH_SESSION_MAX_SECONDS:-900}", "--idle-seconds=${RESEARCH_SESSION_IDLE_SECONDS:-15}"]
+    depends_on: [egress-proxy]
+    environment:
+      NODE_ENV: production
+      RESEARCH_EGRESS_PROXY: http://egress-proxy:3128
+      RESEARCH_EGRESS_PROXY_REQUIRED: "1"
+      RESEARCH_LIVE_MODE: ${RESEARCH_LIVE_MODE:-disabled}
+      RESEARCH_LIVE_AUTHORIZATION_REF: ${RESEARCH_LIVE_AUTHORIZATION_REF:-}
+      RESEARCH_LIVE_PROVIDERS: ${RESEARCH_EGRESS_PROVIDER:?one approved provider}
+      RESEARCH_WORKER_DATABASE_URL: ${RESEARCH_WORKER_DATABASE_URL:?release worker login}
+      RESEARCH_CREDENTIAL_PRIVATE_KEYS: ${RESEARCH_CREDENTIAL_PRIVATE_KEYS:?worker keys from Keychain}
+      RESEARCH_CREDENTIAL_PUBLIC_KEY: ${RESEARCH_CREDENTIAL_PUBLIC_KEY:?public key}
+      RESEARCH_REFRESH_HMAC_KEY: ${RESEARCH_REFRESH_HMAC_KEY:-}
+      ZOHO_RESEARCH_CLIENT_ID_IN: ${ZOHO_RESEARCH_CLIENT_ID_IN:-}
+      ZOHO_RESEARCH_CLIENT_SECRET_IN: ${ZOHO_RESEARCH_CLIENT_SECRET_IN:-}
+      RESEARCH_SHOPIFY_CLIENT_ID: ${RESEARCH_SHOPIFY_CLIENT_ID:-}
+      RESEARCH_SHOPIFY_CLIENT_SECRET: ${RESEARCH_SHOPIFY_CLIENT_SECRET:-}
+      RESEARCH_RAZORPAY_CLIENT_ID: ${RESEARCH_RAZORPAY_CLIENT_ID:-}
+      RESEARCH_RAZORPAY_CLIENT_SECRET: ${RESEARCH_RAZORPAY_CLIENT_SECRET:-}
+    networks: [collector-internal]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    profiles: [session]

@@ -83,3 +83,5 @@ public/design-review-assets/pdf.min.mjs
 
 # Test-data seeding apply logs (provider IDs for disposable accounts; no secrets)
 /.research-seed/
+# Local real-provider release records and environment state (no secrets; secrets live in Keychain)
+/.research-local/

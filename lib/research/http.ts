@@ -1,6 +1,7 @@
 import { lookup } from "node:dns";
-import { request as httpsRequest, type RequestOptions } from "node:https";
-import { isIP } from "node:net";
+import { Agent as HttpsAgent, request as httpsRequest, type RequestOptions } from "node:https";
+import { connect as netConnect, isIP, type Socket } from "node:net";
+import { connect as tlsConnect } from "node:tls";
 import type { AdapterManifest, EndpointRule, HttpClient, HttpRequest, HttpResponse } from "./contract";
 import { InvalidProviderResponse, MutationBlocked, ResearchError } from "./contract";
 import { assertEgressPermitted } from "./gate";
@@ -34,6 +35,9 @@ export const pinnedHttpsTransport: Transport = (req, limits) =>
     // Fixture-only gate: no real egress until live research is separately authorized.
     try { assertEgressPermitted(); } catch (e) { return reject(e); }
     const url = new URL(req.url);
+    // The isolated local collector has no direct route; it must tunnel through the reviewed egress proxy.
+    const proxy = process.env.RESEARCH_EGRESS_PROXY;
+    if (!proxy && process.env.RESEARCH_EGRESS_PROXY_REQUIRED === "1") return reject(new ResearchError("the collector egress proxy is required but not configured", "egress_refused", 403));
     const requestOptions: RequestOptions & { autoSelectFamily: false } = {
         method: req.method,
         host: url.hostname,
@@ -48,6 +52,11 @@ export const pinnedHttpsTransport: Transport = (req, limits) =>
             callback(null, address, family);
           }),
       };
+    if (proxy) {
+      // DNS and the private-address check happen in the proxy, which pins the address it validated.
+      delete requestOptions.lookup;
+      requestOptions.agent = tunnelAgent(proxy, url.hostname);
+    }
     const r = httpsRequest(requestOptions, (res) => {
         const declared = Number(res.headers["content-length"] ?? NaN);
         if (declared > limits.maxBytes) { res.destroy(); return reject(new InvalidProviderResponse("provider response exceeds the size limit")); }
@@ -67,6 +76,37 @@ export const pinnedHttpsTransport: Transport = (req, limits) =>
     if (req.body) r.write(req.body);
     r.end();
   });
+
+/** One-shot agent: CONNECT through the proxy, then ordinary TLS with certificate and hostname verification. */
+function tunnelAgent(proxyUrl: string, host: string) {
+  const proxy = new URL(proxyUrl);
+  if (proxy.protocol !== "http:" || !proxy.hostname || proxy.username || proxy.pathname !== "/") throw new ResearchError("invalid egress proxy URL", "egress_refused", 403);
+  const agent = new HttpsAgent({ keepAlive: false, maxSockets: 1 });
+  (agent as unknown as { createConnection: (o: unknown, cb: (e: Error | null, s?: Socket) => void) => void }).createConnection = (_o, cb) => {
+    const raw = netConnect({ host: proxy.hostname, port: Number(proxy.port || 3128) });
+    let head = "";
+    const fail = (e: Error) => { raw.destroy(); cb(e); };
+    raw.once("error", fail);
+    raw.setTimeout(TIMEOUT_MS, () => fail(new ResearchError("egress proxy timed out", "timeout", 504)));
+    raw.once("connect", () => raw.write(`CONNECT ${host}:443 HTTP/1.1\r\nhost: ${host}:443\r\n\r\n`));
+    const onData = (chunk: Buffer) => {
+      head += chunk.toString("latin1");
+      if (head.length > 4096) return fail(new ResearchError("invalid egress proxy response", "egress_refused", 403));
+      const end = head.indexOf("\r\n\r\n");
+      if (end < 0) return;
+      raw.off("data", onData);
+      if (!/^HTTP\/1\.[01] 200 /.test(head) || end + 4 !== head.length)
+        return fail(new ResearchError("the egress proxy refused this destination", "egress_refused", 403));
+      raw.setTimeout(0);
+      raw.off("error", fail);
+      const tls = tlsConnect({ socket: raw, servername: host, ALPNProtocols: ["http/1.1"] });
+      tls.once("secureConnect", () => cb(null, tls));
+      tls.once("error", (e) => cb(e));
+    };
+    raw.on("data", onData);
+  };
+  return agent;
+}
 
 const SEGMENT = /^[A-Za-z0-9._~-]+$/; // no "%", so encoded slashes or dot-segments cannot reach a different path
 
