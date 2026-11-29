@@ -2,16 +2,17 @@
 
 ## Family acceptance checkpoint
 
-28 of 34 screen families pass visual review across all their approved variants. The other 6 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
+29 of 34 screen families pass visual review across all their approved variants. The other 5 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 572 PASS, 19 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Visual parity | 573 PASS, 18 PARTIAL, 0 FAIL, 4 BLOCKED |
 | Functional verification | 435 VERIFIED, 156 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
 Of 595 states, 591 have rendered evidence. 424 have a current authenticated capture. Including preserved earlier screenshots, 435 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- The founder approved the accessible Customer account header for frame 2965:34571. The authenticated refund balance, original invoice and return were already verified. The exception applies only to header placement on this one frame. [Approved rendering](actual/2965-34571-customer-original.png)
 - The Tally synchronization review passed after an explicit Skip for now in setup. All seven Bridge desktop browser suites and the desktop unit suite passed with isolated adapters. [Tally review](actual/2973-99117-skip-reviewed.png)
 - The complete More browser regression passed with 162 captures. Signed-in original records and a separate fixture with a ₹700 payable verify the redesigned worker screens. [Populated payment ledger](actual/2967-38602-worker-account-ledger.png)
 - Worker history now passes with a signed-in original issue and receipt. Charges & payments shows the branch payable and recorded payments, with a reachable action for the original ledger. Advance allocation and its four dependent states remain open. [Worker history](actual/2965-34822-worker-history-auth.png) · [Worker account](actual/2967-38602-worker-account-auth.png)

@@ -1,6 +1,6 @@
 # Threadflo V3 acceptance by screen family
 
-**28 of 34 families have a visual PASS for every variant.** Across 595 states: 572 PASS, 19 PARTIAL, 4 BLOCKED.
+**29 of 34 families have a visual PASS for every variant.** Across 595 states: 573 PASS, 18 PARTIAL, 4 BLOCKED.
 
 The 34 families cover all 595 approved frames. Each state has three independent verdicts. The links pair the Figma export with its rendered application evidence. The JSON records the capture route, suite, observation and file hash.
 
@@ -35,7 +35,7 @@ The 34 families cover all 595 approved frames. Each state has three independent 
 | [Sales · Customer-owned alterations and custody](#family-19) | 7 | 7 PASS | 7 VERIFIED | 7 UNASSESSED |
 | [More · More home](#family-20) | 2 | 2 PASS | 2 VERIFIED | 2 UNASSESSED |
 | [More · Item Master · photo directory, design, variant, tax and labels](#family-21) | 31 | 31 PASS | 16 VERIFIED, 15 PARTIAL | 31 UNASSESSED |
-| [More · Customer Master · directory, details, account and forms](#family-22) | 17 | 16 PASS, 1 PARTIAL | 17 VERIFIED | 17 UNASSESSED |
+| [More · Customer Master · directory, details, account and forms](#family-22) | 17 | 17 PASS | 17 VERIFIED | 17 UNASSESSED |
 | [More · Employee Master · directory, role and details](#family-23) | 12 | 12 PASS | 12 VERIFIED | 12 UNASSESSED |
 | [More · Job Worker Master · work types, work history and payments](#family-24) | 21 | 16 PASS, 1 PARTIAL, 4 BLOCKED | 16 VERIFIED, 1 PARTIAL, 4 BLOCKED | 17 UNASSESSED, 4 BLOCKED |
 | [More · Supplier Master · tax and accounts](#family-25) | 24 | 24 PASS | 17 VERIFIED, 7 PARTIAL | 24 UNASSESSED |
@@ -741,9 +741,7 @@ The directory, photo and extracted designs, purchased variant, HSN review, price
 
 ## More · Customer Master · directory, details, account and forms
 
-Sixteen states align across the customer directory, retail and wholesale profiles, form disclosures and linked original documents. Both source references and the unpaid refund were checked in the local ledger.
-
-**Open visual work.** The approved refund-payable frame overlaps Balances with its title and Back control. The implementation retains an accessible header above the balance.
+All Customer Master variants passed visual review. The original local ledger verified the unpaid refund and linked invoice and return. The founder approved retaining the readable header above Balances on frame 2965:34571.
 
 **Shared implementation.** [Customers.tsx](../../../../components/threadflo/Customers.tsx), [CustomerEditor.tsx](../../../../components/threadflo/CustomerEditor.tsx), [PartyAccount.tsx](../../../../components/threadflo/PartyAccount.tsx), [CustomerLinkedAccount.tsx](../../../../components/threadflo/sales/CustomerLinkedAccount.tsx)
 
@@ -755,7 +753,7 @@ Sixteen states align across the customer directory, retail and wholesale profile
 | --- | --- | --- | --- | --- | --- |
 | [03 · S11 · Customers · searchable directory](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34548) | PASS | VERIFIED · The authenticated directory lists the original three contacts, their saved business codes and masked phone suffixes. The database sorts alphabetically. Its ordering and search icon placement differ from the board. | UNASSESSED | [Figma](reference/2965-34548.png) · [Authenticated](actual/2965-34548-auth.png) · [HTTP fixture](actual/2965-34548-fixture.png) | Directory, search results and core customer forms align on field order and row structure. |
 | [03 · S12 · Customer details · Meera Shah](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34560) | PASS | VERIFIED · Customer identity, masked phone and two activity links match. The refund caption resolves the original numbered return and its ₹1,050 payable. | UNASSESSED | [Figma](reference/2965-34560.png) · [Authenticated](actual/2965-34560-customer-original.png) | Customer identity, masked phone and two activity links match. The refund caption resolves the original numbered return and its ₹1,050 payable. |
-| [03 · S12B · Customer account · Meera Shah](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34571) | PARTIAL | VERIFIED · Balances, refund payable and linked recent activity match. The approved frame overlaps the heading and Back control. The application keeps both readable above Balances; the resulting vertical offset remains open. | UNASSESSED | [Figma](reference/2965-34571.png) · [Authenticated](actual/2965-34571-customer-original.png) | Balances, refund payable and linked recent activity match. The approved frame overlaps the heading and Back control. The application keeps both readable above Balances; the resulting vertical offset remains open. |
+| [03 · S12B · Customer account · Meera Shah](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34571) | PASS | VERIFIED · Balances, refund payable and linked recent activity match. The approved frame overlaps the heading and Back control. The application keeps both readable above Balances; the resulting vertical offset remains open. | UNASSESSED | [Figma](reference/2965-34571.png) · [Authenticated](actual/2965-34571-customer-original.png) | Approved visual exception for the header. Back and customer identity remain readable above Balances. The authenticated original shows the correct refund payable, activity rows, linked records and amounts. |
 | [03 · S13 · New customer · core form](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34599) | PASS | VERIFIED · The owner entered Nisha Verma and her phone in the approved full-screen core form. Customer type, optional address, tax disclosure and Save customer are available. Field type, native select and spacing differ slightly. | UNASSESSED | [Figma](reference/2965-34599.png) · [Authenticated](actual/2965-34599-auth.png) | Directory, search results and core customer forms align on field order and row structure. |
 | [03 · S13B · New customer · matching phone](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34617) | PASS | VERIFIED · Entering the existing secondary phone produced a duplicate warning. Its link opened the exact original Anika record. Names and identifiers differ from the duplicate example. | UNASSESSED | [Figma](reference/2965-34617.png) · [Authenticated](actual/2965-34617-auth.png) · [HTTP fixture](actual/2965-34617-fixture.png) | Directory, search results and core customer forms align on field order and row structure. |
 | [03 · S13C · Customer details · just created](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34629) | PASS | VERIFIED · Save confirmation, identity and masked phone match. Extra persisted account and billing links open in a disclosure. | UNASSESSED | [Figma](reference/2965-34629.png) · [Authenticated](actual/2965-34629-customer-fields.png) | Save confirmation, identity and masked phone match. Extra persisted account and billing links open in a disclosure. |

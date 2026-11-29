@@ -10,8 +10,8 @@
       "PASS": 156
     },
     "More": {
-      "PASS": 197,
-      "PARTIAL": 2,
+      "PASS": 198,
+      "PARTIAL": 1,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -14437,7 +14437,7 @@
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:34571",
       "state": "03 · S12B · Customer account · Meera Shah",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34571.png",
       "referenceSha256": "712da6d3769706c157d40bcc18c6bcefd5bce29c36e868ea4e22ca14a7b09498",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34571",
@@ -14452,7 +14452,7 @@
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Balances, refund payable and linked recent activity match. The approved frame overlaps the heading and Back control. The application keeps both readable above Balances; the resulting vertical offset remains open.",
+      "visualReview": "Approved visual exception for the header. Back and customer identity remain readable above Balances. The authenticated original shows the correct refund payable, activity rows, linked records and amounts.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -14474,7 +14474,13 @@
         }
       ],
       "functionalReview": "Balances, refund payable and linked recent activity match. The approved frame overlaps the heading and Back control. The application keeps both readable above Balances; the resulting vertical offset remains open.",
-      "test": "Authenticated customer original invoice, numbered return and refund history"
+      "test": "Authenticated customer original invoice, numbered return and refund history",
+      "visualException": {
+        "approvedBy": "Founder",
+        "scope": "Header position on 2965:34571 only",
+        "decision": "Keep the accessible header above Balances despite overlap in the approved reference.",
+        "date": "2026-11-29"
+      }
     },
     {
       "module": "More",
@@ -23002,8 +23008,8 @@
         "2965:34571",
         "2967:39626"
       ],
-      "review": "Sixteen states align across the customer directory, retail and wholesale profiles, form disclosures and linked original documents. Both source references and the unpaid refund were checked in the local ledger.",
-      "remaining": "The approved refund-payable frame overlaps Balances with its title and Back control. The implementation retains an accessible header above the balance.",
+      "review": "All Customer Master variants passed visual review. The original local ledger verified the unpaid refund and linked invoice and return. The founder approved retaining the readable header above Balances on frame 2965:34571.",
+      "remaining": "",
       "tests": [
         "More customer master persistence and original duplicate identity",
         "Signed-in customer refund payable and original activity links",
