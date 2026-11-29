@@ -1720,7 +1720,7 @@
       "referenceSha256": "f59a049f1e41bf9b2e6357b9e66e915152df1c424406809a0564147e7d301088",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92213",
       "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "discrepancy": "The application can prepare the locally generated invoice PDF. A physical OS share sheet and a completed handoff have not been observed for this state."
     },
     {
       "module": "Purchase",
@@ -1987,7 +1987,7 @@
       "referenceSha256": "419b816e6ba21946af0885b3f486e63d2d08cf7f72639d54d2289e72975a63dc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2878-29122",
       "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "discrepancy": "The native empty selection requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece."
     },
     {
       "module": "Purchase",
@@ -1999,7 +1999,7 @@
       "referenceSha256": "ef1a04c93704e66eebdf777e6afcaa0db171b594ef9faf203758f28e9da764b6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2878-29163",
       "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "discrepancy": "The native single selected barcode requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece."
     },
     {
       "module": "Purchase",
@@ -2032,7 +2032,7 @@
       "referenceSha256": "6142f9799e668bcd16816076fcf0481fbff7350e124df0d1fb66f1db5e2fa963",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92290",
       "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. The current purchase return contract selects original variant and source location quantities. The approved picker requires individually selected barcode IDs to survive review and confirmation."
+      "discrepancy": "The native single-location selection requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece."
     },
     {
       "module": "Purchase",
@@ -2065,7 +2065,7 @@
       "referenceSha256": "21c675698957f21e95883a4cefbbb6bb020ed430c191a583dfb22145c7678ddc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92803",
       "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. The current purchase return contract selects original variant and source location quantities. The approved picker requires individually selected barcode IDs to survive review and confirmation."
+      "discrepancy": "The native two-location selection requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece."
     },
     {
       "module": "Purchase",
@@ -2098,7 +2098,7 @@
       "referenceSha256": "97791b7523b982e0a11063ac1833f577faa9ad6daad104e07bafdb193d5a05c0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92519",
       "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. The current purchase return contract selects original variant and source location quantities. The approved picker requires individually selected barcode IDs to survive review and confirmation."
+      "discrepancy": "The native three selected barcodes requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece."
     },
     {
       "module": "Purchase",
@@ -10098,7 +10098,7 @@
       "referenceSha256": "8023e38282733a5453ee8586de4747ed6d7cda91d58e0a9e6f2458c73ce18205",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38652",
       "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "discrepancy": "The payment command supports an authorized payment against one approved job. It has no source for a separately applied ₹500 worker advance. The approved ₹700 residual cannot be established for this frame."
     },
     {
       "module": "More",
@@ -10110,7 +10110,7 @@
       "referenceSha256": "b04ffc5f523db187c855affe4bc5c85d54905b505f2bdaeffb77f74459ec044c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38697",
       "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "discrepancy": "The native review reconciles ₹1,200 approved less a distinct ₹500 worker advance and ₹700 paid. The current job ledger stores approved charges and payments without an advance allocation."
     },
     {
       "module": "More",
@@ -10122,7 +10122,7 @@
       "referenceSha256": "6e21a0a569ba3b4a4a7ae7a22d47368c9a58d170319789eec2074cb595548c33",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38740",
       "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "discrepancy": "A per-job payment retains its amount, method and operation. The native worker receipt also requires the original applied advance and its ₹500 allocation to the approved charges."
     },
     {
       "module": "More",
@@ -10134,7 +10134,7 @@
       "referenceSha256": "dae31cb31d5c0b335c97d9af073b999d8fa3ed0adabf620061e7937f2d4592d1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38779",
       "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "discrepancy": "The directory can report approved charges and recorded payments. The reference separately reports ₹500 applied advance, ₹700 paid, and ₹900 pending approval. The worker ledger has no distinct advance application."
     },
     {
       "module": "More",

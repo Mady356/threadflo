@@ -286,3 +286,7 @@ Compared all six review captures with their native frames after the shared actio
 ### Customer account after refund
 
 The signed-in More flow now uses the original return, receipt and paid invoice to show the three native balances. The full ledger remains available. Split payments and incomplete history keep their existing presentation. Verified the source links and the original customer code, and compared the final screenshot with frame 2967:39626.
+
+### Worker payments and Purchase piece selection
+
+The native worker payment, review, receipt and account frames require a ₹500 advance allocated to ₹1,200 of approved charges. The existing job payment command records an authorized payment and its method against the approved job balance. It has no separate advance application. The final native frame also excludes ₹900 pending approval. All four remain blocked. The five Purchase barcode selection frames also remain blocked. Their batch command accepts product, original location, quantity and credit, without per-piece inventory identity.
