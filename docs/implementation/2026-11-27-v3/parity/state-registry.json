@@ -11,13 +11,13 @@
       "PARTIAL": 75
     },
     "More": {
-      "PASS": 119,
-      "PARTIAL": 80,
+      "PASS": 129,
+      "PARTIAL": 70,
       "BLOCKED": 4
     },
     "Bridge": {
-      "PASS": 31,
-      "PARTIAL": 21
+      "PASS": 34,
+      "PARTIAL": 18
     }
   },
   "states": [
@@ -17010,22 +17010,22 @@
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38419",
       "state": "05 · S23 · Godowns · items by selected location",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38419.png",
       "referenceSha256": "ae1b9d9980ed0770abe48793e163920066c52e508ec5dbf670a7398fba3e2801",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38419",
       "actual": [
         {
-          "file": "actual/2965-38419-family-auth.png",
+          "file": "actual/2965-38419-register-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Local stock registers, location selection and code search",
+          "suite": "Authenticated godown stock and movement register variants",
           "route": "/more/locations",
-          "observation": "Opened the populated location and applied a scanned item code to the real stock search.",
-          "sha256": "ed8e8f101c080d022f030327442ec6ef9a90b4be50246d0066f89a34904afba2"
+          "observation": "The selected godown, scanner search and grouped design precede the available variant and quantity. The local product had no saved photograph and uses the normal image fallback.",
+          "sha256": "2768cac9ec70c0a8017a92a9e7affe79190d54b58f012e89e97f1e9eb3fc4975"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The selected godown, scanner search and grouped design precede the available variant and quantity. The local product had no saved photograph and uses the normal image fallback.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -17044,21 +17044,43 @@
             "horizontalOverflow": 0
           },
           "sha256": "4c7d3105ddf53c0c594557027cfb873fb96f735219029e1815213ee823a1f6db"
+        },
+        {
+          "file": "actual/2965-38419-family-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Local stock registers, location selection and code search",
+          "route": "/more/locations",
+          "observation": "Opened the populated location and applied a scanned item code to the real stock search.",
+          "sha256": "ed8e8f101c080d022f030327442ec6ef9a90b4be50246d0066f89a34904afba2"
         }
       ],
-      "test": "Local stock registers, location selection and code search",
-      "functionalReview": "Opened the populated location and applied a scanned item code to the real stock search."
+      "test": "Authenticated godown stock and movement register variants",
+      "functionalReview": "The selected godown, scanner search and grouped design precede the available variant and quantity. The local product had no saved photograph and uses the normal image fallback."
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38437",
       "state": "05 · S23B · Godowns · North Store selected (same view)",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38437.png",
       "referenceSha256": "50101c2876516a313ed01bd61cd5bd4230aaf989cb93f2b95aae96a18f68de83",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38437",
       "actual": [
+        {
+          "file": "actual/2965-38437-register-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated godown stock and movement register variants",
+          "route": "/more/locations",
+          "observation": "The empty godown retains its selected location, scanner search and compact empty-state caption.",
+          "sha256": "72d0246df11121b5fd2c1fbf3c4df166dab16afd7639d12d34a8d8875e2521db"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The empty godown retains its selected location, scanner search and compact empty-state caption.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38437-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -17068,21 +17090,35 @@
           "sha256": "6cc669d0e73cf313327e253709551b56282347832a49b17e5fe81e3813cc42f5"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The empty godown retains its selected location, scanner search and compact empty-state caption.",
+      "test": "Authenticated godown stock and movement register variants"
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38447",
       "state": "05 · S23C · Godowns · inline location selector expanded",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38447.png",
       "referenceSha256": "47ba6468bb70450a50b59e79c8eb4abf0f1a01761e8a3afb2cbdaaf20a5e00f6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38447",
       "actual": [
+        {
+          "file": "actual/2965-38447-register-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated godown stock and movement register variants",
+          "route": "/more/locations",
+          "observation": "The expanded location picker shows both names with a leading selected circle on the populated godown. The existing godown details action remains available.",
+          "sha256": "5d0539438dd07a8013cbdd6844d4df59c0b624d374c22099dda65dd1f744989f"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The expanded location picker shows both names with a leading selected circle on the populated godown. The existing godown details action remains available.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated godown stock and movement register variants",
+      "functionalReview": "The expanded location picker shows both names with a leading selected circle on the populated godown. The existing godown details action remains available.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38447-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -17099,24 +17135,32 @@
           "observation": "S23C · Godowns · inline location selector expanded",
           "sha256": "0fd7f6ffcf33b85d074b9cd11fea84bc72a7155ff7400aa0329bd371a2a9346e"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local stock registers, location selection and code search",
-      "functionalReview": "Opened the location selector and verified its current selection before changing location."
+      ]
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38468",
       "state": "05 · S23D · Godowns · North Store location selector expanded",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38468.png",
       "referenceSha256": "97e758ad44bd00d5ca140ff79a1708a7fd8c2a92d681cc57d39d02911afe2e15",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38468",
       "actual": [
+        {
+          "file": "actual/2965-38468-register-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated godown stock and movement register variants",
+          "route": "/more/locations",
+          "observation": "The selected empty godown is marked by the filled circle, followed by the same scanner and empty-state caption.",
+          "sha256": "9b3262bef0f88b732c43275d3f38ca0894fe79e3ba255df9eb2cd9c37a563efa"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The selected empty godown is marked by the filled circle, followed by the same scanner and empty-state caption.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38468-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -17126,32 +17170,30 @@
           "sha256": "097b0029a4f8ed6c1e1cc57f94f1730c4460b975b9809b8f944d9bff35ff6dd3"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The selected empty godown is marked by the filled circle, followed by the same scanner and empty-state caption.",
+      "test": "Authenticated godown stock and movement register variants"
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38481",
       "state": "05 · S24 · Stock movements · all locations",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38481.png",
       "referenceSha256": "172f18f4615ddc49e1c1efcd6c9d368ebb00fa50d7f3716aeed333c850ab4c08",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38481",
       "actual": [
         {
-          "file": "actual/2965-38481-family-auth.png",
+          "file": "actual/2965-38481-register-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Local stock registers, location selection and code search",
+          "suite": "Authenticated godown stock and movement register variants",
           "route": "/more/stock-movements",
-          "observation": "Opened the unfiltered movement register and located the seeded purchase movement.",
-          "sha256": "881ca59dfd4ab76a188bc4f1bfaa37908db9b37f2b9409933337c0447273b3d7"
+          "observation": "All locations shows the scanner and a movement row with reference, type, item, variant, signed amount, location and date. The local opening movement had no original source link.",
+          "sha256": "3475b6499a6af5a94c628c6a1b6d7c7dd6030488b5191091c549502d809321e2"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "All locations shows the scanner and a movement row with reference, type, item, variant, signed amount, location and date. The local opening movement had no original source link.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -17169,21 +17211,45 @@
             "horizontalOverflow": 0
           },
           "sha256": "05a5bc76edab8e2ec78da1a7a2ef19823a03e9d4ee88b39cdd0eca0e42259e10"
+        },
+        {
+          "file": "actual/2965-38481-family-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Local stock registers, location selection and code search",
+          "route": "/more/stock-movements",
+          "observation": "Opened the unfiltered movement register and located the seeded purchase movement.",
+          "sha256": "881ca59dfd4ab76a188bc4f1bfaa37908db9b37f2b9409933337c0447273b3d7"
         }
       ],
-      "test": "Local stock registers, location selection and code search",
-      "functionalReview": "Opened the unfiltered movement register and located the seeded purchase movement."
+      "test": "Authenticated godown stock and movement register variants",
+      "functionalReview": "All locations shows the scanner and a movement row with reference, type, item, variant, signed amount, location and date. The local opening movement had no original source link."
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38493",
       "state": "05 · S24B · Stock movements · Main Godown filtered",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38493.png",
       "referenceSha256": "b16793fc91d27aa60af5c9758fc0bc542de34ea685c4bca4b6920494d506a092",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38493",
       "actual": [
+        {
+          "file": "actual/2965-38493-register-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated godown stock and movement register variants",
+          "route": "/more/stock-movements",
+          "observation": "Filtering by the populated godown keeps the movement row and recorded quantity under the selected location.",
+          "sha256": "fa84d197417e79537ae8bb6c1b78dd985f5348c5738e951ae7115bedba228e2d"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Filtering by the populated godown keeps the movement row and recorded quantity under the selected location.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated godown stock and movement register variants",
+      "functionalReview": "Filtering by the populated godown keeps the movement row and recorded quantity under the selected location.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38493-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -17200,24 +17266,34 @@
           "observation": "S24B · Stock movements · Main Godown filtered",
           "sha256": "458f95debd42c957c7a9c1266596a1bdec32874f6be1e7540175c496c4b5c872"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local stock registers, location selection and code search",
-      "functionalReview": "Filtered movement history by the location holding the seeded product."
+      ]
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38505",
       "state": "05 · S24C · Stock movements · North Store filtered (empty)",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38505.png",
       "referenceSha256": "4193a8439dc765d24720a17998a420ee8788f915e6d0eb7df78403f862f5fc19",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38505",
       "actual": [
+        {
+          "file": "actual/2965-38505-register-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated godown stock and movement register variants",
+          "route": "/more/stock-movements",
+          "observation": "The empty location filter retains the scanner and a compact message after the authenticated query returned zero rows.",
+          "sha256": "73c0e67cdf38d872fb55d19f64b153d80eb8ef5ec26be228f4c85aecd3fc6833"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The empty location filter retains the scanner and a compact message after the authenticated query returned zero rows.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated godown stock and movement register variants",
+      "functionalReview": "The empty location filter retains the scanner and a compact message after the authenticated query returned zero rows.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38505-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -17234,24 +17310,34 @@
           "observation": "S24C · Stock movements · North Store filtered (empty)",
           "sha256": "e4782fac9e9e1382d4ff24cff21e4df961bb73017acdc609c8db7b46e47f3b94"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "The settled location filter shows the correct leading selected circle or empty movement result. Compare the repeated divider and spacing above the search field.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local stock registers, location selection and code search",
-      "functionalReview": "Verified an existing location with no matching stock movements."
+      ]
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38514",
       "state": "05 · S24D · Stock movements · All locations selector expanded",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38514.png",
       "referenceSha256": "2fe889c0976b6be35a301566c7dda73b9a295e3d2f08a71794f49b1344b81c37",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38514",
       "actual": [
+        {
+          "file": "actual/2965-38514-register-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated godown stock and movement register variants",
+          "route": "/more/stock-movements",
+          "observation": "The open selector marks All locations and lists the two real godowns above the search and movement rows.",
+          "sha256": "33f351c16fe1a03ea6651fc2563ab30eb974ef4ec53798ee285812127421f624"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The open selector marks All locations and lists the two real godowns above the search and movement rows.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated godown stock and movement register variants",
+      "functionalReview": "The open selector marks All locations and lists the two real godowns above the search and movement rows.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38514-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -17268,24 +17354,34 @@
           "observation": "S24D · Stock movements · All locations selector expanded",
           "sha256": "33a94509373801d91a0b292ac17569000c84a721a8053beb88092c76d071d46b"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "The settled location filter shows the correct leading selected circle or empty movement result. Compare the repeated divider and spacing above the search field.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local stock registers, location selection and code search",
-      "functionalReview": "Verified All locations was selected and switched to the seeded stock location."
+      ]
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38530",
       "state": "05 · S24E · Stock movements · Main Godown selector expanded",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38530.png",
       "referenceSha256": "956a352190a1251890354a3533157c7dabeec992248473c494833963ace93b2b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38530",
       "actual": [
+        {
+          "file": "actual/2965-38530-register-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated godown stock and movement register variants",
+          "route": "/more/stock-movements",
+          "observation": "The expanded filter marks the populated godown and retains the matching movement.",
+          "sha256": "a6420b61905e6d47b44516f3e51d729e6fbe279984e5722327076d0efbc5134a"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The expanded filter marks the populated godown and retains the matching movement.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated godown stock and movement register variants",
+      "functionalReview": "The expanded filter marks the populated godown and retains the matching movement.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38530-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -17302,24 +17398,34 @@
           "observation": "S24E · Stock movements · Main Godown selector expanded",
           "sha256": "8382629a02e2041c9984624a9a926c7b0a4056f55105afa9ee246d5fe5ae440e"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "The settled location filter shows the correct leading selected circle or empty movement result. Compare the repeated divider and spacing above the search field.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local stock registers, location selection and code search",
-      "functionalReview": "Verified the active location in the expanded list."
+      ]
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38546",
       "state": "05 · S24F · Stock movements · North Store selector expanded",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38546.png",
       "referenceSha256": "7c0da6fc5116757fc9ffdec5f61c77541df688abd6272b5abe847a8609770a2a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38546",
       "actual": [
+        {
+          "file": "actual/2965-38546-register-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated godown stock and movement register variants",
+          "route": "/more/stock-movements",
+          "observation": "The expanded filter marks the empty godown and retains the confirmed empty result.",
+          "sha256": "3630e94e27b3fbe4a5df2ccc496d5ef02f7d703833f72328237efe666a85e076"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The expanded filter marks the empty godown and retains the confirmed empty result.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated godown stock and movement register variants",
+      "functionalReview": "The expanded filter marks the empty godown and retains the confirmed empty result.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38546-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -17336,13 +17442,7 @@
           "observation": "S24F · Stock movements · North Store selector expanded",
           "sha256": "a31657b1fba3060736a0dfad3925ffe2846b6255f7be99510dcc4f3942134c10"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "The settled location filter shows the correct leading selected circle or empty movement result. Compare the repeated divider and spacing above the search field.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local stock registers, location selection and code search",
-      "functionalReview": "Verified the empty location selection, restored keyboard focus and applied scanner input without writes."
+      ]
     },
     {
       "module": "More",
@@ -19216,22 +19316,22 @@
       "family": "Bridge homes, connections and recovery",
       "node": "2973:98519",
       "state": "APPROVED · B02 · ERP Connections",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98519.png",
       "referenceSha256": "3aa2f557260c7d450ad7ab445d9fa6b9e1a9a6972a3f657c68f0c38480d2eb95",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98519",
       "actual": [
         {
-          "file": "actual/2973-98519-family-desktop.png",
+          "file": "actual/2973-98519-connection-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Bridge desktop family regression",
+          "suite": "Bridge desktop connection recovery and browser authorization handoff",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "APPROVED · B02 · ERP Connections in the production desktop renderer with a local adapter.",
-          "sha256": "31120e08952f577ccc3c8fb0e3a4087d46e60c8b8ec2c8704b1ec793ab8c3856"
+          "observation": "ERP Connections shows the saved Tally company needing attention and the disconnected Zoho provider with its Connect action.",
+          "sha256": "82bb9c0d6b93d7032fa1e4fef38c64d316587433c1d60f250a51bfa4df4416b0"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "ERP Connections shows the saved Tally company needing attention and the disconnected Zoho provider with its Connect action.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Installed Windows Bridge and device pairing",
@@ -19242,33 +19342,41 @@
           "suite": "bridge-ui",
           "observation": "B02",
           "sha256": "a48eb9fe2c265f2902051132cab0b8641c8722aa423b167a8cf4026a9602448d"
+        },
+        {
+          "file": "actual/2973-98519-family-desktop.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "APPROVED · B02 · ERP Connections in the production desktop renderer with a local adapter.",
+          "sha256": "31120e08952f577ccc3c8fb0e3a4087d46e60c8b8ec2c8704b1ec793ab8c3856"
         }
       ],
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "test": "Bridge desktop connection recovery and browser authorization handoff",
+      "functionalReview": "ERP Connections shows the saved Tally company needing attention and the disconnected Zoho provider with its Connect action. Physical provider authorization and native connections remain unverified."
     },
     {
       "module": "Bridge",
       "family": "Bridge homes, connections and recovery",
       "node": "2973:98540",
       "state": "APPROVED · B03 · TallyPrime · recovery",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98540.png",
       "referenceSha256": "d6c65c91c9543447097eeab8e77de28b6b50cadb76c904fc67247b2b387bd979",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98540",
       "actual": [
         {
-          "file": "actual/2973-98540-family-desktop.png",
+          "file": "actual/2973-98540-connection-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Bridge desktop family regression",
+          "suite": "Bridge desktop connection recovery and browser authorization handoff",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "APPROVED · B03 · TallyPrime · recovery in the production desktop renderer with a local adapter.",
-          "sha256": "1e17d1ed4e5f0a377b9672d190b6bd1ad58333af1f1ea5200b83106a7dcb65f5"
+          "observation": "Local TallyPrime, port 9000, company, Change and Test connection appear in the recovery view. Change opens the original company controls and the separate disconnect confirmation.",
+          "sha256": "34f0cf14aaba293c0bbe79dc3850c3c5821c139edb1770a3875c275bf240d4b0"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
+      "visualReview": "Local TallyPrime, port 9000, company, Change and Test connection appear in the recovery view. Change opens the original company controls and the separate disconnect confirmation.",
+      "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Installed Windows Bridge and device pairing",
       "checkpointEvidence": [
@@ -19278,10 +19386,18 @@
           "suite": "bridge-ui",
           "observation": "Recovery retains the saved company fence",
           "sha256": "886e6bb0fb1f0d63123c7fb7c4ffa781cb814e259f61653030681ede11e9e9cb"
+        },
+        {
+          "file": "actual/2973-98540-family-desktop.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "APPROVED · B03 · TallyPrime · recovery in the production desktop renderer with a local adapter.",
+          "sha256": "1e17d1ed4e5f0a377b9672d190b6bd1ad58333af1f1ea5200b83106a7dcb65f5"
         }
       ],
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "test": "Bridge desktop connection recovery and browser authorization handoff",
+      "functionalReview": "Local TallyPrime, port 9000, company, Change and Test connection appear in the recovery view. Change opens the original company controls and the separate disconnect confirmation. Physical provider authorization and native connections remain unverified."
     },
     {
       "module": "Bridge",
@@ -19360,22 +19476,22 @@
       "family": "Bridge homes, connections and recovery",
       "node": "2973:98613",
       "state": "APPROVED · B06 · Zoho Books · connect",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98613.png",
       "referenceSha256": "7e946209768444cf329b1606690ed09b7b2e53dc6548a07eee42fdd8057ed9ed",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98613",
       "actual": [
         {
-          "file": "actual/2973-98613-family-desktop.png",
-          "source": "Desktop component with simulated Zoho model",
-          "suite": "Bridge desktop family regression",
-          "route": "bridge-desktop/tests/zoho-screen-harness.tsx",
-          "observation": "Rendered the shared ZohoScreen with an offline model. The installed desktop uses an authorized browser handoff.",
-          "sha256": "f53bfedfd313b3c52443793e62be533ec9958d8be0ee94913755a542763de505"
+          "file": "actual/2973-98613-connection-review.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop connection recovery and browser authorization handoff",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "The installed renderer offers Connect Zoho Books only for the disconnected state. The link opens the authorized Threadflo browser setup.",
+          "sha256": "c6188151827c82a5c6171097b7ca804f2b7f5addcd31483169c8dcc05af19c7c"
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The installed renderer offers Connect Zoho Books only for the disconnected state. The link opens the authorized Threadflo browser setup.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -19386,19 +19502,44 @@
           "suite": "bridge-ui",
           "observation": "fixture",
           "sha256": "62bd8ae87ea91586e775020133b267260a895c1a0cbad58c4416a27f71a2659c"
+        },
+        {
+          "file": "actual/2973-98613-family-desktop.png",
+          "source": "Desktop component with simulated Zoho model",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/tests/zoho-screen-harness.tsx",
+          "observation": "Rendered the shared ZohoScreen with an offline model. The installed desktop uses an authorized browser handoff.",
+          "sha256": "f53bfedfd313b3c52443793e62be533ec9958d8be0ee94913755a542763de505"
         }
-      ]
+      ],
+      "functionalReview": "The installed renderer offers Connect Zoho Books only for the disconnected state. The link opens the authorized Threadflo browser setup. Physical provider authorization and native connections remain unverified.",
+      "test": "Bridge desktop connection recovery and browser authorization handoff"
     },
     {
       "module": "Bridge",
       "family": "Bridge homes, connections and recovery",
       "node": "2973:98635",
       "state": "APPROVED · B07 · Zoho Books · authorization",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98635.png",
       "referenceSha256": "d66851b1d9b0fba1be156d6a60e316c27a82a15c17681cc60eb4f432dadd2d41",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98635",
       "actual": [
+        {
+          "file": "actual/2973-98635-connection-review.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop connection recovery and browser authorization handoff",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "After the operator opens authorization, the native screen shows waiting, Cancel and Open Zoho again. Cancel exits waiting and polling surfaces the actual status.",
+          "sha256": "89e22765ea4d6a4224f43744d9c175f8760e80de06d7686c8657abc093205b7a"
+        }
+      ],
+      "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
+      "visualReview": "After the operator opens authorization, the native screen shows waiting, Cancel and Open Zoho again. Cancel exits waiting and polling surfaces the actual status.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "checkpointEvidence": [
         {
           "file": "actual/2973-98635-renderer.png",
           "source": "Desktop renderer with simulated adapters",
@@ -19407,18 +19548,15 @@
           "sha256": "9c68288a920c4933d6cd9f3454031cc6a652c44c6cfc4cce509d2d82e68d250f"
         }
       ],
-      "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified."
+      "functionalReview": "After the operator opens authorization, the native screen shows waiting, Cancel and Open Zoho again. Cancel exits waiting and polling surfaces the actual status. Physical provider authorization and native connections remain unverified.",
+      "test": "Bridge desktop connection recovery and browser authorization handoff"
     },
     {
       "module": "Bridge",
       "family": "Bridge homes, connections and recovery",
       "node": "2973:98655",
       "state": "APPROVED · B08 · Zoho Books · select organization",
-      "status": "PASS",
+      "status": "PARTIAL",
       "reference": "reference/2973-98655.png",
       "referenceSha256": "0454b36909972cff02b4be887f88f894786c23cf9480eb3a871d58eabd2ab40d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98655",
@@ -19433,7 +19571,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The rendered component shows the selected organization, other available choices and Continue in the approved order.",
+      "visualReview": "The isolated Zoho screen component renders the approved organization selection design. The installed desktop hands this operation to authenticated browser settings. Its native route does not render this model.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -19445,7 +19583,8 @@
           "observation": "fixture",
           "sha256": "461e22f38ca75a4c635fa6bc0d3a04e251bd800f61bc370845fde4e4dd6f2f31"
         }
-      ]
+      ],
+      "functionalReview": "The historical image covers component rendering. An end-to-end provider action from this native state remains unverified."
     },
     {
       "module": "Bridge",
@@ -19458,6 +19597,21 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98678",
       "actual": [
         {
+          "file": "actual/2973-98678-connection-review.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop connection recovery and browser authorization handoff",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "Connected status, the selected organization and the Account mapping review link come from the workspace status. Opening the authorized settings link does not enable sync.",
+          "sha256": "4af8092f3b1887a39c536b713914705b324062d583ea48520e60433744414846"
+        }
+      ],
+      "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
+      "visualReview": "Connected status, the selected organization and the Account mapping review link come from the workspace status. Opening the authorized settings link does not enable sync.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "checkpointEvidence": [
+        {
           "file": "actual/2973-98678-renderer.png",
           "source": "Desktop renderer with simulated adapters",
           "suite": "bridge-ui",
@@ -19465,34 +19619,31 @@
           "sha256": "da01824e75e6fdcbf8a45491e146a1ad464f785833372f7c341185639ad93c88"
         }
       ],
-      "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The connected component has the status, selected organization and accounting-mapping rows in the approved order.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified."
+      "functionalReview": "Connected status, the selected organization and the Account mapping review link come from the workspace status. Opening the authorized settings link does not enable sync. Physical provider authorization and native connections remain unverified.",
+      "test": "Bridge desktop connection recovery and browser authorization handoff"
     },
     {
       "module": "Bridge",
       "family": "Bridge homes, connections and recovery",
       "node": "2973:98702",
       "state": "APPROVED · B10 · Zoho Books · unavailable",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98702.png",
       "referenceSha256": "6916efd330e97e71659fb3d58640c2368dd2b49174f516a502bb8e74b17d2ccf",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98702",
       "actual": [
         {
-          "file": "actual/2973-98702-family-desktop.png",
-          "source": "Desktop component with simulated Zoho model",
-          "suite": "Bridge desktop family regression",
-          "route": "bridge-desktop/tests/zoho-screen-harness.tsx",
-          "observation": "Rendered the shared ZohoScreen with an offline model. The installed desktop uses an authorized browser handoff.",
-          "sha256": "b40695e4b9f1f3d0e90b6d2bd486b6b00fea85778637fb90f8527bcdb27fa282"
+          "file": "actual/2973-98702-connection-review.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop connection recovery and browser authorization handoff",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "Setup unavailable explains the workspace capability and offers Try again. Retrying refreshes the workspace and adopts the returned status.",
+          "sha256": "d273dcf53aefe7508490663d6f5a96f830d614b12c08191046392e4a9d7c86b3"
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
+      "visualReview": "Setup unavailable explains the workspace capability and offers Try again. Retrying refreshes the workspace and adopts the returned status.",
+      "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
       "checkpointEvidence": [
@@ -19502,19 +19653,43 @@
           "suite": "bridge-ui",
           "observation": "fixture",
           "sha256": "3eebfcf41dccb98627cce5f42d7e16f0e08f99901bc50cf15f92f265c9be736c"
+        },
+        {
+          "file": "actual/2973-98702-family-desktop.png",
+          "source": "Desktop component with simulated Zoho model",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/tests/zoho-screen-harness.tsx",
+          "observation": "Rendered the shared ZohoScreen with an offline model. The installed desktop uses an authorized browser handoff.",
+          "sha256": "b40695e4b9f1f3d0e90b6d2bd486b6b00fea85778637fb90f8527bcdb27fa282"
         }
-      ]
+      ],
+      "functionalReview": "Setup unavailable explains the workspace capability and offers Try again. Retrying refreshes the workspace and adopts the returned status. Physical provider authorization and native connections remain unverified.",
+      "test": "Bridge desktop connection recovery and browser authorization handoff"
     },
     {
       "module": "Bridge",
       "family": "Bridge homes, connections and recovery",
       "node": "2973:98722",
       "state": "APPROVED · M01 · Connections · accounting status",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98722.png",
       "referenceSha256": "28de717fe1d3af0e1db5fc2f93666303cc983f78b8acb151b16aff8e57506a3e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98722",
       "actual": [
+        {
+          "file": "actual/2973-98722-connection-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Mobile Connections directory and provider setup destinations",
+          "route": "/more/integrations",
+          "observation": "The mobile directory groups accounting status and other providers, displays each original destination and opens Add connection. Refresh returns to scoped status without writes.",
+          "sha256": "f5d2c9ebfa3538ca71bf56d691951ea830177593d91fd0a2f490653432877f36"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The mobile directory groups accounting status and other providers, displays each original destination and opens Add connection. Refresh returns to scoped status without writes.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2973-98722-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -19523,10 +19698,8 @@
           "sha256": "236d6b06ae452263786a436ded212c9d05c14efbee1abd9d082e75d5c1c303cc"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The mobile directory groups accounting status and other providers, displays each original destination and opens Add connection. Refresh returns to scoped status without writes.",
+      "test": "Mobile Connections directory and provider setup destinations"
     },
     {
       "module": "Bridge",
@@ -20535,7 +20708,7 @@
       "family": "Zoho Books",
       "node": "2973:99407",
       "state": "APPROVED · Z08 · Sync activity",
-      "status": "PASS",
+      "status": "PARTIAL",
       "reference": "reference/2973-99407.png",
       "referenceSha256": "6cdb564ba4dee4400b77739ffe660fd56fdf68226012abc8e96f00adb2e148b0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99407",
@@ -20549,10 +20722,11 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The activity component shows all three status variants and a distinct Review action on the failed return.",
+      "visualReview": "The isolated Zoho screen component renders the approved synchronization activity design. The installed desktop hands this operation to authenticated browser settings. Its native route does not render this model.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified."
+      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "functionalReview": "The historical image covers component rendering. An end-to-end provider action from this native state remains unverified."
     },
     {
       "module": "Bridge",
@@ -20593,7 +20767,7 @@
       "family": "Zoho Books",
       "node": "2973:99457",
       "state": "APPROVED · Z10 · Disconnect · confirmation",
-      "status": "PASS",
+      "status": "PARTIAL",
       "reference": "reference/2973-99457.png",
       "referenceSha256": "159a4a87e51b73fd9bf43b490ef6e87dcc84414870549ff7e877495f92383a4c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99457",
@@ -20608,7 +20782,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The disconnect confirmation shows the warning, muted supporting text, destructive action and Cancel in the approved order.",
+      "visualReview": "The isolated Zoho screen component renders the approved disconnect confirmation design. The installed desktop hands this operation to authenticated browser settings. Its native route does not render this model.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -20620,7 +20794,8 @@
           "observation": "fixture",
           "sha256": "efd5c1a2d55b699bfee750c04c72b8816ff5d1a1b9660dd6be4bfff3365fc9c7"
         }
-      ]
+      ],
+      "functionalReview": "The historical image covers component rendering. An end-to-end provider action from this native state remains unverified."
     },
     {
       "module": "Bridge",
@@ -21612,11 +21787,12 @@
         "2965:38505",
         "2965:39198"
       ],
-      "review": "Location cards, creation, editing and saved details keep the approved row and field hierarchy.",
-      "remaining": "Both registers now have a working scanner and leading selection circles. Compare the item grouping, worker section and movement rows.",
+      "review": "The ten location-filter and stock-register variants passed with authenticated, settled responses. Variant-level stock, worker custody and journey comparisons remain open.",
+      "remaining": "Four product-level stock and journey views require comparison with actual owned stock, original movements and worker custody.",
       "tests": [
         "Godown directory, creation, persistence and movement history",
-        "Local stock registers, location selection and code search"
+        "Local stock registers, location selection and code search",
+        "Authenticated godown stock and movement register variants"
       ]
     },
     {
@@ -21671,11 +21847,13 @@
         "2973:98613",
         "2973:98722"
       ],
-      "review": "Desktop navigation, connection rows, queue and recovery views share the same shell.",
-      "remaining": "Check the recovery and provider-status rows independently of the external connection.",
+      "review": "The installed renderer covers the ERP home, Tally recovery and Zoho connection, waiting, connected and unavailable states. The mobile directory uses its normal application route.",
+      "remaining": "Organization selection is owned by authenticated browser settings. Its design-only native model has no installed route.",
       "tests": [
         "Bridge desktop interactions",
-        "Bridge desktop family regression"
+        "Bridge desktop family regression",
+        "Bridge desktop connection recovery and browser authorization handoff",
+        "Mobile Connections directory and provider setup destinations"
       ]
     },
     {
@@ -21730,7 +21908,7 @@
         "2973:99603"
       ],
       "review": "Provider review, record match, disconnect and activity share desktop navigation and action roles.",
-      "remaining": "Inspect account mapping and status rows. Destructive confirmations now use the approved action width.",
+      "remaining": "The advanced Zoho designs render in a test harness. The desktop delegates these operations to authenticated browser settings. Verify each supported real surface before acceptance. Live provider data and writes remain separate readiness checks.",
       "tests": [
         "Bridge desktop interactions",
         "Bridge desktop family regression"

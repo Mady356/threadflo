@@ -30,19 +30,27 @@ const entity = "59000000-0000-4000-8000-000000000003";
         connections: [
           { id: "tally", name: "TallyPrime", provider: "tally", company: "Fixture Textiles", statusLabel: "Connected", syncLabel: "Sync paused" },
           { id: "other", name: "Shopify", provider: "shopify", company: null, statusLabel: "Online store" },
+          { id:"payment", name:"Razorpay", provider:"razorpay",company:null,statusLabel:"Payments" },
+          { id:"shipping", name:"Shiprocket", provider:"shiprocket",company:null,statusLabel:"Shipping" },
         ],
         zoho: { configured: true, company: "Fixture Textiles", label: "Connected", sync: "Setup incomplete" },
       } });
       return route.fulfill({ json: {} });
     });
     await page.goto(base + "/more/integrations");
-    await page.getByRole("heading", { name: "Accounting managed in Bridge", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Accounting · managed in Bridge", exact: true }).waitFor();
     await page.getByRole("link", { name: /TallyPrime.*Sync paused/ }).waitFor();
     assert.equal(await page.getByRole("link", { name: /Zoho Books.*Setup incomplete/ }).getAttribute("href"), "/more/settings/bridge/zoho");
     assert.match(await page.getByRole("link", { name: /Shopify/ }).getAttribute("href"), /\/more\/integrations\/other/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.evaluate(() => document.fonts.ready);
     if (process.env.BRIDGE_SCREENSHOT_DIR) await page.screenshot({ path: path.join(process.env.BRIDGE_SCREENSHOT_DIR, "bridge-2910-9713.png") });
+    await page.getByRole("button",{name:"Add connection"}).click();
+    const options = page.getByRole("dialog",{name:"Add connection"});
+    assert.equal(await options.getByRole("link",{name:/TallyPrime/}).getAttribute("href"),"/more/settings/bridge");
+    assert.equal(await options.getByRole("link",{name:/Zoho Books/}).getAttribute("href"),"/more/settings/bridge/zoho");
+    await options.getByRole("button",{name:"Refresh status"}).click();
+    await page.getByRole("link",{name:/Shiprocket/}).waitFor();
     assert.deepEqual(errors, []);
     assert.deepEqual(writes, []);
     console.log("Main Connections fixture passed: actual route, separate accounting status, existing provider links and no writes.");

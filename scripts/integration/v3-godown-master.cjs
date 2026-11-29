@@ -49,7 +49,7 @@ async function main() {
     );
     assert(renamed.ok(), (await renamed.json()).error);
     const product = randomUUID(),
-      code = "STK-" + product;
+      code = "STK-" + product.slice(0,8);
     await db.query("begin");
     await db.query(
       "insert into products(id,business_group_id,current_entity_id,title,sku,internal_code,status,metadata) values($1,$2,$3,'Cotton kurta',$4,$4,'active',$5)",
@@ -216,9 +216,9 @@ async function main() {
     await capture("2965:38447", selected("Main Godown"));
     await choose("Overflow Godown");
     const empty = page.getByText("No stock records at this godown", { exact: true });
-    await expect(empty).toBeVisible();
+    await capture("2965:38437",empty);
     await picker.click();
-    await expect(selected("Overflow Godown")).toBeVisible();
+    await capture("2965:38468",selected("Overflow Godown"));
     await choose("Main Godown");
     await expect(productTitle).toBeVisible();
     await button("Scan item or reference").click();

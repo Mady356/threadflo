@@ -2058,5 +2058,23 @@
     "result": "PASS",
     "scope": "Seven screens in the authenticated local application, saved custody transitions, original service invoice and stock check. A separate 28-capture renderer suite exercised recovery and narrow handover layouts.",
     "detail": "The browser entered the customer garment, selected its reviewed SAC and recorded ₹1,200 UPI. Canceling a cash edit kept UPI. The four original custody events included exactly one handover. Opening and canceling its confirmation left the garment ready. The service had zero inventory units. The separate aftercare regression passed at 390 px and 320 px, including the reachable intake action, original photo control and invoice sharing."
+  },
+  {
+    "suite": "Bridge desktop connection recovery and browser authorization handoff",
+    "result": "PASS",
+    "scope": "Built desktop renderer, local simulated workspace/Windows adapters, 1040 × 680 and responsive widths.",
+    "detail": "Checked disconnected → waiting, Cancel, retry, status polling and connected organization mapping link. Browser destinations were checked locally. Tally recovery exposed the saved company and retained disconnect confirmation. No provider authorization, hardware or accounting writes were exercised."
+  },
+  {
+    "suite": "Mobile Connections directory and provider setup destinations",
+    "result": "PASS",
+    "scope": "Mobile application route with isolated HTTP providers, 390 × 844.",
+    "detail": "Verified original accounting and non-accounting destinations, owner setup links, refresh, no horizontal overflow and zero writes."
+  },
+  {
+    "suite": "Authenticated godown stock and movement register variants",
+    "result": "PASS",
+    "scope": "Authenticated stock and movement registers, two godowns, populated and empty responses, exact selected option and scanner query.",
+    "detail": "The local run created a new godown, edited the original note and verified persisted identities. Filtering, scanner lookup and navigation left both the stock total and movement count unchanged."
   }
 ]

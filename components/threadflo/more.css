@@ -1606,3 +1606,30 @@
 .tf-app.tf-approved .more-known-supplier .more-contact-name input { height: auto; padding: 0 36px 0 0; border: 0; border-radius: 0; }
 .tf-app.tf-approved .more-known-supplier .more-contact-name > .tf-icon-action { top: 8px; }
 .tf-app.tf-approved .more-known-supplier .more-contact-name:not(:focus-within) > .tf-icon-action { opacity: 0; }
+
+.tf-app.tf-approved .more-accounting-connections .more-section-label {
+  color: var(--tf-ink);
+  font: var(--tf-type-section);
+  padding: 12px 0 4px;
+}
+.tf-app .more-accounting-connections .more-task-header { gap: 5px; }
+.tf-app .more-accounting-connections .more-task-header .tf-back {
+  background: transparent;
+  width: 24px;
+}
+.tf-app .more-accounting-connections .more-task-header .tf-back img { display: block; }
+.tf-app .more-accounting-connections section[aria-label="Other connections"] .more-connection-row { min-height: 88px; }
+.tf-app .more-accounting-connections .more-add-connection { width: 100%; margin-top: 16px; }
+
+.tf-app .more-stock-register .more-location-picker {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.tf-app .more-stock-register .more-select-secondary { padding: 0; }
+.tf-app .more-stock-register .more-select-secondary button { min-height: 36px; }
+.tf-app .more-stock-register .more-stock-empty {
+  color: var(--tf-muted);
+  font: var(--tf-type-caption);
+  margin: 12px 0;
+}
+.tf-app .more-stock-register .more-record-row { min-height: 62px; padding-block: 8px; }

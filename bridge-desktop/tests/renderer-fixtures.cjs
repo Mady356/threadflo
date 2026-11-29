@@ -61,6 +61,8 @@ const { pathToFileURL } = require("node:url");
       statusLabel: "Connected",
       deviceId: "device",
     };
+    let zoho = null;
+    window.fixtureZoho = (label,company=null,sync=null) => { zoho = {label, configured:label !== "Setup unavailable", company, sync}; };
     window.fixtureCalls = [];
     window.fixtureAmbiguousSales = () => {
       ledgers.splice(0, 1, {name:"Retail Sales",parent:"Sales Accounts"}, {name:"Retail Sales GST",parent:"Sales Accounts"});
@@ -91,6 +93,7 @@ const { pathToFileURL } = require("node:url");
         ],
       }),
       workspace: async () => ({
+        zoho,
         printers: added ? [printer] : [],
         jobs: [],
         connections: connected
@@ -272,6 +275,36 @@ const { pathToFileURL } = require("node:url");
       "https://app.threadflo.in/more/settings/bridge/zoho",
     );
     assert.equal(await zoho.getAttribute("target"), "_blank");
+    // Exercise the installed renderer with real workspace status transitions. The
+    // owner browser destination is checked locally without opening a provider.
+    await page.evaluate(() => {
+      document.addEventListener("click", event => {
+        if (event.target.closest('a[target="_blank"]')) event.preventDefault();
+      }, true);
+      window.fixtureZoho("Not connected");
+    });
+    const connectZoho = page.getByRole("link",{name:"Connect Zoho Books"});
+    await connectZoho.waitFor({timeout:20000});
+    assert.equal(await connectZoho.getAttribute("href"),"https://app.threadflo.in/more/settings/bridge/zoho");
+    await shot("2973-98613");
+    await connectZoho.click();
+    await page.getByRole("heading",{name:"Waiting for authorization"}).waitFor();
+    assert.equal(await page.getByRole("link",{name:"Open Zoho again"}).getAttribute("href"),"https://app.threadflo.in/more/settings/bridge/zoho");
+    await shot("2973-98635");
+    await page.getByRole("button",{name:"Cancel",exact:true}).click();
+    await connectZoho.waitFor();
+    await connectZoho.click();
+    await page.evaluate(() => window.fixtureZoho("Setup unavailable"));
+    await page.getByRole("heading",{name:"Setup unavailable"}).waitFor({timeout:20000});
+    await shot("2973-98702");
+    await page.evaluate(() => window.fixtureZoho("Connected","Fixture Textiles","Setup incomplete"));
+    await page.getByRole("button",{name:"Try again",exact:true}).click();
+    await page.getByText("Connected",{exact:true}).first().waitFor();
+    const mapping = page.getByRole("link",{name:/Account mapping/});
+    assert.equal(await mapping.getAttribute("href"),"https://app.threadflo.in/more/settings/bridge/zoho");
+    await page.getByText("Fixture Textiles",{exact:true}).waitFor();
+    await shot("2973-98678");
+
 
     assert.equal(
       await page.getByText("QuickBooks", { exact: true }).count(),
@@ -418,10 +451,17 @@ const { pathToFileURL } = require("node:url");
     await page.evaluate(() => window.fixtureConnectionAttention());
     await page.getByRole("heading", { name: "Check your connection", exact: true }).waitFor({ timeout: 15000 });
     await shot("2908-51423");
+    await page.evaluate(() => window.fixtureZoho("Not connected"));
+    await page.getByRole("button",{name:"Back",exact:true}).click();
+    await page.getByRole("button",{name:/^Zoho Books.*Not connected.*Connect/}).waitFor({timeout:20000});
+    await shot("2973-98519");
+    await page.getByRole("button",{name:/^TallyPrime.*Needs attention/}).click();
+    await page.getByRole("button",{name:/^Company.*Change/}).click();
+    await page.getByText(/To choose a different company/).waitFor();
     await page.getByRole("button", { name: "Disconnect", exact: true }).click();
     await page.getByRole("heading", { name: "Disconnect TallyPrime" }).waitFor();
     await page.getByRole("button", { name: "Disconnect", exact: true }).click();
-    await page.getByText("Not connected", { exact: true }).waitFor();
+    await page.getByRole("button",{name:/^TallyPrime.*Not connected/}).waitFor();
     await page.evaluate(() => window.fixtureDiscoveryFailure());
     await page.getByRole("button", { name: /^TallyPrime/ }).click();
     await page.getByRole("button", { name: "Test connection", exact: true }).click();

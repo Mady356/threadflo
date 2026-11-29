@@ -245,3 +245,11 @@ button.bd-row:disabled { cursor: wait; }
 .bd-inline-diagnostic > summary { cursor: pointer; }
 .bd-inline-diagnostic > p { margin-top: 8px; overflow-wrap: anywhere; }
 .bd-root .bd-actions.bd-tally-actions { align-items: center; }
+
+.bd-root .bd-zoho-connection h2 { font-size: 18px; }
+.bd-root .bd-zoho-connection .bd-screen-title .bd-action.contextual:not(.bd-back-action) { min-width: 120px; }
+.bd-root .bd-zoho-connection a.bd-action { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+
+.bd-erp-home .bd-screen-title { min-height: 32px; }
+
+.bd-root .bd-zoho-mapping { color: var(--bd-ink); text-decoration: none; }

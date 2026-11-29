@@ -273,7 +273,9 @@ function ScopedGodowns({
   return (
     <MoreSurface
       title="Godowns"
-      node="2673:7473"
+      node="2965:38419"
+      className="more-stock-register"
+      operationalHeader
       action={
         canWrite && entity ? (
           <NewAction onClick={() => setAdding(true)} />
@@ -317,14 +319,6 @@ function ScopedGodowns({
               >
                 View godown details
               </button>
-              {canWrite ? (
-                <button
-                  className="more-text-action"
-                  onClick={() => setEditing(true)}
-                >
-                  Edit godown details
-                </button>
-              ) : null}
             </MoreSelect>
           </div>
           <StockSearch
@@ -385,11 +379,7 @@ function ScopedGodowns({
               ))
             : null}
           {!loading && !error && !rows.length ? (
-            <Empty
-              title={
-                query ? "No matching items" : "No stock records at this godown"
-              }
-            />
+            <p className="more-stock-empty">{query ? "No matching items" : "No stock records at this godown"}</p>
           ) : null}
           {next !== null && !error ? (
             <Button disabled={loading} onClick={() => setOffset(next)}>

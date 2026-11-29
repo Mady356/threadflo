@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import { MoreSurface } from "./MoreSurface";
 import { ConnectionRows, useMoreConnections } from "./MoreConnections";
-import { Button, DirectoryRecord } from "./ui";
+import { Button, DirectoryRecord, Sheet } from "./ui";
 export function Connections() {
   const connections = useMoreConnections();
+  const [options, setOptions] = useState(false);
   const accounting = connections.rows.filter((row) =>
     ["tally", "zoho_books"].includes(row.provider),
   );
@@ -49,7 +51,7 @@ export function Connections() {
     );
   }
   return (
-    <MoreSurface title="Connections" node="2910:9713">
+    <MoreSurface title="Connections" node="2973:98722" className="more-accounting-connections">
       <div>
         {connections.loading ? (
           <p role="status">Checking connections…</p>
@@ -71,7 +73,7 @@ export function Connections() {
             {accounting.length > 0 && (
               <section aria-label="Accounting connections">
                 <h2 className="more-section-label">
-                  Accounting managed in Bridge
+                  Accounting · managed in Bridge
                 </h2>
                 <ConnectionRows rows={accounting} back="/more/integrations" />
               </section>
@@ -92,10 +94,12 @@ export function Connections() {
           </>
         )}
       </div>
-      <Link className="more-connection-manage" href="/more/settings/bridge">
-        Manage Threadflo Bridge
-      </Link>
-      <Button onClick={connections.retry}>Refresh status</Button>
+      {!connections.loading && !connections.error && <Button className="more-add-connection" onClick={() => setOptions(true)}>Add connection</Button>}
+      {options && <Sheet title="Add connection" onClose={() => setOptions(false)}>
+        <DirectoryRecord name="TallyPrime" detail="Pair or manage a computer in Threadflo Bridge" href="/more/settings/bridge" />
+        <DirectoryRecord name="Zoho Books" detail="Manage the cloud accounting connection" href="/more/settings/bridge/zoho" />
+        <Button onClick={() => {setOptions(false); connections.retry();}}>Refresh status</Button>
+      </Sheet>}
     </MoreSurface>
   );
 }

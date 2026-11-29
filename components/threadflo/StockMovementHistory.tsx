@@ -144,7 +144,9 @@ function ScopedMovements({ entity }: { entity: string }) {
     <MoreSurface
       title="Stock movements"
       back={safeMoreReturn(params.get("return"), "/more")}
-      node="2682:7601"
+      node="2965:38481"
+      className="more-stock-register"
+      operationalHeader
     >
       <div className="more-location-picker">
         <MoreSelect
@@ -201,12 +203,11 @@ function ScopedMovements({ entity }: { entity: string }) {
                       {[
                         row.title,
                         [row.colour, row.size].filter(Boolean).join(" / "),
+                        movementQuantity(row),
+                        movementPlace(row),
                       ]
                         .filter(Boolean)
                         .join(" · ")}
-                    </small>
-                    <small>
-                      {movementQuantity(row)} · {movementPlace(row)}
                     </small>
                   </span>
                   <time dateTime={row.created_at}>
@@ -243,7 +244,7 @@ function ScopedMovements({ entity }: { entity: string }) {
       !loading &&
       !error &&
       !rows.length ? (
-        <p>No matching stock movements.</p>
+        <p className="more-stock-empty">No matching stock movements.</p>
       ) : null}
       {next !== null && !error ? (
         <Button disabled={loading} onClick={() => setOffset(next)}>

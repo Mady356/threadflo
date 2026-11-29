@@ -26,6 +26,7 @@ type Screen =
   | "unpair"
   | "zoho"
   | "tally"
+  | "tallyOptions"
   | "discover"
   | "company"
   | "setup"
@@ -396,7 +397,7 @@ export function DesktopWorkspace({
       );
       break;
     case "zoho":
-      content = <ZohoWorkspace back={goHome} status={data.zoho} />;
+      content = <ZohoWorkspace key={data.zoho?.label} back={goHome} status={data.zoho} refresh={refreshAfterAction} />;
       break;
     case "discover":
       content = (
@@ -482,31 +483,32 @@ export function DesktopWorkspace({
         </>
       );
       break;
+    case "tallyOptions":
     case "tally":
       content = (
         <>
-          <ScreenTitle title="TallyPrime" back={goHome} />
+          <ScreenTitle title={screen === "tallyOptions" ? "TallyPrime connection" : "TallyPrime"}
+            back={screen === "tallyOptions" ? () => open("tally") : goHome} />
           {tally ? (
             <>
-              <BridgeRow
+              {screen === "tally" && <BridgeRow
                 title={needsAttention(tally) ? "Status" : "Connection"}
-                detail={String(
-                  tally.config.company || "Company awaiting verification",
-                )}
+                detail={needsAttention(tally) ? "Local TallyPrime · port 9000" : String(tally.config.company || "Company awaiting verification")}
                 status={tallyStatus(tally)}
-              />
-              {needsAttention(tally) && (
+              />}
+              {needsAttention(tally) && screen === "tally" && (
                 <>
                   <BridgeRow
                     title="Company"
                     detail={String(
                       tally.config.company || "Company awaiting verification",
                     )}
+                    status="Change"
+                    onClick={() => open("tallyOptions")}
                   />
                   <h2>Check your connection</h2>
                   <p>
-                    Open TallyPrime and the saved company, then test the
-                    connection.
+                    Open TallyPrime, select the company and enable its local server.
                   </p>
                   <BridgeAction
                     role="primary"
@@ -518,7 +520,9 @@ export function DesktopWorkspace({
                 </>
               )}
               {connectionNote && <p role="status">{connectionNote}</p>}
-              <BridgeRow
+              {screen === "tallyOptions" && <><h2>{String(tally.config.company || "Saved company")}</h2>
+                <p>To choose a different company, disconnect this connection and connect TallyPrime again.</p></>}
+              {(!needsAttention(tally) || screen === "tallyOptions") && <><BridgeRow
                 title="Accounting sync"
                 detail={
                   tally.lastSyncAt
@@ -602,7 +606,7 @@ export function DesktopWorkspace({
                 >
                   Disconnect
                 </BridgeAction>
-              </div>
+              </div></>}
             </>
           ) : (
             <>
@@ -710,7 +714,7 @@ export function DesktopWorkspace({
     case "home":
       content =
         area === "erp" ? (
-          <>
+          <div className="bd-screen bd-erp-home">
             <ScreenTitle title="ERP Connections" />
             <p className="bd-muted">
               Connect the accounting system for this workspace.
@@ -732,11 +736,11 @@ export function DesktopWorkspace({
             />
             <BridgeRow
               title="Zoho Books"
-              detail={data.zoho?.company || "Cloud accounting"}
-              status={data.zoho?.sync || data.zoho?.label || "Open"}
+              detail={data.zoho?.company || data.zoho?.label || "Cloud accounting"}
+              status={data.zoho?.label === "Not connected" ? "Connect" : data.zoho?.sync || (data.zoho?.company ? data.zoho.label : "Open")}
               onClick={() => open("zoho")}
             />
-          </>
+          </div>
         ) : (
           <PrintersWorkspace
             adapter={adapter}
