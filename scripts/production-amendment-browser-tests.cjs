@@ -195,6 +195,9 @@ async function main() {
     await expect(
       task.getByRole("button", { name: "Edit order", exact: true }),
     ).toBeVisible();
+    await expect(task.getByRole("heading",{name:"Issued work",exact:true})).toBeVisible();
+    await expect(task.getByRole("button",{name:/remaining to issue/}).first()).toBeVisible();
+    await shot("active-traceable-work");
     // Resume only this fixture's interrupted browser requests through the real
     // response controls; preserve every request and acknowledgement as history.
     const leftovers = (
@@ -422,13 +425,14 @@ async function main() {
       .getByLabel("Staff note")
       .fill("Fixture karigar confirmed the new cuff detail");
     await task.getByRole("radio", { name: /Yes · Karigar agreed/ }).check();
-    await expect(
-      task.getByRole("button", {
-        name: "Record cannot accommodate",
-        exact: true,
-      }),
-    ).toBeDisabled();
+    const decline = task.getByRole("button",{name:"Record cannot accommodate",exact:true});
+    await expect(decline).toBeEnabled();
     await shot("PCE05");
+    const writesBeforeMismatch = writes.length;
+    await decline.click();
+    await expect(task.getByRole("alert")).toHaveText("Choose No · Return pieces to boutique before recording a refusal.");
+    await expect(task.getByRole("radio", {name:/Yes · Karigar agreed/})).toBeChecked();
+    assert.equal(writes.length, writesBeforeMismatch, "A conflicting action cannot record or change the selected response");
     await task
       .getByRole("button", { name: "Record acceptance", exact: true })
       .dblclick();

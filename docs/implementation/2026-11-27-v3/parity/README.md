@@ -1,6 +1,6 @@
 # Threadflo V3 acceptance by screen family
 
-**8 of 34 families have a visual PASS for every variant.** Across 595 states: 289 PASS, 302 PARTIAL, 4 BLOCKED.
+**10 of 34 families have a visual PASS for every variant.** Across 595 states: 291 PASS, 300 PARTIAL, 4 BLOCKED.
 
 The 34 families cover all 595 approved frames. Each state has three independent verdicts. The links pair the Figma export with its rendered application evidence. The JSON records the capture route, suite, observation and file hash.
 
@@ -24,9 +24,9 @@ The 34 families cover all 595 approved frames. Each state has three independent 
 | [Production · Module homes](#family-8) | 3 | 3 PASS | 3 VERIFIED | 3 UNASSESSED |
 | [Production · Job Issue · selection, issue and slip](#family-9) | 8 | 2 PASS, 6 PARTIAL | 5 VERIFIED, 3 PARTIAL | 8 UNASSESSED |
 | [Production · Job Receive · full, partial, material-only and multiple issues](#family-10) | 21 | 1 PASS, 20 PARTIAL | 7 VERIFIED, 14 PARTIAL | 21 UNASSESSED |
-| [Production · Production Orders · source, plan and saved record](#family-11) | 11 | 10 PASS, 1 PARTIAL | 10 VERIFIED, 1 PARTIAL | 11 UNASSESSED |
+| [Production · Production Orders · source, plan and saved record](#family-11) | 11 | 11 PASS | 11 VERIFIED | 11 UNASSESSED |
 | [Production · Transfers · dispatch, arrival, records and exceptions](#family-12) | 21 | 10 PASS, 11 PARTIAL | 20 VERIFIED, 1 PARTIAL | 21 UNASSESSED |
-| [Production · Production amendments · issued work protected](#family-13) | 7 | 6 PASS, 1 PARTIAL | 7 VERIFIED | 7 UNASSESSED |
+| [Production · Production amendments · issued work protected](#family-13) | 7 | 7 PASS | 7 VERIFIED | 7 UNASSESSED |
 | [Sales · Sales home, catalogue and Draft Sales](#family-14) | 16 | 16 PASS | 16 VERIFIED | 16 UNASSESSED |
 | [Sales · Cart, checkout and invoice issue](#family-15) | 21 | 10 PASS, 11 PARTIAL | 21 PARTIAL | 21 UNASSESSED |
 | [Sales · Sales Orders, production links and fulfilment](#family-16) | 45 | 7 PASS, 38 PARTIAL | 9 VERIFIED, 36 PARTIAL | 45 UNASSESSED |
@@ -362,15 +362,15 @@ The complete, partial and material-only variants share a review and receipt flow
 
 ## Production · Production Orders · source, plan and saved record
 
-The choice of source and the three line-selection states share the task header, source rows, scanner and footer. Their original-order links and independent selection state were verified with a local owner.
+The choice of source and the three line-selection states share the task header, source rows, scanner and footer. Their original-order links and independent selection state were verified with a local owner. The active record was also reviewed with traceable issued and remaining quantities.
 
-**Open visual work.** The active issued plan still needs comparison with a traceable partial garment issue. The current material-only record correctly disables further issue while its quantity is ambiguous.
+**Open visual work.** All approved variants have visual evidence and passed review.
 
-**Shared implementation.** [ProductionOrders.tsx](../../../../components/threadflo/production/ProductionOrders.tsx), [ProductionPlanRecord.tsx](../../../../components/threadflo/production/ProductionPlanRecord.tsx)
+**Shared implementation.** [ProductionOrders.tsx](../../../../components/threadflo/production/ProductionOrders.tsx), [ProductionPlanRecord.tsx](../../../../components/threadflo/production/ProductionPlanRecord.tsx), [ProductionOrderAmendments.tsx](../../../../components/threadflo/production/ProductionOrderAmendments.tsx)
 
-**Family regressions.** Mixed Sales Orders and direct Production planning, Production Order source selection with original signed-in Sales Orders, Production Order forms and saved records with exact original allocations. [Results](functional-results.json)
+**Family regressions.** Mixed Sales Orders and direct Production planning, Production Order source selection with original signed-in Sales Orders, Production Order forms and saved records with exact original allocations, Traceable issued work and explicit worker response. [Results](functional-results.json)
 
-**Representative comparisons.** [2940:24003](reference/2940-24003.png) / [Authenticated](actual/2940-24003-plan-source-auth.png) · [HTTP fixture](actual/2940-24003-plan-source-fixture.png) · [2941:26655](reference/2941-26655.png) / [Authenticated](actual/2941-26655-plan-source-auth.png) · [HTTP fixture](actual/2941-26655-plan-source-fixture.png) · [2941:23944](reference/2941-23944.png) / [Authenticated](actual/2941-23944-planned-auth.png) · [HTTP fixture](actual/2941-23944-planned-fixture.png) · [2941:25943](reference/2941-25943.png) / [Authenticated](actual/2941-25943-planned-auth.png) · [HTTP fixture](actual/2941-25943-planned-fixture.png)
+**Representative comparisons.** [2940:24003](reference/2940-24003.png) / [Authenticated](actual/2940-24003-plan-source-auth.png) · [HTTP fixture](actual/2940-24003-plan-source-fixture.png) · [2941:26655](reference/2941-26655.png) / [Authenticated](actual/2941-26655-plan-source-auth.png) · [HTTP fixture](actual/2941-26655-plan-source-fixture.png) · [2941:23944](reference/2941-23944.png) / [Authenticated](actual/2941-23944-planned-auth.png) · [HTTP fixture](actual/2941-23944-planned-fixture.png) · [2941:25943](reference/2941-25943.png) / [Authenticated](actual/2941-25943-planned-auth.png) · [HTTP fixture](actual/2941-25943-planned-fixture.png) · [2941:26054](reference/2941-26054.png) / [Connected database](actual/2941-26054-traceable-connected.png) · [Authenticated](actual/2941-26054-v3-auth.png)
 
 | State | Visual | Functional | Readiness | Design and actual | Visual review |
 | --- | --- | --- | --- | --- | --- |
@@ -384,7 +384,7 @@ The choice of source and the three line-selection states share the task header, 
 | [59 · Production Order record · single](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25994) | PASS | VERIFIED · The saved single plan shows its original sales reference, planned item, instructions and reference files. Its original sales order is available from the order summary. | UNASSESSED | [Figma](reference/2941-25994.png) · [Authenticated](actual/2941-25994-planned-auth.png) · [HTTP fixture](actual/2941-25994-planned-fixture.png) | The saved single plan shows its original sales reference, planned item, instructions and reference files. Its original sales order is available from the order summary. |
 | [43 · Production Order record · batch](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25125) | PASS | VERIFIED · The saved batch lists each sales reference and quantity above one matching planned item. Its sources, individual instructions and attachments remain accessible from the grouped rows. | UNASSESSED | [Figma](reference/2941-25125.png) · [Authenticated](actual/2941-25125-planned-auth.png) · [HTTP fixture](actual/2941-25125-planned-fixture.png) | The saved batch lists each sales reference and quantity above one matching planned item. Its sources, individual instructions and attachments remain accessible from the grouped rows. |
 | [58 · Production Order record · stock](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25943) | PASS | VERIFIED · The saved stock record shows its plan, planned output and instructions with no linked sales order. The job action becomes available after the original job-history read succeeds. | UNASSESSED | [Figma](reference/2941-25943.png) · [Authenticated](actual/2941-25943-planned-auth.png) · [HTTP fixture](actual/2941-25943-planned-fixture.png) | The saved stock record shows its plan, planned output and instructions with no linked sales order. The job action becomes available after the original job-history read succeeds. |
-| [60 · Production Order record · active](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26054) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2941-26054.png) · [Authenticated](actual/2941-26054-v3-auth.png) | Family reviewed. This variant remains open. |
+| [60 · Production Order record · active](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26054) | PASS | VERIFIED · The active record links the original plan, issued job, remaining garments and change requests. Both actions are available for traceable pieces. The signed-in material-only record separately verifies ambiguity handling. | UNASSESSED | [Figma](reference/2941-26054.png) · [Connected database](actual/2941-26054-traceable-connected.png) · [Authenticated](actual/2941-26054-v3-auth.png) | The active record links the original plan, issued job, remaining garments and change requests. Both actions are available for traceable pieces. The signed-in material-only record separately verifies ambiguity handling. |
 
 <a id="family-12"></a>
 
@@ -428,15 +428,15 @@ The same transfer record now presents dispatch, immediate receipt, partial recei
 
 ## Production · Production amendments · issued work protected
 
-Six amendment states match. The protected edit now separates unissued quantities from the original issued work. The connected browser exercised all seven states and both worker responses.
+All seven variants match their approved references. The connected browser verified original job custody, unissued editing, loss and recovery of a committed response, explicit acceptance and refusal.
 
-**Open visual work.** The selected worker response disables its contradictory footer action, which appears enabled in the reference.
+**Open visual work.** All approved variants have visual evidence and passed review.
 
 **Shared implementation.** [ProductionOrderAmendments.tsx](../../../../components/threadflo/production/ProductionOrderAmendments.tsx)
 
-**Family regressions.** Production amendments browser, Production amendment editing, original work and worker response. [Results](functional-results.json)
+**Family regressions.** Production amendments browser, Production amendment editing, original work and worker response, Traceable issued work and explicit worker response. [Results](functional-results.json)
 
-**Representative comparisons.** [2941:25185](reference/2941-25185.png) / [Connected database](actual/2941-25185-amendment-connected.png) · [2941:25457](reference/2941-25457.png) / [Connected database](actual/2941-25457-amendment-connected.png) · [2941:25413](reference/2941-25413.png) / [Connected database](actual/2941-25413-amendment-connected.png)
+**Representative comparisons.** [2941:25185](reference/2941-25185.png) / [Connected database](actual/2941-25185-amendment-connected.png) · [2941:25457](reference/2941-25457.png) / [Connected database](actual/2941-25457-amendment-connected.png) · [2941:25413](reference/2941-25413.png) / [Connected database](actual/2941-25413-amendment-connected.png) · [2941:25366](reference/2941-25366.png) / [Connected database](actual/2941-25366-traceable-connected.png)
 
 | State | Visual | Functional | Readiness | Design and actual | Visual review |
 | --- | --- | --- | --- | --- | --- |
@@ -445,7 +445,7 @@ Six amendment states match. The protected edit now separates unissued quantities
 | [45 · Request change](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25240) | PASS | VERIFIED · Submitted an instruction-change request against two original pieces and recovered its retained request after a lost response. | UNASSESSED | [Figma](reference/2941-25240.png) · [Connected database](actual/2941-25240-amendment-connected.png) | Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy. |
 | [50 · Select affected pieces](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25457) | PASS | VERIFIED · Selected and deselected the explicit original pieces before submitting the change. | UNASSESSED | [Figma](reference/2941-25457.png) · [Connected database](actual/2941-25457-amendment-connected.png) | Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy. |
 | [47 · Change pending](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25322) | PASS | VERIFIED · Verified the pending request, linked PDF and original job before the worker response. | UNASSESSED | [Figma](reference/2941-25322.png) · [Connected database](actual/2941-25322-amendment-connected.png) | Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy. |
-| [48 · Record karigar response](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25366) | PARTIAL | VERIFIED · Recorded the selected response with method and staff note, protected against double submission, and exercised the separate refusal path. | UNASSESSED | [Figma](reference/2941-25366.png) · [Connected database](actual/2941-25366-amendment-connected.png) | The selection rows, method, note, explanation and dock match. The contradictory action is disabled after selection. The Figma sample shows it enabled. |
+| [48 · Record karigar response](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25366) | PASS | VERIFIED · The selected response, contact method, staff note and two actions match the approved state. Clicking the contrary action asks for the corresponding choice and performs zero writes. Explicit acceptance and refusal both passed. | UNASSESSED | [Figma](reference/2941-25366.png) · [Connected database](actual/2941-25366-traceable-connected.png) | The selected response, contact method, staff note and two actions match the approved state. Clicking the contrary action asks for the corresponding choice and performs zero writes. Explicit acceptance and refusal both passed. |
 | [49 · Amendment record](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25413) | PASS | VERIFIED · Verified the accepted amendment and its PDF, retained original instructions, and unchanged stock, job and accounting records. | UNASSESSED | [Figma](reference/2941-25413.png) · [Connected database](actual/2941-25413-amendment-connected.png) | Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy. |
 
 <a id="family-14"></a>

@@ -1950,5 +1950,11 @@
     "result": "PASS",
     "scope": "Signed-in local Supabase workspace and a separate built-in browser fixture. Production completion reads and root TypeScript passed.",
     "detail": "The fixture verified per-source quantity editing, cancel, draft recovery and safe replay. The authenticated test created one single-customer plan, one two-customer batch and one stock plan. It verified exact source IDs, quantities, instructions, original-order links and unchanged stock counts. It exposed a real JSON containment error in the Supabase job-history read. The corrected filter returned the verified empty history and enabled Create Job Issue."
+  },
+  {
+    "suite": "Traceable issued work and explicit worker response",
+    "result": "PASS",
+    "scope": "Native local PostgreSQL and the 390×844 connected browser. The material-only Production Order has separate authenticated Supabase evidence.",
+    "detail": "Checked original job identity, partial item serials, unissued items and guarded edits. Contrary response clicks produce an inline prompt with no write. Explicit acceptance, refusal, double-tap protection, retry after lost reply and linked PDFs passed. Original job, custody, stock and financial records were unchanged."
   }
 ]

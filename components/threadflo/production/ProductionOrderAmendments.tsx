@@ -138,6 +138,7 @@ export function ProductionOrderAmendments({
   salesSummary?: string;
   initialView?: "overview" | "edit";
 }) {
+  const [responseHint, setResponseHint] = useState("");
   const [fullPlan, setFullPlan] = useState(false);
   const [context, setContext] = useState<AmendmentContext | null>(null),
     [view, setView] = useState<View>(initialView),
@@ -507,7 +508,11 @@ export function ProductionOrderAmendments({
     [entity, request, requestJob],
   );
   function recordResponse(answer: boolean) {
-    if (!context || !request) return;
+    if (!context || !request || blocked || !method.trim() || !note.trim()) return;
+    if (accepted !== answer) {
+      setResponseHint(answer ? "Choose Yes · Karigar agreed before recording acceptance." : "Choose No · Return pieces to boutique before recording a refusal.");
+      return;
+    }
     void commit({
       version: 1,
       entity,
@@ -735,6 +740,7 @@ export function ProductionOrderAmendments({
               disabled={blocked || !request || Boolean(request.response)}
               onClick={() => {
                 setAccepted(null);
+                setResponseHint("");
                 setMethod("");
                 setNote("");
                 setView("response");
@@ -749,7 +755,7 @@ export function ProductionOrderAmendments({
             <Button
               variant="primary"
               disabled={
-                blocked || accepted === false || !method.trim() || !note.trim()
+                blocked || !method.trim() || !note.trim()
               }
               onClick={() => recordResponse(true)}
             >
@@ -757,7 +763,7 @@ export function ProductionOrderAmendments({
             </Button>
             <Button
               disabled={
-                blocked || accepted === true || !method.trim() || !note.trim()
+                blocked || !method.trim() || !note.trim()
               }
               onClick={() => recordResponse(false)}
             >
@@ -809,17 +815,22 @@ export function ProductionOrderAmendments({
         <>
           {activeRecord ? <>
             <p className="demand-confirmed-status">In progress{context.order.due && " · due " + date(context.order.due)}</p>
-            <div className="tf-directory-row"><RecordIdentity name={context.order.name || context.order.reference}
-              detail={context.order.items.map(row => row.quantity + " " + row.unit + " " + row.description).join(" · ")} /></div>
+            <DirectoryRecord name={context.order.name || context.order.reference}
+              detail={context.order.items.map(row => row.quantity + " " + row.unit + " " + row.description).join(" · ")}
+              disabled={blocked} onClick={() => { setEditItems(false); setView("edit"); }} />
             <h2>Issued work</h2>
             {context.issues.map(issue => <DirectoryRecord key={issue.id} name={[issue.reference, issue.workerName].filter(Boolean).join(" · ")}
-              detail={[...issue.items.map(row => row.description), issue.process, issue.status === "active" ? "" : "Issue closed"].filter(Boolean).join(" · ")}
+              detail={[...issue.items.map(row => {
+                const count = issue.pieces.filter(piece => piece.itemId === row.id).length;
+                return count ? count + " pcs " + row.description : row.description;
+              }), issue.process, issue.status === "active" ? "" : "Issue closed"].filter(Boolean).join(" · ")}
               href={"/production?" + new URLSearchParams({ entity, job: issue.id })} />)}
             <h2>Unissued work</h2>
             {context.items.filter(row => row.ambiguous || row.unissued > 0).map(row => {
               const item = context.order.items.find(item => item.id === row.id);
-              return <div className="tf-directory-row" key={row.id}><RecordIdentity name={item?.description || "Planned item"}
-                detail={row.ambiguous ? "Issued quantity needs review" : row.unissued + " " + (item?.unit || "") + " remaining to issue"} /></div>;
+              return <DirectoryRecord key={row.id} name={item?.description || "Planned item"}
+                detail={row.ambiguous ? "Issued quantity needs review" : row.unissued + " " + (item?.unit || "") + " remaining to issue"}
+                disabled={blocked} onClick={() => { setEditItems(true); setView("edit"); }} />;
             })}
             {context.items.every(row => !row.ambiguous && row.unissued === 0) && <p>No unissued quantities</p>}
             <details className="demand-confirmed-detail">
@@ -1167,7 +1178,7 @@ export function ProductionOrderAmendments({
                     name="karigar-response"
                     disabled={blocked}
                     checked={accepted === answer}
-                    onChange={() => setAccepted(answer)}
+                    onChange={() => { setAccepted(answer); setResponseHint(""); }}
                   />
                   <span>
                     <strong>
@@ -1198,6 +1209,7 @@ export function ProductionOrderAmendments({
               maxLength={2000}
               disabled={blocked}
             />
+            {responseHint && <p role="alert">{responseHint}</p>}
             <small>Choose one response. A declined request does not change the original instructions.</small>
           </>
         ) : (

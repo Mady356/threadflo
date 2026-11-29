@@ -5,8 +5,8 @@
       "PARTIAL": 68
     },
     "Production": {
-      "PASS": 32,
-      "PARTIAL": 39
+      "PASS": 34,
+      "PARTIAL": 37
     },
     "Sales": {
       "PASS": 64,
@@ -5166,11 +5166,19 @@
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:26054",
       "state": "60 · Production Order record · active",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-26054.png",
       "referenceSha256": "813ad90ce2b2a69f0d70d3ef28344c8fa9930b25b05f7a9ae59bed7b33618746",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26054",
       "actual": [
+        {
+          "file": "actual/2941-26054-traceable-connected.png",
+          "source": "Connected PostgreSQL browser",
+          "suite": "Traceable issued work and explicit worker response",
+          "route": "/production?section=orders",
+          "observation": "The active record links the original plan, issued job, remaining garments and change requests. Both actions are available for traceable pieces. The signed-in material-only record separately verifies ambiguity handling.",
+          "sha256": "30152306a6f019625ec85bd5ba22c1df5db679cbfe07c8390b64beeebab8b00b"
+        },
         {
           "file": "actual/2941-26054-v3-auth.png",
           "source": "Authenticated local Supabase",
@@ -5187,9 +5195,11 @@
         "actual": []
       },
       "checkpointReview": "The material-only issue has no verified garment count. The record displays the ambiguous quantity and disables further issue. The reference shows six identifiable issued garments and two adjustable garment lines.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The active record links the original plan, issued job, remaining garments and change requests. Both actions are available for traceable pieces. The signed-in material-only record separately verifies ambiguity handling.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "functionalReview": "The active record links the original plan, issued job, remaining garments and change requests. Both actions are available for traceable pieces. The signed-in material-only record separately verifies ambiguity handling.",
+      "test": "Traceable issued work and explicit worker response"
     },
     {
       "module": "Production",
@@ -6362,22 +6372,22 @@
       "family": "Production amendments · issued work protected",
       "node": "2941:25366",
       "state": "48 · Record karigar response",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25366.png",
       "referenceSha256": "fef47c1a2339f477fccf55a8a7b7b0ced7f2f5b1389b047f68d33223478fe90f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25366",
       "actual": [
         {
-          "file": "actual/2941-25366-amendment-connected.png",
+          "file": "actual/2941-25366-traceable-connected.png",
           "source": "Connected PostgreSQL browser",
-          "suite": "Production amendment editing, original work and worker response",
+          "suite": "Traceable issued work and explicit worker response",
           "route": "/production?section=orders",
-          "observation": "Recorded the selected response with method and staff note, protected against double submission, and exercised the separate refusal path.",
-          "sha256": "48855e9b3bb23308603d75836c96a150d0d1617f90b064e1e530fe089a18dc8d"
+          "observation": "The selected response, contact method, staff note and two actions match the approved state. Clicking the contrary action asks for the corresponding choice and performs zero writes. Explicit acceptance and refusal both passed.",
+          "sha256": "0e1aef50c3dafe7602c5c6db93a832a1ed63b18e040b2f5db69958bf6e596f2a"
         }
       ],
       "checkpointReview": "The response form records explicit worker agreement, confirmation method and a staff note. The alternate refusal action activates after choosing No. The fixture worker and footer disabled treatment differ.",
-      "visualReview": "The selection rows, method, note, explanation and dock match. The contradictory action is disabled after selection. The Figma sample shows it enabled.",
+      "visualReview": "The selected response, contact method, staff note and two actions match the approved state. Clicking the contrary action asks for the corresponding choice and performs zero writes. Explicit acceptance and refusal both passed.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -6388,10 +6398,18 @@
           "route": "/production?section=orders",
           "observation": "The response form records explicit worker agreement, confirmation method and a staff note. The alternate refusal action activates after choosing No. The fixture worker and footer disabled treatment differ.",
           "sha256": "83b8012045a3ce24d352091c200a7c701e88b69b3ebd83134e287e1d588b19cf"
+        },
+        {
+          "file": "actual/2941-25366-amendment-connected.png",
+          "source": "Connected PostgreSQL browser",
+          "suite": "Production amendment editing, original work and worker response",
+          "route": "/production?section=orders",
+          "observation": "Recorded the selected response with method and staff note, protected against double submission, and exercised the separate refusal path.",
+          "sha256": "48855e9b3bb23308603d75836c96a150d0d1617f90b064e1e530fe089a18dc8d"
         }
       ],
-      "test": "Production amendment editing, original work and worker response",
-      "functionalReview": "Recorded the selected response with method and staff note, protected against double submission, and exercised the separate refusal path."
+      "test": "Traceable issued work and explicit worker response",
+      "functionalReview": "The selected response, contact method, staff note and two actions match the approved state. Clicking the contrary action asks for the corresponding choice and performs zero writes. Explicit acceptance and refusal both passed."
     },
     {
       "module": "Production",
@@ -19772,20 +19790,23 @@
       "family": "Production Orders · source, plan and saved record",
       "implementation": [
         "components/threadflo/production/ProductionOrders.tsx",
-        "components/threadflo/production/ProductionPlanRecord.tsx"
+        "components/threadflo/production/ProductionPlanRecord.tsx",
+        "components/threadflo/production/ProductionOrderAmendments.tsx"
       ],
       "representatives": [
         "2940:24003",
         "2941:26655",
         "2941:23944",
-        "2941:25943"
+        "2941:25943",
+        "2941:26054"
       ],
-      "review": "The choice of source and the three line-selection states share the task header, source rows, scanner and footer. Their original-order links and independent selection state were verified with a local owner.",
-      "remaining": "The active issued plan still needs comparison with a traceable partial garment issue. The current material-only record correctly disables further issue while its quantity is ambiguous.",
+      "review": "The choice of source and the three line-selection states share the task header, source rows, scanner and footer. Their original-order links and independent selection state were verified with a local owner. The active record was also reviewed with traceable issued and remaining quantities.",
+      "remaining": "All approved variants have visual evidence and passed review.",
       "tests": [
         "Mixed Sales Orders and direct Production planning",
         "Production Order source selection with original signed-in Sales Orders",
-        "Production Order forms and saved records with exact original allocations"
+        "Production Order forms and saved records with exact original allocations",
+        "Traceable issued work and explicit worker response"
       ]
     },
     {
@@ -19821,13 +19842,15 @@
       "representatives": [
         "2941:25185",
         "2941:25457",
-        "2941:25413"
+        "2941:25413",
+        "2941:25366"
       ],
-      "review": "Six amendment states match. The protected edit now separates unissued quantities from the original issued work. The connected browser exercised all seven states and both worker responses.",
-      "remaining": "The selected worker response disables its contradictory footer action, which appears enabled in the reference.",
+      "review": "All seven variants match their approved references. The connected browser verified original job custody, unissued editing, loss and recovery of a committed response, explicit acceptance and refusal.",
+      "remaining": "All approved variants have visual evidence and passed review.",
       "tests": [
         "Production amendments browser",
-        "Production amendment editing, original work and worker response"
+        "Production amendment editing, original work and worker response",
+        "Traceable issued work and explicit worker response"
       ]
     },
     {
