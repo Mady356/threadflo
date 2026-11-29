@@ -11,8 +11,8 @@
       "PARTIAL": 37
     },
     "More": {
-      "PASS": 176,
-      "PARTIAL": 23,
+      "PASS": 179,
+      "PARTIAL": 20,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -16778,11 +16778,25 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2965:39205",
       "state": "04 · More · PUR-1042 / EX-1042 · Historical purchase invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-39205.png",
       "referenceSha256": "00f86b3a33d9949a7f648240bc37c8e25d54223afd9363c177717e331edaf5dc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39205",
       "actual": [
+        {
+          "file": "actual/2965-39205-original-record.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Archived Purchase invoice and PDF",
+          "route": "/r/2252eb94-8633-4829-8a40-cf4886ba7bd2",
+          "observation": "The posted document opens as Purchase invoice. The paper contains the saved supplier, buyer, original item and tax rows, totals and footer. Share yields the same PDF bytes as download, and Done returns to the selected record.",
+          "sha256": "4b6c4776bda84e199a4341ba2c105187a441ea11252d70d7feaeb0994f8279de"
+        }
+      ],
+      "checkpointReview": "The owner opened the archived invoice from its original More register entry. The PDF contained both original articles and ₹9,240 after separate purchase returns. Share used the reviewed purchase permission and the document could be closed back to the same record. Original reference, fixture values and some PDF spacing differ.",
+      "visualReview": "The posted document opens as Purchase invoice. The paper contains the saved supplier, buyer, original item and tax rows, totals and footer. Share yields the same PDF bytes as download, and Done returns to the selected record.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-39205-auth.png",
           "source": "Authenticated local Supabase",
@@ -16792,10 +16806,8 @@
           "sha256": "41dd74fbbab638345820327f0dfc44234bf7aaa467e19ffa2d582bff4e2d885e"
         }
       ],
-      "checkpointReview": "The owner opened the archived invoice from its original More register entry. The PDF contained both original articles and ₹9,240 after separate purchase returns. Share used the reviewed purchase permission and the document could be closed back to the same record. Original reference, fixture values and some PDF spacing differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The posted document opens as Purchase invoice. The paper contains the saved supplier, buyer, original item and tax rows, totals and footer. Share yields the same PDF bytes as download, and Done returns to the selected record.",
+      "test": "Archived Purchase invoice and PDF"
     },
     {
       "module": "More",
@@ -16898,18 +16910,18 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39915",
       "state": "04 · More · PRD-101 · Historical production order",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2967-39915.png",
       "referenceSha256": "b512b181eb985262177394e5d3dad8e992a2be7173d594f7fba4cdce58c5b867",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39915",
       "actual": [
         {
-          "file": "actual/2967-39915-v3-auth.png",
+          "file": "actual/2967-39915-original-record.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-job-issue history",
-          "route": "/more/production/source/issue/f7da3502-7cac-4348-ab59-bd4a3b36e644?return=%2Fmore%2Fproduction%3Ftab%3Dissues&plan=e975f7ed-b1bd-49b5-87ec-8742b3c0f591",
-          "observation": "Followed PRD-101 to the snapshot saved at issue. Checked each recorded planned item, instruction and quantity, then returned through its issued work. The receipt count stayed at one.",
-          "sha256": "208cac4ef85c0d2793282df2a1bbf6aee5b2a039d89d1939122e1bb434835d1c"
+          "suite": "Original Sales demand and issued production history",
+          "route": "/more/production/source/issue/732a6522-4edc-4542-a58e-e68e033fe2d3?return=%2Fmore%2Fproduction%3Ftab%3Dissues&plan=36219788-5f6e-4947-ab41-68b59b46531a",
+          "observation": "The historical Production Order links to the original Sales order, shows its actual work and quantities, instructions, issued material and Done. The two received outputs were subsequently invoiced once without changing the first invoice.",
+          "sha256": "375d599e657901f9017c32a6820bf19fdf535a8cd3b1d17ec0990adf0d15fa7a"
         }
       ],
       "baselineEvidence": {
@@ -16919,11 +16931,21 @@
         "actual": []
       },
       "checkpointReview": "The original PRD-101 has one six-piece embroidery output. The four-piece tassel work was issued from a second plan. The reference has two items under one customer-linked plan.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The historical Production Order links to the original Sales order, shows its actual work and quantities, instructions, issued material and Done. The two received outputs were subsequently invoiced once without changing the first invoice.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "More historical production sources",
-      "functionalReview": "Followed PRD-101 to the snapshot saved at issue. Checked each recorded planned item, instruction and quantity, then returned through its issued work. The receipt count stayed at one."
+      "test": "Original Sales demand and issued production history",
+      "functionalReview": "The historical Production Order links to the original Sales order, shows its actual work and quantities, instructions, issued material and Done. The two received outputs were subsequently invoiced once without changing the first invoice.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2967-39915-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue history",
+          "route": "/more/production/source/issue/f7da3502-7cac-4348-ab59-bd4a3b36e644?return=%2Fmore%2Fproduction%3Ftab%3Dissues&plan=e975f7ed-b1bd-49b5-87ec-8742b3c0f591",
+          "observation": "Followed PRD-101 to the snapshot saved at issue. Checked each recorded planned item, instruction and quantity, then returned through its issued work. The receipt count stayed at one.",
+          "sha256": "208cac4ef85c0d2793282df2a1bbf6aee5b2a039d89d1939122e1bb434835d1c"
+        }
+      ]
     },
     {
       "module": "More",
@@ -17058,18 +17080,18 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39216",
       "state": "04 · SI-1042 · issued invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2967-39216.png",
       "referenceSha256": "f97f69c056631241e89764098acd1d1a755c2e0b31be71d96e9b1019f9b2b2d3",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39216",
       "actual": [
         {
-          "file": "actual/2967-39216-v3-auth.png",
+          "file": "actual/2967-39216-original-record.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-more-invoice-returns",
+          "suite": "Original issued Sales invoice and customer return history",
           "route": "/sales",
-          "observation": "Opened View invoice, verified immutable item, service, UPI, location and zero balance. Opened Share invoice, checked the original PDF action and returned without sending.",
-          "sha256": "0a6fcbebd6bd7a0cdad591f056018345c313d18622c9d461a5709910cb51f1f5"
+          "observation": "The original invoice shows its issuer, customer, date, location, goods, alteration service, original receipt and outstanding amount. The back control, PDF option and Done work. Returning goods preserves the issued document.",
+          "sha256": "0eb4fb6ebf6fed588a417cd3f70bc47b0490ffe71b47900ac3cc1b95b56b2d2e"
         }
       ],
       "baselineEvidence": {
@@ -17079,11 +17101,21 @@
         "actual": []
       },
       "checkpointReview": "The original issuer, number and date differ. Paper typography and the inter-row spacing still vary from the frame. Physical sharing is outside this browser run.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The original invoice shows its issuer, customer, date, location, goods, alteration service, original receipt and outstanding amount. The back control, PDF option and Done work. Returning goods preserves the issued document.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "More original refund payment, review and immutable receipt",
-      "functionalReview": "Opened View invoice, verified immutable item, service, UPI, location and zero balance. Opened Share invoice, checked the original PDF action and returned without sending."
+      "test": "Original issued Sales invoice and customer return history",
+      "functionalReview": "The original invoice shows its issuer, customer, date, location, goods, alteration service, original receipt and outstanding amount. The back control, PDF option and Done work. Returning goods preserves the issued document.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2967-39216-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales",
+          "observation": "Opened View invoice, verified immutable item, service, UPI, location and zero balance. Opened Share invoice, checked the original PDF action and returned without sending.",
+          "sha256": "0a6fcbebd6bd7a0cdad591f056018345c313d18622c9d461a5709910cb51f1f5"
+        }
+      ]
     },
     {
       "module": "More",

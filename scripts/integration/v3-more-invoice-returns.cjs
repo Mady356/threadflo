@@ -76,6 +76,7 @@ exports.verify = async function (args) {
   await expect(originalPaper).toContainText("Received · UPI₹2,600");
   await expect(originalPaper).toContainText("Alteration service");
   await expect(originalPaper).toContainText("Outstanding₹0");
+  await page.locator('[data-figma-node="2967:39216"] .tf-back img').evaluate(img => img.decode());
   await capture("2967:39216");
   await page
     .getByRole("button", { name: "Share invoice", exact: true })

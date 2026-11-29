@@ -2146,5 +2146,26 @@
     "scope": "Local rendered application with intercepted HTTP",
     "detail": "Separate suites passed for overview (20 captures), per-piece selection (16 captures), handover (11 captures), held and normal preferences, order invoice progress, source-order quantities and scoped Sales checkout. Recovery, replay, keyboard selection, paging and mixed-unit safeguards exercised.",
     "latestVerification": "2026-11-29 sequential loopback runs, exit 0."
+  },
+  {
+    "suite": "Original issued Sales invoice and customer return history",
+    "result": "PASS",
+    "scope": "Authenticated Chromium with isolated Supabase",
+    "detail": "The original invoice shows its issuer, customer, date, location, goods, alteration service, original receipt and outstanding amount. The back control, PDF option and Done work. Returning goods preserves the issued document.",
+    "latestVerification": "2026-11-29 sequential local browser run, exit 0."
+  },
+  {
+    "suite": "Archived Purchase invoice and PDF",
+    "result": "PASS",
+    "scope": "Authenticated Chromium with isolated Supabase",
+    "detail": "The posted document opens as Purchase invoice. The paper contains the saved supplier, buyer, original item and tax rows, totals and footer. Share yields the same PDF bytes as download, and Done returns to the selected record.",
+    "latestVerification": "2026-11-29 sequential local browser run, exit 0."
+  },
+  {
+    "suite": "Original Sales demand and issued production history",
+    "result": "PASS",
+    "scope": "Authenticated Chromium with isolated Supabase",
+    "detail": "The historical Production Order links to the original Sales order, shows its actual work and quantities, instructions, issued material and Done. The two received outputs were subsequently invoiced once without changing the first invoice.",
+    "latestVerification": "2026-11-29 sequential local browser run, exit 0."
   }
 ]

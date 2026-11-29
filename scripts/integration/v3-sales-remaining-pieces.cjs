@@ -106,6 +106,15 @@ exports.finishRemaining = async function ({
     planId,
     worker: "Workshop",
   });
+  if (!cancellation) {
+    const slip = (await db.query("select id, slip_number from job_issue_slips where job_id=$1", [issued.id])).rows[0];
+    const history = "/more/production/source/issue/" + slip.id + "?" + new URLSearchParams({return:"/more/production?tab=issues",plan:planned.id});
+    await page.goto(base + history);
+    const original = page.locator(`a[href="/sales/orders?id=${orderId}&entity=${branch}"]`);
+    await expect(original).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Production Order",exact:true})).toBeVisible();
+    await capture("2967:39915",page.getByRole("link",{name:new RegExp(slip.slip_number)}));
+  }
   if (cancellation) {
     const { verifyCancellation } = require("./v3-sales-cancel-outstanding.cjs");
     await verifyCancellation({

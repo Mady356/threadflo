@@ -124,25 +124,30 @@ export function HistoricalJobRecord({
     );
   if (group) {
     const plan = group.snapshot;
+    const sources = new Map(plan.sourceAllocations?.map(row => [row.orderId, row.reference]));
+    if (plan.sourceOrderId && plan.sourceReference) sources.set(plan.sourceOrderId, plan.sourceReference);
     return (
       <MoreSurface
         node="2967:39915"
         title="Production Order"
-        context={[plan.reference, plan.sourceReference]
+        context={[plan.reference, ...sources.values(), ...(sources.size || !plan.sourceReference ? [] : [plan.sourceReference])]
           .filter(Boolean)
           .join(" · ")}
         back={current}
-        footer={<Button onClick={() => router.push(current)}>Done</Button>}
+        footer={<Button variant="primary" onClick={() => router.push(current)}>Done</Button>}
       >
         <p className="more-history-status">Historical order</p>
-        <h2>{plan.name || plan.workType}</h2>
-        {plan.name && <small>{plan.workType}</small>}
+        {sources.size ? Array.from(sources, ([orderId, reference]) => (
+          <DirectoryRecord key={orderId} name={sources.size === 1 ? plan.name || reference : reference}
+            detail={[plan.workType, sources.size > 1 ? reference : ""].filter(Boolean).join(" · ")}
+            href={`/sales/orders?id=${orderId}&entity=${entity}`}/>
+        )) : <><h2>{plan.name || plan.workType}</h2>{plan.name && <small>{plan.workType}</small>}</>}
         <h3>Planned items</h3>
         {plan.items.map((item) => (
           <section key={item.id} className="more-history-line">
             <strong>{item.description}</strong>
             <small>
-              {item.quantity} {item.unit}
+              {item.quantity} {item.unit}{typeof item.instructions.sourceSnapshot?.code === "string" ? " · " + item.instructions.sourceSnapshot.code : ""}
             </small>
             {item.instructions.text && <p>{item.instructions.text}</p>}
           </section>
