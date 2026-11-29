@@ -78,7 +78,17 @@ async function main() {
       ["Ramesh Kumar", "2965:35530"],
     ]) {
       await record(name).click();
+      await page.getByRole("button",{name:/^Work profile/}).click();
+      await expect(page.getByText("Role",{exact:true})).toBeVisible();
+      const role = button("Role and assigned location");
+      await expect(role).toHaveAttribute("aria-expanded","false");
+      if(node === "2965:35519") {
+        await role.click();
+        await expect(page.getByText("Location",{exact:true})).toBeVisible();
+      }
       await capture(node, heading(name));
+      await button("Back to employee record").click();
+      await expect(button("Edit employee")).toBeVisible();
       await button("Back to employees").click();
     }
     const search = page.getByRole("textbox", {

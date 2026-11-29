@@ -11,8 +11,8 @@
       "PARTIAL": 14
     },
     "More": {
-      "PASS": 191,
-      "PARTIAL": 8,
+      "PASS": 193,
+      "PARTIAL": 6,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -15184,26 +15184,26 @@
       "family": "Employee Master · directory, role and details",
       "node": "2965:35519",
       "state": "03 · E08 · Sunita Patel · matching secondary record",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35519.png",
       "referenceSha256": "1d3cd8c4bf04eedfec199db89c2c9426f01f79a13375acd6557fd13a1cdec887",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35519",
       "actual": [
         {
-          "file": "actual/2965-35519-people-auth.png",
-          "sha256": "a1a5d41da3dc3048ca9f45b6cd526b86047385182b8406e0ce33e4e88a2d844f",
+          "file": "actual/2965-35519-work-profile.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in employee directory and compact work history",
-          "observation": "Sunita’s own EMP-021 record and sales-associate role were opened. Location and role appear together under Work profile. An Edit action and explicit login state remain available to the owner.",
-          "route": "/more/staff"
+          "suite": "Authenticated employee work profiles and management",
+          "route": "/more/staff",
+          "observation": "From the saved employee, Work profile opens the compact identity with code and sales-associate role. The role disclosure reveals the assigned branch above status and phone.",
+          "sha256": "dda7ed1dbcd8cc006017916958994e0dbf9dc12eb7a1dfb097f8896e95891cad"
         }
       ],
       "checkpointReview": "Sunita’s own EMP-021 record and sales-associate role were opened. Location and role appear together under Work profile. An Edit action and explicit login state remain available to the owner.",
-      "visualReview": "The owner view includes Edit, App login and work history, and groups role and branch together in Work profile. This reference separates Role and Location.",
+      "visualReview": "From the saved employee, Work profile opens the compact identity with code and sales-associate role. The role disclosure reveals the assigned branch above status and phone.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Signed-in employee directory and compact work history",
-      "functionalReview": "Sunita’s own EMP-021 record and sales-associate role were opened. Location and role appear together under Work profile. An Edit action and explicit login state remain available to the owner.",
+      "test": "Authenticated employee work profiles and management",
+      "functionalReview": "From the saved employee, Work profile opens the compact identity with code and sales-associate role. The role disclosure reveals the assigned branch above status and phone.",
       "checkpointEvidence": [
         {
           "file": "actual/2965-35519-auth.png",
@@ -15212,6 +15212,14 @@
           "route": "/more/staff",
           "observation": "Sunita’s own EMP-021 record and sales-associate role were opened. Location and role appear together under Work profile. An Edit action and explicit login state remain available to the owner.",
           "sha256": "97ef8392fcf5ef050c20fcac5ab42c0b20696ac4cc6053aaed495e1ff1141fcd"
+        },
+        {
+          "file": "actual/2965-35519-people-auth.png",
+          "sha256": "a1a5d41da3dc3048ca9f45b6cd526b86047385182b8406e0ce33e4e88a2d844f",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in employee directory and compact work history",
+          "observation": "Sunita’s own EMP-021 record and sales-associate role were opened. Location and role appear together under Work profile. An Edit action and explicit login state remain available to the owner.",
+          "route": "/more/staff"
         }
       ]
     },
@@ -15220,26 +15228,26 @@
       "family": "Employee Master · directory, role and details",
       "node": "2965:35530",
       "state": "03 · E09 · Ramesh Kumar · main-file role retained",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35530.png",
       "referenceSha256": "086da3b6ea4ca394556f0f5d5ce96ab3d657d5f85f2c95328c0a02227fd95fce",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35530",
       "actual": [
         {
-          "file": "actual/2965-35530-people-auth.png",
-          "sha256": "98e2edef4ff754a8ef3678dc9fde955e1391e1991ec146d848a0e7654053b10f",
+          "file": "actual/2965-35530-work-profile.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in employee directory and compact work history",
-          "observation": "The owner opened EMP-030 with the correct production-coordinator role and active state. The available editing, branch and work-history controls differ from the representative detail.",
-          "route": "/more/staff"
+          "suite": "Authenticated employee work profiles and management",
+          "route": "/more/staff",
+          "observation": "The second saved work profile shows the production-coordinator role, active status and masked or absent phone. Location can be disclosed and Back restores the same employee and its management actions.",
+          "sha256": "d7e9a9df80bba869b158556b3623ed43424b32ad5efc655da250236f63fa4d8f"
         }
       ],
       "checkpointReview": "The owner opened EMP-030 with the correct production-coordinator role and active state. The available editing, branch and work-history controls differ from the representative detail.",
-      "visualReview": "The owner view groups role and branch and includes operational actions beyond the shorter role-only reference.",
+      "visualReview": "The second saved work profile shows the production-coordinator role, active status and masked or absent phone. Location can be disclosed and Back restores the same employee and its management actions.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Signed-in employee directory and compact work history",
-      "functionalReview": "The owner opened EMP-030 with the correct production-coordinator role and active state. The available editing, branch and work-history controls differ from the representative detail.",
+      "test": "Authenticated employee work profiles and management",
+      "functionalReview": "The second saved work profile shows the production-coordinator role, active status and masked or absent phone. Location can be disclosed and Back restores the same employee and its management actions.",
       "checkpointEvidence": [
         {
           "file": "actual/2965-35530-auth.png",
@@ -15248,6 +15256,14 @@
           "route": "/more/staff",
           "observation": "The owner opened EMP-030 with the correct production-coordinator role and active state. The available editing, branch and work-history controls differ from the representative detail.",
           "sha256": "4e26978fe6a997e189efeaf9234f1d884c98bcd535f04ed476175e6d677c542a"
+        },
+        {
+          "file": "actual/2965-35530-people-auth.png",
+          "sha256": "98e2edef4ff754a8ef3678dc9fde955e1391e1991ec146d848a0e7654053b10f",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in employee directory and compact work history",
+          "observation": "The owner opened EMP-030 with the correct production-coordinator role and active state. The available editing, branch and work-history controls differ from the representative detail.",
+          "route": "/more/staff"
         }
       ]
     },

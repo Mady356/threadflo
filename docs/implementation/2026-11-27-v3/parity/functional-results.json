@@ -2230,5 +2230,12 @@
     "scope": "Chromium against loopback app with fixture HTTP",
     "detail": "51 screenshots, six fixture exchange commits, original-invoice navigation, saleable and held returns, zero and top-up tenders, and uncertain-outcome recovery.",
     "latestVerification": "2026-11-29, full browser regression exited 0."
+  },
+  {
+    "suite": "Authenticated employee work profiles and management",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and Chromium",
+    "detail": "Verified secondary staff identities, role and branch disclosure, back to authorized editing, work history, phone update, employee creation, and unchanged count of app login identities.",
+    "latestVerification": "2026-11-29 signed employee master regression exited 0."
   }
 ]

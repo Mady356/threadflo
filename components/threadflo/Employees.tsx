@@ -45,6 +45,8 @@ export function Employees() {
     [detail, setDetail] = useState<Employee | null>(null),
     [createdDetail, setCreatedDetail] = useState(false),
     [history, setHistory] = useState(false),
+    [profile, setProfile] = useState(false),
+    [showLocation, setShowLocation] = useState(false),
     [form, setForm] = useState<Save | null>(null),
     [pending, setPending] = useState<Save | null>(null),
     [error, setError] = useState(""),
@@ -57,6 +59,7 @@ export function Employees() {
     setRows([]);
     setOffset(0);
     setDetail(null);
+    setProfile(false);
     setHistory(false);
     try {
       const retained = JSON.parse(localStorage.getItem(cache) || "null");
@@ -169,6 +172,7 @@ export function Employees() {
   }
   const branchName =
     boot.data?.entities.find((branch) => branch.id === entity)?.name || "";
+  const profileBranch = boot.data?.entities.find(branch => branch.id === detail?.company_entity_id)?.name;
   function changeQuery(value: string) {
     setQuery(value);
     setRows([]);
@@ -250,12 +254,13 @@ export function Employees() {
         )}
       </div>
       {detail && !form && !history ? (
-        <ProductionFlow label="Employee" className="more-employee-record" onClose={() => setDetail(null)}>
+        <ProductionFlow label={profile ? "Employee work profile" : "Employee"} className="more-employee-record"
+          onClose={() => profile ? setProfile(false) : setDetail(null)}>
           <TaskHeader
             title="Employee details"
-            onBack={() => setDetail(null)}
-            backLabel="Back to employees"
-            action={
+            onBack={() => profile ? setProfile(false) : setDetail(null)}
+            backLabel={profile ? "Back to employee record" : "Back to employees"}
+            action={!profile &&
               <Button
                 className="more-customer-edit"
                 aria-label="Edit employee"
@@ -267,20 +272,14 @@ export function Employees() {
             }
           />
           <div className="wf-master-body more-employee-detail">
-            <PeopleIdentity name={detail.name} detail={detail.code} heading />
-            <div className="more-fact">
-              <span>Work profile</span>
-              <strong>
-                {[
-                  detail.role_label,
-                  boot.data?.entities.find(
-                    (branch) => branch.id === detail.company_entity_id,
-                  )?.name,
-                ]
-                  .filter(Boolean)
-                  .join(" · ") || "Not set"}
-              </strong>
-            </div>
+            <PeopleIdentity name={detail.name} detail={profile ? [detail.code,detail.role_label].filter(Boolean).join(" · ") : detail.code} heading />
+            {profile ? <>
+              <button type="button" className="more-fact employee-work-profile" aria-label="Role and assigned location" aria-expanded={showLocation}
+                disabled={!profileBranch} onClick={() => setShowLocation(!showLocation)}><span>Role</span><strong>{detail.role_label || "Not set"}{profileBranch && <span aria-hidden="true"> ⌄</span>}</strong></button>
+              {showLocation && profileBranch && <div className="more-fact"><span>Location</span><strong>{profileBranch}</strong></div>}
+            </> : <button type="button" className="more-fact employee-work-profile" onClick={() => {setShowLocation(false);setProfile(true);}}>
+              <span>Work profile</span><strong>{[detail.role_label,profileBranch].filter(Boolean).join(" · ") || "Not set"}</strong>
+            </button>}
             <div className="more-fact">
               <span>Status</span>
               <strong>
@@ -291,12 +290,12 @@ export function Employees() {
               <span>Phone</span>
               <strong>{detail.phone ? `•••• ${detail.phone.replace(/\D/g, "").slice(-4)}` : "Not added"}</strong>
             </div>
-            <div className="more-fact">
+            {!profile && <div className="more-fact">
               <span>App login</span>
               <strong>Not linked</strong>
-            </div>
+            </div>}
 
-            {!createdDetail && <DirectoryRecord
+            {!profile && !createdDetail && <DirectoryRecord
               name="Work history"
               detail="Linked work records and assignments"
               onClick={() => setHistory(true)}

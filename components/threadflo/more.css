@@ -1670,3 +1670,6 @@ a.more-variant-photo { display: block; }
 
 .tf-app .more-family-swatch { position: absolute; inset: auto 4px 4px auto; width: 18px; height: 18px; border: 2px solid white; border-radius: 50%; }
 .more-product-identity.is-variant .more-identity-media { position: relative; }
+.tf-app .more-employee-detail button.employee-work-profile {
+  width: 100%; background: transparent; color: inherit; text-align: left; border: 0; border-bottom: 1px solid var(--tf-border); cursor: pointer;
+}
