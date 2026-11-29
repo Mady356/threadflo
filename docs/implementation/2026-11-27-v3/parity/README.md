@@ -8,7 +8,7 @@ Each row links to the approved Figma state, its exported image, and the availabl
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Purchase | 113 | 0 | 105 | 0 | 8 |
 | Production | 71 | 0 | 71 | 0 | 0 |
-| Sales | 156 | 0 | 140 | 0 | 16 |
+| Sales | 156 | 0 | 141 | 0 | 15 |
 | More | 203 | 0 | 175 | 0 | 28 |
 | Bridge | 52 | 0 | 52 | 0 | 0 |
 
@@ -453,7 +453,7 @@ PASS requires a reviewed visual and functional match. PARTIAL indicates relevant
 | [06.04 · Review service invoice](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32943) | PARTIAL | [Design](reference/2959-32943.png) | [HTTP fixture](actual/2959-32943-fixture.png) | A rendered state is linked. A visual and interaction review against this V3 frame is still open. |
 | [06.05 · Service invoice](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32985) | PARTIAL | [Design](reference/2959-32985.png) | [HTTP fixture](actual/2959-32985-fixture.png) | A rendered state is linked. A visual and interaction review against this V3 frame is still open. |
 | [06.06 · Customer garment handover](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-33031) | PARTIAL | [Design](reference/2959-33031.png) | [HTTP fixture](actual/2959-33031-fixture.png) | A rendered state is linked. A visual and interaction review against this V3 frame is still open. |
-| [06.07 · Customer garment custody closed](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-33067) | BLOCKED | [Design](reference/2959-33067.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
+| [06.07 · Customer garment custody closed](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-33067) | PARTIAL | [Design](reference/2959-33067.png) | [Authenticated](actual/2959-33067-v3-auth.png) | The app uses the actual handover date and original order and invoice numbers. The long saved order number wraps in the header. Row typography and alignment differ from the app preview in Figma. |
 
 ## More
 

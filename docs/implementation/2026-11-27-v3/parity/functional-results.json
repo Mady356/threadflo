@@ -1410,5 +1410,11 @@
     "result": "PASS",
     "scope": "Authenticated local Supabase, Chromium, Sales aftercare regressions and Poppler",
     "detail": "Opened two separate numbered returns on one paid invoice. The saleable piece settled only after a ₹1,050 UPI payout, while the other remained in QC with ₹1,050 due. Verified the original PDF title, cross-invoice rejection, retained read-only history, Unicode receipt rendering and pagination across four PDF pages."
+  },
+  {
+    "suite": "Customer-owned garment, issued service and closed custody",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, PostgreSQL and Chromium plus 28 fixture browser captures",
+    "detail": "Used the ordinary custody and Sales APIs for intake, issue to tailor, return to store, a ₹1,200 UPI invoice and a separate handover. The service line retained only the ID of its validated tax classification. Checked the worker receipt, linked invoice, original customer, lack of merchant stock, partial payments, missing invoice recovery and handover reconciliation."
   }
 ]

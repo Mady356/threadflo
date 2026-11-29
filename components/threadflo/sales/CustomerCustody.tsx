@@ -19,12 +19,13 @@ import {
 } from "@/lib/threadflo/sales-custody-display";
 import type { TaxProfile } from "@/lib/tax/classification";
 import { custodyWorkerReceiptUrl } from "@/lib/threadflo/sales-custody-worker-receipt";
-import { TaskHeader, Button, Sheet, NewAction, Photo, money } from "../ui";
+import { TaskHeader, Button, Sheet, NewAction, Photo, RecordIdentity, money } from "../ui";
 import { SalesCustomer } from "./SalesCustomer";
 import {
   OrderReferencePhotos,
   orderReferenceUrl,
 } from "./OrderReferencePhotos";
+import { FullScreenTask } from "../FullScreenTask";
 import "./sales-v2.css";
 import "./custody.css";
 type Custody = CustomerCustodyRecord["custody"];
@@ -435,6 +436,27 @@ function CustomerCustodyWorkspace() {
     try {
       invoiceSummary = custodyInvoiceSummary(invoiceRecord, state);
     } catch {}
+  const handover = state?.events.find(event => event.action === "handover");
+  if (c?.stage === "handed_over" && state?.invoice && invoiceSummary && handover && !history && !locked && !error && !invoiceError) {
+    const done = () => router.push("/sales/services");
+    const completeHistory = ["intake", "issue", "receive", "handover"].every(action =>
+      state.events.some(event => event.action === action));
+    return <FullScreenTask title="Order details" context={state.reference + " · " + state.customer.name}
+      className="checkout-native-task closed-garment-record" node="2959:33067" onBack={done}
+      footer={<Button variant="primary" onClick={done}>Done</Button>}>
+      <small className="invoice-register-status">Handed over · complete</small>
+      <div className="tf-directory-row"><RecordIdentity name={c.garment} detail="Customer-owned · 1 garment" /></div>
+      <div className="tf-review-value"><span>Handover</span><span>{custodyDate(handover.at)} · {state.customer.name}</span></div>
+      <Link className="tf-directory-row" href={`/sales?visit=${state.invoice.visitId}`}>
+        <RecordIdentity name="Service invoice" detail={state.invoice.reference + " · " + money(invoiceSummary.total) + " " + invoiceSummary.status} />
+        <span aria-hidden="true">›</span>
+      </Link>
+      <Link className="tf-directory-row" href={`/sales/services?id=${c.id}&history=1`}>
+        <RecordIdentity name="Custody history" detail={completeHistory ? "Received, issued, returned and handed over" : "View recorded custody events"} />
+        <span aria-hidden="true">›</span>
+      </Link>
+    </FullScreenTask>;
+  }
   return (
     <section
       className={`sales-v2-custody tf-custody ${isNew ? "tf-custody-intake" : "tf-custody-record"}`}

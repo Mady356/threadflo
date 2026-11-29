@@ -16,7 +16,7 @@ const {
 } = require("./fixtures/design-fidelity.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
-const out = "/private/tmp/threadflo-sales-v2-qa/custody";
+const out = process.env.THREADFLO_CUSTODY_OUTPUT || "/private/tmp/threadflo-sales-v2-qa/custody";
 fs.mkdirSync(out, { recursive: true });
 const custodyId = id(33000),
   serviceId = id(33001),
@@ -487,7 +487,7 @@ async function main() {
         overflow: document.documentElement.scrollWidth > innerWidth,
         font: getComputedStyle(
           document.querySelector(
-            ".tf-custody,.sales-v2-service-record,.sales-v2-service-checkout",
+            ".tf-custody,.closed-garment-record,.sales-v2-service-record,.sales-v2-service-checkout",
           ) || document.body,
         ).fontFamily,
         fields: Array.from(
@@ -542,9 +542,11 @@ async function main() {
     async function openRecord(stage = "received", invoiced = false) {
       await reset(stage, invoiced);
       await page.goto(`${base}/sales/services?id=${custodyId}`);
-      await expect(
-        page.getByRole("heading", { name: "SO-2071", exact: true }),
-      ).toBeVisible();
+      if (stage === "handed_over" && invoiced) {
+        const task = page.getByRole("dialog", {name:"Order details", exact:true});
+        await expect(task).toContainText("SO-2071");
+        await expect(task).toContainText("Handed over · complete");
+      } else await expect(page.getByRole("heading", {name:"SO-2071", exact:true})).toBeVisible();
     }
     await reset();
     await page.evaluate(
@@ -674,13 +676,13 @@ async function main() {
       .getByRole("button", { name: "Confirm handover", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Handed to customer", exact: true }),
+      page.getByRole("heading", { name: "Order details", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByText("SI-1131 · ₹1,200 paid", { exact: true }),
     ).toBeVisible();
     await capture("T18");
-    await page.getByRole("link", { name: "View custody history ›" }).click();
+    await page.getByRole("link", { name: /^Custody history/ }).click();
     await expect(
       page.getByRole("heading", { name: "Service history", exact: true }),
     ).toBeVisible();
@@ -890,7 +892,7 @@ async function main() {
       .getByRole("button", { name: "Check saved result", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Handed to customer", exact: true }),
+      page.getByRole("heading", { name: "Order details", exact: true }),
     ).toBeVisible();
     assert.equal(
       posts.filter((p) => p.operation === operation).length,

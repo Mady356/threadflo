@@ -252,3 +252,7 @@ The owner selected a sold barcode on the original ₹2,100 invoice. One ₹1,050
 ### Issued Sales return documents
 
 Two physical pieces on one invoice generated separate original return documents. The app showed the saleable and QC-held dispositions against their original barcodes. Recording a ₹1,050 UPI payment changed only its linked payable. The signed-in browser opened each numbered document from the invoice, and the downloaded PDF retained the original return reference. A request for the document under a different invoice was rejected. The Sales aftercare, receipt-generation and four-page Poppler regressions passed. The registry contains 543 PARTIAL and 52 BLOCKED states with 670 rendered images.
+
+### Closed garment custody
+
+The authenticated workflow exposed loss of the reviewed service tax classification ID before the database rechecked it. The corrected request carries only the verified classification ID for a service line. Meera Shah’s customer-owned blouse passed through intake, issue to worker, receipt, a ₹1,200 paid service invoice and a separate final handover. The owner opened the original invoice and worker custody history from the new summary. All 28 custody browser states passed, including uncertain handover reconciliation and partial-payment history. The registry contains 544 PARTIAL and 51 BLOCKED states with 671 rendered images.

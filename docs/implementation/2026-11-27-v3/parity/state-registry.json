@@ -8,8 +8,8 @@
       "PARTIAL": 71
     },
     "Sales": {
-      "PARTIAL": 140,
-      "BLOCKED": 16
+      "PARTIAL": 141,
+      "BLOCKED": 15
     },
     "More": {
       "PARTIAL": 175,
@@ -8174,12 +8174,27 @@
       "family": "Customer-owned alterations and custody",
       "node": "2959:33067",
       "state": "06.07 · Customer garment custody closed",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-33067.png",
       "referenceSha256": "300f2a13762160f1c79a58954ebdf92893c32770ed79c7da92f3554e4f42f75c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-33067",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-33067-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews",
+          "route": "/sales/services",
+          "observation": "Issued the original ₹1,200 UPI service invoice only after the garment returned from its worker. A separate handover closed custody. Opened the linked original invoice and the history containing its actual worker receipt; zero inventory units existed for the service.",
+          "sha256": "197171270aea3bac77c42de6e19c8831984f94653f1cf2d43ab81e5bde49c94d"
+        }
+      ],
+      "discrepancy": "The app uses the actual handover date and original order and invoice numbers. The long saved order number wraps in the header. Row typography and alignment differ from the app preview in Figma.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",

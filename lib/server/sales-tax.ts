@@ -94,7 +94,9 @@ export async function resolveSalesTax(actor: OperationalActor, doc: VoucherDocum
     const tax = snapshot.lines.find(row => row.id === line.id)!;
     line.hsn = tax.hsn;
     line.gst = tax.rate;
-    delete line.tax_profile;
+    // The custody command checks the approved SAC identity again in its transaction.
+    if (line.serviceOnly) line.tax_profile = JSON.stringify({ id: tax.profileId });
+    else delete line.tax_profile;
     delete line.reviewed_unit;
   }
   return { eligibility, snapshot };
