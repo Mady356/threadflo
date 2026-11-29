@@ -1802,6 +1802,20 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91258",
       "actual": [
         {
+          "file": "actual/2873-91258-recorded-duplicate-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Prebuilt Purchase lifecycle and consolidated article regression",
+          "route": "/purchase/purchase-entry",
+          "observation": "The duplicate guard linked the exact existing purchase. Choosing Record separately only dismissed the warning and left stock unchanged. Posting still required explicit confirmation.",
+          "sha256": "8f18cc65e9bb36bdc05159ee757b97c4c34bbd176aaedaa0e7670b2df44cab6a"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The existing authenticated comparison shows the duplicate warning over the invoice, supplier and recorded reference, secondary explanation, close control and both actions. Only the values on the real document differ.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
           "file": "actual/2873-91258-auth.png",
           "source": "Authenticated local Supabase",
           "suite": "purchase-twenty",
@@ -1810,10 +1824,8 @@
           "sha256": "ce4450fe4c86c89d2321fe8a6ce690236d30e7d52652e4fab845b33b200ca7aa"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "The existing authenticated comparison shows the duplicate warning over the invoice, supplier and recorded reference, secondary explanation, close control and both actions. Only the values on the real document differ.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Prebuilt Purchase lifecycle and consolidated article regression",
+      "functionalReview": "The duplicate guard linked the exact existing purchase. Choosing Record separately only dismissed the warning and left stock unchanged. Posting still required explicit confirmation."
     },
     {
       "module": "Purchase",
@@ -19815,7 +19827,8 @@
       "tests": [
         "Purchase validation, draft charges and full three-article document",
         "Purchase review, size allocations and charge disclosures",
-        "Recorded Purchase photo selection and labelled JPEG exports"
+        "Recorded Purchase photo selection and labelled JPEG exports",
+        "Prebuilt Purchase lifecycle and consolidated article regression"
       ]
     },
     {

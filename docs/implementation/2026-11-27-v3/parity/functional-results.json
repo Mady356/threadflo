@@ -1968,5 +1968,11 @@
     "result": "PASS",
     "scope": "Signed-in local Supabase, three existing stored attachments and corresponding business identities.",
     "detail": "Opened the original recorded purchase and all three exports. Verified each select, deselect, JPEG decode, square geometry, white caption and ink with genuine code. Closing returned to the original file list and stock remained unchanged. Physical delivery was outside this browser check."
+  },
+  {
+    "suite": "Prebuilt Purchase lifecycle and consolidated article regression",
+    "result": "PASS",
+    "scope": "Local prebuilt app with real Supabase Auth, storage and PostgreSQL, then a separate sequential HTTP-fixture browser run.",
+    "detail": "Twenty invoiced, sixteen received initially, four received later against the same purchase. The original barcodes and unit costs remained stable, the ₹9,240 purchase produced one accounting event, a two-piece return generated ₹1,050 credit and the ₹105 retained-piece correction was replay-safe. The saved supplier file was byte-identical on read. Duplicate selection made no stock change. The 22-state authenticated article suite and consolidated Purchase browser suite passed, including supply selection, lost-response recovery and responsive layouts."
   }
 ]

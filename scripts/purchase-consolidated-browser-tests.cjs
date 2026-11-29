@@ -1551,7 +1551,7 @@ let browser;
   await inline.getByLabel("Article CK-18 size 2",{exact:true}).fill("L");
   await expect(inline.getByLabel("Article CK-18 size quantity 2",{exact:true})).toHaveValue("4");
   await inline.getByRole("button",{name:"Done",exact:true}).click();
-  await expect(page.locator(".purchase-product-card").first()).toContainText("M 8 · L 4");
+  await expect(page.locator(".purchase-product-card").first().getByRole("button", {name: "M · 8 L · 4 Edit", exact: true})).toBeEnabled();
   await page.screenshot({path:out+"/article-sizes-saved-390.png"});
   await page.locator(".purchase-receiving-action").click();
   const receiveArticles = page.getByRole("dialog",{name:"Received items",exact:true});
