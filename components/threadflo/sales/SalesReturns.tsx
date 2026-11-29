@@ -156,8 +156,13 @@ function ScopedSalesReturns() {
     localStorage.removeItem(storageKey);
   }
   function completedDestination(source: VisitRecord, event: string) {
-    if (mixedAccountReturn && accountReturn && outcome === "Refund" && source.returnDocuments?.some(d => d.event_id === event && validSalesReturnDocument(d, source.id))) {
-      return "/sales/return-documents/" + source.id + "/" + event + "?" + new URLSearchParams({accountReturn});
+    const issued = source.returnDocuments?.find(d => d.event_id === event && validSalesReturnDocument(d, source.id));
+    if (issued) {
+      const paper = "/sales/return-documents/" + source.id + "/" + event;
+      if (mixedAccountReturn && accountReturn && outcome === "Refund") return paper + "?" + new URLSearchParams({accountReturn});
+      const soldPieces = issued.snapshot.lines.every(line => source.document.document.lines.some(original =>
+        original.id === line.lineId && original.pieceSerialized && original.stockId && original.stockBarcode));
+      if (soldPieces && ["Refund", "Store credit"].includes(issued.outcome)) return paper;
     }
     return "/sales?visit=" + source.id + "&context=return";
   }

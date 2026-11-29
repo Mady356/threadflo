@@ -74,11 +74,11 @@ export function SoldPiecePicker({
   );
   return (
     <FullScreenTask
-      title={accountContext ? "Return goods" : "Select return pieces"}
+      title={accountContext || !selected.length ? "Return goods" : "Select return pieces"}
       context={[record.invoice_number, record.document.document.h.customer_name]
         .filter(Boolean)
         .join(" · ")}
-      node={accountContext ? "2967:39261" : "2960:32991"}
+      node={accountContext ? "2967:39261" : selected.length ? "2960:32991" : "2959:29539"}
       className={
         "checkout-native-task sold-piece-picker" +
         (accountContext ? " more-account-task" : "")
@@ -143,7 +143,7 @@ export function SoldPiecePicker({
                 .filter(Boolean)
                 .join(" · ")}
             />
-            {!accountContext && (
+            {!accountContext && selected.length > 0 && (
               <span className="tf-directory-value">1 pc</span>
             )}
           </button>
@@ -164,6 +164,8 @@ export function SoldPiecePicker({
             {search}
           </details>
         </>
+      ) : !selected.length ? (
+        <p className="checkout-note">Select the physical piece being returned. Only eligible pieces from this invoice can be returned.</p>
       ) : (
         <div className="tf-review-value">
           <span>Selected</span>

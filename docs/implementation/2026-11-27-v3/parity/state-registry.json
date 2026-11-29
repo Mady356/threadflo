@@ -9,8 +9,8 @@
       "PARTIAL": 49
     },
     "Sales": {
-      "PASS": 45,
-      "PARTIAL": 111
+      "PASS": 62,
+      "PARTIAL": 94
     },
     "More": {
       "PASS": 108,
@@ -8760,11 +8760,25 @@
       "family": "Returns, exchanges and store credit",
       "node": "2959:29539",
       "state": "04.01 · Return · choose original pieces",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-29539.png",
       "referenceSha256": "15f518ce3f628c95d40cc962eb51cde6684f93f61de3fcfc9105982ca71c2ac5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29539",
       "actual": [
+        {
+          "file": "actual/2959-29539-original-piece-auth.png",
+          "sha256": "78806905a47618729089d6c19f3c6d8c8d56e0a6a901e524f7ddbcc60c4f29e0",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Confirmed two original serials, zero selection and disabled Add selected items. Cancel preserved the original sold stock.",
+          "route": "/sales/sales-returns"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The entry opens the physical-piece picker with scan/search, two flat source rows, eligibility note and disabled primary action.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-29539-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8773,21 +8787,33 @@
           "sha256": "300d096cb887089c553e585bf12c51ce29ae4b17b06ff1c29bb2562d6799a7c5"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Confirmed two original serials, zero selection and disabled Add selected items. Cancel preserved the original sold stock."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29590",
       "state": "04.02 · Return · condition not set",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-29590.png",
       "referenceSha256": "9af7f5eec92e19cb8414cd21eb353376f6420847701ec365f82fac4c23a9c4f8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29590",
       "actual": [
+        {
+          "file": "actual/2959-29590-original-piece-auth.png",
+          "sha256": "43db478f6a911cf3b22ba55ba00c37f01c41927893ca771a55cc97c86de24ae4",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Added the exact original barcode and verified that condition was required for review.",
+          "route": "/sales/sales-returns"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The flat selected piece, Remove piece, condition choices, settlement and fixed disabled review action match.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-29590-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8796,21 +8822,33 @@
           "sha256": "d2bc63b4286d448ec84ef3b08f9f81415113c5c1dc401ee0d90a6e5321359551"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Added the exact original barcode and verified that condition was required for review."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29641",
       "state": "04.03 · Return · saleable · refund due",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-29641.png",
       "referenceSha256": "35b0bb8f5bc25b0aae13748fe5802a19dc1efbbd56764a2bf508c60a2b585e23",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29641",
       "actual": [
+        {
+          "file": "actual/2959-29641-original-piece-auth.png",
+          "sha256": "fecb02f98aeed03f9dd5bcc5791e12ad0faa48fb4dd47afdc5503963765c32f8",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Selected Saleable, confirmed the receiving godown, and reviewed the ₹1,050 original piece.",
+          "route": "/sales/sales-returns"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The selected Saleable button, receiving-location field, return value, settlement row and fixed review action match.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-29641-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8819,21 +8857,33 @@
           "sha256": "2a53df51b9149ec8fa24704116a0cb95966fa023d4e1850821ca89c957341612"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Selected Saleable, confirmed the receiving godown, and reviewed the ₹1,050 original piece."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29703",
       "state": "04.04 · Return · not saleable · QC hold",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-29703.png",
       "referenceSha256": "5e0dcab2318ee50deb0c688480bd5073c767560966439228142b3db512012eaa",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29703",
       "actual": [
+        {
+          "file": "actual/2959-29703-original-piece-auth.png",
+          "sha256": "897a5354ee26c57ff13c4c2cf1f0e5c0a69203311b65a62bcdd1287d9456cff6",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Confirmed the second barcode was held for QC and the stored disposition remained Hold for check.",
+          "route": "/sales/sales-returns"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The held condition shows the filled Not saleable choice, QC marker and receiving location.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-29703-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8842,21 +8892,33 @@
           "sha256": "8ffaeca1c5ed72353d56d242ebb23acbdc1e1fe060c175e688dfa7095c74c7c9"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Confirmed the second barcode was held for QC and the stored disposition remained Hold for check."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29768",
       "state": "04.05 · Return settlement",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-29768.png",
       "referenceSha256": "1c4f69c9a9a084dcc3c06768bf22d0ce92ee054d49d01e65f54695e689c32eb6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29768",
       "actual": [
+        {
+          "file": "actual/2959-29768-original-piece-auth.png",
+          "sha256": "1b5e749d15d5a32f9624337ab938ab64a1bbf30f77a4d23945dee350750ab202",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Canceled Refund now without applying it. Staged and applied both paid refund and original-customer credit in separate transactions.",
+          "route": "/sales/sales-returns"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The full-screen settlement choice shows deferred refund, paid refund and customer credit with a staged selection and action dock.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-29768-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8865,21 +8927,33 @@
           "sha256": "77190c0c26cd071a2ad6982a605a2ea517d63a44be402405911eac14162e9dfd"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Canceled Refund now without applying it. Staged and applied both paid refund and original-customer credit in separate transactions."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29815",
       "state": "04.06 · Refund method",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-29815.png",
       "referenceSha256": "1dddb28e27104f051ce1d9c97e441cc23dfbe40ec7feda1869639c79e6941d0a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29815",
       "actual": [
+        {
+          "file": "actual/2959-29815-original-piece-auth.png",
+          "sha256": "fefaea30a04327382d9fde85f66fae04fcd68b2dff37101ddda7c7d43cfbffe8",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Selected UPI, entered its reference and applied it. A separate real local confirmation retained the original UPI reference and amount.",
+          "route": "/sales/sales-returns"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The full-screen payment chooser separates cash, UPI and bank rows, the reference field and paid-funds note.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-29815-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8888,21 +8962,33 @@
           "sha256": "644edbc0d8acf753903d8e5a76d13288aa024cce5c767bf96428c131e28f15d4"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Selected UPI, entered its reference and applied it. A separate real local confirmation retained the original UPI reference and amount."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29866",
       "state": "04.07 · Return · UPI refund",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-29866.png",
       "referenceSha256": "83da6bbc479b8206a2efa89e0e3e162725c967edbd7f46fd8910814f012fa6d8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29866",
       "actual": [
+        {
+          "file": "actual/2959-29866-original-piece-auth.png",
+          "sha256": "dd77ef374109f853e424dd2c079a3858e971b67f267694e6a7c10edcfc867952",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Verified the reference after applying UPI and the actual paid amount on the issued return for a separate serialized sale.",
+          "route": "/sales/sales-returns"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The original saleable piece retains the receiving location and shows Refund paid · UPI and its reference field.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-29866-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8911,21 +8997,33 @@
           "sha256": "aa5c484123d8ba3cd5983240978563946b52d91767d86b382a877f6ade494815"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Verified the reference after applying UPI and the actual paid amount on the issued return for a separate serialized sale."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29931",
       "state": "04.08 · Review return · refund due",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-29931.png",
       "referenceSha256": "a1c3705ef2b2ada769636b74dab6781b5bbf5b0ce15426698823f14bb83cfd67",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29931",
       "actual": [
+        {
+          "file": "actual/2959-29931-original-piece-auth.png",
+          "sha256": "d4b780f13542a30c31804d7a2ab5724a2165f46839800a2369411bae03625427",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Review left stock untouched. Confirm created one ₹1,050 return and one payable for the selected physical piece.",
+          "route": "/sales/sales-returns"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The review displays the returned piece, condition, godown and deferred refund above the linked-event note and two actions.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-29931-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8934,21 +9032,33 @@
           "sha256": "3c8f9b05f4f45670e508a19cd3bf72b1cfb8da890153e22b2897620fab61ff10"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Review left stock untouched. Confirm created one ₹1,050 return and one payable for the selected physical piece."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:29984",
       "state": "04.09 · Review return · QC hold",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-29984.png",
       "referenceSha256": "5e8b35d8c2542727f6a7832ab787615d3415294b0195ebf40eb76fba1616e677",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-29984",
       "actual": [
+        {
+          "file": "actual/2959-29984-original-piece-auth.png",
+          "sha256": "d092c42841b4ab02100eed6b7fc2a2ddb67b4358e2354aa9e1d71a0983ca0767",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Confirmed the QC hold for the second original piece. A previous paid return did not carry its payment into the held return.",
+          "route": "/sales/sales-returns"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The held review shows the second physical piece, its location, QC notice and outstanding refund before confirmation.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-29984-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8957,21 +9067,33 @@
           "sha256": "94ed8906fa084553507e4b09042cc3261fb7456fb8cfcb338e5a57ac0df14253"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Confirmed the QC hold for the second original piece. A previous paid return did not carry its payment into the held return."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30040",
       "state": "04.10 · Review return · refund paid",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30040.png",
       "referenceSha256": "8da02841b9c33b7cf7cd8f3c282448afea0dbea9731de1327dad052e959976fe",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30040",
       "actual": [
+        {
+          "file": "actual/2959-30040-original-piece-auth.png",
+          "sha256": "709b6386e735c47be439ddc5270cf79f073b064a79a8b60ff76edd8c4515f4ac",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Returned from review without a payout. Separately confirmed UPI once, checked its receipt reference and verified zero refund due.",
+          "route": "/sales/sales-returns"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The paid review replaces the deferred line with Refund paid · UPI and the actual amount.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-30040-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8980,28 +9102,26 @@
           "sha256": "cd731b2375e836c20d666196c92e26f6dab323c6ef1a9cbf4ab4e933c78d9598"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Returned from review without a payout. Separately confirmed UPI once, checked its receipt reference and verified zero refund due."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30093",
       "state": "04.11 · Return document · refund due",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30093.png",
       "referenceSha256": "4f8cba45b37017eb565e8fa748d2c7c731f9f069573c3ac9a2a90f4f6c10f1be",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30093",
       "actual": [
         {
-          "file": "actual/2959-30093-v3-auth.png",
+          "file": "actual/2959-30093-original-piece-auth.png",
+          "sha256": "8a7c430920ece17dac2c9f27121a3ccb1017ed8c865686e8a21f5750961421fd",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-invoice-payment-reviews",
-          "route": "/sales/return-documents/01fbc8eb-ab0f-41a8-a8ba-536bd202301e/969e8916-6df6-4629-bde6-04b762ab7d1a",
-          "observation": "Opened the original ₹1,050 saleable return from Aditi Sharma’s issued invoice. Checked the original sold barcode and receiving location, downloaded the authorized PDF and verified its original reference and page count.",
-          "sha256": "2164d28ff0dae5214a0a33bbefe24d4fadc73a1bfabd007484988249550528e2"
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Opened the verified original return immediately after issue. Downloaded and read its titled PDF, and checked its barcode and refund payable.",
+          "route": "/sales/return-documents/02b4f811-e470-4d81-ab4f-b9bac1565ad7/388601dd-64de-44a7-b2b1-2dd94f4008cc"
         }
       ],
       "baselineEvidence": {
@@ -9011,27 +9131,39 @@
         "actual": []
       },
       "checkpointReview": "The return uses its actual assigned document, invoice and barcode identifiers. The fixture and native design differ in identifier lengths and browser font rendering. Physical sharing remains unverified.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The document card lists the original invoice, customer, physical piece, disposition, godown and refund due, with Share return and Done.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2959-30093-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews",
+          "route": "/sales/return-documents/01fbc8eb-ab0f-41a8-a8ba-536bd202301e/969e8916-6df6-4629-bde6-04b762ab7d1a",
+          "observation": "Opened the original ₹1,050 saleable return from Aditi Sharma’s issued invoice. Checked the original sold barcode and receiving location, downloaded the authorized PDF and verified its original reference and page count.",
+          "sha256": "2164d28ff0dae5214a0a33bbefe24d4fadc73a1bfabd007484988249550528e2"
+        }
+      ],
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Opened the verified original return immediately after issue. Downloaded and read its titled PDF, and checked its barcode and refund payable."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30144",
       "state": "04.12 · Return document · QC hold",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30144.png",
       "referenceSha256": "7dcf258d9c5c973454545d95bf6f10985be3119b73a8fba969c7383f393bdbdb",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30144",
       "actual": [
         {
-          "file": "actual/2959-30144-v3-auth.png",
+          "file": "actual/2959-30144-original-piece-auth.png",
+          "sha256": "1233a82a38a5a1c5c4a8a0bfbb401f28812943af69e105f120cd4e2cbd903386",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-invoice-payment-reviews",
-          "route": "/sales/return-documents/01fbc8eb-ab0f-41a8-a8ba-536bd202301e/cf7d5ad6-1360-493d-ac09-5891a2d3ace4",
-          "observation": "Returned the other sold barcode to QC hold. Verified its distinct original return, held disposition, outstanding ₹1,050, and the absence of the first piece’s UPI history.",
-          "sha256": "03a5788d400cd9931fe95a2f9f612d3c0eb9ddeb773a2c475d5daedfb74794c8"
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Verified the held piece, source return amount, QC disposition and absence of the other piece’s paid-refund reference.",
+          "route": "/sales/return-documents/02b4f811-e470-4d81-ab4f-b9bac1565ad7/e9baa470-9eed-4a03-9cee-7aa49141d78c"
         }
       ],
       "baselineEvidence": {
@@ -9041,27 +9173,39 @@
         "actual": []
       },
       "checkpointReview": "The original condition, location, QC warning and amount are visible. Generated identifiers and text rendering differ from the reference. Physical sharing remains unverified.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The QC document retains the same paper layout and states that the held piece is unavailable for sale.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2959-30144-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews",
+          "route": "/sales/return-documents/01fbc8eb-ab0f-41a8-a8ba-536bd202301e/cf7d5ad6-1360-493d-ac09-5891a2d3ace4",
+          "observation": "Returned the other sold barcode to QC hold. Verified its distinct original return, held disposition, outstanding ₹1,050, and the absence of the first piece’s UPI history.",
+          "sha256": "03a5788d400cd9931fe95a2f9f612d3c0eb9ddeb773a2c475d5daedfb74794c8"
+        }
+      ],
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Verified the held piece, source return amount, QC disposition and absence of the other piece’s paid-refund reference."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30195",
       "state": "04.13 · Return document · paid refund",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30195.png",
       "referenceSha256": "5bf062d278db786d41fa502c5342e40d54b446191d3919bc33ccaff6a217fc04",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30195",
       "actual": [
         {
-          "file": "actual/2959-30195-v3-auth.png",
+          "file": "actual/2959-30195-original-piece-auth.png",
+          "sha256": "43b2ed2169eca85f334941620f6cc1a80c88f271c679159bf602ea312abcbc38",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-invoice-payment-reviews",
-          "route": "/sales/return-documents/01fbc8eb-ab0f-41a8-a8ba-536bd202301e/969e8916-6df6-4629-bde6-04b762ab7d1a",
-          "observation": "Recorded a UPI payout against the first original payable. Reopened the same return and verified the ₹1,050 paid amount, external UPI reference and disappearance of Refund due.",
-          "sha256": "24ffa1f33746cde04cff0efe6beb2b7b3cf2b34349eed1762f1902d4a8ef48b0"
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Opened the original deferred return after UPI settlement. Two additional installments retained their own historical balances and left physical stock untouched.",
+          "route": "/sales/return-documents/02b4f811-e470-4d81-ab4f-b9bac1565ad7/388601dd-64de-44a7-b2b1-2dd94f4008cc"
         }
       ],
       "baselineEvidence": {
@@ -9071,9 +9215,21 @@
         "actual": []
       },
       "checkpointReview": "The record shows the generated refund receipt reference alongside the external reference. The design uses descriptive linked-refund text. Physical sharing remains unverified.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The settled paper includes the UPI receipt amount and the original refund reference above the shared actions.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2959-30195-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews",
+          "route": "/sales/return-documents/01fbc8eb-ab0f-41a8-a8ba-536bd202301e/969e8916-6df6-4629-bde6-04b762ab7d1a",
+          "observation": "Recorded a UPI payout against the first original payable. Reopened the same return and verified the ₹1,050 paid amount, external UPI reference and disappearance of Refund due.",
+          "sha256": "24ffa1f33746cde04cff0efe6beb2b7b3cf2b34349eed1762f1902d4a8ef48b0"
+        }
+      ],
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Opened the original deferred return after UPI settlement. Two additional installments retained their own historical balances and left physical stock untouched."
     },
     {
       "module": "Sales",
@@ -9264,11 +9420,25 @@
       "family": "Returns, exchanges and store credit",
       "node": "2959:30726",
       "state": "04.22 · Return · issue store credit",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30726.png",
       "referenceSha256": "5c82df0e1cee41db98285419342070469d69f32cd5e1e777766ba94a2464cb91",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30726",
       "actual": [
+        {
+          "file": "actual/2959-30726-original-piece-auth.png",
+          "sha256": "dbe4e4f5f9b83390d6fc69f21d4667f428528136f8cb6ad9f96d4d18204d5a21",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Staged credit for the invoiced customer. The review step did not issue any credit.",
+          "route": "/sales/sales-returns"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The selected piece and condition remain above the customer-specific store-credit row, credit amount and fixed Review return action.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-30726-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9277,21 +9447,33 @@
           "sha256": "d01760d360cfe80747f974c2192d9d6ffa52f9f5c612d52cdcf9e7aa1924494f"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Staged credit for the invoiced customer. The review step did not issue any credit."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30788",
       "state": "04.23 · Review return and store credit",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30788.png",
       "referenceSha256": "84ba6767d059366d4d24c55b752c553d58a45ed550e0d478644bda7e634bd34d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30788",
       "actual": [
+        {
+          "file": "actual/2959-30788-original-piece-auth.png",
+          "sha256": "4161d5f18c549295a9f980676dc15c71ce935db3caed440fc3c7d17455336bc2",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Verified the original customer on review, returned to editing, and separately confirmed one local ₹1,050 credit.",
+          "route": "/sales/sales-returns"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The review lists the credit recipient and amount below the source facts and uses Confirm return + credit.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-30788-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9300,21 +9482,33 @@
           "sha256": "4753774058d2ffcb74c0c9234555124064dcd6bf7fd4b0bc8af1a68cd12bb9fe"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Verified the original customer on review, returned to editing, and separately confirmed one local ₹1,050 credit."
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30841",
       "state": "04.24 · Return document · store credit",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30841.png",
       "referenceSha256": "8099eb659e37cd36a1566c10bbaf15001f099087b360e8c090099fc47f12cf7e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30841",
       "actual": [
+        {
+          "file": "actual/2959-30841-original-piece-auth.png",
+          "sha256": "ba50a76d283377efc8dfa3d7e19ee069ac4b25ee2a7c36d3c1725c074074f56c",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Verified the credit event, customer and amount in the database, returned to the original invoice and followed the separate credit-account link.",
+          "route": "/sales/return-documents/eeb84aa5-8702-47a8-b4e9-c1353ed9ac78/fd23c853-a610-4419-a1b7-bbb612c5c141"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The issued paper identifies the original sale, selected barcode, receiving location and actual SC reference. The no-cash note and document actions match.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-30841-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9323,10 +9517,8 @@
           "sha256": "83fb2c312923d865eb9116e8ae436134249ffcb7307548b38be49772ede7c899"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Verified the credit event, customer and amount in the database, returned to the original invoice and followed the separate credit-account link."
     },
     {
       "module": "Sales",
@@ -9448,18 +9640,18 @@
       "family": "Returns, exchanges and store credit",
       "node": "2960:32991",
       "state": "04.30 · Return · one piece selected",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-32991.png",
       "referenceSha256": "86711bebef6afb0aecfe3951aec4aa88906cb0d1032c4d24b77851c236053a7a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32991",
       "actual": [
         {
-          "file": "actual/2960-32991-v3-auth.png",
+          "file": "actual/2960-32991-original-piece-auth.png",
+          "sha256": "4fdffb0463da19362d6683be90fe77f571e7187466323e647aa1466a7c2ce56f",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-invoice-payment-reviews",
-          "route": "/sales/sales-returns",
-          "observation": "Issued a real two-piece ₹2,100 invoice and opened its serialized sold pieces. Selecting one barcode showed 1 pc · ₹1,050. Searching for the second, selecting both, cancelling, and committing the first piece produced a single original return and a single ₹1,050 refund payable.",
-          "sha256": "64e8dee469853ab3a05ff430813ef28a7b0d2774dab925780754ab1c061444a7"
+          "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+          "observation": "Toggled, searched, selected both pieces and verified ₹2,100. Cancel cleared the choice and a later selection returned one specific piece.",
+          "route": "/sales/sales-returns"
         }
       ],
       "baselineEvidence": {
@@ -9469,9 +9661,21 @@
         "actual": []
       },
       "checkpointReview": "The original piece identity, selected quantity and amount are present. Barcode values are system-issued and the browser picker has different row spacing and controls. Physical scanner input remains unverified.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "One filled choice and a calculated quantity/value row appear above the enabled Add selected items action.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2960-32991-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews",
+          "route": "/sales/sales-returns",
+          "observation": "Issued a real two-piece ₹2,100 invoice and opened its serialized sold pieces. Selecting one barcode showed 1 pc · ₹1,050. Searching for the second, selecting both, cancelling, and committing the first piece produced a single original return and a single ₹1,050 refund payable.",
+          "sha256": "64e8dee469853ab3a05ff430813ef28a7b0d2774dab925780754ab1c061444a7"
+        }
+      ],
+      "test": "Signed-in original-piece returns, paid refunds and customer credit",
+      "functionalReview": "Toggled, searched, selected both pieces and verified ₹2,100. Cancel cleared the choice and a later selection returned one specific piece."
     },
     {
       "module": "Sales",
@@ -19194,17 +19398,23 @@
       "implementation": [
         "components/threadflo/sales/SalesReturns.tsx",
         "components/threadflo/sales/SalesExchange.tsx",
-        "components/threadflo/sales/SalesReturnDocumentView.tsx"
+        "components/threadflo/sales/SalesReturnDocumentView.tsx",
+        "components/threadflo/sales/SoldPiecePicker.tsx",
+        "components/threadflo/sales/SoldPieceReturnTask.tsx"
       ],
       "representatives": [
         "2959:29539",
-        "2959:30357",
-        "2960:33046"
+        "2959:29703",
+        "2959:29815",
+        "2959:30093",
+        "2959:30841"
       ],
-      "review": "The workflow distinguishes selection, settlement, review and issued return documents.",
-      "remaining": "Compare the bordered compose forms, original-piece selection and issued document footers with the flat source rows.",
+      "review": "Seventeen original-piece, settlement, review and issued-return variants match. Each has signed-in evidence linked to original serials and local financial records.",
+      "remaining": "Replacement selection and review, replacement invoices and spending store credit still have open comparisons. The checkout and conflict captures use older card or sheet layouts.",
       "tests": [
-        "Issued Sales return documents, refund ledger and PDF regression"
+        "Issued Sales return documents, refund ledger and PDF regression",
+        "Signed-in original-piece returns, paid refunds and customer credit",
+        "Customer account and mixed-service return after original-piece update"
       ]
     },
     {

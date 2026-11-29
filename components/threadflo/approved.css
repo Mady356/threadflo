@@ -871,3 +871,4 @@ body:has(.tf-approved){background:#f6f4f2}
   background: var(--tf-primary-soft); border: 1px solid var(--tf-primary); border-radius: 10px;
 }
 .tf-app.tf-approved .sales-catalogue-filter-panel > .tf-primary { margin-top: 3px; min-height: 48px; }
+.tf-app .sold-return-condition > .tf-button { min-height: 44px; height: 44px; }

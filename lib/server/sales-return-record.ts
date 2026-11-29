@@ -237,6 +237,28 @@ export async function readSalesReturnRecord(
         "Refund history unavailable. Reopen this record to check for updates.",
       );
     }
+  } else if (document.outcome === "Store credit") {
+    const credit = await salesDatabase().from("sales_store_credit_documents")
+      .select("reference,amount,snapshot")
+      .eq("business_id", actor.businessId).eq("business_group_id", actor.businessGroupId)
+      .eq("company_entity_id", visit.company_entity_id).eq("customer_id", visit.customer_id)
+      .eq("visit_id", id).eq("event_id", event).eq("source_kind", "return").maybeSingle();
+    const issued = credit.data;
+    const verified = !credit.error && issued?.snapshot?.returnReference === document.reference &&
+      typeof issued.reference === "string" && issued.reference.trim() &&
+      Number.isFinite(Number(issued.amount)) && Number(issued.amount) > 0 &&
+      Number(issued.amount) <= Number(document.amount) &&
+      Array.isArray(issued.snapshot.grants) && issued.snapshot.grants.length > 0 &&
+      issued.snapshot.grants.every((grant: {id?: string; kind?: string}) =>
+        grant?.kind === "return" && snapshot.lines.some(line => line.resolutionId === grant.id));
+    if (verified) {
+      if (Number(issued.amount) !== Number(document.amount)) rows.push(["Return value", money(document.amount)]);
+      rows.push(["Credit issued · " + issued.reference, money(Number(issued.amount))]);
+      notes.push("Store credit belongs to this customer. No cash refund.");
+    } else {
+      rows.push(["Return value", money(document.amount)]);
+      notes.push("The original store credit details are unavailable. Check the linked customer account.");
+    }
   } else rows.push([document.outcome, money(document.amount)]);
   const record: SalesReturnRecord = {
     reference: document.reference,

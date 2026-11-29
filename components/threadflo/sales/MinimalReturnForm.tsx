@@ -2,6 +2,7 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { FullScreenTask } from "../FullScreenTask";
 import { Button, EditableField, RecordIdentity, Sheet, TaskHeader, money } from "../ui";
+import { SoldPieceReturnTask } from "./SoldPieceReturnTask";
 import { SoldPiecePicker } from "./SoldPiecePicker";
 import { useRouter } from "next/navigation";
 import { selectedReturnValue, returnFinancialAllocation } from "@/lib/threadflo/sales-return-value";
@@ -182,7 +183,7 @@ export function MinimalReturnForm(p: {
     if (!sent || option !== p.method) p.setRefundReference("");
     setPayment(false);
   }
-  const [accountPickerClosed, setAccountPickerClosed] = useState(false);
+  const [initialPickerClosed, setInitialPickerClosed] = useState(false);
   const [otherOptions, setOtherOptions] = useState(false);
   const [choosingMethod, setChoosingMethod] = useState(false);
   function selectCondition(id: string, saleable: boolean) {
@@ -192,9 +193,9 @@ export function MinimalReturnForm(p: {
     }));
   }
   const invoiceHref = "/sales?" + new URLSearchParams({ visit: p.record.id, ...(p.accountReturn ? {accountReturn:p.accountReturn} : {context:"return"}) });
-  if (p.accountReturn && serialized && !locked && !p.error && !p.valueIssue && !selected.length && !accountPickerClosed) {
-    return <SoldPiecePicker record={p.record} lines={remaining} locked={locked} accountContext
-      close={() => router.push(invoiceHref)} add={ids => { add(...ids); setAccountPickerClosed(true); }}/>;
+  if ((p.accountReturn || p.outcome === "Refund") && serialized && !locked && !p.recoveryBlocked && !p.error && !p.valueIssue && !selected.length && !initialPickerClosed) {
+    return <SoldPiecePicker record={p.record} lines={remaining} locked={locked} accountContext={Boolean(p.accountReturn)}
+      close={() => router.push(invoiceHref)} add={ids => { add(...ids); setInitialPickerClosed(true); }}/>;
   }
   const onePiece = selected.length === 1 && selected[0][1].quantity === 1 && available.find(line => line.id === selected[0][0]);
   if (p.accountReturn && onePiece && onePiece.quantity === 1 && onePiece.snapshot.pieceSerialized &&
@@ -204,7 +205,7 @@ export function MinimalReturnForm(p: {
     const context = [p.record.invoice_number, p.record.document.document.h.customer_name].filter(Boolean).join(" · ");
     const back = () => {
       if (p.review) p.setReview(false);
-      else { p.setSelected({}); setAccountPickerClosed(false); }
+      else { p.setSelected({}); setInitialPickerClosed(false); }
     };
     const row = (label: string, value: string) => <div className="tf-review-value"><span>{label}</span><span>{value}</span></div>;
     const locationValid = p.locations.some(l => l.id === p.location);
@@ -251,6 +252,32 @@ export function MinimalReturnForm(p: {
         </Sheet>}
       </>}
     </FullScreenTask>;
+  }
+  const originalPieces = selected.flatMap(([id, choice]) => {
+    const source = available.find(line => line.id === id);
+    if (!source || choice.quantity !== 1 || source.quantity !== 1 || !source.snapshot.pieceSerialized ||
+        typeof source.snapshot.stockBarcode !== "string" || !source.snapshot.stockBarcode || !source.snapshot.stockId) return [];
+    return [{id, barcode: source.snapshot.stockBarcode, name: source.snapshot.name, variant: variant(source),
+      soldAmount: source.total, amount: allocation.lines[id]?.excess ?? 0, condition: choice.condition}];
+  });
+  if (!p.accountReturn && p.outcome !== "Exchange" && originalPieces.length && originalPieces.length === selected.length &&
+      (!remaining.length || serialized) && p.canReturn && (!p.locked || p.busy) && !p.recoveryBlocked &&
+      !p.error && !p.valueIssue && !allocation.issue && allocation.balanceReduction === 0 && settlementAmount > 0) {
+    if (picking) return <SoldPiecePicker record={p.record} lines={remaining} locked={locked}
+      close={() => setPicking(false)} add={ids => add(...ids)} />;
+    return <SoldPieceReturnTask pieces={originalPieces} context={[p.record.invoice_number,
+      p.record.document.document.h.customer_name || "Walk-in"].filter(Boolean).join(" · ")}
+      customer={p.record.customer_id ? String(p.record.document.document.h.customer_name || "the original customer") : undefined}
+      locations={p.locations} location={p.location} amount={settlementAmount} outcome={p.outcome} paid={paid}
+      method={p.method} reference={p.refundReference} busy={p.busy} valid={valid} review={p.review}
+      close={() => router.push(invoiceHref)} addMore={remaining.length ? () => setPicking(true) : undefined}
+      remove={id => {
+        p.setSelected(old => { const next = {...old}; delete next[id]; return next; });
+        setInitialPickerClosed(false);
+      }}
+      condition={selectCondition} receiveAt={p.setLocation} setReference={p.setRefundReference}
+      settle={(option, reference) => { choosePayment(option); setRefundChosen(option !== "Store credit"); p.setRefundReference(reference); }}
+      setReview={p.setReview} confirm={p.confirm} />;
   }
   return (
     <section className="tf-minimal-return" data-figma-node={node}>

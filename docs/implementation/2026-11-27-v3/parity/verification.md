@@ -6,11 +6,15 @@ Seven of 34 screen families pass the visual review across all their approved var
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 235 PASS, 356 PARTIAL, 0 FAIL, 4 BLOCKED |
-| Functional verification | 258 VERIFIED, 333 PARTIAL, 4 BLOCKED |
+| Visual parity | 252 PASS, 339 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Functional verification | 275 VERIFIED, 316 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
-Of 595 states, 591 have rendered evidence. 343 have a current authenticated capture. Including preserved earlier screenshots, 346 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+Of 595 states, 591 have rendered evidence. 356 have a current authenticated capture. Including preserved earlier screenshots, 359 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+
+- Seventeen of the 31 Sales return, exchange and credit states now pass visual and functional review. The authenticated browser checked original-piece selection, condition, QC hold, staged settlements, immediate UPI, deferred refunds and credit for the invoiced customer. Confirming an eligible serialized return now opens its source document. The credit paper shows its verified SC number and Done returns to the invoice with the customer-account link. [Physical-piece selection](actual/2959-29539-original-piece-auth.png) · [Refund review](actual/2959-30040-original-piece-auth.png) · [Credit paper](actual/2959-30841-original-piece-auth.png)
+- The existing quantity-based return suite passed all 20 form and sheet states and eight settlement states. The invoice-source suite passed all 20 captures with zero writes. Both ran sequentially. Root TypeScript, Sales V2, design fidelity and operational security also passed. [Regression results](functional-results.json)
+- Two separate paid sales provided four serialized items. Confirmation created one return per original piece. The evidence includes an actual ₹1,050 UPI refund, a ₹1,050 customer credit and two later payouts whose immutable receipts retain their respective remaining balances. A separate signed-in run rechecked the customer-account path with two physical items and a ₹500 alteration service. [Return and account results](functional-results.json)
 
 - Fourteen of the 16 Sell, catalogue and Draft Sales states pass visual review. The real empty and active carts, staged category filters and in-place draft rename have signed-in captures. The 26-state fixture run covered photos, product details, customer selection and cart safeguards. Both Sales Orders tabs retain extra navigation and remain visually PARTIAL. [Empty cart](actual/2956-26634-sell-live.png) · [Category panel](actual/2956-27148-sell-panel-auth.png) · [Rename](actual/2960-33367-sell-live.png) · [Filtered orders](actual/2956-27244-sell-worklist.png)
 - TypeScript, Sales V2, design fidelity and operational security checks passed. The sequential cross-module redesign browser suite passed four viewport widths and a keyboard-height layout, including draft restoration, stock-location filters, cancellation and cart retention. Two earlier attempts to run browser-local fixtures against the server-backed catalogue stopped at missing fixture data. The final runs used each suite’s intended data source. [Regression scopes](functional-results.json)

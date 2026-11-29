@@ -1890,5 +1890,23 @@
     "result": "PASS",
     "scope": "scripts/final-redesign-browser-tests.cjs with repository browser-local fixtures",
     "detail": "Sequential run passed Purchase draft resume, Production batch recovery, Sell staged facet changes, dismissal, source retention, cart preservation and godown stock errors across four widths and a keyboard-height viewport. Design-fidelity browser also passed price review and unknown-price handling."
+  },
+  {
+    "suite": "Signed-in original-piece returns, paid refunds and customer credit",
+    "result": "PASS",
+    "scope": "Local Supabase Auth, original app, scoped sale and PostgreSQL stock/settlement records. scripts/integration/v3-invoice-payment-reviews.cjs with V3_SOLD_PIECES=1",
+    "detail": "Verified two independently issued pairs of serialized goods. Cancel and financial previews preserved stock and created zero return records. Distinct confirmations recorded a deferred refund, QC hold, completed UPI refund and credit for the original customer. Issued papers matched event and barcode. PDF, original invoice, recovery link, later refund receipts and customer credit navigation were verified."
+  },
+  {
+    "suite": "Customer account and mixed-service return after original-piece update",
+    "result": "PASS",
+    "scope": "Local Supabase and signed-in browser. V3_MORE_SALE_RETURN=1",
+    "detail": "Original two garments and separate alteration service remained distinct. Returning one original garment created a ₹1,050 payable and retained the service amount and source. The customer-account route, later refund and stored receipt passed."
+  },
+  {
+    "suite": "Original-piece return checkpoint and existing invoice regressions",
+    "result": "PASS",
+    "scope": "Root TypeScript, Sales V2 domain, design fidelity, operational security and two independent browser suites on the local fixture server.",
+    "detail": "Minimal Returns passed 20 form and sheet states plus eight settlement states, receipt allocation, zero-write previews and uncertain-response recovery. Invoice-source regression passed all 20 captures with zero writes. Compiling the Sales route in development triggered Fast Refresh on the first run; the complete unchanged test passed after both routes had compiled."
   }
 ]
