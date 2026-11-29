@@ -229,3 +229,19 @@ button.bd-row:disabled { cursor: wait; }
 .bd-job-outcome > summary { cursor: pointer; list-style: none; }
 .bd-job-outcome > summary::-webkit-details-marker { display: none; }
 .bd-job-outcome[open] > .bd-action { margin: 12px 0; }
+
+.bd-tally-endpoint { display: grid; gap: 16px; width: min(350px, 100%); margin: 0; }
+.bd-tally-endpoint > div { display: grid; gap: 4px; padding: 8px 12px; border: 1px solid var(--bd-border); border-radius: 12px; }
+.bd-tally-endpoint dt { color: var(--bd-muted); font-size: 12px; line-height: 17px; }
+.bd-tally-endpoint dd { margin: 0; font-size: 14px; line-height: 20px; }
+.bd-company-options .bd-row { position: relative; cursor: pointer; }
+.bd-company-options input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.bd-company-options .bd-row:has(input:focus-visible) { outline: 2px solid var(--bd-primary); outline-offset: 2px; }
+.bd-root .bd-action.bd-tally-cancel { width: min(120px, 100%); }
+
+.bd-root .bd-ledger-search { padding: 8px 12px; border: 1px solid var(--bd-border); border-radius: 12px; color: var(--bd-muted); margin: 0; line-height: 17px; }
+.bd-root .bd-ledger-search input { padding: 0; border: 0; border-radius: 0; min-height: 20px; font-size: 14px; line-height: 20px; }
+.bd-root .bd-ledger-search:focus-within { outline: 2px solid var(--bd-primary); outline-offset: 2px; }
+.bd-inline-diagnostic > summary { cursor: pointer; }
+.bd-inline-diagnostic > p { margin-top: 8px; overflow-wrap: anywhere; }
+.bd-root .bd-actions.bd-tally-actions { align-items: center; }

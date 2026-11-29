@@ -6,7 +6,7 @@ const { pathToFileURL } = require("node:url");
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({
-    viewport: { width: 1080, height: 740 },
+    viewport: { width: 1040, height: 680 },
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -49,6 +49,8 @@ const { pathToFileURL } = require("node:url");
       ].map((name) => ({ name })),
       { name: "Round Off" },
     ];
+    const payments = new Map();
+    ledgers.push({ name: "Cash drawer", parent: "Cash-in-hand" }, { name: "Trading bank", parent: "Bank Accounts" });
     const printer = {
       id: "printer",
       name: "Fixture Zebra ZD420",
@@ -60,6 +62,9 @@ const { pathToFileURL } = require("node:url");
       deviceId: "device",
     };
     window.fixtureCalls = [];
+    window.fixtureAmbiguousSales = () => {
+      ledgers.splice(0, 1, {name:"Retail Sales",parent:"Sales Accounts"}, {name:"Retail Sales GST",parent:"Sales Accounts"});
+    };
     window.fixtureSetupFailure = () => { failSetup = true; };
     window.fixtureConnectionAttention = () => { connectionNeedsAttention = true; };
     window.fixtureFailure = () => {
@@ -172,6 +177,16 @@ const { pathToFileURL } = require("node:url");
           row.decision = p.decision;
           row.canonical_id = p.canonicalId;
         }
+        if (operation === "paymentMappings") {
+          assertPaymentRequest(p);
+          for (const {localKey, remoteValue} of p.mappings) payments.set(localKey, remoteValue);
+        }
+        function assertPaymentRequest(request) {
+          if (!request.confirm || request.mappings.length !== 4 ||
+              request.mappings.some(row => row.remoteValue && !ledgers.some(ledger => ledger.name === row.remoteValue))) {
+            throw Error("Invalid payment destination");
+          }
+        }
         if (operation === "complete") {
           if (
             rows.some((r) => r.decision === "pending") ||
@@ -212,14 +227,17 @@ const { pathToFileURL } = require("node:url");
           receipts: [],
           outbox: [],
           jobs: [],
-          mappings: [],
+          mappings: Array.from(payments, ([local_key, remote_value]) => ({ kind: "payment_ledger", local_key, remote_value })),
           automation: automation ? { enabled: true } : null,
         });
       },
     };
   });
-  const shot = async (name) =>
-    page.screenshot({ path: path.join(process.env.BRIDGE_SCREENSHOT_DIR || os.tmpdir(), `bridge-${name}.png`) });
+  const shot = async (name) => {
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({animations:"disabled", path:path.join(process.env.BRIDGE_SCREENSHOT_DIR || os.tmpdir(), `bridge-${name}.png`)});
+  };
   try {
     await page.goto(
       pathToFileURL(path.resolve(__dirname, "../dist/index.html")).href,
@@ -261,6 +279,8 @@ const { pathToFileURL } = require("node:url");
     );
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await page.getByRole("button", { name: /^TallyPrime/ }).click();
+    const endpoint = page.getByLabel("Local TallyPrime connection");
+    assert.equal(await endpoint.locator("dd").allTextContents().then(values => values.join(":")), "127.0.0.1:9000");
     await shot("2915-9850");
     await page.getByRole("button", { name: "Test connection", exact: true }).click();
     await page
@@ -322,13 +342,24 @@ const { pathToFileURL } = require("node:url");
     await shot("2923-9984");
     await page.getByRole("button", { name: "Review & continue", exact: true }).click();
     await page.getByRole("heading", { name: "Review all mappings", exact: true }).waitFor();
+    const paymentGroup = page.getByRole("button", { name: /^Payment accounts/ });
+    await paymentGroup.click();
+    for (const [method, destination] of [["Cash", "Cash drawer"], ["UPI", "Trading bank"]]) {
+      await page.getByRole("button", { name: new RegExp("^" + method + " Not configured") }).click();
+      await page.getByRole("button", { name: new RegExp("^" + destination + " ") }).click();
+    }
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await page.getByRole("button", { name: /Payment accounts Cash drawer · Trading bank/ }).waitFor();
     await shot("2923-10017");
+    await page.getByRole("button", { name: /^Sales and purchases/ }).click();
     await page.getByRole("button", { name: /^Sales account/ }).click();
     await shot("2915-9973");
     await page.getByRole("button", { name: /^Sales Accounts/ }).click();
     await page.getByRole("button", { name: "Confirm selection", exact: true }).click();
-    await page.getByRole("button", { name: "Review synchronization", exact: true }).click();
+    await page.getByRole("button", { name: "Back to mappings", exact: true }).click();
+    await page.getByRole("button", { name: "Approve mappings", exact: true }).click();
     await page.getByRole("heading", { name: "Review synchronization", exact: true }).waitFor();
+    await page.getByText("Threadflo Test Textiles", {exact:true}).waitFor();
     await shot("2915-10101");
     await page.getByRole("button", { name: /^Historical records/ }).click();
     await page.getByRole("heading", { name: "Historical records", exact: true }).waitFor();
@@ -340,10 +371,15 @@ const { pathToFileURL } = require("node:url");
     await page.getByRole("heading", { name: "TallyPrime", exact: true }).waitFor();
     await page.getByText("Connected", { exact: true }).waitFor();
     await shot("2915-10145");
-    await page.getByRole("button", { name: /^Payment accounts/ }).click();
+    await page.getByRole("button", {name:/^Accounting setup/}).click();
+    await page.getByRole("button", {name:/^Suggested mappings/}).click();
+    await paymentGroup.click();
     await page.getByRole("button", { name: /^Cash/ }).waitFor();
+    await page.getByRole("button", {name:/^UPI Trading bank/}).waitFor();
+    assert.equal(await page.getByRole("button", {name:/^Bank transfer/}).isVisible(), true);
     await shot("2923-10315");
-    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.locator(".bd-actions").getByRole("button", { name: "Back", exact: true }).click();
+    await page.getByRole("button", {name: "Finish later",exact:true}).click();
     assert.equal(await page.getByRole("combobox").count(), 0);
     assert.equal(
       await page.getByText("Sync & reconciliation", { exact: true }).count(),
@@ -357,7 +393,23 @@ const { pathToFileURL } = require("node:url");
       ),
       false,
     );
-    await page.setViewportSize({ width: 1080, height: 740 });
+    await page.setViewportSize({ width: 1040, height: 680 });
+    await page.evaluate(() => window.fixtureAmbiguousSales());
+    await page.getByRole("button", {name:/^Accounting setup/}).click();
+    await page.getByRole("heading", {name:"Needs attention · 1",exact:true}).waitFor();
+    assert.equal(await page.getByRole("button", {name:"Review & continue",exact:true}).isDisabled(), true);
+    await shot("one-ledger-choice");
+    await page.getByRole("button", {name:/^Sales account/}).click();
+    const search = page.getByLabel("Search ledgers");
+    await search.fill("Retail");
+    assert.equal(await page.getByRole("button", {name:/^Retail Sales/}).count(), 2);
+    assert.equal(await page.getByRole("button", {name:"Confirm selection",exact:true}).isDisabled(), true);
+    await search.blur();
+    await shot("two-retail-ledgers");
+    await page.getByRole("button", {name:/^Retail Sales GST/}).click();
+    await page.getByRole("button", {name:"Confirm selection",exact:true}).click();
+    await page.getByRole("heading", {name:"All required matches found",exact:true}).waitFor();
+    await page.getByRole("button", {name:"Finish later",exact:true}).click();
     await page.evaluate(() => window.fixtureSetupFailure());
     await page.getByRole("button", { name: /^Accounting setup/ }).click();
     await page.getByRole("heading", { name: "Could not read accounting setup", exact: true }).waitFor();

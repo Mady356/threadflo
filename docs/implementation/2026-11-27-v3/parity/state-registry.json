@@ -18,8 +18,8 @@
       "BLOCKED": 4
     },
     "Bridge": {
-      "PASS": 21,
-      "PARTIAL": 31
+      "PASS": 31,
+      "PARTIAL": 21
     }
   },
   "states": [
@@ -18191,11 +18191,28 @@
       "family": "TallyPrime",
       "node": "2973:98965",
       "state": "APPROVED · T01 · TallyPrime · setup",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98965.png",
       "referenceSha256": "a55aa62d6bf27bc1d45ddbe98b7250521e273c27703d68d70dd8a5e22c83b867",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98965",
       "actual": [
+        {
+          "file": "actual/2973-98965-tally-review.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Tally setup, exact payment accounts and guarded synchronization",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "The setup displays the installed adapter’s loopback address and port, Test connection and the local server notice. Both values match the fixed native endpoint.",
+          "sha256": "b810f7ea7754bf49c43786cb71b27c73eb9de3b5a7a38b0cdbbdbd55c5f61c5b"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The setup displays the installed adapter’s loopback address and port, Test connection and the local server notice. Both values match the fixed native endpoint.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "External ERP connection",
+      "test": "Tally setup, exact payment accounts and guarded synchronization",
+      "functionalReview": "Built desktop renderer with a simulated Tally adapter. The setup displays the installed adapter’s loopback address and port, Test connection and the local server notice. Both values match the fixed native endpoint.",
+      "checkpointEvidence": [
         {
           "file": "actual/2973-98965-renderer.png",
           "source": "Desktop renderer with simulated adapters",
@@ -18203,25 +18220,35 @@
           "observation": "T01",
           "sha256": "cf520522163d16a6e20f5cd5b8d5ef5be143bbd0f80b2691bc6742c2fde0a140"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "External ERP connection",
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      ]
     },
     {
       "module": "Bridge",
       "family": "TallyPrime",
       "node": "2973:98988",
       "state": "APPROVED · T02 · Select company",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98988.png",
       "referenceSha256": "f15b0d86f68f785adbf90b25752554a040c2c63f57ccfecc85d4ff210e8e6102",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98988",
       "actual": [
+        {
+          "file": "actual/2973-98988-tally-review.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Tally setup, exact payment accounts and guarded synchronization",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "Two discovered companies occupy selection rows with their own visible names and status. Continue becomes available after explicit radio selection.",
+          "sha256": "674672b1b4072ccae15b8483b392e7854ecf5f6997ad4c09e54b7e5ed43b3d05"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Two discovered companies occupy selection rows with their own visible names and status. Continue becomes available after explicit radio selection.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "External ERP connection",
+      "test": "Tally setup, exact payment accounts and guarded synchronization",
+      "functionalReview": "Built desktop renderer with a simulated Tally adapter. Two discovered companies occupy selection rows with their own visible names and status. Continue becomes available after explicit radio selection.",
+      "checkpointEvidence": [
         {
           "file": "actual/2973-98988-renderer.png",
           "source": "Desktop renderer with simulated adapters",
@@ -18229,36 +18256,29 @@
           "observation": "T02",
           "sha256": "6d0d0d527bd1e98e74fc8ffe11212a9612b14091ea97f526dc639aec5c936192"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "External ERP connection",
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      ]
     },
     {
       "module": "Bridge",
       "family": "TallyPrime",
       "node": "2973:99011",
       "state": "APPROVED · T03 · Review exceptions",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-99011.png",
       "referenceSha256": "c853479be1eebdaae5a114a51c114e40ae093560b576ad4a051b5a713f9e59e7",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99011",
       "actual": [
         {
-          "file": "actual/2973-99011-family-desktop.png",
+          "file": "actual/2973-99011-tally-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Bridge desktop family regression",
+          "suite": "Tally setup, exact payment accounts and guarded synchronization",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "APPROVED · T03 · Review exceptions in the production desktop renderer with a local adapter.",
-          "sha256": "d832279cb867e55595a12b426fc029979779e10e6a8ddef6208e1ac6a8b2ea00"
+          "observation": "One undecided sales destination appears above Suggested mappings. Its actual two-candidate count is shown and continuation is disabled.",
+          "sha256": "69666ad5b4ebe32fd232c569968dc40ba4681b10f82036f200f4324500d9a1e6"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "One undecided sales destination appears above Suggested mappings. Its actual two-candidate count is shown and continuation is disabled.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "External ERP connection",
@@ -18269,21 +18289,46 @@
           "suite": "bridge-ui",
           "observation": "T03",
           "sha256": "e164580e5e382e5c1334d3b6f037aa669c18e4aac0e7f23d0dce545f48118250"
+        },
+        {
+          "file": "actual/2973-99011-family-desktop.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "APPROVED · T03 · Review exceptions in the production desktop renderer with a local adapter.",
+          "sha256": "d832279cb867e55595a12b426fc029979779e10e6a8ddef6208e1ac6a8b2ea00"
         }
       ],
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "test": "Tally setup, exact payment accounts and guarded synchronization",
+      "functionalReview": "Built desktop renderer with a simulated Tally adapter. One undecided sales destination appears above Suggested mappings. Its actual two-candidate count is shown and continuation is disabled."
     },
     {
       "module": "Bridge",
       "family": "TallyPrime",
       "node": "2973:99038",
       "state": "APPROVED · T04 · Resolve sales ledger",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-99038.png",
       "referenceSha256": "f8e72543a0eedffbaa442c51433e34faf32533621ff73f68fd3211fe10ea3ee8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99038",
       "actual": [
+        {
+          "file": "actual/2973-99038-tally-review.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Tally setup, exact payment accounts and guarded synchronization",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "The search retains Retail and lists both matching sales ledgers with parent groups. Confirm selection requires choosing one.",
+          "sha256": "8a94586271d8ef2abb02bbfca065d3f4f06d5b36b883c01aa3806629f2bc293e"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The search retains Retail and lists both matching sales ledgers with parent groups. Confirm selection requires choosing one.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "External ERP connection",
+      "test": "Tally setup, exact payment accounts and guarded synchronization",
+      "functionalReview": "Built desktop renderer with a simulated Tally adapter. The search retains Retail and lists both matching sales ledgers with parent groups. Confirm selection requires choosing one.",
+      "checkpointEvidence": [
         {
           "file": "actual/2973-99038-renderer.png",
           "source": "Desktop renderer with simulated adapters",
@@ -18291,14 +18336,7 @@
           "observation": "T04",
           "sha256": "a84e6026a2ea72b3102a358ebaa2e8e0d012c7abed2c143670d021afffda2bda"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "External ERP connection",
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      ]
     },
     {
       "module": "Bridge",
@@ -18320,7 +18358,7 @@
         }
       ],
       "checkpointReview": "Historical import supports a snapshot date. The approved date-range input lacks backend support.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The live import supports a single snapshot date. The reference requires editable From and To dates and a review step. A bounded source read is unavailable.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "BLOCKED",
       "dependency": "Historical date-range import is unsupported. The available import scope is a snapshot date.",
@@ -18353,7 +18391,7 @@
         }
       ],
       "checkpointReview": "The live historical review uses snapshot evidence and explicit approval. The approved date-range review lacks backend support.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The live snapshot review shows existing scan controls and reconciliation sections. The reference groups vouchers by document type with duplicate counts before confirming the import.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "External ERP connection",
@@ -18371,16 +18409,16 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99117",
       "actual": [
         {
-          "file": "actual/2973-99117-family-desktop.png",
+          "file": "actual/2973-99117-tally-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Bridge desktop family regression",
+          "suite": "Tally setup, exact payment accounts and guarded synchronization",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "APPROVED · T07 · Enable accounting sync in the production desktop renderer with a local adapter.",
-          "sha256": "348bc220aaf5c55fc7177d1667b5023c9e333ab6621b6001cb523fbb1ef955fe"
+          "observation": "The selected company, approved mappings and action geometry match. The optional historical-record row still offers View. The reference shows an explicit Skipped outcome that the snapshot workflow does not record.",
+          "sha256": "dae7ecaadc39a8dfcea671495ae9b3ebf032197cbdaa023f41be6366fb8b92a7"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The selected company, approved mappings and action geometry match. The optional historical-record row still offers View. The reference shows an explicit Skipped outcome that the snapshot workflow does not record.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "External ERP connection",
@@ -18391,32 +18429,40 @@
           "suite": "bridge-ui",
           "observation": "T07",
           "sha256": "5641d5d59caa9f616a793864a8d3f355655b2874e4f43b24c7afa5af0a7a857a"
+        },
+        {
+          "file": "actual/2973-99117-family-desktop.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "APPROVED · T07 · Enable accounting sync in the production desktop renderer with a local adapter.",
+          "sha256": "348bc220aaf5c55fc7177d1667b5023c9e333ab6621b6001cb523fbb1ef955fe"
         }
       ],
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "test": "Tally setup, exact payment accounts and guarded synchronization",
+      "functionalReview": "Built desktop renderer with a simulated Tally adapter. The selected company, approved mappings and action geometry match. The optional historical-record row still offers View. The reference shows an explicit Skipped outcome that the snapshot workflow does not record."
     },
     {
       "module": "Bridge",
       "family": "TallyPrime",
       "node": "2973:99144",
       "state": "APPROVED · T08 · Tally connected",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-99144.png",
       "referenceSha256": "48722e10af137214cf81f0276e3584fd79a8e447be043ad7d4d1e032cf2c9d0c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99144",
       "actual": [
         {
-          "file": "actual/2973-99144-family-desktop.png",
+          "file": "actual/2973-99144-tally-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Bridge desktop family regression",
+          "suite": "Tally setup, exact payment accounts and guarded synchronization",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "APPROVED · T08 · Tally connected in the production desktop renderer with a local adapter.",
-          "sha256": "43588a166ab3acfc678a57dd8164717f0516602856aeb7100bf442d7f38d11bf"
+          "observation": "The connected overview has five rows and the two connection actions. Payment destinations remain reachable through Accounting setup. Activity has no previous successful sync in this run.",
+          "sha256": "5c5081e146921c458e25ebd66ea1935ea5afa99016fdf2834fd2ff7a4584949e"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The connected overview has five rows and the two connection actions. Payment destinations remain reachable through Accounting setup. Activity has no previous successful sync in this run.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "External ERP connection",
@@ -18427,21 +18473,46 @@
           "suite": "bridge-ui",
           "observation": "T08",
           "sha256": "d8b797a8190ec0f2beee061deae8569a93cc096827ae5fc456010997e900c9db"
+        },
+        {
+          "file": "actual/2973-99144-family-desktop.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "APPROVED · T08 · Tally connected in the production desktop renderer with a local adapter.",
+          "sha256": "43588a166ab3acfc678a57dd8164717f0516602856aeb7100bf442d7f38d11bf"
         }
       ],
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "test": "Tally setup, exact payment accounts and guarded synchronization",
+      "functionalReview": "Built desktop renderer with a simulated Tally adapter. The connected overview has five rows and the two connection actions. Payment destinations remain reachable through Accounting setup. Activity has no previous successful sync in this run."
     },
     {
       "module": "Bridge",
       "family": "TallyPrime",
       "node": "2973:99174",
       "state": "APPROVED · T09 · Discover accounting setup",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-99174.png",
       "referenceSha256": "fa297f5478bccb452966fdc497ce8054e461d502b2550e4853d62cab7428fa74",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99174",
       "actual": [
+        {
+          "file": "actual/2973-99174-tally-review.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Tally setup, exact payment accounts and guarded synchronization",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "The pending read displays the preparation heading, master-data explanation, read-only assurance and compact Cancel action.",
+          "sha256": "7fbf227683957478afe51fb6c48ddfdf73b97bc5378a377901ea5f329c76b732"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The pending read displays the preparation heading, master-data explanation, read-only assurance and compact Cancel action.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "External ERP connection",
+      "test": "Tally setup, exact payment accounts and guarded synchronization",
+      "functionalReview": "Built desktop renderer with a simulated Tally adapter. The pending read displays the preparation heading, master-data explanation, read-only assurance and compact Cancel action.",
+      "checkpointEvidence": [
         {
           "file": "actual/2973-99174-renderer.png",
           "source": "Desktop renderer with simulated adapters",
@@ -18449,36 +18520,29 @@
           "observation": "T09",
           "sha256": "dcddab842d2f7c7da69f2207c9af1b6d3cd86e646b503611ae5ae46830731509"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "External ERP connection",
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      ]
     },
     {
       "module": "Bridge",
       "family": "TallyPrime",
       "node": "2973:99194",
       "state": "APPROVED · T10 · No exceptions",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-99194.png",
       "referenceSha256": "4f131edfd757b66fdb380559f24bb603f2e3f55666fd746a96bdd6f5c072de2c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99194",
       "actual": [
         {
-          "file": "actual/2973-99194-family-desktop.png",
+          "file": "actual/2973-99194-tally-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Bridge desktop family regression",
+          "suite": "Tally setup, exact payment accounts and guarded synchronization",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "APPROVED · T10 · No exceptions in the production desktop renderer with a local adapter.",
-          "sha256": "e3b1455afe86f3c1410d171ade5c64b81be1ccce1eb6524cdfdbd5c12c8ba1a4"
+          "observation": "After the last identity review, the clean summary shows no outstanding decisions, Suggested mappings and both setup actions.",
+          "sha256": "46020263ebf8ca1d5f5e7f83cb1177960ece4bcf7cc642d102f06981be000141"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "After the last identity review, the clean summary shows no outstanding decisions, Suggested mappings and both setup actions.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "External ERP connection",
@@ -18489,21 +18553,46 @@
           "suite": "bridge-ui",
           "observation": "T10",
           "sha256": "3c146a0a53fb90b71c12198809398e9925de211552849332aacc7bfd321c2330"
+        },
+        {
+          "file": "actual/2973-99194-family-desktop.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "APPROVED · T10 · No exceptions in the production desktop renderer with a local adapter.",
+          "sha256": "e3b1455afe86f3c1410d171ade5c64b81be1ccce1eb6524cdfdbd5c12c8ba1a4"
         }
       ],
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "test": "Tally setup, exact payment accounts and guarded synchronization",
+      "functionalReview": "Built desktop renderer with a simulated Tally adapter. After the last identity review, the clean summary shows no outstanding decisions, Suggested mappings and both setup actions."
     },
     {
       "module": "Bridge",
       "family": "TallyPrime",
       "node": "2973:99218",
       "state": "APPROVED · T11 · Review suggested mappings",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-99218.png",
       "referenceSha256": "0cc71ccf652c91ece59b1c17b5c4dd32e1a857367f1bfd7d9c25f837bb5ac58a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99218",
       "actual": [
+        {
+          "file": "actual/2973-99218-tally-review.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Tally setup, exact payment accounts and guarded synchronization",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "The four mapping groups display their current destinations. Each ledger remains available for inspection and explicit editing. Approval opens the sync review without enabling sync.",
+          "sha256": "156f63e0de821c1d96984692938ca64aa21f1069edb19f5c738b2e67b93de8fa"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The four mapping groups display their current destinations. Each ledger remains available for inspection and explicit editing. Approval opens the sync review without enabling sync.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "External ERP connection",
+      "test": "Tally setup, exact payment accounts and guarded synchronization",
+      "functionalReview": "Built desktop renderer with a simulated Tally adapter. The four mapping groups display their current destinations. Each ledger remains available for inspection and explicit editing. Approval opens the sync review without enabling sync.",
+      "checkpointEvidence": [
         {
           "file": "actual/2973-99218-renderer.png",
           "source": "Desktop renderer with simulated adapters",
@@ -18511,36 +18600,29 @@
           "observation": "T11",
           "sha256": "8f75a13fcee07010d628950e507928038abdb0fee73eea07ff5e3e78c0a9242d"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "External ERP connection",
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      ]
     },
     {
       "module": "Bridge",
       "family": "TallyPrime",
       "node": "2973:99248",
       "state": "APPROVED · T12 · Discovery failed",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-99248.png",
       "referenceSha256": "94d160754910ce1a761a566ab1d2892b2f4c0f8f67efb8b9f9035d7604a05d5a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99248",
       "actual": [
         {
-          "file": "actual/2973-99248-family-desktop.png",
+          "file": "actual/2973-99248-tally-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Bridge desktop family regression",
+          "suite": "Tally setup, exact payment accounts and guarded synchronization",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "APPROVED · T12 · Discovery failed in the production desktop renderer with a local adapter.",
-          "sha256": "3a27f55f1a2a8164b3e77a7014567205d817934774534a15ad7779daf8b7420c"
+          "observation": "The failed master read shows the recovery heading, two diagnostic lines, retry and deferral. The original error is available under the inline disclosure.",
+          "sha256": "f833b429ef302b8e73fcaa23ca10b7602cb2301c94bc3b6e5f4c2693c8514cee"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The failed master read shows the recovery heading, two diagnostic lines, retry and deferral. The original error is available under the inline disclosure.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "External ERP connection",
@@ -18551,32 +18633,40 @@
           "suite": "bridge-ui",
           "observation": "T12",
           "sha256": "f2d37130e498bd677a29eb7e7ead7c6e8bf5298e86ea455452cbece5eac731e1"
+        },
+        {
+          "file": "actual/2973-99248-family-desktop.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "APPROVED · T12 · Discovery failed in the production desktop renderer with a local adapter.",
+          "sha256": "3a27f55f1a2a8164b3e77a7014567205d817934774534a15ad7779daf8b7420c"
         }
       ],
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "test": "Tally setup, exact payment accounts and guarded synchronization",
+      "functionalReview": "Built desktop renderer with a simulated Tally adapter. The failed master read shows the recovery heading, two diagnostic lines, retry and deferral. The original error is available under the inline disclosure."
     },
     {
       "module": "Bridge",
       "family": "TallyPrime",
       "node": "2973:99270",
       "state": "APPROVED · T13 · Review exact payment ledgers",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-99270.png",
       "referenceSha256": "2762a40203385f400e6e9702584bbccb61a893e893a0297563b284e878a82b34",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99270",
       "actual": [
         {
-          "file": "actual/2973-99270-family-desktop.png",
+          "file": "actual/2973-99270-tally-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Bridge desktop family regression",
+          "suite": "Tally setup, exact payment accounts and guarded synchronization",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "APPROVED · T13 · Review exact payment ledgers in the production desktop renderer with a local adapter.",
-          "sha256": "54dc9c77546406b840e44fadfe86bafd82a78244606052a24cbcd655c33b7e5c"
+          "observation": "Each payment mode shows its saved destination or unconfigured state and a Change action. Done and Back follow the list. Bank transfer is retained as the fourth supported mode.",
+          "sha256": "6075f9d5b3988f194387d25decf66c6231e452bb7475c4131efe3d7a7d3ba1bf"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Each payment mode shows its saved destination or unconfigured state and a Change action. Done and Back follow the list. Bank transfer is retained as the fourth supported mode.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "External ERP connection",
@@ -18587,10 +18677,18 @@
           "suite": "bridge-ui",
           "observation": "T13",
           "sha256": "2676eade57c58f6cda4cde6b47e63736dc092c6a1b2c740bf8586afefe29b7a7"
+        },
+        {
+          "file": "actual/2973-99270-family-desktop.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "APPROVED · T13 · Review exact payment ledgers in the production desktop renderer with a local adapter.",
+          "sha256": "54dc9c77546406b840e44fadfe86bafd82a78244606052a24cbcd655c33b7e5c"
         }
       ],
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "test": "Tally setup, exact payment accounts and guarded synchronization",
+      "functionalReview": "Built desktop renderer with a simulated Tally adapter. Each payment mode shows its saved destination or unconfigured state and a Change action. Done and Back follow the list. Bank transfer is retained as the fourth supported mode."
     },
     {
       "module": "Bridge",
@@ -19864,10 +19962,11 @@
         "2973:99270"
       ],
       "review": "Setup, discovery, ledger review and sync controls use the desktop task shell.",
-      "remaining": "Setup omits the endpoint presentation in the reference. Mapping and review footer placement varies.",
+      "remaining": "The two historical import views use snapshot dates and reconciliation sections. The sync review lacks the recorded Skipped outcome for optional history.",
       "tests": [
         "Bridge desktop interactions",
-        "Bridge desktop family regression"
+        "Bridge desktop family regression",
+        "Tally setup, exact payment accounts and guarded synchronization"
       ]
     },
     {

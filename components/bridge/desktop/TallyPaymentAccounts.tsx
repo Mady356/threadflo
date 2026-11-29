@@ -16,10 +16,12 @@ export function TallyPaymentAccounts({
   adapter,
   id,
   back,
+  onSaved,
 }: {
   adapter: DesktopAdapter;
   id: string;
   back: () => void;
+  onSaved?: () => void;
 }) {
   const [ledgers, setLedgers] = useState<TallyLedger[] | null>(null);
   const [choices, setChoices] = useState<Partial<Record<Method, string>>>({});
@@ -60,6 +62,7 @@ export function TallyPaymentAccounts({
           })),
         }),
       );
+      onSaved?.();
       back();
     } catch {
       setUncertain(true);
@@ -118,7 +121,7 @@ export function TallyPaymentAccounts({
           onClick={ledgers?.length ? () => setMethod(key) : undefined}
         />
       ))}
-      <div className="bd-actions">
+      <div className="bd-actions bd-tally-actions">
         <BridgeAction
           role="primary"
           disabled={busy || uncertain || !ledgers?.length}
@@ -126,7 +129,7 @@ export function TallyPaymentAccounts({
         >
           Done
         </BridgeAction>
-        <BridgeAction onClick={back}>Back to TallyPrime</BridgeAction>
+        <BridgeAction role="contextual" disabled={busy} onClick={back}>Back</BridgeAction>
         {error && (
           <BridgeAction
             onClick={() => void load().catch((e) => setError(String(e)))}

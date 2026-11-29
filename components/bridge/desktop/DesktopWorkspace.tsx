@@ -430,7 +430,7 @@ export function DesktopWorkspace({
             Choose the Tally company for this workspace.
           </p>
           <div
-            className="bd-radio-list"
+            className="bd-radio-list bd-company-options"
             role="radiogroup"
             aria-label="Tally company"
           >
@@ -441,7 +441,7 @@ export function DesktopWorkspace({
                   <small>{row.year || "Company available in TallyPrime"}</small>
                 </span>
                 <span className="bd-row-status">
-                  {company === row.guid ? "Selected" : "Select"}
+                  {company === row.guid ? "Selected" : <>Select <span aria-hidden="true">›</span></>}
                   <input
                     type="radio"
                     name="company"
@@ -538,7 +538,7 @@ export function DesktopWorkspace({
                 detail={
                   tally.pendingReview
                     ? `${tally.pendingReview} records need review`
-                    : "Accounts and identity mappings"
+                    : tally.setupComplete ? "Approved ledger and tax mappings" : "Accounts and identity mappings"
                 }
                 status={tally.setupComplete ? "Manage" : "Continue setup"}
                 onClick={() => {
@@ -546,27 +546,28 @@ export function DesktopWorkspace({
                   open("setup");
                 }}
               />
-              <BridgeRow
+              {(!tally.setupComplete || needsAttention(tally)) && <BridgeRow
                 title="Payment accounts"
                 detail="Exact ledgers for payment methods"
                 status="Review"
                 onClick={() => open("payments")}
-              />
+              />}
               <BridgeRow
                 title="Historical records"
-                detail="Review source records and reconciliation"
+                detail="Read-only import"
                 status="View"
                 onClick={() => open("history")}
               />
               <BridgeRow
                 title="Sync activity"
-                detail="Inspect exports, receipts and issues"
+                detail={tally.lastSyncAt ? `Last sync · ${new Date(tally.lastSyncAt).toLocaleString()}` : "Inspect exports, receipts and issues"}
                 status="View"
                 onClick={() => open("activity")}
               />
-              <div className="bd-actions">
+              <div className="bd-actions bd-tally-actions">
                 {tally.setupComplete && adapter.tallyReview && (
                   <BridgeAction
+                    className="bd-wide"
                     disabled={busy}
                     onClick={() => {
                       if (
@@ -595,6 +596,7 @@ export function DesktopWorkspace({
                 )}
                 <BridgeAction
                   role="contextual"
+                  className="bd-wide"
                   disabled={adapter.preview}
                   onClick={() => open("disconnect")}
                 >
@@ -605,9 +607,11 @@ export function DesktopWorkspace({
           ) : (
             <>
               <h2>Connect TallyPrime</h2>
-              <p>
-                Open TallyPrime on this computer and enable its HTTP service.
-              </p>
+              <p className="bd-muted">Open TallyPrime on this computer and enable its local server.</p>
+              <dl className="bd-tally-endpoint" aria-label="Local TallyPrime connection">
+                <div><dt>Host</dt><dd>127.0.0.1</dd></div>
+                <div><dt>Port</dt><dd>9000</dd></div>
+              </dl>
               <BridgeAction
                 role="primary"
                 className="bd-wide"
@@ -617,7 +621,7 @@ export function DesktopWorkspace({
                 Test connection
               </BridgeAction>
               <p className="bd-muted">
-                Bridge searches on this computer using port 9000.
+                The local Tally server should not be exposed to the internet.
               </p>
             </>
           )}
@@ -806,6 +810,7 @@ export function DesktopWorkspace({
                 key={activeId}
                 adapter={adapter}
                 id={activeId}
+                companyName={String(tally?.config.company || companies.find(row => row.guid === company)?.name || "")}
                 finishLater={() => open("tally")}
                 history={() => open("setupHistory")}
                 done={() => {

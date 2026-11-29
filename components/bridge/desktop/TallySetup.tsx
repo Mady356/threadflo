@@ -7,6 +7,7 @@ import {
   type TallyLedger,
 } from "@/lib/bridge/tally-setup";
 import { BridgeAction, BridgeRow, ScreenTitle } from "./Chrome";
+import { TallyPaymentAccounts } from "./TallyPaymentAccounts";
 import type { DesktopAdapter } from "./adapter";
 
 type SetupState = {
@@ -28,15 +29,24 @@ const steps = [
   { kind: "product", title: "Products", noun: "product" },
 ] as const;
 
+const mappingSections = [
+  { title: "Sales and purchases", fields: tallyMappingFields.filter(field => field.kind !== "gst_ledger") },
+  { title: "Payment accounts", fields: [] },
+  { title: "GST collected", fields: tallyMappingFields.filter(field => field.key.startsWith("output_")) },
+  { title: "GST paid and adjustments", fields: tallyMappingFields.filter(field => field.key.startsWith("input_") || field.key === "round_off") },
+] as const;
+
 export function TallySetup({
   adapter,
   id,
+  companyName,
   done,
   finishLater,
   history,
 }: {
   adapter: DesktopAdapter;
   id: string;
+  companyName: string;
   done(): void;
   finishLater?(): void;
   history?(): void;
@@ -58,6 +68,7 @@ export function TallySetup({
   const [review, setReview] = useState<"summary" | "mappings" | "sync">(
     "summary",
   );
+  const [section, setSection] = useState<(typeof mappingSections)[number] | null>(null);
   const [identities, setIdentities] = useState(false);
   const [ledger, setLedger] = useState<
     (typeof tallyMappingFields)[number] | null
@@ -264,6 +275,7 @@ export function TallySetup({
   const missing = tallyMappingFields.filter(
     (f) => !("optional" in f) && !values[`${f.kind}:${f.key}`],
   );
+  const remainingDecisions = missing.length + (state?.identity.pending || 0);
   const selectLedger = (field: (typeof tallyMappingFields)[number]) => {
     setLedger(field);
     setLedgerSearch("");
@@ -277,6 +289,7 @@ export function TallySetup({
       : "Preparing accounting setup"
     : ledger
       ? `Choose ${ledger.label.toLowerCase().replace("account", "ledger")}`
+      : section ? section.title
       : current
         ? current.title
         : review === "summary"
@@ -286,6 +299,7 @@ export function TallySetup({
             : "Review all mappings";
   const back = () => {
     if (ledger) setLedger(null);
+    else if (section) setSection(null);
     else if (current) setIdentities(false);
     else if (review !== "summary")
       setReview(review === "sync" ? "mappings" : "summary");
@@ -307,9 +321,13 @@ export function TallySetup({
           {error ? (
             <>
               <h2>Could not load existing records</h2>
-              <p role="alert" className="bd-muted">
-                {error}
-              </p>
+              {diagnostic ? (
+                <details className="bd-inline-diagnostic" role="group">
+                  <summary className="bd-muted" title="View diagnostics"><span role="alert">{error}</span></summary>
+                  <p>{diagnostic}</p>
+                </details>
+              ) : <p role="alert" className="bd-muted">{error}</p>}
+              <p className="bd-muted">Review required mappings before enabling synchronization.</p>
               <div className="bd-actions">
                 <BridgeAction
                   role="primary"
@@ -324,7 +342,7 @@ export function TallySetup({
                   Try again
                 </BridgeAction>
                 {finishLater && (
-                  <BridgeAction onClick={finishLater}>
+                  <BridgeAction className="bd-wide" onClick={finishLater}>
                     Finish later
                   </BridgeAction>
                 )}
@@ -332,12 +350,11 @@ export function TallySetup({
             </>
           ) : (
             <>
-              <p role="status">Finding TallyPrime records…</p>
-              <p className="bd-muted">
-                Reading existing accounts, customers, suppliers and items.
-              </p>
+              <h2 role="status">Reading TallyPrime records…</h2>
+              <p className="bd-muted">Finding existing ledgers, payment accounts and GST ledgers.</p>
+              <p className="bd-muted">Nothing is being written to your accounting system.</p>
               {finishLater && (
-                <BridgeAction role="contextual" onClick={finishLater}>
+                <BridgeAction role="contextual" className="bd-tally-cancel" onClick={finishLater}>
                   Cancel
                 </BridgeAction>
               )}
@@ -346,8 +363,8 @@ export function TallySetup({
         </div>
       ) : ledger ? (
         <div className="bd-screen">
-          <p>Choose an existing ledger from the selected Tally company.</p>
-          <label className="bd-field">
+          <p className="bd-muted">{ledger.kind === "sales_ledger" ? "Which existing Tally ledger should receive sales from Threadflo?" : "Choose the existing Tally ledger to use for the selected company."}</p>
+          <label className="bd-field bd-ledger-search">
             Search ledgers
             <input
               value={ledgerSearch}
@@ -385,21 +402,40 @@ export function TallySetup({
             >
               Confirm selection
             </BridgeAction>
-            <BridgeAction onClick={() => setLedger(null)}>
-              Back to review
-            </BridgeAction>
+            {!finishLater && <BridgeAction onClick={() => setLedger(null)}>Back to review</BridgeAction>}
           </div>
+        </div>
+      ) : section?.title === "Payment accounts" ? (
+        <TallyPaymentAccounts
+          id={id}
+          adapter={adapter}
+          back={() => setSection(null)}
+          onSaved={() => void reload().catch(() => setError("Could not refresh saved mappings."))}
+        />
+      ) : section ? (
+        <div className="bd-screen">
+          <div>
+            {section.fields.map(field => (
+              <BridgeRow key={field.kind + field.key} title={field.label}
+                detail={values[`${field.kind}:${field.key}`] || ("optional" in field ? "Optional" : "Needs attention")}
+                status="Review" onClick={() => selectLedger(field)} />
+            ))}
+          </div>
+          <BridgeAction role="contextual" onClick={() => setSection(null)}>Back to mappings</BridgeAction>
         </div>
       ) : !current && review === "summary" ? (
         <div className="bd-screen">
-          <h2>
-            {missing.length || state?.identity.pending
-              ? "Needs attention"
-              : "All required matches found"}
-          </h2>
-          <p className="bd-muted">
-            Review the suggested destinations and existing identity links.
-          </p>
+          {remainingDecisions > 0 ? (
+            <>
+              <p className="bd-muted">Review the suggested ledgers. {remainingDecisions === 1 ? "Only 1 decision needs" : `${remainingDecisions} decisions need`} your attention.</p>
+              <h2>Needs attention · {remainingDecisions}</h2>
+            </>
+          ) : (
+            <>
+              <h2>All required matches found</h2>
+              <p className="bd-muted">No decisions need your attention. Review the proposed matches before enabling sync.</p>
+            </>
+          )}
           {Boolean(state?.identity.pending) && (
             <BridgeRow
               title="Customers, suppliers and items"
@@ -411,19 +447,22 @@ export function TallySetup({
               }}
             />
           )}
-          <div>
-            {missing.map((field) => (
-              <BridgeRow
+          {missing.length > 0 && <div>
+            {missing.map((field) => {
+              const matches = "group" in field ? state?.ledgers.filter(row => row.parent === field.group).length || 0 : 0;
+              return <BridgeRow
                 key={field.key}
                 title={field.label}
-                detail="Choose an existing Tally ledger"
+                detail={matches > 1 ? `${matches} possible ledgers` : "Choose an existing Tally ledger"}
                 status="Choose"
                 onClick={() => selectLedger(field)}
-              />
-            ))}
+              />;
+            })}
+          </div>}
+          <div>
             <BridgeRow
               title="Suggested mappings"
-              detail="Accounts and GST ledgers"
+              detail="Accounts, payments and GST ledgers"
               status="View all"
               onClick={() => setReview("mappings")}
             />
@@ -437,7 +476,7 @@ export function TallySetup({
               Review &amp; continue
             </BridgeAction>
             {finishLater && (
-              <BridgeAction onClick={finishLater}>Finish later</BridgeAction>
+              <BridgeAction className="bd-wide" onClick={finishLater}>Finish later</BridgeAction>
             )}
           </div>
         </div>
@@ -569,7 +608,7 @@ export function TallySetup({
         </>
       ) : (
         <>
-          <form
+          <form className="bd-screen"
             onSubmit={(e) => {
               e.preventDefault();
               if (busy || uncertain) return;
@@ -606,76 +645,48 @@ export function TallySetup({
           >
             {review === "sync" ? (
               <>
-                <BridgeRow
-                  title="Company"
-                  detail="Selected TallyPrime company"
-                  status="Selected"
-                />
-                <BridgeRow
-                  title="Accounting setup"
-                  detail="Reviewed account and identity mappings"
-                  status="Review"
-                  onClick={() => setReview("mappings")}
-                />
-                <BridgeRow
-                  title="Historical records"
-                  detail="Optional source data review"
-                  status={history ? "View" : undefined}
-                  onClick={history}
-                />
-                <p className="bd-caption">
-                  New supported transactions will sync to the selected company.
-                  Historical records are read-only.
-                </p>
+                <div>
+                  <BridgeRow title="Company" detail={companyName || "Selected TallyPrime company"} status="Selected" />
+                  <BridgeRow title="Accounting setup" detail="All required mappings reviewed and approved"
+                    status="Review" onClick={() => setReview("mappings")} />
+                  <BridgeRow title="Historical records" detail="Read-only · optional"
+                    status={history ? "View" : undefined} onClick={history} />
+                </div>
+                <p className="bd-muted">New supported transactions will be sent to this Tally company. Historical records stay read-only.</p>
               </>
             ) : (
-              <div>
-                <p className="bd-muted">
-                  Confirm these destinations before continuing.
-                </p>
-                {tallyMappingFields.map((field) => (
-                  <BridgeRow
-                    key={`${field.kind}:${field.key}`}
-                    title={field.label}
-                    detail={
-                      values[`${field.kind}:${field.key}`] ||
-                      ("optional" in field ? "Optional" : "Needs attention")
-                    }
-                    status="Review"
-                    onClick={() => selectLedger(field)}
-                  />
-                ))}
-              </div>
+              <>
+                <p className="bd-muted">Confirm these destinations with your accountant before continuing.</p>
+                <div>
+                  {mappingSections.map(group => {
+                    const destinations = group.title === "Payment accounts"
+                      ? state?.mappings.filter(mapping => mapping.kind === "payment_ledger").map(mapping => mapping.remote_value) || []
+                      : group.fields.map(field => values[`${field.kind}:${field.key}`] || field.label);
+                    return <BridgeRow key={group.title} title={group.title}
+                      detail={destinations.filter(Boolean).join(" · ") || "No payment accounts configured"}
+                      status="Review" onClick={() => setSection(group)} />;
+                  })}
+                </div>
+                <p className="bd-muted">Expand any group to inspect or change each exact ledger.</p>
+              </>
             )}
-            <footer className="bd-setup-footer">
+            <footer className="bd-actions">
               <BridgeAction
-                onClick={() =>
-                  setReview(review === "sync" ? "mappings" : "summary")
-                }
+                type="submit" role="primary"
+                disabled={busy || uncertain || Boolean(state?.identity.pending) || missing.length > 0}
               >
-                Back to review
+                {busy ? "Connecting…" : review === "sync" ? "Enable sync" : "Approve mappings"}
               </BridgeAction>
-              <button
-                type="submit"
-                className="br-btn primary"
-                disabled={
-                  busy ||
-                  uncertain ||
-                  Boolean(state?.identity.pending) ||
-                  missing.length > 0
-                }
-              >
-                {busy
-                  ? "Connecting…"
-                  : review === "sync"
-                    ? "Enable sync"
-                    : "Review synchronization"}
-              </button>
+              {review === "sync" ? (
+                <BridgeAction className="bd-wide" onClick={() => setReview("mappings")}>Review mappings</BridgeAction>
+              ) : (
+                <BridgeAction className="bd-wide" onClick={finishLater}>Finish later</BridgeAction>
+              )}
             </footer>
           </form>
         </>
       )}
-      {diagnostic && (
+      {ready && diagnostic && (
         <details className="bd-diagnostic-detail">
           <summary>View diagnostics</summary>
           <p>{diagnostic}</p>

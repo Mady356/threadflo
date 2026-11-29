@@ -1926,5 +1926,11 @@
     "result": "PASS",
     "scope": "Signed-in Supabase owner and original Postgres orders. Sequential sales-v2-order, sales-v2-t-navigation and sales-v2-worklist browser suites on fixture HTTP.",
     "detail": "Checked two make-to-order sales, order identity, Needs production, filter removal, dates, sorting and mobile width. Switching to Customer alterations closed the open filter and restored interaction. Saved drafts, restricted credit handling and the safe-new-sale and resume paths passed. Navigation regression also checked the mixed order’s original 0 of 1 planned count."
+  },
+  {
+    "suite": "Tally setup, exact payment accounts and guarded synchronization",
+    "result": "PASS",
+    "scope": "Built Bridge desktop renderer at 1040 × 680 with responsive 390 px coverage and an in-memory native adapter. Root TypeScript check passed.",
+    "detail": "Verified explicit company and ambiguous ledger selection, guarded progress, party identity recovery, four exact-mapping groups, saved and reopened Cash and UPI destinations, continued availability of Bank transfer, read-only snapshot navigation and enabling sync only after review. A live Tally installation and accounting delivery remain unverified. The remaining Bridge desktop policy, identity, financial, purchase export, historical snapshot, print and Zoho renderer regressions ran sequentially and passed."
   }
 ]
