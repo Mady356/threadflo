@@ -110,6 +110,20 @@ export async function seedShopify(shop: string, opts: { fetch?: Fetch; token?: s
   }
   for (const o of ORDERS) {
     if (ids[`order:${o.key}`]) continue;
+    // An earlier interrupted run may have created the order without logging it: adopt it by its unique tag.
+    const existing = (await gql(`query($q:String!){ orders(first:2, query:$q){ nodes { id tags lineItems(first:10){ nodes { id sku } } transactions { id kind status } } } }`,
+      { q: `tag:'ttt:${o.key}'` })).orders.nodes.filter((n: any) => n.tags.includes(`ttt:${o.key}`));
+    if (existing.length > 1) throw new SeedRefused(`more than one order tagged ttt:${o.key}; resolve manually`);
+    if (existing.length === 1) {
+      const e = existing[0];
+      ids[`order:${o.key}`] = e.id;
+      for (const li of e.lineItems.nodes) if (li.sku) ids[`line:${o.key}:${li.sku}`] = li.id;
+      const sale = e.transactions.find((x: any) => x.kind === "SALE" && x.status === "SUCCESS");
+      if (sale) ids[`sale:${o.key}`] = sale.id;
+      save();
+      log(`order ${o.key} (adopted existing)`);
+      continue;
+    }
     const t = orderTotals(o);
     const c = CUSTOMERS.find((x) => x.key === o.customer)!;
     const money = (amount: string) => ({ shopMoney: { amount, currencyCode: currency } });
@@ -138,7 +152,7 @@ export async function seedShopify(shop: string, opts: { fetch?: Fetch; token?: s
     for (const [i, sh] of o.shipments.entries()) {
       if (ids[`fulfillment:${o.key}:${i}`]) continue;
       const fos = (await gql(`query($id:ID!){ order(id:$id){ fulfillmentOrders(first:10){ nodes { id status assignedLocation { location { id } }
-        lineItems(first:10){ nodes { id sku remainingQuantity } } } } } }`, { id: orderId })).order.fulfillmentOrders.nodes.filter((n: any) => n.status === "OPEN");
+        lineItems(first:10){ nodes { id sku remainingQuantity } } } } } }`, { id: orderId })).order.fulfillmentOrders.nodes.filter((n: any) => n.status === "OPEN" || n.status === "IN_PROGRESS");
       const locationId = ids[`location:${sh.location}`];
       let fo = fos.find((n: any) => sh.lines.every((l) => n.lineItems.nodes.some((x: any) => x.sku === l.sku && x.remainingQuantity >= l.qty)));
       if (!fo) throw new Error(`no open fulfillment order covers shipment ${o.key}#${i}`);
@@ -160,7 +174,8 @@ export async function seedShopify(shop: string, opts: { fetch?: Fetch; token?: s
       save();
     } else if (o.refund && !o.cancelled && !ids[`refund:${o.key}`]) {
       const t = orderTotals(o);
-      const r = await gql(`mutation($i:RefundInput!){ refundCreate(input:$i){ refund { id } userErrors { message } } }`, { i: {
+      // API 2026-10 requires an idempotency key on refunds; a fixed per-order key also makes a retried refund a no-op.
+      const r = await gql(`mutation($i:RefundInput!,$k:String!){ refundCreate(input:$i) @idempotent(key:$k) { refund { id } userErrors { message } } }`, { k: `ttt-refund-${o.key}`, i: {
         orderId, notify: false,
         refundLineItems: o.refund.lines.map((l) => ({ lineItemId: ids[`line:${o.key}:${l.sku}`], quantity: l.qty, restockType: "RETURN", locationId: ids[`location:${o.shipments[0]?.location ?? "surat"}`] })),
         transactions: [{ orderId, parentId: ids[`sale:${o.key}`], kind: "REFUND", gateway: "manual", amount: t.refunded }] } });

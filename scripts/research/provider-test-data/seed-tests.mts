@@ -48,6 +48,7 @@ try {
       calls.push({ query, variables });
       if (query.includes("shop {")) return json({ data: { shop: { id: "gid://shopify/Shop/7001", myshopifyDomain: shop, name, currencyCode: "USD", plan } } });
       if (query.includes("locations(")) return json({ data: { locations: { nodes: [] } } });
+      if (query.includes("orders(first:2")) return json({ data: { orders: { nodes: [] } } });
       if (query.includes("locationAdd")) return json({ data: { locationAdd: { location: { id: id("Location") }, userErrors: [] } } });
       if (query.includes("productSet")) return json({ data: { productSet: { userErrors: [], product: { id: id("Product"), variants: { nodes: variables.i.variants.map((v: any) => ({ id: id("ProductVariant"), sku: v.inventoryItem.sku })) } } } } });
       if (query.includes("orderCreate")) return json({ data: { orderCreate: { userErrors: [], order: { id: id("Order"),
