@@ -1392,5 +1392,11 @@
     "result": "PASS",
     "scope": "Signed-in local Supabase and Chromium",
     "detail": "Verified all seven filter categories and the active Main Godown location. Selected Kurtas from three actual categories, applied it directly, verified precisely one matching design, then cleared filters and restored the other designs. Draft and order register navigation also passed."
+  },
+  {
+    "suite": "Purchase validation, draft charges and full three-article document",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, PostgreSQL and Chromium",
+    "detail": "Nineteen rendered states. Verified charge cancellation, save and reopen, refusal of purchase with missing HSN, correction of the original article, and 30 posted pieces on the saved ₹14,280 invoice. The 20-piece receipt, full Purchase flow, design-fidelity and purchase-source suites passed individually in sequence."
   }
 ]

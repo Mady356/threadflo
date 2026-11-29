@@ -238,3 +238,9 @@ The registry contains 533 PARTIAL and 62 BLOCKED states and 660 rendered images.
 ### Sales catalogue filters
 
 The authenticated catalogue rendered the retained Filters and Category components. Selecting Kurtas and pressing Show items in the category sheet reduced three categories to one matching design. Clearing the selection restored the original products. The registry compares the complete mobile screenshots to the two standalone component references and documents the differences. It contains 535 PARTIAL and 60 BLOCKED states with 662 rendered images.
+
+### Purchase validation, staged charges and three-article document
+
+The ₹9,240 draft identified Cotton kurta as the article missing its HSN. Review stayed disabled until the item was corrected. In the charge sheet, cancelling ₹200 freight kept the original value, saving ₹50 persisted on reopening, and restoring zero retained the intended invoice total. Existing fixed-amount discounts, per-charge GST and invoice tax evidence remain accessible.
+
+The signed-in owner issued a separate ₹14,280 purchase and reopened the original three-article document. The database recorded exactly 30 pieces for that purchase. Both full-stack Purchase regressions passed again, followed by the design-fidelity and purchase-source suites. The registry has 539 PARTIAL states, 56 BLOCKED states and 666 rendered images.

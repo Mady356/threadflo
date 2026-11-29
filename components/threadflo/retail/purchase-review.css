@@ -643,3 +643,9 @@
 .purchase-article-amount { margin-left: auto; white-space: nowrap; font-size: 14px; font-weight: 500; }
 .purchase-product-card[data-compact-article] > :is(.purchase-inline-sizes,.purchase-product-variants,.tf-tertiary-action) { margin-left: 70px; }
 .purchase-inline-sizes > div:last-child { justify-content: space-between; }
+
+.purchase-charge-fields, .purchase-charge-fields details[open] { display: grid; gap: 8px; }
+.purchase-charge-fields { overflow-y: auto; min-height: 0; }
+.purchase-charge-fields summary { cursor: pointer; color: var(--tf-muted); font: var(--tf-type-support); }
+
+.purchase-hsn-issue { width: 100%; border: 0; text-align: left; cursor: pointer; }

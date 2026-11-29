@@ -1,6 +1,7 @@
 "use client";
 import { gstStates } from "@/lib/tax/states";
 import {RetailPurchaseReview} from '../retail/PurchaseReview';
+import { PurchaseCharges } from "../retail/PurchaseCharges";
 import {PurchaseShareFiles} from '../retail/PurchaseShareFiles';
 import {PurchaseSupplier,PurchaseItemChooser,PurchaseItemPreparation} from '../retail/PurchasePreparation';
 import {receiptPartitions} from '@/lib/threadflo/receipt-partitions';
@@ -1182,7 +1183,8 @@ export function PurchaseEntry(p: Props) {
       {retailFlow&&editor==='supplier'?<PurchaseSupplier doc={doc} update={p.update} onClose={()=>setEditor(null)} onCreated={src.retry}/>:null}
       {retailFlow&&(editor==='add-item'||editor?.startsWith('match-item:'))?<PurchaseItemChooser invoiceLineId={editor==='add-item'?undefined:editor.slice('match-item:'.length)} doc={doc} source={src} update={p.update} onClose={()=>setEditor(null)} onNew={id=>setEditor(`new-item:${id}`)}/>:null}
       {retailFlow&&editor?.startsWith('new-item:')?<PurchaseItemPreparation doc={doc} id={editor.slice(9)} update={p.update} onClose={()=>setEditor(null)} photoFor={photoFor} photo={()=>{const index=doc.lines.findIndex(line=>line.id===editor.slice(9));if(index>=0)setCamera({index,retake:true});}}/>:null}
-      {editor && !(retailFlow&&(['supplier','add-item'].includes(editor)||editor.startsWith('new-item:'))) ? (
+      {retailFlow && editor === "totals" && <PurchaseCharges doc={doc} update={p.update} onClose={() => setEditor(null)} />}
+      {editor && !(retailFlow&&(['supplier','add-item','totals'].includes(editor)||editor.startsWith('new-item:'))) ? (
         <Sheet
           title={
             editor.startsWith("line:")

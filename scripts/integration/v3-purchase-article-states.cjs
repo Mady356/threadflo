@@ -103,7 +103,7 @@ async function main() {
       savedSupplier.ok(),
       "Save the branch supplier: " + savedSupplier.status(),
     );
-    async function draft(items) {
+    async function draft(items, { billNo = "EX-1042", missingHsn = "", names = {} } = {}) {
       const d = {
         id: randomUUID(),
         form: "pe",
@@ -117,7 +117,7 @@ async function main() {
           party: supplier,
           supplier_name: "Example Textiles",
           purchase_supplier_state: "matched",
-          bill_no: "EX-1042",
+          bill_no: billNo,
           date: "2026-11-02",
           purchase_manual_entry: true,
           physical_receipt_confirmed: false,
@@ -127,7 +127,7 @@ async function main() {
         lines: items.map(([code, qty, rate, parts, receivedQty = qty, invoicedSizes]) => ({
           id: randomUUID(),
           pid: "",
-          name: "Article " + code,
+          name: names[code] || "Article " + code,
           supplierCode: code,
           code: "",
           category: code === "KS-07" ? "shirt" : "kurta",
@@ -136,7 +136,7 @@ async function main() {
           unit: "pcs",
           rate,
           gst: 5,
-          hsn: "6205",
+          hsn: code === missingHsn ? "" : "6205",
           ...(invoicedSizes ? {receiptVariantPlan: JSON.stringify(invoicedSizes.map(([size, quantity]) => ({colour: "", size, quantity})))} : {}),
           ...(parts
             ? {
@@ -298,6 +298,21 @@ async function main() {
       .click();
     await photo("2873:91111", "2873:91121", false);
     const manualId = await draft([ck]);
+    const chargesAction = page.getByRole("button",{name:/Discounts, charges.*GST/});
+    await chargesAction.click();
+    const charges = page.getByRole("dialog",{name:"Discounts, charges & GST",exact:true});
+    const freight = charges.getByLabel("Freight · ₹",{exact:true});
+    await capture("2877:59099",button(charges,"Save changes"));
+    await freight.fill("200");
+    await button(charges,"Cancel").click();
+    await chargesAction.click();
+    await expect(freight).not.toHaveValue("200");
+    await freight.fill("50");
+    await button(charges,"Save changes").click();
+    await chargesAction.click();
+    await expect(freight).toHaveValue("50");
+    await freight.fill("0");
+    await button(charges,"Save changes").click();
     const card = article("CK-18");
     await button(card, "Add sizes").click();
     const sizes = card.getByRole("region", { name: "Article CK-18 sizes" });
@@ -470,6 +485,42 @@ async function main() {
       ).rows[0].n,
       12,
     );
+    await draft([["CK-18",12,500,[["Navy","M",8],["Navy","L",4]]],["KS-07",8,350,[["White","6Y",8]]]], {
+      billNo: "EX-1042-REVIEW", missingHsn: "CK-18", names: {"CK-18":"Cotton kurta","KS-07":"Kids shirt"},
+    });
+    const validation = page.locator(".purchase-product-card").filter({hasText:"Cotton kurta"});
+    await expect(validation).toContainText("HSN needs checking");
+    await expect(button(page,"Review purchase entry")).toBeDisabled();
+    await capture("2873:92892",validation.getByText("HSN needs checking",{exact:false}).first());
+    await page.getByRole("button",{name:/Discounts, charges.*GST/}).click();
+    const tax = page.getByRole("dialog",{name:"Purchase needs details",exact:true});
+    await expect(tax).toContainText("Cotton kurta");
+    await capture("2873:91227",button(tax,"Review item tax details"));
+    await button(tax,"Review item tax details").click();
+    await expect(button(page,"Confirm item details")).toBeDisabled();
+    await page.getByLabel("Cotton kurta HSN",{exact:true}).fill("6205");
+    await expect(button(page,"Confirm item details")).toBeEnabled();
+    await button(page,"Confirm item details").click();
+    await expect(validation).not.toContainText("HSN needs checking");
+
+    await draft([["CK-18",12,500,[["","M",8],["","L",4]]],sg,ks],{billNo:"EX-1043"});
+    const allReceived=await received(30);
+    await button(allReceived,"Done").click();
+    await button(page,"Review purchase entry").click();
+    const confirmed=page.waitForResponse(res=>res.request().method()==="POST" && new URL(res.url()).pathname==="/api/purchase-invoices/share-post");
+    await button(preview,"Confirm purchase").click();
+    const reply=await confirmed;
+    assert(reply.ok(), "Three-article Purchase: "+ (reply.ok()?reply.status():await reply.text()));
+    const full=(await reply.json()).purchaseId;
+    await expect(page.getByRole("heading",{name:"Purchase recorded",exact:true})).toBeVisible();
+    await page.goto(base + "/r/" + full);
+    await button(page,"View ›").click();
+    await expect(preview.locator(".pi-net strong")).toContainText("14,280");
+    for (const code of ["CK-18","SG-25","KS-07"])
+      await expect(preview.locator(".pi-preview-paper")).toContainText(code);
+    await capture("2873:92712",button(preview,"Share invoice"));
+    await button(preview,"Done").click();
+    assert.equal((await db.query("select count(*)::int as n from inventory_units where metadata->>'purchaseId'=$1 and company_entity_id=$2", [full,branch])).rows[0].n,30);
     assert.deepEqual(errors, []);
     console.log(
       "PASS " +

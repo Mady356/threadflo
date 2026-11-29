@@ -231,7 +231,10 @@ export function RetailPurchaseReview({
         confirm={post}
       />
     );
-  const itemsFirst = !expanded && !itemIssues.length && !allocationIssues.length;
+  const missingOnlyHsn = itemIssues.length > 0 && itemIssues.every(item =>
+    !item.ocrUnresolved && !String(item.hsn || "").trim() && item.gst != null && item.gst !== "" &&
+    Number.isFinite(Number(item.gst)) && Number(item.gst) >= 0 && Number(item.gst) <= 100);
+  const itemsFirst = !expanded && !allocationIssues.length && (!itemIssues.length || missingOnlyHsn);
   const invoiceSource = (
 <section className="purchase-source-card">
           <div>
@@ -284,7 +287,7 @@ export function RetailPurchaseReview({
         data-figma-node="2387:2047"
       >
         {!itemsFirst && invoiceSource}
-        {itemIssues.length && !checkingTax ? <div className="purchase-review-attention" role="status">
+        {itemIssues.length && !checkingTax && !(itemsFirst && missingOnlyHsn) ? <div className="purchase-review-attention" role="status">
           <span>{itemIssues.length} {itemIssues.length === 1 ? "detail needs" : "details need"} checking</span>
           <Button variant="navigation" onClick={() => reviewItem(itemIssues[0].id)}>{itemIssues[0].name} · {!/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(itemIssues[0].hsn || "").trim()) || /HSN/i.test(String(itemIssues[0].ocrUnresolved || "")) ? "HSN" : "Item details"} ›</Button>
         </div> : null}
@@ -309,7 +312,7 @@ export function RetailPurchaseReview({
           const code = String(item.supplierCode || "").trim().toLowerCase();
           const name = String(item.name || "").trim().toLowerCase();
           const repeatsCode = Boolean(code && (name === code || name.endsWith(" " + code)));
-          const compactArticle = itemsFirst && repeatsCode;
+          const compactArticle = itemsFirst && (repeatsCode || missingOnlyHsn);
           const unitPrice = `${number(item.qty)} ${item.unit || "pcs"} · ${money(number(item.rate))}/${item.unit === "pcs" || !item.unit ? "pc" : item.unit}`;
           return (
             <article className="purchase-product-card" data-compact-article={compactArticle || undefined} id={`purchase-review-item-${item.id}`} key={item.id}>
@@ -344,7 +347,7 @@ export function RetailPurchaseReview({
                   }
                 >
                   <strong>{item.name}</strong>
-                  {compactArticle ? <small>{unitPrice}</small> : <small>
+                  {compactArticle ? <>{!repeatsCode && item.supplierCode && <small>{item.supplierCode}</small>}<small>{unitPrice}</small></> : <small>
                     Supplier article{" "}
                     {String(item.supplierCode || item.code || "Not set")}
                     {expanded === item.id ? ` · ${number(item.qty)} ${item.unit || "units"}` : ""}
@@ -459,7 +462,12 @@ export function RetailPurchaseReview({
               >
                 Add colour
               </TertiaryAction>
-              <div className="purchase-product-tax">
+              {!checkingTax && !String(item.hsn || "").trim() && item.gst != null && item.gst !== "" && (
+                <button type="button" className="purchase-item-validation purchase-hsn-issue" onClick={() => reviewItem(item.id)}>
+                  HSN needs checking<small>{item.name} · verify against invoice</small>
+                </button>
+              )}
+              {!(itemsFirst && missingOnlyHsn) && <div className="purchase-product-tax">
                 <button
                   type="button"
                   className="purchase-identity-action"
@@ -477,7 +485,7 @@ export function RetailPurchaseReview({
                 >
                   {item.note ? "Edit note" : "+ Add note"}
                 </Button>
-              </div>
+              </div>}
               {expanded === item.id ? (
                 <Button variant="navigation" onClick={() => edit(`new-item:${item.id}`)}>
                   Item details
@@ -579,7 +587,9 @@ export function RetailPurchaseReview({
         ) : null}
       </div>
       <PrimaryActionBar flow className="purchase-review-footer">
-        {!checkingTax && !allocationIssues.length && !itemIssues.length ? <div className="purchase-review-total"><span>{receiptInvoicedSummary(doc)} · {doc.lines.length} {doc.lines.length === 1 ? "item" : "items"}</span><strong>{money(Number.isFinite(doc.sourceTotal) ? Number(doc.sourceTotal) : t.net)}</strong></div> : <strong>
+        {itemsFirst && missingOnlyHsn ? <div className="purchase-review-total">
+          <span>{itemIssues.length} {itemIssues.length === 1 ? "detail needs" : "details need"} checking</span><strong>{money(t.net)}</strong>
+        </div> : !checkingTax && !allocationIssues.length && !itemIssues.length ? <div className="purchase-review-total"><span>{receiptInvoicedSummary(doc)} · {doc.lines.length} {doc.lines.length === 1 ? "item" : "items"}</span><strong>{money(Number.isFinite(doc.sourceTotal) ? Number(doc.sourceTotal) : t.net)}</strong></div> : <strong>
           {checkingTax ? "Verify the HSN and GST before continuing" : allocationIssues.length ? `${allocationIssues.length} ${allocationIssues.length === 1 ? "item needs" : "items need"} review` : <>{money(Number.isFinite(doc.sourceTotal) ? Number(doc.sourceTotal) : t.net)}{itemIssues.length && Number.isFinite(doc.sourceTotal) ? " on invoice" : ""} · {receiptInvoicedSummary(doc)} · {itemIssues.length ? "check HSN / GST" : `${doc.lines.length} ${doc.lines.length === 1 ? "item" : "items"}`}</>}
         </strong>}
         <Button
