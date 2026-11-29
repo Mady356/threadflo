@@ -46,7 +46,7 @@ async function main() {
       });
       const file = node.replace(":", "-") + ".png";
       await page.screenshot({path:path.join(output,file),animations:"disabled"});
-      captures.push({node,file,route:"/production?section=orders"});
+      captures.push({node,file,route:new URL(page.url()).pathname});
     }
     await page.goto(base + "/production?entity=" + branch + "&section=orders");
     await page.getByRole("button",{name:"New Production Order",exact:true}).click();
@@ -76,9 +76,29 @@ async function main() {
     await expect(task.getByRole("button",{name:"Continue with 0 lines"})).toBeDisabled();
     const after = await (await context.request.get(url)).json();
     assert.deepEqual(after,before);
+    await page.goto(base + "/sales/orders");
+    const orders = page.locator("a.so-order-row");
+    await expect(orders).toHaveCount(2);
+    await expect(page.getByRole("heading",{name:"Open Sales Orders",exact:true})).toBeVisible();
+    await capture("2956:27156");
+    await page.getByRole("button",{name:"Filter Sales Orders",exact:true}).click();
+    await page.getByRole("button",{name:"Needs production",exact:true}).click();
+    await page.getByRole("button",{name:"Show matching orders",exact:true}).click();
+    await expect(page.getByRole("heading",{name:"Needs production",exact:true})).toBeVisible();
+    for (const row of references) {
+      const link = orders.filter({hasText:row.reference});
+      await expect(link).toHaveAttribute("href","/sales/orders?id="+row.id);
+      await expect(link).toContainText("unplanned");
+    }
+    await capture("2956:27244");
+    await page.getByRole("button",{name:"Filter Sales Orders",exact:true}).click();
+    await page.getByText("Sales views and actions",{exact:true}).click();
+    await page.getByRole("link",{name:"Customer alterations",exact:true}).click();
+    await expect(page.getByRole("dialog",{name:"Filter Sales Orders"})).toHaveCount(0);
+    await expect(page.getByRole("heading",{name:"Customer alterations",exact:true})).toBeVisible();
     assert.deepEqual(errors,[]);
     await fs.writeFile(path.join(output,"captures.json"),JSON.stringify(captures,null,2));
-    console.log("PASS signed-in production source selection, both original specifications and links, distinct quantities and unchanged demand after cancel.");
+    console.log("PASS signed-in production source selection, both original specifications and links, distinct quantities and unchanged demand after cancel, original Sales Orders and filtered worklist navigation.");
   } finally {
     await db.end();
     await browser.close();

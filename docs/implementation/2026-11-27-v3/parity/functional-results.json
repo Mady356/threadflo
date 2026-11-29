@@ -1920,5 +1920,11 @@
     "result": "PASS",
     "scope": "Authenticated app with local Supabase and PostgreSQL, scripts/integration/v3-production-source-selection.cjs. Production Orders and cross-module browser regressions used fixture HTTP.",
     "detail": "Created two genuine make-to-order sales with different customers, work specifications and quantities. Checked zero, one and two selections and that each disclosure targets its original order ID. Closing a disclosure preserved the selection. Cancel cleared both choices and the demand API returned identical original quantities. The cross-module suite checked the retained customization through its new disclosure. The planning suite also checked batch and stock saves, original-request recovery, source allocation and instructions."
+  },
+  {
+    "suite": "Open Sales Orders, Needs production and related Sales views",
+    "result": "PASS",
+    "scope": "Signed-in Supabase owner and original Postgres orders. Sequential sales-v2-order, sales-v2-t-navigation and sales-v2-worklist browser suites on fixture HTTP.",
+    "detail": "Checked two make-to-order sales, order identity, Needs production, filter removal, dates, sorting and mobile width. Switching to Customer alterations closed the open filter and restored interaction. Saved drafts, restricted credit handling and the safe-new-sale and resume paths passed. Navigation regression also checked the mixed order’s original 0 of 1 planned count."
   }
 ]

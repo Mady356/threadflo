@@ -9,8 +9,8 @@
       "PARTIAL": 45
     },
     "Sales": {
-      "PASS": 62,
-      "PARTIAL": 94
+      "PASS": 64,
+      "PARTIAL": 92
     },
     "More": {
       "PASS": 108,
@@ -6673,30 +6673,30 @@
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27156",
       "state": "01.09 · Sales Orders · active",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-27156.png",
       "referenceSha256": "f40e09e227a684d2f14a603662dcd00abb2e3976bee0c3e57d02c38540b5595e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27156",
       "actual": [
         {
-          "file": "actual/2956-27156-sell-live.png",
-          "sha256": "8a22592422dc64eb71c296de9c0476bd286ee0143a161c50db2f987a53bf30b5",
+          "file": "actual/2956-27156-open-list-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in Sell catalogue, filter panels and draft register",
-          "observation": "Opened the linked original order. Its URL carried the saved order ID.",
-          "route": "/sales/orders"
+          "suite": "Open Sales Orders, Needs production and related Sales views",
+          "route": "/sales/orders",
+          "observation": "The Sales header, equal tabs, search and scan, two tools, Open Sales Orders heading, customer rows and fixed New Sales Order action match the approved hierarchy.",
+          "sha256": "47a11f8c4919448fd3b1e91c04ceffd03a2798f048a48b501834b663344bad12"
         },
         {
-          "file": "actual/2956-27156-sell-worklist.png",
-          "sha256": "6229b6adea9878fcefe3d241c22f572ec775accaadda3240b3a9be2069334816",
+          "file": "actual/2956-27156-open-list-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sell worklist and draft safeguards across 26 browser states",
-          "observation": "Opened the linked original order. Its URL carried the saved order ID.",
-          "route": "/sales/orders"
+          "suite": "Open Sales Orders, Needs production and related Sales views",
+          "route": "/sales/orders",
+          "observation": "The Sales header, equal tabs, search and scan, two tools, Open Sales Orders heading, customer rows and fixed New Sales Order action match the approved hierarchy.",
+          "sha256": "b46940d0ca52500284025a42a5cfe23b4768702258e9bf8157f23145f8124da5"
         }
       ],
       "checkpointReview": "The list renders flat customer rows with SO, quantity and work status. The test verified the original order ID. Customer alterations and Saved drafts remain accessible. The seeded open orders differ from the example.",
-      "visualReview": "Open Sales Orders rows and the fixed action match. The additional New sale, Customer alterations and Saved drafts controls remain visible.",
+      "visualReview": "The Sales header, equal tabs, search and scan, two tools, Open Sales Orders heading, customer rows and fixed New Sales Order action match the approved hierarchy.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -6723,32 +6723,56 @@
           "route": "/sales/orders",
           "observation": "The list returned the three original fixture customers with separate order details and quantities. The rendered scroll area has the approved white background.",
           "sha256": "e2b7ea116437fb873fd24d903a17e61bdc1e4e46bb0652c4751f51792bdd41ed"
+        },
+        {
+          "file": "actual/2956-27156-sell-live.png",
+          "sha256": "8a22592422dc64eb71c296de9c0476bd286ee0143a161c50db2f987a53bf30b5",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in Sell catalogue, filter panels and draft register",
+          "observation": "Opened the linked original order. Its URL carried the saved order ID.",
+          "route": "/sales/orders"
+        },
+        {
+          "file": "actual/2956-27156-sell-worklist.png",
+          "sha256": "6229b6adea9878fcefe3d241c22f572ec775accaadda3240b3a9be2069334816",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sell worklist and draft safeguards across 26 browser states",
+          "observation": "Opened the linked original order. Its URL carried the saved order ID.",
+          "route": "/sales/orders"
         }
       ],
-      "functionalReview": "Opened the linked original order. Its URL carried the saved order ID.",
-      "test": "Signed-in Sell catalogue, filter panels and draft register"
+      "functionalReview": "The signed-in list showed both original orders, and the production filter preserved their IDs and outstanding quantities. The browser fixtures also exercised filter removal, menu dismissal, alternative Sales views and active cart recovery.",
+      "test": "Open Sales Orders, Needs production and related Sales views"
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27244",
       "state": "01.10 · Sales Orders · needs production",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-27244.png",
       "referenceSha256": "9b88e8513abdf7f652eb95e6a335b71234c5336585e7ebc363396fd09fc55a8a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27244",
       "actual": [
         {
-          "file": "actual/2956-27244-sell-worklist.png",
-          "sha256": "0281738102655f856042de66274f562c04e8a1cc3ba03b2550ece8fb192d969d",
+          "file": "actual/2956-27244-open-list-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Open Sales Orders, Needs production and related Sales views",
+          "route": "/sales/orders",
+          "observation": "The filtered list identifies Needs production through the section heading. The rows retain their source references and unplanned quantities. Filter and sort stay aligned above the list.",
+          "sha256": "6fd14322e2aa79cb93e0be757de6cb8ca5da4c6d9efab6144eefac7c35011e7c"
+        },
+        {
+          "file": "actual/2956-27244-open-list-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "Sell worklist and draft safeguards across 26 browser states",
-          "observation": "Applied Needs production. The filtered row reports ten needed, six planned and four unplanned.",
-          "route": "/sales/orders"
+          "suite": "Open Sales Orders, Needs production and related Sales views",
+          "route": "/sales/orders",
+          "observation": "The filtered list identifies Needs production through the section heading. The rows retain their source references and unplanned quantities. Filter and sort stay aligned above the list.",
+          "sha256": "b4b584a91fc35a3f55394a151d4f85c4f683d7dee2700f0944001520b4757a22"
         }
       ],
       "checkpointReview": "Filtering to Needs production returned only SO-2057 with ten needed, six planned and four unplanned. Clearing restored the complete list. The fixture returns one matching order; the reference shows two.",
-      "visualReview": "The needs-production list and fixed action match. Its removable filter chip, count badge and additional navigation controls remain visible.",
+      "visualReview": "The filtered list identifies Needs production through the section heading. The rows retain their source references and unplanned quantities. Filter and sort stay aligned above the list.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -6767,10 +6791,18 @@
           "route": "/sales/orders",
           "observation": "Applied Needs production. The summary for Arjun Textiles reported ten needed, six planned and four unplanned. Returned orders retain their own IDs and names.",
           "sha256": "437edfa13e43f5acadafa61809a9f37d04f178b609095330468f29cebeab260c"
+        },
+        {
+          "file": "actual/2956-27244-sell-worklist.png",
+          "sha256": "0281738102655f856042de66274f562c04e8a1cc3ba03b2550ece8fb192d969d",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sell worklist and draft safeguards across 26 browser states",
+          "observation": "Applied Needs production. The filtered row reports ten needed, six planned and four unplanned.",
+          "route": "/sales/orders"
         }
       ],
-      "functionalReview": "Applied Needs production. The filtered row reports ten needed, six planned and four unplanned.",
-      "test": "Sell worklist and draft safeguards across 26 browser states"
+      "functionalReview": "The signed-in list showed both original orders, and the production filter preserved their IDs and outstanding quantities. The browser fixtures also exercised filter removal, menu dismissal, alternative Sales views and active cart recovery.",
+      "test": "Open Sales Orders, Needs production and related Sales views"
     },
     {
       "module": "Sales",
@@ -19468,7 +19500,8 @@
         "components/threadflo/sales/DraftSales.tsx",
         "components/threadflo/sales/SalesWorkspace.tsx",
         "components/threadflo/sales/CatalogueFilters.tsx",
-        "components/threadflo/sales/SalesProductDetails.tsx"
+        "components/threadflo/sales/SalesProductDetails.tsx",
+        "components/threadflo/sales/SalesOrderWorklist.tsx"
       ],
       "representatives": [
         "2956:26634",
@@ -19477,13 +19510,14 @@
         "2960:33367",
         "2956:27244"
       ],
-      "review": "Fourteen catalogue, filter and draft states match. The price review remains reachable through the card action, both reactions remain available, and changing the draft preserves the original sale.",
-      "remaining": "Both Sales Orders tabs include extra navigation. The filtered tab also shows a removable filter chip and count badge.",
+      "review": "All sixteen home, catalogue, draft and order-list states pass visual review. The signed-in runs cover unpriced stock, the empty and active cart, draft rename and the original Sales Orders. Customer alterations, saved drafts and starting a sale are available from Sales views and actions in the worklist filter.",
+      "remaining": "",
       "tests": [
         "Sales worklist browser and draft/supplier regression checks",
         "Signed-in Sell catalogue, filter panels and draft register",
         "Sell worklist and draft safeguards across 26 browser states",
-        "Cross-module filter, stock and recovery browser regression"
+        "Cross-module filter, stock and recovery browser regression",
+        "Open Sales Orders, Needs production and related Sales views"
       ]
     },
     {

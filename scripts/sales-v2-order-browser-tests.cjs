@@ -11,7 +11,7 @@ const {
   locations,
 } = require("./fixtures/design-fidelity.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
-  out = "/private/tmp/threadflo-sales-v2-qa/orders";
+  out = process.env.SALES_ORDER_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/orders";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
 const nativeFrames = JSON.parse(
@@ -1052,16 +1052,14 @@ const nativeFrames = JSON.parse(
     await expect(
       page.getByRole("link", {name: /Arjun Textiles/}).filter({hasText: "10 needed · 6 planned · 4 unplanned"}),
     ).toBeVisible();
-    const appliedFilter = page.getByRole("button", {
-      name: "Remove Needs production filter",
-      exact: true,
-    });
-    const filterBox = await appliedFilter.boundingBox();
-    assert(
-      filterBox && filterBox.width >= 163 && filterBox.height >= 44,
-      "Native filter visual width with at least44px target",
-    );
+    await expect(page.getByRole("heading", {name:"Needs production",exact:true})).toBeVisible();
     await shot("2956-27244-needs-production");
+    const filter = page.getByRole("button", {name:"Filter Sales Orders",exact:true});
+    const box = await filter.boundingBox();
+    assert(box && box.width >= 44 && box.height >= 44);
+    await filter.click();
+    await expect(page.getByRole("button", {name:"Needs production",exact:true})).toHaveAttribute("aria-pressed","true");
+    await page.keyboard.press("Escape");
     assert.deepEqual(errors, []);
     assert.deepEqual(consoleErrors, []);
     writeFileSync(

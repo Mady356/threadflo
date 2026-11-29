@@ -3386,3 +3386,17 @@
   border-color: var(--tf-primary);
   background: var(--tf-primary);
 }
+
+.tf-app .final-sales-orders:not(.sales-v2-service-worklist) .so-worklist {
+  display: flex; flex-direction: column; gap: var(--tf-space-2); padding: 12px var(--tf-gutter);
+}
+.tf-app .final-sales-orders .so-worklist > .final-sales-tabs { margin: 0; }
+.tf-app .final-sales-orders:not(.sales-v2-service-worklist) > .sales-v2-orders-footer { padding: 12px var(--tf-gutter); }
+.tf-app .final-sales-orders:not(.sales-v2-service-worklist) .so-worklist > * { flex-shrink: 0; }
+.tf-app .final-sales-orders:not(.sales-v2-service-worklist) .sales-v2-order-tools { gap: var(--tf-space-2); margin: 0; }
+.tf-app .final-sales-orders:not(.sales-v2-service-worklist) .so-worklist > h2 {
+  display: flex; align-items: center; min-height: 28px; margin: 0; font: var(--tf-type-section);
+}
+.tf-app .sales-order-related { margin-top: 12px; border-top: 1px solid var(--tf-border); font: var(--tf-type-item); }
+.tf-app .sales-order-related summary { cursor: pointer; padding: 12px 0; min-height: 44px; }
+.tf-app .sales-order-related > a { display: flex; align-items: center; min-height: 44px; color: var(--tf-ink); }
