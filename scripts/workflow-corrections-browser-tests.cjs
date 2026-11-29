@@ -547,10 +547,14 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await page.getByRole("button", {name:/From Sales Orders/}).click();
     const sourceLine = page.getByRole("checkbox", {name:"SO-104 Made-to-order kurta"});
     await sourceLine.check();
+    await page.getByRole("button", {name:"View source details for SO-104 Made-to-order kurta"}).click();
+    const sourcePreview = page.getByRole("dialog", {name:"SO-104", exact:true});
     await expect(
-      page.getByText("Retain this customization", { exact: true }),
+      sourcePreview.getByText("Retain this customization", { exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", {name:"Continue with 1 lines", exact:true}).click();
+    await sourcePreview.getByRole("button", {name:"Close",exact:true}).click();
+    await expect(sourceLine).toBeChecked();
+    await page.getByRole("button", {name:"Continue with 1 line", exact:true}).click();
     await expect(
       page.getByRole("button", {
         name: "Create Production Order",

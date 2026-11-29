@@ -251,7 +251,7 @@ async function main() {
       .getByRole("button", { name: "New Production Order", exact: true })
       .click();
     await expect(page.getByRole('dialog',{name:'New Production Order',exact:true})).toBeVisible();
-    await capture("P24", "2435:5079");
+    await capture("P24", "2940:24003");
     await page.getByRole("button", { name: /From Sales Orders/ }).click();
     let task = page.getByRole("dialog", {
       name: "Select Sales Orders",
@@ -261,14 +261,20 @@ async function main() {
     await expect(
       task.getByRole("button", { name: "Continue with 0 lines", exact: true }),
     ).toBeDisabled();
-    await capture("P27", "2435:5150");
+    await capture("P27", "2941:26607");
+    await task.getByRole("button", {name: "View source details for SO-213 Blue kurta"}).click();
+    const preview = page.getByRole("dialog", {name: "SO-213", exact: true});
+    await expect(preview.getByText("Original embroidery specification")).toBeVisible();
+    await expect(preview.getByRole("link", {name: "View original Sales Order"})).toHaveAttribute("href", `/sales/orders?id=${demand[0].id}&entity=${fixture.entity}`);
+    await preview.getByRole("button", {name: "Close", exact: true}).click();
+    await expect(task.getByRole("checkbox").first()).not.toBeChecked();
     await task.getByRole("checkbox").first().click();
-    await capture("P58", "2435:7183");
+    await capture("P58", "2941:26655");
     await task.getByRole("checkbox").last().click();
-    await capture("P28", "2435:5173");
+    await capture("P28", "2940:24042");
     await task.getByRole("checkbox").first().click();
     await expect(
-      task.getByRole("button", { name: "Continue with 1 lines", exact: true }),
+      task.getByRole("button", { name: "Continue with 1 line", exact: true }),
     ).toBeEnabled();
     await task.getByRole("checkbox").first().click();
     await task
@@ -321,7 +327,7 @@ async function main() {
     await page
       .getByRole("button", { name: "New Production Order", exact: true })
       .click();
-    await page.getByRole("button", { name: /For stock Choose/ }).click();
+    await page.getByRole("button", { name: /^For stock/ }).click();
     task = page.getByRole("dialog", { name: "Production Order", exact: true });
     await task
       .getByRole("textbox", { name: "Production Order name", exact: true })
@@ -395,7 +401,7 @@ async function main() {
     await page.getByRole("button", {name:/From Sales Orders/}).click();
     const selecting = page.getByRole("dialog", {name:"Select Sales Orders",exact:true});
     await selecting.getByRole("checkbox").first().click();
-    await selecting.getByRole("button", {name:"Continue with 1 lines",exact:true}).click();
+    await selecting.getByRole("button", {name:"Continue with 1 line",exact:true}).click();
     const single = page.getByRole("dialog", {name:"Production Order",exact:true});
     await single.getByLabel("Production Order name").fill("Neha · blue kurta");
     await single.getByLabel("Production work type").fill("Embroidery");

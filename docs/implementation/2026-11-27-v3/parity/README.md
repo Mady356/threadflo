@@ -1,6 +1,6 @@
 # Threadflo V3 acceptance by screen family
 
-**7 of 34 families have a visual PASS for every variant.** Across 595 states: 258 PASS, 333 PARTIAL, 4 BLOCKED.
+**7 of 34 families have a visual PASS for every variant.** Across 595 states: 262 PASS, 329 PARTIAL, 4 BLOCKED.
 
 The 34 families cover all 595 approved frames. Each state has three independent verdicts. The links pair the Figma export with its rendered application evidence. The JSON records the capture route, suite, observation and file hash.
 
@@ -24,7 +24,7 @@ The 34 families cover all 595 approved frames. Each state has three independent 
 | [Production · Module homes](#family-8) | 3 | 3 PASS | 3 VERIFIED | 3 UNASSESSED |
 | [Production · Job Issue · selection, issue and slip](#family-9) | 8 | 2 PASS, 6 PARTIAL | 5 VERIFIED, 3 PARTIAL | 8 UNASSESSED |
 | [Production · Job Receive · full, partial, material-only and multiple issues](#family-10) | 21 | 1 PASS, 20 PARTIAL | 7 VERIFIED, 14 PARTIAL | 21 UNASSESSED |
-| [Production · Production Orders · source, plan and saved record](#family-11) | 11 | 11 PARTIAL | 11 PARTIAL | 11 UNASSESSED |
+| [Production · Production Orders · source, plan and saved record](#family-11) | 11 | 4 PASS, 7 PARTIAL | 4 VERIFIED, 7 PARTIAL | 11 UNASSESSED |
 | [Production · Transfers · dispatch, arrival, records and exceptions](#family-12) | 21 | 10 PASS, 11 PARTIAL | 20 VERIFIED, 1 PARTIAL | 21 UNASSESSED |
 | [Production · Production amendments · issued work protected](#family-13) | 7 | 6 PASS, 1 PARTIAL | 7 VERIFIED | 7 UNASSESSED |
 | [Sales · Sales home, catalogue and Draft Sales](#family-14) | 16 | 14 PASS, 2 PARTIAL | 16 VERIFIED | 16 UNASSESSED |
@@ -362,22 +362,22 @@ The complete, partial and material-only variants share a review and receipt flow
 
 ## Production · Production Orders · source, plan and saved record
 
-Orders share source selection, plan review and saved-document views.
+The choice of source and the three line-selection states share the task header, source rows, scanner and footer. Their original-order links and independent selection state were verified with a local owner.
 
-**Open visual work.** Plan and source screens introduce bordered cards and inline details where the reference uses flat selectable rows.
+**Open visual work.** Seven planning and saved-record variants remain. Compare grouped item details and instruction or media disclosures. Retain each source allocation and the actual issued or unissued quantities.
 
 **Shared implementation.** [ProductionOrders.tsx](../../../../components/threadflo/production/ProductionOrders.tsx), [ProductionPlanRecord.tsx](../../../../components/threadflo/production/ProductionPlanRecord.tsx)
 
-**Family regressions.** Mixed Sales Orders and direct Production planning. [Results](functional-results.json)
+**Family regressions.** Mixed Sales Orders and direct Production planning, Production Order source selection with original signed-in Sales Orders. [Results](functional-results.json)
 
-**Representative comparisons.** [2940:24003](reference/2940-24003.png) / [Authenticated](actual/2940-24003-auth.png) · [HTTP fixture](actual/2940-24003-fixture.png) · [2941:23944](reference/2941-23944.png) / [HTTP fixture](actual/2941-23944-fixture.png) · [2941:26054](reference/2941-26054.png) / [Authenticated](actual/2941-26054-v3-auth.png)
+**Representative comparisons.** [2940:24003](reference/2940-24003.png) / [Authenticated](actual/2940-24003-plan-source-auth.png) · [HTTP fixture](actual/2940-24003-plan-source-fixture.png) · [2941:26655](reference/2941-26655.png) / [Authenticated](actual/2941-26655-plan-source-auth.png) · [HTTP fixture](actual/2941-26655-plan-source-fixture.png) · [2941:23944](reference/2941-23944.png) / [HTTP fixture](actual/2941-23944-fixture.png) · [2941:25943](reference/2941-25943.png) / [HTTP fixture](actual/2941-25943-v3-fixture.png)
 
 | State | Visual | Functional | Readiness | Design and actual | Visual review |
 | --- | --- | --- | --- | --- | --- |
-| [19 · Choose production source](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24003) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2940-24003.png) · [Authenticated](actual/2940-24003-auth.png) · [HTTP fixture](actual/2940-24003-fixture.png) | Family reviewed. This variant remains open. |
-| [64 · Select Sales Order lines · none](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26607) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2941-26607.png) · [Authenticated](actual/2941-26607-auth.png) · [HTTP fixture](actual/2941-26607-fixture.png) | Family reviewed. This variant remains open. |
-| [65 · Select Sales Order lines · one](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26655) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2941-26655.png) · [HTTP fixture](actual/2941-26655-fixture.png) | Family reviewed. This variant remains open. |
-| [20 · Select Sales Order lines](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24042) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2940-24042.png) · [HTTP fixture](actual/2940-24042-fixture.png) | Family reviewed. This variant remains open. |
+| [19 · Choose production source](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24003) | PASS | VERIFIED · The signed-in owner opened the order picker and returned to this source choice. The companion browser suite also created a for-stock plan. | UNASSESSED | [Figma](reference/2940-24003.png) · [Authenticated](actual/2940-24003-plan-source-auth.png) · [HTTP fixture](actual/2940-24003-plan-source-fixture.png) | The task header and two flat source rows lead into the planning-only stock note. Both order-based and stock planning are available. |
+| [64 · Select Sales Order lines · none](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26607) | PASS | VERIFIED · A local owner opened both source disclosures, verified the original order link targets and read the distinct work instructions. Cancel restored zero selected and left the demand read unchanged. | UNASSESSED | [Figma](reference/2941-26607.png) · [Authenticated](actual/2941-26607-plan-source-auth.png) · [HTTP fixture](actual/2941-26607-plan-source-fixture.png) | Both available source lines show their original order, customer, item, amount and unfilled selection indicator. The action dock shows a disabled zero-line primary and Cancel. |
+| [65 · Select Sales Order lines · one](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26655) | PASS | VERIFIED · A local owner opened both source disclosures, verified the original order link targets and read the distinct work instructions. Cancel restored zero selected and left the demand read unchanged. | UNASSESSED | [Figma](reference/2941-26655.png) · [Authenticated](actual/2941-26655-plan-source-auth.png) · [HTTP fixture](actual/2941-26655-plan-source-fixture.png) | One source line is selected. Continue with 1 line is enabled, the second remains available, and the original specification is accessible from the quantity. |
+| [20 · Select Sales Order lines](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24042) | PASS | VERIFIED · A local owner opened both source disclosures, verified the original order link targets and read the distinct work instructions. Cancel restored zero selected and left the demand read unchanged. | UNASSESSED | [Figma](reference/2940-24042.png) · [Authenticated](actual/2940-24042-plan-source-auth.png) · [HTTP fixture](actual/2940-24042-plan-source-fixture.png) | Both original sources are selected. The two-line action and cancel share the lower dock. Each source retains its own quantity, instructions and order link. |
 | [42 · Single Sales Order production](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25054) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2941-25054.png) · [HTTP fixture](actual/2941-25054-v3-fixture.png) | Family reviewed. This variant remains open. |
 | [26 · Batch Production Order](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-23944) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2941-23944.png) · [HTTP fixture](actual/2941-23944-fixture.png) | Family reviewed. This variant remains open. |
 | [41 · Stock Production Order](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24989) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2941-24989.png) · [HTTP fixture](actual/2941-24989-v3-fixture.png) | Family reviewed. This variant remains open. |

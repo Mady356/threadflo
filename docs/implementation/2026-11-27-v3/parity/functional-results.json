@@ -1914,5 +1914,11 @@
     "result": "PASS",
     "scope": "Built Bridge desktop renderer with playwright and a local native adapter stand-in. Checked 1040 × 680 and responsive queue widths of 1024, 1280 and 1440.",
     "detail": "Verified empty discovery, one and two configured printers, genuine driver and purpose labels, rename and stable physical destination, test review, physical outcome reporting, pending-job status disclosure, remaining-batch authorization, history pagination, removal and pairing. Physical printer output remains unverified."
+  },
+  {
+    "suite": "Production Order source selection with original signed-in Sales Orders",
+    "result": "PASS",
+    "scope": "Authenticated app with local Supabase and PostgreSQL, scripts/integration/v3-production-source-selection.cjs. Production Orders and cross-module browser regressions used fixture HTTP.",
+    "detail": "Created two genuine make-to-order sales with different customers, work specifications and quantities. Checked zero, one and two selections and that each disclosure targets its original order ID. Closing a disclosure preserved the selection. Cancel cleared both choices and the demand API returned identical original quantities. The cross-module suite checked the retained customization through its new disclosure. The planning suite also checked batch and stock saves, original-request recovery, source allocation and instructions."
   }
 ]

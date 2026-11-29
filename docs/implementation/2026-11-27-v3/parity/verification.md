@@ -6,12 +6,13 @@ Seven of 34 screen families pass the visual review across all their approved var
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 258 PASS, 333 PARTIAL, 0 FAIL, 4 BLOCKED |
-| Functional verification | 275 VERIFIED, 316 PARTIAL, 4 BLOCKED |
+| Visual parity | 262 PASS, 329 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Functional verification | 279 VERIFIED, 312 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
-Of 595 states, 591 have rendered evidence. 356 have a current authenticated capture. Including preserved earlier screenshots, 359 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+Of 595 states, 591 have rendered evidence. 358 have a current authenticated capture. Including preserved earlier screenshots, 361 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- Four of the eleven Production Order states pass visual review. Signed-in and fixture captures cover the source choice and zero, one and two selected lines. The fixture suite verified the unchanged source allocations after planning and the signed-in test verified equal demand before and after cancel. [Source selection design](reference/2940-24042.png) · [Signed-in source selection](actual/2940-24042-plan-source-auth.png)
 - Eight of nine Bridge printer states pass visual review. Discovery, device purpose, test print and pending-job review were verified in the built renderer with a simulated Windows adapter. Reprinting individual labels and physical printer output remain open. [Pending job design](reference/2973-98860.png) · [Rendered review](actual/2973-98860-printer-review.png)
 - Seventeen of the 31 Sales return, exchange and credit states now pass visual and functional review. The authenticated browser checked original-piece selection, condition, QC hold, staged settlements, immediate UPI, deferred refunds and credit for the invoiced customer. Confirming an eligible serialized return now opens its source document. The credit paper shows its verified SC number and Done returns to the invoice with the customer-account link. [Physical-piece selection](actual/2959-29539-original-piece-auth.png) · [Refund review](actual/2959-30040-original-piece-auth.png) · [Credit paper](actual/2959-30841-original-piece-auth.png)
 - The existing quantity-based return suite passed all 20 form and sheet states and eight settlement states. The invoice-source suite passed all 20 captures with zero writes. Both ran sequentially. Root TypeScript, Sales V2, design fidelity and operational security also passed. [Regression results](functional-results.json)

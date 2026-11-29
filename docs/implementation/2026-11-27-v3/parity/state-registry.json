@@ -5,8 +5,8 @@
       "PARTIAL": 68
     },
     "Production": {
-      "PASS": 22,
-      "PARTIAL": 49
+      "PASS": 26,
+      "PARTIAL": 45
     },
     "Sales": {
       "PASS": 62,
@@ -4617,11 +4617,33 @@
       "family": "Production Orders · source, plan and saved record",
       "node": "2940:24003",
       "state": "19 · Choose production source",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-24003.png",
       "referenceSha256": "12642b22a98ea6db6a78bfe5797ccf7db509af8e6d7b71484d97659cdd3bc57e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24003",
       "actual": [
+        {
+          "file": "actual/2940-24003-plan-source-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Production Order source selection with original signed-in Sales Orders",
+          "route": "/production?section=orders",
+          "observation": "The task header and two flat source rows lead into the planning-only stock note. Both order-based and stock planning are available.",
+          "sha256": "ae36767efd16de4c23da4dd421d436a5cab2b5fe80126fa4f61034dde179de32"
+        },
+        {
+          "file": "actual/2940-24003-plan-source-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Production Order source selection with original signed-in Sales Orders",
+          "route": "/production?section=orders",
+          "observation": "The task header and two flat source rows lead into the planning-only stock note. Both order-based and stock planning are available.",
+          "sha256": "4d4542fe237d3e13cf53ca290a7ae3ac34775602007eaf386ad8b6934336e318"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The task header and two flat source rows lead into the planning-only stock note. Both order-based and stock planning are available.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-24003-auth.png",
           "source": "Authenticated local Supabase",
@@ -4648,21 +4670,41 @@
           "sha256": "3025ad1f4b54bae8d20b4779a745aa8b9ae2ddaf307e9928774b91388fd692e2"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Production Order source selection with original signed-in Sales Orders",
+      "functionalReview": "The signed-in owner opened the order picker and returned to this source choice. The companion browser suite also created a for-stock plan."
     },
     {
       "module": "Production",
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:26607",
       "state": "64 · Select Sales Order lines · none",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-26607.png",
       "referenceSha256": "4bb35cace7de459d489c217a08a813b082637b1a785a226fa0b4ee452ae71531",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26607",
       "actual": [
+        {
+          "file": "actual/2941-26607-plan-source-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Production Order source selection with original signed-in Sales Orders",
+          "route": "/production?section=orders",
+          "observation": "Both available source lines show their original order, customer, item, amount and unfilled selection indicator. The action dock shows a disabled zero-line primary and Cancel.",
+          "sha256": "097278717714effc39f5461dca8092a63422fece5fd8f7cb0002bdb77854d877"
+        },
+        {
+          "file": "actual/2941-26607-plan-source-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Production Order source selection with original signed-in Sales Orders",
+          "route": "/production?section=orders",
+          "observation": "Both available source lines show their original order, customer, item, amount and unfilled selection indicator. The action dock shows a disabled zero-line primary and Cancel.",
+          "sha256": "a3d4a9aa3bca687334714d81a2dd2b11019b2ffac05b2f4320ddbef993689050"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Both available source lines show their original order, customer, item, amount and unfilled selection indicator. The action dock shows a disabled zero-line primary and Cancel.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-26607-auth.png",
           "source": "Authenticated local Supabase",
@@ -4689,21 +4731,41 @@
           "sha256": "6cc56e81c8aac656cdfcb84310f2dd0d9a5d67b2da2a3e62a5c0d8acea3d4823"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Production Order source selection with original signed-in Sales Orders",
+      "functionalReview": "A local owner opened both source disclosures, verified the original order link targets and read the distinct work instructions. Cancel restored zero selected and left the demand read unchanged."
     },
     {
       "module": "Production",
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:26655",
       "state": "65 · Select Sales Order lines · one",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-26655.png",
       "referenceSha256": "fabe71d424620fefd7989bf351d3c05c28abaa7eac126d4f7daf3c2182d12b3f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26655",
       "actual": [
+        {
+          "file": "actual/2941-26655-plan-source-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Production Order source selection with original signed-in Sales Orders",
+          "route": "/production?section=orders",
+          "observation": "One source line is selected. Continue with 1 line is enabled, the second remains available, and the original specification is accessible from the quantity.",
+          "sha256": "9d1442c822a06d88771939c81a354c902c2cd0a736a75f4744155a32396e9af4"
+        },
+        {
+          "file": "actual/2941-26655-plan-source-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Production Order source selection with original signed-in Sales Orders",
+          "route": "/production?section=orders",
+          "observation": "One source line is selected. Continue with 1 line is enabled, the second remains available, and the original specification is accessible from the quantity.",
+          "sha256": "1d0cb7bb917255c775e8a30a222b00f80da7f8bbe94371ba2b91b823d81e5962"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "One source line is selected. Continue with 1 line is enabled, the second remains available, and the original specification is accessible from the quantity.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-26655-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -4713,21 +4775,41 @@
           "sha256": "f9fdd6a99017f82f59713342ac64c43583197c1bac4c6c560ae7f4f29588fe39"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Production Order source selection with original signed-in Sales Orders",
+      "functionalReview": "A local owner opened both source disclosures, verified the original order link targets and read the distinct work instructions. Cancel restored zero selected and left the demand read unchanged."
     },
     {
       "module": "Production",
       "family": "Production Orders · source, plan and saved record",
       "node": "2940:24042",
       "state": "20 · Select Sales Order lines",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-24042.png",
       "referenceSha256": "768f97d2dfa68597b1ce982908dde7d86ded3b496df9b88bd1f022731ec34943",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24042",
       "actual": [
+        {
+          "file": "actual/2940-24042-plan-source-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Production Order source selection with original signed-in Sales Orders",
+          "route": "/production?section=orders",
+          "observation": "Both original sources are selected. The two-line action and cancel share the lower dock. Each source retains its own quantity, instructions and order link.",
+          "sha256": "6208ac46a0e3ec8776d41e7c300cd7616d90c674c8dfd3797812902bf883b670"
+        },
+        {
+          "file": "actual/2940-24042-plan-source-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Production Order source selection with original signed-in Sales Orders",
+          "route": "/production?section=orders",
+          "observation": "Both original sources are selected. The two-line action and cancel share the lower dock. Each source retains its own quantity, instructions and order link.",
+          "sha256": "d11e8081ec5611c0f121217204ea6773781b6628112554127dd72627afba6999"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Both original sources are selected. The two-line action and cancel share the lower dock. Each source retains its own quantity, instructions and order link.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-24042-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -4737,10 +4819,8 @@
           "sha256": "217cf6aec4a40b6591bd6023ff27c80666ad182c7958eea3f914ee9ccfeec8b0"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Production Order source selection with original signed-in Sales Orders",
+      "functionalReview": "A local owner opened both source disclosures, verified the original order link targets and read the distinct work instructions. Cancel restored zero selected and left the demand read unchanged."
     },
     {
       "module": "Production",
@@ -19326,13 +19406,15 @@
       ],
       "representatives": [
         "2940:24003",
+        "2941:26655",
         "2941:23944",
-        "2941:26054"
+        "2941:25943"
       ],
-      "review": "Orders share source selection, plan review and saved-document views.",
-      "remaining": "Plan and source screens introduce bordered cards and inline details where the reference uses flat selectable rows.",
+      "review": "The choice of source and the three line-selection states share the task header, source rows, scanner and footer. Their original-order links and independent selection state were verified with a local owner.",
+      "remaining": "Seven planning and saved-record variants remain. Compare grouped item details and instruction or media disclosures. Retain each source allocation and the actual issued or unissued quantities.",
       "tests": [
-        "Mixed Sales Orders and direct Production planning"
+        "Mixed Sales Orders and direct Production planning",
+        "Production Order source selection with original signed-in Sales Orders"
       ]
     },
     {

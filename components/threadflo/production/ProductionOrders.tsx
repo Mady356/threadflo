@@ -4,8 +4,8 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, Sheet, RecordIdentity } from "../ui";
-import { PrimaryActionBar, HomeHeader } from "../foundation";
+import { Button, Sheet, RecordIdentity, DirectoryRecord } from "../ui";
+import { PrimaryActionBar } from "../foundation";
 import { ProductionTask } from "./ProductionTask";
 import { ProductionOrderAmendments } from "./ProductionOrderAmendments";
 import {
@@ -185,6 +185,7 @@ export function ProductionOrders({
       text: string;
     } | null>(null),
     [sourceSheet, setSourceSheet] = useState(false),
+    [previewLine, setPreviewLine] = useState<{ source: Demand; line: DemandLine } | null>(null),
     [scan, setScan] = useState<"plans" | "sources" | null>(null),
     [quarantined, setQuarantined] = useState(false);
   const cache = `threadflo:production-order:v1:${user}:${entity}`,
@@ -917,11 +918,9 @@ export function ProductionOrders({
           }
           node={
             view === "choose"
-              ? "2435:5079"
+              ? "2940:24003"
               : view === "select"
-                ? choices.length
-                  ? "2435:5173"
-                  : "2435:5150"
+                ? choices.length > 1 ? "2940:24042" : choices.length ? "2941:26655" : "2941:26607"
                 : view === "form"
                   ? choices.length
                     ? selectedOrders === 1 ? "2941:25054" : "2435:5196"
@@ -930,26 +929,8 @@ export function ProductionOrders({
                     ? linked ? (new Set(draft?.sourceAllocations?.map(row => row.orderId)).size > 1 ? "2941:25125" : "2941:25994") : "2941:25943"
                     : "2435:5257"
           }
-          context={view === "created" ? draft?.reference : view === "form" && selectedOrders === 1 ? "From " + choices[0].source.reference : view === "form" && !linked && !choices.length ? "For stock" : undefined}
-          className={`production-plan-task${view === "created" || view === "form" ? " production-plan-document" : ""}`}
-          header={
-            view === "select" ? (
-              <HomeHeader
-                title="Select Sales Orders"
-                action={
-                  <Button
-                    className="production-selection-cancel"
-                    disabled={busy || Boolean(request)}
-                    onClick={() => {
-                      cancelSelection();
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                }
-              />
-            ) : undefined
-          }
+          context={view === "select" ? "Production order" : view === "created" ? draft?.reference : view === "form" && selectedOrders === 1 ? "From " + choices[0].source.reference : view === "form" && !linked && !choices.length ? "For stock" : undefined}
+          className={`production-plan-task${view === "choose" || view === "select" ? " production-source-task checkout-native-task" : view === "created" || view === "form" ? " production-plan-document" : ""}`}
           locked={busy || Boolean(request)}
           onBack={() => {
             if (view === "select") cancelSelection();
@@ -959,13 +940,12 @@ export function ProductionOrders({
           }}
           footer={
             view === "choose" ? undefined : view === "select" ? (
-              <Button
-                variant="primary"
-                disabled={!choices.length || !compatible || blocked}
-                onClick={() => formFromSources()}
-              >
-                Continue with {choices.length} lines
-              </Button>
+              <>
+                <Button variant="primary" disabled={!choices.length || !compatible || blocked} onClick={() => formFromSources()}>
+                  Continue with {choices.length} {choices.length === 1 ? "line" : "lines"}
+                </Button>
+                <Button disabled={busy || Boolean(request)} onClick={cancelSelection}>Cancel</Button>
+              </>
             ) : request ? (
               <Button
                 variant="primary"
@@ -1071,13 +1051,10 @@ export function ProductionOrders({
             </section>
           ) : view === "choose" ? (
             <>
-              <p>What is this production for?</p>
-              <p className="production-caption">
-                Choose a source to continue creating your plan.
-              </p>
-              <button
-                type="button"
-                className="production-plan-choice"
+              <h2>What is this production for?</h2>
+              <DirectoryRecord
+                name="From Sales Orders"
+                detail="Choose one or more compatible order lines"
                 disabled={blocked || sourceLoading}
                 onClick={() => {
                   selectionReturn.current = "choose";
@@ -1086,15 +1063,10 @@ export function ProductionOrders({
                   setDraft(null);
                   void loadDemand();
                 }}
-              >
-                <span>
-                  From Sales Orders<small>Choose ›</small>
-                </span>
-                <small>Select one or more compatible order lines</small>
-              </button>
-              <button
-                type="button"
-                className="production-plan-choice"
+              />
+              <DirectoryRecord
+                name="For stock"
+                detail="Make or finish items without a Sales Order"
                 disabled={blocked}
                 onClick={() => {
                   const value = emptyOrder(entity);
@@ -1103,16 +1075,8 @@ export function ProductionOrders({
                   setSelected({});
                   setView("form");
                 }}
-              >
-                <span>
-                  For stock<small>Choose ›</small>
-                </span>
-                <small>Make or finish items without a Sales Order</small>
-              </button>
-              <p className="production-caption">
-                Creating a Production Order only records a plan. Stock moves
-                later through Job Issue and Job Receive.
-              </p>
+              />
+              <p className="production-caption">Creating a Production Order is a plan. Stock moves when work is issued or received.</p>
               {sourceLoading ? (
                 <p role="status">Loading actual Sales demand…</p>
               ) : null}
@@ -1121,7 +1085,7 @@ export function ProductionOrders({
             <>
               <ProductionSearchScan
                 label="Sales Order lines"
-                placeholder="Search Sales Orders or customer"
+                placeholder="Search sales order or customer"
                 value={sourceQuery}
                 onChange={setSourceQuery}
                 onScan={() => setScan("sources")}
@@ -1136,59 +1100,27 @@ export function ProductionOrders({
                 .flatMap((source) =>
                   source.lines.map((line) => {
                     const checked = Boolean(selected[key(source, line)]);
+                    const amount = `${line.quantity} ${line.unit}`;
+                    const due = source.neededBy && new Date(`${source.neededBy}T12:00:00`);
+                    const detail = [
+                      line.name, [line.colour, line.size].filter(Boolean).join(" "), amount,
+                      due && Number.isFinite(due.getTime()) && `Due ${due.toLocaleDateString("en-IN", {day: "numeric", month: "short"})}`,
+                    ].filter(Boolean).join(" · ");
                     return (
-                      <article
-                        className="production-source-card"
-                        key={key(source, line)}
-                      >
-                        <button
-                          type="button"
-                          role="checkbox"
-                          aria-checked={checked}
-                          aria-label={`${source.reference} ${line.name}`}
-                          disabled={blocked}
-                          onClick={() => toggle(source, line)}
-                        >
-                          <Image
-                            src="/approved/icons/selection-circle.svg"
-                            width={24}
-                            height={24}
-                            alt=""
-                          />
-                          {checked ? <span>✓</span> : null}
+                      <article className="tf-directory-row production-source-line" key={key(source, line)}>
+                        <button type="button" role="checkbox" aria-checked={checked} aria-label={`${source.reference} ${line.name}`}
+                          disabled={blocked} onClick={() => toggle(source, line)}>
+                          <span className="tf-selection-circle" aria-hidden="true" data-selected={checked} />
+                          <RecordIdentity name={`${source.reference} · ${source.customer}`} detail={detail} />
                         </button>
-                        <div>
-                          <p>
-                            {source.reference} · {source.customer}
-                          </p>
-                          <small>
-                            {line.name}
-                            {line.colour ? ` · ${line.colour}` : ""} ·{" "}
-                            {line.quantity} {line.unit} to plan
-                          </small>
-                          <small>
-                            {line.instructions ||
-                              "Original source instructions retained"}
-                          </small>
-                          {source.neededBy ? (
-                            <small>Due {source.neededBy}</small>
-                          ) : null}
-                        </div>
-                        <Link
-                          href={`/sales/orders?id=${source.id}&entity=${entity}`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          View order ›
-                        </Link>
+                        <button type="button" className="tf-directory-value" aria-label={`View source details for ${source.reference} ${line.name}`}
+                          onClick={() => setPreviewLine({source, line})}>{amount}</button>
                       </article>
                     );
                   }),
                 )}
               <p className="production-caption">
-                {choices.length
-                  ? `${selectedOrders} Sales Orders selected · ${total(choices.map((row) => ({ quantity: Number(row.quantity), unit: row.line.unit })))} to plan. Keep source allocations separate.`
-                  : "Select compatible Sales Order lines to plan work."}
+                {choices.length > 1 ? "Select compatible specifications and source lines." : "Select compatible order lines to plan work."}
               </p>
               {sourceNext !== null ? (
                 <Button
@@ -1601,6 +1533,15 @@ export function ProductionOrders({
               </div>
             </Sheet>
           ) : null}
+          {previewLine && (
+            <Sheet title={previewLine.source.reference} onClose={() => setPreviewLine(null)}>
+              <RecordIdentity name={previewLine.source.customer} detail={previewLine.line.name} />
+              {previewLine.line.instructions && <p>{previewLine.line.instructions}</p>}
+              {previewLine.source.neededBy && <p>Due {previewLine.source.neededBy}</p>}
+              <Link href={previewLine.source.sourceKind === "visit" ? `/sales?visit=${previewLine.source.id}` : `/sales/orders?id=${previewLine.source.id}&entity=${entity}`}
+                target="_blank" rel="noreferrer">View original Sales Order</Link>
+            </Sheet>
+          )}
           {sourceSheet ? (
             <Sheet
               compact
