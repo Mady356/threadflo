@@ -357,9 +357,9 @@ const rows = [
           "Recovery task must obscure the inert checkout, not just cover its hit area",
         );
         await expect(page.locator(".tf-invoice-safeguard")).toBeInViewport();
-        await expect(page.locator(".tf-invoice-safeguard h2")).toBeInViewport();
+        await expect(page.locator(".tf-invoice-safeguard").getByRole("heading", { name: "Check invoice status", exact: true })).toBeInViewport();
         await expect(
-          page.locator(".tf-invoice-safeguard footer .tf-primary"),
+          page.locator(".tf-invoice-safeguard").getByRole("button", { name: "Check invoice status", exact: true }),
         ).toBeInViewport();
       }
       await page.addStyleTag({
@@ -509,7 +509,7 @@ const rows = [
     await shot("T02");
     await page.locator(".sales-v2-index-row").first().click();
     await expect(page).toHaveURL(
-      new RegExp(`/sales/record-sale\\?visit=${wholesale.id}&view=record$`),
+      new RegExp(`/sales/record-sale\\?visit=${wholesale.id}$`),
     );
     await expect(
       page.getByText("SI-2056", { exact: true }).first(),
@@ -614,9 +614,9 @@ const rows = [
     pendingThree.document.revision = 3;
     const rawThree = JSON.stringify(pendingThree), beforeMismatch = writes.length;
     await resetPending(rawThree, "newer-active");
-    await expect(page.locator(".tf-invoice-safeguard-field").first()).toContainText("₹2,100");
-    await expect(page.locator(".tf-invoice-safeguard-field").first()).not.toContainText("₹4,000");
-    await page.getByRole("button", { name: "Check saved invoice", exact: true }).click();
+    await expect(page.locator(".tf-invoice-safeguard header")).toContainText("₹2,100");
+    await expect(page.locator(".tf-invoice-safeguard header")).not.toContainText("₹4,000");
+    await page.getByRole("button", { name: "Check invoice status", exact: true }).click();
     await expect(page.locator(".sales-v2-checkout-footer small")).toHaveText("Original request verified · retry with same ID");
     await expect(page.locator(".sales-v2-checkout-footer > strong")).toContainText("₹2,100");
     await page.getByRole("button", { name: "Review invoice", exact: true }).click();
@@ -628,7 +628,7 @@ const rows = [
     readMode = "absent";
     await resetPending();
     await expect(
-      page.getByRole("heading", { name: "Was the invoice issued?" }),
+      page.getByRole("status").filter({hasText:"Confirmation interrupted"}),
     ).toBeVisible();
     await shot("T19");
     assert.equal(
@@ -639,13 +639,13 @@ const rows = [
     readMode = "found";
     readDelay = 800;
     await page
-      .getByRole("button", { name: "Check saved invoice", exact: true })
+      .getByRole("button", { name: "Check invoice status", exact: true })
       .click();
     await expect(
       page.getByText("Checking saved invoice…", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Check saved invoice", exact: true }),
+      page.getByRole("button", { name: "Check invoice status", exact: true }),
     ).toBeDisabled();
     await shot("invoice-check-loading");
     await expect(page.locator(".sales-v2-invoice-record")).toBeVisible();
@@ -663,7 +663,7 @@ const rows = [
     readMode = "unavailable";
     const beforeReads = readCount;
     await page
-      .getByRole("button", { name: "Check saved invoice", exact: true })
+      .getByRole("button", { name: "Check invoice status", exact: true })
       .click();
     await expect(
       page.locator(".tf-invoice-safeguard [role=alert]"),
@@ -678,7 +678,7 @@ const rows = [
     for (const bad of ["foreign", "malformed"]) {
       readMode = bad;
       await page
-        .getByRole("button", { name: "Check saved invoice", exact: true })
+        .getByRole("button", { name: "Check invoice status", exact: true })
         .click();
       await expect(
         page.locator(".tf-invoice-safeguard [role=alert]"),
@@ -695,7 +695,7 @@ const rows = [
     }
     readMode = "absent";
     await page
-      .getByRole("button", { name: "Check saved invoice", exact: true })
+      .getByRole("button", { name: "Check invoice status", exact: true })
       .click();
     await expect(page.locator(".sales-v2-checkout-footer small")).toHaveText(
       "Original request verified · retry with same ID",
@@ -724,7 +724,7 @@ const rows = [
     await shot("retry-read-unavailable-no-post");
     readMode = "absent";
     await page
-      .getByRole("button", { name: "Check saved invoice", exact: true })
+      .getByRole("button", { name: "Check invoice status", exact: true })
       .click();
     postMode = "denied";
     await page
@@ -745,7 +745,7 @@ const rows = [
     await page.reload();
     await expect(page.locator(".tf-invoice-safeguard")).toBeVisible();
     await page
-      .getByRole("button", { name: "Check saved invoice", exact: true })
+      .getByRole("button", { name: "Check invoice status", exact: true })
       .click();
     await expect(
       page.getByRole("button", { name: "Review invoice", exact: true }),

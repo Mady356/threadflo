@@ -222,3 +222,9 @@ Fifteen signed-in Purchase screens were compared with their native frames. The a
 The 20-piece and full Purchase regressions passed against the isolated backend. The 20-piece run posted 16 pieces first and four later, preserving the original ₹9,240 liability and original barcodes. The consolidated Purchase, retail Purchase and Item Master browser scripts also passed sequentially. The historical retail browser aggregate still fails on its pre-redesign Sales inventory selector. The ledger records that failure separately.
 
 This checkpoint has 529 PARTIAL and 66 BLOCKED states with 656 rendered captures. Device-camera capture, physical flash and native system sharing still require device evidence.
+
+### Interrupted checkout and linked retail invoice actions
+
+A signed-in retail checkout issued two cotton kurtas for ₹2,100. The browser lost the acknowledgement after the local server committed it. Checking the invoice recovered the original event. The database showed one original confirmation, ₹2,100 paid and zero remaining pieces in the original stock lot. Opening the saved invoice from More exposed its original item, UPI receipt and source-linked return and exchange actions.
+
+The separate fixture suite covered 25 recovery and register captures, including a newer remote draft, unavailable lookup, denied retry and a successful original-id retry. The authenticated and fixture suites ran separately. The registry now contains 531 PARTIAL and 64 BLOCKED states and 658 rendered images.

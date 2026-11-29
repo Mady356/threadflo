@@ -750,19 +750,19 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Finalize invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Check saved invoice" }),
+      page.getByRole("button", { name: "Check invoice status" }),
     ).toBeVisible();
     await expect(screen).toHaveCount(0);
     const uncertain = posts.filter((p) => p.action === "confirm").at(-1);
     const priorAttempts = posts.filter(p => p.action === "confirm").length;
-    await page.getByRole("button", { name: "Check saved invoice", exact:true }).click();
+    await page.getByRole("button", { name: "Check invoice status", exact:true }).click();
     assert.equal(posts.filter(p => p.action === "confirm").length, priorAttempts);
     denied = true;
     await page.getByRole("button", { name: "Review invoice", exact:true }).click();
     await page.getByRole("button", { name: "Finalize invoice", exact:true }).click();
     await expect.poll(()=>posts.filter(p => p.action === "confirm").length).toBe(priorAttempts + 1);
     await expect(
-      page.getByRole("button", { name: "Check saved invoice" }),
+      page.getByRole("button", { name: "Check invoice status" }),
     ).toBeVisible();
     assert.deepEqual(
       posts.filter((p) => p.action === "confirm").at(-1),
@@ -770,7 +770,7 @@ fs.mkdirSync(out, { recursive: true });
     );
     await page.reload();
     await expect(
-      page.getByRole("button", { name: "Check saved invoice" }),
+      page.getByRole("button", { name: "Check invoice status" }),
     ).toBeVisible();
     await expect(screen).toHaveCount(0);
     await page.setViewportSize({ width: 320, height: 568 });

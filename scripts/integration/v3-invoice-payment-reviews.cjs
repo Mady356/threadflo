@@ -198,10 +198,12 @@ async function main() {
         [stockId,pid,quantity,branch,location,code,"REVIEW-"+stockId,price,garment?{pieceColour:"Navy",pieceSize:"M"}:{}]);
       reviewItems.push({...doc.document.lines[0],id:randomUUID(),pid,name,code,qty:quantity,rate:price,stockId,stockBarcode:"REVIEW-"+stockId,pieceColour:garment?"Navy":"",pieceSize:garment?"M":"",tax_profile:JSON.stringify(tax)});
     }
+    let retailCart;
     // Review independent active carts before the collection fixture issues its invoice.
     for (const [channel, paid, node] of [["Retail",2100,"2956:28630"],["Wholesale",12000,"2956:28694"],["Wholesale",0,"2956:28777"]]) {
       const cart = structuredClone(doc);
       cart.id = cart.document.id = randomUUID();
+      if (channel === "Retail") retailCart = cart.id;
       cart.document.h.sale_type = channel;
       cart.document.h.due_date = calendar.tomorrow;
       cart.document.lines = channel === "Retail" ? reviewItems.slice(0,1) : reviewItems.slice(1);
@@ -493,6 +495,10 @@ async function main() {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({path:output+"/customer-transactions.png",animations:"disabled"});
     if (accounting) await accounting(visit);
+    if (process.env.V3_CHECKOUT_RECOVERY === "1")
+      await require("./v3-invoice-recovery-review.cjs").verify({
+        page, base, db, cart:retailCart, stock:reviewItems[0].stockId, capture,
+      });
     await fs.writeFile(
       output + "/captures.json",
       JSON.stringify(captures, null, 2),

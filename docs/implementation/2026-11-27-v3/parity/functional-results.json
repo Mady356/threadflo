@@ -1362,5 +1362,17 @@
     "result": "FAIL",
     "scope": "Isolated local HTTP fixtures",
     "detail": "The first script waits for the former .sv-products inventory surface on /sales. The two following constituent scripts passed individually. The original aggregate remains red."
+  },
+  {
+    "suite": "Retail checkout acknowledgement loss and original invoice actions",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and Chromium",
+    "detail": "Committed an actual ₹2,100 checkout, discarded only the successful acknowledgement, and reconciled the same saved event. Verified once-issued stock, original invoice, UPI receipt and source-specific return and exchange links."
+  },
+  {
+    "suite": "Sales invoice-list recovery and fulfilment conflicts",
+    "result": "PASS",
+    "scope": "Isolated local HTTP fixtures",
+    "detail": "25 invoice-list and recovery captures across mobile widths, including failed lookup, permission denial, changed remote draft and original confirmation recovery. The separate fulfilment conflict browser suite also passed."
   }
 ]
