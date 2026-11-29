@@ -10,7 +10,8 @@ const expect = assertions.configure({ timeout: 30000 });
 
 async function main() {
   const [configPath, output, scenario = "two"] = process.argv.slice(2);
-  assert(["one", "two"].includes(scenario));
+  assert(["one", "two", "finished"].includes(scenario));
+  const finished = scenario === "finished";
   const planCount = scenario === "one" ? 1 : 2;
   assert(configPath && output);
   const config = JSON.parse(await fs.readFile(configPath));
@@ -44,7 +45,10 @@ async function main() {
     const original = await fs.readFile(
       "public/visual-decomposition/kurta_front.png",
     );
-    for (const [name, item, code, qty, unit, opening, instructions] of [
+    const inputRows = finished ? [
+      ["Festive embroidery", "Cotton kurta", "CK18", 6, "pcs", 6, "Embroider front"],
+      ["Tassel work", "Red dupatta", "RD14", 4, "pcs", 4, "Finish tassels"],
+    ] : [
       [
         "Meera festive order",
         "Cotton kurta · Navy M",
@@ -63,7 +67,8 @@ async function main() {
         40,
         "Finish the lining",
       ],
-    ].slice(0, planCount)) {
+    ].slice(0, planCount);
+    for (const [name, item, code, qty, unit, opening, instructions] of inputRows) {
       const stock = randomUUID(),
         product = randomUUID(),
         plan = randomUUID();
@@ -111,7 +116,7 @@ async function main() {
           {
             id: randomUUID(),
             productId: product,
-            description: item,
+            description: finished ? (refs.length ? "Tasselled dupatta" : "Embroidered kurta") : item,
             quantity: qty,
             unit,
             instructions: {
@@ -130,7 +135,7 @@ async function main() {
         saved.ok(),
         "Save order: " + (saved.ok() ? "" : (await saved.json()).error),
       );
-      refs.push({ name, item, stock, product, qty, unit, opening, plan });
+      refs.push({ name, item, stock, product, qty, unit, opening, plan, planned:order.items[0] });
     }
     const page = await context.newPage(),
       errors = [],
@@ -281,6 +286,12 @@ async function main() {
     }
     await button(page, "Receive").first().click();
     const receive = page.getByRole("dialog", { name: "Job Receive", exact: true });
+    if (finished) {
+      await require("./v3-production-output-locations.cjs").verify({context,base,db,group,branch,location,page,job:jobs.rows[0].workspace,refs,receive,capture});
+      assert.deepEqual(errors, []);
+      await fs.writeFile(path.join(output, "captures.json"), JSON.stringify(captures, null, 2));
+      return;
+    }
     const returned = planCount === 1 ? 1 : refs[0].qty;
     for (const [index, row] of refs.entries()) {
       await receive.getByRole("spinbutton", { name: row.item + " came back", exact: true }).fill(String(index ? row.qty : returned));

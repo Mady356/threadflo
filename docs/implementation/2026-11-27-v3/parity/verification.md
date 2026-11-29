@@ -296,3 +296,9 @@ The native worker payment, review, receipt and account frames require a ₹500 a
 The first signed-in attempt exposed that checkout kept the original tax-profile identities while the correction calculator expected full historical classifications. The correction read now restores the exact same-group, dated, append-only versions from the issued invoice. The existing calculator still checks the original tax snapshot before allowing a reduction. No original invoice or classification was rewritten. The test issued a new service classification after billing and confirmed that the original version still governed the adjustment.
 
 Compared the More correction, review, ADJ document and reopened invoice separately against the four approved frames. The screenshots show an actual ₹50 credit, its original service line and linked history. The eligibility check and alternative settlement controls remain available. Real PDF generation and unknown-document rejection passed.
+
+### Finished Production receipts across two locations
+
+Compared ten incremental fixture screens with their native references and added seven independently authenticated captures. The signed-in owner reviewed full and partial quantities, then recorded ten finished pieces at two destinations. Database verification confirmed every barcode, quantity and location and the completed job. The editor and recorded document still have the visual differences itemized in the registry.
+
+The separate retail and wholesale service-price correction browser regression also passed, including 34 state captures, eligibility and recovery cases, and narrow-screen checks.

@@ -19,7 +19,7 @@ const { amountCorrectionPreview } = require("tsx/cjs/api").require(
   __filename,
 );
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
-  out = "/private/tmp/threadflo-sales-v2-qa/amount-corrections";
+  out = process.env.SALES_CORRECTION_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/amount-corrections";
 const expect = pwExpect.configure({ timeout: 30000 });
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });

@@ -1,6 +1,6 @@
 "use client";
 import { LinkedReceiptRows, linkedReceiptOutputs, ReceiptDetails } from "./LinkedReceiptRows";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   materialRemaining,
@@ -727,6 +727,7 @@ export function IncrementalReceive({
         output.allocations.filter((a) => Number(a.quantity) > 0).length > 1,
     ),
   );
+  const groupByDestination = count === 1 && hasSplit && !sourceReview;
   const node =
     view === "review"
       ? count > 1
@@ -805,7 +806,7 @@ export function IncrementalReceive({
                 disabled={busy || Boolean(pending)}
                 onClick={backToReceipt}
               >
-                {sourceReview ? "Back" : "Back to receipt"}
+                {sourceReview || pieceEditor ? "Back" : "Back to receipt"}
               </Button>
             ))}
         </>
@@ -1113,26 +1114,25 @@ export function IncrementalReceive({
                 ) || [];
             return (
               <section key={job.id} className="receipt-review-group">
-                <h2>
-                  {count > 1
-                    ? job.reference + " · " + worker(job)
-                    : materialOnly
-                      ? withWorker
-                        ? "Returned pieces"
-                        : "Source items returned to stock"
+                {!groupByDestination && (
+                  <h2>
+                    {count > 1 ? job.reference + " · " + worker(job)
+                      : materialOnly ? (withWorker ? "Returned pieces" : "Source items returned to stock")
                       : "Finished items to stock"}
-                </h2>
-                {edit.outputs.flatMap((out) =>
-                  out.allocations
-                    .filter((a) => Number(a.quantity) > 0)
-                    .map((a, i) =>
-                      reviewRow(
-                        out.id + i,
-                        out.name + (out.stage === "wip" ? " · WIP" : ""),
-                        `${a.quantity} ${out.unit} · ${place(a.location)}`,
-                      ),
-                    ),
+                  </h2>
                 )}
+                {edit.outputs.map((out) => {
+                  const allocations = out.allocations.filter(a => Number(a.quantity) > 0);
+                  if (!allocations.length) return null;
+                  const name = out.name + (out.stage === "wip" ? " · WIP" : "");
+                  return (
+                    <Fragment key={out.id}>
+                      {groupByDestination && <h2>{name} · {out.quantity} {out.unit}</h2>}
+                      {allocations.map(a => reviewRow(a.location, groupByDestination ? place(a.location) : name,
+                        a.quantity + " " + out.unit + (groupByDestination ? "" : " · " + place(a.location))))}
+                    </Fragment>
+                  );
+                })}
                 {(materialOnly || count > 1) &&
                   materials.flatMap(({ input, line }) =>
                     line.allocations
@@ -1195,7 +1195,7 @@ export function IncrementalReceive({
                 {(materialOnly || count > 1) &&
                   reviewRow(
                     "remaining",
-                    "Still with worker",
+                    pieceEditor ? "Still with karigar" : "Still with worker",
                     remaining.length
                       ? grouped(
                           remaining.map((m) => ({
@@ -1235,12 +1235,12 @@ export function IncrementalReceive({
             );
           })}
 </ReceiptDetails>
-          {!sourceReview && <p className="production-caption">
+          {!sourceReview && (!groupByDestination || withWorker) && <p className="production-caption">
             {count > 1
               ? "Separate units and source records remain intact."
               : materialOnly
                 ? withWorker
-                  ? "No finished stock created. Only returned materials enter stock after confirmation."
+                  ? pieceEditor ? "No finished stock created. A new Job Issue may only use returned pieces after confirmation." : "No finished stock created. Only returned materials enter stock after confirmation."
                   : "No finished stock is created. All source pieces are returned."
                 : withWorker
                   ? `The remaining ${grouped(left)} stay with the karigar.`

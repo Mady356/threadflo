@@ -3168,13 +3168,21 @@
         {
           "file": "actual/2940-23256-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser-tests",
+          "suite": "production-incremental-browser",
           "route": "/production",
-          "observation": "Two finished outputs (6 and 4 pieces) and their destination allocations were reviewed before confirmation.",
-          "sha256": "72d102bd220df0a878e5b9680364e27fc73634125b56bf6ef69e7ced35546a48"
+          "observation": "Rendered finished output edit on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "7b1a33c0b8ccd8e1c1b4678d9dbac799de976e0568e160264dc7a575e735a64e"
+        },
+        {
+          "file": "actual/2940-23256-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue / v3-production-output-locations",
+          "route": "/production",
+          "observation": "Opened an authorized two-plan issue, entered six embroidered kurtas and four tasselled dupattas, and verified their identities and proposed allocations.",
+          "sha256": "1bc5f34d3d46fcf4a6a31b1ca283755878225e03aa16905bd42e7618ae6d4139"
         }
       ],
-      "discrepancy": "The additional Remove finished item actions and separate location controls push the materials section lower than in Figma.",
+      "discrepancy": "The editor shows matching output names, quantities and location. Editable controls, removal actions and the genuine two-plan source take more space.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -3204,13 +3212,21 @@
         {
           "file": "actual/2940-23405-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser-tests",
+          "suite": "production-incremental-browser",
           "route": "/production",
-          "observation": "Two finished outputs (3 and 2 pieces) retained the outstanding material with the original worker.",
-          "sha256": "7c0c092548a874b2c3c23a9347fa21437c5204586a767fcac1c0d674e007c9b9"
+          "observation": "Rendered partial output edit on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "2ab61a103b316b22b2b3ee6f6e4bdf2a929535eef7011544fd2ec62d6a4f7a9a"
+        },
+        {
+          "file": "actual/2940-23405-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue / v3-production-output-locations",
+          "route": "/production",
+          "observation": "Changed the same draft to three kurtas and two dupattas. Previewing the partial receipt kept the job active.",
+          "sha256": "805fba550a242d8ecf78c3ccbdad0190052a6fa1d973332ac96f044805533560"
         }
       ],
-      "discrepancy": "The extra removal controls and the location rows take more height than the partial editor in Figma.",
+      "discrepancy": "The editor shows the approved partial quantities. Extra per-output controls displace the lower material rows.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -3318,13 +3334,21 @@
         {
           "file": "actual/2941-25852-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser-tests",
+          "suite": "production-incremental-browser",
           "route": "/production",
-          "observation": "An operator allocated 6 finished garments between two locations (4 and 2) and 4 further garments to the original location.",
-          "sha256": "2e94af23aa5fe8c0786313fdf4fc8c2ac46a4ed0348effbd68e048753c767108"
+          "observation": "Rendered two locations edit on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "8f976e2698e3a180a0ddc99cfbd8d29c996908a1b50169fb2bb576281d6c87a7"
+        },
+        {
+          "file": "actual/2941-25852-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue / v3-production-output-locations",
+          "route": "/production",
+          "observation": "Assigned four embroidered kurtas to Main Godown and two to Showroom while preserving four dupattas at Main Godown.",
+          "sha256": "0e31e5e871f79282751f6f95e0a446e02bd8aafa81d8b50da24516688c3a5097"
         }
       ],
-      "discrepancy": "Allocation fields are functional. The app keeps location deletion and source identity controls visible. Its editor starts above the first output.",
+      "discrepancy": "All allocations match the reference. The editor adds a section heading, repeated add/remove controls and additional source context.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "BLOCKED",
@@ -3372,13 +3396,21 @@
         {
           "file": "actual/2940-23810-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser-tests",
+          "suite": "production-incremental-browser",
           "route": "/production",
-          "observation": "Complete review shows 10 finished pieces in two output rows and 6 and 4 used source pieces. Confirm records one receipt.",
-          "sha256": "f9e32bf3217f5fc41b7333442c51e98408317e4d5f2b4eb3346e7ea78260a5ca"
+          "observation": "Rendered finished output review on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "da6cc9c56e6093c20ec99d4d709fd8f6f4d986d229bb5ca05afa2a59ebfb866b"
+        },
+        {
+          "file": "actual/2940-23810-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue / v3-production-output-locations",
+          "route": "/production",
+          "observation": "Reviewed ten finished pieces and reconciled all ten source pieces without recording during preview.",
+          "sha256": "86c4c62ccdc31711751d65eb675d4fc8ecb3a7ad720740584944f5ea25bf973c"
         }
       ],
-      "discrepancy": "Finished output still uses the issued material names in this fixture. The expandable barcode details follow the two material rows.",
+      "discrepancy": "The native headings, values and action bar match. The app retains access to exact output barcodes and both source orders.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -3407,13 +3439,21 @@
         {
           "file": "actual/2940-23857-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser-tests",
+          "suite": "production-incremental-browser",
           "route": "/production",
-          "observation": "Partial review shows five finished pieces and five source pieces remaining, grouped by their original items.",
-          "sha256": "5a09cd61d459e8c4126cbf1c95b636099171bc4bfce654fb37a96d8584a61303"
+          "observation": "Rendered partial output review on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "36d50f678154fb0b3b301f1c7a32e5364e642d829d75882d1fc9a3691a17dfb8"
+        },
+        {
+          "file": "actual/2940-23857-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue / v3-production-output-locations",
+          "route": "/production",
+          "observation": "Reviewed five finished pieces, with three cotton kurtas and two red dupattas still in worker custody.",
+          "sha256": "1bd0b7fd1fdff97aa5129d7ea5e6db118a56645684bf0f5d1ba565f6bfb4b069"
         }
       ],
-      "discrepancy": "The working barcode disclosure adds a row below the materials. The reference shows the shorter summary.",
+      "discrepancy": "The partial balance, material rows and footer match the reference. An exact-barcode disclosure precedes the guidance.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -3486,10 +3526,10 @@
         {
           "file": "actual/2940-23951-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser-tests",
+          "suite": "production-incremental-browser",
           "route": "/production",
-          "observation": "Independent worker sections show each job’s finished goods, material movements and receiving location.",
-          "sha256": "1acfb0e786158c055f8b25f2fdb00e533149a7dfc4990fe7b74723d901242d57"
+          "observation": "Rendered multiple issues review on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "a241c4aa34d23511b84c5cfe9cf0d6791dddc7b6f80164c1bbfb00d0465cc5bf"
         }
       ],
       "discrepancy": "The working editor’s multi-job fixture includes additional returned materials and outstanding pieces. Barcode disclosures change the density.",
@@ -3521,13 +3561,21 @@
         {
           "file": "actual/2941-26762-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser-tests",
+          "suite": "production-incremental-browser",
           "route": "/production",
-          "observation": "Reviewed the actual 4/2 destination split, second output and both input consumptions before confirming.",
-          "sha256": "75128cf1b33e0fd5c818bf8e03b5a45d1a96f9c1384df85ff0c30137ef85ca6d"
+          "observation": "Rendered two locations review on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "99024f6d6c4cf142526a5ca9731dbedb1335a451d5448aebfe256f43076768c7"
+        },
+        {
+          "file": "actual/2941-26762-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue / v3-production-output-locations",
+          "route": "/production",
+          "observation": "Reviewed both finished output groups and all three allocations, then confirmed the receipt once.",
+          "sha256": "18e376c1bce89a448fd2acf7955c9191a8a41fc3c6da2798aec7b43f6da52c3e"
         }
       ],
-      "discrepancy": "The comparison shows flat destination rows rather than each finished item heading over its destinations. The second operational location is Retail Godown, and exact barcode details remain available.",
+      "discrepancy": "Both named group headings and destination rows match. The exact-barcode disclosure and real source identifier differ.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "BLOCKED",
@@ -3591,10 +3639,10 @@
         {
           "file": "actual/2940-24161-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "v3-job-receipt",
+          "suite": "production-incremental-browser",
           "route": "/production",
-          "observation": "A checked, planned finished output is shown with the original issue and return quantities. The browser verified the original order item association. This fixture and the approved board have different item names and quantities.",
-          "sha256": "2d5e14e9cb9740f9fbcd483823b3c3832491e8dad5e5fb7cd32ed88e63fff479"
+          "observation": "Rendered finished output recorded on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "83be5ae8d675c3ffe2c96d179f53f4ea4ae9cf8a1623f8873f411b0ec46bd443"
         },
         {
           "file": "actual/2940-24161-connected.png",
@@ -3624,6 +3672,14 @@
           "route": "/production",
           "observation": "The partial receipt retained the original issue and two-customer plan. Four metres were still with the worker. Source-linked finished identities were verified in PostgreSQL. The canonical example uses other materials and piece counts.",
           "sha256": "d41d602efe88476338b684a012e81af3afd5b9de37ab699fd2e88cc6dfe23241"
+        },
+        {
+          "file": "actual/2940-24225-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "route": "/production",
+          "sha256": "62612975a04266b45dea92bdce9537159f34d13136ed24ea1b950e7ab0475d71",
+          "suite": "production-incremental-browser",
+          "observation": "Rendered partial output recorded on the original incremental receipt fixture, with separate planned output and issued material descriptions."
         }
       ],
       "discrepancy": "The partial receipt retained the original issue and two-customer plan. Four metres were still with the worker. Source-linked finished identities were verified in PostgreSQL. The canonical example uses other materials and piece counts."
@@ -3691,13 +3747,21 @@
         {
           "file": "actual/2941-26816-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser-tests",
+          "suite": "production-incremental-browser",
           "route": "/production",
-          "observation": "Confirmed the split receipt; both destination IDs and their quantities were present in the posted command.",
-          "sha256": "6203d9207a6ba24af9be10527ea1c2ea93c5dabc5711e70597094c6c75159714"
+          "observation": "Rendered two locations recorded on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "02825022a29fa4b25eb2c8a7c9cefc068744480ab2b1633c91f28650b992c02e"
+        },
+        {
+          "file": "actual/2941-26816-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue / v3-production-output-locations",
+          "route": "/production",
+          "observation": "Reopened the recorded receipt, checked its three allocations, ten distinct persisted barcodes, completed job and zero source balances.",
+          "sha256": "9d3e2ecf0c2896fe50da66c1a3604344a73c43b80f05f4e25fc27e02566e7c21"
         }
       ],
-      "discrepancy": "The recorded result uses operational output names and includes its source record and identity controls. A signed-in split-destination posting is still outstanding.",
+      "discrepancy": "The allocations match. The app lists used sources individually, renders the status differently, and includes direct links to both production orders.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "BLOCKED",

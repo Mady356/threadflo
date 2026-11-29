@@ -15,6 +15,7 @@ const out =
   "/private/tmp/threadflo-production-figma.CWZuTQ/.threadflo-local/browser";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
+const locations = fixture.locations.map((location, i) => i === 1 ? { ...location, name: "Showroom" } : location);
 const jobs = structuredClone(fixture.jobs);
 jobs.forEach((job, index) => {
   job.receiptWorkflowVersion = 2;
@@ -32,9 +33,9 @@ jobs.forEach((job, index) => {
     if (!index && !i) input.name = "Cotton kurta";
     input.orderItemId = fixture.id(300 + index * 10 + i);
   });
-  job.orderGroups[0].snapshot.items = job.inputs.map((input) => ({
+  job.orderGroups[0].snapshot.items = job.inputs.map((input, i) => ({
     id: input.orderItemId,
-    description: input.name,
+    description: index ? input.name : ["Embroidered kurta", "Tasselled dupatta"][i] || input.name,
     quantity: input.quantity,
     unit: input.unit,
     instructions: {
@@ -82,7 +83,7 @@ jobs.forEach((job, index) => {
               JSON.stringify(store),
             );
         },
-        { store: fixture.initialStore },
+        { store: { ...fixture.initialStore, locations } },
       );
       const page = await context.newPage();
       page.setDefaultTimeout(30000);
@@ -96,19 +97,20 @@ jobs.forEach((job, index) => {
             user: { id: "u-owner", role: "owner" },
             business: fixture.initialStore.businessGroup,
             entities: fixture.initialStore.companyEntities,
-            locations: fixture.locations,
+            locations,
             activeEntityId: fixture.entity,
           },
         }),
       );
       await page.route("**/api/production/home?**", (route) =>
-        route.fulfill({ json: { ...fixture.production, jobs } }),
+        route.fulfill({ json: { ...fixture.production, locations, jobs } }),
       );
       await page.route("**/api/production/jobs/**", (route) => {
         const id = new URL(route.request().url()).pathname.split("/").at(-1);
         return route.fulfill({
           json: {
             ...fixture.production,
+            locations,
             jobs,
             job: jobs.find((job) => job.id === id),
           },
@@ -351,7 +353,8 @@ jobs.forEach((job, index) => {
       await picker.getByLabel("Original planned item").selectOption(job.orderGroups[0].id + ":" + source.orderItemId);
       await picker.locator(".pr-output-variant-picker .retail-row").nth(inputIndex).click();
       await picker.getByRole("button", { name: "Add finished item", exact: true }).click();
-      await section.getByLabel(source.name + " received quantity", {exact:true}).fill(String(quantity));
+      const planned = job.orderGroups[0].snapshot.items.find(item => item.id === source.orderItemId);
+      await section.getByLabel(planned.description + " received quantity", {exact:true}).fill(String(quantity));
     }
     for (const partial of [false, true]) await scenario(
       partial ? "partial-output" : "finished-output",
@@ -394,7 +397,7 @@ jobs.forEach((job, index) => {
       await page.getByRole("button",{name:"Receive",exact:true}).first().click();
       await addOutput(page,0,0,6);
       await addOutput(page,0,1,4);
-      const output = page.locator(".production-receive-card").filter({has:page.getByLabel("Cotton kurta received quantity")});
+      const output = page.locator(".production-receive-card").filter({has:page.getByLabel("Embroidered kurta received quantity")});
       await output.getByRole("button",{name:"Add location",exact:true}).click();
       await output.getByLabel("Received at location 1",{exact:true}).fill("4");
       await output.getByLabel("Received at location 2",{exact:true}).fill("2");
@@ -402,6 +405,10 @@ jobs.forEach((job, index) => {
       await page.getByLabel("Red dupatta used",{exact:true}).fill("4");
       await screenshot("edit");
       await page.getByRole("button",{name:"Review Job Receive",exact:true}).click();
+      const review = page.getByRole("dialog", { name: "Review Job Receive" });
+      await expect(review.getByRole("heading", {name: "Embroidered kurta · 6 pcs"})).toBeVisible();
+      await expect(review.getByRole("heading", {name: "Tasselled dupatta · 4 pcs"})).toBeVisible();
+      await expect(review.locator(".tf-review-value").filter({hasText: locations[1].name})).toHaveText(locations[1].name + "2 pcs");
       await screenshot("review");
       await page.getByRole("button",{name:"Confirm Job Receive",exact:true}).click();
       await expect(page.getByRole("heading",{name:"Job receipt",exact:true})).toBeVisible();
