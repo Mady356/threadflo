@@ -16,8 +16,8 @@ const out =
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
 const locations = fixture.locations.map((location, i) => i === 1 ? { ...location, name: "Showroom" } : location);
-const jobs = structuredClone(fixture.jobs);
-jobs.forEach((job, index) => {
+const defaultJobs = structuredClone(fixture.jobs);
+defaultJobs.forEach((job, index) => {
   job.receiptWorkflowVersion = 2;
   job.receiptReconciliation = "incremental";
   job.name = index ? "Cotton lining" : "Festive embroidery";
@@ -53,7 +53,7 @@ jobs.forEach((job, index) => {
   });
   const report = [];
   try {
-    async function scenario(name, run, { unknown = false } = {}) {
+    async function scenario(name, run, { unknown = false, jobs = defaultJobs } = {}) {
       const context = await browser.newContext({
         viewport: { width: 390, height: 844 },
         reducedMotion: "reduce",
@@ -211,7 +211,10 @@ jobs.forEach((job, index) => {
           element.scrollTop = 0;
           document.activeElement?.blur();
         });
-        await page.screenshot({ path: `${out}/${name}-${label}.png` });
+        const file = `${out}/${name}-${label}.png`;
+        await page.screenshot({path:file});
+        const {pathname, search} = new URL(page.url());
+        writeFileSync(file + ".json", JSON.stringify({route:pathname + search}));
       };
       await run({ page, requests, screenshot });
       assert.deepEqual(errors, [], "No browser render exceptions");
@@ -231,6 +234,7 @@ jobs.forEach((job, index) => {
       });
       await context.close();
     }
+    const jobs = defaultJobs;
     await scenario(
       "material-only",
       async ({ page, requests, screenshot }) => {
@@ -404,8 +408,16 @@ jobs.forEach((job, index) => {
       await output.getByRole("button",{name:"Add location",exact:true}).click();
       await output.getByLabel("Received at location 1",{exact:true}).fill("4");
       await output.getByLabel("Received at location 2",{exact:true}).fill("2");
-      await page.getByLabel("Cotton kurta used",{exact:true}).fill("6");
-      await page.getByLabel("Red dupatta used",{exact:true}).fill("4");
+      for (const [name, qty] of [["Cotton kurta", "6"], ["Red dupatta", "4"]]) {
+        const summary = page.locator("summary").filter({hasText:name + " · "});
+        await summary.click();
+        await page.getByLabel(name + " used",{exact:true}).fill(qty);
+        await summary.click();
+        await expect(summary).toContainText(qty + " used");
+      }
+      const width = await output.getByLabel("Embroidered kurta received quantity").evaluate(input =>
+        input.closest("label").getBoundingClientRect().width / input.closest("article").getBoundingClientRect().width);
+      assert.ok(width > 0.9, "The split-location received quantity spans the output row");
       await screenshot("edit");
       await page.getByRole("button",{name:"Review Job Receive",exact:true}).click();
       const review = page.getByRole("dialog", { name: "Review Job Receive" });
@@ -419,20 +431,78 @@ jobs.forEach((job, index) => {
         [[fixture.locations[0].id,4],[fixture.locations[1].id,2]]);
       await screenshot("recorded");
     });
+    // Two affected physical pieces share a product and order item but retain distinct stock IDs.
+    const declinedJob = structuredClone(defaultJobs[0]);
+    const originalInput = declinedJob.inputs[0];
+    declinedJob.inputs = [0, 1, 2].map(index => ({
+      ...originalInput, id: fixture.id(810 + index), stockId: fixture.id(820 + index),
+      quantity: index === 2 ? 8 : 1,
+    }));
+    const changeId = fixture.id(830);
+    const orderId = declinedJob.orderGroups[0].orderId;
+    const pieces = declinedJob.inputs.slice(0, 2).map((input, index) => ({
+      stockId: input.stockId, itemId: input.orderItemId, barcode: `CK-00018${4 + index}`,
+      code: input.code, changeBlocked: "return_required",
+    }));
+    await scenario("declined-pieces", async ({page, requests, screenshot}) => {
+      await page.route("**/api/production/orders/amendments?**", route => route.fulfill({json:{
+        version: 1, order: {id: orderId, entity: fixture.entity},
+        issues: [{id: declinedJob.id, status:"active", pieces}],
+        requests: [{id: changeId, jobId:declinedJob.id, orderId, pieces, response:{accepted:false}}],
+      }}));
+      await page.goto(base + "/production/job-receive?" + new URLSearchParams({
+        entity:fixture.entity, job:declinedJob.id, order:orderId, change:changeId,
+      }));
+      const editor = page.getByRole("dialog", {name:"Job Receive",exact:true});
+      await expect(editor.locator(".declined-piece")).toHaveCount(2);
+      for (const piece of pieces) await editor.getByRole("button", {name:new RegExp(piece.barcode)}).click();
+      await expect(editor.getByRole("button",{pressed:true})).toHaveCount(2);
+      await screenshot("edit");
+      await editor.getByRole("button",{name:"Review Job Receive",exact:true}).click();
+      const review = page.getByRole("dialog",{name:"Review Job Receive",exact:true});
+      for (const piece of pieces) await expect(review.getByText(piece.barcode,{exact:true})).toBeVisible();
+      await screenshot("review");
+      assert.equal(requests.length,0);
+      await review.getByRole("button",{name:"Confirm Job Receive",exact:true}).click();
+      const saved = page.getByRole("dialog",{name:"Job receipt",exact:true});
+      for (const piece of pieces) await expect(saved.getByText(piece.barcode,{exact:true})).toBeVisible();
+      await expect(saved.getByText("8 pcs",{exact:true})).toBeVisible();
+      await screenshot("recorded");
+      assert.equal(requests.length,1);
+      const payload=requests[0].commands[0].payload;
+      assert.deepEqual(payload.outputs,[]);
+      assert.deepEqual(payload.materials.filter(row=>row.unused>0).map(row=>row.inputId),declinedJob.inputs.slice(0,2).map(row=>row.id));
+    }, {jobs:[declinedJob]});
     await scenario(
       "multiple-issues",
       async ({ page, requests, screenshot }) => {
         await page
           .getByRole("button", { name: "Job Receive", exact: true })
           .click();
-        await page.getByRole("checkbox").nth(0).click();
-        await page.getByRole("checkbox").nth(1).click();
+        const choices = page.getByRole("checkbox");
+        for (const [count, node] of [[0,"2940-23104"], [1,"2941-27073"], [2,"2940-23180"]]) {
+          if (count) await choices.nth(count - 1).click();
+          const action = page.getByRole("button",{name:`Continue with ${count} ${count === 1 ? "issue" : "issues"}`,exact:true});
+          if (count) await expect(action).toBeEnabled();
+          else await expect(action).toBeDisabled();
+          await expect(page.getByRole("checkbox",{checked:true})).toHaveCount(count);
+          await page.evaluate(async () => {
+            await document.fonts.ready;
+            await Promise.all([...document.images].map(img => img.decode().catch(() => {})));
+          });
+          await page.screenshot({path:`${out}/${node}.png`});
+          const {pathname, search} = new URL(page.url());
+          writeFileSync(`${out}/${node}.png.json`, JSON.stringify({route:pathname + search}));
+        }
         await page
           .getByRole("button", {
             name: "Continue with 2 issues",
             exact: true,
           })
           .click();
+        const sourceSections = page.locator(".production-receive-section details").filter({has:page.locator("summary", {hasText:"Source materials used"})});
+        await expect(sourceSections).toHaveCount(2);
+        for (const section of await sourceSections.all()) await section.locator("summary").click();
         await page
           .getByRole("spinbutton", {
             name: "Cotton kurta came back",
@@ -449,6 +519,9 @@ jobs.forEach((job, index) => {
         await page.getByLabel("Cotton kurta used", {exact:true}).fill("4");
         await addOutput(page, 1, 0, 3);
         await page.getByLabel("Cotton lining used", {exact:true}).fill("17");
+        for (const section of await sourceSections.all()) await section.locator("summary").click();
+        await expect(sourceSections.first().locator("summary")).toContainText("4 pcs");
+        await expect(sourceSections.nth(1).locator("summary")).toContainText("17 m");
         await screenshot("edit");
         await page
           .getByRole("button", { name: "Review Job Receive", exact: true })

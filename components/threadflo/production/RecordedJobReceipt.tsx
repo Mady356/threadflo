@@ -6,6 +6,7 @@ import {
   ReceiptDetails,
 } from "./LinkedReceiptRows";
 import { useState } from "react";
+import type { AmendmentPiece } from "@/lib/production/amendments";
 import "./production-issue.css";
 import { ShareSheet } from "@/components/share/ShareSheet";
 import { productionReceiptShareAdapter } from "@/lib/share/adapters/production";
@@ -70,11 +71,13 @@ function ReceiptLink({
 export function RecordedJobReceipt({
   records,
   commands,
+  declinedPieces,
   data,
   onDone,
 }: {
   records: Receipt[];
   commands: Command[];
+  declinedPieces?: AmendmentPiece[];
   data: ProductionData;
   onDone: () => void;
 }) {
@@ -92,7 +95,11 @@ export function RecordedJobReceipt({
     const materials: Material[] = payload?.materials || [];
     const quantities = materials.flatMap((row) => {
       const input = job.inputs.find((item) => item.id === row.inputId);
-      return input ? [{ ...row, input }] : [];
+      if (!input) return [];
+      const returnedPiece = row.unused === 1 && input.quantity === 1
+        ? declinedPieces?.find(piece => piece.stockId === input.stockId && piece.itemId === input.orderItemId)
+        : undefined;
+      return [{ ...row, input, returnedPiece }];
     });
     const remaining = job.inputs
       .map((input) => ({
@@ -133,6 +140,9 @@ export function RecordedJobReceipt({
           commands.find((command) => command.id === first.job.id),
         )
       : [];
+  const identifiedReturn = !multiple && materialOnly && partial &&
+    primary.quantities.some(row => row.returnedPiece) &&
+    primary.quantities.every(row => !row.unused || Boolean(row.returnedPiece));
   const finished = grouped(primary.outputs);
   // Aggregate only the retained command for this receipt. Mixed-unit or work-in-progress
   // receipts keep their individual material records and original units.
@@ -150,7 +160,7 @@ export function RecordedJobReceipt({
   const used = primary.quantities.reduce((sum, row) => sum + row.used, 0);
   const returned = primary.quantities.reduce((sum, row) => sum + row.unused, 0);
   const status = multiple
-    ? "Linked issue receipts recorded"
+    ? `${records.length} linked issue receipts recorded`
     : materialOnly
       ? partial
         ? "Partial material return · job active"
@@ -330,7 +340,7 @@ export function RecordedJobReceipt({
                   )}
                   {!summarize &&
                     quantities.flatMap(
-                      ({ input, used, unused, allocations }) => [
+                      ({ input, used, unused, allocations, returnedPiece }) => [
                         used > 0 && (
                           <div key={input.id + ":used"}>
                             <dt>{input.name} used</dt>
@@ -347,9 +357,9 @@ export function RecordedJobReceipt({
                             .filter((row) => row.quantity > 0)
                             .map((row, index) => (
                               <div key={input.id + ":back:" + index}>
-                                <dt>{input.name} returned</dt>
+                                <dt>{returnedPiece?.barcode || input.name + " returned"}</dt>
                                 <dd>
-                                  {row.quantity} {input.unit} ·{" "}
+                                  {row.quantity} {returnedPiece ? "pc" : input.unit} ·{" "}
                                   {place(row.location)}
                                 </dd>
                               </div>
@@ -398,6 +408,8 @@ export function RecordedJobReceipt({
             );
           },
         )}
+        {identifiedReturn && <p className="production-caption">Returned pieces are back at the receiving location. A new linked Job Issue can use those pieces.</p>}
+        <ReceiptDetails collapsed={multiple || identifiedReturn} summary="Original records">
         {(!summarize || primary.split || partial) &&
           records.map(({ job }) => (
             <ReceiptLink
@@ -442,6 +454,7 @@ export function RecordedJobReceipt({
               href={`/production?section=orders&order=${group.orderId}&entity=${first.job.entity}`}
             />
           ))}
+        </ReceiptDetails>
         </ReceiptDetails>
         {summarize && (
           <details className="production-receipt-detail">

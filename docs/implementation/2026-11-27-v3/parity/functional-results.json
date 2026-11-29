@@ -2016,5 +2016,11 @@
     "result": "PASS",
     "scope": "Signed-in local Supabase for one and two distinct Production Orders, followed by the issue-selection and handover fixture regression.",
     "detail": "Saved a named worker draft without stock or an order, reopened it and verified that confirmation remained disabled. Issued real original allocations, checked private reference bytes and slip membership, then reconciled stock after the material-only return. The fixture also verified multiple plans, quantities, immutable instructions, a single handover and Back."
+  },
+  {
+    "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+    "result": "PASS",
+    "scope": "Authenticated issue lifecycle against isolated Supabase, plus seven sequential fixture scenarios including a lost acknowledgement, two returned source barcodes and different material units.",
+    "detail": "The signed-in split receipt persisted ten unique output barcodes and their correct destination quantities. The browser returned two selected original source pieces without creating finished items, checked five units left on a partial output and independently reconciled each issue in a two-issue receipt. A lost acknowledgement reused the original command after reload."
   }
 ]

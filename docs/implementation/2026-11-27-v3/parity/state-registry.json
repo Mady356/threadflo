@@ -4,8 +4,8 @@
       "PASS": 113
     },
     "Production": {
-      "PASS": 40,
-      "PARTIAL": 31
+      "PASS": 60,
+      "PARTIAL": 11
     },
     "Sales": {
       "PASS": 64,
@@ -4691,11 +4691,25 @@
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23104",
       "state": "09 · Select Job Issues",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-23104.png",
       "referenceSha256": "25f52c88347410b40c24f29c3245ea7ee0d519739ff4c7f5dd628a0c40652b5c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23104",
       "actual": [
+        {
+          "file": "actual/2940-23104-receive-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?entity=75000000-0000-4000-8000-000000000001",
+          "observation": "No issues selected. The inline list, empty circles, Cancel and disabled zero-issue action match the selection state.",
+          "sha256": "24f3d09cbfba4e82d7eccefacf7951e1d5f9020a948405713dea7de1ab7abb60"
+        }
+      ],
+      "checkpointReview": "Job records and selection counts now use flat rows with working source and receive actions. The local records, status presentation and bottom action differ from the illustrated examples.",
+      "visualReview": "No issues selected. The inline list, empty circles, Cancel and disabled zero-issue action match the selection state.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-23104-auth.png",
           "source": "Authenticated local Supabase",
@@ -4721,21 +4735,33 @@
           "sha256": "3be1b87b71b002272bcad978e47875f1ce57820e4b1ed9263c46e16894a3d7ce"
         }
       ],
-      "checkpointReview": "Job records and selection counts now use flat rows with working source and receive actions. The local records, status presentation and bottom action differ from the illustrated examples.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "No issues selected. The inline list, empty circles, Cancel and disabled zero-issue action match the selection state.",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts"
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2941:27073",
       "state": "63 · Select one Job Issue",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-27073.png",
       "referenceSha256": "524d09f0b7123b0b174f54931909faed92fdcc733a83d9c50aca5e72da909e09",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-27073",
       "actual": [
+        {
+          "file": "actual/2941-27073-receive-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?entity=75000000-0000-4000-8000-000000000001",
+          "observation": "One checked issue enables Continue with 1 issue. Selecting a row has no stock or receipt effect.",
+          "sha256": "a428a461a9e64636635b614aa6de60356c6cad6854f861aa101040db2b635406"
+        }
+      ],
+      "checkpointReview": "Job records and selection counts now use flat rows with working source and receive actions. The local records, status presentation and bottom action differ from the illustrated examples.",
+      "visualReview": "One checked issue enables Continue with 1 issue. Selecting a row has no stock or receipt effect.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-27073-auth.png",
           "source": "Authenticated local Supabase",
@@ -4761,21 +4787,33 @@
           "sha256": "eb6a0c7b7f068db8ea22421ef80a4b80ebb03ecbf7b5b26d1c21d1a042c944a1"
         }
       ],
-      "checkpointReview": "Job records and selection counts now use flat rows with working source and receive actions. The local records, status presentation and bottom action differ from the illustrated examples.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "One checked issue enables Continue with 1 issue. Selecting a row has no stock or receipt effect.",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts"
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23180",
       "state": "10 · Select two Job Issues",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-23180.png",
       "referenceSha256": "ef619243fdfbd4406c2d695c554fc34f401ffd3f0fa8a5f20686dea13d8d9baf",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23180",
       "actual": [
+        {
+          "file": "actual/2940-23180-receive-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?entity=75000000-0000-4000-8000-000000000001",
+          "observation": "Two checked issues enable the two-issue action. The fixture produced two original issue commands only after confirmation.",
+          "sha256": "32151288a47a0efcbd28153ca44096603d1a8d7bf1dffd3ce4ff158270b5cab0"
+        }
+      ],
+      "checkpointReview": "Job records and selection counts now use flat rows with working source and receive actions. The local records, status presentation and bottom action differ from the illustrated examples.",
+      "visualReview": "Two checked issues enable the two-issue action. The fixture produced two original issue commands only after confirmation.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-23180-auth.png",
           "source": "Authenticated local Supabase",
@@ -4793,36 +4831,26 @@
           "sha256": "cace45dab65c490149c367d3db65ef402e1359949072b7ca2bcd46b44bcd84b6"
         }
       ],
-      "checkpointReview": "Job records and selection counts now use flat rows with working source and receive actions. The local records, status presentation and bottom action differ from the illustrated examples.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Two checked issues enable the two-issue action. The fixture produced two original issue commands only after confirmation.",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts"
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23256",
       "state": "11 · Job Receive · full",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-23256.png",
       "referenceSha256": "ff15388789548afa98575940f08e7ed24a1bb33effb48d78e7cfb0d049ca6f86",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23256",
       "actual": [
         {
-          "file": "actual/2940-23256-v3-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser",
-          "route": "/production",
-          "observation": "Rendered finished output edit on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
-          "sha256": "7b1a33c0b8ccd8e1c1b4678d9dbac799de976e0568e160264dc7a575e735a64e"
-        },
-        {
-          "file": "actual/2940-23256-v3-auth.png",
+          "file": "actual/2940-23256-receive-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-job-issue / v3-production-output-locations",
-          "route": "/production",
-          "observation": "Opened an authorized two-plan issue, entered six embroidered kurtas and four tasselled dupattas, and verified their identities and proposed allocations.",
-          "sha256": "1bc5f34d3d46fcf4a6a31b1ca283755878225e03aa16905bd42e7618ae6d4139"
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?job=69868ac7-4e27-49af-8ff6-1b60fadaf790&entity=a9a9554f-6a6e-42c1-bb9c-1cc9ad3d64e1",
+          "observation": "Both plan outputs retain their expected and editable received quantities, per-location fields and access to the original materials. The full preview made zero stock changes.",
+          "sha256": "458380b417566fe704eaf5e8c6cda98867c23fed7c369b76c46a07c0b13871a5"
         }
       ],
       "baselineEvidence": {
@@ -4841,37 +4869,47 @@
         ]
       },
       "checkpointReview": "The editor shows matching output names, quantities and location. Editable controls, removal actions and the genuine two-plan source take more space.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Both plan outputs retain their expected and editable received quantities, per-location fields and access to the original materials. The full preview made zero stock changes.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Production two-plan issue and receipt",
-      "functionalReview": "Opened an authorized two-plan issue, entered six embroidered kurtas and four tasselled dupattas, and verified their identities and proposed allocations."
+      "test": "Incremental job receiving, source-piece identity and split-location receipts",
+      "functionalReview": "Both plan outputs retain their expected and editable received quantities, per-location fields and access to the original materials. The full preview made zero stock changes.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2940-23256-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser",
+          "route": "/production",
+          "observation": "Rendered finished output edit on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "7b1a33c0b8ccd8e1c1b4678d9dbac799de976e0568e160264dc7a575e735a64e"
+        },
+        {
+          "file": "actual/2940-23256-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue / v3-production-output-locations",
+          "route": "/production",
+          "observation": "Opened an authorized two-plan issue, entered six embroidered kurtas and four tasselled dupattas, and verified their identities and proposed allocations.",
+          "sha256": "1bc5f34d3d46fcf4a6a31b1ca283755878225e03aa16905bd42e7618ae6d4139"
+        }
+      ]
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23405",
       "state": "12 · Job Receive · partial",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-23405.png",
       "referenceSha256": "0c34718d2605fbffc457cb5e1f8e95f435b6ede8ee508b61de586a6002227c83",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23405",
       "actual": [
         {
-          "file": "actual/2940-23405-v3-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser",
-          "route": "/production",
-          "observation": "Rendered partial output edit on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
-          "sha256": "2ab61a103b316b22b2b3ee6f6e4bdf2a929535eef7011544fd2ec62d6a4f7a9a"
-        },
-        {
-          "file": "actual/2940-23405-v3-auth.png",
+          "file": "actual/2940-23405-receive-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-job-issue / v3-production-output-locations",
-          "route": "/production",
-          "observation": "Changed the same draft to three kurtas and two dupattas. Previewing the partial receipt kept the job active.",
-          "sha256": "805fba550a242d8ecf78c3ccbdad0190052a6fa1d973332ac96f044805533560"
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?job=69868ac7-4e27-49af-8ff6-1b60fadaf790&entity=a9a9554f-6a6e-42c1-bb9c-1cc9ad3d64e1",
+          "observation": "The same editor retains partial quantities for both garments, original plan references, editable location allocations and the review and draft actions.",
+          "sha256": "018cac3d3af84411bdef14f7ffe59df98a66eb577f3d9e3300ec25096547cdba"
         }
       ],
       "baselineEvidence": {
@@ -4890,37 +4928,47 @@
         ]
       },
       "checkpointReview": "The editor shows the approved partial quantities. Extra per-output controls displace the lower material rows.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The same editor retains partial quantities for both garments, original plan references, editable location allocations and the review and draft actions.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Production two-plan issue and receipt",
-      "functionalReview": "Changed the same draft to three kurtas and two dupattas. Previewing the partial receipt kept the job active."
+      "test": "Incremental job receiving, source-piece identity and split-location receipts",
+      "functionalReview": "The same editor retains partial quantities for both garments, original plan references, editable location allocations and the review and draft actions.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2940-23405-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser",
+          "route": "/production",
+          "observation": "Rendered partial output edit on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "2ab61a103b316b22b2b3ee6f6e4bdf2a929535eef7011544fd2ec62d6a4f7a9a"
+        },
+        {
+          "file": "actual/2940-23405-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue / v3-production-output-locations",
+          "route": "/production",
+          "observation": "Changed the same draft to three kurtas and two dupattas. Previewing the partial receipt kept the job active.",
+          "sha256": "805fba550a242d8ecf78c3ccbdad0190052a6fa1d973332ac96f044805533560"
+        }
+      ]
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23545",
       "state": "13 · Job Receive · materials only",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-23545.png",
       "referenceSha256": "6108021fd1edf404efaf9a10da2b6a2ced71bbdf2ee06f2ca6edc53c70cb4dae",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23545",
       "actual": [
         {
-          "file": "actual/2940-23545-v3-fixture.png",
+          "file": "actual/2940-23545-receive-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser-tests",
-          "route": "/production",
-          "observation": "All 10 issued pieces were returned unused across two input lines without creating a finished item.",
-          "sha256": "00c1919818dc0da1cc03e1cc261b3c32d12378f7fa5fc6c7aa8f02227fb1d984"
-        },
-        {
-          "file": "actual/2940-23545-v3-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-job-issue",
-          "route": "/production",
-          "observation": "Edited two planned materials on a real issued job. Both were returned to stock at their source location.",
-          "sha256": "13f3fd79d461870354a17c2b90c886f62b10770f85e35037c87fbc604730b569"
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?job=75000000-0000-4000-8000-000000000050&entity=75000000-0000-4000-8000-000000000001",
+          "observation": "The material-only form shows no finished output, both issued materials, used and returned quantities, outstanding stock, return locations and the Review/Save dock.",
+          "sha256": "efdb16fb436e59d3bfbca247e984d57c88c10dddca9e9f12896a5bdb85fa1e0a"
         }
       ],
       "baselineEvidence": {
@@ -4938,27 +4986,47 @@
         ]
       },
       "checkpointReview": "The form preserves editable return-location splits. Its add-location controls extend the material rows below the board positions.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The material-only form shows no finished output, both issued materials, used and returned quantities, outstanding stock, return locations and the Review/Save dock.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2940-23545-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser-tests",
+          "route": "/production",
+          "observation": "All 10 issued pieces were returned unused across two input lines without creating a finished item.",
+          "sha256": "00c1919818dc0da1cc03e1cc261b3c32d12378f7fa5fc6c7aa8f02227fb1d984"
+        },
+        {
+          "file": "actual/2940-23545-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-job-issue",
+          "route": "/production",
+          "observation": "Edited two planned materials on a real issued job. Both were returned to stock at their source location.",
+          "sha256": "13f3fd79d461870354a17c2b90c886f62b10770f85e35037c87fbc604730b569"
+        }
+      ],
+      "functionalReview": "The material-only form shows no finished output, both issued materials, used and returned quantities, outstanding stock, return locations and the Review/Save dock.",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts"
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23652",
       "state": "14 · Job Receive · two issues",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-23652.png",
       "referenceSha256": "6412704d97658f4c311b49b71aedf0822e195a5ea01e9cfbc3e52e61b626ce26",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23652",
       "actual": [
         {
-          "file": "actual/2940-23652-v3-fixture.png",
+          "file": "actual/2940-23652-receive-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser-tests",
-          "route": "/production",
-          "observation": "Two jobs with distinct workers and units were selected, with finished output, input consumption and returned materials tracked per job.",
-          "sha256": "f92a6dcb5cd622328196c431ab4bff6020559a6819ba7d9d89f393b6cee988b9"
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?entity=75000000-0000-4000-8000-000000000001",
+          "observation": "Two issue sections keep their separate finished items and source allocations. The per-issue summary reopens its original material fields. The browser changed, checked and collapsed both summaries.",
+          "sha256": "12c096f7326de951aa904ad4236b69789fe6a639fffca6f23cb67594fd75e706"
         }
       ],
       "baselineEvidence": {
@@ -4976,20 +5044,54 @@
         ]
       },
       "checkpointReview": "Each job retains its full reconciliation controls. The first job takes more height than the compact multi-issue editor in Figma.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "Two issue sections keep their separate finished items and source allocations. The per-issue summary reopens its original material fields. The browser changed, checked and collapsed both summaries.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2940-23652-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser-tests",
+          "route": "/production",
+          "observation": "Two jobs with distinct workers and units were selected, with finished output, input consumption and returned materials tracked per job.",
+          "sha256": "f92a6dcb5cd622328196c431ab4bff6020559a6819ba7d9d89f393b6cee988b9"
+        }
+      ],
+      "functionalReview": "Two issue sections keep their separate finished items and source allocations. The per-issue summary reopens its original material fields. The browser changed, checked and collapsed both summaries.",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts"
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2941:25852",
       "state": "57 · Job Receive · two locations",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25852.png",
       "referenceSha256": "8df2331ca0e9a6cc35591976ae32189e41a575c21a606d0c5f827f67e2a9bc84",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25852",
       "actual": [
+        {
+          "file": "actual/2941-25852-receive-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?job=69868ac7-4e27-49af-8ff6-1b60fadaf790&entity=a9a9554f-6a6e-42c1-bb9c-1cc9ad3d64e1",
+          "observation": "The split editor shows a full-width received quantity, four pieces in Main Godown, two in Showroom and four of the second garment in Main Godown. Materials, item removal and additional options remain editable.",
+          "sha256": "a6e55a8f006fd41288e34d34897d5ee05527e1b2bfa67c5db2ed933359254741"
+        }
+      ],
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open.",
+        "actual": []
+      },
+      "checkpointReview": "All allocations match the reference. The editor adds a section heading, repeated add/remove controls and additional source context.",
+      "visualReview": "The split editor shows a full-width received quantity, four pieces in Main Godown, two in Showroom and four of the second garment in Main Godown. Materials, item removal and additional options remain editable.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts",
+      "functionalReview": "The split editor shows a full-width received quantity, four pieces in Main Godown, two in Showroom and four of the second garment in Main Godown. Materials, item removal and additional options remain editable.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-25852-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -5006,37 +5108,25 @@
           "observation": "Assigned four embroidered kurtas to Main Godown and two to Showroom while preserving four dupattas at Main Godown.",
           "sha256": "0e31e5e871f79282751f6f95e0a446e02bd8aafa81d8b50da24516688c3a5097"
         }
-      ],
-      "baselineEvidence": {
-        "commit": "0bd23973",
-        "status": "BLOCKED",
-        "discrepancy": "The current exact state has no verified after capture. The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open.",
-        "actual": []
-      },
-      "checkpointReview": "All allocations match the reference. The editor adds a section heading, repeated add/remove controls and additional source context.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Production two-plan issue and receipt",
-      "functionalReview": "Assigned four embroidered kurtas to Main Godown and two to Showroom while preserving four dupattas at Main Godown."
+      ]
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:24090",
       "state": "21 · Partial material return",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-24090.png",
       "referenceSha256": "be15b2fcef8ae1255c105518653a9534548e322fdc8a1d5dbada57100cbbd21b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24090",
       "actual": [
         {
-          "file": "actual/2940-24090-v3-connected.png",
-          "source": "Connected PostgreSQL with fixture workspace identity",
-          "suite": "production-amendment-browser-tests",
-          "route": "/production/job-receive",
-          "observation": "Opened the recorded refusal, retrieved its original request and current custody, selected the actual permanent barcode and reviewed the original receipt without posting. Back retained the selection. Separate backend runs verified return-before-reissue and immutable custody history.",
-          "sha256": "fe3e4ba19c3d9878efd78258c5c374413f30892aeac434386819e0742cc5e7bd"
+          "file": "actual/2940-24090-receive-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production/job-receive?entity=75000000-0000-4000-8000-000000000001&job=75000000-0000-4000-8000-000000000050&order=75000000-0000-4000-8000-000000000070&change=75000000-0000-4000-8000-000000000830",
+          "observation": "The affected piece chooser selected two distinct barcodes from the same product and order item. It showed their receiving location and the eight pieces remaining with the worker.",
+          "sha256": "f1f9a08f5ccb9ecd483a145ddc5268bdbd14358d1f4361c652a3be211a454817"
         }
       ],
       "baselineEvidence": {
@@ -5046,35 +5136,39 @@
         "actual": []
       },
       "checkpointReview": "One piece was selected and two remained with the fixture worker. Figma shows two selected and eight remaining. The application retains access to other receipt options and uses its recorded issue and plan references.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The affected piece chooser selected two distinct barcodes from the same product and order item. It showed their receiving location and the eight pieces remaining with the worker.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2940-24090-v3-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace identity",
+          "suite": "production-amendment-browser-tests",
+          "route": "/production/job-receive",
+          "observation": "Opened the recorded refusal, retrieved its original request and current custody, selected the actual permanent barcode and reviewed the original receipt without posting. Back retained the selection. Separate backend runs verified return-before-reissue and immutable custody history.",
+          "sha256": "fe3e4ba19c3d9878efd78258c5c374413f30892aeac434386819e0742cc5e7bd"
+        }
+      ],
+      "functionalReview": "The affected piece chooser selected two distinct barcodes from the same product and order item. It showed their receiving location and the eight pieces remaining with the worker.",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts"
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23810",
       "state": "15 · Review complete receipt",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-23810.png",
       "referenceSha256": "6d150ef3a9e5ed7647c308d4528830739399ce998d46112b08ba6b9ba4abd813",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23810",
       "actual": [
         {
-          "file": "actual/2940-23810-v3-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser",
-          "route": "/production",
-          "observation": "Rendered finished output review on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
-          "sha256": "da6cc9c56e6093c20ec99d4d709fd8f6f4d986d229bb5ca05afa2a59ebfb866b"
-        },
-        {
-          "file": "actual/2940-23810-v3-auth.png",
+          "file": "actual/2940-23810-receive-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-job-issue / v3-production-output-locations",
-          "route": "/production",
-          "observation": "Reviewed ten finished pieces and reconciled all ten source pieces without recording during preview.",
-          "sha256": "86c4c62ccdc31711751d65eb675d4fc8ecb3a7ad720740584944f5ea25bf973c"
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?job=69868ac7-4e27-49af-8ff6-1b60fadaf790&entity=a9a9554f-6a6e-42c1-bb9c-1cc9ad3d64e1",
+          "observation": "The complete review shows both finished quantities and the two reconciled materials. The signed-in test opened the review without posting.",
+          "sha256": "3624b7e8605f4e13efe81e4ff0cf26b7b08e7cc7794d3157cf4795ad51f5ed49"
         }
       ],
       "baselineEvidence": {
@@ -5092,37 +5186,47 @@
         ]
       },
       "checkpointReview": "The native headings, values and action bar match. The app retains access to exact output barcodes and both source orders.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The complete review shows both finished quantities and the two reconciled materials. The signed-in test opened the review without posting.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Production two-plan issue and receipt",
-      "functionalReview": "Reviewed ten finished pieces and reconciled all ten source pieces without recording during preview."
+      "test": "Incremental job receiving, source-piece identity and split-location receipts",
+      "functionalReview": "The complete review shows both finished quantities and the two reconciled materials. The signed-in test opened the review without posting.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2940-23810-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser",
+          "route": "/production",
+          "observation": "Rendered finished output review on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "da6cc9c56e6093c20ec99d4d709fd8f6f4d986d229bb5ca05afa2a59ebfb866b"
+        },
+        {
+          "file": "actual/2940-23810-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue / v3-production-output-locations",
+          "route": "/production",
+          "observation": "Reviewed ten finished pieces and reconciled all ten source pieces without recording during preview.",
+          "sha256": "86c4c62ccdc31711751d65eb675d4fc8ecb3a7ad720740584944f5ea25bf973c"
+        }
+      ]
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23857",
       "state": "16 · Review partial receipt",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-23857.png",
       "referenceSha256": "18612e92c5d3e539edd26d797ebebf93ee868a290a23957fbecd14f9cc27cfde",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23857",
       "actual": [
         {
-          "file": "actual/2940-23857-v3-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser",
-          "route": "/production",
-          "observation": "Rendered partial output review on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
-          "sha256": "36d50f678154fb0b3b301f1c7a32e5364e642d829d75882d1fc9a3691a17dfb8"
-        },
-        {
-          "file": "actual/2940-23857-v3-auth.png",
+          "file": "actual/2940-23857-receive-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-job-issue / v3-production-output-locations",
-          "route": "/production",
-          "observation": "Reviewed five finished pieces, with three cotton kurtas and two red dupattas still in worker custody.",
-          "sha256": "1bd0b7fd1fdff97aa5129d7ea5e6db118a56645684bf0f5d1ba565f6bfb4b069"
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?job=69868ac7-4e27-49af-8ff6-1b60fadaf790&entity=a9a9554f-6a6e-42c1-bb9c-1cc9ad3d64e1",
+          "observation": "The partial review shows three and two finished garments, their material use and the balance left with the worker. Back preserved the draft.",
+          "sha256": "aa7297c066cf6e3df7907da687cb52b0542b4e6260c1c5c9e2ff79125a343594"
         }
       ],
       "baselineEvidence": {
@@ -5141,11 +5245,29 @@
         ]
       },
       "checkpointReview": "The partial balance, material rows and footer match the reference. An exact-barcode disclosure precedes the guidance.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The partial review shows three and two finished garments, their material use and the balance left with the worker. Back preserved the draft.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Production two-plan issue and receipt",
-      "functionalReview": "Reviewed five finished pieces, with three cotton kurtas and two red dupattas still in worker custody."
+      "test": "Incremental job receiving, source-piece identity and split-location receipts",
+      "functionalReview": "The partial review shows three and two finished garments, their material use and the balance left with the worker. Back preserved the draft.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2940-23857-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser",
+          "route": "/production",
+          "observation": "Rendered partial output review on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "36d50f678154fb0b3b301f1c7a32e5364e642d829d75882d1fc9a3691a17dfb8"
+        },
+        {
+          "file": "actual/2940-23857-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue / v3-production-output-locations",
+          "route": "/production",
+          "observation": "Reviewed five finished pieces, with three cotton kurtas and two red dupattas still in worker custody.",
+          "sha256": "1bd0b7fd1fdff97aa5129d7ea5e6db118a56645684bf0f5d1ba565f6bfb4b069"
+        }
+      ]
     },
     {
       "module": "Production",
@@ -5198,18 +5320,18 @@
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23951",
       "state": "18 · Review two issues",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-23951.png",
       "referenceSha256": "c76cff06ad0db4b88e89afe683d998be18431891f4536d8febcd7c0975828350",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23951",
       "actual": [
         {
-          "file": "actual/2940-23951-v3-fixture.png",
+          "file": "actual/2940-23951-receive-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser",
-          "route": "/production",
-          "observation": "Rendered multiple issues review on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
-          "sha256": "a241c4aa34d23511b84c5cfe9cf0d6791dddc7b6f80164c1bbfb00d0465cc5bf"
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?entity=75000000-0000-4000-8000-000000000001",
+          "observation": "The review groups output, used, returned and outstanding material by original issue. Different units stay separate. Exact barcodes are available by disclosure.",
+          "sha256": "2779544b0c477c95f966f26944802574535f475a61693671b36a8f4931a01433"
         }
       ],
       "baselineEvidence": {
@@ -5227,20 +5349,54 @@
         ]
       },
       "checkpointReview": "The working editor’s multi-job fixture includes additional returned materials and outstanding pieces. Barcode disclosures change the density.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The review groups output, used, returned and outstanding material by original issue. Different units stay separate. Exact barcodes are available by disclosure.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2940-23951-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser",
+          "route": "/production",
+          "observation": "Rendered multiple issues review on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
+          "sha256": "a241c4aa34d23511b84c5cfe9cf0d6791dddc7b6f80164c1bbfb00d0465cc5bf"
+        }
+      ],
+      "functionalReview": "The review groups output, used, returned and outstanding material by original issue. Different units stay separate. Exact barcodes are available by disclosure.",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts"
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2941:26762",
       "state": "67 · Review receipt · two locations",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-26762.png",
       "referenceSha256": "93dffc3b376a2f376e28624d07c7540ab641fd5bec0df864c9d5884961306e40",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26762",
       "actual": [
+        {
+          "file": "actual/2941-26762-receive-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?job=69868ac7-4e27-49af-8ff6-1b60fadaf790&entity=a9a9554f-6a6e-42c1-bb9c-1cc9ad3d64e1",
+          "observation": "The two-location review groups output by item, itemises both destinations, and separately reconciles source materials.",
+          "sha256": "c27396aaf8fa235786b9a265d1edd99b316a75e709ba258f40c5e08f08fa57e2"
+        }
+      ],
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      },
+      "checkpointReview": "Both named group headings and destination rows match. The exact-barcode disclosure and real source identifier differ.",
+      "visualReview": "The two-location review groups output by item, itemises both destinations, and separately reconciles source materials.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts",
+      "functionalReview": "The two-location review groups output by item, itemises both destinations, and separately reconciles source materials.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-26762-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -5257,45 +5413,25 @@
           "observation": "Reviewed both finished output groups and all three allocations, then confirmed the receipt once.",
           "sha256": "18e376c1bce89a448fd2acf7955c9191a8a41fc3c6da2798aec7b43f6da52c3e"
         }
-      ],
-      "baselineEvidence": {
-        "commit": "0bd23973",
-        "status": "BLOCKED",
-        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
-        "actual": []
-      },
-      "checkpointReview": "Both named group headings and destination rows match. The exact-barcode disclosure and real source identifier differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Production two-plan issue and receipt",
-      "functionalReview": "Reviewed both finished output groups and all three allocations, then confirmed the receipt once."
+      ]
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2941:25280",
       "state": "46 · Review partial material return",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25280.png",
       "referenceSha256": "a40d55a9432f5fe4ac19341892616f5846649bfbb5d7d93da68ef53341eda1cf",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25280",
       "actual": [
         {
-          "file": "actual/2941-25280-v3-fixture.png",
+          "file": "actual/2941-25280-receive-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "production-incremental-browser-tests",
-          "route": "/production",
-          "observation": "Two pieces returned, eight stayed with the worker. The remaining-material detail expands and Back preserves the input.",
-          "sha256": "5af912e65f504bc9ffbc7c25364f886ec259dba3847a3eec0ba336d7f6c2ebfd"
-        },
-        {
-          "file": "actual/2941-25280-v3-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "integration/v3-job-issue",
-          "route": "/production",
-          "observation": "Reviewed an incremental material receipt from a signed-in job. Verified the original selected quantity and that confirming did not create finished stock.",
-          "sha256": "b6851a7251cef33f1953f6f0481e841248d467c76e48540c128e0510ffd70c36"
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production/job-receive?entity=75000000-0000-4000-8000-000000000001&job=75000000-0000-4000-8000-000000000050&order=75000000-0000-4000-8000-000000000070&change=75000000-0000-4000-8000-000000000830",
+          "observation": "Review identifies both selected source barcodes separately at the receiving location, shows eight still held and offers Back before any stock write.",
+          "sha256": "9ac81e1077e781cb31a8e8eff839fb17a5f6a42b4719b7ffdd5b3227f9ee6633"
         }
       ],
       "baselineEvidence": {
@@ -5313,20 +5449,54 @@
         ]
       },
       "checkpointReview": "The captured ordinary job has a partial material receipt. The native example has a serialized declined worker piece; this authenticated fixture does not exercise that identity.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "Review identifies both selected source barcodes separately at the receiving location, shows eight still held and offers Back before any stock write.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2941-25280-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-incremental-browser-tests",
+          "route": "/production",
+          "observation": "Two pieces returned, eight stayed with the worker. The remaining-material detail expands and Back preserves the input.",
+          "sha256": "5af912e65f504bc9ffbc7c25364f886ec259dba3847a3eec0ba336d7f6c2ebfd"
+        },
+        {
+          "file": "actual/2941-25280-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue",
+          "route": "/production",
+          "observation": "Reviewed an incremental material receipt from a signed-in job. Verified the original selected quantity and that confirming did not create finished stock.",
+          "sha256": "b6851a7251cef33f1953f6f0481e841248d467c76e48540c128e0510ffd70c36"
+        }
+      ],
+      "functionalReview": "Review identifies both selected source barcodes separately at the receiving location, shows eight still held and offers Back before any stock write.",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts"
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:24161",
       "state": "22 · Job receipt · complete",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-24161.png",
       "referenceSha256": "1901b38c0fcc97dada15fc1f579c2091435c5e2f4a66c4db5381ab9e0a86565c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24161",
       "actual": [
+        {
+          "file": "actual/2940-24161-receive-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?job=75000000-0000-4000-8000-000000000050&entity=75000000-0000-4000-8000-000000000001",
+          "observation": "The posted complete receipt shows the issued job, date, worker, two finished items and ten source pieces used on the paper above the linked order.",
+          "sha256": "2416f638a076f8b634e2b05cbb99e6d0e6e34e898368471712ba326e87b728d4"
+        }
+      ],
+      "checkpointReview": "The document shows ten finished pieces, both outputs and ten source pieces used. The local shop name, receipt details disclosure and original-issue link styling differ.",
+      "visualReview": "The posted complete receipt shows the issued job, date, worker, two finished items and ten source pieces used on the paper above the linked order.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-24161-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -5344,21 +5514,33 @@
           "sha256": "e0c460338ea55d2addbb8ed83128002a11a658b3e9d3436dc91689632eb1967f"
         }
       ],
-      "checkpointReview": "The document shows ten finished pieces, both outputs and ten source pieces used. The local shop name, receipt details disclosure and original-issue link styling differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The posted complete receipt shows the issued job, date, worker, two finished items and ten source pieces used on the paper above the linked order.",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts"
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:24225",
       "state": "23 · Job receipt · partial",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-24225.png",
       "referenceSha256": "4891bd298007fcc05c8f4310b71cc41f93b752e257db4350b3bec8baafa28260",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24225",
       "actual": [
+        {
+          "file": "actual/2940-24225-receive-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?job=75000000-0000-4000-8000-000000000050&entity=75000000-0000-4000-8000-000000000001",
+          "observation": "The partial paper shows both received items and the five pieces remaining. The original active Job Issue is reachable below the document.",
+          "sha256": "50cf8526998c6bb3ed37a097d7e2bc35d243f0862528769ca5fc12701cd9d127"
+        }
+      ],
+      "checkpointReview": "The document shows the three and two received pieces and five still with the worker. The actual shop name and extra disclosures differ.",
+      "visualReview": "The partial paper shows both received items and the five pieces remaining. The original active Job Issue is reachable below the document.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-24225-connected.png",
           "source": "Connected PostgreSQL with fixture workspace",
@@ -5376,21 +5558,33 @@
           "observation": "Compared the saved partial output recorded with the original Figma frame after source aggregation. Verified its retained material quantities."
         }
       ],
-      "checkpointReview": "The document shows the three and two received pieces and five still with the worker. The actual shop name and extra disclosures differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The partial paper shows both received items and the five pieces remaining. The original active Job Issue is reachable below the document.",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts"
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:24289",
       "state": "24 · Job receipt · materials only",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-24289.png",
       "referenceSha256": "fe366452b3e88d4d9ec0d5b090c398924074e46a0d44399c71e0f25a617d2e3c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24289",
       "actual": [
+        {
+          "file": "actual/2940-24289-receive-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?job=ee884b5a-0725-41b4-9684-6a1b5b0d1044&entity=4d4fca43-5c76-4588-a862-a99a2533db32",
+          "observation": "The material-only document identifies the original issue, source material and actual return destination. No finished goods were created. The signed-in test checked the resulting database balances.",
+          "sha256": "0d509b858fc73b043782a2cf93796f9633d50bdd91577eb563c427dd220123ef"
+        }
+      ],
+      "checkpointReview": "After a lost acknowledgement, the browser reloaded and retried the same operation. The original receipt showed both returned materials, zero finished output, and Done. The fixture uses different articles and dates.",
+      "visualReview": "The material-only document identifies the original issue, source material and actual return destination. No finished goods were created. The signed-in test checked the resulting database balances.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-24289-auth.png",
           "source": "Authenticated local Supabase",
@@ -5408,21 +5602,33 @@
           "sha256": "ad0fd70355cf6219108cc31ececb9ad7c57abb1d59686b5ca5ecad19fbc8bd5c"
         }
       ],
-      "checkpointReview": "After a lost acknowledgement, the browser reloaded and retried the same operation. The original receipt showed both returned materials, zero finished output, and Done. The fixture uses different articles and dates.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The material-only document identifies the original issue, source material and actual return destination. No finished goods were created. The signed-in test checked the resulting database balances.",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts"
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:24340",
       "state": "25 · Job receipt · two issues",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-24340.png",
       "referenceSha256": "e0302a43b650e78aab2de32ec80a0eca3e03ca2a389f46316f4cee0fe70be62c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-24340",
       "actual": [
+        {
+          "file": "actual/2940-24340-receive-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?entity=75000000-0000-4000-8000-000000000001",
+          "observation": "The saved multi-issue receipt groups quantities by original issue and retains both original records, linked receipt files and a single sharing action.",
+          "sha256": "f9cef102dc3a306aac26305a1d935870781fb34e497bc106ea676cf4d602852b"
+        }
+      ],
+      "checkpointReview": "Two separately acknowledged issue receipts show their own worker, issued materials and remaining balance. Both original issues and the file bundle are available. Fixture references, amounts and workers differ from the native example.",
+      "visualReview": "The saved multi-issue receipt groups quantities by original issue and retains both original records, linked receipt files and a single sharing action.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-24340-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -5432,21 +5638,41 @@
           "sha256": "21d3697f5311618cfa23a976de9515dc3a12f138fb33905a75d2dc3e92469db5"
         }
       ],
-      "checkpointReview": "Two separately acknowledged issue receipts show their own worker, issued materials and remaining balance. Both original issues and the file bundle are available. Fixture references, amounts and workers differ from the native example.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The saved multi-issue receipt groups quantities by original issue and retains both original records, linked receipt files and a single sharing action.",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts"
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2941:26816",
       "state": "68 · Job receipt · two locations",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-26816.png",
       "referenceSha256": "1f799172b076bbdf23696bb85fca41704fbd318b45e91ae763c7879b59ec2153",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26816",
       "actual": [
+        {
+          "file": "actual/2941-26816-receive-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production?job=69868ac7-4e27-49af-8ff6-1b60fadaf790&entity=a9a9554f-6a6e-42c1-bb9c-1cc9ad3d64e1",
+          "observation": "The saved split-location receipt identifies both garments, the three individual location quantities, material reconciliation and original issue. Ten permanent output barcodes were reconciled to stored stock across both locations.",
+          "sha256": "9d218cf633fea7aea952fe0b32ac305509f2a314f768039ccd4c80894209fe1b"
+        }
+      ],
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open.",
+        "actual": []
+      },
+      "checkpointReview": "The main groups and source totals match Figma. The source references are real generated identifiers and two extra expandable sections retain plan, material and barcode details.",
+      "visualReview": "The saved split-location receipt identifies both garments, the three individual location quantities, material reconciliation and original issue. Ten permanent output barcodes were reconciled to stored stock across both locations.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts",
+      "functionalReview": "The saved split-location receipt identifies both garments, the three individual location quantities, material reconciliation and original issue. Ten permanent output barcodes were reconciled to stored stock across both locations.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-26816-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -5463,30 +5689,32 @@
           "observation": "The signed-in owner posted ten finished pieces, read all three allocations, expanded both original plans and verified each displayed barcode against a distinct stock piece.",
           "sha256": "5be028f3acadac34b0753b686c6f5eb1a258c03fac4199a53fe0ec136dd3a61a"
         }
-      ],
-      "baselineEvidence": {
-        "commit": "0bd23973",
-        "status": "BLOCKED",
-        "discrepancy": "The current exact state has no verified after capture. The existing receipt flow still uses grouped cards, a different confirmation hierarchy, or a different completion footer. The reference uses flatter task rows and a persistent action pair. Exact per-state acceptance remains open.",
-        "actual": []
-      },
-      "checkpointReview": "The main groups and source totals match Figma. The source references are real generated identifiers and two extra expandable sections retain plan, material and barcode details.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Production finished item receipt and source integrity",
-      "functionalReview": "The signed-in owner posted ten finished pieces, read all three allocations, expanded both original plans and verified each displayed barcode against a distinct stock piece."
+      ]
     },
     {
       "module": "Production",
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2941:25808",
       "state": "56 · Receipt · partial material return",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25808.png",
       "referenceSha256": "157bfe98e0f087b4a0b81aae531f525af371c0ce5ef39e8143626a077131a8bb",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25808",
       "actual": [
+        {
+          "file": "actual/2941-25808-receive-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Incremental job receiving, source-piece identity and split-location receipts",
+          "route": "/production/job-receive?entity=75000000-0000-4000-8000-000000000001&job=75000000-0000-4000-8000-000000000050&order=75000000-0000-4000-8000-000000000070&change=75000000-0000-4000-8000-000000000830",
+          "observation": "The saved receipt retains both distinct returned barcodes with one piece each, the eight pieces still held and zero finished output. Original job and order links remain accessible.",
+          "sha256": "c420a0c69cb3899e3597972cc3aecbb80cb11c889d819ed68e7c8bfb2a058472"
+        }
+      ],
+      "checkpointReview": "The browser returned two pieces, retained the unreturned balance, and could go back and edit before posting. This fixture has no individually scanned original barcodes.",
+      "visualReview": "The saved receipt retains both distinct returned barcodes with one piece each, the eight pieces still held and zero finished output. Original job and order links remain accessible.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-25808-auth.png",
           "source": "Authenticated local Supabase",
@@ -5504,10 +5732,8 @@
           "sha256": "13475809d3e47b472e772d0d6d036714090f2fb80d17f0b9a12226a1c082747c"
         }
       ],
-      "checkpointReview": "The browser returned two pieces, retained the unreturned balance, and could go back and edit before posting. This fixture has no individually scanned original barcodes.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The saved receipt retains both distinct returned barcodes with one piece each, the eight pieces still held and zero finished output. Original job and order links remain accessible.",
+      "test": "Incremental job receiving, source-piece identity and split-location receipts"
     },
     {
       "module": "Production",
@@ -20697,10 +20923,11 @@
         "2940:23857",
         "2941:25808"
       ],
-      "review": "The complete, partial and material-only variants share a review and receipt flow.",
-      "remaining": "Compare per-issue grouping, source rows and quantities across multi-issue and material returns.",
+      "review": "All 21 variants passed visual review. Evidence covers zero, one and two selected issues, full, partial, material-only and multi-issue receipts, original declined-change barcodes and multiple receiving locations.",
+      "remaining": "Physical label output and native sharing retain independent readiness assessments.",
       "tests": [
-        "Recorded Production receipts"
+        "Recorded Production receipts",
+        "Incremental job receiving, source-piece identity and split-location receipts"
       ]
     },
     {

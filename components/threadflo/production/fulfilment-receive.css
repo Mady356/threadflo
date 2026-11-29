@@ -94,3 +94,38 @@
 .tf-app .production-receive-review .receipt-review-group h2 { margin: 0; padding: 0; min-height: 28px; font: 600 15px/normal var(--tf-font); }
 .tf-app .production-receive-review .receipt-review-line { min-height: 45px; padding: 8px 0 9px; border: 0; background: linear-gradient(var(--tf-border),var(--tf-border)) left bottom 4px / 100% 1px no-repeat; font: 400 13px/20px var(--tf-font); }
 .tf-app .production-receive-review .production-caption { margin: 0; font: 400 12px/normal var(--tf-font); }
+
+.production-receive-v3 .production-location-row select {
+  min-height: 54px; padding: 8px 4px; border-width: 0 0 1px; border-radius: 0;
+}
+.production-receive-v3 .production-location-quantity {
+  display: grid; gap: 1px; width: 88px; flex: none; min-height: 54px;
+  padding: 5px 10px; align-content: center; border: 1px solid var(--tf-border); border-radius: 10px;
+}
+.production-location-quantity > span { font: var(--tf-type-support); color: var(--tf-muted); }
+.production-receive-v3 .production-location-quantity > input {
+  min-height: 22px; width: 100%; padding: 0; border: 0; border-radius: 0;
+}
+.production-receipt-item-actions > summary {
+  cursor: pointer; font: var(--tf-type-item); color: var(--tf-ink); list-style: none; min-height: 24px;
+}
+.production-receipt-item-actions > summary::-webkit-details-marker { display: none; }
+.production-receipt-item-actions > summary::after { content: "⌄"; margin-inline-start: 8px; color: var(--tf-muted); }
+.production-receive-v3 .production-material-balance { border: 0; padding: 0; min-height: auto; }
+
+.production-receive-section > .production-linked-details > summary {
+  cursor: pointer; padding: 10px 0; border-block: 1px solid var(--tf-border); font: var(--tf-type-item);
+}
+.production-job-receipt .production-receipt-status { display: flex; align-items: center; gap: 8px; }
+.production-job-receipt .production-receipt-status::before {
+  content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--tf-primary);
+}
+
+.production-receive-v3 .production-receive-section[data-split-output] .production-receive-card-top:has(> .production-quiet-field) {
+  grid-template-columns: minmax(0, 1fr); justify-content: stretch;
+}
+.production-receive-v3 .production-receive-section[data-split-output] .production-receive-card-top > .production-quiet-field {
+  width: 100%; max-width: none;
+}
+.production-receive-v3 .production-receive-section > .production-receive-card { padding-block: 4px 0; }
+.production-receive-v3 .production-location-allocations > .production-tertiary { min-height: 36px; }

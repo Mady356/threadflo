@@ -544,6 +544,7 @@ export function IncrementalReceive({
     total: string,
     update: (change: (line: MaterialEdit | OutputEdit) => void) => void,
   ) {
+    const unit = "unit" in line ? line.unit : job.inputs.find(input => input.id === line.inputId)?.unit;
     return (
       <div className="production-location-allocations">
         {line.allocations.map((allocation, index) => (
@@ -570,19 +571,22 @@ export function IncrementalReceive({
                 </option>
               ))}
             </select>
-            <input
-              aria-label={`Received at location ${index + 1}`}
-              inputMode="decimal"
-              type="number"
-              min="0"
-              value={allocation.quantity}
-              disabled={blocked || line.allocations.length === 1}
-              onChange={(event) =>
-                update((current) => {
-                  current.allocations[index].quantity = event.target.value;
-                })
-              }
-            />
+            <label className="production-location-quantity">
+              <span>{unit ? "Qty · " + unit : "Qty"}</span>
+              <input
+                aria-label={`Received at location ${index + 1}`}
+                inputMode="decimal"
+                type="number"
+                min="0"
+                value={allocation.quantity}
+                disabled={blocked || line.allocations.length === 1}
+                onChange={(event) =>
+                  update((current) => {
+                    current.allocations[index].quantity = event.target.value;
+                  })
+                }
+              />
+            </label>
             {line.allocations.length > 1 ? (
               <button
                 aria-label={`Remove receiving location ${index + 1}`}
@@ -624,6 +628,69 @@ export function IncrementalReceive({
     );
   }
   const count = jobs.length;
+  const splitOutput = count === 1 && edits[jobs[0].id].outputs.some(output =>
+    new Set(output.allocations.filter(row => Number(row.quantity) > 0).map(row => row.location)).size > 1);
+  const originalIssueLink = (job: Job) => (
+    <a
+      className="tf-directory-row"
+      href={`/production?job=${job.id}&entity=${job.entity}`}
+      target="_blank"
+      rel="noreferrer"
+    >
+      <RecordIdentity
+        name={
+          count > 1
+            ? job.reference + " · " + worker(job)
+            : [worker(job), job.process].filter(Boolean).join(" · ")
+        }
+        detail={[
+          count > 1 ? job.name : job.reference,
+          ...(job.orderGroups || []).map(
+            (group) => group.snapshot.reference,
+          ),
+          date,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      />
+      <Image
+        src="/approved/icons/people-chevron.svg"
+        width={16}
+        height={16}
+        alt=""
+      />
+    </a>
+  );
+  const addFinishedItem = (job: Job) => (
+    <button
+      className="production-tertiary"
+      disabled={blocked}
+      onClick={() =>
+        setAdding({
+          jobId: job.id,
+          line: {
+            id: crypto.randomUUID(),
+            orderGroupId: "",
+            orderItemId: "",
+            name: "",
+            productId: "",
+            unit: "pcs",
+            quantity: "1",
+            stage: "finished",
+            allocations: [{ location: job.source, quantity: "1" }],
+          },
+        })
+      }
+    >
+      <Image
+        src="/approved/icons/plus.svg"
+        width="16"
+        height="16"
+        alt=""
+      />
+      Add finished item
+    </button>
+  );
   const materialOnly = jobs.every((job) => !edits[job.id].outputs.length);
   const returned = grouped(
     jobs.flatMap((job) =>
@@ -681,6 +748,7 @@ export function IncrementalReceive({
       <RecordedJobReceipt
         records={result.results}
         commands={commands}
+        declinedPieces={declinedPieces}
         data={data}
         onDone={leave}
       />
@@ -826,37 +894,9 @@ export function IncrementalReceive({
       {view === "edit" ? (
         <>
           {jobs.map((job) => (
-            <section className="production-receive-section" key={job.id}>
-              <a
-                className="tf-directory-row"
-                href={`/production?job=${job.id}&entity=${job.entity}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <RecordIdentity
-                  name={
-                    count > 1
-                      ? job.reference + " · " + worker(job)
-                      : [worker(job), job.process].filter(Boolean).join(" · ")
-                  }
-                  detail={[
-                    count > 1 ? job.name : job.reference,
-                    ...(job.orderGroups || []).map(
-                      (group) => group.snapshot.reference,
-                    ),
-                    date,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                />
-                <Image
-                  src="/approved/icons/people-chevron.svg"
-                  width={16}
-                  height={16}
-                  alt=""
-                />
-              </a>
-              <h2>Finished items</h2>
+            <section className="production-receive-section" data-split-output={splitOutput || undefined} key={job.id}>
+              {!splitOutput && originalIssueLink(job)}
+              {!splitOutput && <h2>Finished items</h2>}
               {!edits[job.id].outputs.length && (
                 <p className="production-caption">
                   No finished items received.
@@ -906,7 +946,15 @@ export function IncrementalReceive({
                   <article className="production-receive-card" key={output.id}>
                     <div className="production-receive-card-top">
                       <div>
-                        <strong>{output.name}</strong>
+                        <details className="production-receipt-item-actions">
+                          <summary>{output.name}</summary>
+                          <button type="button" className="production-tertiary" disabled={blocked}
+                            onClick={() => patch(job.id, edit => {
+                              edit.outputs = edit.outputs.filter(line => line.id !== output.id);
+                            })}>
+                            Remove finished item
+                          </button>
+                        </details>
                         <p className="production-caption">
                           {[
                             output.colour,
@@ -941,50 +989,13 @@ export function IncrementalReceive({
                       </label>
                     </div>
                     {locationRows(job, output, output.quantity, update)}
-                    <button
-                      className="production-tertiary"
-                      disabled={blocked}
-                      onClick={() =>
-                        patch(job.id, (edit) => {
-                          edit.outputs = edit.outputs.filter(
-                            (line) => line.id !== output.id,
-                          );
-                        })
-                      }
-                    >
-                      Remove finished item
-                    </button>
                   </article>
                 );
               })}
-              <button
-                className="production-tertiary"
-                disabled={blocked}
-                onClick={() =>
-                  setAdding({
-                    jobId: job.id,
-                    line: {
-                      id: crypto.randomUUID(),
-                      orderGroupId: "",
-                      orderItemId: "",
-                      name: "",
-                      productId: "",
-                      unit: "pcs",
-                      quantity: "1",
-                      stage: "finished",
-                      allocations: [{ location: job.source, quantity: "1" }],
-                    },
-                  })
-                }
-              >
-                <Image
-                  src="/approved/icons/plus.svg"
-                  width="16"
-                  height="16"
-                  alt=""
-                />
-                Add finished item
-              </button>
+              {!splitOutput && addFinishedItem(job)}
+              <ReceiptDetails collapsed={count > 1} summary={`Source materials used · ${totalOrZero(job.inputs.map(input => ({
+                unit: input.unit, quantity: Number(edits[job.id].materials.find(row => row.inputId === input.id)?.used || 0),
+              })))}`}>
               <h2 className="production-materials-heading">Materials issued</h2>
               {job.inputs.map((input) => {
                 const row = edits[job.id].materials.find(
@@ -1004,7 +1015,9 @@ export function IncrementalReceive({
                     ),
                   );
                 return (
-                  <article className="production-receive-card" key={input.id}>
+                  <ReceiptDetails key={input.id} collapsed={splitOutput}
+                    summary={`${input.name} · ${row.used} used · ${row.unused} returned`}>
+                  <article className="production-receive-card">
                     <div className="production-receive-card-top">
                       <div>
                         <strong>{input.name}</strong>
@@ -1068,8 +1081,14 @@ export function IncrementalReceive({
                       ? locationRows(job, row, row.unused, update)
                       : null}
                   </article>
+                  </ReceiptDetails>
                 );
               })}
+              </ReceiptDetails>
+              {splitOutput && <ReceiptDetails collapsed summary="Other receipt options">
+                {addFinishedItem(job)}
+                {originalIssueLink(job)}
+              </ReceiptDetails>}
               </>}
             </section>
           ))}
@@ -1144,7 +1163,7 @@ export function IncrementalReceive({
                         reviewRow(
                           input.id + i,
                           (pieceEditor ? selectedPieces.find(p => p.input.id === input.id)?.piece.barcode || input.name : input.name) + (count > 1 ? " returned" : ""),
-                          `${a.quantity} ${input.unit} · ${place(a.location)}`,
+                          `${a.quantity} ${pieceEditor ? "pc" : input.unit} · ${place(a.location)}`,
                         ),
                       ),
                   )}
@@ -1192,7 +1211,7 @@ export function IncrementalReceive({
                       })),
                     ),
                   )}
-                {(materialOnly || count > 1) &&
+                {(materialOnly || (count > 1 && remaining.length > 0)) &&
                   reviewRow(
                     "remaining",
                     pieceEditor ? "Still with karigar" : "Still with worker",
