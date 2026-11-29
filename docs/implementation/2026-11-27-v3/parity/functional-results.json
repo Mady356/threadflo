@@ -1986,5 +1986,11 @@
     "result": "PASS",
     "scope": "Signed-in 20-piece purchase lifecycle on isolated local Supabase and a simulated offline printer. One browser, genuine print queue, no physical device.",
     "detail": "Verified partial 16 and complete 20 received. Print later did not enqueue. After a two-piece return the 18 available identities remained individually editable. Preview created no job, confirmed queue contained unique original barcodes and correct paper. Invoice, stock and single accounting event remained intact."
+  },
+  {
+    "suite": "Missing HSN, review and explicit tax confirmation",
+    "result": "PASS",
+    "scope": "Authenticated focused browser on an isolated local Purchase draft.",
+    "detail": "Verified single actionable warning, disabled initial review, visible correction and enabled confirmation after entering HSN 6205. Separate retail fixture regression passed invalid label quantity, zero-job preview, durable replay, mismatched naming and both draft-write ordering cases."
   }
 ]

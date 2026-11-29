@@ -1,8 +1,8 @@
 {
   "summary": {
     "Purchase": {
-      "PASS": 71,
-      "PARTIAL": 42
+      "PASS": 72,
+      "PARTIAL": 41
     },
     "Production": {
       "PASS": 34,
@@ -2214,18 +2214,18 @@
       "family": "Received items, final entry, labels and invoice",
       "node": "2873:92892",
       "state": "APPROVED · 04 Review validation",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92892.png",
       "referenceSha256": "c51887a429a0bc4635a7bfc3984de44b71b8667be71f79560b4084f91f433f1b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92892",
       "actual": [
         {
-          "file": "actual/2873-92892-receipt-auth.png",
+          "file": "actual/2873-92892-hsn-confirmed.png",
           "source": "Authenticated local Supabase",
-          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
+          "suite": "Missing HSN, review and explicit tax confirmation",
           "route": "/purchase/purchase-entry",
-          "observation": "The search prompt, inline missing-HSN action, amount and disabled review action match. A generic Item Master classification warning still duplicates the specific issue below the row and the edit chevron is too close to the name.",
-          "sha256": "5c92fc07ba6c7660aa3846cd260c735e110f4e034f3e3fd7aa6cf49aae4ad6af"
+          "observation": "The unsigned-off HSN now has one actionable warning below the article and the chevron aligns with its amount. The signed-in review remained disabled until a valid HSN was entered and explicitly confirmed. Other tax warnings retain their own messages.",
+          "sha256": "0d0d06df94351d970f2b91544a8a4953cc3345e2952b4a3b7e2e95c87ad9b696"
         }
       ],
       "baselineEvidence": {
@@ -2235,7 +2235,7 @@
         "actual": []
       },
       "checkpointReview": "The app also shows an Item Master tax warning when the comparison finds one. It retains the manual-draft header context and uses a different secondary button.",
-      "visualReview": "The search prompt, inline missing-HSN action, amount and disabled review action match. A generic Item Master classification warning still duplicates the specific issue below the row and the edit chevron is too close to the name.",
+      "visualReview": "The unsigned-off HSN now has one actionable warning below the article and the chevron aligns with its amount. The signed-in review remained disabled until a valid HSN was entered and explicitly confirmed. Other tax warnings retain their own messages.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -2246,10 +2246,18 @@
           "route": "/purchase/purchase-entry",
           "observation": "Opened a genuine two-article, ₹9,240 draft with one missing HSN on Cotton kurta. The warning identified the exact article, the Kids shirt retained its allocation, and review was disabled.",
           "sha256": "99a949602801eb4014dc6168b9e99a53e31c396892f13e47ff9f68d58855d0da"
+        },
+        {
+          "file": "actual/2873-92892-receipt-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
+          "route": "/purchase/purchase-entry",
+          "observation": "The search prompt, inline missing-HSN action, amount and disabled review action match. A generic Item Master classification warning still duplicates the specific issue below the row and the edit chevron is too close to the name.",
+          "sha256": "5c92fc07ba6c7660aa3846cd260c735e110f4e034f3e3fd7aa6cf49aae4ad6af"
         }
       ],
-      "functionalReview": "The signed-in test verified the required HSN gate and subsequent reconfirmation.",
-      "test": "Authenticated receipt allocations, purchase summaries and invoice documents"
+      "functionalReview": "The unsigned-off HSN now has one actionable warning below the article and the chevron aligns with its amount. The signed-in review remained disabled until a valid HSN was entered and explicitly confirmed. Other tax warnings retain their own messages.",
+      "test": "Missing HSN, review and explicit tax confirmation"
     },
     {
       "module": "Purchase",
@@ -20018,13 +20026,14 @@
         "2873:92213",
         "2873:92213"
       ],
-      "review": "The approved receipt variants, entry summaries, paper invoices and two label selection states were compared against authenticated renders. Both split destinations and issued identity counts are verified.",
-      "remaining": "Missing-HSN review has a redundant generic tax warning and the edit chevron placement differs.",
+      "review": "The approved receipt variants, entry summaries, paper invoices and two label selection states were compared against authenticated renders. Both split destinations and issued identity counts are verified. The final missing-HSN capture shows the correct search, single warning and blocked review action.",
+      "remaining": "All 17 approved visual states pass. Physical label output and device-level sharing retain separate readiness verdicts.",
       "tests": [
         "Purchase 20-piece receipt and follow-up delivery",
         "Authenticated generated Purchase invoice share panel",
         "Authenticated receipt allocations, purchase summaries and invoice documents",
-        "Authenticated partial and complete purchase label selection"
+        "Authenticated partial and complete purchase label selection",
+        "Missing HSN, review and explicit tax confirmation"
       ]
     },
     {

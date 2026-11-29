@@ -753,4 +753,7 @@
 button.purchase-summary-total { width: 100%; border-inline: 0; border-bottom: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 .tf-app.tf-approved .tf-primary-action-bar .purchase-summary-back { justify-content: center; background: transparent; color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
 
-.purchase-product-identity .purchase-hsn-edit { position: relative; padding-right: 20px; }
+[data-hsn-review] .purchase-product-identity { position: relative; align-items: flex-start; }
+[data-hsn-review] .purchase-hsn-edit { flex: 1; padding-right: 24px; }
+[data-hsn-review] .purchase-edit-chevron { right: 2px; top: 2px; }
+[data-hsn-review] .purchase-article-amount { align-self: flex-start; margin-top: 21px; }

@@ -247,6 +247,32 @@ async function main() {
         }),
       );
     }
+    async function checkMissingHsn() {
+      await draft([["CK-18",12,500,[["Navy","M",8],["Navy","L",4]]],["KS-07",8,350,[["White","6Y",8]]]], {
+        billNo: "EX-1042-REVIEW", missingHsn: "CK-18", names: {"CK-18":"Cotton kurta","KS-07":"Kids shirt"},
+      });
+      const validation = page.locator(".purchase-product-card").filter({hasText:"Cotton kurta"});
+      await expect(validation).toContainText("HSN needs checking");
+      await expect(button(page,"Review purchase entry")).toBeDisabled();
+      await expect(validation.getByText("Item Master tax classification needs review.", {exact:true})).toHaveCount(0);
+      await capture("2873:92892",validation.getByText("HSN needs checking",{exact:false}).first());
+      await page.getByRole("button",{name:/Discounts, charges.*GST/}).click();
+      const tax = page.getByRole("dialog",{name:"Purchase needs details",exact:true});
+      await expect(tax).toContainText("Cotton kurta");
+      await capture("2873:91227",button(tax,"Review item tax details"));
+      await button(tax,"Review item tax details").click();
+      await expect(button(page,"Confirm item details")).toBeDisabled();
+      await page.getByLabel("Cotton kurta HSN",{exact:true}).fill("6205");
+      await expect(button(page,"Confirm item details")).toBeEnabled();
+      await button(page,"Confirm item details").click();
+      await expect(validation).not.toContainText("HSN needs checking");
+    }
+    if (process.env.V3_PURCHASE_HSN === "1") {
+      await checkMissingHsn();
+      assert.deepEqual(errors, []);
+      console.log("PASS authenticated HSN validation, native review and explicit tax confirmation.");
+      return;
+    }
     if (process.env.V3_PURCHASE_REVIEW === "1") {
       await draft([ck, sg, ks]);
       const first = article("CK-18");
@@ -651,23 +677,7 @@ async function main() {
       ).rows[0].n,
       12,
     );
-    await draft([["CK-18",12,500,[["Navy","M",8],["Navy","L",4]]],["KS-07",8,350,[["White","6Y",8]]]], {
-      billNo: "EX-1042-REVIEW", missingHsn: "CK-18", names: {"CK-18":"Cotton kurta","KS-07":"Kids shirt"},
-    });
-    const validation = page.locator(".purchase-product-card").filter({hasText:"Cotton kurta"});
-    await expect(validation).toContainText("HSN needs checking");
-    await expect(button(page,"Review purchase entry")).toBeDisabled();
-    await capture("2873:92892",validation.getByText("HSN needs checking",{exact:false}).first());
-    await page.getByRole("button",{name:/Discounts, charges.*GST/}).click();
-    const tax = page.getByRole("dialog",{name:"Purchase needs details",exact:true});
-    await expect(tax).toContainText("Cotton kurta");
-    await capture("2873:91227",button(tax,"Review item tax details"));
-    await button(tax,"Review item tax details").click();
-    await expect(button(page,"Confirm item details")).toBeDisabled();
-    await page.getByLabel("Cotton kurta HSN",{exact:true}).fill("6205");
-    await expect(button(page,"Confirm item details")).toBeEnabled();
-    await button(page,"Confirm item details").click();
-    await expect(validation).not.toContainText("HSN needs checking");
+    await checkMissingHsn();
 
     await draft([["CK-18",12,500,[["","M",8],["","L",4]]],sg,ks],{billNo:"EX-1043"});
     const allReceived=await received(30);

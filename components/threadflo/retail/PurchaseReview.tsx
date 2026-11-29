@@ -1,4 +1,5 @@
 "use client";
+import { unreviewedItemTax } from "@/lib/tax/purchase";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -330,7 +331,7 @@ export function RetailPurchaseReview({
             && doc.h.godown && number(item.receivedQty ?? item.qty) > 0;
           const unitPrice = `${number(item.qty)} ${item.unit || "pcs"} · ${money(number(item.rate))}/${item.unit === "pcs" || !item.unit ? "pc" : item.unit}`;
           return (
-            <article className="purchase-product-card" data-compact-article={compactArticle || undefined} data-size-review={sizeReview || undefined} id={`purchase-review-item-${item.id}`} key={item.id}>
+            <article className="purchase-product-card" data-compact-article={compactArticle || undefined} data-size-review={sizeReview || undefined} data-hsn-review={itemsFirst && missingOnlyHsn || undefined} id={`purchase-review-item-${item.id}`} key={item.id}>
               <div className="purchase-product-identity">
                 <button
                   type="button"
@@ -524,7 +525,7 @@ export function RetailPurchaseReview({
                   Choose design
                 </Button>
               ) : null}
-              {taxWarnings[item.id] ? (
+              {taxWarnings[item.id] && !(itemsFirst && missingOnlyHsn && !String(item.hsn || "").trim() && taxWarnings[item.id] === unreviewedItemTax) ? (
                 <p role="status" className="ci-amber">
                   {taxWarnings[item.id]}
                 </p>
