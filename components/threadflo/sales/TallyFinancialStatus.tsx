@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { accountingLabelFor } from "@/lib/share/accounting-label";
 import { money } from "../ui";
@@ -17,6 +18,7 @@ export function TallyFinancialStatus({
   revision: number;
 }) {
   const [items, setItems] = useState<Item[]>([]),
+    [invoice, setInvoice] = useState<{ status: string } | null>(null),
     [provider,setProvider]=useState("Tally"),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0);
@@ -34,6 +36,7 @@ export function TallyFinancialStatus({
           throw Error(body.error || "Could not read Tally status.");
         if (controller.signal.aborted) return;
         setItems(body.items || []);
+        setInvoice(body.invoice || null);
         setProvider(body.provider || "Tally");
         setError("");
         if (
@@ -50,16 +53,18 @@ export function TallyFinancialStatus({
       }
     }
     setItems([]);
+    setInvoice(null);
     void refresh();
     return () => {
       controller.abort();
       clearTimeout(timer);
     };
   }, [visitId, revision, attempt]);
-  if (!items.length && !error) return null;
+  if (!items.length && !invoice && !error) return null;
   return (
     <details className="sv-notice">
-      <summary>Accounting · {error ? "Needs attention" : accountingLabelFor(items)}</summary>
+      <summary>Accounting · {error ? "Needs attention" : accountingLabelFor(invoice ? [invoice, ...items] : items)}</summary>
+      {invoice && <Link href={`/more/integrations/accounting/${encodeURIComponent(visitId)}`}>Check invoice accounting status</Link>}
       {items.map((i) => (
         <p key={i.id}>
           {i.title} · {money(i.amount)} ·{" "}

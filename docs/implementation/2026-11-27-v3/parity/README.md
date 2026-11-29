@@ -9,7 +9,7 @@ Each row links to the approved Figma state, its exported image, and the availabl
 | Purchase | 113 | 0 | 87 | 0 | 26 |
 | Production | 71 | 0 | 71 | 0 | 0 |
 | Sales | 156 | 0 | 131 | 0 | 25 |
-| More | 203 | 0 | 161 | 0 | 42 |
+| More | 203 | 0 | 168 | 0 | 35 |
 | Bridge | 52 | 0 | 52 | 0 | 0 |
 
 PASS requires a reviewed visual and functional match. PARTIAL indicates relevant rendered evidence with outstanding checks or discrepancies. FAIL identifies an observed mismatch in layout or behavior. BLOCKED identifies an exact state that still lacks verified evidence.
@@ -661,13 +661,13 @@ PASS requires a reviewed visual and functional match. PARTIAL indicates relevant
 
 | State | Verdict | Reference | Actual | Review |
 | --- | --- | --- | --- | --- |
-| [06 · Connections · directory](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33920) | BLOCKED | [Design](reference/2965-33920.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
-| [06 · TallyPrime · connected](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33941) | BLOCKED | [Design](reference/2965-33941.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
-| [06 · TallyPrime · unavailable](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33989) | BLOCKED | [Design](reference/2965-33989.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
-| [06 · TallyPrime · not connected](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34027) | BLOCKED | [Design](reference/2965-34027.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
-| [06 · Accounting status · queued](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34043) | BLOCKED | [Design](reference/2965-34043.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
-| [06 · Accounting status · checking](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34072) | BLOCKED | [Design](reference/2965-34072.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
-| [06 · Accounting status · synced](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34096) | BLOCKED | [Design](reference/2965-34096.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
+| [06 · Connections · directory](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33920) | PARTIAL | [Design](reference/2965-33920.png) | [Authenticated](actual/2965-33920-v3-auth.png) | The app retains Connection options for refresh, Bridge management and optional provider setup. |
+| [06 · TallyPrime · connected](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33941) | PARTIAL | [Design](reference/2965-33941.png) | [Authenticated](actual/2965-33941-v3-auth.png) | The app retains Connection options and uses the stored device name. The paired Windows device is a local fixture. |
+| [06 · TallyPrime · unavailable](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33989) | PARTIAL | [Design](reference/2965-33989.png) | [Authenticated](actual/2965-33989-v3-auth.png) | Waiting entries opens the actual Bridge activity destination, with additional connection recovery options. The paired device is simulated. |
+| [06 · TallyPrime · not connected](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34027) | PARTIAL | [Design](reference/2965-34027.png) | [Authenticated](actual/2965-34027-v3-auth.png) | The application shell omits the native device status strip. Caption spacing and the shared Back glyph still differ slightly from the board. |
+| [06 · Accounting status · queued](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34043) | PARTIAL | [Design](reference/2965-34043.png) | [Authenticated](actual/2965-34043-v3-auth.png) | The saved invoice number differs. The pending message describes the known queue state without assuming that a company is offline. |
+| [06 · Accounting status · checking](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34072) | PARTIAL | [Design](reference/2965-34072.png) | [Authenticated](actual/2965-34072-v3-auth.png) | The saved invoice number differs; voucher reconciliation is represented by local fixture records. External Tally transport is unverified. |
+| [06 · Accounting status · synced](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34096) | PARTIAL | [Design](reference/2965-34096.png) | [Authenticated](actual/2965-34096-v3-auth.png) | The saved invoice number differs. A fixture acknowledgement verifies the application projection; there was no external Tally voucher transmission. |
 
 ### Settings · edit-in-place business details and naming rules
 

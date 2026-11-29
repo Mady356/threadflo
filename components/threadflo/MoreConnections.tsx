@@ -150,7 +150,7 @@ export function InlineConnections() {
               <Button onClick={connections.retry}>Retry</Button>
             </div>
           ) : mode === "empty" ? (
-            <p>No connections configured.</p>
+            <><p>No connections configured.</p><Link href="/more/integrations/tally-status">TallyPrime · Not connected</Link></>
           ) : (
             <ConnectionRows rows={connections.rows} />
           )}

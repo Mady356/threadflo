@@ -12,8 +12,8 @@
       "BLOCKED": 25
     },
     "More": {
-      "PARTIAL": 161,
-      "BLOCKED": 42
+      "PARTIAL": 168,
+      "BLOCKED": 35
     },
     "Bridge": {
       "PARTIAL": 52
@@ -11251,84 +11251,189 @@
       "family": "Connections · status and accounting delivery",
       "node": "2965:33920",
       "state": "06 · Connections · directory",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-33920.png",
       "referenceSha256": "650416030e64775b6bd34bb3ab32c7316b25ce594f9644107d684a5ff2dcca94",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33920",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-33920-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews (accounting)",
+          "route": "/more/integrations",
+          "observation": "Opened the directory for one paired TallyPrime. The row linked to the correct company and device.",
+          "sha256": "3b8ccf8d6c9568f605f8502af3ce47070c143cbd10d9ae864fe83293c14bdbd3"
+        }
+      ],
+      "discrepancy": "The app retains Connection options for refresh, Bridge management and optional provider setup.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "actual": [],
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      }
     },
     {
       "module": "More",
       "family": "Connections · status and accounting delivery",
       "node": "2965:33941",
       "state": "06 · TallyPrime · connected",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-33941.png",
       "referenceSha256": "c745deaeab24dd7defb458eb541076a40387e8a49ba79d52550ee4b4a8939977",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33941",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-33941-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews (accounting)",
+          "route": "/more/integrations/6effaa34-b636-49b6-82ea-fb4845dcd6e4",
+          "observation": "Opened the paired company from Connections, checked the scoped automation setting and followed Check accounting status into the invoice register.",
+          "sha256": "9799a09882f980a53b365daf738c06c97b1ed987baea78dfedc3cda005a84293"
+        }
+      ],
+      "discrepancy": "The app retains Connection options and uses the stored device name. The paired Windows device is a local fixture.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "actual": [],
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      }
     },
     {
       "module": "More",
       "family": "Connections · status and accounting delivery",
       "node": "2965:33989",
       "state": "06 · TallyPrime · unavailable",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-33989.png",
       "referenceSha256": "8b494ab2ba7e8aa9f632ac3097898622a30e55e918c0f45a5915b95a5cae9722",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33989",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-33989-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews (accounting)",
+          "route": "/more/integrations/6effaa34-b636-49b6-82ea-fb4845dcd6e4",
+          "observation": "Expired the fictional device heartbeat. Check again recovered the connected display after the local heartbeat returned.",
+          "sha256": "a2631b775c0f8dd5cd0a828c0be232c2613c51b7af3a94a18ad359aa0e2cc9d4"
+        }
+      ],
+      "discrepancy": "Waiting entries opens the actual Bridge activity destination, with additional connection recovery options. The paired device is simulated.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "actual": [],
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      }
     },
     {
       "module": "More",
       "family": "Connections · status and accounting delivery",
       "node": "2965:34027",
       "state": "06 · TallyPrime · not connected",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-34027.png",
       "referenceSha256": "58cf4ff3254c2b2253c8a16e54620fb590ba95da1fbbfcf01aa894ed4282ff70",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34027",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-34027-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews (accounting)",
+          "route": "/more/integrations/tally-status",
+          "observation": "Opened the Tally status route as a newly registered local owner before adding a connection. The server confirmed there was no paired company.",
+          "sha256": "4dfecfdfb036d5a729a7e1f6fbfaef702f6191134a0961ee68fd5b339b66d032"
+        }
+      ],
+      "discrepancy": "The application shell omits the native device status strip. Caption spacing and the shared Back glyph still differ slightly from the board.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "actual": [],
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      }
     },
     {
       "module": "More",
       "family": "Connections · status and accounting delivery",
       "node": "2965:34043",
       "state": "06 · Accounting status · queued",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-34043.png",
       "referenceSha256": "87b9f7e478a036363f9c935979bae8e2d81de97c94e503c5de952af10a10c2fd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34043",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-34043-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews (accounting)",
+          "route": "/more/integrations/accounting/04decc95-02e9-4193-9149-84b02ab1a314",
+          "observation": "Confirmed a new sale after enabling local scoped automation. One real invoice outbox row existed. Opened its status from the issued invoice.",
+          "sha256": "1a0bababb4d3d08873e31e95ba1d850fe21635ebf058db28c14647a255bca200"
+        }
+      ],
+      "discrepancy": "The saved invoice number differs. The pending message describes the known queue state without assuming that a company is offline.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "actual": [],
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      }
     },
     {
       "module": "More",
       "family": "Connections · status and accounting delivery",
       "node": "2965:34072",
       "state": "06 · Accounting status · checking",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-34072.png",
       "referenceSha256": "5dbb87e21eea2b780bd6f332f042d427f073cb2d9765a2db3c3615f5a452b0c8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34072",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-34072-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews (accounting)",
+          "route": "/more/integrations/accounting/04decc95-02e9-4193-9149-84b02ab1a314",
+          "observation": "Attached a simulated failed original write and an active local reconciliation lookup to the exact invoice and connection. Check status displayed Waiting for confirmation.",
+          "sha256": "cb0a572945bd473aff1b6d8ff742aeec0bf6d119bf0f519a46e8c58abab4fcf3"
+        }
+      ],
+      "discrepancy": "The saved invoice number differs; voucher reconciliation is represented by local fixture records. External Tally transport is unverified.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "actual": [],
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      }
     },
     {
       "module": "More",
       "family": "Connections · status and accounting delivery",
       "node": "2965:34096",
       "state": "06 · Accounting status · synced",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-34096.png",
       "referenceSha256": "d7035e1c9387cf4ed528ca7693cd223a967a77289e616613631d6a714c7aa2ed",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34096",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-34096-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews (accounting)",
+          "route": "/more/integrations/accounting/04decc95-02e9-4193-9149-84b02ab1a314",
+          "observation": "Read the scoped local completed write, opened the original invoice and verified that all status refreshes created zero new jobs.",
+          "sha256": "d2cb336e8b47c605180f3ebdcc7009ba927d796009d121ffa04b30508a496c37"
+        }
+      ],
+      "discrepancy": "The saved invoice number differs. A fixture acknowledgement verifies the application projection; there was no external Tally voucher transmission.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "actual": [],
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      }
     },
     {
       "module": "More",

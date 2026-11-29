@@ -6,6 +6,7 @@ import "./more.css";
 
 export function MoreSurface({
   title,
+  context,
   back = "/more",
   onBack,
   action,
@@ -14,6 +15,7 @@ export function MoreSurface({
   footer,
 }: {
   title: string;
+  context?: string;
   back?: string;
   onBack?: () => void;
   action?: ReactNode;
@@ -38,7 +40,7 @@ export function MoreSurface({
             <img src="/approved/icons/back.svg" width="20" height="20" alt="" />
           </Link>
         )}
-        <h1>{title}</h1>
+        {context ? <div className="more-task-identity"><h1>{title}</h1><small>{context}</small></div> : <h1>{title}</h1>}
         {action}
       </header>
       <div className="more-body">{children}</div>

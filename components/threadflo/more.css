@@ -1305,3 +1305,16 @@
   color: var(--tf-ink);
   font-weight: 600;
 }
+
+.more-task-identity { min-width: 0; }
+.more-task-identity small { color: var(--tf-muted); font: var(--tf-type-support); }
+.tf-app .more-body:has(> :is(.more-tally-directory,.more-tally-status)) { padding: 8px 20px 20px; background: var(--tf-card); }
+.more-tally-status { display: grid; gap: 8px; }
+.more-tally-status h2 { margin: 8px 0 0; font: var(--tf-type-section); }
+.tf-app .more-tally-status .more-fact { min-height: 45px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--tf-border); }
+.tf-app .more-tally-status .more-fact > * { color: var(--tf-ink); font: 400 13px/20px var(--tf-font); }
+.more-tally-status .more-caption { margin: 4px 0; padding: 0; font: var(--tf-type-support); color: var(--tf-muted); }
+.more-tally-indicator { margin: 0; min-height: 24px; display: flex; gap: 8px; align-items: center; font: var(--tf-type-support); color: var(--tf-muted); }
+.more-tally-indicator::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tf-primary); }
+.more-tally-options { padding: 8px 0; font: var(--tf-type-support); color: var(--tf-muted); }
+.more-tally-options summary { cursor: pointer; }

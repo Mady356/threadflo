@@ -223,6 +223,8 @@ async function main() {
       await expect(checkout).toBeVisible();
       assert.equal(Number((await db.query("select quantity from inventory_units where id=$1",[stock])).rows[0].quantity),1);
     }
+    const accounting = process.env.V3_ACCOUNTING_REVIEW === "1"
+      ? await require("./v3-accounting-states.cjs").prepare({ db, page, base, group, actor, branch, capture }) : null;
     const res = await context.request.post(base + "/api/sales/visits", {
       data: {
         id: visit,
@@ -462,6 +464,7 @@ async function main() {
     await expect(page.locator(".tf-directory-list")).toContainText("₹12,000");
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({path:output+"/customer-transactions.png",animations:"disabled"});
+    if (accounting) await accounting(visit);
     await fs.writeFile(
       output + "/captures.json",
       JSON.stringify(captures, null, 2),

@@ -1290,5 +1290,11 @@
     "scope": "Connected PostgreSQL and rendered browser with fixture workspace identity",
     "result": "PASS",
     "detail": "All five stages passed sequentially using 195 repository migrations and only fictional prerequisites. Three Sales Orders and both plans were created through the UI. Checked original order links, quantities, keyboard editing, reload, refusal of over-demand changes, valid correction and no unrequested stock or financial writes."
+  },
+  {
+    "suite": "integration/v3-invoice-payment-reviews (accounting)",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and PostgreSQL",
+    "detail": "Fresh owner and confirmed sale, real invoice queue creation, seven rendered states, recovery after stale device heartbeat and original invoice return. Local simulated reconciliation and acknowledgement. Status reads added no jobs."
   }
 ]

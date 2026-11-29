@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { bridgeUrl } from "@/lib/bridge/host";
 import type { ErpConnectionView } from "@/lib/bridge/types";
 import { MoreDisclosure, MoreSurface } from "./MoreSurface";
+import { TallyConnection } from "./TallyConnection";
 import { Button } from "./ui";
 export function ConnectionDetail({ id }: { id: string }) {
   const params = useSearchParams(),
@@ -55,12 +56,12 @@ export function ConnectionDetail({ id }: { id: string }) {
     typeof connection?.config?.company === "string"
       ? connection.config.company
       : connection?.facts.find((fact) => fact.label === "Company")?.value;
+  if (connection?.provider === "tally")
+    return <TallyConnection connection={connection} back={safeMoreReturn(params.get("return"), "/more")} refresh={() => setAttempt(n => n + 1)} />;
   return (
     <MoreSurface
       title={
-        connection?.provider === "tally"
-          ? "TallyPrime"
-          : connection?.provider === "zoho_books"
+        connection?.provider === "zoho_books"
             ? "Zoho Books"
             : "Connection"
       }
