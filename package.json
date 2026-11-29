@@ -209,6 +209,8 @@
     "test:research:oauth-security": "node --import tsx scripts/research/oauth-security-tests.mts",
     "test:research:collection": "node --import tsx scripts/research/collection-hardening-tests.mts",
     "test:research:provenance": "node --import tsx scripts/research/observation-provenance-tests.mts",
+    "test:research:provider-trials": "node --import tsx scripts/research/provider-trial-authority-tests.mts",
+    "research:seed": "node --import tsx scripts/research/provider-test-data/seed.mts",
     "test:research:worker": "node --import tsx scripts/research/integrated-worker-tests.mts"
   },
   "dependencies": {

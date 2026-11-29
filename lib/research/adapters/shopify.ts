@@ -1,3 +1,4 @@
+import { SHOPIFY_TRIAL_SCOPES } from "../trial-rules";
 import {
   AuthorizationRequired, InvalidProviderResponse, RateLimited, RESEARCH_CONTRACT_VERSION, ResearchError,
   TransientProviderError, type AdapterContext, type DatasetDescriptor, type ResearchAdapter,
@@ -438,8 +439,10 @@ export const shopify: ResearchAdapter = {
   },
   oauth: {
     callbackKind: "shopify",
-    authorizationUrl({ host, state, redirectUri }) {
-      const params = new URLSearchParams({ client_id: shopifyClientId(), scope: [...SCOPE_LIST, ...(process.env.RESEARCH_SHOPIFY_ALL_ORDERS === "1" ? ["read_all_orders"] : [])].join(","), state, redirect_uri: redirectUri });
+    authorizationUrl({ host, state, redirectUri, trialStage }) {
+      // A live trial requests only the reviewed first-trial scopes; customer and all-orders access need separate review.
+      const scope = trialStage ? SHOPIFY_TRIAL_SCOPES : [...SCOPE_LIST, ...(process.env.RESEARCH_SHOPIFY_ALL_ORDERS === "1" ? ["read_all_orders"] : [])];
+      const params = new URLSearchParams({ client_id: shopifyClientId(), scope: scope.join(","), state, redirect_uri: redirectUri });
       return `https://${shopHost(host)}/admin/oauth/authorize?${params}`;
     },
     async exchangeCode({ host, code, callback, http }) {

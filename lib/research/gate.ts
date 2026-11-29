@@ -1,4 +1,5 @@
 import { ResearchError, type AdapterManifest, type HttpRequest } from "./contract";
+import { trialRule, type TrialPhase } from "./trial-rules";
 
 /**
  * Fixture-only gate. Until live research is separately authorized, nothing in research may reach a real provider:
@@ -76,6 +77,7 @@ export async function assertLiveRecorded(
 
 /** The approval service owns these values. Browser input never supplies them. */
 export interface TrialPolicy {
+  provider: string;
   account_id: string;
   origin: string;
   auth_origin: string | null;
@@ -84,6 +86,8 @@ export interface TrialPolicy {
   end_date: string | null;
   enrollment_open: boolean;
   connection_id: string | null;
+  /** Owner-approved reference for a provider whose credential cannot be proven read-only. */
+  broad_exception: string | null;
 }
 
 export function assertTrialAccount(policy: TrialPolicy | null | undefined, account: string, connection?: string) {
@@ -106,18 +110,22 @@ export function assertTrialCollection(policy: TrialPolicy | null | undefined, pr
   if (run.intent_credential_epoch !== connection.credential_epoch || !policy.datasets.includes(dataset))
     throw refused("the dataset or credential epoch is outside the trial approval");
   if (provider === "tally.bridge" && run.mode === "full") return;
-  // The first OAuth trial uses only an invoice list with an explicit bounded provider date filter.
+  // Every OAuth/token trial collects only after the owner binds the verified connection, through a reviewed rule.
+  const rule = trialRule(provider);
+  if (!rule || !policy.connection_id) throw refused("the collection window or operation is outside the trial approval");
+  if (rule.full.includes(dataset) && run.mode === "full") return;
+  const end = rule.windowed[dataset];
   const { since, until } = run.params ?? {};
-  if (!provider.startsWith("zoho.books.") || !policy.connection_id || dataset !== "invoices" || run.mode !== "range" ||
-    !isoDate(since) || !isoDate(until) || !policy.start_date || !policy.end_date ||
-    since > until || since < policy.start_date || until > policy.end_date)
+  if (!end || run.mode !== "range" || !isoDate(since) || !isoDate(until) || !policy.start_date || !policy.end_date ||
+    (end === "exclusive" ? since >= until : since > until) || since < policy.start_date || until > policy.end_date)
     throw refused("the collection window or operation is outside the trial approval");
 }
 
 export function assertTrialOperation(policy: TrialPolicy | null | undefined, kind: string,
   connection?: { id: string; external_account_id: string }) {
   if (!policy) return;
-  if (kind === "oauth_connect" && policy.enrollment_open) return;
+  // OAuth providers enroll through the callback; token providers through the worker connect operation.
+  if ((kind === "oauth_connect" || kind === "connect") && policy.enrollment_open) return;
   if (connection && (kind === "health" || kind === "refresh")) {
     assertTrialAccount(policy, connection.external_account_id, connection.id);
     return;
@@ -125,26 +133,14 @@ export function assertTrialOperation(policy: TrialPolicy | null | undefined, kin
   throw refused("the connection operation is outside the trial approval");
 }
 
-type TrialPhase = "enrollment" | "identity" | "invoices";
-
 /** The adapter's HTTP allowlist and this trial-specific allowlist both apply before transport. */
 export function assertTrialRequest(policy: TrialPolicy | null | undefined, phase: TrialPhase, request: HttpRequest,
-  window?: { since: string; until: string }) {
+  window?: { since?: unknown; until?: unknown }, dataset?: string) {
   if (!policy) return;
-  const url = new URL(request.url);
-  const token = request.method === "POST" && url.origin === policy.auth_origin && url.pathname === "/oauth/v2/token" && !url.search;
-  const identity = request.method === "GET" && url.origin === policy.origin && url.pathname === "/books/v3/organizations" && !url.search;
-  if (phase === "enrollment") {
-    if (!policy.enrollment_open) throw refused("the OAuth enrollment window has closed");
-    const grant = token && new URLSearchParams(request.body).get("grant_type");
-    if (identity || grant === "authorization_code") return;
-  } else {
-    const grant = token && new URLSearchParams(request.body).get("grant_type");
-    if (identity || grant === "refresh_token") return;
-    if (phase === "invoices" && window && request.method === "GET" && url.origin === policy.origin &&
-      url.pathname === "/books/v3/invoices" && url.searchParams.get("organization_id") === policy.account_id &&
-      url.searchParams.get("date_start") === window.since && url.searchParams.get("date_end") === window.until) return;
-  }
+  if (phase === "enrollment" && !policy.enrollment_open) throw refused("the OAuth enrollment window has closed");
+  const rule = trialRule(policy.provider);
+  const bounded = window && isoDate(window.since) && isoDate(window.until) ? { since: window.since, until: window.until } : undefined;
+  if (rule?.admits(policy, phase, request, new URL(request.url), bounded, dataset)) return;
   throw refused("the provider origin, account or endpoint is outside the trial approval");
 }
 

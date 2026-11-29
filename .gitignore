@@ -80,3 +80,6 @@ public/design-review-assets/pdf.min.mjs
 # Disposable research CI diagnostics
 /.research-ci/
 /.next-research/
+
+# Test-data seeding apply logs (provider IDs for disposable accounts; no secrets)
+/.research-seed/

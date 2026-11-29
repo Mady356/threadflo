@@ -12,7 +12,9 @@ export const DELHIVERY_FIXTURE_HOST = "delhivery.synthetic.test";
 export const DELHIVERY_TRACK_PATH = "/api/v1/packages/json/";
 export const DELHIVERY_COHORT_MAX_BYTES = 4096;
 type Obj = Record<string, JsonValue>;
-export interface DelhiveryAdapterOptions { cohort?: ReportDerivedShipmentCohort; expectedClient?: string; synthetic?: boolean }
+export interface DelhiveryAdapterOptions { cohort?: ReportDerivedShipmentCohort; expectedClient?: string; synthetic?: boolean; staging?: boolean }
+/** Documented Delhivery B2C staging base URL. Production paths are identical apart from this host. */
+export const DELHIVERY_STAGING_HOST = "staging-express.delhivery.com";
 const valueText = (v: JsonValue | undefined): string | undefined => v instanceof RawNumber ? v.source : typeof v === "string" ? v : typeof v === "number" && Number.isSafeInteger(v) ? String(v) : undefined;
 const plainText = (v: unknown, max = 256): v is string => typeof v === "string" && v.length > 0 && v.length <= max && v === v.trim() && !/[\u0000-\u001f\u007f]/.test(v);
 const reference = (v: unknown): v is string => plainText(v) && v.length >= 6;
@@ -60,7 +62,8 @@ export function createDelhiveryAdapter(options: DelhiveryAdapterOptions = {}): R
   const expectedClient = options.expectedClient;
   const configuredCohort = options.cohort ? parseLossless(canonicalJson(options.cohort)) : undefined;
   const synthetic = options.synthetic === true;
-  const host = synthetic ? DELHIVERY_FIXTURE_HOST : DELHIVERY_OFFICIAL_HOST;
+  const staging = options.staging === true && !synthetic;
+  const host = synthetic ? DELHIVERY_FIXTURE_HOST : staging ? DELHIVERY_STAGING_HOST : DELHIVERY_OFFICIAL_HOST;
   function config(ctx: AdapterContext) {
     const creds = ctx.credentials;
     const token = creds.api_token;
@@ -132,7 +135,7 @@ export function createDelhiveryAdapter(options: DelhiveryAdapterOptions = {}): R
   }
   const adapter: ResearchAdapter = {
     manifest: {
-      id: synthetic ? "synthetic.delhivery" : "delhivery", displayName: synthetic ? "Delhivery (synthetic fixture transport)" : "Delhivery research", adapterVersion: "0.2.0", contractVersion: RESEARCH_CONTRACT_VERSION, synthetic, kind: "api",
+      id: synthetic ? "synthetic.delhivery" : staging ? "delhivery.staging" : "delhivery", displayName: synthetic ? "Delhivery (synthetic fixture transport)" : staging ? "Delhivery research (staging origin)" : "Delhivery research", adapterVersion: "0.2.0", contractVersion: RESEARCH_CONTRACT_VERSION, synthetic, kind: "api",
       auth: { method: "token", requiredPermissions: [], readOnlyCredentials: "no", credentialFields: ["api_token", "account_id", "client_name", "account_authorization_reference", "write_access_exception_reference", "report_cohort"], notes: "Static account/environment-scoped B2C token; no scope introspection or universally documented self-account endpoint. Require verified report/account authorization plus explicit write-capable exception; merchant passwords are not stored." },
       endpoints: [{ host, method: "GET", path: DELHIVERY_TRACK_PATH, query: ["waybill"] }],
       rateLimit: synthetic ? { requestsPerSecond: 1000, maxRetries: 2, baseBackoffMs: 10 } : { requestsPerSecond: 2, maxRetries: 3, baseBackoffMs: 30_000 },
@@ -170,3 +173,5 @@ export function createDelhiveryAdapter(options: DelhiveryAdapterOptions = {}): R
 }
 export const delhivery = createDelhiveryAdapter();
 export const syntheticDelhivery = createDelhiveryAdapter({ synthetic: true });
+/** Fixed staging-origin variant for the first account-specific trial. It never falls back to production. */
+export const delhiveryStaging = createDelhiveryAdapter({ staging: true });

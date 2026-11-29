@@ -260,7 +260,7 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
   };
   const guardedTransport: Transport = async (...args) => {
     const trial = await assertCurrent();
-    assertTrialRequest(trial, "invoices", args[0], run.params);
+    assertTrialRequest(trial, "collection", args[0], run.params, ds.dataset_key);
     return (opts.transport ?? pinnedHttpsTransport)(...args);
   };
   const http: HttpClient = createGuardedHttp(m, throttled(guardedTransport, conn.id, m.rateLimit.requestsPerSecond, sleep), { connectionHost: conn.account_host });

@@ -1,0 +1,381 @@
+{
+  "expected": {
+    "business": "Threadflo Test Textiles",
+    "trialDay": "2026-12-02",
+    "shopify": {
+      "products": 5,
+      "variants": 9,
+      "locations": 2,
+      "orders": 6,
+      "cancelledOrders": [
+        "TTT-1004"
+      ],
+      "refundedOrders": [
+        "TTT-1003",
+        "TTT-1004"
+      ],
+      "fulfillments": 5,
+      "fulfillmentsWithoutTracking": [
+        "TTT-1005"
+      ],
+      "linesWithoutSku": [
+        "TTT-1006"
+      ],
+      "duplicateBarcodes": [
+        "TTT0000000031"
+      ],
+      "productsMissingSupplierArticle": [
+        "shirt"
+      ],
+      "firstTrialDataset": "orders",
+      "firstTrialExpectedRecords": 6,
+      "unsupported": [
+        "real payment capture (dev store uses manual/bogus gateway transactions)",
+        "customer notifications (all suppressed)"
+      ]
+    },
+    "zoho": {
+      "customers": 4,
+      "vendors": 2,
+      "items": 9,
+      "invoices": 4,
+      "voidedInvoices": 0,
+      "creditNotes": 1,
+      "customerPayments": 4,
+      "ambiguousSkus": {
+        "TTT-KUR-001-M": "TTT-KUR-001M"
+      },
+      "ambiguousCustomerNames": [
+        "Asha Fictional"
+      ],
+      "firstTrialDataset": "invoices",
+      "firstTrialExpectedRecords": 4,
+      "invoiceTotals": {
+        "TTT-1001": "2396.00",
+        "TTT-1002": "3248.10",
+        "TTT-1003": "2297.00",
+        "TTT-1005": "5545.00"
+      },
+      "unsupported": [
+        "GST tax lines (require a GSTIN, which this fictional business does not have); amounts are tax-inclusive with no tax ledger"
+      ]
+    },
+    "razorpay": {
+      "orders": 6,
+      "capturedPayments": 5,
+      "failedPayments": 1,
+      "refunds": 2,
+      "paymentAmountsPaise": {
+        "TTT-1001": 239600,
+        "TTT-1002": 324810,
+        "TTT-1003": 229700,
+        "TTT-1004": 99900,
+        "TTT-1005": 554500,
+        "TTT-1006": 44900
+      },
+      "refundAmountsPaise": {
+        "TTT-1003": 129900,
+        "TTT-1004": 99900
+      },
+      "firstTrialDataset": "payments",
+      "firstTrialExpectedRecords": 6,
+      "unsupported": [
+        "settlements and settlement reconciliation (test mode has no settlement activity)",
+        "disputes"
+      ]
+    },
+    "shiprocket": {
+      "orders": 4,
+      "shipments": 5,
+      "awbAssigned": 0,
+      "firstTrialDataset": "orders",
+      "unsupported": [
+        "tracking scans, pickups, NDR and returns (require AWB assignment, i.e. a real booking)",
+        "wallet and billing evidence"
+      ]
+    },
+    "delhivery": {
+      "stagingAwbs": [
+        "TTTSTG0001",
+        "TTTSTG0002",
+        "TTTSTG0003",
+        "TTTSTG0004"
+      ],
+      "firstTrialDataset": "known_awb_tracking",
+      "note": "Staging AWBs are issued by Delhivery on its staging host; TTTSTG references are placeholders mapped in the apply log.",
+      "unsupported": [
+        "COD remittance, freight invoices and production shipment reports"
+      ]
+    },
+    "meta": {
+      "campaigns": 2,
+      "adsets": 2,
+      "ads": 2,
+      "status": "PAUSED",
+      "utmCampaigns": [
+        "ttt_diwali_sarees",
+        "ttt_kurta_retargeting"
+      ],
+      "insightsRows": 0,
+      "spend": "0.00",
+      "firstTrialDatasets": [
+        "ad_account",
+        "campaigns",
+        "insights_account_daily"
+      ],
+      "unsupported": [
+        "delivered Insights metrics and attribution (sandbox ad accounts never deliver; zero rows is the correct result)"
+      ]
+    }
+  },
+  "razorpayPayments": [
+    {
+      "order": "TTT-1001",
+      "amountPaise": 239600,
+      "instrument": "Razorpay published test card or UPI ID documented to succeed"
+    },
+    {
+      "order": "TTT-1002",
+      "amountPaise": 324810,
+      "instrument": "Razorpay published test card or UPI ID documented to succeed"
+    },
+    {
+      "order": "TTT-1003",
+      "amountPaise": 229700,
+      "instrument": "Razorpay published test card or UPI ID documented to succeed"
+    },
+    {
+      "order": "TTT-1004",
+      "amountPaise": 99900,
+      "instrument": "Razorpay published test card or UPI ID documented to succeed"
+    },
+    {
+      "order": "TTT-1005",
+      "amountPaise": 554500,
+      "instrument": "Razorpay published test card or UPI ID documented to succeed"
+    },
+    {
+      "order": "TTT-1006",
+      "amountPaise": 44900,
+      "instrument": "Razorpay published test card or UPI ID documented to fail"
+    }
+  ],
+  "shiprocketOrders": [
+    {
+      "order_id": "TTT-1001",
+      "order_date": "<seeding day> 10:00",
+      "pickup_location": "TTT Surat Warehouse",
+      "billing_customer_name": "Test",
+      "billing_last_name": "Customer",
+      "billing_address": "Fictional test address",
+      "billing_city": "Surat",
+      "billing_pincode": "<owner-approved test pincode>",
+      "billing_state": "Gujarat",
+      "billing_country": "India",
+      "billing_email": "asha@customers.threadflo-test-textiles.invalid",
+      "billing_phone": "<owner's own number or blank if accepted>",
+      "shipping_is_billing": true,
+      "payment_method": "Prepaid",
+      "sub_total": 2396,
+      "length": 30,
+      "breadth": 20,
+      "height": 5,
+      "weight": 0.5,
+      "order_items": [
+        {
+          "name": "TTT Cotton Kurta",
+          "sku": "TTT-KUR-001-M",
+          "units": 2,
+          "selling_price": "899.00"
+        },
+        {
+          "name": "TTT Chiffon Dupatta",
+          "sku": "TTT-DUP-003",
+          "units": 1,
+          "selling_price": "499.00"
+        }
+      ],
+      "_rule": "Create order only (POST /orders/create/adhoc). Never assign AWB, request pickup, generate labels/manifests or recharge the wallet."
+    },
+    {
+      "order_id": "TTT-1002",
+      "order_date": "<seeding day> 10:00",
+      "pickup_location": "TTT Surat Warehouse",
+      "billing_customer_name": "Test",
+      "billing_last_name": "Customer",
+      "billing_address": "Fictional test address",
+      "billing_city": "Surat",
+      "billing_pincode": "<owner-approved test pincode>",
+      "billing_state": "Gujarat",
+      "billing_country": "India",
+      "billing_email": "ravi@customers.threadflo-test-textiles.invalid",
+      "billing_phone": "<owner's own number or blank if accepted>",
+      "shipping_is_billing": true,
+      "payment_method": "Prepaid",
+      "sub_total": 3248.1,
+      "length": 30,
+      "breadth": 20,
+      "height": 5,
+      "weight": 0.5,
+      "order_items": [
+        {
+          "name": "TTT Woven Silk-Blend Saree",
+          "sku": "TTT-SAR-002-RED",
+          "units": 1,
+          "selling_price": "3499.00"
+        }
+      ],
+      "_rule": "Create order only (POST /orders/create/adhoc). Never assign AWB, request pickup, generate labels/manifests or recharge the wallet."
+    },
+    {
+      "order_id": "TTT-1003",
+      "order_date": "<seeding day> 10:00",
+      "pickup_location": "TTT Ahmedabad Store",
+      "billing_customer_name": "Test",
+      "billing_last_name": "Customer",
+      "billing_address": "Fictional test address",
+      "billing_city": "Surat",
+      "billing_pincode": "<owner-approved test pincode>",
+      "billing_state": "Gujarat",
+      "billing_country": "India",
+      "billing_email": "meera@customers.threadflo-test-textiles.invalid",
+      "billing_phone": "<owner's own number or blank if accepted>",
+      "shipping_is_billing": true,
+      "payment_method": "Prepaid",
+      "sub_total": 2297,
+      "length": 30,
+      "breadth": 20,
+      "height": 5,
+      "weight": 0.5,
+      "order_items": [
+        {
+          "name": "TTT Cotton Kurta",
+          "sku": "TTT-KUR-001-S",
+          "units": 1,
+          "selling_price": "899.00"
+        },
+        {
+          "name": "TTT Linen Shirt",
+          "sku": "TTT-SHR-005-M",
+          "units": 1,
+          "selling_price": "1299.00"
+        }
+      ],
+      "_rule": "Create order only (POST /orders/create/adhoc). Never assign AWB, request pickup, generate labels/manifests or recharge the wallet."
+    },
+    {
+      "order_id": "TTT-1005-1",
+      "order_date": "<seeding day> 10:00",
+      "pickup_location": "TTT Surat Warehouse",
+      "billing_customer_name": "Test",
+      "billing_last_name": "Customer",
+      "billing_address": "Fictional test address",
+      "billing_city": "Surat",
+      "billing_pincode": "<owner-approved test pincode>",
+      "billing_state": "Gujarat",
+      "billing_country": "India",
+      "billing_email": "asha@customers.threadflo-test-textiles.invalid",
+      "billing_phone": "<owner's own number or blank if accepted>",
+      "shipping_is_billing": true,
+      "payment_method": "Prepaid",
+      "sub_total": 5545,
+      "length": 30,
+      "breadth": 20,
+      "height": 5,
+      "weight": 0.5,
+      "order_items": [
+        {
+          "name": "TTT Cotton Kurta",
+          "sku": "TTT-KUR-001-L",
+          "units": 1,
+          "selling_price": "949.00"
+        },
+        {
+          "name": "TTT Chiffon Dupatta",
+          "sku": "TTT-DUP-003",
+          "units": 2,
+          "selling_price": "499.00"
+        }
+      ],
+      "_rule": "Create order only (POST /orders/create/adhoc). Never assign AWB, request pickup, generate labels/manifests or recharge the wallet."
+    },
+    {
+      "order_id": "TTT-1005-2",
+      "order_date": "<seeding day> 10:00",
+      "pickup_location": "TTT Ahmedabad Store",
+      "billing_customer_name": "Test",
+      "billing_last_name": "Customer",
+      "billing_address": "Fictional test address",
+      "billing_city": "Surat",
+      "billing_pincode": "<owner-approved test pincode>",
+      "billing_state": "Gujarat",
+      "billing_country": "India",
+      "billing_email": "asha@customers.threadflo-test-textiles.invalid",
+      "billing_phone": "<owner's own number or blank if accepted>",
+      "shipping_is_billing": true,
+      "payment_method": "Prepaid",
+      "sub_total": 5545,
+      "length": 30,
+      "breadth": 20,
+      "height": 5,
+      "weight": 0.5,
+      "order_items": [
+        {
+          "name": "TTT Woven Silk-Blend Saree",
+          "sku": "TTT-SAR-002-BLU",
+          "units": 1,
+          "selling_price": "3499.00"
+        }
+      ],
+      "_rule": "Create order only (POST /orders/create/adhoc). Never assign AWB, request pickup, generate labels/manifests or recharge the wallet."
+    }
+  ],
+  "delhiveryStaging": {
+    "host": "https://staging-express.delhivery.com",
+    "references": [
+      "TTTSTG0001",
+      "TTTSTG0002",
+      "TTTSTG0003",
+      "TTTSTG0004"
+    ],
+    "rule": "Staging manifests only, created with a Delhivery-issued staging token. Never the production host."
+  },
+  "metaSandbox": [
+    {
+      "campaign": {
+        "name": "TTT Diwali Sarees (TEST)",
+        "objective": "OUTCOME_SALES",
+        "status": "PAUSED",
+        "special_ad_categories": []
+      },
+      "adset": {
+        "name": "TTT Sarees Gujarat (TEST)",
+        "status": "PAUSED",
+        "daily_budget": "<minimum, sandbox never delivers>"
+      },
+      "ad": {
+        "name": "TTT Saree Carousel (TEST)",
+        "status": "PAUSED",
+        "url_tags": "utm_source=meta&utm_campaign=ttt_diwali_sarees"
+      }
+    },
+    {
+      "campaign": {
+        "name": "TTT Kurta Retargeting (TEST)",
+        "objective": "OUTCOME_TRAFFIC",
+        "status": "PAUSED",
+        "special_ad_categories": []
+      },
+      "adset": {
+        "name": "TTT Kurta Visitors (TEST)",
+        "status": "PAUSED",
+        "daily_budget": "<minimum, sandbox never delivers>"
+      },
+      "ad": {
+        "name": "TTT Kurta Single Image (TEST)",
+        "status": "PAUSED",
+        "url_tags": "utm_source=meta&utm_campaign=ttt_kurta_retargeting"
+      }
+    }
+  ]
+}

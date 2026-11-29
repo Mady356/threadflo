@@ -17,7 +17,7 @@ const suites: Array<[RegExp, string]> = [
   [/^zoho\.books\.(?:in|com|eu|au|jp|ca|sa|ae)$/, 'tally-zoho'],
   [/^(?:shopify|razorpay)\.research$/, 'commerce'],
   [/^(?:synthetic\.)?shiprocket$/, 'shiprocket'],
-  [/^(?:synthetic\.)?delhivery$/, 'delhivery'],
+  [/^(?:synthetic\.)?delhivery(?:\.staging)?$/, 'delhivery'],
   [/^meta\.ads$/, 'meta'],
 ];
 const adapters = listAdapters();

@@ -10,7 +10,7 @@ export interface ReportPartitionExpectation {
 }
 type PreparedScope = { actor: string; tenantId: string; provider: string } & ReportPartitionExpectation;
 const prepared = new WeakMap<Credentials, PreparedScope>();
-export const isReportCohortProvider = (provider: string) => provider === "delhivery" || provider === "synthetic.delhivery";
+export const isReportCohortProvider = (provider: string) => provider === "delhivery" || provider === "delhivery.staging" || provider === "synthetic.delhivery";
 
 export function reportPartitionExpectation(value: unknown): ReportPartitionExpectation {
   const v = value as Partial<ReportPartitionExpectation> | null;

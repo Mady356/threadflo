@@ -68,7 +68,7 @@ export async function beginOAuth(db: Db, actor: string, input: { tenantId: strin
   if (!adapter.oauth) throw new ResearchError("provider does not support OAuth", "unsupported", 422);
   assertProviderPermitted(adapter.manifest);
   const host = validateConnectionHost(adapter.manifest, input.host);
-  const trialStage = liveStatus().live && adapter.manifest.id.startsWith("zoho.books.")
+  const trialStage = liveStatus().live && (adapter.manifest.id.startsWith("zoho.books.") || adapter.manifest.id === "shopify.research")
     ? input.connectionId ? "collection" : "identity" : undefined;
   const state = b64url(randomBytes(24)), verifier = b64url(randomBytes(32));
   const stateHash = sha256(state);
