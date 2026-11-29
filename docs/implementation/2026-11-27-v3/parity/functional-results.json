@@ -1938,5 +1938,11 @@
     "result": "PASS",
     "scope": "Signed-in local employee directory and database with a new isolated branch.",
     "detail": "Created a fourth employee, verified the four confirmation facts, reopened Work history, checked original record IDs, saved phone and retained search. Database checks found four employees and one app user."
+  },
+  {
+    "suite": "Supplier details, duplicate review and original purchase account",
+    "result": "PASS",
+    "scope": "Isolated local Supabase. Authenticated 29-state supplier/worker browser and five states reached from a posted purchase.",
+    "detail": "Verified registration transitions, required fields, duplicate resolution, saved contact note, optional GSTIN replacement and read-only original invoice navigation. A genuine ₹15,750 purchase retained identical ledger entries and balance after review. The capped development compiler restarted during an earlier run. Both suites completed sequentially after restart. The full More fixture browser suite also passed across all six widths, including explicit duplicate override, original-record navigation and required registration validation."
   }
 ]

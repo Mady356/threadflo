@@ -7,6 +7,7 @@ import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import type { ExternalParty } from "@/lib/os-types";
 import type { Job } from "@/lib/production/workspace";
 import { contactGstStatus } from "@/lib/threadflo/contact-gst";
+import { formatAccountingDate } from "@/lib/format";
 import { gstStates } from "@/lib/tax/states";
 import { safeMoreReturn } from "@/lib/threadflo/more-stock";
 import { MoreSurface } from "./MoreSurface";
@@ -208,6 +209,8 @@ type AccountEntry = {
   reference: string;
   date: string;
   amount: number;
+  balance: number | null;
+  due_date: string | null;
 };
 type WorkerRecord = {
   id: string;
@@ -481,6 +484,8 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
       <strong>{value || "Not set"}</strong>
     </div>
   );
+  const firstPurchase = account?.entries.find(entry => entry.kind === "purchase");
+  const onlyInvoice = account?.summary.invoices === 1 && account.next === null ? firstPurchase : undefined;
   const worker = Boolean(party && !supplier && !customer);
   const workshop = party?.metadata?.workerType === "Workshop";
   const noWork = historyLoaded &&
@@ -630,61 +635,26 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                         contactGstStatus(party.metadata),
                       )}
                       {contactGstStatus(party.metadata) === "Registered" ? (
-                        <>
-                          {fact("GSTIN", party.gstin || "")}
-                          <p className="more-caption">
-                            GSTIN verification: Not verified
-                          </p>
-                          <DirectoryRecord name="Tax details" detail="View registration" onClick={() => selectPane("tax")} />
-                        </>
+                        <button className="more-fact more-gstin-status" aria-label="Tax details" onClick={() => selectPane("tax")}>
+                          <span>GSTIN</span>
+                          <strong>{party.gstin ? "On file · Not verified" : "Not recorded"}</strong>
+                        </button>
                       ) : null}
                       <p className="more-caption">No purchases recorded</p>
                     </>
                   ) : (
-                    <>
-                      <button
-                        className="more-menu-row"
-                        onClick={() => selectPane("purchases")}
-                      >
-                        <span>
-                          <strong>Purchases</strong>
-                          <small>Original posted purchases</small>
-                        </span>
-                        <span aria-hidden="true">›</span>
-                      </button>
-                      <Link
-                        className="more-menu-row"
-                        href={`/more/parties/${id}/account`}
-                      >
-                        <span>
-                          <strong>Supplier account</strong>
-                          <small>
-                            {accountError
-                              ? "Account restricted or unavailable"
-                              : accountLoading
-                                ? "Checking balance…"
-                                : account
-                                  ? `${money(account.summary.balanceDue)} due`
-                                  : "Balance not confirmed"}
-                          </small>
-                        </span>
-                        <span aria-hidden="true">›</span>
-                      </Link>
-                      <button
-                        className="more-menu-row"
-                        onClick={() => selectPane("tax")}
-                      >
-                        <span>
-                          <strong>Tax details</strong>
-                          <small>
-                            {contactGstStatus(party.metadata) === "Registered"
-                              ? "Not verified"
-                              : contactGstStatus(party.metadata)}
-                          </small>
-                        </span>
-                        <span aria-hidden="true">›</span>
-                      </button>
-                    </>
+                    <div className="more-supplier-links">
+                      <DirectoryRecord name="Purchases"
+                        detail={firstPurchase ? firstPurchase.reference + " · " + money(firstPurchase.amount) : "Original posted purchases"}
+                        onClick={() => selectPane("purchases")} />
+                      <DirectoryRecord name="Supplier account" href={`/more/parties/${id}/account`}
+                        detail={accountError ? "Account restricted or unavailable" : accountLoading ? "Checking balance…" : account
+                          ? `${money(account.summary.balanceDue)} due${onlyInvoice?.due_date && account.summary.balanceDue > 0 ? " · " + formatAccountingDate(onlyInvoice.due_date) : ""}`
+                          : "Balance not confirmed"} />
+                      <DirectoryRecord name="Tax details"
+                        detail={contactGstStatus(party.metadata) === "Registered" ? "Not verified" : contactGstStatus(party.metadata)}
+                        onClick={() => selectPane("tax")} />
+                    </div>
                   )
                 ) : customer ? (
                   <Link
@@ -743,19 +713,11 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                     ? account?.entries
                         .filter((entry) => entry.kind === "purchase")
                         .map((entry) => (
-                          <Link
-                            className="more-record-row"
-                            key={entry.key}
+                          <DirectoryRecord key={entry.key}
+                            name={entry.reference + " · " + money(entry.amount)}
+                            detail={formatAccountingDate(entry.date)}
                             href={`/r/${entry.invoice_id}?return=${encodeURIComponent(paneReturn)}`}
-                          >
-                            <span>
-                              <strong>{entry.reference}</strong>
-                              <small>
-                                {entry.date} · {money(entry.amount)}
-                              </small>
-                            </span>
-                            <span aria-hidden="true">›</span>
-                          </Link>
+                          />
                         ))
                     : null}
                   {account?.next !== null && account?.next !== undefined ? (

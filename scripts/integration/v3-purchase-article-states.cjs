@@ -89,7 +89,7 @@ async function main() {
           operationId: randomUUID(),
           type: "supplier",
           name: "Example Textiles",
-          phone: "",
+          phone: "9000003021",
           state: "19",
           gstStatus: "Registered",
           gstin: "19ABCDE1234F1Z5",
@@ -243,7 +243,7 @@ async function main() {
         }),
       );
     }
-    if (process.env.V3_SELECTED_RETURN === "1") {
+    if (process.env.V3_SELECTED_RETURN === "1" || process.env.V3_SUPPLIER_ACCOUNT === "1") {
       await draft([["CK-18", 30, 500, [["", "M", 24, location], ["", "M", 6, showroom]], 30, [["M", 30]]]], { voucher: "PUR-1042" });
       const receiving = await received(30);
       await button(receiving, "Done").click();
@@ -254,6 +254,49 @@ async function main() {
       const reply = await posted;
       assert(reply.ok(), "Record original purchase for selected returns: " + (reply.ok() ? reply.status() : await reply.text()));
       const purchase = (await reply.json()).purchaseId;
+      if (process.env.V3_SUPPLIER_ACCOUNT === "1") {
+        const supplierPath = "/more/parties/" + supplier;
+        const accountUrl = base + "/api/workspace/party-account?" + new URLSearchParams({ entity: branch, party: supplier, kind: "supplier", offset: "0" });
+        const initial = await (await context.request.get(accountUrl)).json();
+        const entry = initial.entries.find(row => row.kind === "purchase" && row.invoice_id === purchase);
+        assert(entry && entry.amount > 0);
+        assert.equal(initial.summary.balanceDue, entry.balance);
+        await page.goto(base + supplierPath);
+        const purchaseRow = page.getByRole("button", { name: /^Purchases/ });
+        await expect(purchaseRow).toContainText(entry.reference);
+        await capture("2965:34998", page.getByText("•••• 3021", {exact:true}));
+        await purchaseRow.click();
+        const original = page.getByRole("link", { name: new RegExp(entry.reference) });
+        await expect(original).toHaveAttribute("href", new RegExp("/r/" + purchase));
+        await capture("2965:35011", original);
+        await button(page, "Back").click();
+        await button(page, "Edit").click();
+        const edit = page.getByRole("dialog", {name: "Edit supplier", exact:true});
+        const replacement = edit.getByLabel("Replace GSTIN (optional)", {exact:true});
+        await expect(replacement).toBeEnabled();
+        await replacement.focus();
+        await expect(replacement).toBeFocused();
+        await expect(edit.getByText(/Current GSTIN: 19ABCDE1234F1Z5/)).toBeVisible();
+        await edit.getByLabel("Contact note (optional)", {exact:true}).fill("Call before dispatch");
+        await capture("2965:35136", button(edit, "Save changes"));
+        await button(edit, "Save changes").click();
+        await capture("2965:35150", page.getByText("Call before dispatch", {exact:true}));
+        await page.getByRole("link", {name:/Supplier account/}).click();
+        const invoice = page.getByRole("button", {name:/^Purchase invoice/});
+        await capture("2965:35019", invoice);
+        await invoice.click();
+        const originalInvoice = page.getByRole("link", {name:"Open original invoice"});
+        await expect(originalInvoice).toHaveAttribute("href", new RegExp("/r/" + purchase));
+        await originalInvoice.click();
+        await expect(page).toHaveURL(new RegExp("/r/" + purchase));
+        await expect(button(page,"View ›")).toBeVisible();
+        const final = await (await context.request.get(accountUrl)).json();
+        assert.deepEqual(final.summary, initial.summary);
+        assert.deepEqual(final.entries, initial.entries);
+        assert.deepEqual(errors, []);
+        console.log("PASS supplier purchase, saved contact note, original invoice and unchanged account totals in five authenticated states.");
+        return;
+      }
       await require("./v3-purchase-selected-pieces.cjs").verifySelectedReturn({base, page, context, capture, db, purchase, location, showroom, group:actor.businessId});
       assert.deepEqual(errors, []);
       return;

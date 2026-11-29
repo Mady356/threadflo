@@ -1582,3 +1582,19 @@
 }
 .tf-app .more-work-type-sheet input:checked { background: var(--tf-primary); }
 .tf-app .more-work-type-sheet input:focus-visible { outline: 2px solid var(--tf-ink); outline-offset: 2px; }
+
+.more-gstin-field { display: grid; gap: 4px; }
+.more-gstin-field:not(:focus-within) > small { display: none; }
+.tf-app.tf-approved button.more-gstin-status { width: 100%; background: none; border: 0; text-align: left; }
+.tf-app.tf-approved .more-supplier-account .wf-people-account { padding: 18px 20px 24px; gap: 8px; }
+.tf-app.tf-approved .more-supplier-account .wf-people-account > .wf-people-datum {
+  display: flex; flex-flow: row wrap; align-items: center; justify-content: space-between;
+  gap: 8px; min-height: 45px; padding: 8px 0 4px; border-bottom: 1px solid var(--tf-border);
+}
+.tf-app.tf-approved .more-supplier-account .wf-people-account > .wf-people-datum > * { margin: 0; color: var(--tf-ink); font: 400 13px/20px var(--tf-font); }
+
+.more-match-options > summary { cursor: pointer; }
+.more-match-options[open] > label { display: block; margin-top: 12px; }
+
+.more-supplier-links { display: grid; gap: 8px; }
+.tf-app.tf-approved .more-body:has(> .more-supplier-identity) .more-fact { min-height: 45px; }

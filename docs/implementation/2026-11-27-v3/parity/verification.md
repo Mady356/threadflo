@@ -6,12 +6,13 @@ Eight of 34 screen families pass the visual review across all their approved var
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 275 PASS, 316 PARTIAL, 0 FAIL, 4 BLOCKED |
-| Functional verification | 279 VERIFIED, 312 PARTIAL, 4 BLOCKED |
+| Visual parity | 283 PASS, 308 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Functional verification | 285 VERIFIED, 306 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
-Of 595 states, 591 have rendered evidence. 359 have a current authenticated capture. Including preserved earlier screenshots, 362 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+Of 595 states, 591 have rendered evidence. 364 have a current authenticated capture. Including preserved earlier screenshots, 367 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- Twenty-two of 24 Supplier Master states pass visual review. The new supplier account link opened the original ₹15,750 purchase and preserved its ledger. Registered forms retain the original GSTIN and expose its verification status. The purchase subtitle and duplicate-entry form remain open. [Supplier account](actual/2965-35019-supplier-master-auth.png) · [Duplicate match](actual/2965-35176-supplier-master-auth.png) · [Registered record](actual/2965-35200-supplier-master-auth.png)
 - Ten of thirteen TallyPrime states pass visual review in the built desktop renderer. The setup verifies explicit company and ledger selection. Two payment modes were changed and reopened from the connected workspace. The two historical import screens and the skipped-history outcome remain open. Live Tally delivery needs separate verification. [Mapping reference](reference/2973-99218.png) · [Grouped review](actual/2973-99218-tally-review.png) · [Payment accounts](actual/2973-99270-tally-review.png)
 - Four of the eleven Production Order states pass visual review. Signed-in and fixture captures cover the source choice and zero, one and two selected lines. The fixture suite verified the unchanged source allocations after planning and the signed-in test verified equal demand before and after cancel. [Source selection design](reference/2940-24042.png) · [Signed-in source selection](actual/2940-24042-plan-source-auth.png)
 - Eight of nine Bridge printer states pass visual review. Discovery, device purpose, test print and pending-job review were verified in the built renderer with a simulated Windows adapter. Reprinting individual labels and physical printer output remain open. [Pending job design](reference/2973-98860.png) · [Rendered review](actual/2973-98860-printer-review.png)

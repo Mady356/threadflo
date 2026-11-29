@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { formatAccountingDate as dateLabel } from "@/lib/format";
 import { useSearchParams } from "next/navigation";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { useAuth } from "@/lib/auth";
@@ -59,15 +60,6 @@ const labels: Record<string, string> = {
   amount_correction: "Amount correction",
   advance_applied: "Prior advance applied · no new money",
 };
-const dateLabel = (value: string | null) =>
-  value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))
-    ? new Date(value + "T12:00:00Z").toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC",
-      })
-    : "Not recorded";
 export function PartyAccount({
   id,
   kind,
@@ -188,7 +180,7 @@ function ScopedPartyAccount({
         ? `/r/${entry.invoice_id}`
         : kind === "customer"
           ? `/sales?visit=${entry.invoice_id}`
-          : `/purchase/purchase-entry?purchase=${entry.invoice_id}`;
+          : `/r/${entry.invoice_id}?${new URLSearchParams({ return: "/more/parties/" + id + "/account" })}`;
   return (
     <section
       className={`wf-master-screen wf-people ${kind==="supplier"?"more-supplier-account":"more-customer-account"}`}
@@ -224,7 +216,7 @@ function ScopedPartyAccount({
         {loading ? <p role="status">Loading account…</p> : null}
         {account && summary && !error ? (
           <>
-            <CustomerIdentity customer={account.contact} />
+            <CustomerIdentity customer={account.contact} reference={kind === "supplier" ? account.contact.code || account.contact.type : undefined} />
             {kind==="supplier"?<>
               <PeopleDatum label="Amount due" value={knownMoney(summary.balanceDue)}/>
               <PeopleDatum label={account.next!==null?"Due date · loaded invoices":"Due date"} value={dateLabel(dueDates[0]||null)}/>
@@ -332,7 +324,7 @@ function ScopedPartyAccount({
                   {entry.kind === "legacy_invoice" ? (
                     <small>Balance needs reconciliation</small>
                   ) : null}
-                  {entry.balance !== null ? (
+                  {kind !== "supplier" && entry.balance !== null ? (
                     <small>
                       {money(entry.balance)} due
                       {entry.due_date

@@ -77,6 +77,7 @@ export function ContactEditor({
     state: String(party?.metadata?.stateCode || ""),
   }));
   const nameErrorId = useId();
+  const gstHintId = useId();
   const [form, setForm] = useState<Form>({
       id: party?.id || crypto.randomUUID(),
       operationId: crypto.randomUUID(),
@@ -305,6 +306,21 @@ export function ContactEditor({
   const editorTitle = matching
     ? supplier ? "Check existing supplier" : "Existing job worker"
     : `${party ? "Edit" : "New"} ${label}`;
+  const phoneDigits = form.phone.replace(/\D/g, "");
+  const exactSupplierMatch = supplier && phoneDigits.length > 0 && duplicates.some(row =>
+    row.name.trim().toLowerCase() === form.name.trim().toLowerCase() &&
+    row.phone?.replace(/\D/g, "") === phoneDigits
+  );
+  const differentContact = (
+    <label>
+      <input
+        type="checkbox"
+        checked={duplicatesReviewed}
+        onChange={event => setDuplicatesReviewed(event.target.checked)}
+      />{" "}
+      This is a different contact
+    </label>
+  );
   function backFromEditor() {
     if (matching) setDuplicates([]);
     else onClose();
@@ -424,10 +440,7 @@ export function ContactEditor({
                 </button>
               )}
               {form.gstStatus === "Registered" ? (
-                <>
-                  {canRetainGstin ? (
-                    <small>Current GSTIN: {gstBaseline.gstin}</small>
-                  ) : null}
+                <div className="more-gstin-field">
                   <ContactField
                     label={
                       canRetainGstin ? "Replace GSTIN (optional)" : "GSTIN *"
@@ -435,6 +448,7 @@ export function ContactEditor({
                   >
                     <input
                       maxLength={15}
+                      aria-describedby={gstHintId}
                       placeholder={
                         canRetainGstin
                           ? "Leave existing GSTIN unchanged"
@@ -456,10 +470,11 @@ export function ContactEditor({
                       }}
                     />
                   </ContactField>
-                </>
-              ) : null}
-              {form.gstStatus === "Registered" ? (
-                <small>GSTIN entered · Not verified</small>
+                  <small id={gstHintId}>
+                    {canRetainGstin ? "Current GSTIN: " + gstBaseline.gstin + " · " : ""}
+                    {form.gstin ? "Not verified" : "Enter the supplier’s registered GSTIN"}
+                  </small>
+                </div>
               ) : null}
             </>
           ) : worker ? (
@@ -503,14 +518,20 @@ export function ContactEditor({
             aria-label="Possible duplicate contacts"
             className="more-contact-match"
           >
-            <div className="more-match-notice">
-              <strong>
-                A matching {supplier ? "supplier" : "worker"} was found
-              </strong>
-              <small>
-                Review similar contacts before creating another record.
-              </small>
-            </div>
+            {supplier ? (
+              <details className="more-match-notice more-match-options">
+                <summary aria-label="Review supplier match and other options">
+                  <strong>A matching supplier was found</strong>
+                  <small>{exactSupplierMatch ? "This name and phone match an existing supplier." : "Review similar contacts before creating another record."}</small>
+                </summary>
+                {differentContact}
+              </details>
+            ) : (
+              <div className="more-match-notice">
+                <strong>A matching worker was found</strong>
+                <small>Review similar contacts before creating another record.</small>
+              </div>
+            )}
             {duplicates.map((row) => {
               const state =
                   typeof row.metadata?.stateCode === "string"
@@ -566,19 +587,12 @@ export function ContactEditor({
                 </div>
               );
             })}
-            <details className="more-contact-extra">
-              <summary>Creating a different contact?</summary>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={duplicatesReviewed}
-                  onChange={(event) =>
-                    setDuplicatesReviewed(event.target.checked)
-                  }
-                />{" "}
-                This is a different contact
-              </label>
-            </details>
+            {!supplier && (
+              <details className="more-contact-extra">
+                <summary>Creating a different contact?</summary>
+                {differentContact}
+              </details>
+            )}
           </section>
         ) : null}
         {pending && !busy ? (

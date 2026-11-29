@@ -1408,7 +1408,7 @@ let browser;
   ).toBeVisible();
   await shot("suppliers");
   await page.getByText("Fixture Textiles", { exact: true }).click();
-  await expect(page.getByText("₹600 due", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Supplier account/ }).getByText("₹600 due · 2 Dec 2026", { exact: true })).toBeVisible();
   await shot("supplier-details");
   await page.getByRole("button", { name: "Tax details", exact: false }).click();
   await expect(
@@ -1467,13 +1467,13 @@ let browser;
     (row) => row.path === "/api/workspace/contacts",
   ).length;
   await editor.getByRole("button", { name: "Save supplier" }).click();
-  await expect(editor.getByText("Review similar contacts")).toBeVisible();
+  await expect(editor.getByText("A matching supplier was found", {exact:true})).toBeVisible();
   assert.equal(
     writes.filter((row) => row.path === "/api/workspace/contacts").length,
     contactsBefore,
   );
   await shot("supplier-duplicate-review");
-  await editor.getByText("Creating a different contact?",{exact:true}).click();
+  await editor.getByLabel("Review supplier match and other options").click();
   await editor.getByLabel("This is a different contact").click();
   await expect(editor.getByLabel("Business name *",{exact:true})).toBeVisible();
   await chooseGst(editor,"Unregistered");

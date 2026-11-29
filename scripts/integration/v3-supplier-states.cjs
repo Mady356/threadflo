@@ -224,7 +224,7 @@ async function main() {
     await button(form, "Save changes").click();
     await capture(
       "2965:35200",
-      page.getByText("GSTIN verification: Not verified", { exact: true }),
+      page.getByText("On file · Not verified", { exact: true }),
     );
     form = await edit();
     await setGst(form, "Unregistered");
@@ -250,6 +250,7 @@ async function main() {
     await capture("2965:35164", button(form, "Save supplier"));
     await button(form, "Save supplier").click();
     const open = form.getByRole("link", { name: "Open supplier", exact: true });
+    await expect(form.getByText("This name and phone match an existing supplier.", {exact:true})).toBeVisible();
     await capture("2965:35176", open);
     await open.click();
     await expect(heading("Riya Fabrics")).toBeVisible();
