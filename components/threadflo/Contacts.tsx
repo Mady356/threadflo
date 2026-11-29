@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import type { ExternalParty } from "@/lib/os-types";
-import { jobReceiptReference, type Job } from "@/lib/production/workspace";
+import { charges, jobReceiptReference, type Job } from "@/lib/production/workspace";
 import { purchaseQuantityText, type PurchaseRecordSummary } from "@/lib/threadflo/purchase-worklist";
 import { contactGstStatus } from "@/lib/threadflo/contact-gst";
 import { formatAccountingDate } from "@/lib/format";
@@ -14,6 +14,7 @@ import { safeMoreReturn } from "@/lib/threadflo/more-stock";
 import { MoreSurface } from "./MoreSurface";
 import { ContactEditor } from "./ContactEditor";
 import {
+  ActionLink,
   Button,
   DirectoryRecord,
   IconButton,
@@ -533,6 +534,10 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
   return (
     <MoreSurface
       title={title}
+      context={pane === "charges" && party ? [party.name, recordedCode(party)].filter(Boolean).join(" · ") : undefined}
+      className={pane === "charges" ? "more-worker-account" : pane === "work" ? "more-worker-history" : undefined}
+      footer={pane === "charges" && workers?.account && !paneError && !paneLoading ?
+        <ActionLink variant="primary" href={`/production?worker=${id}`}>Record payment</ActionLink> : undefined}
       back={back}
       onBack={pane !== "details" ? () => selectPane("details") : undefined}
       node={
@@ -561,7 +566,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
       ) : null}
       {party && !error ? (
         <>
-          <div
+          {pane !== "charges" && <div
             className={
               supplier
                 ? "more-identity more-supplier-identity"
@@ -579,7 +584,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                   )}
               </small>
             </span>
-          </div>
+          </div>}
           {pane === "tax" ? (
             <>
               {fact(
@@ -757,28 +762,25 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                   ) : null}
                   {pane === "charges" && workers?.account && !paneError ? (
                     <>
-                      {fact(
-                        "Recognised charges",
-                        money(workers.account.recognised),
-                      )}
+                      <div className="more-worker-balance"><h2>Approved balance</h2><strong>{money(workers.account.due)}</strong></div>
+                      {fact("Recognised charges", money(workers.account.recognised))}
                       {fact("Payments recorded", money(workers.account.paid))}
-                      {fact("Amount due", money(workers.account.due))}
+                      {workers.jobs.filter(job => job.status !== "draft" && job.rate.due === "approval").map(job => {
+                        const recognised = charges(job);
+                        const pending = recognised === null ? 0 : recognised - job.rate.approved;
+                        return pending > 0 ? <DirectoryRecord key={job.id} name="Pending approval"
+                          detail={job.reference + " · excluded from amount due"} value={money(pending)}
+                          href={`/production?job=${job.id}`} /> : null;
+                      })}
                       {workers.account.unknown ? (
                         <p>
                           {workers.account.unknown} jobs have charges not yet
                           confirmed.
                         </p>
                       ) : null}
-                      <Link
-                        className="more-menu-row"
-                        href={`/production?worker=${id}`}
-                      >
-                        <span>
-                          <strong>Record payment</strong>
-                          <small>Open the original job ledger</small>
-                        </span>
-                        <span aria-hidden="true">›</span>
-                      </Link>
+                      <h2 className="more-section-label">Activity</h2>
+                      <DirectoryRecord name="Work history" detail="Original issues and receipts"
+                        onClick={() => selectPane("work")} />
                     </>
                   ) : null}
                   {pane === "work" && !paneError
@@ -843,12 +845,6 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                     >
                       Load earlier jobs
                     </Button>
-                  ) : pane === "charges" &&
-                    !paneLoading &&
-                    !paneError &&
-                    workers &&
-                    !workers.jobs.length ? (
-                    <p>No linked job entries listed.</p>
                   ) : null}
                 </>
               )}

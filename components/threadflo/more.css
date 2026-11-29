@@ -1673,3 +1673,22 @@ a.more-variant-photo { display: block; }
 .tf-app .more-employee-detail button.employee-work-profile {
   width: 100%; background: transparent; color: inherit; text-align: left; border: 0; border-bottom: 1px solid var(--tf-border); cursor: pointer;
 }
+
+.tf-app.tf-approved .more-worker-history .more-record-row {
+  min-height: 62px;
+  padding-block: 8px;
+  align-items: center;
+}
+.tf-app.tf-approved .more-worker-history .more-record-row + .more-record-row { margin-top: -8px; }
+.tf-app.tf-approved .more-worker-account > .more-body { gap: 0; padding-top: 14px; }
+.more-worker-balance { display: grid; gap: 8px; margin-bottom: 8px; }
+.more-worker-balance h2, .more-worker-account .more-section-label { margin: 0; font: var(--tf-type-section); }
+.more-worker-balance strong { font: var(--tf-type-section); }
+.tf-app.tf-approved .more-worker-account .more-fact {
+  min-height: 54px; display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--tf-border); font: var(--tf-type-body);
+}
+.more-worker-account .more-section-label { padding-block: 16px 4px; }
+.tf-app.tf-approved .more-worker-account .more-record-row { min-height: 68px; align-items: center; padding-block: 8px; }
+.tf-app .more-worker-account .more-fact > * { color: var(--tf-ink); font: 400 13px/20px var(--tf-font); }
+.tf-app .more-worker-account .more-footer { padding: 12px 20px; border: 0; }

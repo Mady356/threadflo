@@ -180,6 +180,16 @@ async function main() {
           await capture("2965:34822");
           await receipt.click();
           await expect(page).toHaveURL(new RegExp(record.receipt));
+          await page.goto(base + "/more/parties/" + record.worker + "?view=charges");
+          await expect(page.getByRole("heading", { name: "Approved balance", exact: true })).toBeVisible();
+          const payment = page.getByRole("link", { name: "Record payment", exact: true });
+          await expect(payment).toHaveAttribute("href", "/production?worker=" + record.worker);
+          await expect(payment).toBeInViewport();
+          await expect(page.getByText("Payments recorded", { exact: true })).toBeVisible();
+          await expect(page.getByText("Loading linked work…", {exact:true})).toHaveCount(0);
+          await capture("2967:38602");
+          await page.getByRole("button", { name: /Work history.*Original issues and receipts/ }).click();
+          await expect(receipt).toBeVisible();
         }
         assert.deepEqual(errors, []);
         assert.deepEqual(writes, []);

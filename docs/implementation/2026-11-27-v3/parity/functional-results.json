@@ -2258,5 +2258,19 @@
     "scope": "Full browser fixture suite and separate isolated native PostgreSQL API/browser suites",
     "detail": "All 34 correction scenarios plus editor recovery, permissions, malformed source and narrow layouts passed. The three native adjustment variants produced valid scoped PDFs. Confirmed the source hash and business counters were unchanged after reads. Retained-unit correction and zero-value return passed independently.",
     "latestVerification": "scripts/sales-v2-optional-refund-reference-api-tests.ts --adjustment-documents"
+  },
+  {
+    "suite": "Worker history and charges from original job records",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "Original worker, JR receipt identity, work-history navigation, charge visibility, original-ledger link, cross-branch denial and zero business writes verified.",
+    "latestVerification": "scripts/integration/v3-existing-production-register.cjs"
+  },
+  {
+    "suite": "More browser regression on the final worker and register screens",
+    "result": "PASS",
+    "scope": "Owner-signed application with identified fixture business responses",
+    "detail": "162 captures. Verified Production register quantities and status, original receipt identities, payable and original-ledger actions, permissions, responsive layout and recovery.",
+    "latestVerification": "scripts/more-redesign-browser-tests.cjs"
   }
 ]

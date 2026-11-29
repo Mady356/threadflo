@@ -1,6 +1,6 @@
 # Threadflo V3 acceptance by screen family
 
-**28 of 34 families have a visual PASS for every variant.** Across 595 states: 570 PASS, 21 PARTIAL, 4 BLOCKED.
+**28 of 34 families have a visual PASS for every variant.** Across 595 states: 571 PASS, 20 PARTIAL, 4 BLOCKED.
 
 The 34 families cover all 595 approved frames. Each state has three independent verdicts. The links pair the Figma export with its rendered application evidence. The JSON records the capture route, suite, observation and file hash.
 
@@ -37,7 +37,7 @@ The 34 families cover all 595 approved frames. Each state has three independent 
 | [More · Item Master · photo directory, design, variant, tax and labels](#family-21) | 31 | 31 PASS | 16 VERIFIED, 15 PARTIAL | 31 UNASSESSED |
 | [More · Customer Master · directory, details, account and forms](#family-22) | 17 | 16 PASS, 1 PARTIAL | 17 VERIFIED | 17 UNASSESSED |
 | [More · Employee Master · directory, role and details](#family-23) | 12 | 12 PASS | 12 VERIFIED | 12 UNASSESSED |
-| [More · Job Worker Master · work types, work history and payments](#family-24) | 21 | 15 PASS, 2 PARTIAL, 4 BLOCKED | 16 VERIFIED, 1 PARTIAL, 4 BLOCKED | 17 UNASSESSED, 4 BLOCKED |
+| [More · Job Worker Master · work types, work history and payments](#family-24) | 21 | 16 PASS, 1 PARTIAL, 4 BLOCKED | 16 VERIFIED, 1 PARTIAL, 4 BLOCKED | 17 UNASSESSED, 4 BLOCKED |
 | [More · Supplier Master · tax and accounts](#family-25) | 24 | 24 PASS | 17 VERIFIED, 7 PARTIAL | 24 UNASSESSED |
 | [More · Records · registers, historical documents, refunds and adjustments](#family-26) | 32 | 32 PASS | 26 VERIFIED, 6 PARTIAL | 32 UNASSESSED |
 | [More · Inventory & locations · godowns, stock and movement history](#family-27) | 21 | 21 PASS | 21 VERIFIED | 21 UNASSESSED |
@@ -101,8 +101,6 @@ The scanner, retained-page cards, upload sheet and recovery controls match acros
 
 All 13 variants passed visual review. Twelve use new authenticated screenshots. The unchanged manual saved-item picker retains its earlier selected-row evidence.
 
-**Open visual work.** Hardware camera capture and external sharing have independent readiness verdicts.
-
 **Shared implementation.** [PurchaseEntry.tsx](../../../../components/threadflo/purchase-entry/PurchaseEntry.tsx), [PurchaseItemSearch.tsx](../../../../components/threadflo/purchase-entry/PurchaseItemSearch.tsx)
 
 **Family regressions.** Purchase scanned article and manual picker selection, Authenticated manual Purchase forms and saved-item selection. [Results](functional-results.json)
@@ -130,8 +128,6 @@ All 13 variants passed visual review. Twelve use new authenticated screenshots. 
 ## Purchase · Review purchase, sizes, captured details, photos and corrections before posting
 
 All 22 approved variants have matching rendered evidence. The grouped size editor, saved original photo, contextual note, charge editor, colour allocation, duplicate warning and three business-code exports were reviewed against native frames.
-
-**Open visual work.** All approved visual variants pass. Physical photo sharing and camera hardware have separate release dependencies.
 
 **Shared implementation.** [PurchaseReview.tsx](../../../../components/threadflo/retail/PurchaseReview.tsx), [CapturedPurchaseDetails.tsx](../../../../components/threadflo/retail/CapturedPurchaseDetails.tsx), [PurchaseVariants.tsx](../../../../components/threadflo/retail/PurchaseVariants.tsx), [PurchaseCharges.tsx](../../../../components/threadflo/retail/PurchaseCharges.tsx), [PurchaseShareFiles.tsx](../../../../components/threadflo/retail/PurchaseShareFiles.tsx)
 
@@ -170,8 +166,6 @@ All 22 approved variants have matching rendered evidence. The grouped size edito
 
 The approved receipt variants, entry summaries, paper invoices and two label selection states were compared against authenticated renders. Both split destinations and issued identity counts are verified. The final missing-HSN capture shows the correct search, single warning and blocked review action.
 
-**Open visual work.** All 17 approved visual states pass. Physical label output and device-level sharing retain separate readiness verdicts.
-
 **Shared implementation.** [PurchasePreparation.tsx](../../../../components/threadflo/retail/PurchasePreparation.tsx), [RecordedPurchase.tsx](../../../../components/threadflo/retail/RecordedPurchase.tsx), [PurchaseDocumentActions.tsx](../../../../components/threadflo/retail/PurchaseDocumentActions.tsx), [ReceivedItems.tsx](../../../../components/threadflo/retail/ReceivedItems.tsx), [ReceiptAllocations.tsx](../../../../components/threadflo/retail/ReceiptAllocations.tsx), [PurchaseEntrySummary.tsx](../../../../components/threadflo/retail/PurchaseEntrySummary.tsx), [PurchaseEntryPreview.tsx](../../../../components/threadflo/retail/PurchaseEntryPreview.tsx), [PurchaseLabels.tsx](../../../../components/threadflo/retail/PurchaseLabels.tsx)
 
 **Family regressions.** Purchase 20-piece receipt and follow-up delivery, Authenticated generated Purchase invoice share panel, Authenticated receipt allocations, purchase summaries and invoice documents, Authenticated partial and complete purchase label selection, Missing HSN, review and explicit tax confirmation. [Results](functional-results.json)
@@ -204,8 +198,6 @@ The approved receipt variants, entry summaries, paper invoices and two label sel
 
 All ten approved variants have visual evidence. Eight states use fresh signed-in captures on existing local purchases. Return/Adjust and the adjustment share sheet retain their existing evidence.
 
-**Open visual work.** Physical delivery of shared documents and accounting provider acknowledgment retain independent readiness verdicts.
-
 **Shared implementation.** [PurchaseRecordDetails.tsx](../../../../components/threadflo/purchase-entry/PurchaseRecordDetails.tsx), [PurchaseLinkedHistory.tsx](../../../../components/threadflo/retail/PurchaseLinkedHistory.tsx), [PurchaseLinkedHistory.tsx](../../../../components/threadflo/retail/PurchaseLinkedHistory.tsx), [PurchaseRecordDetails.tsx](../../../../components/threadflo/purchase-entry/PurchaseRecordDetails.tsx)
 
 **Family regressions.** Purchase invoice lifecycle and reviewed source compatibility, Saved Purchase records, corrections and original supplier credit evidence. [Results](functional-results.json)
@@ -230,8 +222,6 @@ All ten approved variants have visual evidence. Eight states use fresh signed-in
 ## Purchase · Return goods, selection, review and documents
 
 All 35 selection, reason, note, review, source-search and return-document states passed visual review. The focused original-invoice chooser retains both direct selection and barcode entry. The shared composer stylesheet and purchase-return PDF renderer implement the revised layouts.
-
-**Open visual work.** Physical camera decoding and device sharing retain independent readiness verdicts.
 
 **Shared implementation.** [PurchaseReturn.tsx](../../../../components/threadflo/retail/PurchaseReturn.tsx), [PurchaseReturnPiecePicker.tsx](../../../../components/threadflo/retail/PurchaseReturnPiecePicker.tsx), [PurchaseReturnReason.tsx](../../../../components/threadflo/retail/PurchaseReturnReason.tsx)
 
@@ -301,8 +291,6 @@ All three module tabs now have settled authenticated renders. Active job and pla
 
 All eight issue states passed visual review. Six new authenticated captures cover the form, worker choice, grouped materials and the one- and two-order slips.
 
-**Open visual work.** Physical printing and system sharing retain independent readiness assessments.
-
 **Shared implementation.** [JobIssueComposer.tsx](../../../../components/threadflo/production/JobIssueComposer.tsx), [JobIssueSlip.tsx](../../../../components/threadflo/production/JobIssueSlip.tsx), [JobIssueSurface.tsx](../../../../components/threadflo/production/JobIssueSurface.tsx)
 
 **Family regressions.** Single-order material issue, private slip and partial return, Authenticated one- and two-order Job Issue and worker slips. [Results](functional-results.json)
@@ -325,8 +313,6 @@ All eight issue states passed visual review. Six new authenticated captures cove
 ## Production · Job Receive · full, partial, material-only and multiple issues
 
 All 21 variants passed visual review. Evidence covers zero, one and two selected issues, full, partial, material-only and multi-issue receipts, original declined-change barcodes and multiple receiving locations.
-
-**Open visual work.** Physical label output and native sharing retain independent readiness assessments.
 
 **Shared implementation.** [JobReceive.tsx](../../../../components/threadflo/production/JobReceive.tsx), [IncrementalReceive.tsx](../../../../components/threadflo/production/IncrementalReceive.tsx), [RecordedJobReceipt.tsx](../../../../components/threadflo/production/RecordedJobReceipt.tsx)
 
@@ -364,8 +350,6 @@ All 21 variants passed visual review. Evidence covers zero, one and two selected
 
 The choice of source and the three line-selection states share the task header, source rows, scanner and footer. Their original-order links and independent selection state were verified with a local owner. The active record was also reviewed with traceable issued and remaining quantities.
 
-**Open visual work.** All approved variants have visual evidence and passed review.
-
 **Shared implementation.** [ProductionOrders.tsx](../../../../components/threadflo/production/ProductionOrders.tsx), [ProductionPlanRecord.tsx](../../../../components/threadflo/production/ProductionPlanRecord.tsx), [ProductionOrderAmendments.tsx](../../../../components/threadflo/production/ProductionOrderAmendments.tsx)
 
 **Family regressions.** Mixed Sales Orders and direct Production planning, Production Order source selection with original signed-in Sales Orders, Production Order forms and saved records with exact original allocations, Traceable issued work and explicit worker response. [Results](functional-results.json)
@@ -391,8 +375,6 @@ The choice of source and the three line-selection states share the task header, 
 ## Production · Transfers · dispatch, arrival, records and exceptions
 
 All 21 transfer variants passed visual review. Eleven fresh authenticated captures cover the original stock picker, both dispatch modes, measured lots, invalid quantities, unknown outcomes and completed records.
-
-**Open visual work.** Physical barcode decoding remains a device-readiness check. The browser verified manual barcode entry and selection against real inventory.
 
 **Shared implementation.** [TransferWorkspace.tsx](../../../../components/threadflo/production/TransferWorkspace.tsx), [TransferPieceArrival.tsx](../../../../components/threadflo/production/TransferPieceArrival.tsx), [ProductionRecords.tsx](../../../../components/threadflo/production/ProductionRecords.tsx), [TransferRecordDetails.tsx](../../../../components/threadflo/production/TransferRecordDetails.tsx), [TransferStockPicker.tsx](../../../../components/threadflo/production/TransferStockPicker.tsx), [TransferMovementPreview.tsx](../../../../components/threadflo/production/TransferMovementPreview.tsx)
 
@@ -429,8 +411,6 @@ All 21 transfer variants passed visual review. Eleven fresh authenticated captur
 ## Production · Production amendments · issued work protected
 
 All seven variants match their approved references. The connected browser verified original job custody, unissued editing, loss and recovery of a committed response, explicit acceptance and refusal.
-
-**Open visual work.** All approved variants have visual evidence and passed review.
 
 **Shared implementation.** [ProductionOrderAmendments.tsx](../../../../components/threadflo/production/ProductionOrderAmendments.tsx)
 
@@ -485,8 +465,6 @@ All sixteen home, catalogue, draft and order-list states pass visual review. The
 
 All 21 states compared against approved Figma and rendered app evidence, including ordinary retail, partial and full credit, original documents, permanent labels and the three exception paths.
 
-**Open visual work.** Physical camera decoding and native share handoff remain device checks. Authenticated tests covered the manual SKU path and opening and canceling Share.
-
 **Shared implementation.** [SalesCartSheet.tsx](../../../../components/threadflo/sales/SalesCartSheet.tsx), [SalesCheckout.tsx](../../../../components/threadflo/sales/SalesCheckout.tsx), [SalesCheckoutRecovery.tsx](../../../../components/threadflo/sales/SalesCheckoutRecovery.tsx), [CheckoutInvoiceDocument.tsx](../../../../components/threadflo/sales/CheckoutInvoiceDocument.tsx), [SalesInvoicePaper.tsx](../../../../components/threadflo/sales/SalesInvoicePaper.tsx), [SalesCheckoutException.tsx](../../../../components/threadflo/sales/SalesCheckoutException.tsx), [SalesPieceScanner.tsx](../../../../components/threadflo/sales/SalesPieceScanner.tsx)
 
 **Family regressions.** Checkout customer and invoice review section spacing, Authenticated Sales checkout, invoice documents and exception recovery, Authenticated permanent piece scanner and cart identity. [Results](functional-results.json)
@@ -521,9 +499,7 @@ All 21 states compared against approved Figma and rendered app evidence, includi
 
 ## Sales · Sales Orders, production links and fulfilment
 
-Original order, source matching, production planning and receipt, reservation review, checkout and invoice evidence support the accepted states. The original order quantities and advance remain independent of handover.
-
-**Open visual work.** Fulfilment overview still uses summary cards, delivery preference opens in a sheet, and invoice/handover selections group multiple barcodes. The custom-item editor and historical production plan also need review.
+All 45 order variants passed. The linked order, delivery preferences, fulfilment selection, checkout, handover and invoices were compared at their original quantities. The signed-in and fixture captures identify their data sources.
 
 **Shared implementation.** [SalesOrders.tsx](../../../../components/threadflo/sales/SalesOrders.tsx), [SalesOrderFulfilment.tsx](../../../../components/threadflo/sales/SalesOrderFulfilment.tsx)
 
@@ -583,9 +559,7 @@ Original order, source matching, production planning and receipt, reservation re
 
 ## Sales · Returns, exchanges and store credit
 
-Seventeen original-piece, settlement, review and issued-return variants match. Each has signed-in evidence linked to original serials and local financial records.
-
-**Open visual work.** Replacement selection and review, replacement invoices and spending store credit still have open comparisons. The checkout and conflict captures use older card or sheet layouts.
+The return composer and linked documents were checked against original sold pieces and financial records. The exchange and store-credit captures also cover replacement selection, supplemental payments and recovery.
 
 **Shared implementation.** [SalesReturns.tsx](../../../../components/threadflo/sales/SalesReturns.tsx), [SalesExchange.tsx](../../../../components/threadflo/sales/SalesExchange.tsx), [SalesReturnDocumentView.tsx](../../../../components/threadflo/sales/SalesReturnDocumentView.tsx), [SoldPiecePicker.tsx](../../../../components/threadflo/sales/SoldPiecePicker.tsx), [SoldPieceReturnTask.tsx](../../../../components/threadflo/sales/SoldPieceReturnTask.tsx)
 
@@ -631,13 +605,11 @@ Seventeen original-piece, settlement, review and issued-return variants match. E
 
 ## Sales · Records, payments, advances and amount corrections
 
-The invoice register retains Outstanding, the register heading and record rows, with the redundant footer removed.
-
-**Open visual work.** Payout and adjustment forms differ in grouping and action placement.
+The invoice register retains Outstanding and the approved record rows. Refunds, payouts, transfers and amount corrections now include their review screens and source-linked documents. Native database tests verified the stored balances and PDF exports.
 
 **Shared implementation.** [SalesInvoiceIndex.tsx](../../../../components/threadflo/sales/SalesInvoiceIndex.tsx), [SalesCollection.tsx](../../../../components/threadflo/sales/SalesCollection.tsx), [SalesAmountCorrection.tsx](../../../../components/threadflo/sales/SalesAmountCorrection.tsx)
 
-**Family regressions.** Issued invoice, read-only history, register and recovery. [Results](functional-results.json)
+**Family regressions.** Issued invoice, read-only history, register and recovery, Order advance forms, decision screens and original payout receipt, Original goods adjustment papers and retail correction entry. [Results](functional-results.json)
 
 **Representative comparisons.** [2959:31143](reference/2959-31143.png) / [Authenticated](actual/2959-31143-v3-auth.png) · [2959:32127](reference/2959-32127.png) / [HTTP fixture](actual/2959-32127-advance-reviewed.png) · [2960:33262](reference/2960-33262.png) / [HTTP fixture](actual/2960-33262-goods-reviewed.png)
 
@@ -686,8 +658,6 @@ The invoice register retains Outstanding, the register heading and record rows, 
 
 All seven states were compared with the authenticated app. A single local garment was received, issued to a worker, returned, billed, and separately handed over.
 
-**Open visual work.** Native share destinations and physical handling are external checks. The application custody record, original worker receipt, invoice and closing event were verified.
-
 **Shared implementation.** [CustomerCustody.tsx](../../../../components/threadflo/sales/CustomerCustody.tsx), [CustomerGarmentHandover.tsx](../../../../components/threadflo/sales/CustomerGarmentHandover.tsx), [ServiceInvoiceCheckout.tsx](../../../../components/threadflo/sales/ServiceInvoiceCheckout.tsx), [InvoiceReview.tsx](../../../../components/threadflo/sales/InvoiceReview.tsx), [ServiceInvoiceRecord.tsx](../../../../components/threadflo/sales/ServiceInvoiceRecord.tsx)
 
 **Family regressions.** Customer-owned garment, issued service and closed custody, Authenticated customer garment intake, service issue and physical handover. [Results](functional-results.json)
@@ -725,9 +695,7 @@ The collapsed directory and expanded TallyPrime row match the references. Connec
 
 ## More · Item Master · photo directory, design, variant, tax and labels
 
-Twenty source-catalogue states pass across design search and creation, photo-led native designs, a purchased variant, zero-stock records and original HSN review.
-
-**Open visual work.** Review pricing, permanent labels, photo-only and extracted designs, rich variant details and the newly-added variant acknowledgement.
+The directory, photo and extracted designs, purchased variant, HSN review, price edits and permanent label selections passed. Authenticated captures preserve the saved swatches and motif and border crops.
 
 **Shared implementation.** [ItemMasterV2.tsx](../../../../components/threadflo/ItemMasterV2.tsx), [MoreItemEditor.tsx](../../../../components/passport/MoreItemEditor.tsx)
 
@@ -807,9 +775,7 @@ Sixteen states align across the customer directory, retail and wholesale profile
 
 ## More · Employee Master · directory, role and details
 
-Employee details now use the white surface and shared operational record row for work history. The directory, forms, saved contact and populated history were reviewed against the original frames.
-
-**Open visual work.** The two abbreviated directory records show role and location separately or omit location. The authenticated manager view retains the full employee record and its actions.
+Authenticated compact profiles display role and location. Employee management, editing and work history remain accessible from the same employee.
 
 **Shared implementation.** [Employees.tsx](../../../../components/threadflo/Employees.tsx), [EmployeeWorkHistory.tsx](../../../../components/threadflo/EmployeeWorkHistory.tsx)
 
@@ -836,13 +802,13 @@ Employee details now use the white surface and shared operational record row for
 
 ## More · Job Worker Master · work types, work history and payments
 
-Authenticated worker directory, original contact resolution, circular work-type choices and editing a worker with a completed job are compared. Source material and finished articles retain their original job links.
+The directory, worker profile and compact work history use original worker and job identities. The signed-in owner followed the original receipt from work history and returned there from Charges & payments. The account and its four dependent payment variants remain open.
 
-**Open visual work.** Worker charges and advance allocation, pending approval, payment documents and the timeline need their recorded capabilities and layout verified.
+**Open visual work.** The approved account includes a separately allocated advance. The ledger exposes actual payments and payable charges. Four subsequent states require the worker-advance payment and receipt workflow.
 
 **Shared implementation.** [Contacts.tsx](../../../../components/threadflo/Contacts.tsx), [PartyAccount.tsx](../../../../components/threadflo/PartyAccount.tsx)
 
-**Family regressions.** Signed-in worker details and supplier tax, Authenticated existing worker editor, ongoing work and source identity, Authenticated supplier and worker directory and duplicate handling, Authenticated stock journey and worker history from a finished job. [Results](functional-results.json)
+**Family regressions.** Signed-in worker details and supplier tax, Authenticated existing worker editor, ongoing work and source identity, Authenticated supplier and worker directory and duplicate handling, Authenticated stock journey and worker history from a finished job, Worker history and charges from original job records. [Results](functional-results.json)
 
 **Representative comparisons.** [2965:34797](reference/2965-34797.png) / [Authenticated](actual/2965-34797-worker-directory.png) · [2965:34933](reference/2965-34933.png) / [Authenticated](actual/2965-34933-edited-worker.png) · [2967:38779](reference/2967-38779.png) / missing capture
 
@@ -850,7 +816,7 @@ Authenticated worker directory, original contact resolution, circular work-type 
 | --- | --- | --- | --- | --- | --- |
 | [03 · S17 · Job workers · searchable directory](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34797) | PASS | VERIFIED · The directory pairs each name with work type and real worker code. Search, New and the record destinations match. | UNASSESSED | [Figma](reference/2965-34797.png) · [Authenticated](actual/2965-34797-worker-directory.png) | The directory pairs each name with work type and real worker code. Search, New and the record destinations match. |
 | [03 · S18 · Job worker details · Ramesh](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34809) | PASS | VERIFIED · Identity, masked callable phone, individual type, recorded work types, one completed job and account link match the approved detail. | UNASSESSED | [Figma](reference/2965-34809.png) · [Authenticated](actual/2965-34809-edited-worker.png) | Identity, masked callable phone, individual type, recorded work types, one completed job and account link match the approved detail. |
-| [03 · S18B · Ramesh · Work history](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34822) | PARTIAL | VERIFIED · The settled worker history shows the worker identity, separate original issue and receipt links, item quantities and dates. Its row spacing is taller than the approved two-row history. | UNASSESSED | [Figma](reference/2965-34822.png) · [Authenticated](actual/2965-34822-originals-auth.png) | The settled worker history shows the worker identity, separate original issue and receipt links, item quantities and dates. Its row spacing is taller than the approved two-row history. |
+| [03 · S18B · Ramesh · Work history](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34822) | PASS | VERIFIED · The worker identity and compact dated rows match the original issue and receipt hierarchy. The authenticated owner opened the original receipt by its recorded JR identity. | UNASSESSED | [Figma](reference/2965-34822.png) · [Authenticated](actual/2965-34822-worker-history-auth.png) | The worker identity and compact dated rows match the original issue and receipt hierarchy. The authenticated owner opened the original receipt by its recorded JR identity. |
 | [03 · S19 · New job worker · Saira](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34831) | PASS | VERIFIED · Entered Saira Embroidery, the formatted phone number, Workshop and Embroidery, then saved through the local owner. | UNASSESSED | [Figma](reference/2965-34831.png) · [HTTP fixture](actual/2965-34831-fixture.png) · [Authenticated](actual/2965-34831-v3-auth.png) | Worker directories, forms and work-type choices share the same controls for different records. |
 | [03 · S19B · Select work types · New worker](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34843) | PASS | VERIFIED · The workshop work-type sheet has circular multi-select controls, selected Embroidery and an Apply action. Closing or editing uses a staged selection. | UNASSESSED | [Figma](reference/2965-34843.png) · [Authenticated](actual/2965-34843-worker-directory.png) | The workshop work-type sheet has circular multi-select controls, selected Embroidery and an Apply action. Closing or editing uses a staged selection. |
 | [03 · S19C · Existing worker match](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34870) | PASS | VERIFIED · The matched original worker shows identity, masked phone and work types below the notice. Open worker resolves the original and keeps a single record; the exception path stays collapsed. | UNASSESSED | [Figma](reference/2965-34870.png) · [Authenticated](actual/2965-34870-worker-directory.png) | The matched original worker shows identity, masked phone and work types below the notice. Open worker resolves the original and keeps a single record; the exception path stays collapsed. |
@@ -864,7 +830,7 @@ Authenticated worker directory, original contact resolution, circular work-type 
 | [03 · W18 · Search results · Neha](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35549) | PASS | VERIFIED · Searched for Neha and selected the finishing worker with the original KAR-042 code. | UNASSESSED | [Figma](reference/2965-35549.png) · [Authenticated](actual/2965-35549-v3-auth.png) | Worker directories, forms and work-type choices share the same controls for different records. |
 | [03 · W03 · Neha · details](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35558) | PASS | VERIFIED · Opened KAR-042 from search. Checked the actual telephone target, individual type, finishing work and empty job history. | UNASSESSED | [Figma](reference/2965-35558.png) · [Authenticated](actual/2965-35558-v3-auth.png) | Worker directories, forms and work-type choices share the same controls for different records. |
 | [03 · W04 · Kiran Workshop · details](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35569) | PASS | VERIFIED · Opened KAR-055 Kiran Workshop. Checked the original telephone link, workshop type, stitching work and empty job history. | UNASSESSED | [Figma](reference/2965-35569.png) · [Authenticated](actual/2965-35569-v3-auth.png) | Worker directories, forms and work-type choices share the same controls for different records. |
-| [03 · S18C · Ramesh · Charges & payments](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38602) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2967-38602.png) · [HTTP fixture](actual/2967-38602-fixture.png) | Family reviewed. This variant remains open. |
+| [03 · S18C · Ramesh · Charges & payments](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38602) | PARTIAL | PARTIAL · The contextual worker header, approved balance, amount rows, activity link and anchored payment action are present. The signed-in account uses recognised charges and recorded payments. A separately allocated worker advance is unavailable, so the approved advance row remains open. | UNASSESSED | [Figma](reference/2967-38602.png) · [Authenticated](actual/2967-38602-worker-account-auth.png) · [HTTP fixture](actual/2967-38602-worker-account-ledger.png) | The contextual worker header, approved balance, amount rows, activity link and anchored payment action are present. The signed-in account uses recognised charges and recorded payments. A separately allocated worker advance is unavailable, so the approved advance row remains open. |
 | [03 · WP01 · Record Ramesh payment](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38652) | BLOCKED | BLOCKED | BLOCKED · Worker advance allocation and reconciliation | [Figma](reference/2967-38652.png) | No application capture for the approved worker-payment view. |
 | [03 · Review worker payment](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38697) | BLOCKED | BLOCKED | BLOCKED · Worker advance allocation and reconciliation | [Figma](reference/2967-38697.png) | No application capture for the approved worker-payment view. |
 | [03 · WP02 · Ramesh payment receipt](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38740) | BLOCKED | BLOCKED | BLOCKED · Worker advance allocation and reconciliation | [Figma](reference/2967-38740.png) | No application capture for the approved worker-payment view. |
@@ -875,8 +841,6 @@ Authenticated worker directory, original contact resolution, circular work-type 
 ## More · Supplier Master · tax and accounts
 
 All supplier variants have rendered evidence. The authenticated purchase and duplicate-entry forms were compared to their respective approved frames.
-
-**Open visual work.** No open visual states. Purchase details follow the existing branch, account and capture permissions.
 
 **Shared implementation.** [Contacts.tsx](../../../../components/threadflo/Contacts.tsx), [PartyAccount.tsx](../../../../components/threadflo/PartyAccount.tsx), [ContactEditor.tsx](../../../../components/threadflo/ContactEditor.tsx)
 
@@ -915,13 +879,11 @@ All supplier variants have rendered evidence. The authenticated purchase and dup
 
 ## More · Records · registers, historical documents, refunds and adjustments
 
-Populated sales registers, empty and matching searches, historical issue and receipt documents, and source-linked return/refund/adjustment entry were compared with the native boards.
-
-**Open visual work.** Purchase and production register rows, purchase invoice presentation, historical production order and the original sales invoice preview remain under review.
+Sales and Purchase register rows, original invoices, historic Production Orders and the three Production register tabs passed. Authenticated tests checked quantities, worker and receipt identities, transfer locations and navigation back to the original records.
 
 **Shared implementation.** [ProductionRecords.tsx](../../../../components/threadflo/ProductionRecords.tsx), [SalesInvoices.tsx](../../../../components/threadflo/SalesInvoices.tsx), [HistoricalPurchaseInvoice.tsx](../../../../components/threadflo/purchase-entry/HistoricalPurchaseInvoice.tsx)
 
-**Family regressions.** More original refund payment, review and immutable receipt, Purchase register and settled historical source. [Results](functional-results.json)
+**Family regressions.** More original refund payment, review and immutable receipt, Purchase register and settled historical source, Authenticated production register, original records and worker history. [Results](functional-results.json)
 
 **Representative comparisons.** [2965:33476](reference/2965-33476.png) / [Authenticated](actual/2965-33476-original-date.png) · [2967:38930](reference/2967-38930.png) / [Authenticated](actual/2967-38930-v3-auth.png) · [2967:41471](reference/2967-41471.png) / [Authenticated](actual/2967-41471-v3-auth.png)
 

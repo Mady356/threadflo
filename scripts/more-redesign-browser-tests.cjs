@@ -1036,7 +1036,11 @@ let browser;
                 : tab === "issues"
                   ? "Embroidery"
                   : "Godown transfer",
-            status: "closed",
+            status: tab === "transfers" ? "arrived" : "closed",
+            worker: tab === "issues" ? "Ramesh" : null,
+            origin: tab === "transfers" ? "Main Godown" : null,
+            destination: tab === "transfers" ? "Showroom" : null,
+            quantities: [{name:"Cotton kurta", quantity:6, unit:"pcs"}],
             at: now,
             href:
               tab === "orders"
@@ -1377,10 +1381,12 @@ let browser;
   await expect(page.getByText("PO-501 · Navy finishing")).toBeVisible();
   await shot("production-orders");
   await page.getByRole("tab", { name: "Issues & receipts" }).click();
-  await expect(page.getByText("JI-501 · Embroidery")).toBeVisible();
+  await expect(page.getByText("JI-501 · Ramesh")).toBeVisible();
   await shot("production-issues");
   await page.getByRole("tab", { name: "Transfers" }).click();
-  await expect(page.getByText("GT-501 · Godown transfer")).toBeVisible();
+  const transfer = page.getByRole("link", {name:/GT-501 · Arrived/});
+  await expect(transfer).toContainText("Main Godown → Showroom");
+  await expect(transfer).toContainText("6 pcs");
   await shot("production-transfers");
   await page.getByRole("tab", { name: "Orders", exact: true }).click();
   await page.getByText("PO-501 · Navy finishing").click();
@@ -1496,7 +1502,7 @@ let browser;
     .click();
   await expect(page.getByText("JI-501 · Issue", { exact: true })).toBeVisible();
   await expect(
-    page.getByText("Work receipt · Receipt", { exact: true }),
+    page.getByText("JR/" + id(44).replaceAll("-", "").toUpperCase() + " · Receipt", { exact: true }),
   ).toBeVisible();
   await shot("worker-history");
   await page.getByRole("button", { name: "Back", exact: true }).click();
@@ -1504,6 +1510,9 @@ let browser;
     .getByRole("button", { name: "Charges & payments", exact: false })
     .click();
   await expect(page.getByText("₹700", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", {name:"Approved balance", exact:true})).toBeVisible();
+  await expect(page.getByRole("link", {name:"Record payment", exact:true})).toBeInViewport();
+  await expect(page.getByText("Payments recorded", {exact:true})).toBeVisible();
   await shot("worker-account");
   await goto("/more/staff");
   await expect(

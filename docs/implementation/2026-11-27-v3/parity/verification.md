@@ -6,12 +6,14 @@
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 570 PASS, 21 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Visual parity | 571 PASS, 20 PARTIAL, 0 FAIL, 4 BLOCKED |
 | Functional verification | 435 VERIFIED, 156 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
-Of 595 states, 591 have rendered evidence. 423 have a current authenticated capture. Including preserved earlier screenshots, 434 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+Of 595 states, 591 have rendered evidence. 424 have a current authenticated capture. Including preserved earlier screenshots, 435 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- The complete More browser regression passed with 162 captures. Signed-in original records and a separate fixture with a ₹700 payable verify the redesigned worker screens. [Populated payment ledger](actual/2967-38602-worker-account-ledger.png)
+- Worker history now passes with a signed-in original issue and receipt. Charges & payments shows the branch payable and recorded payments, with a reachable action for the original ledger. Advance allocation and its four dependent states remain open. [Worker history](actual/2965-34822-worker-history-auth.png) · [Worker account](actual/2967-38602-worker-account-auth.png)
 - The Sales records, payments, advances and corrections family now passes visual review across every approved variant. The original paid, outstanding and store-credit adjustments exported successfully from the isolated database. [Paid invoice](actual/2960-33174-goods-reviewed.png) · [Store-credit adjustment](actual/2960-33262-goods-reviewed.png)
 - Ten advance states passed visual review. A separate browser test against local PostgreSQL recovered a lost acknowledgement, downloaded the saved payout PDF and transferred the remaining advance. The UPI payout variants and stale-balance screen use fixture evidence. [Payout receipt](actual/2959-32202-advance-reviewed.png) · [Transfer review](actual/2959-32287-advance-reviewed.png)
 - Three Production records tabs passed with authenticated original records. The signed-in worker history test also passed source navigation and quantity checks, with a remaining row-spacing difference. [Orders](actual/2965-33537-originals-auth.png) · [Transfers](actual/2965-33664-originals-auth.png)
