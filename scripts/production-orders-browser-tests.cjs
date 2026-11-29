@@ -149,6 +149,7 @@ async function main() {
       writes.push(body);
       let ack = acks.get(body.operationId);
       if (!ack) {
+        const itemIds = new Map((body.planLines || []).map(line => [line.lineId, randomUUID()]));
         const order = body.order
           ? { ...body.order, revision: body.order.revision + 1 }
           : {
@@ -166,7 +167,7 @@ async function main() {
                 lineId: selected.lineId,
                 revision: selected.revision,
                 quantity: selected.quantity,
-                itemId: randomUUID(),
+                itemId: itemIds.get(selected.lineId),
                 reference: demand.find((row) => row.id === selected.orderId)
                   .reference,
                 customer: {
@@ -183,7 +184,7 @@ async function main() {
                     (line) => line.id === selected.lineId,
                   );
                 return {
-                  id: randomUUID(),
+                  id: itemIds.get(selected.lineId),
                   description: line.name,
                   quantity: selected.quantity,
                   unit: line.unit,
@@ -281,7 +282,7 @@ async function main() {
       .getByRole("button", { name: "Continue with 2 lines", exact: true })
       .click();
     task = page.getByRole("dialog", {
-      name: "Batch Production Order",
+      name: "Production Order",
       exact: true,
     });
     await task
@@ -290,18 +291,19 @@ async function main() {
     await task
       .getByRole("textbox", { name: "Production work type", exact: true })
       .fill("Embroidery");
-    await task
-      .locator('.production-plan-item').filter({hasText:'SO-214'}).getByRole('spinbutton')
-      .fill("2");
+    const allocations = page.getByRole("dialog", {name:"Original Sales Order sources",exact:true});
+    await task.getByRole("button",{name:"Edit source quantities"}).click();
+    await allocations.getByLabel("Planned quantity for SO-214").fill("2");
+    await allocations.getByRole("button",{name:"Close",exact:true}).click();
     await capture("P29", "2435:5196");
     await task.getByRole("button", { name: "Add item", exact: true }).click();
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(
       page.getByRole("textbox", { name: "Production work type", exact: true }),
     ).toHaveValue("Embroidery");
-    await expect(
-      page.locator('.production-plan-item').filter({hasText:'SO-214'}).getByRole('spinbutton'),
-    ).toHaveValue("2");
+    await task.getByRole("button",{name:"Edit source quantities"}).click();
+    await expect(allocations.getByLabel("Planned quantity for SO-214")).toHaveValue("2");
+    await allocations.getByRole("button",{name:"Close",exact:true}).click();
     assert.equal(writes.length, 0);
     await page
       .getByRole("button", { name: "Create Production Order", exact: true })
@@ -312,7 +314,7 @@ async function main() {
         exact: true,
       }),
     ).toBeVisible();
-    await expect(page.getByText("No Job Issue yet", {exact:true})).toBeVisible();
+    await expect(page.getByText("No Job Issue yet. No stock has moved.", {exact:true})).toBeVisible();
     await expect(page.getByRole("button", {name:"Create Job Issue",exact:true})).toBeEnabled();
     await capture("P62", "2435:7324");
     assert.equal(writes.length, 1);
@@ -342,7 +344,7 @@ async function main() {
       .getByRole("spinbutton", { name: "Planned quantity 1", exact: true })
       .fill("4");
     await task
-      .getByRole("button", { name: "Instructions Add", exact: false })
+      .getByRole("button", { name: /^Instructions Add instructions/ })
       .click();
     let sheet = task.getByRole("dialog", {
       name: "Photos & instructions",
@@ -393,7 +395,7 @@ async function main() {
       count,
       "Unknown-response retry creates no duplicate plan",
     );
-    await expect(page.getByText("No Job Issue yet", {exact:true})).toBeVisible();
+    await expect(page.getByText("No Job Issue yet. No stock has moved.", {exact:true})).toBeVisible();
     await expect(page.getByRole("button", {name:"Create Job Issue",exact:true})).toBeEnabled();
     await capture("P63", "2435:7348");
     await page.getByRole("button", {name:"Done",exact:true}).click();

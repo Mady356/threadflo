@@ -43,7 +43,7 @@ export async function GET(request: Request) {
           .select("id,workspace")
           .eq("business_group_id", actor.businessGroupId)
           .eq("company_entity_id", entity)
-          .contains("workspace->orderGroups", [{ orderId: id }])
+          .contains("workspace", { orderGroups: [{ orderId: id }] })
           .neq("workspace->>status", "draft")
           .order("created_at", { ascending: false })
           .order("id")

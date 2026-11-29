@@ -96,9 +96,76 @@ async function main() {
     await page.getByRole("link",{name:"Customer alterations",exact:true}).click();
     await expect(page.getByRole("dialog",{name:"Filter Sales Orders"})).toHaveCount(0);
     await expect(page.getByRole("heading",{name:"Customer alterations",exact:true})).toBeVisible();
+    const index = base + "/production?entity=" + branch + "&section=orders";
+    const unitCount = async () => (await db.query("select count(*)::int AS count from inventory_units where company_entity_id=$1", [branch])).rows[0].count;
+    const beforeStock = await unitCount();
+    const plans = [];
+    for (const kind of ["single", "batch", "stock"]) {
+      await page.goto(index);
+      await page.getByRole("button", {name:"New Production Order", exact:true}).click();
+      if (kind === "stock") {
+        await page.getByRole("button", {name:/^For stock/}).click();
+      } else {
+        await fromOrders.click();
+        for (const source of kind === "single" ? references.slice(0, 1) : references) {
+          await task.getByRole("checkbox", {name:source.reference + " Cotton kurta", exact:true}).check();
+        }
+        await task.getByRole("button", {name:kind === "single" ? "Continue with 1 line" : "Continue with 2 lines"}).click();
+      }
+      const form = page.getByRole("dialog", {name:"Production Order",exact:true});
+      const title = {single:"North shop kurta",batch:"Navy finishing",stock:"Stock finishing"}[kind];
+      await form.getByLabel("Production Order name").fill(title);
+      await form.getByLabel("Production work type").fill("Embroidery");
+      if (kind === "single") await form.getByLabel("Planned quantity 1").fill("1");
+      if (kind === "stock") {
+        await form.getByLabel("Planned item 1").fill("Finished panels");
+        await form.getByLabel("Planned quantity 1").fill("4");
+        await form.getByLabel("Planned unit 1").selectOption("sets");
+        await form.getByRole("button",{name:/^Instructions Add instructions/}).click();
+        await form.getByLabel("Production instructions").fill("Finish all panel edges");
+        await form.getByRole("button",{name:"Save instructions",exact:true}).click();
+      }
+      await capture({single:"2941:25054",batch:"2941:23944",stock:"2941:24989"}[kind]);
+      const ack = page.waitForResponse(res => res.request().method() === "POST" && new URL(res.url()).pathname === "/api/production/orders");
+      await form.getByRole("button",{name:"Create Production Order",exact:true}).click();
+      const saved = await ack;
+      const body = await saved.json();
+      assert(saved.ok(), body.error || String(saved.status()));
+      const plan = body.order;
+      assert.equal(plan.name,title);
+      assert.equal(plan.entity, branch);
+      assert.equal(plan.items.reduce((n, row) => n + row.quantity, 0), kind === "single" ? 1 : 4);
+      if (kind === "stock") {
+        assert.equal(plan.items[0].unit, "sets");
+        assert.equal(plan.items[0].instructions.text, "Finish all panel edges");
+      } else {
+        const allocated = kind === "batch" ? references : references.slice(0,1);
+        assert.equal(plan.sourceAllocations.length,allocated.length);
+        for (const source of allocated) {
+          const allocation = plan.sourceAllocations.find(a => a.orderId === source.id);
+          assert(allocation);
+          const item = plan.items.find(row => row.id === allocation.itemId);
+          assert.equal(item.instructions.text,source.instructions);
+          assert.equal(allocation.quantity,source.id === references[0].id ? 1 : 3);
+        }
+      }
+      await expect(form.getByRole("button",{name:"Create Job Issue",exact:true})).toBeEnabled();
+      await capture({single:"2941:25994",batch:"2941:25125",stock:"2941:25943"}[kind]);
+      await form.getByRole("button", {name:new RegExp("^" + title)}).click();
+      const summary = page.getByRole("dialog", {name:"Production Order details",exact:true});
+      await expect(summary.getByText(title,{exact:true})).toBeVisible();
+      for (const source of plan.sourceAllocations || []) {
+        await expect(summary.getByRole("link",{name:new RegExp(source.reference)})).toHaveAttribute("href", "/sales/orders?id=" + source.orderId + "&entity=" + branch);
+      }
+      await summary.getByRole("button",{name:"Close",exact:true}).click();
+      await form.getByRole("button",{name:"Done",exact:true}).click();
+      plans.push(plan.id);
+    }
+    assert.equal(new Set(plans).size, 3);
+    assert.equal(await unitCount(), beforeStock);
     assert.deepEqual(errors,[]);
     await fs.writeFile(path.join(output,"captures.json"),JSON.stringify(captures,null,2));
-    console.log("PASS signed-in production source selection, both original specifications and links, distinct quantities and unchanged demand after cancel, original Sales Orders and filtered worklist navigation.");
+    console.log("PASS signed-in production source selection, both original specifications and links, unchanged demand after cancel, single/batch/stock plans with their original allocations and zero stock movement, original Sales Orders and filtered worklist navigation.");
   } finally {
     await db.end();
     await browser.close();

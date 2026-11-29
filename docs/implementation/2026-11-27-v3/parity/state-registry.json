@@ -5,8 +5,8 @@
       "PARTIAL": 68
     },
     "Production": {
-      "PASS": 26,
-      "PARTIAL": 45
+      "PASS": 32,
+      "PARTIAL": 39
     },
     "Sales": {
       "PASS": 64,
@@ -4827,18 +4827,26 @@
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:25054",
       "state": "42 · Single Sales Order production",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25054.png",
       "referenceSha256": "9ccae3d01f07902c71da83136b12aa49e19bcbabb0a2c13b8f144069210a8473",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25054",
       "actual": [
         {
-          "file": "actual/2941-25054-v3-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "production-orders-browser-tests",
+          "file": "actual/2941-25054-planned-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Production Order forms and saved records with exact original allocations",
           "route": "/production",
-          "observation": "A single Sales Order supplied both the source line and revision. The operator named the plan and reviewed its quantity before saving.",
-          "sha256": "6dfcc99d4f2701a475015eb72c867490d99341c97348890592dcc9971ae87af4"
+          "observation": "The linked source leads into order name, work type, the selected item and its instructions. A partial quantity is saved against its original customer.",
+          "sha256": "67a432751054e072355e3aa7a4f4d4f7886645fb86c20ae5d8b67ecace5cf7fd"
+        },
+        {
+          "file": "actual/2941-25054-planned-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Production Order forms and saved records with exact original allocations",
+          "route": "/production",
+          "observation": "The linked source leads into order name, work type, the selected item and its instructions. A partial quantity is saved against its original customer.",
+          "sha256": "571ebff12d7f67511b836c26d41b836f00298931e0c96ccafab03edb3bf5ea22"
         }
       ],
       "baselineEvidence": {
@@ -4848,20 +4856,54 @@
         "actual": []
       },
       "checkpointReview": "The form retains a source-revision row and an explicit work-type field. Its item and instruction editor have more vertical padding.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The linked source leads into order name, work type, the selected item and its instructions. A partial quantity is saved against its original customer.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2941-25054-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-orders-browser-tests",
+          "route": "/production",
+          "observation": "A single Sales Order supplied both the source line and revision. The operator named the plan and reviewed its quantity before saving.",
+          "sha256": "6dfcc99d4f2701a475015eb72c867490d99341c97348890592dcc9971ae87af4"
+        }
+      ],
+      "functionalReview": "The linked source leads into order name, work type, the selected item and its instructions. A partial quantity is saved against its original customer.",
+      "test": "Production Order forms and saved records with exact original allocations"
     },
     {
       "module": "Production",
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:23944",
       "state": "26 · Batch Production Order",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-23944.png",
       "referenceSha256": "fb5b0b088d0cb41c7bb41107f44b02c30795fb18558decb2b1d58b62b0a25b80",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-23944",
       "actual": [
+        {
+          "file": "actual/2941-23944-planned-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Production Order forms and saved records with exact original allocations",
+          "route": "/production",
+          "observation": "A compatible batch groups its matching garment and displays the total. The quantity control opens each original allocation. Different customer instructions remain distinct.",
+          "sha256": "5e03e729fb72489b2fd22488262bf56402fc5a4ab6e0b33214495ecf392f478f"
+        },
+        {
+          "file": "actual/2941-23944-planned-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Production Order forms and saved records with exact original allocations",
+          "route": "/production",
+          "observation": "A compatible batch groups its matching garment and displays the total. The quantity control opens each original allocation. Different customer instructions remain distinct.",
+          "sha256": "f4325e6144c23b8ba262510ace48014e03b507ed9894eaee4ea0cd6a09ee9e95"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "A compatible batch groups its matching garment and displays the total. The quantity control opens each original allocation. Different customer instructions remain distinct.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-23944-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -4871,28 +4913,34 @@
           "sha256": "748b6189edf5250b70260504e91f7ed74048ec12fbb7bacd58b2f089922d1c8e"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "A compatible batch groups its matching garment and displays the total. The quantity control opens each original allocation. Different customer instructions remain distinct.",
+      "test": "Production Order forms and saved records with exact original allocations"
     },
     {
       "module": "Production",
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:24989",
       "state": "41 · Stock Production Order",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24989.png",
       "referenceSha256": "bc4235c721bb190ba1f8b079ddc33648432ef8e337c57739761c678c55cb89e4",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24989",
       "actual": [
         {
-          "file": "actual/2941-24989-v3-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "production-orders-browser-tests",
+          "file": "actual/2941-24989-planned-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Production Order forms and saved records with exact original allocations",
           "route": "/production",
-          "observation": "The stock plan has an explicit unlinked source, work type, intended item, quantity and unit. Save draft and Create remain available.",
-          "sha256": "602b7ae07aec282c4165c52c8a9210d3cd4c362a4931b2538ae6178eae42bec1"
+          "observation": "The stock form shows the item above Make and Intended output. The unit remains editable. The signed-in save retained four sets and the entered finishing instructions.",
+          "sha256": "e0e959221cf91f23d6b51779b6639c87a24e0427f2247c308cee052774a76198"
+        },
+        {
+          "file": "actual/2941-24989-planned-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Production Order forms and saved records with exact original allocations",
+          "route": "/production",
+          "observation": "The stock form shows the item above Make and Intended output. The unit remains editable. The signed-in save retained four sets and the entered finishing instructions.",
+          "sha256": "3f05bf03c22542dae990c3951a8ae2dcdf0207f53e1894e5d82054fe63f0c0ed"
         }
       ],
       "baselineEvidence": {
@@ -4911,20 +4959,61 @@
         ]
       },
       "checkpointReview": "The app uses an editable item description and unit. Its expanded instruction text and editable fields occupy different positions.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The stock form shows the item above Make and Intended output. The unit remains editable. The signed-in save retained four sets and the entered finishing instructions.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2941-24989-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-orders-browser-tests",
+          "route": "/production",
+          "observation": "The stock plan has an explicit unlinked source, work type, intended item, quantity and unit. Save draft and Create remain available.",
+          "sha256": "602b7ae07aec282c4165c52c8a9210d3cd4c362a4931b2538ae6178eae42bec1"
+        }
+      ],
+      "functionalReview": "The stock form shows the item above Make and Intended output. The unit remains editable. The signed-in save retained four sets and the entered finishing instructions.",
+      "test": "Production Order forms and saved records with exact original allocations"
     },
     {
       "module": "Production",
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:25994",
       "state": "59 · Production Order record · single",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25994.png",
       "referenceSha256": "634a108fded05e0fe7bbedcff1144c50625525b6da605c5c9ec22a71814ba91c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25994",
       "actual": [
+        {
+          "file": "actual/2941-25994-planned-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Production Order forms and saved records with exact original allocations",
+          "route": "/production",
+          "observation": "The saved single plan shows its original sales reference, planned item, instructions and reference files. Its original sales order is available from the order summary.",
+          "sha256": "e14280c909eec43977c31a156d583476a96feebd0701eece6a24c2d6d85b4b58"
+        },
+        {
+          "file": "actual/2941-25994-planned-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Production Order forms and saved records with exact original allocations",
+          "route": "/production",
+          "observation": "The saved single plan shows its original sales reference, planned item, instructions and reference files. Its original sales order is available from the order summary.",
+          "sha256": "cb9ae41dec33297d0d5aa371d68a45b802a0bc6ab22621155d59db8481a8026a"
+        }
+      ],
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      },
+      "reviewedBaseDiscrepancy": "The item’s progress and instructions occupy separate rows and differ in density from the record in Figma.",
+      "checkpointReview": "The item’s progress and instructions occupy separate rows and differ in density from the record in Figma. The Sales entry point now also uses the record hierarchy. Its real long references wrap and the web header begins above the native content origin.",
+      "visualReview": "The saved single plan shows its original sales reference, planned item, instructions and reference files. Its original sales order is available from the order summary.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-25994-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -4942,43 +5031,34 @@
           "sha256": "6fa01729e649c8e50b2443655e73946225678e42cb2138569e2950394f7e57a2"
         }
       ],
-      "baselineEvidence": {
-        "commit": "0bd23973",
-        "status": "BLOCKED",
-        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
-        "actual": []
-      },
-      "reviewedBaseDiscrepancy": "The item’s progress and instructions occupy separate rows and differ in density from the record in Figma.",
-      "checkpointReview": "The item’s progress and instructions occupy separate rows and differ in density from the record in Figma. The Sales entry point now also uses the record hierarchy. Its real long references wrap and the web header begins above the native content origin.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The saved single plan shows its original sales reference, planned item, instructions and reference files. Its original sales order is available from the order summary.",
+      "test": "Production Order forms and saved records with exact original allocations"
     },
     {
       "module": "Production",
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:25125",
       "state": "43 · Production Order record · batch",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25125.png",
       "referenceSha256": "b417e6ead0bd5ac41ba623c58133846cc7b367cf3b738a6eafd77030c386b323",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25125",
       "actual": [
         {
-          "file": "actual/2941-25125-v3-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "production-orders-browser-tests",
+          "file": "actual/2941-25125-planned-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Production Order forms and saved records with exact original allocations",
           "route": "/production",
-          "observation": "The batch record shows its real reference, source Sales Orders, planned items and enabled Create Job Issue.",
-          "sha256": "acb5209f2e7a2feb2110c7c094a2a51441db10b3a76ecc9e0d1039c4b403f819"
+          "observation": "The saved batch lists each sales reference and quantity above one matching planned item. Its sources, individual instructions and attachments remain accessible from the grouped rows.",
+          "sha256": "766e89156a1514f533b8c5d08a7de1f235b56716ab8571c547ee4f11f9c35140"
         },
         {
-          "file": "actual/2941-25125-v3-connected.png",
-          "source": "Connected PostgreSQL with fixture workspace identity",
-          "suite": "integration/o28-o43-ui-journey",
-          "route": "/production?section=orders",
-          "observation": "Sales-origin batch record with the original two Sales Order allocations, a grouped planned item, instructions and private-reference access. Keyboard edit opened the matched plan and returned to the originating Sales Order.",
-          "sha256": "4e5d210bc6fe0a998befd634c7917461a31094ffd1830898a1ca43db8b51429b"
+          "file": "actual/2941-25125-planned-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Production Order forms and saved records with exact original allocations",
+          "route": "/production",
+          "observation": "The saved batch lists each sales reference and quantity above one matching planned item. Its sources, individual instructions and attachments remain accessible from the grouped rows.",
+          "sha256": "d8414a9a1a9952505545fb2f25039c803b7319ab53d84202c47a0a703dcf422a"
         }
       ],
       "baselineEvidence": {
@@ -4998,27 +5078,55 @@
       },
       "reviewedBaseDiscrepancy": "The app lists both source allocations individually. The reference groups a matching item and separates its instructions and reference files.",
       "checkpointReview": "The app lists both source allocations individually. The reference groups a matching item and separates its instructions and reference files. The Sales entry point now also uses the record hierarchy. Its real long references wrap and the web header begins above the native content origin.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The saved batch lists each sales reference and quantity above one matching planned item. Its sources, individual instructions and attachments remain accessible from the grouped rows.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2941-25125-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-orders-browser-tests",
+          "route": "/production",
+          "observation": "The batch record shows its real reference, source Sales Orders, planned items and enabled Create Job Issue.",
+          "sha256": "acb5209f2e7a2feb2110c7c094a2a51441db10b3a76ecc9e0d1039c4b403f819"
+        },
+        {
+          "file": "actual/2941-25125-v3-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace identity",
+          "suite": "integration/o28-o43-ui-journey",
+          "route": "/production?section=orders",
+          "observation": "Sales-origin batch record with the original two Sales Order allocations, a grouped planned item, instructions and private-reference access. Keyboard edit opened the matched plan and returned to the originating Sales Order.",
+          "sha256": "4e5d210bc6fe0a998befd634c7917461a31094ffd1830898a1ca43db8b51429b"
+        }
+      ],
+      "functionalReview": "The saved batch lists each sales reference and quantity above one matching planned item. Its sources, individual instructions and attachments remain accessible from the grouped rows.",
+      "test": "Production Order forms and saved records with exact original allocations"
     },
     {
       "module": "Production",
       "family": "Production Orders · source, plan and saved record",
       "node": "2941:25943",
       "state": "58 · Production Order record · stock",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25943.png",
       "referenceSha256": "62e3428e06904ecfb4351b94276637092e1b229290f1477b8dba990bb38fa0a6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25943",
       "actual": [
         {
-          "file": "actual/2941-25943-v3-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "production-orders-browser-tests",
+          "file": "actual/2941-25943-planned-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Production Order forms and saved records with exact original allocations",
           "route": "/production",
-          "observation": "The saved stock plan shows its reference, unlinked stock status, planned output, instructions and enabled Create Job Issue.",
-          "sha256": "301cffe7603cbff85f567e4e9ac2b2b5985fa5448d2a602e62dea615133c481d"
+          "observation": "The saved stock record shows its plan, planned output and instructions with no linked sales order. The job action becomes available after the original job-history read succeeds.",
+          "sha256": "b2500a34e4f2aefcaad4ffabcdf16303f2a773b83c4399be02a7fe5ca51e24ce"
+        },
+        {
+          "file": "actual/2941-25943-planned-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Production Order forms and saved records with exact original allocations",
+          "route": "/production",
+          "observation": "The saved stock record shows its plan, planned output and instructions with no linked sales order. The job action becomes available after the original job-history read succeeds.",
+          "sha256": "8f8d14e7880309d48f87ff8d613aadf5b82e8ac98a4cac03a218a192259251ee"
         }
       ],
       "baselineEvidence": {
@@ -5037,9 +5145,21 @@
         ]
       },
       "checkpointReview": "Additional item progress and a separate empty linked-work section extend the record below the reference.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The saved stock record shows its plan, planned output and instructions with no linked sales order. The job action becomes available after the original job-history read succeeds.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2941-25943-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "production-orders-browser-tests",
+          "route": "/production",
+          "observation": "The saved stock plan shows its reference, unlinked stock status, planned output, instructions and enabled Create Job Issue.",
+          "sha256": "301cffe7603cbff85f567e4e9ac2b2b5985fa5448d2a602e62dea615133c481d"
+        }
+      ],
+      "functionalReview": "The saved stock record shows its plan, planned output and instructions with no linked sales order. The job action becomes available after the original job-history read succeeds.",
+      "test": "Production Order forms and saved records with exact original allocations"
     },
     {
       "module": "Production",
@@ -19661,10 +19781,11 @@
         "2941:25943"
       ],
       "review": "The choice of source and the three line-selection states share the task header, source rows, scanner and footer. Their original-order links and independent selection state were verified with a local owner.",
-      "remaining": "Seven planning and saved-record variants remain. Compare grouped item details and instruction or media disclosures. Retain each source allocation and the actual issued or unissued quantities.",
+      "remaining": "The active issued plan still needs comparison with a traceable partial garment issue. The current material-only record correctly disables further issue while its quantity is ambiguous.",
       "tests": [
         "Mixed Sales Orders and direct Production planning",
-        "Production Order source selection with original signed-in Sales Orders"
+        "Production Order source selection with original signed-in Sales Orders",
+        "Production Order forms and saved records with exact original allocations"
       ]
     },
     {
