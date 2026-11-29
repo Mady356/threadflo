@@ -159,6 +159,9 @@ function web() {
       "-addext", "subjectAltName=DNS:research.localhost", "-keyout", join(certDir, "key.pem"), "-out", join(certDir, "cert.pem")]);
     console.log(`Trust ${join(certDir, "cert.pem")} once in Keychain Access (owner checklist L3).`);
   }
+  if (!existsSync(join(certDir, "broker-cert.pem")))
+    sh("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "30", "-subj", "/CN=127.0.0.1",
+      "-addext", "subjectAltName=IP:127.0.0.1", "-keyout", join(certDir, "broker-key.pem"), "-out", join(certDir, "broker-cert.pem")]);
   const releaseDir = join(STATE, "web", r.commit.slice(0, 12));
   if (!existsSync(releaseDir)) sh("git", ["worktree", "add", "--detach", releaseDir, r.commit]);
   if (!existsSync(join(releaseDir, "node_modules"))) sh("ln", ["-s", join(process.cwd(), "node_modules"), join(releaseDir, "node_modules")]);
@@ -171,7 +174,8 @@ function web() {
     SATVASEEKR_APP_ENV: identityEnv, NEXT_PUBLIC_SATVASEEKR_APP_ENV: identityEnv, NEXT_PUBLIC_OPERATIONAL_BACKEND: "supabase",
     RESEARCH_EXPLORER_ENABLED: "1", RESEARCH_ISOLATED_WEB: "1",
     RESEARCH_WEB_DATABASE_URL: url("ttt_web", keychain.need("db-ttt_web")), RESEARCH_CREDENTIAL_PUBLIC_KEY: keychain.need("sealing-public-key"),
-    RESEARCH_IDENTITY_BROKER_ORIGIN: `http://127.0.0.1:${brokerPort}`, RESEARCH_OAUTH_CALLBACK_URL: "https://research.localhost:8443/api/internal/research/oauth/callback",
+    // The Explorer requires an HTTPS broker origin; a loopback TLS front with its own certificate, trusted only by this process.
+    RESEARCH_IDENTITY_BROKER_ORIGIN: "https://127.0.0.1:8444", NODE_EXTRA_CA_CERTS: join(process.cwd(), certDir, "broker-cert.pem"), RESEARCH_OAUTH_CALLBACK_URL: "https://research.localhost:8443/api/internal/research/oauth/callback",
     NEXT_PUBLIC_SUPABASE_URL: supabaseOrigin, NEXT_PUBLIC_SUPABASE_ANON_KEY: supabaseKey,
     ZOHO_RESEARCH_CLIENT_ID_IN: keychain.get("ZOHO_RESEARCH_CLIENT_ID_IN") ?? "", ZOHO_RESEARCH_CLIENT_ID_COM: keychain.get("ZOHO_RESEARCH_CLIENT_ID_COM") ?? "",
     RESEARCH_SHOPIFY_CLIENT_ID: keychain.get("RESEARCH_SHOPIFY_CLIENT_ID") ?? "",
@@ -192,7 +196,16 @@ function web() {
     up.on("error", () => res.writeHead(502).end());
     req.pipe(up);
   }).listen(8443, "127.0.0.1", () => console.log("Explorer: https://research.localhost:8443/internal/research"));
-  const stop = () => { broker.kill("SIGTERM"); next.kill("SIGTERM"); tls.close(); process.exit(0); };
+  // Broker TLS front: loopback only, forwards just the ticket endpoint.
+  const brokerTls = createHttpsServer({ key: readFileSync(join(certDir, "broker-key.pem")), cert: readFileSync(join(certDir, "broker-cert.pem")) }, (req, res) => {
+    if (req.method !== "POST" || req.url !== "/identity/ticket") { res.writeHead(404).end(); return; }
+    const up = httpRequest({ host: "127.0.0.1", port: brokerPort, path: req.url, method: req.method, headers: req.headers }, (u) => {
+      res.writeHead(u.statusCode ?? 502, u.headers); u.pipe(res);
+    });
+    up.on("error", () => res.writeHead(502).end());
+    req.pipe(up);
+  }).listen(8444, "127.0.0.1");
+  const stop = () => { broker.kill("SIGTERM"); next.kill("SIGTERM"); tls.close(); brokerTls.close(); process.exit(0); };
   process.on("SIGINT", stop); process.on("SIGTERM", stop);
 }
 
