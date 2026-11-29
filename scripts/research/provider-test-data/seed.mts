@@ -51,8 +51,16 @@ export async function seedShopify(shop: string, opts: { fetch?: Fetch; token?: s
   if (!/^[a-z0-9][a-z0-9-]{0,61}[a-z0-9]\.myshopify\.com$/.test(shop)) throw new SeedRefused("shop must be a myshopify.com domain");
   need("SEED_APPROVAL_REF");
   approved(`shopify:${shop}`);
-  const token = opts.token ?? need("SHOPIFY_SEED_ADMIN_TOKEN");
   const f = opts.fetch ?? fetch;
+  // Dev Dashboard seeding app in the same organization: a 24-hour token via the client credentials grant.
+  const token = opts.token ?? await (async () => {
+    const r = await f(`https://${shop}/admin/oauth/access_token`, { method: "POST", redirect: "error", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ grant_type: "client_credentials", client_id: need("SHOPIFY_SEED_CLIENT_ID"), client_secret: need("SHOPIFY_SEED_CLIENT_SECRET") }) });
+    const body = await r.json().catch(() => ({})) as { access_token?: string; scope?: string };
+    if (!r.ok || !body.access_token) throw new SeedRefused(`Shopify refused the seeding app's client credentials grant (HTTP ${r.status})`);
+    log(`seeding token scopes: ${body.scope ?? "unreported"}`);
+    return body.access_token;
+  })();
   const gql = async (query: string, variables: Record<string, unknown> = {}) => {
     const r = await f(`https://${shop}/admin/api/2026-10/graphql.json`, { method: "POST", redirect: "error",
       headers: { "x-shopify-access-token": token, "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
@@ -63,11 +71,12 @@ export async function seedShopify(shop: string, opts: { fetch?: Fetch; token?: s
     return body.data;
   };
   // Target check: exact shop, a development store, and the fictional business name.
-  const { shop: s } = await gql("{ shop { myshopifyDomain name currencyCode plan { partnerDevelopment } } }");
+  const { shop: s } = await gql("{ shop { id myshopifyDomain name currencyCode plan { partnerDevelopment } } }");
   if (s.myshopifyDomain !== shop || !s.plan?.partnerDevelopment || !s.name.startsWith(BUSINESS.name))
     throw new SeedRefused(`refusing: ${shop} is not the approved "${BUSINESS.name}" development store`);
   if (s.currencyCode !== BUSINESS.currency) throw new SeedRefused(`set the store currency to ${BUSINESS.currency} before seeding`);
   const ids = loadLog("shopify");
+  ids["shop:gid"] = s.id;
   const save = () => saveLog("shopify", shop, ids);
 
   for (const l of LOCATIONS) {

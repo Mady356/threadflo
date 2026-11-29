@@ -46,7 +46,7 @@ try {
       assert.equal(init.redirect, "error");
       const { query, variables } = JSON.parse(String(init.body));
       calls.push({ query, variables });
-      if (query.includes("shop {")) return json({ data: { shop: { myshopifyDomain: shop, name, currencyCode: "INR", plan } } });
+      if (query.includes("shop {")) return json({ data: { shop: { id: "gid://shopify/Shop/7001", myshopifyDomain: shop, name, currencyCode: "INR", plan } } });
       if (query.includes("locations(")) return json({ data: { locations: { nodes: [] } } });
       if (query.includes("locationAdd")) return json({ data: { locationAdd: { location: { id: id("Location") }, userErrors: [] } } });
       if (query.includes("productSet")) return json({ data: { productSet: { userErrors: [], product: { id: id("Product"), variants: { nodes: variables.i.variants.map((v: any) => ({ id: id("ProductVariant"), sku: v.inventoryItem.sku })) } } } } });
@@ -88,11 +88,25 @@ try {
   assert.ok(calls.some((c) => c.query.includes("discountCode") || JSON.stringify(c.variables).includes("TTTTEST10")));
   assert.equal(Object.keys(ids).filter((k) => k.startsWith("fulfillment:")).length, expectedResults().shopify.fulfillments);
   const log = readFileSync(".research-seed/shopify-apply.json", "utf8");
+  assert.ok(log.includes('"shop:gid": "gid://shopify/Shop/7001"'), "shop id recorded for the approval");
   assert.ok(!log.includes("shpat_synthetic_secret"));
   const again = shopFake({ partnerDevelopment: true });
   await seedShopify(shop, { fetch: again.f, token: "shpat_synthetic", log: () => {} });
   assert.equal(again.calls.filter((c) => !c.query.includes("shop {")).length, 0, "rerun is idempotent from the apply log");
   pass("S03 Shopify seeding suppresses receipts and notifications, records IDs without secrets, and reruns idempotently");
+
+  // S03b client credentials: the seeder requests its own 24-hour token for the approved shop only
+  process.env.SHOPIFY_SEED_CLIENT_ID = "seed-client"; process.env.SHOPIFY_SEED_CLIENT_SECRET = "seed-secret";
+  const cc = shopFake({ partnerDevelopment: true });
+  let grant: any = null;
+  const ccFetch = (async (url: string, init: RequestInit) => {
+    if (url === `https://${shop}/admin/oauth/access_token`) { grant = JSON.parse(String(init.body)); return json({ access_token: "shpat_from_grant", scope: "write_orders" }); }
+    return (cc.f as any)(url, init);
+  }) as unknown as typeof fetch;
+  await seedShopify(shop, { fetch: ccFetch, log: () => {} });
+  assert.deepEqual(grant, { grant_type: "client_credentials", client_id: "seed-client", client_secret: "seed-secret" });
+  assert.ok(!readFileSync(".research-seed/shopify-apply.json", "utf8").includes("shpat_from_grant"));
+  delete process.env.SHOPIFY_SEED_CLIENT_ID; delete process.env.SHOPIFY_SEED_CLIENT_SECRET;
 
   // S04 Zoho: target verification and notification suppression
   const zohoFake = (name: string, currency = "USD") => {
