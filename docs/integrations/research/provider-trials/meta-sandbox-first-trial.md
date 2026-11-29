@@ -26,7 +26,7 @@ Meta returns `(#100) Requires business_management permission to access the field
 - **(a)** the sandbox business waiver below (owner chose to draft it on 2026-11-29); or
 - **(b)** stopping Meta at seeding and waiting for a real ad account owned by the portfolio.
 
-## Draft exception META-SBX-2026-11-001 (implemented, not approved)
+## Exception META-SBX-2026-11-001 (approved by the owner in chat, 2026-11-29, "Approve as written")
 
 Code: migration `016_meta_sandbox_business_exception.sql`, `lib/research/adapters/meta-ads.ts` (`sandboxWaived`), the connect check in `lib/research/operations.ts`. Tests: P13 and D06 in `provider-trial-authority-tests.mts` (19/19); Meta adapter acceptance 27/27.
 
