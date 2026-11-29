@@ -509,6 +509,8 @@ async function main() {
       await require("./v3-wholesale-receipt-review.cjs").verify({
         page, base, db, cart: splitCart, customer: wholesaleCustomer, items: reviewItems.slice(1), capture,
       });
+    if (process.env.V3_MORE_SALE_RETURN === "1")
+      await require("./v3-more-invoice-returns.cjs").verify({page, base, context, db, branch, group, location, doc, item:reviewItems[0], capture});
     if (process.env.V3_GARMENT_CUSTODY === "1")
       await require("./v3-garment-custody.cjs").verify({page, base, context, db, branch, group, location, doc, capture});
     if (process.env.V3_SOLD_PIECES === "1")

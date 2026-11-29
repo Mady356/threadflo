@@ -17,12 +17,14 @@ export function SoldPiecePicker({
   record,
   lines,
   locked,
+  accountContext = false,
   close,
   add,
 }: {
   record: VisitRecord;
   lines: SourceLine[];
   locked: boolean;
+  accountContext?: boolean;
   close: () => void;
   add: (ids: string[]) => void;
 }) {
@@ -30,7 +32,10 @@ export function SoldPiecePicker({
     [scanning, setScanning] = useState(false);
   const [marked, setMarked] = useState<string[]>([]);
   const selected = lines.filter((line) => marked.includes(line.id));
-  const value = selectedReturnValue(record, selected.map(line => [line.id, {quantity:1}]));
+  const value = selectedReturnValue(
+    record,
+    selected.map((line) => [line.id, { quantity: 1 }]),
+  );
   const visible = lines.filter(({ snapshot }) =>
     [
       snapshot.stockBarcode,
@@ -44,14 +49,40 @@ export function SoldPiecePicker({
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
+  const first = lines[0]?.snapshot;
+  const sameProduct = (line: SourceLine) =>
+    Boolean(
+      first &&
+      line.snapshot.pid === first.pid &&
+      line.snapshot.name === first.name &&
+      !line.snapshot.serviceOnly,
+    );
+  const singleProduct = first && lines.every(sameProduct);
+  const soldQuantity = singleProduct
+    ? record.lines
+        ?.filter(sameProduct)
+        .reduce((n, line) => n + line.quantity, 0)
+    : undefined;
+  const search = (
+    <SearchInput
+      value={query}
+      onChange={setQuery}
+      placeholder="Search or scan sold piece"
+      onScan={() => setScanning(true)}
+      scanLabel="Scan sold piece"
+    />
+  );
   return (
     <FullScreenTask
-      title="Select return pieces"
+      title={accountContext ? "Return goods" : "Select return pieces"}
       context={[record.invoice_number, record.document.document.h.customer_name]
         .filter(Boolean)
         .join(" · ")}
-      node="2960:32991"
-      className="checkout-native-task sold-piece-picker"
+      node={accountContext ? "2967:39261" : "2960:32991"}
+      className={
+        "checkout-native-task sold-piece-picker" +
+        (accountContext ? " more-account-task" : "")
+      }
       onBack={close}
       footer={
         <>
@@ -60,20 +91,22 @@ export function SoldPiecePicker({
             disabled={locked || !selected.length || Boolean(value.issue)}
             onClick={() => add(selected.map((line) => line.id))}
           >
-            Add selected items
+            {accountContext
+              ? selected.length > 1
+                ? "Add selected pieces"
+                : "Add selected piece"
+              : "Add selected items"}
           </Button>
           <Button onClick={close}>Cancel</Button>
         </>
       }
     >
-      <SearchInput
-        value={query}
-        onChange={setQuery}
-        placeholder="Search or scan sold piece"
-        onScan={() => setScanning(true)}
-        scanLabel="Scan sold piece"
-      />
-      <h2>Items on invoice</h2>
+      {!accountContext && search}
+      <h2>
+        {accountContext && singleProduct && soldQuantity
+          ? first.name + " · " + soldQuantity + " sold"
+          : "Items on invoice"}
+      </h2>
       {visible.map((line) => {
         const { snapshot } = line,
           checked = marked.includes(line.id);
@@ -98,24 +131,48 @@ export function SoldPiecePicker({
             <span aria-hidden="true" className="checkout-choice-dot" />
             <RecordIdentity
               name={String(snapshot.stockBarcode)}
-              detail={[snapshot.name, variant, "sold " + money(line.total)]
+              detail={(accountContext
+                ? [
+                    !singleProduct && snapshot.name,
+                    variant,
+                    money(line.total),
+                    "original sold piece",
+                  ]
+                : [snapshot.name, variant, "sold " + money(line.total)]
+              )
                 .filter(Boolean)
                 .join(" · ")}
             />
-            <span className="tf-directory-value">1 pc</span>
+            {!accountContext && (
+              <span className="tf-directory-value">1 pc</span>
+            )}
           </button>
         );
       })}
       {!visible.length && (
         <p role="status">No matching sold piece on this invoice.</p>
       )}
-      <div className="tf-review-value">
-        <span>Selected</span>
-        <span>
-          {selected.length} {selected.length === 1 ? "pc" : "pcs"} ·{" "}
-          {value.issue ? "Value unavailable" : money(value.amount)}
-        </span>
-      </div>
+      {accountContext ? (
+        <>
+          <p className="checkout-note">
+            Only the selected original{" "}
+            {selected.length > 1 ? "pieces are" : "piece is"} returned. Service
+            charges use amount correction.
+          </p>
+          <details className="sold-piece-search">
+            <summary>Search or scan</summary>
+            {search}
+          </details>
+        </>
+      ) : (
+        <div className="tf-review-value">
+          <span>Selected</span>
+          <span>
+            {selected.length} {selected.length === 1 ? "pc" : "pcs"} ·{" "}
+            {value.issue ? "Value unavailable" : money(value.amount)}
+          </span>
+        </div>
+      )}
       {value.issue && <p role="alert">{value.issue}</p>}
       {scanning && (
         <Scanner

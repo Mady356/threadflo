@@ -3,28 +3,7 @@ const { randomUUID } = require("node:crypto");
 const { expect: assertions } = require("@playwright/test");
 const expect = assertions.configure({ timeout: 20000 });
 
-exports.verify = async function verify({
-  page,
-  base,
-  db,
-  context,
-  doc,
-  customer,
-  branch,
-  location,
-  item,
-  capture,
-}) {
-  const cart = structuredClone(doc);
-  cart.id = cart.document.id = randomUUID();
-  Object.assign(cart.document.h, {
-    party: customer,
-    customer_name: "Aditi Sharma",
-    mobile: "9811111234",
-    sale_type: "Retail",
-  });
-  cart.payments = [{ id: randomUUID(), mode: "UPI", amount: 2100 }];
-  cart.document.lines = [];
+async function addTwoSoldPieces(cart, { db, item, branch, location }) {
   const codes = [];
   for (const suffix of ["A", "B"]) {
     const id = randomUUID(),
@@ -57,6 +36,33 @@ exports.verify = async function verify({
       stockRevision: 0,
     });
   }
+  return codes;
+}
+exports.addTwoSoldPieces = addTwoSoldPieces;
+
+exports.verify = async function verify({
+  page,
+  base,
+  db,
+  context,
+  doc,
+  customer,
+  branch,
+  location,
+  item,
+  capture,
+}) {
+  const cart = structuredClone(doc);
+  cart.id = cart.document.id = randomUUID();
+  Object.assign(cart.document.h, {
+    party: customer,
+    customer_name: "Aditi Sharma",
+    mobile: "9811111234",
+    sale_type: "Retail",
+  });
+  cart.payments = [{ id: randomUUID(), mode: "UPI", amount: 2100 }];
+  cart.document.lines = [];
+  const codes = await addTwoSoldPieces(cart, { db, item, branch, location });
   const issued = await context.request.post(base + "/api/sales/visits", {
     data: {
       id: cart.id,

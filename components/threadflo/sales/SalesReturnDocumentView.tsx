@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { downloadFiles, handOff } from "@/lib/share/native";
 import { fileSafe } from "@/lib/share/filename";
 import type { SalesReturnRecord } from "@/lib/threadflo/sales-return-documents";
@@ -17,6 +17,7 @@ export function SalesReturnDocumentView({
   event: string;
 }) {
   const router = useRouter();
+  const requestedAccount = useSearchParams().get("accountReturn");
   const endpoint = `/api/sales/visits/${encodeURIComponent(visit)}/returns/${encodeURIComponent(event)}`;
   const [record, setRecord] = useState<SalesReturnRecord | null>(null);
   const [error, setError] = useState("");
@@ -27,7 +28,7 @@ export function SalesReturnDocumentView({
   const [message, setMessage] = useState("");
   const back = () =>
     router.push(
-      "/sales?visit=" + encodeURIComponent(visit) + "&context=return",
+      "/sales?" + new URLSearchParams({visit,...(requestedAccount ? {accountReturn: requestedAccount} : {context:"return"})}),
     );
   useEffect(() => {
     const controller = new AbortController();

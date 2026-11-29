@@ -260,3 +260,11 @@ The authenticated workflow exposed loss of the reviewed service tax classificati
 ### Supplier forms and GST selection
 
 Compared nine refreshed captures against their native frames. After excluding the Figma-only 32 px device bar, 1.61% of pixels in the base form region (y 76–500) differed by more than 24 in an RGB channel. The figure for the GST sheet region (y 438–844) was 3.50%. Individual entries retain the visual differences and additional verification or duplicate handling. All 22 authenticated supplier states and the More domain suite passed.
+
+### More mixed invoice and physical return
+
+Inspected nine native frames against signed-in application captures. The ₹2,600 UPI invoice retained both original stock pieces and the separate alteration charge. One selected barcode was received into Main Godown. Its ₹1,050 payable showed due before a separate recorded payment and paid afterward. The approved UI’s normal actions use the existing authorized commands and original documents. Older Sales options and uncertain-result recovery remain accessible.
+
+### Shared checkout review spacing
+
+Production task styling had introduced a 16 px top margin and 12 px bottom margin at each checkout heading. Native headings have no external margin. After correction the signed-in browser placed Items, Totals and Payment at y=93, 251 and 409. Reviewed all five checkout captures, including the masked new customer form. The registry has 553 PARTIAL states, 42 BLOCKED states and 680 rendered images.

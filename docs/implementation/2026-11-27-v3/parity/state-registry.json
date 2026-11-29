@@ -12,8 +12,8 @@
       "BLOCKED": 15
     },
     "More": {
-      "PARTIAL": 175,
-      "BLOCKED": 28
+      "PARTIAL": 184,
+      "BLOCKED": 19
     },
     "Bridge": {
       "PARTIAL": 52
@@ -5377,11 +5377,11 @@
           "source": "Authenticated local Supabase",
           "suite": "integration/v3-invoice-payment-reviews",
           "route": "/sales",
-          "observation": "Looked up two persisted Aditi Sharma customers, distinguished them by masked phone and selected the one ending 1234.",
-          "sha256": "e020f4017160385cc6a71908d783c870b5b450ab361150de87a20262d00ee3aa"
+          "observation": "Searched Aditi, distinguished both customers by masked suffix and attached the original selected customer.",
+          "sha256": "f793503d29b7d2aff7a49da1d36d049437529cd30025fdcb8343707bd0241bcd"
         }
       ],
-      "discrepancy": "The lookup retains its entered search. The backend returned the other Aditi first. The representative design shows an empty search and the selected match first.",
+      "discrepancy": "The query remains visible and the second persisted phone ends in 9821 rather than 8821. The selected and unselected row controls retain small stroke differences.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -5420,11 +5420,11 @@
           "source": "Authenticated local Supabase",
           "suite": "integration/v3-invoice-payment-reviews",
           "route": "/sales",
-          "observation": "Verified duplicate recovery against the existing phone. After entering a distinct number, blur masked the digits and enabled Save. Cancel preserved the checkout selection.",
-          "sha256": "24e4421a3df51c96f5960a44110927c213ceafd2534049606d926496863fed30"
+          "observation": "Entered the design name and masked phone, checked duplicate detection with a matching number and confirmed that cancellation preserved the original selection.",
+          "sha256": "1daeab5dd83c7bd38b0b579000c42c548006528b768683c58fb2998c2c761459"
         }
       ],
-      "discrepancy": "Name, masked four-digit suffix and the two available actions match. The web header begins above the native status bar.",
+      "discrepancy": "Body and fields visually align beneath the Figma-only device bar. Small header, glyph and fixed-footer rendering differences remain.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -5463,11 +5463,11 @@
           "source": "Authenticated local Supabase",
           "suite": "integration/v3-invoice-payment-reviews",
           "route": "/sales",
-          "observation": "Reviewed an actual active two-piece retail cart, ₹1,050 per piece, ₹2,100 paid by UPI and zero balance. Back preserved the cart and inventory.",
-          "sha256": "9fcc9e8a1adc39832ffb71df3c8adf556491399f8a5a23b6ed553e7dc96737af"
+          "observation": "Reviewed two ₹1,050 items, ₹2,100 UPI and no outstanding balance. Checked cancellation left the checkout unposted.",
+          "sha256": "b9f1a453c040cd9d4e599c8656659e77ae989aef95b70c16df9653b0f917dec6"
         }
       ],
-      "discrepancy": "The item, inclusive total, payment and zero balance match. Text weight and the disclosure divider still differ.",
+      "discrepancy": "Corrected a 28 px margin on each section heading. Section origins now align with Figma after the device chrome. The tax disclosure glyph and footer rendering differ slightly.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -5506,11 +5506,11 @@
           "source": "Authenticated local Supabase",
           "suite": "integration/v3-invoice-payment-reviews",
           "route": "/sales",
-          "observation": "Verified 20 × ₹1,000 and 20 × ₹630, a ₹600 discount and ₹12,000 split between UPI and bank on a ₹32,000 wholesale cart.",
-          "sha256": "2f1279ed2edfbdb4391aede14266d1a71024f034c064110fed09fd6859661e61"
+          "observation": "Reviewed both wholesale lines, the ₹600 discount and the ₹12,000 of split payment against ₹32,000 net.",
+          "sha256": "5f853061add13a6b28396dfa57875432b1e6ad0adfa50d2d287e50df9352cc3b"
         }
       ],
-      "discrepancy": "The two items, total and split payment match. The real due date and extra visible outstanding row differ from the representative frame.",
+      "discrepancy": "The body now follows the native section spacing. The real outstanding balance and recorded date are visible above the dock in the browser viewport.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -5549,11 +5549,11 @@
           "source": "Authenticated local Supabase",
           "suite": "integration/v3-invoice-payment-reviews",
           "route": "/sales",
-          "observation": "Opened the same wholesale lines as a separate genuine full-credit cart and verified ₹32,000 due and ₹0 received.",
-          "sha256": "3b7ab3044082b4a1a933d657bef5678718222183b2a562bb139d471dbed0f51a"
+          "observation": "Reviewed a full-credit wholesale invoice, exactly ₹32,000 net and zero received, with both original item rates visible.",
+          "sha256": "0dcf8d93d7161a7ff6b5d429f7dce791d8563aa9ed713edd5ecd35effa3b9fe7"
         }
       ],
-      "discrepancy": "Both unit prices, total and received amount match. The application exposes the recorded due date and outstanding amount in the current viewport.",
+      "discrepancy": "The heading margin is corrected. The extra available browser height shows the actual outstanding amount and the selected due date.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -11101,36 +11101,81 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:38849",
       "state": "04 · SI-1042 · original invoice record",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-38849.png",
       "referenceSha256": "168b6e954acd987958908e702b6c54733cbac44379e55e184e761b19576ae4c5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38849",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-38849-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales",
+          "observation": "Opened the original two-piece ₹2,100 sale and separate ₹500 alteration from Meera Shah’s account. Checked the three primary actions and original ₹2,600 UPI receipt.",
+          "sha256": "b01b2750b72ec9194acfde0c1adca4d5aa485a22f3c68cbe7e4e597c9702ee5e"
+        }
+      ],
+      "discrepancy": "The signed-in screen retains an additional history-and-actions row. The original invoice reference and date come from the local sale.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:38930",
       "state": "04 · SI-1042 · linked return refund due",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-38930.png",
       "referenceSha256": "16110bb649b612eb54e6ed5fb6b91c12f8488cc8a86c2a4041f060f1023f4923",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38930",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-38930-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales",
+          "observation": "Reopened the same More record after the ₹1,050 return. The independently read payable showed refund due and one physical piece remained returnable.",
+          "sha256": "9d240edc70598db0673ab0622479349c67781c613f27a6d73d268854da08fe5b"
+        }
+      ],
+      "discrepancy": "The linked row uses the full saved product name and unit rather than the shorter kurta label. Longer document identifiers and the history action remain visible.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39028",
       "state": "04 · SI-1042 · linked return settled",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39028.png",
       "referenceSha256": "19329b8c1158188fba554cd1773d7886dad9069c591633fc5ea8ca253eb79d7f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39028",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39028-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales",
+          "observation": "Recorded one ₹1,050 UPI payout on the linked event and reopened the original sale. Verified the ledger contained one payment and zero remaining on that payable.",
+          "sha256": "2e34a4c2f806d0135369df2f45f38942998ba551f208606c85f40835e28aaf34"
+        }
+      ],
+      "discrepancy": "The link identifies the genuine refund-paid event. The product unit and longer document reference differ from the example.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
@@ -11149,72 +11194,162 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39216",
       "state": "04 · SI-1042 · issued invoice",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39216.png",
       "referenceSha256": "f97f69c056631241e89764098acd1d1a755c2e0b31be71d96e9b1019f9b2b2d3",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39216",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39216-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales",
+          "observation": "Opened View invoice, verified immutable item, service, UPI, location and zero balance. Opened Share invoice, checked the original PDF action and returned without sending.",
+          "sha256": "0a6fcbebd6bd7a0cdad591f056018345c313d18622c9d461a5709910cb51f1f5"
+        }
+      ],
+      "discrepancy": "The original issuer, number and date differ. Paper typography and the inter-row spacing still vary from the frame. Physical sharing is outside this browser run.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39261",
       "state": "04 · SI-1042 · select return pieces",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39261.png",
       "referenceSha256": "8f8fad314cdd18a5529878f6efe901e0c87b66040e98dbca5575c153425477b6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39261",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39261-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales/sales-returns",
+          "observation": "Selected exactly one of the two original sold barcodes. The service was excluded. Checked the action enabled after selection.",
+          "sha256": "1a7e9e45f5c0f91db422e147ae243308e39b96d865e3017905c5b18fbb47bac0"
+        }
+      ],
+      "discrepancy": "The collapsible search and scan entry is retained, and the app uses the permanent issued barcodes. The inactive selection-circle stroke is lighter.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39302",
       "state": "04 · SI-1042 · return goods",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39302.png",
       "referenceSha256": "c4ca3606479219efd81fabe20d8c968e17f7a3e78b139956c49e38fdab9be112",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39302",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39302-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales/sales-returns",
+          "observation": "Selected saleable, verified Main Godown, recorded the size reason and explicitly chose a later UPI refund. The resulting return retained the reason and planned method.",
+          "sha256": "5c7946b6ebaa562a9a6aaf11087e402b906e23441bd75cdef1058f198bbf38e3"
+        }
+      ],
+      "discrepancy": "The location selector uses the browser disclosure and other settlement choices remain reachable. Selection circles and the item-row disclosure differ.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39374",
       "state": "04 · SI-1042 · review return",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39374.png",
       "referenceSha256": "3f18a70864e09e10f08eb48b98e7e5ca524f1e11a4a5e6f53a02c0f981944a90",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39374",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39374-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales/sales-returns",
+          "observation": "Reviewed one Navy M garment, saleable at Main Godown, with ₹1,050 return value and refundable payable. Confirmed once and checked the original service remained unreturned.",
+          "sha256": "b52bec465e017b6ea21e3136619fdebfed2977118b1bcf707dcc497933371e18"
+        }
+      ],
+      "discrepancy": "Rows and financial values align. The source invoice identifier and type rendering differ from the example.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39421",
       "state": "04 · SR-104 · return document",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39421.png",
       "referenceSha256": "0bc1da3afe99e3b0bbeb581614d5c171745d544af1ff241185899187074eed40",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39421",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39421-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales/return-documents/38c1d44a-c245-4367-aa42-3d90e612b8ea/1494ae44-93a6-4979-a3a4-38f85ba7368d",
+          "observation": "The confirmed return opened its own generated document. Checked the original customer, return value and unpaid amount. Done reopened the correct customer invoice.",
+          "sha256": "96d9becc1ee11059c52fa87bfc1ee64c9e54f990be7bc66df218649d5afa3dde"
+        }
+      ],
+      "discrepancy": "The issued paper includes the permanent original barcode beside Cotton kurta. Its paper height varies with the recorded identifier.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39460",
       "state": "04 · SR-104 · refund payable",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39460.png",
       "referenceSha256": "b1a2781728def9f6bc08406a61ca2fe92c34081bdc77e85f434ffabde46d7960",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39460",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39460-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales",
+          "observation": "Opened the linked payable before any refund payment. Verified a ₹1,050 balance, one restocked piece and the original invoice. Record refund opened the matching payable.",
+          "sha256": "70e159bbe195ac1f5b1b5b6efc632578324b9c94cba519efb6f591a7f01428ff"
+        }
+      ],
+      "discrepancy": "The return record uses system-issued numbers and stored unit pcs. Its stock and invoice rows have small spacing and glyph differences.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",

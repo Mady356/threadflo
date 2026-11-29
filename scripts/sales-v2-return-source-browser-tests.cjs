@@ -206,7 +206,9 @@ const nodes = {
           (el) => ({
             rect: el.getBoundingClientRect().toJSON(),
             font: getComputedStyle(el).fontFamily,
-            clicks: el.querySelectorAll("a,button").length,
+            links: [...el.querySelectorAll("a")].map(a => a.getAttribute("href")),
+            actions: el.querySelectorAll("button,input,select,textarea,form").length,
+            expectedDocument: "/sales/return-documents/" + new URLSearchParams(location.search).get("visit") + "/" + el.dataset.returnEvent,
           }),
         ),
         entry: document
@@ -216,11 +218,8 @@ const nodes = {
       }));
       assert(!measurements[state].overflow, state + " horizontal overflow");
       for (const card of measurements[state].cards) {
-        assert.equal(
-          card.clicks,
-          0,
-          "Saved SR is a history record, not a mutable form action",
-        );
+        assert.equal(card.actions, 0, "Issued returns remain read-only history");
+        assert.deepEqual(card.links, [card.expectedDocument], "The only action opens this original return on this invoice");
         assert.match(card.font, /Manrope/);
       }
       console.log("Captured", state);

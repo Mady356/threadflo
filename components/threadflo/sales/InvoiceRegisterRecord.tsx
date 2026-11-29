@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { IssuedReturnHistory } from "./IssuedReturnHistory";
+import { InvoiceShare } from "./InvoiceShare";
+import { PrimaryActionBar } from "../foundation";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
 import { invoiceBalance } from "@/lib/threadflo/sales-finance";
 import {
@@ -11,12 +15,41 @@ import {
 } from "@/lib/threadflo/sales-invoice-display";
 import {
   issuedReceiptEvents,
+  originalCollection,
+  originalIssueCredit,
+  originalIssuePayment,
   receiptDateShort,
   receiptMethodLabel,
 } from "@/lib/threadflo/sales-issued-display";
+import { quantityUnit } from "@/lib/threadflo/quantity-unit";
 import { groupCartLines } from "@/lib/threadflo/sales-cart";
-import { Button, RecordIdentity, money } from "../ui";
+import { Button, RecordIdentity, TaskHeader, money } from "../ui";
 import { FullScreenTask } from "../FullScreenTask";
+
+export function isMixedPieceInvoice(record: VisitRecord) {
+  const { h, lines } = record.document.document;
+  const goods = lines.filter((line) => !line.serviceOnly);
+  if (
+    h.sale_type !== "Retail" ||
+    !goods.length ||
+    goods.length === lines.length ||
+    !goods.every(
+      (line) => line.pieceSerialized && quantityUnit(line.unit) === "pcs",
+    ) ||
+    record.adjusted ||
+    Number(h.discount_ch)
+  )
+    return false;
+  const receipts = invoiceReceipts(record);
+  return (
+    !receipts.applied.length &&
+    !receipts.other.length &&
+    originalIssuePayment(record) === record.total &&
+    issuedReceiptEvents(record).some((event) =>
+      originalCollection(event.document),
+    )
+  );
+}
 
 export function InvoiceRegisterRecord({
   record,
@@ -24,13 +57,21 @@ export function InvoiceRegisterRecord({
   onCollect,
   onInvoice,
   onReceipt,
+  accountReturn,
+  onActions,
+  originalDocument = false,
 }: {
+  originalDocument?: boolean;
+  accountReturn?: string;
+  onActions?: () => void;
   record: VisitRecord;
   onBack: () => void;
   onCollect: () => void;
   onInvoice: () => void;
   onReceipt: (event: string) => void;
 }) {
+  const [sharing, setSharing] = useState(false);
+  const [shareMessage, setShareMessage] = useState("");
   const { h, lines } = record.document.document;
   const balance = invoiceBalance(record);
   const events = issuedReceiptEvents(record).sort(
@@ -61,7 +102,7 @@ export function InvoiceRegisterRecord({
     !record.returned &&
     !record.adjusted &&
     !Number(h.discount_ch);
-  const items = groupCartLines(lines).map((group) => {
+  const groups = groupCartLines(lines).map((group) => {
     const line = group[0],
       amounts = group.map((row) => invoiceLineDisplay(record, row).amount);
     const amount = amounts.some((value) => value === undefined)
@@ -71,17 +112,120 @@ export function InvoiceRegisterRecord({
             100,
         );
     const quantity = group.reduce((n, row) => n + Number(row.qty), 0);
+    return { line, amount, quantity };
+  });
+  if (accountReturn && originalDocument) {
+    const issues = events.filter((event) => originalCollection(event.document));
+    const issue = issues[0]?.document?.snapshot;
+    const outstanding = originalIssueCredit(record);
+    return (
+      <section
+        className="sales-v2-collection-task invoice-receipt-summary sales-return-document"
+        data-figma-node="2967:39216"
+      >
+        <TaskHeader
+          title="Sales invoice"
+          context={reference}
+          onBack={onBack}
+          backIcon="invoice-wholesale"
+        />
+        <div className="invoice-receipt-body">
+          <article>
+            <p>
+              {issue?.issuer || String(h.seller_name || "Issuer not recorded")}
+            </p>
+            <h2>Sales invoice · {reference}</h2>
+            <dl>
+              <div>
+                <dt>Customer</dt>
+                <dd>{String(h.customer_name || "Walk-in")}</dd>
+              </div>
+              <div>
+                <dt>Issued</dt>
+                <dd>{invoiceDate(h.date)}</dd>
+              </div>
+              <div>
+                <dt>Selling from</dt>
+                <dd>{issue?.location || "Location not recorded"}</dd>
+              </div>
+              {groups.map(({ line, quantity, amount }) => (
+                <div key={line.id}>
+                  <dt>
+                    {line.name}
+                    {!line.serviceOnly &&
+                      " · " + quantity + " " + (line.unit || "pcs")}
+                  </dt>
+                  <dd>{amount}</dd>
+                </div>
+              ))}
+              <div>
+                <dt>Invoice total</dt>
+                <dd>{money(record.total)}</dd>
+              </div>
+              {issues.map((event) => (
+                <div key={event.id}>
+                  <dt>
+                    Received ·{" "}
+                    {event.rows
+                      .map((row) => receiptMethodLabel(row.mode))
+                      .join(" + ")}
+                  </dt>
+                  <dd>{money(event.amount)}</dd>
+                </div>
+              ))}
+              {!issues.length && (
+                <div>
+                  <dt>Payment at issue</dt>
+                  <dd>Details unavailable</dd>
+                </div>
+              )}
+              <div>
+                <dt>Outstanding</dt>
+                <dd>
+                  {outstanding === null ? "Unavailable" : money(outstanding)}
+                </dd>
+              </div>
+            </dl>
+            <small>
+              {h.tax_inclusive ? "GST included." : "GST as invoiced."} Original
+              invoice remains unchanged after returns and corrections.
+            </small>
+          </article>
+          {shareMessage && <p role="status">{shareMessage}</p>}
+        </div>
+        <PrimaryActionBar>
+          <Button variant="primary" onClick={() => setSharing(true)}>
+            Share invoice
+          </Button>
+          <Button onClick={onBack}>Done</Button>
+        </PrimaryActionBar>
+        <InvoiceShare
+          record={record}
+          accountContext
+          hideFooter
+          open={sharing}
+          onOpenChange={setSharing}
+          onDone={setShareMessage}
+        />
+      </section>
+    );
+  }
+  const items = groups.map(({ line, amount, quantity }) => {
     return (
       <div key={line.id} className="tf-directory-row">
         <RecordIdentity
           name={line.name}
           detail={[
-            [line.pieceColour, line.pieceSize || line.size]
-              .filter(Boolean)
-              .join(" / "),
-            retailPaid
-              ? quantity + " × " + money(Number(line.rate))
-              : quantity + " " + (line.unit || "pcs"),
+            line.serviceOnly
+              ? ""
+              : [line.pieceColour, line.pieceSize || line.size]
+                  .filter(Boolean)
+                  .join(" / "),
+            line.serviceOnly && accountReturn
+              ? quantity + (quantity === 1 ? " service" : " services")
+              : retailPaid || accountReturn
+                ? quantity + " × " + money(Number(line.rate))
+                : quantity + " " + (line.unit || "pcs"),
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -90,29 +234,44 @@ export function InvoiceRegisterRecord({
       </div>
     );
   });
-  if (retailPaid) {
+  if (retailPaid || accountReturn) {
     const returnHref =
-      "/sales/sales-returns?visit=" + encodeURIComponent(record.id);
-    const canReturn = record.lines?.some((line) => line.handed > line.returned);
+      "/sales/sales-returns?" +
+      new URLSearchParams({
+        visit: record.id,
+        ...(accountReturn ? { accountReturn } : {}),
+      });
+    const canReturn = record.lines?.some(
+      (line) => !line.snapshot.serviceOnly && line.handed > line.returned,
+    );
     return (
       <FullScreenTask
         title="Invoice record"
         context={reference + " · " + (h.customer_name || "Walk-in")}
-        className="checkout-native-task retail-invoice-record"
-        node="2960:33102"
+        className={
+          "checkout-native-task retail-invoice-record" +
+          (accountReturn ? " more-account-task" : "")
+        }
+        node={accountReturn ? "2967:38849" : "2960:33102"}
         onBack={onBack}
         footer={
-          <Button variant="primary" onClick={onBack}>
-            Done
-          </Button>
+          !accountReturn && (
+            <Button variant="primary" onClick={onBack}>
+              Done
+            </Button>
+          )
         }
       >
         <small className="invoice-register-status">
           {[status, invoiceDate(h.date)].filter(Boolean).join(" · ")}
         </small>
+        {accountReturn && <h2>Original items</h2>}
         {items}
         {valueRow("Invoice total", record.total)}
-        {events.map((event) => {
+        {(accountReturn
+          ? events.filter((event) => originalCollection(event.document))
+          : events
+        ).map((event) => {
           const label =
             "Received · " +
             event.rows.map((row) => receiptMethodLabel(row.mode)).join(" + ");
@@ -120,7 +279,7 @@ export function InvoiceRegisterRecord({
             <button
               key={event.id}
               type="button"
-              className="tf-directory-row"
+              className={accountReturn ? "tf-review-value" : "tf-directory-row"}
               onClick={() => onReceipt(event.id)}
             >
               <span>{label}</span>
@@ -132,21 +291,83 @@ export function InvoiceRegisterRecord({
         })}
         {!record.receipts && <p role="status">Receipt history unavailable</p>}
         {valueRow("Outstanding", balance)}
+        {accountReturn && Number(record.returned) > 0 && (
+          <>
+            <h2>Linked return</h2>
+            <IssuedReturnHistory
+              record={record}
+              accountReturn={accountReturn}
+            />
+            {record.lines && (
+              <div className="tf-review-value">
+                <span>Remaining returnable</span>
+                <span>
+                  {record.lines
+                    .filter((l) => !l.snapshot.serviceOnly)
+                    .reduce(
+                      (n, l) =>
+                        n +
+                        Math.max(
+                          0,
+                          Math.min(l.quantity, l.handed) - l.returned,
+                        ),
+                      0,
+                    )}{" "}
+                  pcs
+                </span>
+              </div>
+            )}
+          </>
+        )}
         <h2>Actions</h2>
         <button type="button" className="tf-directory-row" onClick={onInvoice}>
-          <RecordIdentity name="View invoice" detail="Issued document" />
+          <RecordIdentity
+            name="View invoice"
+            detail={
+              accountReturn ? "Original issued document" : "Issued document"
+            }
+          />
           <span aria-hidden="true">›</span>
         </button>
         {canReturn && (
           <Link className="tf-directory-row" href={returnHref}>
             <RecordIdentity
               name="Return goods"
-              detail="Select original sold pieces"
+              detail={
+                accountReturn
+                  ? "Select eligible original pieces"
+                  : "Select original sold pieces"
+              }
             />
             <span aria-hidden="true">›</span>
           </Link>
         )}
-        {canReturn && record.customer_id && (
+        {accountReturn && (
+          <Link
+            className="tf-directory-row"
+            href={"/sales/corrections?visit=" + encodeURIComponent(record.id)}
+          >
+            <RecordIdentity
+              name="Correct amount"
+              detail="Adjustment without stock movement"
+            />
+            <span aria-hidden="true">›</span>
+          </Link>
+        )}
+        {accountReturn && onActions && (
+          <button
+            type="button"
+            className="tf-directory-row"
+            onClick={onActions}
+          >
+            <RecordIdentity
+              name="Invoice history and actions"
+              detail="Receipts, exchange and other actions"
+            />
+            <span aria-hidden="true">›</span>
+          </button>
+        )}
+        {!accountReturn && canReturn && record.customer_id && (
           <Link
             className="tf-directory-row"
             href={returnHref + "&mode=exchange"}

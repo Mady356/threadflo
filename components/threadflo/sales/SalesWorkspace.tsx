@@ -56,7 +56,7 @@ import {SalesNavigator} from './SalesNavigator';
 import {SalesSaleGuard, SalesNewAction} from './SalesSaleGuard';
 import {localParkedDrafts,unconfirmedParkedDrafts} from '@/lib/threadflo/sales-drafts';
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
-import { InvoiceRegisterRecord } from "./InvoiceRegisterRecord";
+import { InvoiceRegisterRecord, isMixedPieceInvoice } from "./InvoiceRegisterRecord";
 import { IssuedInvoiceRecord, InvoiceCollectionFooter } from "./IssuedInvoiceRecord";
 import { InvoiceDetails, InvoiceDetailsFooter } from "./InvoiceDetails";
 import { InvoicePreview, InvoicePreviewFooter, retailInvoicePreview } from "./InvoicePreview";
@@ -707,6 +707,15 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     onInvoice={()=>{setSheet(null);setInvoicePanel({id:visit.id,view:'invoice'});}}
     onHistory={()=>{setSheet(null);setInvoicePanel({id:visit.id,view:'history'});}}
     onConfirm={payload=>state.command('payment',payload)} onReconcile={state.reconcile} onRetry={state.retry}/>;
+  const mixedAccountRecord = accountReturn && issued && record && isMixedPieceInvoice(record) &&
+    !params.get("context") && !params.get("view") && !params.get("receipt") && !sheet && !invoiceDetails && !invoiceHistory &&
+    !state.uncertain && !state.error;
+  if (mixedAccountRecord && record && accountReturn) {
+    return <InvoiceRegisterRecord record={record} accountReturn={accountReturn} originalDocument={invoicePreview}
+      onBack={() => invoicePreview ? setInvoicePanel({id:visit.id,view:"invoice"}) : router.push(accountReturn)}
+      onReceipt={setReceiptId} onCollect={showPayment} onInvoice={() => setInvoicePanel({id:visit.id,view:"preview"})}
+      onActions={() => router.push("/sales?" + new URLSearchParams({visit:visit.id,accountReturn,view:"actions"}))}/>;
+  }
   if (issued && record && params.get("view") === "record" && !sheet && !invoiceHistory && !state.uncertain && !state.error) {
     const register = "/sales/history?issued=1&from=more";
     return <InvoiceRegisterRecord record={record} onBack={() => router.push(register)} onReceipt={setReceiptId}

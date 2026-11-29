@@ -3,17 +3,11 @@ const { randomUUID } = require("node:crypto");
 const { expect: assertions } = require("@playwright/test");
 const expect = assertions.configure({ timeout: 20000 });
 
-exports.verify = async function ({
-  page,
-  base,
-  context,
-  db,
-  branch,
-  group,
-  location,
-  doc,
-  capture,
-}) {
+async function readyService(
+  { base, context, db, branch, group, location, doc },
+  price = 1200,
+  title = "Blouse alteration",
+) {
   const customer = randomUUID(),
     worker = randomUUID(),
     custody = randomUUID(),
@@ -27,8 +21,8 @@ exports.verify = async function ({
     [worker, group],
   );
   await db.query(
-    "insert into products(id,business_group_id,title,sku,status,current_entity_id,metadata) values($1,$2,'Blouse alteration',$1::uuid::text,'active',$3,$4)",
-    [service, group, branch, { unit: "service" }],
+    "insert into products(id,business_group_id,title,sku,status,current_entity_id,metadata) values($1,$2,$5,$1::uuid::text,'active',$3,$4)",
+    [service, group, branch, { unit: "service" }, title],
   );
   const tax = {
     id: randomUUID(),
@@ -70,7 +64,7 @@ exports.verify = async function ({
     location,
     garment: "Blue silk blouse",
     instructions: "Shorten sleeves",
-    quote: 1200,
+    quote: price,
     received: true,
     serviceLineId: randomUUID(),
   });
@@ -98,16 +92,16 @@ exports.verify = async function ({
     mobile: "9800002071",
     sale_type: "Retail",
   });
-  cart.payments = [{ id: randomUUID(), mode: "UPI", amount: 1200 }];
+  cart.payments = [{ id: randomUUID(), mode: "UPI", amount: price }];
   cart.document.lines = [
     {
       id: randomUUID(),
       pid: service,
-      name: "Blouse alteration",
+      name: title,
       code: service,
       qty: 1,
       unit: "service",
-      rate: 1200,
+      rate: price,
       custom: true,
       serviceOnly: true,
       sourceCustodyId: custody,
@@ -117,6 +111,13 @@ exports.verify = async function ({
       handoverExplicit: true,
     },
   ];
+  return { cart, transition, tax, service, custody, customer };
+}
+exports.readyService = readyService;
+
+exports.verify = async function (args) {
+  const { db, page, base, context, capture } = args;
+  const { cart, transition, tax, service, custody } = await readyService(args);
   const sale = await context.request.post(base + "/api/sales/visits", {
     data: {
       id: cart.id,

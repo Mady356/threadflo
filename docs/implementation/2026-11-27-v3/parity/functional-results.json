@@ -1422,5 +1422,17 @@
     "scope": "Isolated authenticated Supabase and Chromium",
     "result": "PASS",
     "detail": "22 authenticated states. Verified the registered and unregistered transitions, persistence, duplicate routing and keyboard focus restoration. The More domain suite also passed."
+  },
+  {
+    "suite": "Customer account mixed invoice, physical return and linked refund",
+    "scope": "Authenticated isolated Supabase, PostgreSQL and Chromium",
+    "result": "PASS",
+    "detail": "Nine rendered More states. Two purchased pieces at ₹1,050 and a separate ₹500 custody service made one ₹2,600 UPI invoice. Selected one original barcode, kept the other piece and service intact, verified the saved reason and UPI planned method, then recorded one ₹1,050 payment against the original return and reopened its settled source."
+  },
+  {
+    "suite": "Checkout customer and invoice review section spacing",
+    "scope": "Authenticated local Chromium at 390 × 844",
+    "result": "PASS",
+    "detail": "Verified five native checkout states. Measured the retail review headings at application y=93, 251 and 409, after removing 28 px of inherited margin at each heading. Verified actual retail and wholesale line prices, discounts and linked payments."
   }
 ]
