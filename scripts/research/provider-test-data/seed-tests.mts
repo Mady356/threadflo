@@ -67,6 +67,9 @@ try {
     }) as unknown as typeof fetch;
     return { f, calls };
   };
+  process.env.SEED_APPROVED_ACCOUNT = "shopify:another-store.myshopify.com";
+  await assert.rejects(seedShopify(shop, { fetch: shopFake({ partnerDevelopment: true }).f, token: "shpat_synthetic", log: () => {} }), /SEED_APPROVED_ACCOUNT/);
+  process.env.SEED_APPROVED_ACCOUNT = `shopify:${shop}`;
   await assert.rejects(seedShopify(shop, { fetch: shopFake({ partnerDevelopment: false }).f, token: "shpat_synthetic", log: () => {} }), SeedRefused);
   await assert.rejects(seedShopify(shop, { fetch: shopFake({ partnerDevelopment: true }, "Real Shop").f, token: "shpat_synthetic", log: () => {} }), SeedRefused);
   await assert.rejects(seedShopify("evil.example.com", { token: "x" }), SeedRefused);
@@ -112,8 +115,15 @@ try {
     }) as unknown as typeof fetch;
     return { f, calls };
   };
+  process.env.SEED_APPROVED_ACCOUNT = "zoho:in:60000000002";
+  await assert.rejects(seedZoho("in", "60000000001", { fetch: zohoFake("Threadflo Test Textiles").f, token: "z", log: () => {} }), /SEED_APPROVED_ACCOUNT/);
+  process.env.SEED_APPROVED_ACCOUNT = "zoho:in:60000000001";
   await assert.rejects(seedZoho("in", "60000000001", { fetch: zohoFake("Someone Else Pvt").f, token: "z", log: () => {} }), SeedRefused);
   await assert.rejects(seedZoho("xx", "60000000001", { token: "z" }), SeedRefused);
+  // Seeders only ever call their pinned provider API host; no shipping, payment-capture or notification endpoint exists in them.
+  const source = readFileSync(new URL("./seed.mts", import.meta.url), "utf8");
+  for (const forbidden of ["/courier/", "/assign/awb", "generate/pickup", "/wallet", "cmu/create", "/payments/create", "/capture", "/campaigns\"", "sendReceipt: true", "notifyCustomer: true", "send: \"true\""])
+    assert.ok(!source.includes(forbidden), forbidden);
   const z = zohoFake("Threadflo Test Textiles (Disposable)");
   await seedZoho("in", "60000000001", { fetch: z.f, token: "zoho_secret", log: () => {} });
   const invoices = z.calls.filter((c) => c.method === "POST" && c.url.pathname.endsWith("/invoices"));
@@ -130,6 +140,7 @@ try {
   process.env.RAZORPAY_TEST_KEY_SECRET = "x";
   await assert.rejects(seedRazorpay("orders", { fetch: (() => { throw new Error("no call"); }) as never }), SeedRefused);
   process.env.RAZORPAY_TEST_KEY_ID = "rzp_test_synthetic";
+  process.env.SEED_APPROVED_ACCOUNT = "razorpay:test:rzp_test_synthetic";
   const rz: string[] = [];
   await seedRazorpay("orders", { log: () => {}, fetch: (async (url: string, init: RequestInit) => { rz.push(`${init.method} ${url}`); return json({ id: `order_${rz.length}` }); }) as never });
   assert.equal(rz.length, ORDERS.length);

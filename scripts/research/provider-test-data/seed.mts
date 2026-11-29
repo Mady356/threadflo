@@ -23,6 +23,10 @@ const need = (name: string) => {
   if (!v) throw new SeedRefused(`${name} must be supplied through the environment`);
   return v;
 };
+/** The owner names the exact disposable target in SEED_APPROVED_ACCOUNT; nothing else is ever written to. */
+function approved(target: string) {
+  if (process.env.SEED_APPROVED_ACCOUNT !== target) throw new SeedRefused(`refusing: SEED_APPROVED_ACCOUNT must equal ${target} (the owner-approved disposable account)`);
+}
 function loadLog(provider: string): Record<string, string> {
   const f = join(LOG_DIR, `${provider}-apply.json`);
   return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")).ids : {};
@@ -37,6 +41,7 @@ export async function seedShopify(shop: string, opts: { fetch?: Fetch; token?: s
   const log = opts.log ?? console.log;
   if (!/^[a-z0-9][a-z0-9-]{0,61}[a-z0-9]\.myshopify\.com$/.test(shop)) throw new SeedRefused("shop must be a myshopify.com domain");
   need("SEED_APPROVAL_REF");
+  approved(`shopify:${shop}`);
   const token = opts.token ?? need("SHOPIFY_SEED_ADMIN_TOKEN");
   const f = opts.fetch ?? fetch;
   const gql = async (query: string, variables: Record<string, unknown> = {}) => {
@@ -152,6 +157,7 @@ export async function seedZoho(dc: string, org: string, opts: { fetch?: Fetch; t
   const host = ZOHO_API[dc];
   if (!host || !/^\d{1,30}$/.test(org)) throw new SeedRefused("usage: apply zoho <dc> <numeric organization_id>");
   need("SEED_APPROVAL_REF");
+  approved(`zoho:${dc}:${org}`);
   const token = opts.token ?? need("ZOHO_SEED_ACCESS_TOKEN");
   const f = opts.fetch ?? fetch;
   const call = async (method: string, path: string, body?: unknown, query: Record<string, string> = {}) => {
@@ -219,6 +225,7 @@ export async function seedRazorpay(stage: "orders" | "refunds", opts: { fetch?: 
   need("SEED_APPROVAL_REF");
   const id = need("RAZORPAY_TEST_KEY_ID"), secret = need("RAZORPAY_TEST_KEY_SECRET");
   if (!id.startsWith("rzp_test_")) throw new SeedRefused("refusing: only Razorpay test-mode keys (rzp_test_…) may seed data");
+  approved(`razorpay:test:${id}`);
   const f = opts.fetch ?? fetch;
   const call = async (method: string, path: string, body?: unknown) => {
     const r = await f(`https://api.razorpay.com${path}`, { method, redirect: "error", body: body ? JSON.stringify(body) : undefined,
