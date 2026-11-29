@@ -10,8 +10,8 @@ const expect = assertions.configure({ timeout: 30000 });
 
 async function main() {
   const [configPath, output, scenario = "two"] = process.argv.slice(2);
-  assert(["one", "two", "finished", "history"].includes(scenario));
-  const finished = scenario === "finished" || scenario === "history";
+  assert(["one", "two", "finished", "history", "journey"].includes(scenario));
+  const finished = ["finished", "history", "journey"].includes(scenario);
   const planCount = scenario === "one" ? 1 : 2;
   assert(configPath && output);
   const config = JSON.parse(await fs.readFile(configPath));
@@ -74,8 +74,8 @@ async function main() {
         plan = randomUUID();
       const sku = code + "-" + product.slice(0, 8);
       await db.query(
-        "insert into products(id,business_group_id,sku,title,category,status) values($1,$2,$3,$4,'Material','active')",
-        [product, group, sku, item],
+        "insert into products(id,business_group_id,sku,title,category,status,current_entity_id,metadata) values($1,$2,$3,$4,'Material','active',$5,$6)",
+        [product, group, sku, item, branch, {business_product_code: code, unit}],
       );
       await db.query(
         "insert into inventory_units(id,product_id,sku,quantity,status,location_id,company_entity_id,metadata) values($1,$2,$3,$4,'in_stock',$5,$6,$7)",
@@ -314,6 +314,32 @@ async function main() {
     const receive = page.getByRole("dialog", { name: "Job Receive", exact: true });
     if (finished) {
       await require("./v3-production-output-locations.cjs").verify({context,base,db,group,branch,location,page,job:jobs.rows[0].workspace,refs,receive,capture});
+      if (scenario === "journey") {
+        const job = jobs.rows[0].workspace;
+        await page.goto(base + "/more/products/" + refs[0].product + "/journey");
+        const outcome = page.locator(".more-journey-branch");
+        await expect(outcome.getByText(refs[0].qty + " input units used",{exact:true})).toBeVisible();
+        await expect(outcome.getByRole("link",{name:/Embroidered kurta/i})).toBeVisible();
+        await expect(outcome.getByRole("link",{name:/Tasselled dupatta/i})).toBeVisible();
+        const original = outcome.getByRole("link",{name:new RegExp(job.reference)});
+        await expect(original).toHaveAttribute("href",new RegExp(job.id));
+        await capture("2965:38355",original);
+        await original.click();
+        await expect(page).toHaveURL(new RegExp(job.id));
+        await page.goto(base + "/more/parties/" + worker);
+        await page.getByRole("button",{name:/Work history.*1 completed job/}).click();
+        const issue = page.locator(".more-record-row").filter({hasText:/· Issue/});
+        const receiptLink = page.locator(".more-record-row").filter({hasText:/· Receipt/});
+        const sources = (await db.query("select s.id as slip,r.id as receipt from job_issue_slips s join job_receive_records r on r.job_id=s.job_id where s.job_id=$1",[job.id])).rows;
+        assert.equal(sources.length,1);
+        await expect(issue).toHaveAttribute("href",new RegExp("/r/" + sources[0].slip));
+        await expect(receiptLink).toHaveAttribute("href",new RegExp(sources[0].receipt));
+        await expect(page.getByText("Loading linked work…",{exact:true})).toHaveCount(0);
+        await capture("2965:34822",receiptLink);
+        await receiptLink.click();
+        await expect(page).toHaveURL(new RegExp(sources[0].receipt));
+        console.log("PASS stock journey and worker work history open the recorded job and original receipt.");
+      }
       if (scenario === "history") await require("./v3-more-job-history.cjs").verify({
         page, context, db, base, branch, job: jobs.rows[0].workspace, capture, output,
       });
@@ -363,6 +389,24 @@ async function main() {
       const workerDetails = page.locator('[data-figma-node="2965:34809"]');
       await expect(workerDetails.getByRole("button", { name: /Work history.*1 completed job/ })).toBeVisible();
       await capture("2965:34809", workerDetails.getByRole("button", { name: /Charges & payments/ }));
+      await button(workerDetails,"Edit").click();
+      const edit = page.getByRole("dialog",{name:"Edit job worker",exact:true});
+      await button(edit,"Work types").click();
+      const selection = page.getByRole("dialog",{name:"Work types",exact:true});
+      for (const box of await selection.getByRole("checkbox").all()) await box.uncheck();
+      for (const work of ["Stitching","Finishing"]) await selection.getByLabel(work,{exact:true}).check();
+      await capture("2965:34933",button(selection,"Apply"));
+      await button(selection,"Apply").click();
+      await edit.getByLabel(/Contact note/).fill("Call before sending work");
+      await capture("2965:34893",button(edit,"Save changes"));
+      await button(edit,"Save changes").click();
+      await expect(workerDetails).toContainText("Stitching, Finishing");
+      await expect(workerDetails).toContainText("Call before sending work");
+      await capture("2965:34906",workerDetails.getByRole("button",{name:/Work history.*1 completed job/}));
+      const persisted = await db.query("select notes,metadata,phone from external_parties where id=$1 and business_group_id=$2",[worker,group]);
+      assert.equal(persisted.rows[0].notes,"Call before sending work");
+      assert.deepEqual(persisted.rows[0].metadata.workTypes,["Stitching","Finishing"]);
+      assert.equal(persisted.rows[0].phone,"9899997319");
     }
     assert.deepEqual(errors, []);
     await fs.writeFile(

@@ -12,6 +12,8 @@ import {
 } from "@/lib/threadflo/more-stock";
 import { Button } from "@/components/threadflo/ui";
 
+type VariantStock = Record<string, Pick<PassportStock, "locations" | "custody">>;
+
 export function MoreItemStock({
   data,
   entity,
@@ -19,6 +21,8 @@ export function MoreItemStock({
   error,
   onRetry,
   identity,
+  variants,
+  fromFamily,
 }: {
   data: CatalogueContext;
   entity: string;
@@ -26,17 +30,14 @@ export function MoreItemStock({
   error: string;
   onRetry: () => void;
   identity: ReactNode;
+  variants: CatalogueContext["variants"];
+  fromFamily: boolean;
 }) {
-  const variants = data.variants.filter(
-      (row) => row.id !== data.id && row.id !== data.parentId,
-    ),
-    variant = Boolean(data.parentId),
+  const variant = Boolean(data.parentId),
     productIds =
       variant || !variants.length ? [data.id] : variants.map((row) => row.id),
     key = productIds.slice().sort().join(",");
-  const [familyCustody, setFamilyCustody] = useState<PassportStock["custody"]>(
-    [],
-  );
+  const [familyStock, setFamilyStock] = useState<VariantStock>({});
   const [recent, setRecent] = useState<MovementRow[]>([]),
     [historyError, setHistoryError] = useState(""),
     [loading, setLoading] = useState(true),
@@ -46,11 +47,11 @@ export function MoreItemStock({
     setLoading(true);
     setHistoryError("");
     setRecent([]);
-    setFamilyCustody([]);
+    setFamilyStock({});
     const ids = key.split(",");
     let cursor = 0;
     const records: MovementRow[] = [];
-    const custody: PassportStock["custody"] = [];
+    const summaries: VariantStock = {};
     async function load() {
       while (cursor < ids.length) {
         const product = ids[cursor++];
@@ -70,7 +71,7 @@ export function MoreItemStock({
           const summary = await response.json();
           if (!response.ok)
             throw Error(summary.error || "Worker custody unavailable.");
-          custody.push(...summary.custody);
+          summaries[product] = summary;
         }
       }
     }
@@ -81,7 +82,7 @@ export function MoreItemStock({
     )
       .then(() => {
         if (!controller.signal.aborted) {
-          setFamilyCustody(custody);
+          setFamilyStock(summaries);
           setRecent(
             records
               .sort(
@@ -106,7 +107,13 @@ export function MoreItemStock({
       0,
     ),
     unit = data.unit || "units",
-    custody = variant ? stock?.custody || [] : familyCustody;
+    custody = variant
+      ? (stock?.custody || []).map(row => ({ ...row, variantLabel: "" }))
+      : variants.flatMap(product => (familyStock[product.id]?.custody || []).map(row => ({
+          ...row, variantLabel: [product.colour, product.size].filter(Boolean).join(" / ") || product.title,
+        })));
+  const selected = data.variants.find(row => row.id === data.id);
+  const variantName = [selected?.colour, selected?.size].filter(Boolean).join(" / ") || selected?.title || data.code;
   return (
     <>
       {identity}
@@ -121,16 +128,15 @@ export function MoreItemStock({
         <>
           {variant || !variants.length ? (
             <>
-              <div className="more-stock-total">
+              {(!fromFamily || custody.length > 0) && <div className="more-stock-total">
                 <strong>
                   {available} {unit === "pcs" ? "pieces" : unit} available
                 </strong>
                 <small>
                   At your locations ·{" "}
-                  {data.variants.find((row) => row.id === data.id)?.title ||
-                    data.code}
+                  {variantName}
                 </small>
-              </div>
+              </div>}
               <h3 className="more-caption more-section-label">By location</h3>
               {stock.locations.map((location) => (
                 <Link
@@ -160,7 +166,7 @@ export function MoreItemStock({
                       {[row.colour, row.size].filter(Boolean).join(" / ") ||
                         row.title}
                     </strong>
-                    <small>{row.code || "Code not set"}</small>
+                    <small>{[row.code || "Code not set", ...(familyStock[row.id]?.locations || []).filter(location => location.available > 0).map(location => location.name)].join(" · ")}</small>
                   </span>
                   <span className="more-stock-count">
                     {row.available === undefined
@@ -181,7 +187,7 @@ export function MoreItemStock({
                 <div className="more-stock-fact" key={index}>
                   <span>
                     {row.location}
-                    <small>Not available for sale</small>
+                    <small>{row.variantLabel || "Work issued"} · Not available for sale</small>
                   </span>
                   <strong>
                     {row.quantity} {row.unit}
@@ -231,7 +237,7 @@ export function MoreItemStock({
                   row.movement_type.replaceAll("_", " ")}
               </strong>
               <small>
-                {movementQuantity(row)} · {movementPlace(row)} ·{" "}
+                {movementQuantity(row)} · {variant ? movementPlace(row) : [row.colour, row.size].filter(Boolean).join(" / ") || movementPlace(row)} ·{" "}
                 {new Date(row.created_at).toLocaleDateString("en-IN", {
                   day: "numeric",
                   month: "short",

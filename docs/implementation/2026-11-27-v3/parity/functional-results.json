@@ -2097,5 +2097,40 @@
     "scope": "Domain and security regression",
     "detail": "npm run test:sales:v2:collections covered source receipts, refunds, credits, amount recovery, original balances and access rules on 29 November.",
     "latestVerification": "2026-11-29, sequential run, exit 0."
+  },
+  {
+    "suite": "Authenticated product and family available stock and worker custody",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "detail": "v3-item-directory.cjs --stock-only: checked both variants, original design thumbnail, available locations, worker-held quantity, original purchase and unchanged balances.",
+    "latestVerification": "2026-11-29 sequential loopback test, exit 0."
+  },
+  {
+    "suite": "Authenticated source catalogue, variant creation and source purchases",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "detail": "v3-item-directory.cjs: created and edited designs and variants, original photo reads, source purchase and immutable existing barcodes and rates. All 21 captures completed.",
+    "latestVerification": "2026-11-29 sequential loopback test, exit 0."
+  },
+  {
+    "suite": "Authenticated stock journey and worker history from a finished job",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "detail": "v3-job-issue.cjs journey: ten actual output barcodes across two locations, source issue and receipt, stock journey source and both finished articles.",
+    "latestVerification": "2026-11-29 sequential loopback test, exit 0."
+  },
+  {
+    "suite": "Authenticated existing worker editor, ongoing work and source identity",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "detail": "v3-job-issue.cjs two: completed the original material return and edited the existing worker with a preserved job, phone, work types and saved note.",
+    "latestVerification": "2026-11-29 sequential loopback test, exit 0."
+  },
+  {
+    "suite": "Authenticated supplier and worker directory and duplicate handling",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "detail": "v3-supplier-states.cjs: thirty screenshots, actual directory, worker matching, source record, duplicate safeguards and tax choices.",
+    "latestVerification": "2026-11-29 sequential loopback test, exit 0."
   }
 ]

@@ -292,6 +292,11 @@ async function main() {
       await sheet.getByLabel("Embroidery", { exact: true }).check();
       return { form, sheet };
     }
+    await page.goto(base+"/more/karigars");
+    const workshop = page.getByRole("link",{name:/Kiran.*Stitching/});
+    await expect(page.getByRole("link",{name:/Neha.*Finishing/})).toBeVisible();
+    await expect(workshop).toContainText("KAR-");
+    await capture("2965:34797",workshop);
     let entry = await sairaForm();
     await button(entry.sheet, "Apply").click();
     await capture("2965:34831", button(entry.form, "Save worker"));

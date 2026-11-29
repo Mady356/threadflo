@@ -11,8 +11,8 @@
       "PARTIAL": 55
     },
     "More": {
-      "PASS": 156,
-      "PARTIAL": 43,
+      "PASS": 176,
+      "PARTIAL": 23,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -12952,11 +12952,25 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35277",
       "state": "02 · R05 · New item",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35277.png",
       "referenceSha256": "269a75b85470a423e1cdc4db967f99d6209a94e50db6899f7f6fc56cd1f02e46",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35277",
       "actual": [
+        {
+          "file": "actual/2965-35277-scoped-catalogue.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated source catalogue, variant creation and source purchases",
+          "route": "/more/products/new",
+          "observation": "New design uses the photo control, stacked name/code/category fields, zero starting stock and Save item.",
+          "sha256": "0fc21fe96b971df1cf77d7c2aae20c90ed3b2118a0675d212455cabdf4083b65"
+        }
+      ],
+      "checkpointReview": "The real create form was filled with the Sage name, code and category and saved at zero stock. The code helper and stock note treatment differ from the approved example.",
+      "visualReview": "New design uses the photo control, stacked name/code/category fields, zero starting stock and Save item.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-35277-auth.png",
           "source": "Authenticated local Supabase",
@@ -12966,10 +12980,8 @@
           "sha256": "0fc21fe96b971df1cf77d7c2aae20c90ed3b2118a0675d212455cabdf4083b65"
         }
       ],
-      "checkpointReview": "The real create form was filled with the Sage name, code and category and saved at zero stock. The code helper and stock note treatment differ from the approved example.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "New design uses the photo control, stacked name/code/category fields, zero starting stock and Save item.",
+      "test": "Authenticated source catalogue, variant creation and source purchases"
     },
     {
       "module": "More",
@@ -13002,17 +13014,17 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35318",
       "state": "02 · R18 · Maroon lehenga",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35318.png",
       "referenceSha256": "2c3c6374ea6c6d5b41ef7bca13fcf7d8f76220607cff5328c246156ba22adf74",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35318",
       "actual": [
         {
-          "file": "actual/2965-35318-v3-auth.png",
+          "file": "actual/2965-35318-scoped-catalogue.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-item-directory",
-          "route": "/more/products/e3483636-6ca5-4049-ad39-6c8103da732c",
-          "observation": "Private Maroon lehenga photo decoded in the authenticated browser. One linked one-size variant held one available piece.",
+          "suite": "Authenticated source catalogue, variant creation and source purchases",
+          "route": "/more/products/d217e96b-8e31-413d-a655-7ba82d302c89",
+          "observation": "Single-size design shows its original private photo, one variant, selling price, available piece and tax review before Activity.",
           "sha256": "2858abe735c392e8bec22076593787b7d72ca30cb2c6a19e8ac5f309b6c03454"
         }
       ],
@@ -13023,28 +13035,38 @@
         "actual": []
       },
       "checkpointReview": "The design now shows the real ₹8,000 price, one available piece and tax review status. This unit is opening stock, while Figma shows a purchase receipt. The app retains Edit, Add variant and Item options.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Single-size design shows its original private photo, one variant, selling price, available piece and tax review before Activity.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Authenticated Item Master edits and catalogue regressions",
-      "functionalReview": "Private Maroon lehenga photo decoded in the authenticated browser. One linked one-size variant held one available piece."
+      "test": "Authenticated source catalogue, variant creation and source purchases",
+      "functionalReview": "Single-size design shows its original private photo, one variant, selling price, available piece and tax review before Activity.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2965-35318-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-item-directory",
+          "route": "/more/products/e3483636-6ca5-4049-ad39-6c8103da732c",
+          "observation": "Private Maroon lehenga photo decoded in the authenticated browser. One linked one-size variant held one available piece.",
+          "sha256": "2858abe735c392e8bec22076593787b7d72ca30cb2c6a19e8ac5f309b6c03454"
+        }
+      ]
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35351",
       "state": "02 · R19 · Chikankari kurta",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35351.png",
       "referenceSha256": "b6166ddfd20e1e12521666dea8b713e9ee48e7b23b0694d440b45791885b9db8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35351",
       "actual": [
         {
-          "file": "actual/2965-35351-v3-auth.png",
+          "file": "actual/2965-35351-scoped-catalogue.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-item-directory",
-          "route": "/more/products/5bd9d568-d9a8-401a-b916-5a481d23db25",
-          "observation": "Private Chikankari kurta photo decoded. Its Ivory / M variant was present with zero available pieces.",
+          "suite": "Authenticated source catalogue, variant creation and source purchases",
+          "route": "/more/products/e62ffdce-6317-456a-b64b-bc32eb9df26f",
+          "observation": "Ivory single-variant design shows the original photo, zero stock, selling price, review state and Activity.",
           "sha256": "30d9a95e813c8b54804d51552a75c0ab10b917cad1169b070eb676d0d92c576f"
         }
       ],
@@ -13055,11 +13077,21 @@
         "actual": []
       },
       "checkpointReview": "The correct ₹1,950 price, zero stock and unreviewed tax status render. There is no production receipt on the local variant; the app exposes its actual movement history and additional catalogue actions.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Ivory single-variant design shows the original photo, zero stock, selling price, review state and Activity.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Authenticated Item Master edits and catalogue regressions",
-      "functionalReview": "Private Chikankari kurta photo decoded. Its Ivory / M variant was present with zero available pieces."
+      "test": "Authenticated source catalogue, variant creation and source purchases",
+      "functionalReview": "Ivory single-variant design shows the original photo, zero stock, selling price, review state and Activity.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2965-35351-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-item-directory",
+          "route": "/more/products/5bd9d568-d9a8-401a-b916-5a481d23db25",
+          "observation": "Private Chikankari kurta photo decoded. Its Ivory / M variant was present with zero available pieces.",
+          "sha256": "30d9a95e813c8b54804d51552a75c0ab10b917cad1169b070eb676d0d92c576f"
+        }
+      ]
     },
     {
       "module": "More",
@@ -13120,17 +13152,17 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35438",
       "state": "02 · R21 · Navy L · purchased stock",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35438.png",
       "referenceSha256": "9c353d51ea595b049f103db6fa85e5f41cc9122d7b68d27b91b69bdb44e73416",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35438",
       "actual": [
         {
-          "file": "actual/2965-35438-v3-auth.png",
+          "file": "actual/2965-35438-scoped-catalogue.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-item-directory",
-          "route": "/more/products/975ec4b7-38cc-4289-950e-2c6f62acf69f",
-          "observation": "A signed-in owner opened the Navy L variant after posting PUR-1042, verified its ₹1,050 price and four individually barcoded pieces at Main Godown, and followed the movement to the original invoice.",
+          "suite": "Authenticated source catalogue, variant creation and source purchases",
+          "route": "/more/products/13cd0b42-b5c9-4a8d-a077-59bdfd7285bd",
+          "observation": "Purchased variant shows its code, current per-piece price, tax review, highlighted godown quantity and original numbered purchase link.",
           "sha256": "c8143ac4f757cd303ca1c12aa2569b68c4ce4806404a67768cdfdce8ec5fb90f"
         }
       ],
@@ -13141,28 +13173,38 @@
         "actual": []
       },
       "checkpointReview": "The identity, price row, tax review, shaded stock card and original inward movement match the approved content. The application also exposes Item options below the movement and uses browser/device chrome.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Purchased variant shows its code, current per-piece price, tax review, highlighted godown quantity and original numbered purchase link.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Authenticated Item Master edits and catalogue regressions",
-      "functionalReview": "A signed-in owner opened the Navy L variant after posting PUR-1042, verified its ₹1,050 price and four individually barcoded pieces at Main Godown, and followed the movement to the original invoice."
+      "test": "Authenticated source catalogue, variant creation and source purchases",
+      "functionalReview": "Purchased variant shows its code, current per-piece price, tax review, highlighted godown quantity and original numbered purchase link.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2965-35438-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-item-directory",
+          "route": "/more/products/975ec4b7-38cc-4289-950e-2c6f62acf69f",
+          "observation": "A signed-in owner opened the Navy L variant after posting PUR-1042, verified its ₹1,050 price and four individually barcoded pieces at Main Godown, and followed the movement to the original invoice.",
+          "sha256": "c8143ac4f757cd303ca1c12aa2569b68c4ce4806404a67768cdfdce8ec5fb90f"
+        }
+      ]
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35448",
       "state": "02 · R25 · Edit Navy M variant",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35448.png",
       "referenceSha256": "e24fc31e66e7a76aa7e7596741a3ecd7e4a8e02abf05fd97148b5ff7cfb194e9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35448",
       "actual": [
         {
-          "file": "actual/2965-35448-v3-auth.png",
+          "file": "actual/2965-35448-scoped-catalogue.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-item-directory.cjs",
-          "route": "/more/products/5e480c19-6e70-4288-8b0e-6c1791a1817a",
-          "observation": "Opened Navy M with its inherited design photo and ₹1,050 price. Changed its master colour, rejected a duplicate size and protected its four existing pieces. A separate zero-stock variant accepted a combined colour and price edit.",
+          "suite": "Authenticated source catalogue, variant creation and source purchases",
+          "route": "/more/products/ddb654ef-9569-43cd-b592-d9d3febd7cbe",
+          "observation": "Edit retains colour, size, immutable code, default price and design-photo provenance. Explanatory text preserves the existing-piece price guard.",
           "sha256": "01401afe99a528d3e70146deedddd13311b0a200c0cbae675199cac989bcf9d0"
         }
       ],
@@ -13173,20 +13215,46 @@
         "actual": []
       },
       "checkpointReview": "The active stock explains its protected price. The existing business code is read-only pending a separate reviewable recoding workflow that retains searchable aliases. Both differences are visible against the native editor.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "Edit retains colour, size, immutable code, default price and design-photo provenance. Explanatory text preserves the existing-piece price guard.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2965-35448-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-item-directory.cjs",
+          "route": "/more/products/5e480c19-6e70-4288-8b0e-6c1791a1817a",
+          "observation": "Opened Navy M with its inherited design photo and ₹1,050 price. Changed its master colour, rejected a duplicate size and protected its four existing pieces. A separate zero-stock variant accepted a combined colour and price edit.",
+          "sha256": "01401afe99a528d3e70146deedddd13311b0a200c0cbae675199cac989bcf9d0"
+        }
+      ],
+      "functionalReview": "Edit retains colour, size, immutable code, default price and design-photo provenance. Explanatory text preserves the existing-piece price guard.",
+      "test": "Authenticated source catalogue, variant creation and source purchases"
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35589",
       "state": "02 · R06 · New item saved",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35589.png",
       "referenceSha256": "6f2edc5781efb9976a0af73179af2a3f12a1f0bab6296faf06a14f70cd278364",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35589",
       "actual": [
+        {
+          "file": "actual/2965-35589-scoped-catalogue.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated source catalogue, variant creation and source purchases",
+          "route": "/more/products/new",
+          "observation": "The saved design shows its new identity, zero starting stock and first-variant action before returning to Items.",
+          "sha256": "b73fa66f19c722e5e96889b8e740fde11569bd7077144403e2525d22969a6ffe"
+        }
+      ],
+      "checkpointReview": "The saved design, zero stock and first-variant link were verified through the authenticated app. Remaining differences include confirmation typography, table spacing and the navigation affordance.",
+      "visualReview": "The saved design shows its new identity, zero starting stock and first-variant action before returning to Items.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-35589-auth.png",
           "source": "Authenticated local Supabase",
@@ -13196,21 +13264,33 @@
           "sha256": "b73fa66f19c722e5e96889b8e740fde11569bd7077144403e2525d22969a6ffe"
         }
       ],
-      "checkpointReview": "The saved design, zero stock and first-variant link were verified through the authenticated app. Remaining differences include confirmation typography, table spacing and the navigation affordance.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The saved design shows its new identity, zero starting stock and first-variant action before returning to Items.",
+      "test": "Authenticated source catalogue, variant creation and source purchases"
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35622",
       "state": "02 · R28 · Navy XL variant created · zero stock",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35622.png",
       "referenceSha256": "7f67357c1e4dd112759f007b7d11b3602cd8db29c233fa1866d6f4d425fb7e81",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35622",
       "actual": [
+        {
+          "file": "actual/2965-35622-scoped-catalogue.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated source catalogue, variant creation and source purchases",
+          "route": "/more/products/new?parent=59bc646a-e8c8-4f78-b79e-79c54f1cfcfb",
+          "observation": "The created variant has a code and price, settled tax-review state, zero available stock and no receipt. View items is accessible from the dock.",
+          "sha256": "21ffedbf7d43698b950bc2c95a2f08735f0e24234ce4023e4e6595bc304f63b3"
+        }
+      ],
+      "checkpointReview": "The saved Navy XL variant has its exact SKU, persisted ₹1,050 price, zero available stock, and empty movement history. The live classification, available-stock card and activity link are rendered. Footer navigation and some type and spacing differ.",
+      "visualReview": "The created variant has a code and price, settled tax-review state, zero available stock and no receipt. View items is accessible from the dock.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-35622-auth.png",
           "source": "Authenticated local Supabase",
@@ -13220,10 +13300,8 @@
           "sha256": "8660b43e5a465e86c747becb9a2135480957899d4dc417b4df089ebf3473c484"
         }
       ],
-      "checkpointReview": "The saved Navy XL variant has its exact SKU, persisted ₹1,050 price, zero available stock, and empty movement history. The live classification, available-stock card and activity link are rendered. Footer navigation and some type and spacing differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The created variant has a code and price, settled tax-review state, zero available stock and no receipt. View items is accessible from the dock.",
+      "test": "Authenticated source catalogue, variant creation and source purchases"
     },
     {
       "module": "More",
@@ -13284,11 +13362,11 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35712",
       "actual": [
         {
-          "file": "actual/2965-35712-v3-auth.png",
+          "file": "actual/2965-35712-scoped-catalogue.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-item-directory",
-          "route": "/more/products/05588128-f553-46f0-beff-fbca1755051c",
-          "observation": "After saving Navy XL, the parent design showed the original Navy M and L at four pieces each and the new XL at zero. The browser verified all three links.",
+          "suite": "Authenticated source catalogue, variant creation and source purchases",
+          "route": "/more/products/59bc646a-e8c8-4f78-b79e-79c54f1cfcfb",
+          "observation": "All three original variant rows and quantities are present. The design still presents Add variant in place of the brief newly-added variant acknowledgement.",
           "sha256": "4e1bfdd762ceec3ce16a0169a4b7f032f87984a90ee1de1e481c0dda3165875b"
         }
       ],
@@ -13299,11 +13377,21 @@
         "actual": []
       },
       "checkpointReview": "The design lists M, L and XL in size order with the reference counts 4, 4 and 0. Figma shows a recent-addition status; the reopened parent retains the Add variant action.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "All three original variant rows and quantities are present. The design still presents Add variant in place of the brief newly-added variant acknowledgement.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Authenticated Item Master edits and catalogue regressions",
-      "functionalReview": "After saving Navy XL, the parent design showed the original Navy M and L at four pieces each and the new XL at zero. The browser verified all three links."
+      "test": "Authenticated source catalogue, variant creation and source purchases",
+      "functionalReview": "All three original variant rows and quantities are present. The design still presents Add variant in place of the brief newly-added variant acknowledgement.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2965-35712-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-item-directory",
+          "route": "/more/products/05588128-f553-46f0-beff-fbca1755051c",
+          "observation": "After saving Navy XL, the parent design showed the original Navy M and L at four pieces each and the new XL at zero. The browser verified all three links.",
+          "sha256": "4e1bfdd762ceec3ce16a0169a4b7f032f87984a90ee1de1e481c0dda3165875b"
+        }
+      ]
     },
     {
       "module": "More",
@@ -13336,11 +13424,25 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35786",
       "state": "02 · R26 · Sage item detail",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35786.png",
       "referenceSha256": "285e5a2bd58f8b3c211a8c850aa714d56404edb6a8fc8965519f69b922bdd0a9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35786",
       "actual": [
+        {
+          "file": "actual/2965-35786-scoped-catalogue.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated source catalogue, variant creation and source purchases",
+          "route": "/more/products?q=SG25-SG-M&product=ccbd739a-d08f-4797-8973-b8bb45762d86",
+          "observation": "New single-size design has a photo slot, one Sage M variant, price, zero available pieces and tax-review state.",
+          "sha256": "09e286f47fb6fe85c97fc444c3ab0aa4c64383686727ba3c27354387fa9bd4d1"
+        }
+      ],
+      "checkpointReview": "The Sage design opens from exact variant-code search and shows its linked zero-stock variant. The detail and activity sections use the operational product passport and differ from this frame.",
+      "visualReview": "New single-size design has a photo slot, one Sage M variant, price, zero available pieces and tax-review state.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-35786-auth.png",
           "source": "Authenticated local Supabase",
@@ -13350,10 +13452,8 @@
           "sha256": "2b37c0ca86fb846be5da7186d040821e9f26a0fa7f188e49f25efb9b06347a21"
         }
       ],
-      "checkpointReview": "The Sage design opens from exact variant-code search and shows its linked zero-stock variant. The detail and activity sections use the operational product passport and differ from this frame.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "New single-size design has a photo slot, one Sage M variant, price, zero available pieces and tax-review state.",
+      "test": "Authenticated source catalogue, variant creation and source purchases"
     },
     {
       "module": "More",
@@ -13460,17 +13560,17 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35930",
       "state": "02 · R08 · Tax details",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35930.png",
       "referenceSha256": "079ce239da3d4edde059230fc0f84304155b90cf145945fa6447b1eb911dcd1a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35930",
       "actual": [
         {
-          "file": "actual/2965-35930-v3-auth.png",
+          "file": "actual/2965-35930-scoped-catalogue.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-item-directory",
-          "route": "/more/products/38e0d7d6-2392-481a-b2a7-316c924c6850",
-          "observation": "Read the CK18 suggested HSN 620520, opened Save for review and saved a reason. The real tax-profile endpoint continued to report needs review.",
+          "suite": "Authenticated source catalogue, variant creation and source purchases",
+          "route": "/more/products/59bc646a-e8c8-4f78-b79e-79c54f1cfcfb",
+          "observation": "HSN, category, GST rate review and reviewer status come from the original classification. Save for review remains available. Prior tax history is accessible through disclosure.",
           "sha256": "891f78910dd2a441c7739c357fd727629470a23e20c87245ebf147acc5aed1f9"
         }
       ],
@@ -13481,11 +13581,21 @@
         "actual": []
       },
       "checkpointReview": "The saved category reads Finished apparel, the native example adds verify. The app also allows the owner to read prior tax reviews.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "HSN, category, GST rate review and reviewer status come from the original classification. Save for review remains available. Prior tax history is accessible through disclosure.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Authenticated Item Master edits and catalogue regressions",
-      "functionalReview": "Read the CK18 suggested HSN 620520, opened Save for review and saved a reason. The real tax-profile endpoint continued to report needs review."
+      "test": "Authenticated source catalogue, variant creation and source purchases",
+      "functionalReview": "HSN, category, GST rate review and reviewer status come from the original classification. Save for review remains available. Prior tax history is accessible through disclosure.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2965-35930-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-item-directory",
+          "route": "/more/products/38e0d7d6-2392-481a-b2a7-316c924c6850",
+          "observation": "Read the CK18 suggested HSN 620520, opened Save for review and saved a reason. The real tax-profile endpoint continued to report needs review.",
+          "sha256": "891f78910dd2a441c7739c357fd727629470a23e20c87245ebf147acc5aed1f9"
+        }
+      ]
     },
     {
       "module": "More",
@@ -14582,11 +14692,25 @@
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2965:34797",
       "state": "03 · S17 · Job workers · searchable directory",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34797.png",
       "referenceSha256": "0cc42d5ae3bc9f5449bf47daf68768ea8090abd05ac14b2b044545363dc8ceb7",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34797",
       "actual": [
+        {
+          "file": "actual/2965-34797-worker-directory.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated supplier and worker directory and duplicate handling",
+          "route": "/more/karigars",
+          "observation": "The directory pairs each name with work type and real worker code. Search, New and the record destinations match.",
+          "sha256": "82920acc602b73f5147a6cf936a81c9994376fd93d91730515aa4fa51d8488a8"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The directory pairs each name with work type and real worker code. Search, New and the record destinations match.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34797-auth.png",
           "source": "Authenticated local Supabase",
@@ -14611,28 +14735,26 @@
           "sha256": "3ece66985e19b1013d81950402846970bcdc55050990ceb87060224e27f2a867"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The directory pairs each name with work type and real worker code. Search, New and the record destinations match.",
+      "test": "Authenticated supplier and worker directory and duplicate handling"
     },
     {
       "module": "More",
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2965:34809",
       "state": "03 · S18 · Job worker details · Ramesh",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34809.png",
       "referenceSha256": "47a2fbd509554c2d53464564a370643b8077da9a8fe5ad111293db2d271ac60a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34809",
       "actual": [
         {
-          "file": "actual/2965-34809-v3-auth.png",
+          "file": "actual/2965-34809-edited-worker.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-job-issue",
-          "route": "/production",
-          "observation": "After a two-plan issue and its complete material return, reopened the same Ramesh contact. Its completed-job count came from the scoped completed-job query.",
-          "sha256": "6dd22745534b1a675def6ea1df2cce47372248f40b178dacf6371a1178031368"
+          "suite": "Authenticated existing worker editor, ongoing work and source identity",
+          "route": "/more/parties/77a60671-9d58-457c-b46d-d468ad299910?return=%2Fmore%2Fkarigars",
+          "observation": "Identity, masked callable phone, individual type, recorded work types, one completed job and account link match the approved detail.",
+          "sha256": "352225745ae977c5f21bd8e7ea6df323e30c8d6f88e9782450532660afede65b"
         }
       ],
       "baselineEvidence": {
@@ -14642,9 +14764,21 @@
         "actual": []
       },
       "checkpointReview": "The approved masked phone, code, type and one completed job appear. The fixture records an additional Embroidery skill and the charges row includes explanatory text.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "Identity, masked callable phone, individual type, recorded work types, one completed job and account link match the approved detail.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2965-34809-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue",
+          "route": "/production",
+          "observation": "After a two-plan issue and its complete material return, reopened the same Ramesh contact. Its completed-job count came from the scoped completed-job query.",
+          "sha256": "6dd22745534b1a675def6ea1df2cce47372248f40b178dacf6371a1178031368"
+        }
+      ],
+      "functionalReview": "Identity, masked callable phone, individual type, recorded work types, one completed job and account link match the approved detail.",
+      "test": "Authenticated existing worker editor, ongoing work and source identity"
     },
     {
       "module": "More",
@@ -14657,6 +14791,20 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34822",
       "actual": [
         {
+          "file": "actual/2965-34822-recorded-worker-history.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated stock journey and worker history from a finished job",
+          "route": "/more/parties/94e34021-d843-4014-8108-4973a6d5f1b7?view=work",
+          "observation": "Original issue and receipt are in chronological order. The receipt lists the two physical outputs, and both links resolve to the recorded documents. The current worker register still labels the second row Work receipt · Receipt instead of showing its original numbered receipt.",
+          "sha256": "d3e9a9e8d09052ff3d8442d2083e936c440d35f4256195929de5ca41337c1b52"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Original issue and receipt are in chronological order. The receipt lists the two physical outputs, and both links resolve to the recorded documents. The current worker register still labels the second row Work receipt · Receipt instead of showing its original numbered receipt.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
           "file": "actual/2965-34822-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -14665,10 +14813,8 @@
           "sha256": "4ba0c190a564c4185da6c173499adf8ba4ed94dd7a7e644084a83fbd156eac2e"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Original issue and receipt are in chronological order. The receipt lists the two physical outputs, and both links resolve to the recorded documents. The current worker register still labels the second row Work receipt · Receipt instead of showing its original numbered receipt.",
+      "test": "Authenticated stock journey and worker history from a finished job"
     },
     {
       "module": "More",
@@ -14709,11 +14855,27 @@
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2965:34843",
       "state": "03 · S19B · Select work types · New worker",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34843.png",
       "referenceSha256": "fa47d419e57b4482dd5018bf562dfa07e8d099803d88c635e8ac30c9c800a080",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34843",
       "actual": [
+        {
+          "file": "actual/2965-34843-worker-directory.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated supplier and worker directory and duplicate handling",
+          "route": "/more/karigars",
+          "observation": "The workshop work-type sheet has circular multi-select controls, selected Embroidery and an Apply action. Closing or editing uses a staged selection.",
+          "sha256": "148efae8443ce4236822f1707f4465e2dc1e50bc6a10ab91ad8d1b8b877949e9"
+        }
+      ],
+      "checkpointReview": "The selections and four circular indicators match. The sheet opens slightly lower and its close control has a filled background.",
+      "visualReview": "The workshop work-type sheet has circular multi-select controls, selected Embroidery and an Apply action. Closing or editing uses a staged selection.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated supplier and worker directory and duplicate handling",
+      "functionalReview": "The workshop work-type sheet has circular multi-select controls, selected Embroidery and an Apply action. Closing or editing uses a staged selection.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34843-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -14730,24 +14892,34 @@
           "observation": "Applied Embroidery, reopened the work-types sheet and verified the same checkbox and underlying field before saving.",
           "sha256": "148efae8443ce4236822f1707f4465e2dc1e50bc6a10ab91ad8d1b8b877949e9"
         }
-      ],
-      "checkpointReview": "The selections and four circular indicators match. The sheet opens slightly lower and its close control has a filled background.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-supplier-states",
-      "functionalReview": "Applied Embroidery, reopened the work-types sheet and verified the same checkbox and underlying field before saving."
+      ]
     },
     {
       "module": "More",
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2965:34870",
       "state": "03 · S19C · Existing worker match",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34870.png",
       "referenceSha256": "d1a95c5394961a090734236f4bd4fffdc6702032f172f081384392d529cdd59d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34870",
       "actual": [
+        {
+          "file": "actual/2965-34870-worker-directory.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated supplier and worker directory and duplicate handling",
+          "route": "/more/karigars",
+          "observation": "The matched original worker shows identity, masked phone and work types below the notice. Open worker resolves the original and keeps a single record; the exception path stays collapsed.",
+          "sha256": "eff7188e98cb4ce46c55fd387a4ae5440a48775f85a78fe64195bdf1bb398df4"
+        }
+      ],
+      "checkpointReview": "The newly created record has no assigned worker code. The notice has general duplicate-check wording and the workflow retains a separate action to confirm a different contact.",
+      "visualReview": "The matched original worker shows identity, masked phone and work types below the notice. Open worker resolves the original and keeps a single record; the exception path stays collapsed.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated supplier and worker directory and duplicate handling",
+      "functionalReview": "The matched original worker shows identity, masked phone and work types below the notice. Open worker resolves the original and keeps a single record; the exception path stays collapsed.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34870-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -14764,13 +14936,7 @@
           "observation": "Submitted the same name and phone again. Open worker returned to the original identifier and the database still contained one Saira.",
           "sha256": "c176ca6218a2bab337f06ef60cff8f15e73e4a3391d57c640822cab8a57df0dd"
         }
-      ],
-      "checkpointReview": "The newly created record has no assigned worker code. The notice has general duplicate-check wording and the workflow retains a separate action to confirm a different contact.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-supplier-states",
-      "functionalReview": "Submitted the same name and phone again. Open worker returned to the original identifier and the database still contained one Saira."
+      ]
     },
     {
       "module": "More",
@@ -14811,11 +14977,25 @@
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2965:34893",
       "state": "03 · S19E · Edit job worker · Ramesh",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34893.png",
       "referenceSha256": "979ad5d61e2c85b5aa6c2e90a3011d8194e6607f14d52f313ea6e902a24102ef",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34893",
       "actual": [
+        {
+          "file": "actual/2965-34893-edited-worker.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated existing worker editor, ongoing work and source identity",
+          "route": "/more/parties/77a60671-9d58-457c-b46d-d468ad299910?return=%2Fmore%2Fkarigars",
+          "observation": "Worker edit retains phone, individual type, staged work types and note, with Save changes in the dock.",
+          "sha256": "8dfc6f7fbe611e5341e691162c44472e0298d50b022717685e41ba3b1a2553f5"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Worker edit retains phone, individual type, staged work types and note, with Save changes in the dock.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34893-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -14825,21 +15005,33 @@
           "sha256": "2de47d5fc1393076a3dbed453f1aef9a8e475ecf1f49a729058e45df51c3ea9e"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Worker edit retains phone, individual type, staged work types and note, with Save changes in the dock.",
+      "test": "Authenticated existing worker editor, ongoing work and source identity"
     },
     {
       "module": "More",
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2965:34906",
       "state": "03 · S19F · Updated worker · Ramesh details",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34906.png",
       "referenceSha256": "eac49b9da5cc1e1c965889bcdce9dad227ca27cd7f68def750438abebe6d06f3",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34906",
       "actual": [
+        {
+          "file": "actual/2965-34906-edited-worker.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated existing worker editor, ongoing work and source identity",
+          "route": "/more/parties/77a60671-9d58-457c-b46d-d468ad299910?return=%2Fmore%2Fkarigars",
+          "observation": "Saved profile shows both selected work types and the note. Database verification retained the same worker, phone and completed job.",
+          "sha256": "6a689ce0b9bb5a43bcb5e86dd9eae86b330d301e238d151bf074b5088ea5e50b"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Saved profile shows both selected work types and the note. Database verification retained the same worker, phone and completed job.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34906-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -14849,10 +15041,8 @@
           "sha256": "7b75a81c6b98906b4aaa91f61d192cf252241f300467cc047db650b9a6e37a66"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Saved profile shows both selected work types and the note. Database verification retained the same worker, phone and completed job.",
+      "test": "Authenticated existing worker editor, ongoing work and source identity"
     },
     {
       "module": "More",
@@ -14893,11 +15083,25 @@
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2965:34933",
       "state": "03 · S19H · Select work types · Edit Ramesh",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34933.png",
       "referenceSha256": "087350ced9be2025b9ab520e50995293106313fc8f917a5c633f7f7a09b51b22",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34933",
       "actual": [
+        {
+          "file": "actual/2965-34933-edited-worker.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated existing worker editor, ongoing work and source identity",
+          "route": "/more/parties/77a60671-9d58-457c-b46d-d468ad299910?return=%2Fmore%2Fkarigars",
+          "observation": "Work types use circular multi-select controls. Existing custom types remain editable; changing the draft retains the underlying worker and completed job.",
+          "sha256": "f48f2d8d1e363f0f9587780108c94cb68d39f6ab5960df538cd4445456f962ca"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Work types use circular multi-select controls. Existing custom types remain editable; changing the draft retains the underlying worker and completed job.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34933-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -14907,10 +15111,8 @@
           "sha256": "872ecfef4fd4ab3c4d5153a19b776774c9db2fef7fb1070cf1c24252d17ba797"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Work types use circular multi-select controls. Existing custom types remain editable; changing the draft retains the underlying worker and completed job.",
+      "test": "Authenticated existing worker editor, ongoing work and source identity"
     },
     {
       "module": "More",
@@ -17082,11 +17284,25 @@
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38324",
       "state": "05 · S09 · Stock & movements · Navy / M",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38324.png",
       "referenceSha256": "f36fee772f755b40527c43bd5e6052d247f440de7bc28ff588fe00be9e63f0ee",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38324",
       "actual": [
+        {
+          "file": "actual/2965-38324-scoped-godown.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated product and family available stock and worker custody",
+          "route": "/more/products/45c47b86-6635-47a0-86a9-c7a53a43a3a7?section=stock",
+          "observation": "The variant header uses the original design photo. Four saleable units across godowns are distinct from the six worker-held pieces and recorded movements.",
+          "sha256": "6e874abfce0716a8c9b135bbe10ddead22ddcca75830b09a89b10d585ca58b03"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The variant header uses the original design photo. Four saleable units across godowns are distinct from the six worker-held pieces and recorded movements.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38324-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -17096,21 +17312,33 @@
           "sha256": "27a55a4f2bc1e0247ef7b318e7270f96874983bd33a92cf1e5ca9bac7697006a"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The variant header uses the original design photo. Four saleable units across godowns are distinct from the six worker-held pieces and recorded movements.",
+      "test": "Authenticated product and family available stock and worker custody"
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38355",
       "state": "05 · S09B · Stock journey timeline · Navy / M",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38355.png",
       "referenceSha256": "41044bad97160f861db331a2bd2f80ce5822847e06a0e34c03ffc03222376b45",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38355",
       "actual": [
+        {
+          "file": "actual/2965-38355-finished-job-journey.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated stock journey and worker history from a finished job",
+          "route": "/more/products/54129536-0fbe-4114-988b-77eba7091264/journey",
+          "observation": "Chronological movement timeline has an initialled identity, worker issue, linked production outcome and current availability. The input quantity appears once above the two genuine outputs, each traceable to its own article.",
+          "sha256": "cfdc46c645abb12c9d93a3283b5c1f6290134a5c39631eb0c932e67d53ed1918"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Chronological movement timeline has an initialled identity, worker issue, linked production outcome and current availability. The input quantity appears once above the two genuine outputs, each traceable to its own article.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38355-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -17120,21 +17348,33 @@
           "sha256": "c795349a53b58963c0066307f7a887e52c46ed72682468ee6034700c6094ed88"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Chronological movement timeline has an initialled identity, worker issue, linked production outcome and current availability. The input quantity appears once above the two genuine outputs, each traceable to its own article.",
+      "test": "Authenticated stock journey and worker history from a finished job"
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38377",
       "state": "05 · S10 · Stock & movements · All variants",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38377.png",
       "referenceSha256": "dc159b7c0ffb79d6ff5c335278addb5d46090da0bbedda7453a750262af36362",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38377",
       "actual": [
+        {
+          "file": "actual/2965-38377-scoped-godown.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated product and family available stock and worker custody",
+          "route": "/more/products/f1fddde2-4715-4853-a930-635569b40e54?section=stock",
+          "observation": "Navy M and L appear in apparel size order with their codes, actual stocking godown and available counts. The six pieces in worker custody identify the correct variant.",
+          "sha256": "1e9f271d373f53d108009f2ba265cb09a0416d418f8fc1736a24a9a1855b16e9"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Navy M and L appear in apparel size order with their codes, actual stocking godown and available counts. The six pieces in worker custody identify the correct variant.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38377-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -17144,21 +17384,33 @@
           "sha256": "288faeaf6ce2b678cbcbdb92209ebd71dbee884f06c0146c2f2c2eb71c80a5fe"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Navy M and L appear in apparel size order with their codes, actual stocking godown and available counts. The six pieces in worker custody identify the correct variant.",
+      "test": "Authenticated product and family available stock and worker custody"
     },
     {
       "module": "More",
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:38401",
       "state": "05 · S10B · Stock & movements · Navy / L",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38401.png",
       "referenceSha256": "6be4d41956abbe09e8f3f86ed0de77c63183248e6bc5a05f982852890bb821a6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38401",
       "actual": [
+        {
+          "file": "actual/2965-38401-scoped-godown.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated product and family available stock and worker custody",
+          "route": "/more/products/51522149-2852-4320-b7aa-9a17456ece46?section=stock&return=%2Fmore%2Fproducts%2Ff1fddde2-4715-4853-a930-635569b40e54%3Fsection%3Dstock",
+          "observation": "Opening a variant from the family gives a compact location breakdown and recent purchase. The source row opens the posted invoice and all four piece barcodes remain unchanged.",
+          "sha256": "312a25d8f521fad458bbe120d4a4c8e78062aa334a2087cf7b388a6857e19a54"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Opening a variant from the family gives a compact location breakdown and recent purchase. The source row opens the posted invoice and all four piece barcodes remain unchanged.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38401-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -17168,10 +17420,8 @@
           "sha256": "f5f099f38a0098e5bfd2c44a693b64e3a7efd171b87e322d9793e46702d8bd5f"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Opening a variant from the family gives a compact location breakdown and recent purchase. The source row opens the posted invoice and all four piece barcodes remain unchanged.",
+      "test": "Authenticated product and family available stock and worker custody"
     },
     {
       "module": "More",
@@ -21836,10 +22086,11 @@
         "2965:35384",
         "2965:35930"
       ],
-      "review": "Photo directories and variant forms retain the thumbnail, code, row affordance and edit actions. Stored images, swatches, motifs and border crops remain genuine.",
-      "remaining": "Check label-piece selection geometry, standalone variant sections and action placement.",
+      "review": "Twenty source-catalogue states pass across design search and creation, photo-led native designs, a purchased variant, zero-stock records and original HSN review.",
+      "remaining": "Review pricing, permanent labels, photo-only and extracted designs, rich variant details and the newly-added variant acknowledgement.",
       "tests": [
-        "Authenticated Item Master edits and catalogue regressions"
+        "Authenticated Item Master edits and catalogue regressions",
+        "Authenticated source catalogue, variant creation and source purchases"
       ]
     },
     {
@@ -21897,10 +22148,13 @@
         "2965:34933",
         "2967:38779"
       ],
-      "review": "Worker directories, forms and work-type choices share the same controls for different records.",
-      "remaining": "Check existing-worker editing and compare the four payment views when the corresponding application surface is available.",
+      "review": "Authenticated worker directory, original contact resolution, circular work-type choices and editing a worker with a completed job are compared. Source material and finished articles retain their original job links.",
+      "remaining": "Worker charges and advance allocation, pending approval, payment documents and the timeline need their recorded capabilities and layout verified.",
       "tests": [
-        "Signed-in worker details and supplier tax"
+        "Signed-in worker details and supplier tax",
+        "Authenticated existing worker editor, ongoing work and source identity",
+        "Authenticated supplier and worker directory and duplicate handling",
+        "Authenticated stock journey and worker history from a finished job"
       ]
     },
     {
@@ -21957,12 +22211,14 @@
         "2965:38505",
         "2965:39198"
       ],
-      "review": "The ten location-filter and stock-register variants passed with authenticated, settled responses. Variant-level stock, worker custody and journey comparisons remain open.",
-      "remaining": "Four product-level stock and journey views require comparison with actual owned stock, original movements and worker custody.",
+      "review": "All 21 inventory and location frames are compared. The authenticated flows cover godown filtering, scanned movement identities, both levels of product stock, worker custody, original purchase and a finished production job.",
+      "remaining": "",
       "tests": [
         "Godown directory, creation, persistence and movement history",
         "Local stock registers, location selection and code search",
-        "Authenticated godown stock and movement register variants"
+        "Authenticated godown stock and movement register variants",
+        "Authenticated product and family available stock and worker custody",
+        "Authenticated stock journey and worker history from a finished job"
       ]
     },
     {

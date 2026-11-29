@@ -527,6 +527,7 @@
   overflow: hidden;
   padding: 0;
 }
+a.more-variant-photo { display: block; }
 .more-variant-photo img {
   width: 100%;
   height: 100%;
@@ -1651,4 +1652,10 @@
   color: var(--tf-muted);
   font-size: 12px;
   cursor: pointer;
+}
+
+.tf-app .more-journey-identity > .wf-initials {
+  display: grid; place-items: center; flex: 0 0 56px; height: 56px;
+  border-radius: 12px; background: var(--tf-nav-surface, #e2e7ef); color: var(--tf-ink);
+  font: 500 16px/1 var(--tf-font);
 }

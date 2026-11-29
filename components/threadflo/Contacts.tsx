@@ -223,9 +223,11 @@ type WorkerRecord = {
   lines: unknown;
   href: string;
 };
-function workDescription(lines: unknown) {
-  if (!Array.isArray(lines)) return "";
-  return lines
+function workDescription(record: WorkerRecord) {
+  if (!Array.isArray(record.lines)) return "";
+  const lines = record.lines.filter(line => line && typeof line === "object");
+  const received = record.kind === "receipt" ? lines.filter(line => line.kind !== "consumed") : lines;
+  return (received.length ? received : lines)
     .slice(0, 3)
     .flatMap((line: unknown) => {
       if (!line || typeof line !== "object") return [];
@@ -242,12 +244,12 @@ function workDescription(lines: unknown) {
           : null;
       const unit = typeof row.unit === "string" ? row.unit : "";
       return (
-        [name, quantity === null ? "" : `${quantity}${unit ? ` ${unit}` : ""}`]
+        [quantity === null ? "" : `${quantity}${unit && unit !== "pcs" ? ` ${unit}` : ""}`, name]
           .filter(Boolean)
-          .join(" · ") || []
+          .join(" ") || []
       );
     })
-    .join(" / ");
+    .join(" + ");
 }
 type WorkerData = {
   jobs: Job[];
@@ -563,7 +565,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
             className={
               supplier
                 ? "more-identity more-supplier-identity"
-                : worker && pane === "details" ? "more-identity more-worker-identity" : "more-identity"
+                : worker && (pane === "details" || pane === "work") ? "more-identity more-worker-identity" : "more-identity"
             }
           >
             <span className="wf-initials">{worker && !/\s/.test(party.name.trim()) ? party.name.slice(0,2).toUpperCase() : initials(party.name)}</span>
@@ -614,7 +616,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                       "",
                   )
                 : fact(
-                    worker && !createdWorker ? "Work type" : "Work types",
+                    worker && !createdWorker && Array.isArray(party.metadata?.workTypes) && party.metadata.workTypes.length === 1 ? "Work type" : "Work types",
                     Array.isArray(party.metadata?.workTypes)
                       ? party.metadata.workTypes.join(", ")
                       : "",
@@ -689,9 +691,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                     >
                       <span>
                         <strong>Charges & payments</strong>
-                        <small>
-                          Approved work charges and recorded payments
-                        </small>
+
                       </span>
                       <span aria-hidden="true">›</span>
                     </button>
@@ -782,7 +782,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                     </>
                   ) : null}
                   {pane === "work" && !paneError
-                    ? historyRows.map((row) => (
+                    ? [...historyRows].sort((a,b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id)).map((row) => (
                         <Link
                           className="more-record-row"
                           key={row.id}
@@ -793,15 +793,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                               {row.reference} ·{" "}
                               {row.kind === "issue" ? "Issue" : "Receipt"}
                             </strong>
-                            {workDescription(row.lines) ? (
-                              <small>{workDescription(row.lines)}</small>
-                            ) : null}
-                            <small>
-                              {new Date(row.at).toLocaleDateString("en-IN", {
-                                day: "numeric",
-                                month: "short",
-                              })}
-                            </small>
+                            <small>{workDescription(row)} · <time dateTime={row.at}>{new Date(row.at).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</time></small>
                           </span>
                           <span aria-hidden="true">›</span>
                         </Link>

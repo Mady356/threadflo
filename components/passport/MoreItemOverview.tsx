@@ -12,6 +12,7 @@ import { passportDetails, label } from "@/lib/passport/shared";
 import { MoreSurface } from "@/components/threadflo/MoreSurface";
 import { Button } from "@/components/threadflo/ui";
 import { PermanentLabels } from "@/components/threadflo/PermanentLabels";
+import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
 import { quantityUnit } from "@/lib/threadflo/quantity-unit";
 import { ItemTaxProfile } from "@/components/master/ItemTaxProfile";
 import {
@@ -57,6 +58,9 @@ export function MoreItemOverview(props: PassportOverviewProps) {
     ),
     [options, setOptions] = useState(false),
     [editing, setEditing] = useState(false);
+  const designId = !props.image && section === "stock" ? context?.parentId : null;
+  const designPhoto = useCatalogueProfiles(data.product.entity, designId ? [designId] : [])
+    .find(profile => profile.productId === designId)?.photoUrl;
   const details = data.knowledge
     ? knowledgeDetails(data.knowledge)
     : data.profile
@@ -131,6 +135,10 @@ export function MoreItemOverview(props: PassportOverviewProps) {
             onError={props.onImageError}
           />
         </button>
+      ) : designPhoto && designId ? (
+        <Link className="more-variant-photo" href={`/more/products/${designId}`} aria-label="View original design">
+          <img src={designPhoto} alt={parent?.title || "Design photo"} />
+        </Link>
       ) : (
         <button
           className={
@@ -154,6 +162,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
           <small>
             {variant && parent ? <>{parent.title} · </> : null}
             {data.product.code || "Code not set"}
+            {section === "stock" && !variant && variants.length ? ` · ${variants.length} ${variants.length === 1 ? "variant" : "variants"}` : null}
           </small>
           {variant && !compact && data.canEdit ? (
             <button className="more-text-action" disabled={!context} onClick={() => setEditing(true)}>
@@ -419,6 +428,8 @@ export function MoreItemOverview(props: PassportOverviewProps) {
           error={props.stockError}
           onRetry={props.onStock}
           identity={identity(true)}
+          variants={variants}
+          fromFamily={Boolean(context.parentId && params.get("return") === `/more/products/${context.parentId}?section=stock`)}
         />
       ) : null}
       {section === "labels" && context ? (

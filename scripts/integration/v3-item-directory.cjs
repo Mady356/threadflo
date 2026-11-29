@@ -298,6 +298,48 @@ async function main() {
       );
       console.log("Captured " + node + " " + name);
     }
+    if (process.argv.includes("--stock-only")) {
+      const workerLocation = randomUUID();
+      await db.query("insert into inventory_locations(id,company_entity_id,business_group_id,name,location_type) values($1,$2,$3,'Ramesh','external_party'),($4,$2,$3,'North Store','warehouse')",
+        [workerLocation, branch, actor.businessId, randomUUID()]);
+      await db.query("insert into inventory_units(product_id,quantity,company_entity_id,location_id,status,sku) values($1,6,$2,$3,'in_production','CK18-NV-M')",
+        [navyM.id, branch, workerLocation]);
+      async function quantities() {
+        return (await db.query("select product_id, location_id, status, sum(quantity) as quantity from inventory_units where company_entity_id=$1 and product_id=any($2::uuid[]) group by product_id,location_id,status order by product_id,location_id,status",
+          [branch, [navyM.id, navyL.id]])).rows;
+      }
+      const initial = await quantities();
+      await go("/more/products/" + navyM.id + "?section=stock");
+      const custody = page.locator(".more-stock-fact").filter({hasText:"Ramesh"});
+      await expect(page.getByRole("link",{name:"View original design"}).locator("img")).toBeVisible();
+      await expect(custody).toContainText("6 pcs");
+      await expect(page.locator(".more-stock-total")).toContainText("4 pieces available");
+      await expect(page.getByRole("link",{name:/North Store.*0 pcs/})).toBeVisible();
+      await capture("2965:38324","Variant stock with six pieces held by a worker",page.getByRole("link",{name:/Purchase/}).first());
+      await go("/more/products/" + cotton.id + "?section=stock");
+      await expect(page.locator(".more-product-identity")).toContainText("2 variants");
+      await expect(custody).toContainText("Navy / M");
+      for (const size of ["M","L"]) {
+        const item = page.getByRole("link",{name:new RegExp("Navy / " + size + " CK18-NV-" + size)});
+        await expect(item).toContainText(location.name);
+        await expect(item).toContainText("4 pcs");
+      }
+      await capture("2965:38377","Family stock by variant with separate custody",custody);
+      await page.getByRole("link",{name:/Navy \/ L CK18-NV-L/}).click();
+      const purchase = page.locator('a[href*="/r/' + purchaseId + '"]');
+      await expect(purchase).toContainText("Purchase");
+      await expect(page.getByRole("link",{name:/North Store.*0 pcs/})).toBeVisible();
+      await expect(custody).toHaveCount(0);
+      await expect(page.locator(".more-stock-total")).toHaveCount(0);
+      await expect(page.getByRole("link",{name:"View original design"}).locator("img")).toBeVisible();
+      await capture("2965:38401","Purchased variant with its numbered source",purchase);
+      await purchase.click();
+      await expect(page).toHaveURL(new RegExp("/r/" + purchaseId));
+      await expect(page.getByText("PUR-1042",{exact:false}).first()).toBeVisible();
+      assert.deepEqual(await quantities(), initial);
+      console.log("PASS available and held stock, scoped family locations, and original purchase with unchanged quantities.");
+      return;
+    }
     async function editItems() {
       const post = data => context.request.post(base + "/api/item-master", {headers:{origin:base},data});
       const catalogue = async id => {

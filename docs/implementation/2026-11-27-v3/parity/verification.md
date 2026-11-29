@@ -2,16 +2,17 @@
 
 ## Family acceptance checkpoint
 
-21 of 34 screen families pass visual review across all their approved variants. The other 13 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
+22 of 34 screen families pass visual review across all their approved variants. The other 12 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 475 PASS, 116 PARTIAL, 0 FAIL, 4 BLOCKED |
-| Functional verification | 396 VERIFIED, 195 PARTIAL, 4 BLOCKED |
+| Visual parity | 495 PASS, 96 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Functional verification | 411 VERIFIED, 180 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
-Of 595 states, 591 have rendered evidence. 403 have a current authenticated capture. Including preserved earlier screenshots, 414 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+Of 595 states, 591 have rendered evidence. 411 have a current authenticated capture. Including preserved earlier screenshots, 422 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- All 21 Inventory & locations states now have visual and functional acceptance. Worker and catalogue checks verify the same original identifiers, stock, photos and existing-price safeguards after navigation or editing.
 - Reviewed existing Sales Order, exchange and More record pairs against their native frames. The populated invoice register now supplements the earlier authenticated empty-branch evidence. The first partial-handover image now shows the loaded screen. Its grouped selection remains open.
 - Customer Master now has 16 of 17 visual passes. The two source rows show their own document numbers. Authenticated checks cover optional tax, saved notes, wholesale billing, the original UPI receipt and the unchanged ₹1,050 refund payable. The remaining frame has a heading overlap in Figma.
 - Ten godown and movement register states pass with authenticated evidence, including both selected godowns, settled empty states, inline selectors and manual scanner search. Four product-level inventory views remain open. [Grouped stock](actual/2965-38419-register-auth.png) · [Location selection](actual/2965-38530-register-auth.png)
