@@ -2,7 +2,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { Button, Sheet, TaskHeader, money } from "../ui";
+import {
+  Button,
+  EditableField,
+  RecordIdentity,
+  Sheet,
+  TaskHeader,
+  money,
+} from "../ui";
 import {
   amountCorrectionPreview,
   type AmountCorrectionPreview,
@@ -30,6 +37,10 @@ import {
   type CorrectionRequest,
   type CorrectionScope,
 } from "@/lib/threadflo/sales-correction-recovery";
+import { FullScreenTask } from "../FullScreenTask";
+import { salesAccountReturn } from "@/lib/threadflo/sales-account-navigation";
+import { serviceCreditAdjustment } from "@/lib/threadflo/sales-service-correction";
+import { SalesReturnDocumentView } from "./SalesReturnDocumentView";
 import { SalesPermissionRequired } from "./SalesPermissionRequired";
 import "./sales-v2.css";
 import "./amount-correction.css";
@@ -53,6 +64,17 @@ const variantLabel = (line: VoucherLine) => {
     .filter(Boolean)
     .join(" / ");
 };
+function originalAccount(record: VisitRecord | null, requested: string | null) {
+  return (
+    record &&
+    salesAccountReturn(
+      requested,
+      record.customer_id || "",
+      String(record.document.document.h.company_entity_id),
+      record.id,
+    )
+  );
+}
 export function SalesAmountCorrection() {
   const auth = useAuth(),
     params = useSearchParams();
@@ -63,6 +85,8 @@ export function SalesAmountCorrection() {
         auth.user?.id,
         params.get("visit"),
         params.get("adjustment"),
+        params.get("service"),
+        params.get("accountReturn"),
       ].join(":")}
     />
   );
@@ -72,7 +96,10 @@ function SalesAmountCorrectionWorkspace() {
     router = useRouter(),
     auth = useAuth();
   const visit = params.get("visit") || "",
-    adjustment = params.get("adjustment") || "";
+    adjustment = params.get("adjustment") || "",
+    requestedService = params.get("service") || "",
+    requestedAccount = params.get("accountReturn");
+  const [fullForm, setFullForm] = useState(false);
   const business = auth.user?.businessId || "",
     actor = auth.user?.id || "";
   // Keep the original scoped v1 key so an earlier uncertain operation is not lost.
@@ -267,10 +294,20 @@ function SalesAmountCorrectionWorkspace() {
         for (const entry of state.adjustments)
           for (const changed of entry.snapshot.lines)
             prices[changed.lineId] = changed.newPrice;
+        const accountService =
+          originalAccount(source, requestedAccount) &&
+          source.document.document.lines.find(
+            (row) =>
+              row.id === requestedService &&
+              row.serviceOnly &&
+              Number(row.qty) === 1,
+          );
         const chosen =
           source.document.document.lines.find(
             (line) => line.id === draft?.lineId,
-          ) || original;
+          ) ||
+          accountService ||
+          original;
         setLineId(chosen?.id || "");
         const restoredPrice = correctionPriceInput(
           typeof draft?.price === "string"
@@ -290,7 +327,9 @@ function SalesAmountCorrectionWorkspace() {
               draft?.settlement,
             )
             ? draft.settlement
-            : "Refund later",
+            : accountService && !state.balanceDue
+              ? "Store credit"
+              : "Refund later",
         );
         setMethod(
           typeof draft?.method === "string" &&
@@ -312,7 +351,15 @@ function SalesAmountCorrectionWorkspace() {
         }
       });
     return () => controller.abort();
-  }, [business, actor, key, visit, attempt]);
+  }, [
+    business,
+    actor,
+    key,
+    visit,
+    attempt,
+    requestedService,
+    requestedAccount,
+  ]);
   const draft = {
     lineId,
     price,
@@ -453,6 +500,33 @@ function SalesAmountCorrectionWorkspace() {
       setBusy(false);
     }
   }
+  const account = originalAccount(record, requestedAccount);
+  const backToInvoice = () =>
+    router.push(
+      "/sales?" +
+        new URLSearchParams({
+          visit,
+          ...(account ? { accountReturn: account } : { context: "correction" }),
+        }),
+    );
+  function openCommitted(intent: CorrectionIntent) {
+    if (
+      account &&
+      intent.request.settlement === "Store credit" &&
+      intent.request.lines.length === 1 &&
+      intent.request.lines[0].lineId === requestedService
+    ) {
+      router.push(
+        "/sales/corrections?" +
+          new URLSearchParams({
+            visit,
+            adjustment: intent.operation,
+            accountReturn: account,
+            service: requestedService,
+          }),
+      );
+    } else backToInvoice();
+  }
   async function send(intent: CorrectionIntent, firstAttempt = false) {
     const response = await fetch("/api/sales/amount-corrections", {
         method: "POST",
@@ -482,7 +556,7 @@ function SalesAmountCorrectionWorkspace() {
       );
     localStorage.removeItem(key);
     setPending(null);
-    router.push("/sales?visit=" + visit + "&context=correction");
+    openCommitted(intent);
   }
   async function confirm() {
     if (
@@ -574,7 +648,7 @@ function SalesAmountCorrectionWorkspace() {
           );
         localStorage.removeItem(key);
         setPending(null);
-        router.push("/sales?visit=" + visit + "&context=correction");
+        openCommitted(pending);
       } else if (retry && body.confirmedAbsent === true)
         await send(pending, false);
       else
@@ -648,6 +722,198 @@ function SalesAmountCorrectionWorkspace() {
         onInvoices={() => router.push("/sales/history")}
       />
     );
+  const serviceDocument =
+    record && serviceCreditAdjustment(record.document.document.lines, readOnly);
+  if (
+    ready &&
+    account &&
+    record &&
+    serviceDocument &&
+    serviceDocument.line.id === requestedService &&
+    !pending &&
+    !recoveryIssue
+  )
+    return (
+      <SalesReturnDocumentView
+        visit={visit}
+        event={serviceDocument.entry.id}
+        adjustment
+      />
+    );
+  const originalTax = record?.document.document.taxSnapshot?.lines.find(
+    (row) => row.id === lineId,
+  );
+  const originalCharge = originalTax && originalTax.amount / 100;
+  if (
+    ready &&
+    account &&
+    record &&
+    !fullForm &&
+    !adjustment &&
+    !pending &&
+    !recoveryIssue &&
+    !permissionDenied &&
+    canCorrect &&
+    due === 0 &&
+    line?.id === requestedService &&
+    line.serviceOnly &&
+    Number(line.qty) === 1 &&
+    !retainedLine?.returned &&
+    settlement === "Store credit" &&
+    originalCharge !== undefined &&
+    originalCharge === Number(line.rate) &&
+    (!sheet || sheet === "review")
+  ) {
+    const reviewing = sheet === "review" && preview !== null;
+    const back = () => (reviewing ? setSheet(null) : backToInvoice());
+    const previous = finance!.adjustments.filter((a) =>
+      a.snapshot.lines.some((change) => change.lineId === lineId),
+    );
+    const previousAmount =
+      previous.reduce((n, a) => {
+        const allocation = a.snapshot.allocations?.find(
+          (row) => row.lineId === lineId,
+        );
+        const old = a.snapshot.original.lines.find((row) => row.id === lineId);
+        const revised = a.snapshot.revised.lines.find(
+          (row) => row.id === lineId,
+        );
+        return (
+          n +
+          (allocation
+            ? allocation.delta.amount
+            : old && revised
+              ? old.amount - revised.amount
+              : 0)
+        );
+      }, 0) / 100;
+    return (
+      <FullScreenTask
+        title={reviewing ? "Review correction" : "Correct amount"}
+        context={invoiceReference + " · " + customer}
+        node={reviewing ? "2967:39720" : "2967:39677"}
+        className="checkout-native-task"
+        onBack={back}
+        locked={busy}
+        footer={
+          <>
+            <Button
+              variant="primary"
+              loading={busy}
+              disabled={
+                locked ||
+                (reviewing
+                  ? !legalReview
+                  : !estimate || reason.trim().length < 3)
+              }
+              onClick={() => void (reviewing ? confirm() : review())}
+            >
+              {reviewing ? "Confirm correction" : "Review correction"}
+            </Button>
+            <Button disabled={busy} onClick={back}>
+              Back
+            </Button>
+          </>
+        }
+      >
+        <div className="tf-directory-row">
+          <RecordIdentity
+            name={line.name}
+            detail={
+              reviewing
+                ? "1 service"
+                : "Original charge · " + money(originalCharge)
+            }
+          />
+        </div>
+        {reviewing ? (
+          <>
+            <div className="tf-review-value">
+              <span>Original charge</span>
+              <span>{money(before)}</span>
+            </div>
+            <div className="tf-review-value">
+              <span>Corrected charge</span>
+              <span>{money(after)}</span>
+            </div>
+            <div className="tf-review-value">
+              <span>Customer credit</span>
+              <span>{money(preview.refundAmount)}</span>
+            </div>
+            <div className="tf-review-value">
+              <span>Reason</span>
+              <span>{reason}</span>
+            </div>
+            <small className="checkout-note">
+              A linked credit adjustment is generated after validation. No stock
+              changes.
+            </small>
+            <details className="checkout-note">
+              <summary>Credit-note eligibility review</summary>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={legalReview}
+                  disabled={locked}
+                  onChange={(e) => setLegalReview(e.target.checked)}
+                />
+                I reviewed the original GST snapshot, statutory deadline,
+                annual-return status and recipient tax treatment. This credit
+                note is eligible.
+              </label>
+            </details>
+          </>
+        ) : (
+          <>
+            <div className="tf-review-value">
+              <span>Previous corrections</span>
+              <span>{money(previousAmount)}</span>
+            </div>
+            <EditableField label="Corrected amount">
+              <input
+                type="text"
+                inputMode="decimal"
+                aria-invalid={Boolean(estimateIssue)}
+                value={priceText ? "₹" + priceText : ""}
+                disabled={locked}
+                onBlur={() => setPriceText(correctionPriceDisplay(price))}
+                onChange={(e) => {
+                  const next = e.target.value.replace(/^₹/, "");
+                  setPriceText(next);
+                  setPrice(correctionPriceInput(next));
+                  setPreview(null);
+                }}
+              />
+            </EditableField>
+            <EditableField label="Reason">
+              <input
+                value={reason}
+                disabled={locked}
+                maxLength={2000}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </EditableField>
+            <div className="tf-review-value">
+              <span>Reduction</span>
+              <span>{money(amount)}</span>
+            </div>
+            <small className="checkout-note">
+              No stock movement. Original invoice stays issued.
+            </small>
+            <details className="checkout-note">
+              <summary>Other correction options</summary>
+              <Button disabled={locked} onClick={() => setFullForm(true)}>
+                Choose another item or settlement
+              </Button>
+            </details>
+          </>
+        )}
+        {(error || estimateIssue) && (
+          <p role="alert">{error || estimateIssue}</p>
+        )}
+      </FullScreenTask>
+    );
+  }
   return (
     <section className="tf-amount-correction" data-figma-node={adjustmentNode}>
       <TaskHeader

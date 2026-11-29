@@ -13,8 +13,8 @@
       "BLOCKED": 15
     },
     "More": {
-      "PARTIAL": 188,
-      "BLOCKED": 15
+      "PARTIAL": 192,
+      "BLOCKED": 11
     },
     "Bridge": {
       "PARTIAL": 52
@@ -11198,12 +11198,27 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39126",
       "state": "04 · SI-1042 · linked adjustment",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39126.png",
       "referenceSha256": "e6d1b6d884cb4edb78de5b3e6de839bcf6bfecc743f2333129fbbcf3870551f1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39126",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39126-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales",
+          "observation": "Returned from the ADJ to its original invoice. The signed-in screen retained two ₹1,050 garments, ₹500 original service, ₹2,600 paid and ₹0 outstanding. The ADJ row reopened only that ₹50 credit document.",
+          "sha256": "76c5ec594a104f5c6c02021074aa8ecfdf08f7d78a10bd90e4590df1f1432022"
+        }
+      ],
+      "discrepancy": "The extra invoice history action remains accessible below the native actions. Its original invoice date and reference are generated source values.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
@@ -11453,36 +11468,81 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39677",
       "state": "04 · SI-1042 · correct alteration charge",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39677.png",
       "referenceSha256": "258429ae6d9e225cc03c658c85ffc278bd43deae5d74fc8f94fd43abb6981f8c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39677",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39677-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales/corrections",
+          "observation": "Opened the original alteration from More, entered ₹450 against the ₹500 charge and verified ₹50 reduction and zero previous corrections.",
+          "sha256": "ba25aadd2f78d43a01544ed0f37cacb325bda78b2d78e0665dfd8ae679072292"
+        }
+      ],
+      "discrepancy": "The recorded charge, fields and reduction follow the reference. A disclosure keeps the full line and settlement choices reachable.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39720",
       "state": "04 · SI-1042 · review credit adjustment",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39720.png",
       "referenceSha256": "c6020e5f82cd8b8ddc51fac582c33b9a5e2105caa0415a6fd2cf8765f373e02a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39720",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39720-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales/corrections",
+          "observation": "Reviewed the server-calculated credit. Confirm stayed disabled until the operator acknowledged the original credit-note eligibility review. No credit existed before confirmation.",
+          "sha256": "8b79e70a4c9a8eec0ed9762d165abda0210a653fb08ceaba0dd8abaf1ab9e467"
+        }
+      ],
+      "discrepancy": "The four review values and active footer match the approved state. An additional disclosure retains the eligibility check.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39767",
       "state": "04 · ADJ-104 · adjustment document",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39767.png",
       "referenceSha256": "9f42e149928bcc8532638e08166058fdd4a9eb020eaa5cfd4bce156fa4098951",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39767",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39767-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales/corrections",
+          "observation": "The posted ADJ shows ₹500 original service, ₹450 corrected and ₹50 credit. Prepared the PDF on the original sale, rejected a missing ADJ and reopened the same document.",
+          "sha256": "7d9a2eae0cbb68bb20e7b6ff39c21241e72152479aee1b447f9048529ccc490c"
+        }
+      ],
+      "discrepancy": "Actual system-issued references and the stored service name differ from the illustrative labels. OS handoff remains unverified.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",

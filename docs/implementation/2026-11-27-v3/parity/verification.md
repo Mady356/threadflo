@@ -290,3 +290,9 @@ The signed-in More flow now uses the original return, receipt and paid invoice t
 ### Worker payments and Purchase piece selection
 
 The native worker payment, review, receipt and account frames require a ₹500 advance allocated to ₹1,200 of approved charges. The existing job payment command records an authorized payment and its method against the approved job balance. It has no separate advance application. The final native frame also excludes ₹900 pending approval. All four remain blocked. The five Purchase barcode selection frames also remain blocked. Their batch command accepts product, original location, quantity and credit, without per-piece inventory identity.
+
+### Service price corrections on the mixed More invoice
+
+The first signed-in attempt exposed that checkout kept the original tax-profile identities while the correction calculator expected full historical classifications. The correction read now restores the exact same-group, dated, append-only versions from the issued invoice. The existing calculator still checks the original tax snapshot before allowing a reduction. No original invoice or classification was rewritten. The test issued a new service classification after billing and confirmed that the original version still governed the adjustment.
+
+Compared the More correction, review, ADJ document and reopened invoice separately against the four approved frames. The screenshots show an actual ₹50 credit, its original service line and linked history. The eligibility check and alternative settlement controls remain available. Real PDF generation and unknown-document rejection passed.

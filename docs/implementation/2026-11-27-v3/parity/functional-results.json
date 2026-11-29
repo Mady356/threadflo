@@ -1464,5 +1464,11 @@
     "scope": "Local Supabase account, two Chromium runs and separate HTTP-fixture recovery suite",
     "result": "PASS",
     "detail": "Confirmed actual return and original invoice links, persisted CUS-204, ledger amounts and complete history. The independent refund browser regression passed partial and split payment, lost acknowledgement, refresh and replay, permission denial and failed reads."
+  },
+  {
+    "suite": "Historical tax-profile replay and More service credit adjustment",
+    "scope": "Serial signed-in browser runs, isolated local Supabase, PDF and source queries",
+    "result": "PASS",
+    "detail": "After issue, appended a newer 12% service profile to the dedicated test item. The correction used the 18% original profile, reproduced the original ₹2,600 invoice and recorded the ₹500→₹450 change once. Customer credit rose ₹50. Original physical quantities, handover, return values and totals were unchanged. The original return/refund PDF workflow also passed after the share helper change."
   }
 ]

@@ -1,4 +1,5 @@
 import type { CollectionDocument, VisitRecord } from "./sales-visit";
+import { mixedInvoiceServiceCredit } from "./sales-service-correction";
 import { validAccountCollection } from "./sales-customer-account";
 import { invoiceReceipts, receiptEvents } from "./sales-invoice-display";
 import type { OrderInvoicePage } from "./sales-order-invoices";
@@ -21,7 +22,7 @@ export function isMixedPieceInvoice(record: VisitRecord) {
     !goods.every(
       (line) => line.pieceSerialized && quantityUnit(line.unit) === "pcs",
     ) ||
-    record.adjusted ||
+    (record.adjusted && !mixedInvoiceServiceCredit(record)) ||
     Number(h.discount_ch)
   )
     return false;

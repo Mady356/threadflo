@@ -12,7 +12,9 @@ import { PrimaryActionBar } from "../foundation";
 export function SalesReturnDocumentView({
   visit,
   event,
+  adjustment = false,
 }: {
+  adjustment?: boolean;
   visit: string;
   event: string;
 }) {
@@ -20,9 +22,9 @@ export function SalesReturnDocumentView({
   const params = useSearchParams(),
     requestedAccount = params.get("accountReturn"),
     refund = params.get("refund");
-  const kind = refund ? "Refund receipt" : "Sales return",
-    shareLabel = refund ? "Share receipt" : "Share return";
-  const endpoint =
+  const kind = adjustment ? "Amount adjustment" : refund ? "Refund receipt" : "Sales return",
+    shareLabel = adjustment ? "Share adjustment" : refund ? "Share receipt" : "Share return";
+  const endpoint = adjustment ? "/api/sales/amount-corrections?" + new URLSearchParams({visit, document:event}) :
     `/api/sales/visits/${encodeURIComponent(visit)}/returns/${encodeURIComponent(event)}` +
     (refund ? "?" + new URLSearchParams({ refund }) : "");
   const [record, setRecord] = useState<SalesReturnRecord | null>(null);
@@ -67,7 +69,7 @@ export function SalesReturnDocumentView({
     setFile(null);
     try {
       const response = await fetch(
-        endpoint + (refund ? "&" : "?") + "format=pdf",
+        endpoint + (endpoint.includes("?") ? "&" : "?") + "format=pdf",
         {
           cache: "no-store",
         },
@@ -76,7 +78,7 @@ export function SalesReturnDocumentView({
       setFile(
         new File(
           [await response.blob()],
-          (refund ? "Refund-" : "Return-") +
+          (adjustment ? "Adjustment-" : refund ? "Refund-" : "Return-") +
             fileSafe(record.reference) +
             ".pdf",
           { type: "application/pdf" },
@@ -86,7 +88,7 @@ export function SalesReturnDocumentView({
       setMessage(
         error instanceof Error
           ? error.message
-          : "Could not prepare the return.",
+          : "Could not prepare the document.",
       );
     } finally {
       setPreparing(false);
@@ -119,7 +121,7 @@ export function SalesReturnDocumentView({
         {record ? (
           <article>
             <p>{record.issuer}</p>
-            <h2>{refund ? kind : kind + " · " + record.reference}</h2>
+            <h2>{adjustment ? "Credit adjustment · " + record.reference : refund ? kind : kind + " · " + record.reference}</h2>
             <dl>
               {record.rows.map(([label, value], i) => (
                 <div key={i}>
@@ -138,7 +140,7 @@ export function SalesReturnDocumentView({
             <Button onClick={() => setAttempt((a) => a + 1)}>Retry</Button>
           </>
         ) : (
-          <p role="status">Opening original return…</p>
+          <p role="status">Opening original document…</p>
         )}
       </div>
       <PrimaryActionBar flow>
@@ -156,7 +158,7 @@ export function SalesReturnDocumentView({
       {sharing && (
         <Sheet title={shareLabel} onClose={() => setSharing(false)}>
           <p>{record?.reference}</p>
-          {preparing && <p role="status">Preparing return PDF…</p>}
+          {preparing && <p role="status">Preparing PDF…</p>}
           {message && <p role="status">{message}</p>}
           {file ? (
             <>

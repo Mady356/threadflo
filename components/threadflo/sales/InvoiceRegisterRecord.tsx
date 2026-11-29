@@ -6,6 +6,7 @@ import { IssuedReturnHistory } from "./IssuedReturnHistory";
 import { InvoiceShare } from "./InvoiceShare";
 import { PrimaryActionBar } from "../foundation";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
+import { mixedInvoiceServiceCredit } from "@/lib/threadflo/sales-service-correction";
 import { invoiceBalance } from "@/lib/threadflo/sales-finance";
 import {
   invoiceDate,
@@ -47,6 +48,13 @@ export function InvoiceRegisterRecord({
   const [shareMessage, setShareMessage] = useState("");
   const { h, lines } = record.document.document;
   const balance = invoiceBalance(record);
+  const credit = accountReturn && mixedInvoiceServiceCredit(record);
+  const services = lines.filter(line => line.serviceOnly && Number(line.qty) === 1);
+  const correctionQuery = new URLSearchParams({ visit: record.id });
+  if (accountReturn && services.length === 1) {
+    correctionQuery.set("accountReturn", accountReturn);
+    correctionQuery.set("service", services[0].id);
+  }
   const events = issuedReceiptEvents(record).sort(
     (a, b) =>
       a.date.slice(0, 10).localeCompare(b.date.slice(0, 10)) ||
@@ -225,7 +233,7 @@ export function InvoiceRegisterRecord({
           "checkout-native-task retail-invoice-record" +
           (accountReturn ? " more-account-task" : "")
         }
-        node={accountReturn ? "2967:38849" : "2960:33102"}
+        node={credit ? "2967:39126" : accountReturn ? "2967:38849" : "2960:33102"}
         onBack={onBack}
         footer={
           !accountReturn && (
@@ -292,6 +300,12 @@ export function InvoiceRegisterRecord({
             )}
           </>
         )}
+        {credit && <Link className="tf-directory-row"
+          href={"/sales/corrections?" + correctionQuery + "&adjustment=" + credit.entry.id}>
+          <RecordIdentity name={credit.entry.reference} detail={credit.line.name + " · customer credit"} />
+          <span className="tf-directory-value">{money(credit.entry.amount)}</span>
+          <span aria-hidden="true">›</span>
+        </Link>}
         <h2>Actions</h2>
         <button type="button" className="tf-directory-row" onClick={onInvoice}>
           <RecordIdentity
@@ -318,7 +332,7 @@ export function InvoiceRegisterRecord({
         {accountReturn && (
           <Link
             className="tf-directory-row"
-            href={"/sales/corrections?visit=" + encodeURIComponent(record.id)}
+            href={"/sales/corrections?" + correctionQuery}
           >
             <RecordIdentity
               name="Correct amount"

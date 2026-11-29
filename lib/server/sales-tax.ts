@@ -101,3 +101,34 @@ export async function resolveSalesTax(actor: OperationalActor, doc: VoucherDocum
   }
   return { eligibility, snapshot };
 }
+
+/** Recover the exact append-only classifications recorded at issue for a correction.
+ * The original voucher stays immutable. Missing versions leave the historical
+ * document readable and the existing tax reconciliation rejects a new preview. */
+export async function correctionTaxDocument(group: string, issued: VoucherDocument): Promise<VoucherDocument> {
+  const original = issued.taxSnapshot;
+  if (!original?.lines.length || !validTaxDate(original.taxDate)) return issued;
+  const byLine = new Map(original.lines.map(row => [row.id, row.profileId]));
+  const needsProfile = issued.lines.filter(line => {
+    const id = byLine.get(line.id);
+    if (!id || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return false;
+    try {
+      const saved = JSON.parse(String(line.tax_profile));
+      return saved?.id !== id || saved?.status !== "approved";
+    } catch {
+      return true;
+    }
+  });
+  if (!needsProfile.length) return issued;
+  const ids = [...new Set(needsProfile.map(line => byLine.get(line.id)!))];
+  const { data, error } = await salesDatabase().from("item_tax_profiles")
+    .select("id,profile").eq("business_group_id", group).in("id", ids).lte("effective_from", original.taxDate);
+  if (error || !data) return issued;
+  const profiles = new Map(data.map(row => [String(row.id), row.profile]));
+  const lines = issued.lines.map(line => {
+    const id = byLine.get(line.id), profile = id && profiles.get(id);
+    if (!profile || profile.id !== id || profile.status !== "approved" || !profile.evidence?.trim()) return line;
+    return { ...line, tax_profile: JSON.stringify({ ...profile, evidence: "Reviewed", reviewedBy: undefined }) };
+  });
+  return { ...issued, lines };
+}
