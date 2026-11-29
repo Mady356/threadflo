@@ -546,6 +546,8 @@ async function main() {
         const task = page.getByRole("dialog", {name:"Order details", exact:true});
         await expect(task).toContainText("SO-2071");
         await expect(task).toContainText("Handed over · complete");
+      } else if (stage === "ready" && !invoiced) {
+        await expect(page.getByRole("dialog",{name:"Order details"})).toContainText("Work received back from karigar");
       } else await expect(page.getByRole("heading", {name:"SO-2071", exact:true})).toBeVisible();
     }
     await reset();
@@ -574,7 +576,7 @@ async function main() {
     );
     await page.goto(base + "/sales/services?new=1");
     await expect(
-      page.getByRole("heading", { name: "Customer alteration", exact: true }),
+      page.getByRole("heading", { name: "Alteration intake", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("textbox", { name: "Garment", exact: true }),
@@ -617,13 +619,13 @@ async function main() {
       .getByRole("button", { name: "Confirm work received", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Work ready", exact: true }),
+      page.getByRole("heading", { name: "Order details", exact: true }),
     ).toBeVisible();
     await capture("T14");
     // The service source/classification selection is real; no customer garment is
     // inserted into the merchandise catalogue, pieces API or owned stock.
     await page
-      .getByRole("button", { name: "Invoice service", exact: true })
+      .getByRole("button", { name: "Service checkout", exact: true })
       .click();
     await page
       .getByRole("combobox", { name: "Reviewed service" })
@@ -644,7 +646,7 @@ async function main() {
       .getByRole("button", { name: "Review service invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Issue service invoice", exact: true }),
+      page.getByRole("button", { name: "Finalize invoice", exact: true }),
     ).toBeVisible();
     await capture("T16");
     // Use a source-verified saved SI fixture for the issued route; its linked IDs
@@ -663,7 +665,7 @@ async function main() {
       page.getByRole("button", { name: "Confirm handover", exact: true }),
     ).toBeEnabled();
     await capture("T30");
-    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await page.getByRole("dialog", {name:"Record handover"}).getByRole("button", { name: "Back", exact: true }).last().click();
     assert.equal(
       posts.filter((p) => p.request?.action === "handover").length,
       before,
@@ -735,7 +737,7 @@ async function main() {
     await openRecord("ready");
     directoryMode = "empty";
     await page
-      .getByRole("button", { name: "Invoice service", exact: true })
+      .getByRole("button", { name: "Service checkout", exact: true })
       .click();
     await expect(
       page.getByText("No reviewed service classification.", { exact: false }),

@@ -69,7 +69,7 @@ import { issuedOrderId, useIssuedOrderInvoice, IssuedOrderInvoiceFooter } from "
 import { RecordInvoicePayment } from "./RecordInvoicePayment";
 import { PaymentReceipt } from "./PaymentReceipt";
 import { InvoiceShare } from "./InvoiceShare";
-import { ServiceInvoiceRecord } from "./ServiceInvoiceRecord";
+import { IssuedServiceDocument, ServiceInvoiceRecord, serviceIssueDocument } from "./ServiceInvoiceRecord";
 import { CustomerProfile } from "./CustomerProfile";
 import { VisitContextEditor } from "./VisitContextEditor";
 import { SalesCollection } from "./SalesCollection";
@@ -760,6 +760,14 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     const values = orderInvoiceDocumentValues(record, issuedOrderSource.data);
     if (values) return <OrderInvoiceDocument key={record.id} record={record} values={values}
       onBack={() => router.push(`/sales/orders/fulfilment?id=${issuedOrderSource.orderId}&entity=${issuedOrderSource.entity}&view=progress`)} />;
+  }
+  if (newlyIssued && issuedService && record && !accountReturn && !sheet && !params.get("context") && !params.get("view") &&
+      !invoiceDetails && !invoiceHistory && !invoicePreview && !state.error && !state.uncertain) {
+    const values = serviceIssueDocument(record);
+    if (values) return <IssuedServiceDocument record={record} values={values}
+      issuer={workspace.data?.entities.find(entity => entity.id === visit.document.h.company_entity_id)?.name || "Issuer not recorded"}
+      onPreview={() => setInvoicePanel({id:visit.id,view:"preview"})}
+      onDone={() => router.replace("/sales?visit=" + visit.id + "&view=service-record")} />;
   }
   if (newlyIssued && record && !accountReturn && !sheet && !params.get("context") && !params.get("view") &&
       !invoiceDetails && !invoiceHistory && !invoicePreview && !state.error && !state.uncertain &&

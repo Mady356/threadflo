@@ -11,7 +11,8 @@ import {
   type CustomerCustodyRecord,
   type CustomerCustodyIntent,
 } from "@/lib/threadflo/sales-custody-display";
-import { Button, Sheet, money } from "../ui";
+import { Button, RecordIdentity } from "../ui";
+import { FullScreenTask } from "../FullScreenTask";
 
 /** Physical customer-property handover is separate from the service SI/payment.
  * Never use the ordinary stock handover command for a customer-owned garment. */
@@ -106,7 +107,7 @@ export function CustomerGarmentHandover({ record }: { record: VisitRecord }) {
     setPending(null);
     setState(saved);
     setOpen(false);
-    router.push(`/sales/services?id=${encodeURIComponent(custodyId)}`);
+    router.push(`/sales/services?id=${encodeURIComponent(custodyId)}`, {scroll:false});
   }
   async function send(intent: CustomerCustodyIntent, first = false) {
     const response = await fetch("/api/sales/custody", {
@@ -184,7 +185,6 @@ export function CustomerGarmentHandover({ record }: { record: VisitRecord }) {
     }
   }
   const customer = String(visit.document.h.customer_name || "Customer"),
-    phone = String(visit.document.h.mobile || ""),
     garment = String(
       visit.document.lines[0]?.custodyGarment ||
         state?.custody.garment ||
@@ -206,22 +206,22 @@ export function CustomerGarmentHandover({ record }: { record: VisitRecord }) {
         <span aria-hidden="true">›</span>
       </Button>
       {open ? (
-        <div className="tf-custody-handover-modal" data-figma-node="2551:196">
-          <Sheet
-            title="Confirm handover"
-            paused={busy}
-            onClose={() => setOpen(false)}
-          >
-            <div className="tf-custody-handover-content">
-              <strong>
-                {customer}
-                {phone ? ` · •••• ${phone.slice(-4)}` : ""}
-              </strong>
-              <p>{garment} · 1 customer-owned piece</p>
-              <p>
-                {record.invoice_number} · {money(record.total)}{" "}
-                {summary?.status || "recorded"}
-              </p>
+        <FullScreenTask title="Record handover" node="2959:33031" className="checkout-native-task"
+          context={[state?.reference, record.invoice_number].filter(Boolean).join(" · ")}
+          onBack={() => setOpen(false)} locked={busy}
+          footer={<>
+            <Button variant="primary" disabled={busy || Boolean(pending) || blocked || state?.custody.stage !== "ready" || !summary}
+              onClick={() => void confirm()}>Confirm handover</Button>
+            <Button disabled={busy} onClick={() => setOpen(false)}>Back</Button>
+          </>}>
+          <div className="tf-directory-row custody-handover-piece">
+            <span className="custody-piece-mark" aria-hidden="true" />
+            <RecordIdentity name={garment} detail={state?.custody.stage === "ready" ? "Customer-owned · work complete · 1 piece" : "Customer-owned · 1 piece"} />
+            <span>1 pc</span>
+          </div>
+          <div className="custody-recipient"><small>Received by</small><span>{state?.customer.name || customer}</span></div>
+          <div className="tf-review-value"><span>Service invoice</span><span>{[record.invoice_number, summary?.status].filter(Boolean).join(" · ")}</span></div>
+          <p className="production-caption">Closes customer-owned garment custody. No stock sale.</p>
               {!state && !error ? (
                 <p role="status">Checking saved garment…</p>
               ) : null}
@@ -263,22 +263,7 @@ export function CustomerGarmentHandover({ record }: { record: VisitRecord }) {
                   Reload original garment
                 </Button>
               ) : null}
-              <Button
-                variant="primary"
-                disabled={
-                  busy ||
-                  Boolean(pending) ||
-                  blocked ||
-                  state?.custody.stage !== "ready" ||
-                  !summary
-                }
-                onClick={() => void confirm()}
-              >
-                Confirm handover
-              </Button>
-            </div>
-          </Sheet>
-        </div>
+        </FullScreenTask>
       ) : null}
     </div>
   );

@@ -20,6 +20,7 @@ export function OrderReferencePhotos({
   onBusyChange,
   label = "Add reference photo",
   compact = false,
+  detail,
 }: {
   entity: string;
   order: string;
@@ -30,6 +31,7 @@ export function OrderReferencePhotos({
   onBusyChange?: (busy: boolean) => void;
   label?: string;
   compact?: boolean;
+  detail?: string;
 }) {
   const input = useRef<HTMLInputElement>(null),
     retained = useRef<File | null>(null),
@@ -97,7 +99,7 @@ export function OrderReferencePhotos({
         disabled={disabled || busy || assets.length >= 8}
         onClick={() => input.current?.click()}
       >
-        {busy ? "Saving original photo…" : label}
+        {busy ? "Saving original photo…" : detail ? <><span>{label}<small>{detail}</small></span><span aria-hidden="true">›</span></> : label}
       </Button>
       {error ? (
         <div role="alert">

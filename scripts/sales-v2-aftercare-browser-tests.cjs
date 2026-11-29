@@ -438,11 +438,11 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Confirm work received", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Work ready", exact: true }),
+      page.getByRole("heading", { name: "Order details", exact: true }),
     ).toBeVisible();
     await shot("custody-work-ready-390");
     await page
-      .getByRole("button", { name: "Invoice service", exact: true })
+      .getByRole("button", { name: "Service checkout", exact: true })
       .click();
     await page
       .getByLabel("Reviewed service", { exact: true })
@@ -470,18 +470,18 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review service invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("dialog", { name: "Review service invoice", exact: true }),
+      page.getByRole("dialog", { name: "Review invoice", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Issue service invoice", exact: true }),
+      page.getByRole("button", { name: "Finalize invoice", exact: true }),
     ).toBeEnabled();
     const reviewBox = await page
-      .getByRole("dialog", { name: "Review service invoice", exact: true })
+      .getByRole("dialog", { name: "Review invoice", exact: true })
       .boundingBox();
     assert.equal(
       Math.round(reviewBox.height),
-      391,
-      "Service review uses the native compact sheet, not merchandise review",
+      page.viewportSize().height,
+      "Service invoice review occupies the viewport",
     );
     assert.equal(
       await page.getByText("No money received", { exact: true }).count(),
@@ -492,8 +492,8 @@ mkdirSync(out, { recursive: true });
     await shot("service-review-320");
     await page.setViewportSize({ width: 390, height: 844 });
     await page
-      .getByRole("dialog", { name: "Review service invoice", exact: true })
-      .getByRole("button", { name: "Close", exact: true })
+      .getByRole("dialog", { name: "Review invoice", exact: true })
+      .getByRole("button", { name: "Back", exact: true }).last()
       .click();
     const visitId = new URL(page.url()).searchParams.get("visit");
     await expect
@@ -574,8 +574,8 @@ mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Record garment handover", exact: true })
       .click();
-    const handover = page.getByRole("dialog", { name: "Confirm handover", exact: true });
-    await expect(handover).toContainText("1 customer-owned piece");
+    const handover = page.getByRole("dialog", { name: "Record handover", exact: true });
+    await expect(handover).toContainText("Customer-owned · work complete · 1 piece");
     assert.equal(
       custody.custody.stage,
       "ready",
@@ -583,7 +583,7 @@ mkdirSync(out, { recursive: true });
     );
     await handover.getByRole("button", { name: "Confirm handover", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Handed to customer", exact: true }),
+      page.getByRole("dialog", {name:"Order details",exact:true}).getByText("Handed over · complete",{exact:true}),
     ).toBeVisible();
     assert.equal(
       writes.filter(
@@ -615,7 +615,7 @@ mkdirSync(out, { recursive: true });
       page.getByRole("button", { name: "Receive & save service", exact: true }),
     ).toBeEnabled();
     await expect(
-      page.getByRole("button", { name: "Add garment photo ›", exact: true }),
+      page.getByRole("button", { name: "Garment photo Add photo", exact: true }),
     ).toBeVisible();
     await shot("custody-intake-390");
     assert.equal(

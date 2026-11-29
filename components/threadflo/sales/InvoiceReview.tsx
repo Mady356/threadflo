@@ -102,6 +102,23 @@ export function InvoiceReview({
       {creditApprovalRequired&&<p role="alert">Record the actual payment, or choose an identified customer with manager approval for the outstanding amount.</p>}
     </FullScreenTask>;
   }
+  if (checkout && serviceOnly) {
+    const line = visit.document.lines[0];
+    const row = (label:string,value:string,key=label) => <div key={key} className="tf-review-value"><span>{label}</span><span>{value}</span></div>;
+    const change = allocation?.allocations.reduce((n,p) => n + p.change,0) || 0;
+    return <FullScreenTask title="Review invoice" context={[visit.document.h.custody_reference,visit.document.h.customer_name].filter(Boolean).join(" · ")}
+      node="2959:32943" className="checkout-native-task" locked={busy} onBack={back} footer={<>
+        <Button variant="primary" disabled={busy || !allocation || needsTaxReview || creditApprovalRequired || !location} onClick={confirm}>
+          {busy ? "Recording…" : "Finalize invoice"}</Button><Button disabled={busy} onClick={back}>Back</Button></>}>
+      <div className="tf-directory-row"><RecordIdentity name={line.name} detail="1 service · customer-owned garment" /><span>{money(totals.net)}</span></div>
+      {row("Invoice total", money(totals.net))}
+      {allocation?.allocations.length ? allocation.allocations.map(p => row("Received · " + p.mode, money(p.amount),p.id)) : row("Received",money(0))}
+      {change > 0 && row("Cash change",money(change))}
+      {row("Outstanding",allocation ? money(allocation.remaining) : "Review amount")}
+      <p className="production-caption">Records the service charge. Garment handover remains separate.</p>
+      {(needsTaxReview || creditApprovalRequired) && <p role="alert">{needsTaxReview ? "Review the service SAC and place of supply before issue." : "Record the actual payment or obtain approval for the outstanding amount."}</p>}
+    </FullScreenTask>;
+  }
   if (serviceOnly)
     return (
       <div

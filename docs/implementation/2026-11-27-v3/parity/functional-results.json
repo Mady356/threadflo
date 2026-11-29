@@ -2052,5 +2052,11 @@
     "result": "PASS",
     "scope": "21 order checkout captures and the isolated draft retention regression.",
     "detail": "Covered order advances and tax recovery. Cloud-unavailable recovery retained the original save UUID, source and payments. Failed local retention blocked leaving the draft without issuing an invoice or changing stock."
+  },
+  {
+    "suite": "Authenticated customer garment intake, service issue and physical handover",
+    "result": "PASS",
+    "scope": "Seven screens in the authenticated local application, saved custody transitions, original service invoice and stock check. A separate 28-capture renderer suite exercised recovery and narrow handover layouts.",
+    "detail": "The browser entered the customer garment, selected its reviewed SAC and recorded ₹1,200 UPI. Canceling a cash edit kept UPI. The four original custody events included exactly one handover. Opening and canceling its confirmation left the garment ready. The service had zero inventory units. The separate aftercare regression passed at 390 px and 320 px, including the reachable intake action, original photo control and invoice sharing."
   }
 ]

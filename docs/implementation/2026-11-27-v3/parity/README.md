@@ -1,6 +1,6 @@
 # Threadflo V3 acceptance by screen family
 
-**20 of 34 families have a visual PASS for every variant.** Across 595 states: 409 PASS, 182 PARTIAL, 4 BLOCKED.
+**21 of 34 families have a visual PASS for every variant.** Across 595 states: 415 PASS, 176 PARTIAL, 4 BLOCKED.
 
 The 34 families cover all 595 approved frames. Each state has three independent verdicts. The links pair the Figma export with its rendered application evidence. The JSON records the capture route, suite, observation and file hash.
 
@@ -32,7 +32,7 @@ The 34 families cover all 595 approved frames. Each state has three independent 
 | [Sales · Sales Orders, production links and fulfilment](#family-16) | 45 | 7 PASS, 38 PARTIAL | 9 VERIFIED, 36 PARTIAL | 45 UNASSESSED |
 | [Sales · Returns, exchanges and store credit](#family-17) | 31 | 17 PASS, 14 PARTIAL | 17 VERIFIED, 14 PARTIAL | 31 UNASSESSED |
 | [Sales · Records, payments, advances and amount corrections](#family-18) | 36 | 13 PASS, 23 PARTIAL | 36 PARTIAL | 36 UNASSESSED |
-| [Sales · Customer-owned alterations and custody](#family-19) | 7 | 1 PASS, 6 PARTIAL | 7 PARTIAL | 7 UNASSESSED |
+| [Sales · Customer-owned alterations and custody](#family-19) | 7 | 7 PASS | 7 VERIFIED | 7 UNASSESSED |
 | [More · More home](#family-20) | 2 | 2 PASS | 2 VERIFIED | 2 UNASSESSED |
 | [More · Item Master · photo directory, design, variant, tax and labels](#family-21) | 31 | 11 PASS, 20 PARTIAL | 11 VERIFIED, 20 PARTIAL | 31 UNASSESSED |
 | [More · Customer Master · directory, details, account and forms](#family-22) | 17 | 6 PASS, 11 PARTIAL | 17 VERIFIED | 17 UNASSESSED |
@@ -684,25 +684,25 @@ The invoice register retains Outstanding, the register heading and record rows, 
 
 ## Sales · Customer-owned alterations and custody
 
-Closed custody shows the completed garment record and its handover status.
+All seven states were compared with the authenticated app. A single local garment was received, issued to a worker, returned, billed, and separately handed over.
 
-**Open visual work.** The service-invoice review capture shows an inline surface instead of the full-screen task.
+**Open visual work.** Native share destinations and physical handling are external checks. The application custody record, original worker receipt, invoice and closing event were verified.
 
-**Shared implementation.** [CustomerCustody.tsx](../../../../components/threadflo/sales/CustomerCustody.tsx), [CustomerGarmentHandover.tsx](../../../../components/threadflo/sales/CustomerGarmentHandover.tsx)
+**Shared implementation.** [CustomerCustody.tsx](../../../../components/threadflo/sales/CustomerCustody.tsx), [CustomerGarmentHandover.tsx](../../../../components/threadflo/sales/CustomerGarmentHandover.tsx), [ServiceInvoiceCheckout.tsx](../../../../components/threadflo/sales/ServiceInvoiceCheckout.tsx), [InvoiceReview.tsx](../../../../components/threadflo/sales/InvoiceReview.tsx), [ServiceInvoiceRecord.tsx](../../../../components/threadflo/sales/ServiceInvoiceRecord.tsx)
 
-**Family regressions.** Customer-owned garment, issued service and closed custody. [Results](functional-results.json)
+**Family regressions.** Customer-owned garment, issued service and closed custody, Authenticated customer garment intake, service issue and physical handover. [Results](functional-results.json)
 
-**Representative comparisons.** [2959:32769](reference/2959-32769.png) / [HTTP fixture](actual/2959-32769-fixture.png) · [2959:32943](reference/2959-32943.png) / [HTTP fixture](actual/2959-32943-fixture.png) · [2959:33067](reference/2959-33067.png) / [Authenticated](actual/2959-33067-v3-auth.png)
+**Representative comparisons.** [2959:32769](reference/2959-32769.png) / [Authenticated](actual/2959-32769-service-auth.png) · [2959:32943](reference/2959-32943.png) / [Authenticated](actual/2959-32943-service-auth.png) · [2959:33067](reference/2959-33067.png) / [Authenticated](actual/2959-33067-service-auth.png)
 
 | State | Visual | Functional | Readiness | Design and actual | Visual review |
 | --- | --- | --- | --- | --- | --- |
-| [06.01 · Customer-owned alteration intake](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32769) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2959-32769.png) · [HTTP fixture](actual/2959-32769-fixture.png) | Family reviewed. This variant remains open. |
-| [06.02 · Customer garment custody](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32824) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2959-32824.png) · [HTTP fixture](actual/2959-32824-fixture.png) | Family reviewed. This variant remains open. |
-| [06.03 · Service checkout](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32888) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2959-32888.png) · [HTTP fixture](actual/2959-32888-fixture.png) | Family reviewed. This variant remains open. |
-| [06.04 · Review service invoice](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32943) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2959-32943.png) · [HTTP fixture](actual/2959-32943-fixture.png) | Family reviewed. This variant remains open. |
-| [06.05 · Service invoice](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32985) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2959-32985.png) · [HTTP fixture](actual/2959-32985-fixture.png) | Family reviewed. This variant remains open. |
-| [06.06 · Customer garment handover](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-33031) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2959-33031.png) · [HTTP fixture](actual/2959-33031-fixture.png) | Family reviewed. This variant remains open. |
-| [06.07 · Customer garment custody closed](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-33067) | PASS | PARTIAL | UNASSESSED | [Figma](reference/2959-33067.png) · [Authenticated](actual/2959-33067-v3-auth.png) | Closed custody shows the completed garment record and its handover status. |
+| [06.01 · Customer-owned alteration intake](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32769) | PASS | VERIFIED · Customer, garment and work inputs, service quote, receiving godown and optional original-photo action lead to a validated intake. The selected customer and quote persisted into the original custody record. | UNASSESSED | [Figma](reference/2959-32769.png) · [Authenticated](actual/2959-32769-service-auth.png) | Customer, garment and work inputs, service quote, receiving godown and optional original-photo action lead to a validated intake. The selected customer and quote persisted into the original custody record. |
+| [06.02 · Customer garment custody](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32824) | PASS | VERIFIED · The ready order displays the received garment, dated intake, worker issue and return, service quote and service checkout. History links retain the worker receipt. | UNASSESSED | [Figma](reference/2959-32824.png) · [Authenticated](actual/2959-32824-service-auth.png) | The ready order displays the received garment, dated intake, worker issue and return, service quote and service checkout. History links retain the worker receipt. |
+| [06.03 · Service checkout](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32888) | PASS | VERIFIED · The service, tax breakdown, total, three payment controls and actual receipt appear in order. Canceling a cash edit retained the ₹1,200 UPI payment. | UNASSESSED | [Figma](reference/2959-32888.png) · [Authenticated](actual/2959-32888-service-auth.png) | The service, tax breakdown, total, three payment controls and actual receipt appear in order. Canceling a cash edit retained the ₹1,200 UPI payment. |
+| [06.04 · Review service invoice](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32943) | PASS | VERIFIED · Full-screen review identifies the original service, invoice amount, actual UPI receipt and zero outstanding, with Finalize invoice and Back. | UNASSESSED | [Figma](reference/2959-32943.png) · [Authenticated](actual/2959-32943-service-auth.png) | Full-screen review identifies the original service, invoice amount, actual UPI receipt and zero outstanding, with Finalize invoice and Back. |
+| [06.05 · Service invoice](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32985) | PASS | VERIFIED · The issued paper shows the original customer, order, service, UPI amount and zero outstanding. Share opens and Done reaches the original invoice actions. | UNASSESSED | [Figma](reference/2959-32985.png) · [Authenticated](actual/2959-32985-service-auth.png) | The issued paper shows the original customer, order, service, UPI amount and zero outstanding. Share opens and Done reaches the original invoice actions. |
+| [06.06 · Customer garment handover](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-33031) | PASS | VERIFIED · The pending handover shows the original garment, customer recipient and paid invoice. Back left custody ready. Confirm recorded one physical handover without merchandise stock. | UNASSESSED | [Figma](reference/2959-33031.png) · [Authenticated](actual/2959-33031-service-auth.png) | The pending handover shows the original garment, customer recipient and paid invoice. Back left custody ready. Confirm recorded one physical handover without merchandise stock. |
+| [06.07 · Customer garment custody closed](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-33067) | PASS | VERIFIED · The closed order retains the linked service invoice, handover date and customer, and the complete history links the original worker receipt. | UNASSESSED | [Figma](reference/2959-33067.png) · [Authenticated](actual/2959-33067-service-auth.png) | The closed order retains the linked service invoice, handover date and customer, and the complete history links the original worker receipt. |
 
 <a id="family-20"></a>
 

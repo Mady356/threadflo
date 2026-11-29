@@ -2,7 +2,9 @@
 import Link from "next/link";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
 import { invoiceBalance } from "@/lib/threadflo/sales-finance";
-import { receiptLabel } from "@/lib/threadflo/sales-invoice-display";
+import { invoiceLineDisplay, invoiceReceipts, receiptLabel } from "@/lib/threadflo/sales-invoice-display";
+import { issuedReceiptEvents, originalCollection, originalIssueCredit, receiptMethodLabel } from "@/lib/threadflo/sales-issued-display";
+import { SalesInvoicePaper } from "./SalesInvoicePaper";
 import { money } from "../ui";
 import { CustomerGarmentHandover } from "./CustomerGarmentHandover";
 import "./custody.css";
@@ -141,4 +143,42 @@ export function ServiceInvoiceRecord({
       ) : null}
     </section>
   );
+}
+
+export function serviceIssueDocument(record: VisitRecord) {
+  const visit = record.document;
+  const line = visit.document.lines[0];
+  const receipts = invoiceReceipts(record);
+  if (visit.document.lines.length !== 1 || !line.serviceOnly || !line.sourceCustodyId ||
+      visit.exchange || visit.advanceAllocations?.length || record.adjusted || record.returned ||
+      receipts.applied.length || receipts.refunds.length || receipts.other.length ||
+      invoiceLineDisplay(record,line).amount !== record.total) return null;
+  const due = originalIssueCredit(record);
+  if (due === null) return null;
+  const events = issuedReceiptEvents(record).filter(event => originalCollection(event.document));
+  const payments = events.length ? events.flatMap(event => event.rows) : visit.payments;
+  if (payments.reduce((sum,p) => sum + Math.round(p.amount * 100),0) !== Math.round((record.total - due) * 100)) return null;
+  return {line, due, payments, issuer: events[0]?.document?.snapshot.issuer};
+}
+
+export function IssuedServiceDocument({record, values, issuer, onDone, onPreview}: {
+  record: VisitRecord;
+  values: NonNullable<ReturnType<typeof serviceIssueDocument>>;
+  issuer: string;
+  onDone: () => void;
+  onPreview: () => void;
+}) {
+  const h = record.document.document.h;
+  return <SalesInvoicePaper record={record} reference={record.invoice_number || "Invoice"} issuer={values.issuer || issuer}
+    node="2959:32985" serviceOnly onBack={onDone} onPreview={onPreview}>
+    <dl>
+      <div><dt>Customer</dt><dd>{String(h.customer_name || "Customer")}</dd></div>
+      {h.custody_reference && <div><dt>Sales Order</dt><dd>{String(h.custody_reference)}</dd></div>}
+      <div><dt>{values.line.name}</dt><dd>{money(record.total)}</dd></div>
+      {values.payments.filter(p => p.amount > 0).map(p =>
+        <div key={p.id}><dt>{receiptMethodLabel(p.mode)} received</dt><dd>{money(p.amount)}</dd></div>)}
+      <div className="invoice-receipt-total"><dt>Outstanding</dt><dd>{money(values.due)}</dd></div>
+    </dl>
+    <small>Customer-owned garment is not merchandise sold.</small>
+  </SalesInvoicePaper>;
 }

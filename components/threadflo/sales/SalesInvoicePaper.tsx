@@ -11,6 +11,7 @@ export function SalesInvoicePaper({
   node,
   reference,
   issuer,
+  serviceOnly = false,
   onBack,
   onPreview,
   children,
@@ -19,6 +20,7 @@ export function SalesInvoicePaper({
   node: string;
   reference: string;
   issuer: string;
+  serviceOnly?: boolean;
   onBack: () => void;
   onPreview?: () => void;
   children: ReactNode;
@@ -28,7 +30,7 @@ export function SalesInvoicePaper({
   return (
     <section
       className="sales-v2-collection-task invoice-receipt-summary sales-return-document order-invoice-document"
-      aria-label="Issued invoice"
+      aria-label={serviceOnly ? "Issued service invoice" : "Issued invoice"}
       data-figma-node={node}
     >
       <TaskHeader
@@ -40,7 +42,7 @@ export function SalesInvoicePaper({
       <div className="invoice-receipt-body">
         <article>
           <p>{issuer}</p>
-          <h2>Sales invoice · {reference}</h2>
+          <h2>{serviceOnly ? "Service invoice" : "Sales invoice"} · {reference}</h2>
           {children}
         </article>
         {message && <p role="status">{message}</p>}
@@ -53,6 +55,7 @@ export function SalesInvoicePaper({
       </PrimaryActionBar>
       <InvoiceShare
         record={record}
+        serviceOnly={serviceOnly}
         hideFooter
         open={sharing}
         onOpenChange={setSharing}

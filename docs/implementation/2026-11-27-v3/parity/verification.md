@@ -2,16 +2,17 @@
 
 ## Family acceptance checkpoint
 
-20 of 34 screen families pass visual review across all their approved variants. The other 14 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
+21 of 34 screen families pass visual review across all their approved variants. The other 13 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 409 PASS, 182 PARTIAL, 0 FAIL, 4 BLOCKED |
-| Functional verification | 386 VERIFIED, 205 PARTIAL, 4 BLOCKED |
+| Visual parity | 415 PASS, 176 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Functional verification | 393 VERIFIED, 198 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
-Of 595 states, 591 have rendered evidence. 398 have a current authenticated capture. Including preserved earlier screenshots, 406 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+Of 595 states, 591 have rendered evidence. 404 have a current authenticated capture. Including preserved earlier screenshots, 412 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- All seven customer-owned alteration states pass visual review. The authenticated flow kept the service invoice and physical handover separate, including after cancellation. [Intake](actual/2959-32769-service-auth.png) · [Invoice](actual/2959-32985-service-auth.png) · [Handover](actual/2959-33031-service-auth.png)
 - Supplier Master passes across all its variants. The purchase row links the original voucher and shows its quantity. Matching supplier details open the compact duplicate-entry flow. [Purchase voucher](actual/2965-35011-voucher-auth.png) · [Duplicate form](actual/2965-35164-duplicate-auth.png)
 - All 21 Sales cart, checkout and invoice-issue states pass visual review. Three independently posted invoices reconciled with local database totals. The 36-state checkout and 28-scenario recovery fixture suites also passed. The stock and tax guards preserved the drafts, and the interrupted checkout reconciled exactly one confirmation. [Wholesale checkout](actual/2956-28217-checkout-auth.png) · [Issued invoice](actual/2956-28924-checkout-auth.png) · [Stock guard](actual/2956-29088-checkout-auth.png) · [Matched barcode](actual/2956-28109-scan-auth.png)
 - All 71 Production states pass visual review. The transfer suite verified exact piece selection and cancellation, recovery against the original dispatch, partial and final arrivals, a discrepancy with no stock adjustment, and eight metres dispatched from a 40 m lot. The Production completion-read regressions passed. [Barcode picker](actual/2941-26924-transfer-auth.png) · [Insufficient stock](actual/2941-24844-transfer-auth.png) · [Measured transfer](actual/2941-25684-transfer-auth.png)

@@ -7,8 +7,8 @@
       "PASS": 71
     },
     "Sales": {
-      "PASS": 75,
-      "PARTIAL": 81
+      "PASS": 81,
+      "PARTIAL": 75
     },
     "More": {
       "PASS": 119,
@@ -12282,11 +12282,25 @@
       "family": "Customer-owned alterations and custody",
       "node": "2959:32769",
       "state": "06.01 · Customer-owned alteration intake",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32769.png",
       "referenceSha256": "183322e78911cb910dc6887d8e106dfa70f0da35198eca81c4e105b77748f265",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32769",
       "actual": [
+        {
+          "file": "actual/2959-32769-service-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer garment intake, service issue and physical handover",
+          "route": "/sales/services",
+          "observation": "Customer, garment and work inputs, service quote, receiving godown and optional original-photo action lead to a validated intake. The selected customer and quote persisted into the original custody record.",
+          "sha256": "2946c7b3d63fce2e77ecd101cbe7986fac9ede62898de98cc2fe3e0da9986e71"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Customer, garment and work inputs, service quote, receiving godown and optional original-photo action lead to a validated intake. The selected customer and quote persisted into the original custody record.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32769-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12295,21 +12309,33 @@
           "sha256": "f92c065f7574a66cd0f18c779bfece0cf3ed91e795483b24277483f858e07e58"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Customer, garment and work inputs, service quote, receiving godown and optional original-photo action lead to a validated intake. The selected customer and quote persisted into the original custody record.",
+      "test": "Authenticated customer garment intake, service issue and physical handover"
     },
     {
       "module": "Sales",
       "family": "Customer-owned alterations and custody",
       "node": "2959:32824",
       "state": "06.02 · Customer garment custody",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32824.png",
       "referenceSha256": "b9e62a3362493af4ac72a6934e2a3e4c50784fbf55613694a29d8e17251dfb19",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32824",
       "actual": [
+        {
+          "file": "actual/2959-32824-service-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer garment intake, service issue and physical handover",
+          "route": "/sales/services",
+          "observation": "The ready order displays the received garment, dated intake, worker issue and return, service quote and service checkout. History links retain the worker receipt.",
+          "sha256": "c2c21721ac5483a87619e57b803e2c49395644f0b18229901dde63cf5680c59c"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The ready order displays the received garment, dated intake, worker issue and return, service quote and service checkout. History links retain the worker receipt.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32824-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12318,21 +12344,33 @@
           "sha256": "96260f2005f35c5a31fc62f46207e21e6de1c2c1476fbe16ab7a3b82bc0c48ca"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The ready order displays the received garment, dated intake, worker issue and return, service quote and service checkout. History links retain the worker receipt.",
+      "test": "Authenticated customer garment intake, service issue and physical handover"
     },
     {
       "module": "Sales",
       "family": "Customer-owned alterations and custody",
       "node": "2959:32888",
       "state": "06.03 · Service checkout",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32888.png",
       "referenceSha256": "bc1f384c50525a2f4050ec5ec7220b0ba237ea1c10f7b80fafc7af61f1014fbe",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32888",
       "actual": [
+        {
+          "file": "actual/2959-32888-service-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer garment intake, service issue and physical handover",
+          "route": "/sales",
+          "observation": "The service, tax breakdown, total, three payment controls and actual receipt appear in order. Canceling a cash edit retained the ₹1,200 UPI payment.",
+          "sha256": "e58647162555e49459ee2c72239aa380e70166dda940cb4dbdae8b1d60c47305"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The service, tax breakdown, total, three payment controls and actual receipt appear in order. Canceling a cash edit retained the ₹1,200 UPI payment.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32888-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12341,21 +12379,33 @@
           "sha256": "58ea8076de7c2d6d96c7c582fe49bf4fd7bcfe180fee1dddf59709a39556c9c3"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The service, tax breakdown, total, three payment controls and actual receipt appear in order. Canceling a cash edit retained the ₹1,200 UPI payment.",
+      "test": "Authenticated customer garment intake, service issue and physical handover"
     },
     {
       "module": "Sales",
       "family": "Customer-owned alterations and custody",
       "node": "2959:32943",
       "state": "06.04 · Review service invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32943.png",
       "referenceSha256": "7ddb6ba4b3839093535a7d869c796949e6426f56766079a7932e05b8a5011361",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32943",
       "actual": [
+        {
+          "file": "actual/2959-32943-service-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer garment intake, service issue and physical handover",
+          "route": "/sales",
+          "observation": "Full-screen review identifies the original service, invoice amount, actual UPI receipt and zero outstanding, with Finalize invoice and Back.",
+          "sha256": "010f7de09cdb7d312f233f759e1281b76b8a1747298c3974bd4556f46b2ffcf1"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Full-screen review identifies the original service, invoice amount, actual UPI receipt and zero outstanding, with Finalize invoice and Back.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32943-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12364,21 +12414,33 @@
           "sha256": "f4b1ebbb56261bc73de1b10c944aee3faa0e5715bc54cb61aa332ca2a2b76aa8"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Full-screen review identifies the original service, invoice amount, actual UPI receipt and zero outstanding, with Finalize invoice and Back.",
+      "test": "Authenticated customer garment intake, service issue and physical handover"
     },
     {
       "module": "Sales",
       "family": "Customer-owned alterations and custody",
       "node": "2959:32985",
       "state": "06.05 · Service invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32985.png",
       "referenceSha256": "97f9017560c488786ab061d3c4d0c6c93a290dfd98d2547af7c66b5e8e9114e2",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32985",
       "actual": [
+        {
+          "file": "actual/2959-32985-service-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer garment intake, service issue and physical handover",
+          "route": "/sales",
+          "observation": "The issued paper shows the original customer, order, service, UPI amount and zero outstanding. Share opens and Done reaches the original invoice actions.",
+          "sha256": "215a99b380590b18e8f4786d7c3a94dffc1b01f416fb9da75e1d1dcf472e46a1"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The issued paper shows the original customer, order, service, UPI amount and zero outstanding. Share opens and Done reaches the original invoice actions.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32985-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12387,21 +12449,33 @@
           "sha256": "16069e435cbf93dde9470c362ff2293c302f3fe1893541adc7398fcea42f6dfd"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The issued paper shows the original customer, order, service, UPI amount and zero outstanding. Share opens and Done reaches the original invoice actions.",
+      "test": "Authenticated customer garment intake, service issue and physical handover"
     },
     {
       "module": "Sales",
       "family": "Customer-owned alterations and custody",
       "node": "2959:33031",
       "state": "06.06 · Customer garment handover",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-33031.png",
       "referenceSha256": "2abcaab40cfe2503391c72a424c3f52df12d1148da6088f3f945ea7cf9f9c945",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-33031",
       "actual": [
+        {
+          "file": "actual/2959-33031-service-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer garment intake, service issue and physical handover",
+          "route": "/sales",
+          "observation": "The pending handover shows the original garment, customer recipient and paid invoice. Back left custody ready. Confirm recorded one physical handover without merchandise stock.",
+          "sha256": "6d0eac80d91fe6dda671b1acacc59e6ea939f89de4d38694512ea793bf92fe8a"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The pending handover shows the original garment, customer recipient and paid invoice. Back left custody ready. Confirm recorded one physical handover without merchandise stock.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-33031-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12410,10 +12484,8 @@
           "sha256": "3e3e1419ad9b77cbd606aa1e16320438c69ca41ff771a96c5c6cbd90ed2d054f"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The pending handover shows the original garment, customer recipient and paid invoice. Back left custody ready. Confirm recorded one physical handover without merchandise stock.",
+      "test": "Authenticated customer garment intake, service issue and physical handover"
     },
     {
       "module": "Sales",
@@ -12426,12 +12498,12 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-33067",
       "actual": [
         {
-          "file": "actual/2959-33067-v3-auth.png",
+          "file": "actual/2959-33067-service-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-invoice-payment-reviews",
+          "suite": "Authenticated customer garment intake, service issue and physical handover",
           "route": "/sales/services",
-          "observation": "Issued the original ₹1,200 UPI service invoice only after the garment returned from its worker. A separate handover closed custody. Opened the linked original invoice and the history containing its actual worker receipt; zero inventory units existed for the service.",
-          "sha256": "197171270aea3bac77c42de6e19c8831984f94653f1cf2d43ab81e5bde49c94d"
+          "observation": "The closed order retains the linked service invoice, handover date and customer, and the complete history links the original worker receipt.",
+          "sha256": "428021dce65fd4ecd206e8194944013957548476e59ee98d65e723aadc8a89f1"
         }
       ],
       "baselineEvidence": {
@@ -12441,9 +12513,21 @@
         "actual": []
       },
       "checkpointReview": "The app uses the actual handover date and original order and invoice numbers. The long saved order number wraps in the header. Row typography and alignment differ from the app preview in Figma.",
-      "visualReview": "Closed custody shows the completed garment record and its handover status.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The closed order retains the linked service invoice, handover date and customer, and the complete history links the original worker receipt.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2959-33067-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews",
+          "route": "/sales/services",
+          "observation": "Issued the original ₹1,200 UPI service invoice only after the garment returned from its worker. A separate handover closed custody. Opened the linked original invoice and the history containing its actual worker receipt; zero inventory units existed for the service.",
+          "sha256": "197171270aea3bac77c42de6e19c8831984f94653f1cf2d43ab81e5bde49c94d"
+        }
+      ],
+      "functionalReview": "The closed order retains the linked service invoice, handover date and customer, and the complete history links the original worker receipt.",
+      "test": "Authenticated customer garment intake, service issue and physical handover"
     },
     {
       "module": "More",
@@ -21362,17 +21446,21 @@
       "family": "Customer-owned alterations and custody",
       "implementation": [
         "components/threadflo/sales/CustomerCustody.tsx",
-        "components/threadflo/sales/CustomerGarmentHandover.tsx"
+        "components/threadflo/sales/CustomerGarmentHandover.tsx",
+        "components/threadflo/sales/ServiceInvoiceCheckout.tsx",
+        "components/threadflo/sales/InvoiceReview.tsx",
+        "components/threadflo/sales/ServiceInvoiceRecord.tsx"
       ],
       "representatives": [
         "2959:32769",
         "2959:32943",
         "2959:33067"
       ],
-      "review": "Closed custody shows the completed garment record and its handover status.",
-      "remaining": "The service-invoice review capture shows an inline surface instead of the full-screen task.",
+      "review": "All seven states were compared with the authenticated app. A single local garment was received, issued to a worker, returned, billed, and separately handed over.",
+      "remaining": "Native share destinations and physical handling are external checks. The application custody record, original worker receipt, invoice and closing event were verified.",
       "tests": [
-        "Customer-owned garment, issued service and closed custody"
+        "Customer-owned garment, issued service and closed custody",
+        "Authenticated customer garment intake, service issue and physical handover"
       ]
     },
     {

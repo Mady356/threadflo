@@ -182,6 +182,11 @@ async function main() {
       });
       captures.push({ node, file, route: new URL(page.url()).pathname });
     }
+    if (process.argv.includes("--custody-only")) {
+      await require("./v3-garment-custody.cjs").verify({page, base, context, db, branch, group, location, doc, capture});
+      await fs.writeFile(output + "/captures.json", JSON.stringify(captures,null,2));
+      return;
+    }
     const button = (scope, name) =>
       scope.getByRole("button", { name, exact: true });
     const retailCustomer = randomUUID();
