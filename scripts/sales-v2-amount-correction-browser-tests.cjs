@@ -455,6 +455,11 @@ function makeRecord(wholesale = false) {
       return route.fulfill({ json: { ok: true } });
     });
     const shot = async (code, suffix = "390") => {
+      if (["A03", "A31"].includes(code)) {
+        const picker = page.getByRole("dialog", {name:"Settle correction",exact:true});
+        await expect(picker.getByRole("button",{name:"Use settlement",exact:true})).toBeInViewport();
+        await expect(picker.getByRole("button",{pressed:true})).toHaveCount(1);
+      }
       await page.evaluate(() => document.fonts.ready);
       // Approved exports depict static controls; retain focus-ring behaviour in
       // interaction tests, but remove the fill helper's artificial focus here.
@@ -531,6 +536,7 @@ function makeRecord(wholesale = false) {
         .getByRole("dialog")
         .getByRole("button", { name: new RegExp("^" + value) })
         .click();
+      await page.getByRole("button", {name:"Use settlement", exact:true}).click();
     };
     const review = async () => {
       await page
@@ -543,11 +549,25 @@ function makeRecord(wholesale = false) {
       await expect(dialog).toBeVisible();
       return dialog;
     };
+    async function captureEligibleReview(code) {
+      const dialog = page.getByRole("dialog", {name:"Review correction",exact:true});
+      const eligibility = dialog.getByText("Credit-note eligibility review", {exact:true});
+      await eligibility.click();
+      const check = dialog.getByRole("checkbox").first();
+      await check.check();
+      await eligibility.click();
+      await expect(dialog.getByRole("button", {name:"Confirm correction",exact:true})).toBeEnabled();
+      await shot(code + "-eligible");
+      await eligibility.click();
+      await check.uncheck();
+      await eligibility.click();
+    }
     const cancel = async () => {
-      await page
-        .getByRole("dialog")
-        .getByRole("button", { name: "Close", exact: true })
-        .click();
+      const review = page.getByRole("dialog", { name: "Review correction", exact: true });
+      if (await review.isVisible()) await review.locator("footer").getByRole("button", { name: "Back", exact: true }).click();
+      else if (await page.getByRole("dialog", {name:"Settle correction", exact:true}).isVisible())
+        await page.getByRole("button", {name:"Cancel", exact:true}).click();
+      else await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
     };
     const confirm = async () => {
       const dialog = page.getByRole("dialog", {
@@ -590,7 +610,7 @@ function makeRecord(wholesale = false) {
           .getBoundingClientRect()
           .toJSON(),
         price: root
-          .querySelector(".tf-amount-price>div")
+          .querySelector(".correction-currency")
           .getBoundingClientRect()
           .toJSON(),
         font: getComputedStyle(root).fontFamily,
@@ -609,7 +629,7 @@ function makeRecord(wholesale = false) {
       await page
         .getByRole("dialog")
         .evaluate((el) => el.getBoundingClientRect().height),
-      397,
+      await page.evaluate(() => innerHeight),
     );
     await cancel();
     await settle("Store credit");
@@ -624,6 +644,7 @@ function makeRecord(wholesale = false) {
     await cancel();
     await review();
     await shot("A08");
+    await captureEligibleReview("A08");
     await expect(
       page.getByRole("button", { name: "Confirm correction", exact: true }),
     ).toBeDisabled();
@@ -631,11 +652,12 @@ function makeRecord(wholesale = false) {
     await settle("Refund later");
     await review();
     await shot("A07");
+    await captureEligibleReview("A07");
     assert.equal(
       await page
         .getByRole("dialog")
         .evaluate((el) => el.getBoundingClientRect().height),
-      434,
+      await page.evaluate(() => innerHeight),
     );
     await cancel();
     await page
@@ -648,6 +670,7 @@ function makeRecord(wholesale = false) {
       .getByRole("dialog")
       .getByRole("button", { name: /^Refund now/ })
       .click();
+    await page.getByRole("button", {name:"Use settlement", exact:true}).click();
     await shot("A05");
     assert.equal(
       await page
@@ -788,6 +811,7 @@ function makeRecord(wholesale = false) {
     await shot("A14");
     await review();
     await shot("A15");
+    await captureEligibleReview("A15");
     await confirm();
     await expect(page.locator(".sales-v2-wholesale-record")).toContainText(
       "₹19,900",

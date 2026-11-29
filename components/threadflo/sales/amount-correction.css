@@ -583,3 +583,19 @@
 .tf-amount-source-links-compact {
   margin-top: 12px;
 }
+
+.tf-app .tf-amount-correction:has(.tf-amount-fields) { background: var(--tf-card); }
+.tf-app .tf-amount-fields { display: grid; align-content: start; gap: 8px; }
+.tf-app .tf-amount-fields .tf-amount-original { min-height: 61px; margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--tf-border); border-radius: 0; display:flex; flex-direction:row; align-items:center; gap:12px; }
+.tf-amount-original .tf-directory-value { margin-inline-start:auto; font: var(--tf-type-action); }
+.tf-app .tf-amount-fields .tf-editable-field { margin: 0; }
+.tf-app .tf-amount-fields :is(.tf-amount-settlement,.tf-amount-delta) { margin: 0; min-height: 50px; padding: 10px 0; }
+.tf-app .tf-amount-fields .checkout-note { margin: 0; color: var(--tf-muted); font: var(--tf-type-support); }
+.tf-app .tf-amount-correction:has(.tf-amount-fields) .sales-v2-correction-footer { justify-content: flex-end; padding-bottom: max(12px, env(safe-area-inset-bottom)); border: 0; }
+
+.correction-currency { display: flex; align-items: center; gap: 4px; }
+.correction-currency input { min-width: 0; flex: 1; }
+
+.tf-app .tf-amount-fields > button.tf-directory-row { display: flex; width: 100%; align-items: center; gap: 12px; padding: 8px 0; min-height: 61px; border: 0; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); text-align: left; }
+.tf-amount-fields > button.tf-directory-row .tf-directory-identity { flex: 1; }
+.tf-app .tf-amount-fields :is(.tf-amount-delta,.tf-amount-settlement) strong { font: var(--tf-type-action); }

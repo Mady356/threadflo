@@ -2188,5 +2188,12 @@
     "scope": "Authenticated isolated Supabase and fixture-based route regressions",
     "detail": "The authenticated Make workflow restored the draft with its saved photo, verified both fulfilment selectors, created one linked planned piece and made no stock movement. The full operational order fixture also verified four media types, failed attachment recovery, revision flagging and named-customer guards.",
     "latestVerification": "2026-11-29 v3-order-source-states Make and sales-v2-order-browser-tests.cjs, exit 0."
+  },
+  {
+    "suite": "Invoice amount correction editors, settlement and eligible review",
+    "result": "PASS",
+    "scope": "Local browser fixture plus independent live browser/API/PostgreSQL test",
+    "detail": "All 34 fixture states and recovery, denial, audit eligibility and short viewport paths passed. Live kept-unit correction reduced two retained pieces from ₹2,100 to ₹2,000, recovered one adjustment after a dropped reply, and returned two fully credited goods with no new payable or payment.",
+    "latestVerification": "2026-11-29 sales-v2-amount-correction-browser-tests and sales-v2-kept-correction-live-browser-tests, exit 0."
   }
 ]

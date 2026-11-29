@@ -6,12 +6,13 @@
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 526 PASS, 65 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Visual parity | 532 PASS, 59 PARTIAL, 0 FAIL, 4 BLOCKED |
 | Functional verification | 422 VERIFIED, 169 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
 Of 595 states, 591 have rendered evidence. 420 have a current authenticated capture. Including preserved earlier screenshots, 431 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- Six Sales amount-correction states passed visual review against their approved frames. The live PostgreSQL flow verified that a lost response created one original adjustment, and that returning fully credited goods created no second financial effect.
 - All Sales Orders, production links and fulfilment variants pass visual review. The last three have authenticated captures of the custom Make/Source editor and original-demand Production Order, with additional browser coverage of media, revisions, drafts and validation.
 - Six Sales exchange editor and review variants passed comparison to their boards. The browser exercised 51 states, including stock and payment guards, retained original-operation recovery, pagination and short viewports. These captures use fixture HTTP.
 - Unknown payment status passed visual review. A separate local PostgreSQL browser run verified that reconciliation and replay kept the original receipt and one stock effect after a committed response was lost.

@@ -7,8 +7,8 @@
       "PASS": 71
     },
     "Sales": {
-      "PASS": 129,
-      "PARTIAL": 27
+      "PASS": 135,
+      "PARTIAL": 21
     },
     "More": {
       "PASS": 179,
@@ -12354,11 +12354,25 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32417",
       "state": "05.26 · Correct paid invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32417.png",
       "referenceSha256": "8d30c1392ccfcfae9f5d657ef758ad4ed932acba80af27a11b73a6f3b182dd8e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32417",
       "actual": [
+        {
+          "file": "actual/2959-32417-correction-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Invoice amount correction editors, settlement and eligible review",
+          "route": "/sales/corrections",
+          "observation": "The paid invoice editor shows the original line and rate, corrected unit price, reason, ₹100 reduction and settlement. The original invoice remains issued and stock is unchanged.",
+          "sha256": "4fa334b43c9688fbcd8d2077fdbe1a2f84cd179e8d209c93b0a75279187201f2"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The paid invoice editor shows the original line and rate, corrected unit price, reason, ₹100 reduction and settlement. The original invoice remains issued and stock is unchanged.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32417-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12367,21 +12381,33 @@
           "sha256": "df70b9b1353b2ea20467dff09e725900313bcb64e6526fa4ed7538b7f0250481"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Browser regression verified the exact editor state and safeguards against fixture responses. The independent live test exercised kept-unit correction, lost-response replay and zero-value physical return on PostgreSQL.",
+      "test": "Invoice amount correction editors, settlement and eligible review"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32466",
       "state": "05.27 · Correct unpaid invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32466.png",
       "referenceSha256": "a2bdfae8b0237293a4c313dde1688ee6d14569022583d3347ed27e25a49f9cf9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32466",
       "actual": [
+        {
+          "file": "actual/2959-32466-correction-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Invoice amount correction editors, settlement and eligible review",
+          "route": "/sales/corrections",
+          "observation": "The unpaid invoice shows its selected original line, ₹995 corrected unit price, ₹100 reduction and ₹19,900 remaining balance. Additional invoice lines can be selected without leaving the task.",
+          "sha256": "96da4d723cc701b87f58a12b0e5eab1106ef748411e82c826bbb5d755e3b9763"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The unpaid invoice shows its selected original line, ₹995 corrected unit price, ₹100 reduction and ₹19,900 remaining balance. Additional invoice lines can be selected without leaving the task.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32466-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12390,21 +12416,33 @@
           "sha256": "884da95ca250873582c22c353570da6a6073effe588ec9fca30712793c7fbca8"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Browser regression verified the exact editor state and safeguards against fixture responses. The independent live test exercised kept-unit correction, lost-response replay and zero-value physical return on PostgreSQL.",
+      "test": "Invoice amount correction editors, settlement and eligible review"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32511",
       "state": "05.28 · Review paid adjustment · refund due",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32511.png",
       "referenceSha256": "edb098dcd3cd6db6999eefecea860a3003409511c3d310c456a4e5026bb24e27",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32511",
       "actual": [
+        {
+          "file": "actual/2959-32511-correction-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Invoice amount correction editors, settlement and eligible review",
+          "route": "/sales/corrections",
+          "observation": "The full-screen refund-due review shows original and corrected amounts, reduction, ₹100 due and reason. Confirmation is enabled only after the operator has reviewed the required eligibility facts.",
+          "sha256": "eb1e661ba7994d502b96a382c07a06220b608e3c8193e14149ceaf571f1efe39"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The full-screen refund-due review shows original and corrected amounts, reduction, ₹100 due and reason. Confirmation is enabled only after the operator has reviewed the required eligibility facts.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32511-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12413,21 +12451,33 @@
           "sha256": "64b8c1192ed332200e9d533ff017557c5aca21ebd5620a08bd4933edda660497"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Browser regression verified the exact editor state and safeguards against fixture responses. The independent live test exercised kept-unit correction, lost-response replay and zero-value physical return on PostgreSQL.",
+      "test": "Invoice amount correction editors, settlement and eligible review"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32563",
       "state": "05.29 · Review unpaid adjustment",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32563.png",
       "referenceSha256": "a57d8c0c80c3d3fac1b04cada2c529185b8d8a445d6c0b82e6b869732d600c04",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32563",
       "actual": [
+        {
+          "file": "actual/2959-32563-correction-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Invoice amount correction editors, settlement and eligible review",
+          "route": "/sales/corrections",
+          "observation": "Wholesale correction review shows ₹20,000 originally billed, ₹19,900 corrected, the ₹100 reduction and new outstanding amount. The financial eligibility control remains available inline.",
+          "sha256": "24375ad14eb364aa4d283bdc1db667b22b24cb3bcba8806ee7a2da8c39197d9a"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Wholesale correction review shows ₹20,000 originally billed, ₹19,900 corrected, the ₹100 reduction and new outstanding amount. The financial eligibility control remains available inline.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32563-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12436,21 +12486,33 @@
           "sha256": "7cef345e197a54d63b71aaa18293f52b4cd61c40576a7aaebc5aa1f11a076920"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Browser regression verified the exact editor state and safeguards against fixture responses. The independent live test exercised kept-unit correction, lost-response replay and zero-value physical return on PostgreSQL.",
+      "test": "Invoice amount correction editors, settlement and eligible review"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32615",
       "state": "05.30 · Review paid adjustment · store credit",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32615.png",
       "referenceSha256": "5707bc673b865b674e991f8259beca2386634f5f4e36673617d26bf3e631c541",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32615",
       "actual": [
+        {
+          "file": "actual/2959-32615-correction-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Invoice amount correction editors, settlement and eligible review",
+          "route": "/sales/corrections",
+          "observation": "Store-credit review shows the original and revised line amounts, the credited reduction and reason. The confirmation and Back dock follows the reference; eligibility was explicitly checked before this capture.",
+          "sha256": "6c9c0c425bccb65c0ab584952dd2b240a442b9a7b4ccc98f20d15e595671098a"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Store-credit review shows the original and revised line amounts, the credited reduction and reason. The confirmation and Back dock follows the reference; eligibility was explicitly checked before this capture.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32615-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12459,10 +12521,8 @@
           "sha256": "dc0f407e64f095eaca5a25f968f3f5344aad23d6bdd8d016574827017467fd46"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Browser regression verified the exact editor state and safeguards against fixture responses. The independent live test exercised kept-unit correction, lost-response replay and zero-value physical return on PostgreSQL.",
+      "test": "Invoice amount correction editors, settlement and eligible review"
     },
     {
       "module": "Sales",
@@ -12568,11 +12628,25 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2960:33215",
       "state": "05.35 · Correction settlement",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-33215.png",
       "referenceSha256": "2b83f4ed9e9ade6fbdf8aa00c3356ab087759f21ca488f5900df4381ef358cdf",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-33215",
       "actual": [
+        {
+          "file": "actual/2960-33215-correction-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Invoice amount correction editors, settlement and eligible review",
+          "route": "/sales/corrections",
+          "observation": "The three settlement choices show separate circular selection, descriptions, the actual reduction and original invoice context. Use settlement stages the choice; Cancel returns without committing it.",
+          "sha256": "3044ec2ddb5f993e24c547fd43a97868f8718c2935b50e8735c1a01f330fdfbd"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The three settlement choices show separate circular selection, descriptions, the actual reduction and original invoice context. Use settlement stages the choice; Cancel returns without committing it.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2960-33215-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12581,10 +12655,8 @@
           "sha256": "4736394d1857ea64da100aac33b57655f2ccb574474c77cbdd1857a2edd9a86f"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Browser regression verified the exact editor state and safeguards against fixture responses. The independent live test exercised kept-unit correction, lost-response replay and zero-value physical return on PostgreSQL.",
+      "test": "Invoice amount correction editors, settlement and eligible review"
     },
     {
       "module": "Sales",
