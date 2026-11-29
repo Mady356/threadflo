@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import {
   refundMethods,
@@ -11,7 +11,13 @@ import {
   type RefundState,
 } from "@/lib/threadflo/sales-refunds";
 import { ProductionFlow } from "../production/ProductionFlow";
-import { Button, money } from "../ui";
+import { FullScreenTask } from "../FullScreenTask";
+import { salesAccountReturn } from "@/lib/threadflo/sales-account-navigation";
+import {
+  validSalesReturnDocument,
+  type SalesReturnDocument,
+} from "@/lib/threadflo/sales-return-documents";
+import { Button, EditableField, RecordIdentity, Sheet, money } from "../ui";
 import { CustomerIdentity } from "../CustomerEditor";
 import "./refunds.css";
 
@@ -31,6 +37,7 @@ export function RefundDetails() {
       visit={visit}
       back={back}
       selected={params.get("payable") || ""}
+      fromRecord={params.get("record") === "1"}
     />
   );
 }
@@ -38,14 +45,23 @@ function ScopedRefundDetails({
   visit,
   back,
   selected,
+  fromRecord,
 }: {
+  fromRecord: boolean;
   visit: string;
   back: string;
   selected: string;
 }) {
+  const router = useRouter();
   const auth = useAuth(),
     [state, setState] = useState<RefundState | null>(null),
-    [context, setContext] = useState({ reference: "", customer: "" }),
+    [context, setContext] = useState({
+      reference: "",
+      customer: "",
+      returnRef: "",
+      stockNote: "",
+      accountReturn: "",
+    }),
     [offset, setOffset] = useState(0),
     [attempt, setAttempt] = useState(0),
     [error, setError] = useState(""),
@@ -95,7 +111,33 @@ function ScopedRefundDetails({
               }
             : body,
         );
+        const document =
+          Array.isArray(source.returnDocuments) &&
+          source.returnDocuments.find(
+            (d: { event_id: string }) =>
+              d.event_id === selected && validSalesReturnDocument(d, visit),
+          );
         setContext({
+          returnRef: document?.reference || "",
+          stockNote:
+            document &&
+            document.snapshot.lines.every(
+              (l: SalesReturnDocument["snapshot"]["lines"][number]) =>
+                l.disposition === "Back to sale",
+            )
+              ? "The original return already restocked " +
+                (document.snapshot.lines.length === 1 &&
+                document.snapshot.lines[0].quantity === 1
+                  ? "the piece."
+                  : "the pieces.")
+              : "The original return retains its recorded stock disposition.",
+          accountReturn:
+            salesAccountReturn(
+              back,
+              String(source.customer_id || ""),
+              String(source.document.document.h.company_entity_id),
+              visit,
+            ) || "",
           reference:
             source.invoice_number ||
             source.document.document.h.issued_invoice_number ||
@@ -111,11 +153,57 @@ function ScopedRefundDetails({
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [auth.user, visit, offset, attempt]);
+  }, [auth.user, visit, offset, attempt, selected, back]);
   const canPay = ["owner", "admin", "manager"].includes(auth.user?.role || ""),
-    currentPayable =
-      state?.payables.find((p) => p.id === selected && p.remaining > 0) ||
-      state?.payables.find((p) => p.remaining > 0);
+    currentPayable = selected
+      ? state?.payables.find((p) => p.id === selected && p.remaining > 0)
+      : state?.payables.find((p) => p.remaining > 0);
+  if (
+    fromRecord &&
+    context.accountReturn &&
+    context.returnRef &&
+    !error &&
+    canPay &&
+    currentPayable
+  ) {
+    return (
+      <RecordRefund
+        key={currentPayable.id + ":" + attempt}
+        payable={currentPayable}
+        customer={context.customer}
+        reference={context.reference}
+        returnReference={context.returnRef}
+        stockNote={context.stockNote}
+        onClose={() =>
+          router.replace(
+            "/sales?" +
+              new URLSearchParams({
+                visit,
+                accountReturn: context.accountReturn,
+              }),
+          )
+        }
+        onSaved={(operation) => {
+          if (operation)
+            router.replace(
+              "/sales/return-documents/" +
+                visit +
+                "/" +
+                selected +
+                "?" +
+                new URLSearchParams({
+                  refund: operation,
+                  accountReturn: context.accountReturn,
+                }),
+            );
+          else {
+            setOffset(0);
+            setAttempt((n) => n + 1);
+          }
+        }}
+      />
+    );
+  }
   return (
     <section className="wf-refund-screen" data-figma-node="2188:29889">
       <header className="wf-refund-header">
@@ -302,6 +390,8 @@ function RecordRefund({
   payable,
   customer,
   reference,
+  returnReference,
+  stockNote,
   onClose,
   onSaved,
 }: {
@@ -309,7 +399,9 @@ function RecordRefund({
   customer: string;
   reference: string;
   onClose: () => void;
-  onSaved: () => void;
+  returnReference?: string;
+  stockNote?: string;
+  onSaved: (operation?: string) => void;
 }) {
   const auth = useAuth(),
     key = `threadflo:refund-payment:v1:${auth.user?.businessId}:${auth.user?.id}:${payable.visit_id}:${payable.id}`;
@@ -327,6 +419,10 @@ function RecordRefund({
     [rejected, setRejected] = useState(false),
     [restored, setRestored] = useState(false),
     [expanded, setExpanded] = useState(false);
+  const [review, setReview] = useState(false),
+    [advanced, setAdvanced] = useState(false),
+    [editingAmount, setEditingAmount] = useState(false),
+    [methodOpen, setMethodOpen] = useState(false);
   const intent = useRef<RefundIntent | null>(null),
     sending = useRef(false);
   useEffect(() => {
@@ -416,9 +512,10 @@ function RecordRefund({
         body.receiptIds.length !== intent.current.payments.length
       )
         throw Error("Refund acknowledgement could not be verified.");
+      const operation = intent.current.operation;
       localStorage.removeItem(key);
       intent.current = null;
-      onSaved();
+      onSaved(operation);
     } catch (reason) {
       setError(
         (reason instanceof Error
@@ -432,6 +529,110 @@ function RecordRefund({
       sending.current = false;
       setBusy(false);
     }
+  }
+  if (
+    returnReference &&
+    !advanced &&
+    !error &&
+    (!retained || busy) &&
+    rows.length === 1
+  ) {
+    const row = rows[0];
+    const valueRow = (label: string, value: string) => (
+      <div className="tf-review-value">
+        <span>{label}</span>
+        <span>{value}</span>
+      </div>
+    );
+    const back = () => (review ? setReview(false) : onClose());
+    return (
+      <FullScreenTask
+        title={review ? "Review refund" : "Record refund"}
+        context={returnReference + " · " + customer}
+        className="checkout-native-task more-account-task"
+        node={review ? "2967:39557" : "2967:39517"}
+        onBack={back}
+        locked={busy}
+        footer={
+          <>
+            <Button
+              variant="primary"
+              disabled={!restored || busy || invalid}
+              onClick={() => (review ? void save() : setReview(true))}
+            >
+              {review ? "Confirm refund" : "Review refund"}
+            </Button>
+            <Button onClick={back} disabled={busy}>
+              {review ? "Back" : "Cancel"}
+            </Button>
+          </>
+        }
+      >
+        {review ? (
+          <>
+            {valueRow("Refund paid", money(total))}
+            {valueRow("Method", row.method)}
+            {valueRow(
+              "Refund due after",
+              money(Math.round((payable.remaining - total) * 100) / 100),
+            )}
+            <p className="checkout-note">
+              No further stock movement is recorded.
+            </p>
+          </>
+        ) : (
+          <>
+            {valueRow("Refund due", money(payable.remaining))}
+            <EditableField label="Amount paid">
+              <input
+                inputMode="decimal"
+                value={
+                  editingAmount || !/^\d+(\.\d{1,2})?$/.test(row.amount)
+                    ? row.amount
+                    : money(Number(row.amount))
+                }
+                onFocus={() => setEditingAmount(true)}
+                onBlur={() => setEditingAmount(false)}
+                onChange={(e) => setRows([{ ...row, amount: e.target.value }])}
+              />
+            </EditableField>
+            <button
+              className="tf-directory-row"
+              type="button"
+              onClick={() => setMethodOpen(true)}
+            >
+              <RecordIdentity name="Method" detail={row.method} />
+              <span aria-hidden="true">›</span>
+            </button>
+            {methodOpen && (
+              <Sheet title="Refund method" onClose={() => setMethodOpen(false)}>
+                {refundMethods.map((method) => (
+                  <Button
+                    key={method}
+                    onClick={() => {
+                      setRows([{ ...row, method }]);
+                      setMethodOpen(false);
+                    }}
+                  >
+                    {method}
+                  </Button>
+                ))}
+              </Sheet>
+            )}
+            {valueRow("Recipient", customer)}
+            <p className="checkout-note">
+              Record only after sending payment. {stockNote}
+            </p>
+            <details className="sold-piece-search">
+              <summary>Other payment details</summary>
+              <Button onClick={() => setAdvanced(true)}>
+                Split payment, reference or date
+              </Button>
+            </details>
+          </>
+        )}
+      </FullScreenTask>
+    );
   }
   return (
     <ProductionFlow label="Record refund" onClose={onClose} locked={busy}>

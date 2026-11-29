@@ -4,7 +4,12 @@ import { requireVisit, UUID } from "./sales-workspace";
 import { salesReturnDocuments } from "./sales-return-documents";
 import { salesDatabase } from "./sales-database";
 import { validCorrectionRefundState } from "../threadflo/sales-correction-display";
-import type { RefundPayable, RefundPayment } from "../threadflo/sales-refunds";
+import {
+  refundMethods,
+  type RefundPayable,
+  type RefundPayment,
+  type RefundMethod,
+} from "../threadflo/sales-refunds";
 import type { SalesVisit } from "../threadflo/sales-visit";
 import {
   validSalesReturnDocument,
@@ -65,7 +70,10 @@ export async function readSalesReturnRecord(
   actor: OperationalActor,
   id: string,
   event: string,
+  refundOperation: string | null = null,
 ) {
+  if (refundOperation !== null && !UUID.test(refundOperation))
+    throw new AuthError("Invalid refund receipt.", 400);
   if (!UUID.test(event)) throw new AuthError("Invalid return identity.", 400);
   const visit = await requireVisit(actor, id);
   if (!visit.sale_id || visit.status !== "confirmed")
@@ -79,6 +87,93 @@ export async function readSalesReturnRecord(
     throw new AuthError("Could not verify the saved return.", 503);
   const { snapshot } = document;
   const original = (visit.document as SalesVisit).document;
+  if (refundOperation !== null) {
+    const db = salesDatabase();
+    const [documentRead, operationRead] = await Promise.all([
+      db
+        .from("sales_refund_documents")
+        .select("reference,amount,snapshot")
+        .eq("business_id", actor.businessId)
+        .eq("company_entity_id", visit.company_entity_id)
+        .eq("visit_id", id)
+        .eq("payable_id", event)
+        .eq("operation_id", refundOperation)
+        .maybeSingle(),
+      db
+        .from("sales_refund_payment_operations")
+        .select("result_snapshot")
+        .eq("business_id", actor.businessId)
+        .eq("payable_id", event)
+        .eq("id", refundOperation)
+        .maybeSingle(),
+    ]);
+    if (documentRead.error || operationRead.error)
+      throw new AuthError("Original refund receipt unavailable.", 503);
+    if (!documentRead.data)
+      throw new AuthError("Refund receipt not found on this return.", 404);
+    const saved = documentRead.data,
+      result = operationRead.data?.result_snapshot;
+    const methods = saved.snapshot?.methods as
+      | {
+          receiptId: string;
+          method: RefundMethod;
+          amount: number;
+          reference: string;
+        }[]
+      | undefined;
+    const verified =
+      typeof saved.reference === "string" &&
+      saved.reference &&
+      saved.snapshot?.verification === "staff_recorded" &&
+      Array.isArray(methods) &&
+      methods.length > 0 &&
+      Array.isArray(result?.receiptIds) &&
+      result.receiptIds.length === methods.length &&
+      new Set(methods.map((m) => m.receiptId)).size === methods.length &&
+      methods.every(
+        (m) =>
+          UUID.test(m.receiptId) &&
+          result.receiptIds.includes(m.receiptId) &&
+          refundMethods.includes(m.method) &&
+          Number.isFinite(m.amount) &&
+          m.amount > 0,
+      ) &&
+      methods.reduce((sum, m) => sum + Math.round(m.amount * 100), 0) ===
+        Math.round(Number(saved.amount) * 100) &&
+      result.payable?.id === event &&
+      result.payable.visit_id === id &&
+      Number.isFinite(result.payable.remaining) &&
+      result.payable.remaining >= 0;
+    if (!verified || !methods)
+      throw new AuthError("Could not verify the original refund receipt.", 503);
+    const rows: SalesReturnRecord["rows"] = [
+      ["Customer", snapshot.customer || "Walk-in"],
+      ["Original return", document.reference],
+      ["Original invoice", snapshot.invoice || "Number unavailable"],
+      ...methods.map((m): [string, string] => [
+        "Refund paid · " + m.method,
+        money(m.amount),
+      ]),
+      ["Remaining refund due", money(result.payable.remaining)],
+    ];
+    return {
+      sale: visit.sale_id as string,
+      record: {
+        reference: saved.reference,
+        context: [document.reference, snapshot.invoice]
+          .filter(Boolean)
+          .join(" · "),
+        issuer: String(original.h.seller_name || "Business name unavailable"),
+        rows,
+        notes: [
+          ...methods
+            .filter((m) => m.reference)
+            .map((m) => "Reference " + m.reference),
+          "Linked payout. Original return and stock records remain unchanged.",
+        ],
+      } satisfies SalesReturnRecord,
+    };
+  }
   const rows: SalesReturnRecord["rows"] = [
     ["Original invoice", snapshot.invoice || "Number unavailable"],
     ["Customer", snapshot.customer || "Walk-in"],

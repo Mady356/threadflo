@@ -104,6 +104,7 @@ export function validSalesReturnDocument(
 }
 
 export type SalesReturnRecord = {
+  context?: string;
   reference: string;
   issuer: string;
   rows: [string, string][];

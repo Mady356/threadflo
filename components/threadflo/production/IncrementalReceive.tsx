@@ -784,14 +784,14 @@ export function IncrementalReceive({
   return (
     <ProductionTask
       title={title}
-      context={pieceEditor && view === "edit" ? issue.reference + " · Change declined" : context}
+      context={pieceEditor ? issue.reference + " · Change declined" : context}
       onBack={() =>
         view === "review" && !pending
           ? (setPrepared(null), setView("edit"))
           : leave()
       }
       locked={busy || (Boolean(pending) && !result)}
-      className="production-receive-v3"
+      className={view === "review" ? "production-receive-v3 production-receive-review" : "production-receive-v3"}
       footer={
         <>
           {footer}
@@ -1143,7 +1143,7 @@ export function IncrementalReceive({
                       .map((a, i) =>
                         reviewRow(
                           input.id + i,
-                          input.name + (count > 1 ? " returned" : ""),
+                          (pieceEditor ? selectedPieces.find(p => p.input.id === input.id)?.piece.barcode || input.name : input.name) + (count > 1 ? " returned" : ""),
                           `${a.quantity} ${input.unit} · ${place(a.location)}`,
                         ),
                       ),

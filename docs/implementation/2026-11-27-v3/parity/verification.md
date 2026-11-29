@@ -268,3 +268,17 @@ Inspected nine native frames against signed-in application captures. The ₹2,60
 ### Shared checkout review spacing
 
 Production task styling had introduced a 16 px top margin and 12 px bottom margin at each checkout heading. Native headings have no external margin. After correction the signed-in browser placed Items, Totals and Payment at y=93, 251 and 409. Reviewed all five checkout captures, including the masked new customer form. The registry has 553 PARTIAL states, 42 BLOCKED states and 680 rendered images.
+
+### Refund receipts from the original More return
+
+The signed-in browser reviewed and recorded one payment against the selected original return. The three captures include the amount and method, final review and issued receipt. The API returned an actual PDF. Reopening the first of two payments preserved its original remaining balance. The later receipt showed zero. A request for the same payment against a different return did not expose a receipt.
+
+### Authenticated Production material reviews
+
+One-plan and two-plan jobs were opened from the operational job route. Each capture comes from its original issued material. The signed-in partial example does not establish the separate serialized declined-worker scenario.
+
+The second job retained both plan identities and opened the material-only review without creating finished goods.
+
+### Material-only receive review
+
+Compared all six review captures with their native frames after the shared action-bar change. The material-only review 2940:23904 matches the native material quantities, row labels, divider placement, caption and footer. The title and section heading bounding boxes also matched after excluding the preview device chrome. Separately confirmed the same review on a signed-in mixed-unit job. Other reviews retain the recorded item names and the expandable output barcode controls.

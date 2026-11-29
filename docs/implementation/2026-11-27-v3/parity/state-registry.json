@@ -5,15 +5,16 @@
       "BLOCKED": 8
     },
     "Production": {
-      "PARTIAL": 71
+      "PARTIAL": 70,
+      "PASS": 1
     },
     "Sales": {
       "PARTIAL": 141,
       "BLOCKED": 15
     },
     "More": {
-      "PARTIAL": 184,
-      "BLOCKED": 19
+      "PARTIAL": 187,
+      "BLOCKED": 16
     },
     "Bridge": {
       "PARTIAL": 52
@@ -3374,10 +3375,10 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Complete review shows 10 finished pieces in two output rows and 6 and 4 used source pieces. Confirm records one receipt.",
-          "sha256": "885a8e89e5a00c7661ec335c20838cd21bed9949431825243ea3b9914485cb04"
+          "sha256": "f9e32bf3217f5fc41b7333442c51e98408317e4d5f2b4eb3346e7ea78260a5ca"
         }
       ],
-      "discrepancy": "The expandable exact output barcodes control and operational names differ from the representative frame.",
+      "discrepancy": "Finished output still uses the issued material names in this fixture. The expandable barcode details follow the two material rows.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -3409,7 +3410,7 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Partial review shows five finished pieces and five source pieces remaining, grouped by their original items.",
-          "sha256": "d2f1d9bc907b7dc690f7c2790e896a9fddcebb893d4f37a7356278701c32a86d"
+          "sha256": "5a09cd61d459e8c4126cbf1c95b636099171bc4bfce654fb37a96d8584a61303"
         }
       ],
       "discrepancy": "The working barcode disclosure adds a row below the materials. The reference shows the shorter summary.",
@@ -3434,7 +3435,7 @@
       "family": "Job Receive · full, partial, material-only and multiple issues",
       "node": "2940:23904",
       "state": "17 · Review material-only return",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-23904.png",
       "referenceSha256": "d35bdc3f76f7c35790b6b668511de347bcba123b143d834623e952511bfee4b4",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23904",
@@ -3445,18 +3446,18 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Two original materials returned to Main Godown. Review shows 0 used and 0 still with worker and confirmation creates no finished output.",
-          "sha256": "b923a83cb0d2f8ba61e8982725a8bb0f4b576d9fcce18830fbafc75bf099de6a"
+          "sha256": "b3630f4cce6d4239776b342404cfa5a5345cfd3ce060ec1ac31d7ec1df803645"
         },
         {
           "file": "actual/2940-23904-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-job-issue",
+          "suite": "integration/v3-job-issue",
           "route": "/production",
-          "observation": "Confirmed a material-only return and verified PostgreSQL stock. The local fixture includes both pieces and metres.",
-          "sha256": "92bfea8dcdd1bed6e9cc40498c14fd4d96d5e9f003e57d3d4d770342234647d8"
+          "observation": "Opened the genuine material-only receive review for the two-plan job. The commit used the reviewed source and retained each issue independently.",
+          "sha256": "5a74394f4930699808c70cf9e697597e4e4fb804497d57a8b385e080d1f9eaeb"
         }
       ],
-      "discrepancy": "Rows, amounts and actions follow the material-only frame. The review still needs an independent spacing and font comparison at native size.",
+      "discrepancy": "The material-only fixture matches the approved two item rows, quantities and destination, reconciliation, caption, header and footer. The signed-in two-plan job confirms the same screen with its own material names, quantities and units. Figma’s preview-only device chrome is excluded.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -3488,7 +3489,7 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Independent worker sections show each job’s finished goods, material movements and receiving location.",
-          "sha256": "a27749b98a5e3c13e43ba3c76f12d4be9e46c019740acdfd6b28b475a76f20f4"
+          "sha256": "1acfb0e786158c055f8b25f2fdb00e533149a7dfc4990fe7b74723d901242d57"
         }
       ],
       "discrepancy": "The working editor’s multi-job fixture includes additional returned materials and outstanding pieces. Barcode disclosures change the density.",
@@ -3523,10 +3524,10 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Reviewed the actual 4/2 destination split, second output and both input consumptions before confirming.",
-          "sha256": "8ad07006921a6cedc1fdc4d7dfeab50e61908a5253e81fc7a47f42fbbdcdc7c3"
+          "sha256": "75128cf1b33e0fd5c818bf8e03b5a45d1a96f9c1384df85ff0c30137ef85ca6d"
         }
       ],
-      "discrepancy": "The fixture’s second destination is Retail Godown. Grouping and row heights differ from the representative Showroom screen.",
+      "discrepancy": "The comparison shows flat destination rows rather than each finished item heading over its destinations. The second operational location is Retail Godown, and exact barcode details remain available.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "BLOCKED",
@@ -3550,18 +3551,18 @@
           "suite": "production-incremental-browser-tests",
           "route": "/production",
           "observation": "Two pieces returned, eight stayed with the worker. The remaining-material detail expands and Back preserves the input.",
-          "sha256": "8b05d102010ecde1dbbcfb958b298d21f2b3388203ed55b56061d3b233a78940"
+          "sha256": "5af912e65f504bc9ffbc7c25364f886ec259dba3847a3eec0ba336d7f6c2ebfd"
         },
         {
           "file": "actual/2941-25280-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-job-issue",
+          "suite": "integration/v3-job-issue",
           "route": "/production",
-          "observation": "Confirmed a partial material return using the original job and verified the remaining held quantity in the database.",
-          "sha256": "77b9ddf17f98eabc627f00e97634bc9af1d5ddaf1e04759718e9eca72fde1ab0"
+          "observation": "Reviewed an incremental material receipt from a signed-in job. Verified the original selected quantity and that confirming did not create finished stock.",
+          "sha256": "b6851a7251cef33f1953f6f0481e841248d467c76e48540c128e0510ffd70c36"
         }
       ],
-      "discrepancy": "The reference names the returned barcodes individually. The app groups source returns by material and adds a remaining-material disclosure.",
+      "discrepancy": "The captured ordinary job has a partial material receipt. The native example has a serialized declined worker piece; this authenticated fixture does not exercise that identity.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -11356,36 +11357,81 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39517",
       "state": "04 · RF01 · Record SR-104 refund",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39517.png",
       "referenceSha256": "9fc9923b2979f23edd989a9a3938737afab30c748b66a98df6ae7aae21e1885f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39517",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39517-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales/refunds",
+          "observation": "Opened the selected settled-stock return from More, verified the ₹1,050 amount, changed and reselected the original UPI method before review.",
+          "sha256": "bfbb4f5154993d039f38577150d300faf5f314bfbdfe84f7ce34d73c4cd9740a"
+        }
+      ],
+      "discrepancy": "The source identity, editable amount and method now align. Additional payment options remain accessible for split, reference and date entry.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39557",
       "state": "04 · Review SR-104 refund",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39557.png",
       "referenceSha256": "904e3c5ed5789f89874fcae8b07d9188558de2c03db465e73a5ee8923fd72adf",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39557",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39557-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales/refunds",
+          "observation": "Confirmed the original source and UPI method, checked ₹0 due after review and verified that review alone recorded no money.",
+          "sha256": "9ebbccc93d8fd2a915e757a3727c76e67a68ba910c38c76df536eb17f893584a"
+        }
+      ],
+      "discrepancy": "The live review uses the generated return reference and local customer identity. Device text rasterization differs slightly from the native capture.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39590",
       "state": "04 · RF02 · SR-104 refund receipt",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39590.png",
       "referenceSha256": "975669c11588d15d899f2f8d4b0ec2d2ef26334e4ea9fff5517d1b8cdc421b3f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39590",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39590-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/sales/return-documents/753e023d-1775-4b2f-ad5a-1a170ddb952c/c7a98a4e-58c8-4870-96b8-830006bc6675",
+          "observation": "Posted one refund, opened the issued RF receipt and generated its PDF. A nonexistent operation did not return a receipt.",
+          "sha256": "28f3060afd45d07c73822026125f42932371da78ced6a2a004ca22c1027853e8"
+        }
+      ],
+      "discrepancy": "Generated identifiers differ from the illustrative SR and invoice references. Physical OS sharing remains unverified.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",

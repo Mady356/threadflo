@@ -246,6 +246,31 @@ exports.verify = async function verify({
     base + `/api/sales/visits/${doc.id}/returns/${returnId}?format=pdf`,
   );
   assert.equal(wrong.status(), 404);
+  const heldId = held[0].event_id;
+  const receiptOperations = [];
+  const heldStock = await snapshots();
+  for (const amount of [400,650]) {
+    const current = await (await context.request.get(base + "/api/sales/refunds?visit=" + cart.id)).json();
+    const due = current.payables.find(p => p.id === heldId);
+    const operation = randomUUID();
+    const paid = await context.request.post(base + "/api/sales/refunds",{data:{
+      version:1,visit:cart.id,payable:heldId,operation,revision:due.revision,date:due.accounting_date,
+      payments:[{method:"UPI",amount,reference:"PART-" + amount}]
+    }});
+    assert(paid.ok(),JSON.stringify(await paid.json()));
+    receiptOperations.push(operation);
+  }
+  for (const [index,remaining] of [650,0].entries()) {
+    const res = await context.request.get(base + "/api/sales/visits/" + cart.id + "/returns/" + heldId + "?refund=" + receiptOperations[index]);
+    assert(res.ok());
+    const paper = await res.json();
+    assert.deepEqual(paper.rows.find(([label]) => label === "Remaining refund due"),["Remaining refund due","₹"+remaining]);
+    assert(paper.notes.includes("Reference PART-" + [400,650][index]));
+  }
+  const otherReturn = await context.request.get(base + "/api/sales/visits/" + cart.id + "/returns/" + returnId + "?refund=" + receiptOperations[0]);
+  assert.equal(otherReturn.status(),404);
+  assert.deepEqual(await snapshots(),heldStock);
+  console.log("PASS two separate payout receipts retained their original ₹650 and ₹0 balances, independent of later payments and physical stock.");
   console.log(
     "PASS immutable return, QC-held second barcode, later UPI settlement, linked PDF and cross-invoice rejection.",
   );

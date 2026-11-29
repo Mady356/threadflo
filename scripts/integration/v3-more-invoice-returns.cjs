@@ -168,18 +168,71 @@ exports.verify = async function (args) {
   );
   assert.equal(original.planned_method, "UPI");
   assert.equal(original.paid, 0);
-  const payment = await context.request.post(base + "/api/sales/refunds", {
-    data: {
-      version: 1,
-      visit: cart.id,
-      payable: original.id,
-      operation: randomUUID(),
-      revision: original.revision,
-      date: original.accounting_date,
-      payments: [{ method: "UPI", amount: 1050, reference: "UPI-1050" }],
-    },
+  const form = page.getByRole("dialog", { name: "Record refund", exact: true });
+  await expect(form)
+    .toBeVisible()
+    .catch(async (e) => {
+      throw Error(
+        e.message +
+          "\nRefund route " +
+          page.url() +
+          "\n" +
+          (await page.locator("body").innerText()).slice(-1400),
+      );
+    });
+  const method = form.getByRole("button", { name: "Method UPI", exact: true });
+  await method.click();
+  await page
+    .getByRole("dialog", { name: "Refund method", exact: true })
+    .getByRole("button", { name: "UPI", exact: true })
+    .click();
+  await expect(form.getByLabel("Amount paid", { exact: true })).toHaveValue(
+    "₹1,050",
+  );
+  await capture("2967:39517");
+  await form
+    .getByRole("button", { name: "Review refund", exact: true })
+    .click();
+  const refundReview = page.getByRole("dialog", {
+    name: "Review refund",
+    exact: true,
   });
-  assert(payment.ok(), JSON.stringify(await payment.json()));
+  await expect(refundReview).toContainText("Refund due after₹0");
+  await capture("2967:39557");
+  const beforeConfirm = await (
+    await context.request.get(base + "/api/sales/refunds?visit=" + cart.id)
+  ).json();
+  assert.equal(
+    beforeConfirm.payments.filter((row) => row.payable === original.id).length,
+    0,
+  );
+  await refundReview
+    .getByRole("button", { name: "Confirm refund", exact: true })
+    .click();
+  const refundPaper = page.locator(".sales-return-document article");
+  await expect(refundPaper).toContainText("Refund paid · UPI₹1,050");
+  await expect(refundPaper).toContainText("Remaining refund due₹0");
+  await capture("2967:39590");
+  const operation = new URL(page.url()).searchParams.get("refund");
+  assert(operation);
+  const endpoint =
+    base + "/api/sales/visits/" + cart.id + "/returns/" + original.id;
+  const pdf = await context.request.get(
+    endpoint + "?refund=" + operation + "&format=pdf",
+  );
+  assert(pdf.ok());
+  assert.equal((await pdf.body()).subarray(0, 5).toString(), "%PDF-");
+  assert.equal(
+    (await context.request.get(endpoint + "?refund=" + randomUUID())).status(),
+    404,
+  );
+  await page
+    .getByRole("button", { name: "Share receipt", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Download PDF", exact: true }),
+  ).toBeEnabled();
+  await page.keyboard.press("Escape");
   await openOriginal();
   await expect(linked).toContainText("refund paid");
   await capture("2967:39028");
@@ -194,6 +247,14 @@ exports.verify = async function (args) {
     settled.payments.filter((row) => row.payable === original.id).length,
     1,
   );
+  const ledger = await (await context.request.get(base + "/api/workspace/party-account?" + new URLSearchParams({entity:args.branch,party:customer,kind:"customer",offset:"0"}))).json();
+  assert.equal(ledger.summary.refundDue,0);
+  assert.equal(ledger.summary.refundRecorded,1050);
+  assert.equal(ledger.summary.returnCredit,1050);
+  await page.getByRole("dialog",{name:"Invoice record",exact:true}).getByRole("button",{name:"Back",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Customer account",exact:true})).toBeVisible();
+  await expect(page.getByText("Meera Shah",{exact:false}).first()).toBeVisible();
+  await capture("2967:39626");
   console.log(
     "PASS More source for two sold kurtas and separate ₹500 alteration, one ₹1,050 original return and unchanged service.",
   );

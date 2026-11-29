@@ -42,6 +42,7 @@ const tables = new Set([
   "sales_collection_documents",
   "sales_return_documents",
   "sales_refund_documents",
+  "sales_refund_payment_operations",
   "sales_visit_lines",
   "sales_visit_events",
   "sales_return_resolutions",

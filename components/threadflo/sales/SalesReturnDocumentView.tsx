@@ -17,8 +17,14 @@ export function SalesReturnDocumentView({
   event: string;
 }) {
   const router = useRouter();
-  const requestedAccount = useSearchParams().get("accountReturn");
-  const endpoint = `/api/sales/visits/${encodeURIComponent(visit)}/returns/${encodeURIComponent(event)}`;
+  const params = useSearchParams(),
+    requestedAccount = params.get("accountReturn"),
+    refund = params.get("refund");
+  const kind = refund ? "Refund receipt" : "Sales return",
+    shareLabel = refund ? "Share receipt" : "Share return";
+  const endpoint =
+    `/api/sales/visits/${encodeURIComponent(visit)}/returns/${encodeURIComponent(event)}` +
+    (refund ? "?" + new URLSearchParams({ refund }) : "");
   const [record, setRecord] = useState<SalesReturnRecord | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -28,10 +34,19 @@ export function SalesReturnDocumentView({
   const [message, setMessage] = useState("");
   const back = () =>
     router.push(
-      "/sales?" + new URLSearchParams({visit,...(requestedAccount ? {accountReturn: requestedAccount} : {context:"return"})}),
+      "/sales?" +
+        new URLSearchParams({
+          visit,
+          ...(requestedAccount
+            ? { accountReturn: requestedAccount }
+            : { context: "return" }),
+        }),
     );
   useEffect(() => {
     const controller = new AbortController();
+    setRecord(null);
+    setFile(null);
+    setSharing(false);
     setError("");
     fetch(endpoint, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
@@ -51,14 +66,19 @@ export function SalesReturnDocumentView({
     setMessage("");
     setFile(null);
     try {
-      const response = await fetch(endpoint + "?format=pdf", {
-        cache: "no-store",
-      });
+      const response = await fetch(
+        endpoint + (refund ? "&" : "?") + "format=pdf",
+        {
+          cache: "no-store",
+        },
+      );
       if (!response.ok) throw Error((await response.json()).error);
       setFile(
         new File(
           [await response.blob()],
-          "Return-" + fileSafe(record.reference) + ".pdf",
+          (refund ? "Refund-" : "Return-") +
+            fileSafe(record.reference) +
+            ".pdf",
           { type: "application/pdf" },
         ),
       );
@@ -89,8 +109,8 @@ export function SalesReturnDocumentView({
   return (
     <section className="sales-v2-collection-task invoice-receipt-summary sales-return-document">
       <TaskHeader
-        title="Sales return"
-        context={record?.reference}
+        title={kind}
+        context={record?.context || record?.reference}
         onBack={back}
         backLabel="Back"
         backIcon="invoice-wholesale"
@@ -99,7 +119,7 @@ export function SalesReturnDocumentView({
         {record ? (
           <article>
             <p>{record.issuer}</p>
-            <h2>Sales return · {record.reference}</h2>
+            <h2>{refund ? kind : kind + " · " + record.reference}</h2>
             <dl>
               {record.rows.map(([label, value], i) => (
                 <div key={i}>
@@ -127,14 +147,14 @@ export function SalesReturnDocumentView({
           disabled={!record || preparing}
           onClick={() => void prepare()}
         >
-          Share return
+          {shareLabel}
         </Button>
         <Button variant="secondary" onClick={back}>
           Done
         </Button>
       </PrimaryActionBar>
       {sharing && (
-        <Sheet title="Share return" onClose={() => setSharing(false)}>
+        <Sheet title={shareLabel} onClose={() => setSharing(false)}>
           <p>{record?.reference}</p>
           {preparing && <p role="status">Preparing return PDF…</p>}
           {message && <p role="status">{message}</p>}

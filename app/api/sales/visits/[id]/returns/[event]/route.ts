@@ -18,8 +18,10 @@ export async function GET(
   try {
     const actor = await salesActor();
     const { id, event } = await context.params;
-    const { record, sale } = await readSalesReturnRecord(actor, id, event);
     const url = new URL(request.url);
+    const refund = url.searchParams.get("refund");
+    const { record, sale } = await readSalesReturnRecord(actor, id, event, refund);
+    const kind = refund ? "Refund receipt" : "Sales return";
     if (url.searchParams.get("format") !== "pdf")
       return NextResponse.json(record, { headers });
     const exportActor = {
@@ -30,21 +32,21 @@ export async function GET(
       operational: actor,
     };
     await authorizeShare(exportActor, "sale", sale, "document");
-    const title = "Sales return " + record.reference;
+    const title = kind + " " + record.reference;
     const lines = [
       record.issuer,
-      "Sales return",
+      kind,
       record.reference,
       ...record.rows.map(([label, value]) => label + " · " + value),
       ...record.notes,
     ];
     const bytes = await salesRecordPdf(lines, title, url.origin);
-    const filename = "Return-" + fileSafe(record.reference) + ".pdf";
+    const filename = (refund ? "Refund-" : "Return-") + fileSafe(record.reference) + ".pdf";
     await auditShare(exportActor, {
       source: "sale",
       sourceId: sale,
       intent: "document",
-      format: "sales_return_pdf",
+      format: refund ? "sales_refund_pdf" : "sales_return_pdf",
       files: 1,
       phase: "prepared",
     });

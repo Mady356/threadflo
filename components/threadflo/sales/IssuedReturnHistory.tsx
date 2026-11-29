@@ -292,6 +292,7 @@ function ScopedIssuedReturnHistory({ record, accountReturn }: HistoryProps) {
                         new URLSearchParams({
                           visit: record.id,
                           payable: focus.event_id,
+                          record: "1",
                           return: accountReturn,
                         }),
                     )

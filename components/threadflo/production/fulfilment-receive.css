@@ -84,3 +84,14 @@
   border-radius: 10px;
   font: inherit;
 }
+
+/* Shared native header, status and review rows for job receipts. */
+.tf-app .production-receive-review > .tf-task-header { height: 81px; min-height: 81px; border: 1px solid var(--tf-border); gap: 10px; padding: 16px 16px 14px; }
+.tf-app .production-receive-review > .production-task-content { display: flex; flex-direction: column; gap: 8px; padding: 12px 20px 24px; border-radius: 0; }
+.tf-app .production-receive-review .production-receipt-status { min-height: 24px; margin: 0; gap: 8px; font: 400 12px/normal var(--tf-font); }
+.tf-app .production-receive-review .production-receipt-status::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--tf-primary); }
+.tf-app .production-receive-review .receipt-review-group { margin: 0; }
+.tf-app .production-receive-review .receipt-review-group h2 { margin: 0; padding: 0; min-height: 28px; font: 600 15px/normal var(--tf-font); }
+.tf-app .production-receive-review .receipt-review-line { min-height: 45px; padding: 8px 0 9px; border: 0; background: linear-gradient(var(--tf-border),var(--tf-border)) left bottom 4px / 100% 1px no-repeat; font: 400 13px/20px var(--tf-font); }
+.tf-app .production-receive-review .production-caption { margin: 0; font: 400 12px/normal var(--tf-font); }
+.tf-app .production-receive-review .production-task-dock .tf-button { font: 500 13px/normal var(--tf-font); }

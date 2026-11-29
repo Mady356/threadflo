@@ -1434,5 +1434,29 @@
     "scope": "Authenticated local Chromium at 390 × 844",
     "result": "PASS",
     "detail": "Verified five native checkout states. Measured the retail review headings at application y=93, 251 and 409, after removing 28 px of inherited margin at each heading. Verified actual retail and wholesale line prices, discounts and linked payments."
+  },
+  {
+    "suite": "More original refund payment, review and immutable receipt",
+    "scope": "Authenticated local Supabase and sequential Chromium runs",
+    "result": "PASS",
+    "detail": "The original ₹1,050 payable settled once. A separate ₹400 plus ₹650 payout retained the first receipt’s original ₹650 due after the second reached zero. Verified PDF signature, original source rejection and unchanged stock."
+  },
+  {
+    "suite": "Production receive review from an issued job",
+    "scope": "Authenticated local Supabase · one plan",
+    "result": "PASS",
+    "detail": "Reopened the original job, reviewed the selected return, confirmed the physical receipt and checked its stored result."
+  },
+  {
+    "suite": "Production two-plan issue and receipt",
+    "scope": "Authenticated local Supabase · two plans",
+    "result": "PASS",
+    "detail": "Reviewed the original material return and verified the issue and receipt against the local database."
+  },
+  {
+    "suite": "Incremental Production receive review after shared footer correction",
+    "scope": "Six sequential 390 × 844 Chromium scenarios with HTTP fixtures and two independent authenticated job flows",
+    "result": "PASS",
+    "detail": "Verified a lost confirmation acknowledgement, materials only, partial materials, full and partial finished output, two destinations and multiple issues. Each has a distinct reviewed screenshot. The native-matched material-only case also passed signed-in source checks."
   }
 ]
