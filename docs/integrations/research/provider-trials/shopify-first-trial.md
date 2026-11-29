@@ -24,3 +24,10 @@
 | Provider calls admitted | authorization-code token exchange, refresh, `ShopIdentity`, `Shopify_shop`, `Shopify_orders` with `updated_at:>='2026-11-29T00:00:00.000Z' updated_at:<'2026-11-30T00:00:00.000Z'`, and nested pages of those orders. Nothing else. |
 | Timing | Enrollment and `shop` right away. The adapter refuses windows that end in the future, so `orders` for 2026-11-29 runs after 00:00 UTC on 30 November (within the 24-hour approval). |
 | Expected first dataset | 6 orders, matching the table above |
+
+## Progress (29 November 2026)
+
+- Owner approved the package as written. The research app's protected customer data was selected (reason "Store management", no name, email, phone or address fields; development-store draft). Recorded: tenant `ab28fc85…`, grant, deployment for `3990e2a2`, approval `82e8a75b…`, live reference `shopify-ttt-2026-11-29`.
+- **Enrollment (19:17 UTC):** `oauth_connect` succeeded. Connection `cd93ba36…` = `gid://shopify/Shop/110839693598`, host `threadflo-test-textiles.myshopify.com`, granted exactly `read_products, read_orders, read_locations, read_inventory`. Two egress connections, both to the shop host. Bound by the owner.
+- **`shop` collected (19:19 UTC):** 1 record, matching the dev store (USD, America/New_York, taxes not included). Collected three times (repeated clicks): the second and third runs created **0 new versions**, so deduplication holds on the real Shopify API. 8 egress connections in total, all to the shop host, none refused.
+- The collector and proxy were stopped until `orders` can run. The adapter refuses windows ending in the future, so the 2026-11-29 window runs after 00:00 UTC on 30 November, within the 24-hour approval.
