@@ -188,7 +188,7 @@ function ScopedContacts({
           onSaved={(party) => {
             setAdding(false);
             router.push(
-              `/more/parties/${party.id}?return=${encodeURIComponent(context)}`,
+              `/more/parties/${party.id}?return=${encodeURIComponent(context)}${kind === "karigars" ? "&created=1" : ""}`,
             );
           }}
           onClose={() => {
@@ -502,6 +502,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
       workers.account.due,
       workers.account.unknown,
     ].every((value) => value === 0);
+  const createdWorker = worker && noWork && params.get("created") === "1";
   const closedCount = !workerLoading && !workerError ? workers?.completedTotal : undefined;
   const title =
     pane === "tax"
@@ -516,7 +517,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
               ? "Supplier details"
               : customer
                 ? "Customer details"
-                : noWork ? "Worker details" : "Job worker details";
+                : noWork && !createdWorker ? "Worker details" : "Job worker details";
   return (
     <MoreSurface
       title={title}
@@ -529,7 +530,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
             ? "2645:6413"
             : supplier
               ? "2658:6846"
-              : worker && pane === "details" ? (noWork ? (workshop ? "2965:35569" : "2965:35558") : "2965:34809") : "2645:6400"
+              : worker && pane === "details" ? (createdWorker ? "2965:34882" : noWork ? (workshop ? "2965:35569" : "2965:35558") : "2965:34809") : "2645:6400"
       }
       action={
         party && canEdit && pane === "details" ? (
@@ -591,7 +592,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                       "•••• " + party.phone.replace(/\D/g, "").slice(-4),
                     )
                   : null
-                : worker && party.phone ? <div className="more-fact"><span>Phone</span><a href={"tel:" + party.phone.replace(/[^+\d]/g,"")} aria-label={"Call " + party.name}>{workshop ? "On file" : "•••• " + party.phone.replace(/\D/g,"").slice(-4)}</a></div> : fact("Phone", party.phone || "")}
+                : worker && party.phone ? <div className="more-fact"><span>Phone</span><a href={"tel:" + party.phone.replace(/[^+\d]/g,"")} aria-label={"Call " + party.name}>{workshop && !createdWorker ? "On file" : "•••• " + party.phone.replace(/\D/g,"").slice(-4)}</a></div> : fact("Phone", party.phone || "")}
               {!supplier && !customer
                 ? fact("Type", String(party.metadata?.workerType || ""))
                 : null}
@@ -603,7 +604,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                       "",
                   )
                 : fact(
-                    worker ? "Work type" : "Work types",
+                    worker && !createdWorker ? "Work type" : "Work types",
                     Array.isArray(party.metadata?.workTypes)
                       ? party.metadata.workTypes.join(", ")
                       : "",
@@ -694,7 +695,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                     <span aria-hidden="true">›</span>
                   </Link>
                 ) : noWork ? (
-                  <p className="more-worker-status">No work assigned</p>
+                  !createdWorker && <p className="more-worker-status">No work assigned</p>
                 ) : (
                   <>
                     <button

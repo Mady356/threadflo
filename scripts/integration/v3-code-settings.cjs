@@ -90,6 +90,8 @@ async function verifyCodeSettings({
       await expect(finished).toHaveAttribute("aria-expanded", "false");
       await capture(node, find);
     };
+    await expect(finished).toContainText("CK18-NV-M · v1");
+    await expect(material).toContainText("CL-01 · v1");
     await closed("38886");
     await finished.click();
     await capture("38896", button("Edit rule"));
@@ -112,6 +114,9 @@ async function verifyCodeSettings({
       2,
     );
     await capture("39020", candidates.first());
+    await button("Clear code search").click();
+    await expect(search).toHaveValue("");
+    await expect(candidates).toHaveCount(0);
     await finished.click();
     await button("Edit rule").click();
     await capture("38928", button("Review new version"));
@@ -144,12 +149,15 @@ async function verifyCodeSettings({
     assert.deepEqual(updated.rule.groups.material, rule.groups.material);
     await page.reload();
     await finished.click();
+    await expect(finished).toContainText("CK19/NV/L · v2");
+    await expect(material).toContainText("CL-01 · v1");
     await capture("38990", button("Edit rule"));
     await finished.click();
     await closed("39073");
     await finished.click();
     await button("Edit rule").click();
     await expect(combo("Separator")).toContainText("Slash");
+    await expect(page.getByText("CK20/NV/M", { exact: true })).toBeVisible();
     await capture("39083", combo("Part 1"));
     assert.deepEqual(await snapshot(), original);
     const lookup = await body(

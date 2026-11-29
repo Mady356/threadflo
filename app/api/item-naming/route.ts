@@ -17,10 +17,13 @@ export async function GET(request: Request) {
     }
     const {data,error}=await db.rpc('item_naming_rule',{p_business:actor.businessId});
     if(error)throw new AuthError('Naming rules unavailable. Apply migration 061.',503);
-    const saved=await db.from('item_naming_rules').select('revision').eq('business_id',actor.businessId).maybeSingle();
+    const saved=await db.from('item_naming_rules').select('revision,rule').eq('business_id',actor.businessId).maybeSingle();
     if(saved.error)throw new AuthError('Naming rules unavailable.',503);
     const capability=await db.rpc('business_naming_version');
-    return NextResponse.json({configurableFields:!capability.error&&Number(capability.data)>=1,groupRules:!capability.error&&Number(capability.data)>=2,rule:data,revision:saved.data?.revision||0,editable:['owner','admin'].includes(actor.role)},{headers});
+    const revision=saved.data?.revision || 0;
+    const history=revision && !capability.error && Number(capability.data)>=2
+      ? await db.rpc('item_format_history',{p_business:actor.businessId,p_revision:revision}) : null;
+    return NextResponse.json({configurableFields:!capability.error&&Number(capability.data)>=1,groupRules:!capability.error&&Number(capability.data)>=2,rule:saved.data?.rule || data,revision,formatHistory:history?.data || undefined,editable:['owner','admin'].includes(actor.role)},{headers});
   }catch(e){return captureError(e);}
 }
 export async function POST(request: Request) {

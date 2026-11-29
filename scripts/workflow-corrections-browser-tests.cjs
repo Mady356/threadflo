@@ -453,7 +453,7 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await page.getByRole("button", { name: /Find by code/ }).click();
     await page.getByRole("textbox", { name: "Enter exact item code or alias" }).fill("OLD-CK");
     await expect(
-      page.getByText("Several exact matches. Select the correct item.", { exact: true }),
+      page.getByText("2 matches · confirm the exact colour and size", { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: /CK18-NV-M.*Retained alias/ }),

@@ -14,8 +14,8 @@
       "PASS": 2
     },
     "More": {
-      "PARTIAL": 170,
-      "PASS": 29,
+      "PARTIAL": 168,
+      "PASS": 31,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -10258,9 +10258,17 @@
           "route": "/more/karigars",
           "observation": "S19 · New job worker · Saira",
           "sha256": "a63d7a9a0c48c57cdba678bb4f498e307a816f21f4d9662bfc915e886e9f1008"
+        },
+        {
+          "file": "actual/2965-34831-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/karigars",
+          "observation": "Entered Saira Embroidery, the formatted phone number, Workshop and Embroidery, then saved through the local owner.",
+          "sha256": "37505086afc1b1deea80373a6e27d772b621eb69699892e7aa5496cd6c4f4907"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Four shared label/value fields, order and Save worker action match. The current worker workflow accepts an optional phone, while the design labels it as required."
     },
     {
       "module": "More",
@@ -10279,9 +10287,17 @@
           "route": "/more/karigars",
           "observation": "S19B · Select work types · New worker",
           "sha256": "1186a294e2a2396949aa3d0c8a3cd3dd07f383590ca0c23dc3c9ae8ee548743d"
+        },
+        {
+          "file": "actual/2965-34843-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/karigars",
+          "observation": "Applied Embroidery, reopened the work-types sheet and verified the same checkbox and underlying field before saving.",
+          "sha256": "148efae8443ce4236822f1707f4465e2dc1e50bc6a10ab91ad8d1b8b877949e9"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The selections and four circular indicators match. The sheet opens slightly lower and its close control has a filled background."
     },
     {
       "module": "More",
@@ -10300,9 +10316,17 @@
           "route": "/more/karigars",
           "observation": "S19C · Existing worker match",
           "sha256": "e6a402e46001fd50ed41b1079ff256aa4ce9797bb2f5e29ba70703b8665dbedd"
+        },
+        {
+          "file": "actual/2965-34870-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/karigars",
+          "observation": "Submitted the same name and phone again. Open worker returned to the original identifier and the database still contained one Saira.",
+          "sha256": "c176ca6218a2bab337f06ef60cff8f15e73e4a3391d57c640822cab8a57df0dd"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The newly created record has no assigned worker code. The notice has general duplicate-check wording and the workflow retains a separate action to confirm a different contact."
     },
     {
       "module": "More",
@@ -10321,9 +10345,17 @@
           "route": "/more/parties/1f32b024-006b-47ba-9c92-a059d5537bfe?return=%2Fmore%2Fkarigars",
           "observation": "S19D · Worker created · Saira details",
           "sha256": "b2474997146860f4e985e5c21b45a9cc6c7767060a7c7ace37a0874367f7ac58"
+        },
+        {
+          "file": "actual/2965-34882-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/parties/f87d76e2-3857-4d0c-942c-0231a9ada662",
+          "observation": "Created the workshop, verified the masked callable phone and work type, then reopened the same identifier from the directory and verified its empty-work status.",
+          "sha256": "9b168a61f5feeac029fbbe8f4a14259395ea7909aec258dbc7bf59de0662be98"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The created-worker title and masked call link match. The new contact has no assigned KAR-056 code. The edit control and vertical spacing also differ."
     },
     {
       "module": "More",
@@ -10384,9 +10416,17 @@
           "route": "/more/karigars",
           "observation": "S19G · Job workers · Saira added",
           "sha256": "e5d054da838b464eff5bc5c5ebf093fb6f0b2c5daf8d2e05ad68f24370e52257"
+        },
+        {
+          "file": "actual/2965-34920-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/karigars",
+          "observation": "Returned to Job workers and reopened Saira through the saved directory link. The same workshop identifier and work type were verified.",
+          "sha256": "5a9caa5ec0911bd296c892c2233a8900a9ae73b5992f10f1cb8c12c3b80d1b3a"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The local directory contains Kiran Workshop, Neha and Saira in alphabetical order. The reference shows four records in a different order and an assigned code for Saira."
     },
     {
       "module": "More",
@@ -10426,9 +10466,17 @@
           "route": "/more/karigars",
           "observation": "S19I · Duplicate worker · entry form",
           "sha256": "a63d7a9a0c48c57cdba678bb4f498e307a816f21f4d9662bfc915e886e9f1008"
+        },
+        {
+          "file": "actual/2965-34961-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/karigars",
+          "observation": "Re-entered the original name, formatted phone, worker type and Embroidery, and submitted to the duplicate review.",
+          "sha256": "37505086afc1b1deea80373a6e27d772b621eb69699892e7aa5496cd6c4f4907"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The four fields and footer are present. The phone is correctly described as optional by the application."
     },
     {
       "module": "More",
@@ -10447,9 +10495,17 @@
           "route": "/more/parties/1f32b024-006b-47ba-9c92-a059d5537bfe?return=%2Fmore%2Fkarigars",
           "observation": "S19J · Edit job worker · Saira",
           "sha256": "e04fdec014bba0e2bdcb78385889e338b671ecaf78880dde61a38342bb3ac12b"
+        },
+        {
+          "file": "actual/2965-34973-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/parties/f87d76e2-3857-4d0c-942c-0231a9ada662",
+          "observation": "Opened the saved workshop editor and waited for the editable revision and enabled save button. Verified the saved phone, type and optional contact note.",
+          "sha256": "8254d0586c9b903818830e126ee4d1f2b666a8a15341575aac2cd27bb5b3982d"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The editor includes the approved field order and note placeholder. The current workflow permits an optional phone."
     },
     {
       "module": "More",
@@ -13384,7 +13440,7 @@
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38886",
       "state": "07 · S28 · Codes & names · overview",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38886.png",
       "referenceSha256": "ac65e5540528dac02dc5737519e13f48e6a1cb73ba88acf0b5e35573f15c33e5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38886",
@@ -13400,13 +13456,13 @@
         {
           "file": "actual/2965-38886-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Opened the two real v1 naming groups and Find by code.",
-          "sha256": "fd26e660e98a49030657f2aba7b74e42eeef9f32759317f453a0444bf593893d"
+          "observation": "Opened the saved v1 policy with three collapsed sections. Expanded each group and verified the CK18-NV-M and CL-01 examples.",
+          "sha256": "9f57b0ea28b067d7a9ca9967bfec2b3865ea25c898a5b2274f400c944ed2bc28"
         }
       ],
-      "discrepancy": "The application uses different example input codes and disclosure spacing."
+      "discrepancy": "The header, samples, v1 labels, disclosure order, dividers and policy note match the reference within the application viewport."
     },
     {
       "module": "More",
@@ -13429,13 +13485,13 @@
         {
           "file": "actual/2965-38896-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Expanded the saved design/colour/size rule.",
-          "sha256": "3015ace0279d0b6c0f5a4088f83d7fe034914c655417c592bf09c081952bf881"
+          "observation": "Opened Finished goods and verified its three blocks, saved hyphen format, new-code example and Edit rule control.",
+          "sha256": "23b1d71b9aa1c1bb209e3f4ac644cfeec9bd058cda511a3885ca8112c097b0ea"
         }
       ],
-      "discrepancy": "Sample values and the alignment of the rule facts differ."
+      "discrepancy": "The display omits the spaces around the hyphen in the separator label. The edit action sits slightly lower."
     },
     {
       "module": "More",
@@ -13458,13 +13514,13 @@
         {
           "file": "actual/2965-38912-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Expanded the saved single-block materials rule.",
-          "sha256": "6baed071ba9462c6ad3d07e3f5a27171739582a88206cfe3e127b6d27e87e0a0"
+          "observation": "Opened Purchased materials separately. The single Design code block, None separator, CL-01 sample and Edit rule are present.",
+          "sha256": "ddc0dd69db9a25ac5ff9fb689737684454d631fd778e048dd19acbb3cb4ec387"
         }
       ],
-      "discrepancy": "The material example omits the approved hyphen and the fact layout differs."
+      "discrepancy": "The facts align with Figma. The edit action and following disclosure start one to two pixels lower."
     },
     {
       "module": "More",
@@ -13487,13 +13543,13 @@
         {
           "file": "actual/2965-38928-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Opened the original finished-goods rule with unchanged review disabled.",
-          "sha256": "e2e43aaee29cf5a4726ae923d13276c266b28fae2250ae7266c5dfba34197f4b"
+          "observation": "Started a new finished-goods format and verified all three editable blocks, the separator and future example before any change.",
+          "sha256": "a25b80a4a5e55f8949474d626e9d2b617a458687cf55458157eda560efe7a92b"
         }
       ],
-      "discrepancy": "The field labels sit above their controls and the sample version text differs."
+      "discrepancy": "The inactive sections are dimmed and an additional Advanced configuration disclosure is available for supported fields and separators."
     },
     {
       "module": "More",
@@ -13516,13 +13572,13 @@
         {
           "file": "actual/2965-38948-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Opened the two primary separator choices from the hyphen rule.",
-          "sha256": "daa9ef0a1c4c3ce3f84feb51412320b4b3e40a26d5c116a2026a4228bd31da1a"
+          "observation": "Opened the separator options while editing the original hyphen rule. The radio state, hyphen and slash choices were visible.",
+          "sha256": "b03f8dbd1462e0040abbac3b4d6b61bfa0b066a600f0b26bcb0d9ce5fcd32bb1"
         }
       ],
-      "discrepancy": "The controls use trailing checkmarks and different spacing."
+      "discrepancy": "The separator punctuation and the space after the dropdown differ. The other sections remain visibly disabled during editing."
     },
     {
       "module": "More",
@@ -13545,13 +13601,13 @@
         {
           "file": "actual/2965-38971-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Reviewed the proposed slash-based version before saving.",
-          "sha256": "4769e107eacd495b2380fad7ccdeea01959927ad822bd18fc72d1ec43d45bbdf"
+          "observation": "Reviewed the future slash format before saving. The current rule and earlier code were preserved.",
+          "sha256": "2eaf76698c9761af9dccb85f462de0fd5fc8d5fc6350fe50da8003fdccce609a"
         }
       ],
-      "discrepancy": "The current-code example is illustrative and the summary facts are stacked."
+      "discrepancy": "The existing-code comparison is explicitly an illustrative format example. The native board uses an existing item code as its label."
     },
     {
       "module": "More",
@@ -13574,13 +13630,13 @@
         {
           "file": "actual/2965-38990-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Reopened persisted version 2 after retrying a lost successful response.",
-          "sha256": "b3be23cce4964f9282bf2eeb49b1a146d85306938bdf43af7b98640b28b4c985"
+          "observation": "Reopened the saved v2 slash rule and verified the earlier v1 example, while the unchanged material group retained v1.",
+          "sha256": "8a8d6d905ea50a04b9f1024d40c05857bc29235f74f18b646def159887e09870"
         }
       ],
-      "discrepancy": "The persisted policy is correct. Both groups show the global revision despite the materials rule remaining unchanged."
+      "discrepancy": "The previous format is labelled as an example and the edit action sits lower than the reference."
     },
     {
       "module": "More",
@@ -13603,13 +13659,13 @@
         {
           "file": "actual/2965-39007-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Opened the exact current-code and alias lookup.",
-          "sha256": "c2b638ed68187ddc579d34224886f81bf3bd57cbfa7ca24de6de9a357df8e9d2"
+          "observation": "Opened Find by code, inspected the empty input and hint, searched an original code and verified Clear returns to the empty lookup.",
+          "sha256": "b220d8d73be6e0a53bfa3162a32406f1e006bee21d0616d84f65b0ec9633b06d"
         }
       ],
-      "discrepancy": "The search instruction and input presentation differ."
+      "discrepancy": "The input is two pixels taller, and its placeholder and Clear control sit farther right than in the native reference."
     },
     {
       "module": "More",
@@ -13632,13 +13688,13 @@
         {
           "file": "actual/2965-39020-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Searched CK18 and verified two retained variant aliases and one actual current design code.",
-          "sha256": "76add425a99747f2229a1a2af935c6405d4a8449ee8ff5d1afe30a3b92e36c37"
+          "observation": "Looked up CK18. The owner could distinguish the current design match and two retained variant aliases.",
+          "sha256": "e2f206272ea8096b7832a03846c3fc990bff2e368d3f93c2ade0112df0845a69"
         }
       ],
-      "discrepancy": "The app correctly presents three eligible results, including the unambiguous current design as a separate candidate alongside two aliases. The result rows and ordering also differ."
+      "discrepancy": "The app has three genuine candidates for this code. The native example has two. Source labels and the additional record increase the height."
     },
     {
       "module": "More",
@@ -13661,13 +13717,13 @@
         {
           "file": "actual/2965-39035-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Opened the purchased-materials rule editor on its sole design block.",
-          "sha256": "5b25aad69aede7f78c7a6bcbe46988b1f3a41d67156a368d93ef44f140001cf8"
+          "observation": "Opened the separate material editor and verified its material-specific preview without saving or affecting finished goods.",
+          "sha256": "8f1ea1b00d3dbab62dd6c5e458102df999b2d551542fa5e960822b89c7d6c1b5"
         }
       ],
-      "discrepancy": "The editable material code and controls use different spacing and example content."
+      "discrepancy": "Supported advanced options and the disabled appearance of the other sections differ from the native editor."
     },
     {
       "module": "More",
@@ -13690,20 +13746,20 @@
         {
           "file": "actual/2965-39053-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Selected the slash separator and verified the review control became enabled.",
-          "sha256": "fe9667cf027f4daa3fe0430a544f52b37c13114574bc73490c8dde877fe62ab4"
+          "observation": "Selected slash in the new finished-goods version. Verified the CK19/NV/L preview and that Review became enabled.",
+          "sha256": "bc96f8392d5d5eabf0dd7e9d7b1bc367ad72a2e4bf39ab814fae8472992deff0"
         }
       ],
-      "discrepancy": "The slash setting persists in the draft. Labels, preview and editor spacing differ."
+      "discrepancy": "The draft changes the preview as designed. The advanced control and inactive sections use additional space and different contrast."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:39073",
       "state": "07 · S28L · Codes & names · Version 2 collapsed",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-39073.png",
       "referenceSha256": "90af5c1ddf7a107dab81ff95dddbac08dbf6ea544ff93ff29402be5b4eeb495b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39073",
@@ -13719,13 +13775,13 @@
         {
           "file": "actual/2965-39073-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Collapsed version 2 after rereading the saved rule.",
-          "sha256": "130b1a728943df241b1a54cccda83ec31dc90a7c58357c46ed9fbb5942ee09ab"
+          "observation": "Reloaded the committed policy, collapsed the groups and verified CK19/NV/L at v2, CL-01 at v1 and the original lookup section.",
+          "sha256": "6de4aa2d068d4496b77fd6267718c8b4fdb95612b80c1b3f94f889eb89dcc517"
         }
       ],
-      "discrepancy": "The global rule version also appears on the unchanged materials group."
+      "discrepancy": "The collapsed sections, version numbers, code samples, dividers, explanatory text and disclosure positions match the reference."
     },
     {
       "module": "More",
@@ -13748,13 +13804,13 @@
         {
           "file": "actual/2965-39083-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Opened the saved slash rule for editing.",
-          "sha256": "77f74e42ba8ce150ca4b50422828ba49923ab06bfbfa43bb6d5ee375af2849d4"
+          "observation": "Reopened the saved slash format for its next revision. Verified the new example and that cancellation retained the saved version.",
+          "sha256": "0fba92f8387c83452fb4d594032478463af9940a946b323ebda7ef338bd75431"
         }
       ],
-      "discrepancy": "The editor uses the current preview example again and its field layout differs."
+      "discrepancy": "Additional supported options are available and inactive groups are dimmed while editing."
     },
     {
       "module": "More",
@@ -13777,13 +13833,13 @@
         {
           "file": "actual/2965-39103-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-business-settings.cjs codes",
+          "suite": "integration/v3-code-settings",
           "route": "/more/naming-logic",
-          "observation": "Opened the separator choices with the draft slash selected.",
-          "sha256": "99572782b324615faa3c8155c3d42c8f960eb35c5d8c7492cfc6c91befcbc80a"
+          "observation": "Opened the separator chooser for the edited slash draft. Confirmed the selected option and previous format before committing.",
+          "sha256": "3710a094dce8edd523b3318b20ca38a9236e30a51fd2ee917bff337139a155fa"
         }
       ],
-      "discrepancy": "Slash is the current choice. Selection styling and the stack of form fields differ."
+      "discrepancy": "The selected slash is visible. Spacing below the chooser, separator punctuation and disabled adjacent sections differ from Figma."
     },
     {
       "module": "Bridge",

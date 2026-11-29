@@ -290,12 +290,13 @@ export function ContactEditor({
     !validateContactGst("Registered", gstBaseline.gstin, gstBaseline.state),
   );
   const editSupplier = supplier && Boolean(party);
-  const ContactField = supplier ? EditableField : ContactLabel;
+  const structuredFields = supplier || worker;
+  const ContactField = structuredFields ? EditableField : ContactLabel;
   const noteInput = party ? (
     <ContactField label="Contact note (optional)">
       <input
         maxLength={2000}
-        placeholder={editSupplier ? "Add a note" : undefined}
+        placeholder={structuredFields ? "Add a note" : undefined}
         value={form.note}
         onChange={(event) => patch({ note: event.target.value })}
       />
@@ -314,7 +315,7 @@ export function ContactEditor({
       locked={busy}
       onClose={onClose}
     >
-      {supplier ? (
+      {structuredFields ? (
         <TaskHeader title={editorTitle} onBack={backFromEditor} backLabel="Back from contact editor" disabled={busy} />
       ) : (
         <header className="wf-task-header">
@@ -325,7 +326,7 @@ export function ContactEditor({
         </header>
       )}
       <div
-        className={`wf-master-body wf-master-form${editSupplier ? " more-supplier-editor" : supplier ? " more-supplier-editor more-supplier-create" : ""}`}
+        className={`wf-master-body wf-master-form${structuredFields ? " more-contact-editor" : ""}${editSupplier ? " more-supplier-editor" : supplier ? " more-supplier-editor more-supplier-create" : worker ? " more-worker-editor" : ""}`}
       >
         <fieldset
           hidden={matching}
@@ -463,33 +464,22 @@ export function ContactEditor({
             </>
           ) : worker ? (
             <>
-              <label>
-                Type
+              <EditableField label="Type">
                 <select
                   aria-label="Type"
                   value={form.workerType}
-                  onChange={(event) =>
-                    patch({ workerType: event.target.value })
-                  }
+                  onChange={(event) => patch({ workerType: event.target.value })}
                 >
                   <option>Individual</option>
                   <option>Workshop</option>
                 </select>
-              </label>
-              <label>
-                <span>Work types</span>
-                <button
-                  className="more-choice-field"
-                  type="button"
-                  aria-label="Work types"
-                  onClick={() => setWorkChoice([...form.workTypes])}
-                >
-                  {form.workTypes.length
-                    ? form.workTypes.join(", ")
-                    : "Select work types"}
-                  <span aria-hidden="true">⌄</span>
-                </button>
-              </label>
+              </EditableField>
+              <EditableActionField
+                label="Work types"
+                value={form.workTypes.join(", ") || "Select work types"}
+                aria-label="Work types"
+                onClick={() => setWorkChoice([...form.workTypes])}
+              />
             </>
           ) : (
             <label>
@@ -675,7 +665,7 @@ export function ContactEditor({
       ) : null}
       {workChoice ? (
         <Sheet title="Work types" onClose={() => setWorkChoice(null)}>
-          <div className="more-contact-choice-sheet">
+          <div className="more-contact-choice-sheet more-work-type-sheet">
             <p className="more-caption">Choose all that apply</p>
             {Array.from(
               new Set([

@@ -56,6 +56,7 @@ async function main() {
         animations: "disabled",
       });
       captures.push({ node, file, route: new URL(page.url()).pathname });
+      await fs.writeFile(path.join(output, "captures.json"), JSON.stringify(captures, null, 2));
     }
     async function seed(name, state, gstStatus, gstin = "") {
       const id = randomUUID();
@@ -276,14 +277,68 @@ async function main() {
       await expect(record.getByText(work,{exact:true})).toBeVisible();
       await capture(node,record.getByText("No work assigned",{exact:true}));
     }
-    await fs.writeFile(
-      path.join(output, "captures.json"),
-      JSON.stringify(captures, null, 2),
+    async function sairaForm() {
+      await page.goto(base + "/more/karigars");
+      await button(page, "+ New").click();
+      const form = dialog("New job worker");
+      await form.getByLabel("Worker name *", { exact: true }).fill("Saira Embroidery");
+      await form.getByLabel("Phone (optional)", { exact: true }).fill("90000 08801");
+      await form.getByLabel("Type", { exact: true }).selectOption("Workshop");
+      await button(form, "Work types").click();
+      const sheet = dialog("Work types");
+      await sheet.getByLabel("Embroidery", { exact: true }).check();
+      return { form, sheet };
+    }
+    let entry = await sairaForm();
+    await button(entry.sheet, "Apply").click();
+    await capture("2965:34831", button(entry.form, "Save worker"));
+    await button(entry.form, "Work types").click();
+    const selectedType = entry.sheet.getByLabel("Embroidery", { exact: true });
+    await expect(selectedType).toBeChecked();
+    await capture("2965:34843", selectedType);
+    await button(entry.sheet, "Apply").click();
+    await button(entry.form, "Save worker").click();
+    const created = page.locator('[data-figma-node="2965:34882"]');
+    const phone = created.getByRole("link", { name: "Call Saira Embroidery" });
+    await expect(phone).toHaveText("•••• 8801");
+    await expect(phone).toHaveAttribute("href", "tel:9000008801");
+    await expect(created.locator(".more-fact").filter({
+      has: page.getByText("Work types", { exact: true }),
+    })).toContainText("Embroidery");
+    await expect(heading("Job worker details")).toBeVisible();
+    await capture("2965:34882", phone);
+    const workerPath = new URL(page.url()).pathname;
+    await button(page, "Edit").click();
+    await expect(button(dialog("Edit job worker"), "Save changes")).toBeEnabled();
+    await capture("2965:34973", dialog("Edit job worker").getByLabel("Contact note (optional)", { exact: true }));
+    await button(page, "Back from contact editor").click();
+    await page.goto(base + "/more/karigars");
+    const savedRow = page.getByRole("link", { name: /Saira Embroidery/ });
+    await expect(savedRow).toContainText("Embroidery");
+    await capture("2965:34920", savedRow);
+    await savedRow.click();
+    await expect(heading("Worker details")).toBeVisible();
+    await expect(page.getByText("No work assigned", { exact: true })).toBeVisible();
+    assert.equal(new URL(page.url()).pathname, workerPath);
+    entry = await sairaForm();
+    await button(entry.sheet, "Apply").click();
+    await capture("2965:34961", button(entry.form, "Save worker"));
+    await button(entry.form, "Save worker").click();
+    const openWorker = entry.form.getByRole("link", { name: "Open worker", exact: true });
+    await capture("2965:34870", openWorker);
+    await openWorker.click();
+    await expect(heading("Saira Embroidery")).toBeVisible();
+    assert.equal(new URL(page.url()).pathname, workerPath);
+    const count = await db.query(
+      "select count(*)::int as total from external_parties where business_group_id=$1 and name=$2",
+      [group, "Saira Embroidery"],
     );
+    assert.equal(count.rows[0].total, 1);
+    assert.deepEqual(errors, []);
     console.log(
       "PASS " +
         captures.length +
-        " authenticated supplier screens, search, required fields, GST transitions, persistent edits and duplicate resolution.",
+        " authenticated supplier and worker states, including required fields, tax transitions, the new workshop confirmation and duplicate resolution.",
     );
   } finally {
     await db.end();

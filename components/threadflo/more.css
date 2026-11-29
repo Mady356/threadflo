@@ -1146,10 +1146,10 @@
 }
 .tf-app .more-production-register .tf-directory-row { min-height: 69px; }
 
-.tf-app.tf-approved .more-supplier-editor {
+.tf-app.tf-approved .more-contact-editor {
   padding: 18px 20px 24px;
 }
-.tf-app.tf-approved .more-supplier-editor .tf-editable-field {
+.tf-app.tf-approved .more-contact-editor .tf-editable-field {
   width: 100%;
   min-height: 59px;
   gap: 4px;
@@ -1157,29 +1157,29 @@
   border-radius: 12px;
   text-align: left;
 }
-.tf-app.tf-approved .more-supplier-editor .tf-editable-field > :is(input, select) {
+.tf-app.tf-approved .more-contact-editor .tf-editable-field > :is(input, select) {
   height: 20px;
   min-height: 20px;
   border-radius: 0;
   appearance: none;
   font: 400 14px/20px var(--tf-font);
 }
-.tf-app.tf-approved .more-supplier-editor .tf-editable-field > input::placeholder {
+.tf-app.tf-approved .more-contact-editor .tf-editable-field > input::placeholder {
   color: var(--tf-ink);
 }
-.tf-app.tf-approved .more-supplier-editor .tf-editable-action small {
+.tf-app.tf-approved .more-contact-editor .tf-editable-action small {
   color: var(--tf-muted);
   font: 400 12px/17px var(--tf-font);
 }
-.tf-app.tf-approved .more-supplier-editor .tf-editable-action > span {
+.tf-app.tf-approved .more-contact-editor .tf-editable-action > span {
   color: var(--tf-ink);
   font: 400 14px/20px var(--tf-font);
 }
-.tf-app.tf-approved .more-supplier-editor .tf-editable-field:focus-within {
+.tf-app.tf-approved .more-contact-editor .tf-editable-field:focus-within {
   outline: 2px solid var(--tf-primary);
   outline-offset: 1px;
 }
-.tf-app.tf-approved .more-supplier-editor + .more-contact-footer {
+.tf-app.tf-approved .more-contact-editor + .more-contact-footer {
   padding-inline: 20px;
   border-top: 0;
 }
@@ -1201,19 +1201,19 @@
 }
 .more-gst-options .more-menu-row[aria-pressed="true"]::before { background: var(--tf-primary); }
 .tf-app.tf-approved .more-body:has(> :is(.more-supplier-identity,.more-worker-identity)) { padding: 18px 20px 24px; gap: 8px; }
-:is(.more-supplier-identity,.more-worker-identity), .more-supplier-editor .more-contact-match .more-identity {
+:is(.more-supplier-identity,.more-worker-identity), .more-contact-editor .more-contact-match .more-identity {
   display: flex; align-items: center; gap: 12px; padding: 8px 0 16px;
 }
-:is(.more-supplier-identity,.more-worker-identity) .wf-initials, .more-supplier-editor .more-contact-match .wf-initials {
+:is(.more-supplier-identity,.more-worker-identity) .wf-initials, .more-contact-editor .more-contact-match .wf-initials {
   width: 56px; height: 56px; flex: none; display: grid; place-items: center;
   color: var(--tf-ink); border-radius: 16px; background: var(--tf-primary-soft); font: 600 18px/25px var(--tf-font);
 }
 .tf-app.tf-approved .more-supplier-identity h2 { font: 600 18px/25px var(--tf-font); }
-.tf-app.tf-approved .more-body:has(> :is(.more-supplier-identity,.more-worker-identity)) .more-fact, .tf-app.tf-approved .more-supplier-editor .more-contact-match .more-fact {
+.tf-app.tf-approved .more-body:has(> :is(.more-supplier-identity,.more-worker-identity)) .more-fact, .tf-app.tf-approved .more-contact-editor .more-contact-match .more-fact {
   display: flex; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 8px;
   min-height: 48px; padding: 8px 0 4px; border-bottom: 1px solid var(--tf-border);
 }
-.tf-app.tf-approved .more-body:has(> :is(.more-supplier-identity,.more-worker-identity)) .more-fact > *, .tf-app.tf-approved .more-supplier-editor .more-contact-match .more-fact > * {
+.tf-app.tf-approved .more-body:has(> :is(.more-supplier-identity,.more-worker-identity)) .more-fact > *, .tf-app.tf-approved .more-contact-editor .more-contact-match .more-fact > * {
   color: var(--tf-ink); font: 400 13px/20px var(--tf-font);
 }
 
@@ -1337,7 +1337,7 @@
 .tf-app.tf-approved .pr-flow-page:has(.more-supplier-editor) > .tf-task-header {
   height: 76px; min-height: 76px; gap: 10px; padding: 16px 16px 14px; border: 1px solid var(--tf-border);
 }
-.tf-app.tf-approved .more-supplier-editor label.tf-editable-field > span { font: 400 12px/17px var(--tf-font); }
+.tf-app.tf-approved .more-contact-editor label.tf-editable-field > span { font: 400 12px/17px var(--tf-font); }
 .tf-app.tf-approved .more-supplier-create .more-contact-name .tf-editable-field > span { font: 500 12px/20px var(--tf-font); }
 .tf-app.tf-approved .more-supplier-create .more-contact-name > .tf-icon-action { width: 44px; height: 44px; padding: 0; }
 .more-supplier-create .more-contact-name > .tf-icon-action img { position: absolute; inset: 0; width: 44px; height: 44px; max-width: none; max-height: none; }
@@ -1433,66 +1433,66 @@
 .tf-app.tf-approved .more-catalogue-edit select { appearance: none; }
 
 /* More Settings, business profile and inline editors, 2965:38559 onward. */
-.tf-app.tf-approved .more-business-details > .more-task-header { padding-right: 20px; }
+.tf-app.tf-approved .more-settings-task > .more-task-header { padding-right: 20px; }
 .tf-app.tf-approved .more-business-details > .more-body { padding: 24px 20px; gap: 14px; }
 .tf-app.tf-approved .more-business-details:has(.more-form) > .more-body { padding: 18px 20px 96px; gap: 16px; }
-.tf-app.tf-approved .more-business-details .more-fact {
+.tf-app.tf-approved .more-settings-task .more-fact {
   position: relative; display: flex; flex-direction: row; justify-content: space-between; align-items: center;
   gap: 8px; min-height: 45px; padding: 8px 0 9px; border: 0;
 }
-.tf-app .more-business-details :is(.more-fact,.more-disclosure-toggle)::after {
+.tf-app .more-settings-task :is(.more-fact,.more-disclosure-toggle)::after {
   content: ""; position: absolute; bottom: 4px; left: 0; right: 0; height: 1px; background: var(--tf-border);
 }
-.tf-app.tf-approved .more-business-details .more-fact > * { color: var(--tf-ink); font: 400 13px/20px var(--tf-font); }
-.more-business-details .more-fact strong { text-align: right; }
-.tf-app.tf-approved .more-business-details .more-disclosure { border: 0; }
-.tf-app.tf-approved .more-business-details .more-disclosure-toggle {
+.tf-app.tf-approved .more-settings-task .more-fact > * { color: var(--tf-ink); font: 400 13px/20px var(--tf-font); }
+.more-settings-task .more-fact strong { text-align: right; }
+.tf-app.tf-approved .more-settings-task .more-disclosure { border: 0; }
+.tf-app.tf-approved .more-settings-task .more-disclosure-toggle {
   position: relative; padding: 8px 1px 9px 0; min-height: 61px; border: 0;
 }
-.tf-app .more-business-details .more-disclosure-toggle strong { font: 500 14px/19px var(--tf-font); }
-.tf-app .more-business-details :is(.more-disclosure-toggle small,.more-caption,.more-business-godown > span) {
+.tf-app .more-settings-task .more-disclosure-toggle strong { font: 500 14px/19px var(--tf-font); }
+.tf-app .more-settings-task :is(.more-disclosure-toggle small,.more-caption,.more-business-godown > span) {
   color: var(--tf-muted); font: 400 12px/17px var(--tf-font);
 }
 .tf-app .more-business-details .more-disclosure-content { padding: 12px 0 0; gap: 12px; }
 .tf-app .more-business-details .more-form { gap: 16px; }
 .tf-app .more-business-details .more-disclosure-content:has(.more-form) { padding-top: 16px; }
-.tf-app.tf-approved .more-business-details .more-form label,
-.tf-app.tf-approved .more-business-details .more-business-gst [role="combobox"] {
+.tf-app.tf-approved .more-settings-task .more-form label,
+.tf-app.tf-approved .more-settings-task .more-settings-choice [role="combobox"] {
   display: flex; flex-direction: column; align-items: stretch; justify-content: center; text-align: start;
   min-height: 59px; padding: 8px 12px; gap: 4px; border-radius: 12px; border: 1px solid var(--tf-border);
 }
-.tf-app .more-business-details .more-form label > span, .tf-app .more-business-details .more-business-gst small {
+.tf-app .more-settings-task .more-form label > span, .tf-app .more-settings-task .more-settings-choice small {
   color: var(--tf-muted); font: 400 12px/17px var(--tf-font);
 }
-.tf-app.tf-approved .more-business-details .more-form :is(input,select,textarea) {
+.tf-app.tf-approved .more-settings-task .more-form :is(input,select,textarea) {
   border: 0; background: transparent; padding: 0; height: 20px; min-height: 20px; appearance: none;
   font: 400 14px/20px var(--tf-font); color: var(--tf-ink);
 }
 .tf-app .more-business-details .more-form textarea { resize: vertical; }
-.tf-app .more-business-details .more-business-gst [role="combobox"] > span:first-child { display: grid; gap: 4px; font: 400 14px/20px var(--tf-font); }
-.more-business-gst [role="combobox"] > span[aria-hidden="true"] { display: none; }
+.tf-app .more-settings-task .more-settings-choice [role="combobox"] > span:first-child { display: grid; gap: 4px; font: 400 14px/20px var(--tf-font); }
+.more-settings-choice [role="combobox"] > span[aria-hidden="true"] { display: none; }
 .more-business-godown { display: grid; gap: 4px; }
 .tf-app.tf-approved .more-business-godown .more-inline-select > button {
   min-height: 57px; border: 0; border-bottom: 1px solid var(--tf-border); border-radius: 0; padding: 0 5px 0 1px;
   font: 600 16px/22px var(--tf-font);
 }
-.tf-app.tf-approved .more-business-details [role="listbox"] { border: 0; margin: 0; }
-.tf-app.tf-approved .more-business-details [role="option"] {
+.tf-app.tf-approved .more-settings-task [role="listbox"] { border: 0; margin: 0; }
+.tf-app.tf-approved .more-settings-task [role="option"] {
   justify-content: flex-start; gap: 8px; min-height: 61px; padding: 8px 0; border-bottom: 1px solid var(--tf-border);
   font: 500 14px/20px var(--tf-font);
 }
-.more-business-details [role="option"] > span[aria-hidden="true"] { display: none; }
-.more-business-details [role="option"]::before {
+.more-settings-task [role="option"] > span[aria-hidden="true"] { display: none; }
+.more-settings-task [role="option"]::before {
   box-sizing: border-box; content: ""; flex: none; width: 22px; height: 22px;
   border-radius: 50%; border: 1px solid var(--tf-primary); background: var(--tf-card);
 }
-.more-business-details [role="option"][aria-selected="true"]::before { background: var(--tf-primary); }
+.more-settings-task [role="option"][aria-selected="true"]::before { background: var(--tf-primary); }
 .tf-app .more-business-details .more-footer { padding: 12px 20px; border: 0; }
 .tf-app.tf-approved .more-business-details.has-tax-details:not(:has(.more-form)) > .more-body { gap: 12px; }
-.tf-app .more-business-details .more-disclosure-toggle > span[aria-hidden="true"] {
+.tf-app .more-settings-task .more-disclosure-toggle > span[aria-hidden="true"] {
   width: 16px; height: 16px; font-size: 0; background: center / contain no-repeat url("/approved/icons/compact-nav-down.svg");
 }
-.tf-app .more-business-details .more-disclosure-toggle[aria-expanded="true"] > span[aria-hidden="true"] {
+.tf-app .more-settings-task .more-disclosure-toggle[aria-expanded="true"] > span[aria-hidden="true"] {
   background-image: url("/approved/icons/compact-nav-up.svg");
 }
 .more-business-godown [role="combobox"] > span[aria-hidden="true"] {
@@ -1501,11 +1501,11 @@
 .tf-app.tf-approved .more-business-details .more-form textarea {
   resize: none; field-sizing: content; height: auto; min-height: 20px;
 }
-.tf-app.tf-approved .more-business-gst .more-inline-select [role="listbox"] { margin-top: 16px; }
-.tf-app .more-business-details .more-inline-select [role="option"] {
+.tf-app.tf-approved .more-settings-choice .more-inline-select [role="listbox"] { margin-top: 16px; }
+.tf-app .more-settings-task .more-inline-select [role="option"] {
   position: relative; border-bottom: 0;
 }
-.tf-app .more-business-details .more-inline-select [role="option"]::after {
+.tf-app .more-settings-task .more-inline-select [role="option"]::after {
   content: ""; position: absolute; bottom: 4px; left: 0; right: 0; height: 1px; background: var(--tf-border);
 }
 .tf-app.tf-approved .more-screen[data-figma-node="2965:38559"] .tf-directory-row {
@@ -1514,3 +1514,36 @@
 .tf-app .more-screen[data-figma-node="2965:38559"] .tf-directory-row::after {
   content: ""; position: absolute; bottom: 4px; left: 0; right: 0; height: 1px; background: var(--tf-border);
 }
+
+.tf-app.tf-approved .more-code-settings > .more-body { padding: 18px 20px 32px; gap: 12px; }
+.tf-app .more-code-settings .more-disclosure-content { padding: 12px 0 0; gap: 9px; }
+.tf-app .more-code-settings .more-disclosure-content:has(.more-form), .tf-app .more-code-settings .more-form,
+.tf-app .more-code-settings .more-code-review { gap: 11px; }
+.tf-app .more-code-settings .more-code-editor-title { font: 500 13px/20px var(--tf-font); }
+.tf-app .more-code-settings .more-code-blocks {
+  display: flex; flex-direction: column; gap: 4px; justify-content: center; padding-top: 4px;
+}
+.tf-app .more-code-settings .more-code-blocks > span { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.tf-app .more-code-settings .more-code-blocks > strong { font: 400 14px/20px var(--tf-font); }
+.tf-app .more-code-settings .more-code-review .more-fact { min-height: 45px; }
+.more-code-search { position: relative; }
+.tf-app .more-code-settings .more-code-search .tf-search { height: 54px; padding: 0 46px 0 14px; }
+.tf-app .more-code-settings .more-code-search input { font: 400 14px/20px var(--tf-font); }
+.more-code-search > button { position: absolute; right: 3px; top: 5px; height: 44px; width: 44px; display: grid; place-items: center; border: 0; background: transparent; }
+
+.tf-app.tf-approved .more-worker-editor > fieldset { gap: 16px; }
+.tf-app.tf-approved .tf-sheet:has(.more-work-type-sheet) {
+  padding: 12px 18px 18px; gap: 11px;
+}
+.tf-app .more-work-type-sheet { gap: 0; }
+.tf-app .more-work-type-sheet > .more-caption { margin: 0 0 4px; }
+.tf-app .more-work-type-sheet .more-work-type {
+  min-height: 61px; gap: 8px; padding-bottom: 4px;
+  background: linear-gradient(var(--tf-border),var(--tf-border)) left bottom 4px / 100% 1px no-repeat;
+}
+.tf-app .more-work-type-sheet input[type="checkbox"] {
+  appearance: none; width: 22px; height: 22px; flex: none; margin: 0;
+  border: 1px solid var(--tf-primary); border-radius: 50%; background: var(--tf-card);
+}
+.tf-app .more-work-type-sheet input:checked { background: var(--tf-primary); }
+.tf-app .more-work-type-sheet input:focus-visible { outline: 2px solid var(--tf-ink); outline-offset: 2px; }

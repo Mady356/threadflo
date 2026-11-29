@@ -1650,5 +1650,59 @@
     "result": "PASS",
     "scope": "Isolated PostgreSQL 17",
     "detail": "Isolated PostgreSQL 17 verified stock authorization, scoped service access and legitimate workflows. The existing security baseline was retained."
+  },
+  {
+    "suite": "integration/v3-code-settings",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase with one Chromium browser",
+    "detail": "Fourteen native states independently compared. Verified isolated per-group revisions, edit, cancel, ambiguous exact lookup, unchanged product and barcode records and lost-response replay."
+  },
+  {
+    "suite": "test:more:browser",
+    "result": "PASS",
+    "scope": "Sequential localhost fixture browser",
+    "detail": "Full workflow including supplier GST verification, accessible stock and label actions, per-group codes, new worker confirmation and existing empty-worker detail. 162 PNGs at six tested widths."
+  },
+  {
+    "suite": "test:workflow-corrections:browser",
+    "result": "PASS",
+    "scope": "Sequential localhost fixture browser",
+    "detail": "Verified both exact ambiguous lookup candidates, versioned save, returns, transfer receipt, and production planning."
+  },
+  {
+    "suite": "test:workflow-corrections",
+    "result": "PASS",
+    "scope": "Local SQL and application tests",
+    "detail": "Read-only tenant-specific format history, stale writes, earlier aliases and unchanged existing codes."
+  },
+  {
+    "suite": "test:integration:migrations",
+    "result": "PASS",
+    "scope": "Disposable PostgreSQL 17",
+    "detail": "All 200 migrations applied, historical schema and populated data checked."
+  },
+  {
+    "suite": "test:design-fidelity",
+    "result": "PASS",
+    "scope": "Shared visual contract and final redesign regression",
+    "detail": "Completed with the updated code-format controls."
+  },
+  {
+    "suite": "integration/v3-supplier-states",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and Chromium",
+    "detail": "29 supplier and worker states. Verified new workshop confirmation, masked callable phone, work types, saved edit, directory reopening and exact duplicate resolution to one contact."
+  },
+  {
+    "suite": "test:design-fidelity",
+    "result": "PASS",
+    "scope": "Final worker and naming changes",
+    "detail": "The shared design contract and final redesign checks passed after both worker and supplier forms adopted the shared field styling."
+  },
+  {
+    "suite": "test:more",
+    "result": "PASS",
+    "scope": "Final worker and naming changes",
+    "detail": "Local permissions, profile revisions, stock movements, contacts and record queries passed."
   }
 ]

@@ -23,7 +23,7 @@ async function main(){const db=new PGlite();try{
  insert into user_profiles values('${id(4)}','${id(1)}','owner'),('${id(5)}','${id(1)}','sales');`);
  const rule:ItemNamingRule={version:2,fields:['design','colour'],separator:'-',supplierLabels:{},productLabels:{},colourLabels:{}};
  await db.query('insert into item_naming_defaults values(true,$1)',[rule]);
- for(const file of ['056_item_master_catalogue','098_master_business_code_creation','099_group_code_rules','20261129055000_catalogue_edit_details'])await db.exec(await readFile(`supabase/migrations/${file}.sql`,'utf8'));
+ for(const file of ['056_item_master_catalogue','098_master_business_code_creation','099_group_code_rules','20261129055000_catalogue_edit_details','20261129055500_item_format_history'])await db.exec(await readFile(`supabase/migrations/${file}.sql`,'utf8'));
  const create=async(request:any,operation=randomUUID(),actor=id(4))=>(await db.query<any>('select item_master_command($1,$2,$3,$4,$5,$6) r',[id(1),id(2),actor,id(3),operation,request])).rows[0].r;
  const request={action:'create',title:'Fixture cotton kurta',code:'CK18',category:'finished_garment',unit:'pcs',parent:null},operation=randomUUID(),created=await create(request,operation);
  assert.equal(created.code,'CK18');assert.deepEqual(await create(request,operation),created);
@@ -62,6 +62,14 @@ async function main(){const db=new PGlite();try{
  const sqlCode=(await db.query<any>('select purchase_colour_code($1,null,$2,$3) code',[id(1),'Supplier',{category:'finished_garment',supplierCode:'NEXT',colour:'NV',size:'L'}])).rows[0].code;
  const format=codeRuleForGroup(updated,'finished');assert.equal(sqlCode,itemBusinessCode(format,businessNamingParts(format,{design:'NEXT',colour:'NV',size:'L'})),'Future Purchase proposals use the same group format as browser preview');
  assert.equal((await db.query<any>(`select has_function_privilege('authenticated','save_item_code_rule(uuid,uuid,jsonb,integer,uuid)','execute') ok`)).rows[0].ok,false);
+ const newer={...updated,groups:{...updated.groups,finished:{fields:['design','colour','size'] as const,separator:'.'}}};
+ {
+  await db.query('select save_item_code_rule($1,$2,$3,1,$4)',[id(1),id(4),newer,randomUUID()]);
+  const histories=(await db.query<any>('select item_format_history($1,2) h',[id(1)])).rows[0].h;
+  assert.equal(histories.finished.revision,2);assert.equal(histories.finished.previous.separator,'/');
+  assert.equal(histories.material.revision,1);assert.equal(histories.material.sequence,1);
+  assert.deepEqual((await db.query<any>('select item_format_history($1,2) h',[id(8)])).rows[0].h,{});
+ }
  console.log('PASS real SQL: editable code at zero-stock master creation; duplicate/current/alias namespace; creation replay; future grouped rules including size; immutable versions/CAS/retry/roles; existing codes/barcodes unchanged; exact ambiguous alias lookup and branch fences.');
 }finally{await db.close();}}
 void main().catch(error=>{console.error(error);process.exitCode=1;});

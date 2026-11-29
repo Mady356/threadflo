@@ -843,7 +843,7 @@ body:has(.tf-approved){background:#f6f4f2}
 }
 
 /* Action appearance shared by approved document, order and planning footers. */
-.tf-app.tf-approved .more-supplier-editor + .more-contact-footer .tf-button,
+.tf-app.tf-approved .more-contact-editor + .more-contact-footer .tf-button,
 .tf-app .production-receive-review .production-task-dock .tf-button,
 .tf-app .sales-return-document > .tf-primary-action-bar .tf-button,
 .tf-app .checkout-native-task .tf-primary-action-bar .tf-button { font: 500 13px/normal var(--tf-font); }
@@ -860,8 +860,13 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .purchase-return-piece-task .production-task-dock .tf-action-navigation { min-height: 44px; height: 44px; color: var(--tf-muted); font: 500 12px/1.4 var(--tf-font); }
 
 /* Shared actions on the More business and catalogue task boards. */
-.tf-app.tf-approved .more-business-details > .more-task-header > .tf-button {
+.tf-app.tf-approved .more-settings-task > .more-task-header > .tf-button {
   padding: 0 12px; min-width: 92px; height: 44px; min-height: 44px; border: 0;
   border-radius: 14px; background: var(--tf-primary-soft); font: 500 13px/18px var(--tf-font);
 }
 .tf-app :is(.more-business-details, .more-screen:has(.more-catalogue-edit)) .more-footer > .tf-button { width: 100%; height: 48px; }
+
+.tf-app.tf-approved .more-code-settings .more-code-edit-rule {
+  width: 92px; height: 44px; min-height: 44px; padding: 0 12px; font: 500 13px/18px var(--tf-font);
+  background: var(--tf-primary-soft); border: 1px solid var(--tf-primary); border-radius: 10px;
+}

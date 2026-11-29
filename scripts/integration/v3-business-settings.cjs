@@ -85,6 +85,7 @@ async function main() {
         if (document.activeElement?.matches("input,textarea"))
           document.activeElement.blur();
         await document.fonts.ready;
+        await Promise.all(Array.from(document.images).map(image => image.decode()));
         if (document.documentElement.scrollWidth > innerWidth)
           throw Error("Settings overflows the viewport");
       });

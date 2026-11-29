@@ -433,6 +433,8 @@ let browser;
     unauthenticated.every((row) => row.status === 401),
     "Real, unmocked read endpoints must reject unauthenticated requests",
   );
+  // Compiling the next fixture route can trigger Fast Refresh on the page being left.
+  await context.routeWebSocket("**/_next/webpack-hmr*", () => {});
   const page = await context.newPage(),
     errors = [],
     writes = [];
@@ -1303,7 +1305,7 @@ let browser;
     .getByRole("textbox", { name: "Enter exact item code or alias" })
     .fill("OLD-CK");
   await expect(
-    page.getByText("Several exact matches. Select the correct item."),
+    page.getByText("2 matches · confirm the exact colour and size"),
   ).toBeVisible();
   await expect(
     page.locator(".more-disclosure-content .more-record-row"),
@@ -1409,9 +1411,16 @@ let browser;
   await editor.getByRole("button", { name: "Save changes" }).click();
   await expect(editor).toHaveCount(0);
   await page.getByRole("button", { name: "Tax details", exact: false }).click();
-  await expect(
-    page.getByText("GSTIN verification: Not verified"),
-  ).toBeVisible();
+  const verificationRow = page.locator(".more-fact").filter({
+    has: page.getByText("Verification", { exact: true }),
+  });
+  await expect(verificationRow.getByText("Not verified", { exact: true })).toBeVisible();
+  const registration = page.locator("details").filter({
+    has: page.getByText("GSTIN", { exact: true }),
+  });
+  await registration.getByText("On file", { exact: true }).click();
+  await expect(registration.getByText("27ABCDE1234F1Z5", { exact: true })).toBeVisible();
+  await registration.getByText("On file", { exact: true }).click();
   await shot("supplier-registered-unverified");
   await page.getByRole("button",{name:"Back",exact:true}).click();
   await page.getByRole("link", { name: /Supplier account/ }).click();
@@ -1514,11 +1523,12 @@ let browser;
   await shot("item-pricing-tax");
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await page
-    .getByRole("button", { name: /pieces available|Inventory & availability/ })
+    .getByRole("button", { name: /^Available stock/ })
     .click();
   await expect(page.getByText("4 pieces available", { exact: true })).toBeVisible();
   await shot("item-stock");
   await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: "Item options", exact: true }).click();
   await page
     .getByRole("button", { name: "Barcodes & labels", exact: false })
     .click();

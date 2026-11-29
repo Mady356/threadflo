@@ -408,3 +408,17 @@ The 22-state owner run reopened the persisted profiles after save. It covered bo
 Fourteen states now have authenticated screenshots and individual comparisons. An owner saved version 2 of the finished-goods format. The original product identities and barcodes were preserved, and a repeated acknowledgement kept the rule at version 2. The example lookup returned two retained variant aliases plus one real current design code.
 
 The updated 199-migration chain preserved all 277 populated witness tables on PostgreSQL 17. The operational integration suite and the native stock-authorization regression also passed sequentially in disposable clusters.
+
+## Codes & names version history
+
+Codes & names group revisions and app-wide alias lookup use a saved version history from the local owner’s business. The authenticated test wrote the future slash rule, replayed its original request, reloaded it and verified the existing product and barcode identities. The 14 application captures were compared with their native frames. The two collapsed views match. Earlier format examples, advanced options, the extra current-code candidate and small control-spacing differences account for the other twelve results.
+
+The same render path was also exercised through all 22 authenticated business-settings captures. The capture bytes matched the previous business-settings checkpoint.
+
+The full More browser regression produced 162 captures across six viewport widths. The cross-workflow browser regression and design-fidelity suite passed. The disposable PostgreSQL 17 migration harness applied all 200 migrations.
+
+## Worker creation and existing contacts
+
+Seven worker states now have signed-in application screenshots beside their native references. The worker and supplier forms share their field components, task header and footer. Creating Saira Embroidery showed the masked callable number and workshop work types. Reopening her record from the directory showed the empty-work state. A duplicate submission reopened the same contact and the local database contained one matching record. All seven states remain partial. The contact service supplied no worker code on creation, the phone remains optional, and the work-types sheet, duplicate notice and directory still have documented differences.
+
+The final build also passed the separate 14-state naming and 22-state business-settings suites. Both accepted naming overviews and all 22 business-settings images reproduced byte for byte. The remaining naming renders were visually checked where hashes differed.

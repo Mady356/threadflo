@@ -176,7 +176,7 @@ function ScopedBusinessDetails({
       title="Business details"
       back="/more/settings"
       node="2965:38567"
-      className={`more-business-details${legal || (current && current.gstStatus !== "Not set") ? " has-tax-details" : ""}`}
+      className={`more-settings-task more-business-details${legal || (current && current.gstStatus !== "Not set") ? " has-tax-details" : ""}`}
       action={
         profile && editing ? (
           <Button
@@ -309,7 +309,7 @@ function ScopedBusinessDetails({
                     }
                   />
                 </label>
-                <div className="more-business-gst">
+                <div className="more-settings-choice">
                   <MoreSelect
                     fieldLabel="GST registration"
                     label="GST status"
