@@ -1,4 +1,5 @@
-import { calculate, number, validateVoucher, type VoucherDocument } from './voucher-config';
+import type { InvoiceOCRLineItem } from "@/lib/invoice-ocr";
+import { calculate, number, validateVoucher, type VoucherDocument, type VoucherLine } from './voucher-config';
 
 export type PurchaseStage = 'draft' | 'received' | 'posted';
 export function purchaseStage(doc: VoucherDocument): PurchaseStage {
@@ -66,4 +67,25 @@ export function amountInWords(amount: number): string {
   if(!Number.isFinite(amount)||amount<0)return 'Amount needs review';
   const paise=Math.round(amount*100),rupees=Math.floor(paise/100),fraction=paise%100;
   return `Rupees ${words(rupees)}${fraction?` and ${words(fraction)} Paise`:''} only`;
+}
+
+// Older capture drafts kept the reviewed invoice and the printed page on each line.
+// Read a legacy line only when the supplier code and page identify one source and one draft row.
+export function capturedPurchaseLine(doc: VoucherDocument, line: VoucherLine): InvoiceOCRLineItem | undefined {
+  if (doc.capturedPurchaseLines) return doc.capturedPurchaseLines[line.id];
+  if (!doc.extractedInvoice || !line.sourcePage || !line.supplierCode) return;
+  if (doc.lines.filter(row => row.supplierCode === line.supplierCode && row.sourcePage === line.sourcePage).length !== 1) return;
+  const matches = doc.extractedInvoice.items.filter(row =>
+    row.supplier_item_code === line.supplierCode && row.page_number === Number(line.sourcePage));
+  if (matches.length !== 1) return;
+  const source = matches[0];
+  const splitTax = [source.cgst_percent, source.sgst_percent, source.igst_percent];
+  return {
+    supplier_code: source.supplier_item_code, raw_description: source.description,
+    quantity: source.quantity, rate: source.rate, unit: source.unit, hsn_code: source.hsn_sac,
+    discount_percent: source.discount_percent ?? (source.discount_amount != null && source.quantity && source.rate
+      ? source.discount_amount / (source.quantity * source.rate) * 100 : null),
+    gst_rate: source.gst_percent ?? (splitTax.some(value => value != null)
+      ? splitTax.reduce<number>((sum, value) => sum + (value ?? 0), 0) : null),
+  };
 }

@@ -8,6 +8,7 @@ import {
   number,
 } from "@/lib/threadflo/voucher-config";
 import {
+  capturedPurchaseLine,
   invoiceInterstate,
   hasPurchaseSource,
 } from "@/lib/threadflo/purchase-invoice";
@@ -34,6 +35,7 @@ import { ReceivedItems } from "./ReceivedItems";
 import { RecordedPurchase } from "./RecordedPurchase";
 import { PurchaseEntryPreview } from "./PurchaseEntryPreview";
 import { ManualPurchaseDetails } from "./PurchasePreparation";
+import { CapturedPurchaseDetails } from "./CapturedPurchaseDetails";
 import { PurchaseTaxDetails } from "./PurchaseTaxDetails";
 import { PurchaseItemMatch } from "./PurchaseItemMatch";
 import "./purchase-review.css";
@@ -94,6 +96,7 @@ export function RetailPurchaseReview({
     [scan, setScan] = useState(false),
     [notes, setNotes] = useState<string | null>(null),
     [noteDraft, setNoteDraft] = useState(""),
+    [capturedId, setCapturedId] = useState<string | null>(null),
     [matching, setMatching] = useState<string | null>(null),
     [colours, setColours] = useState<string | null>(null),
     [addingColour, setAddingColour] = useState(false),
@@ -116,6 +119,8 @@ export function RetailPurchaseReview({
           year: "numeric",
         });
   const line = doc.lines.find((item) => item.id === matching);
+  const capturedItem = doc.lines.find(row => row.id === capturedId);
+  const originalLine = capturedItem && capturedPurchaseLine(doc, capturedItem);
   const missingTax = errors.some((error) =>
     /HSN|GST|place of supply/i.test(error),
   );
@@ -355,6 +360,7 @@ export function RetailPurchaseReview({
                 </button>
                 {compactArticle ? <strong className="purchase-article-amount">{money(t.lines[index].taxable)}</strong> : null}
               </div>
+              {capturedPurchaseLine(doc, item) && <Button variant="navigation" onClick={() => setCapturedId(item.id)}>Captured details</Button>}
               {expanded === item.id ? (
                 <div
                   className="purchase-preparation-fields"
@@ -614,6 +620,8 @@ export function RetailPurchaseReview({
           Save draft
         </Button>
       </PrimaryActionBar>
+      {originalLine && capturedItem && <CapturedPurchaseDetails key={capturedItem.id} line={capturedItem} source={originalLine}
+        update={update} close={() => setCapturedId(null)} />}
       {receiving ? (
         <ReceivedItems
           doc={doc}

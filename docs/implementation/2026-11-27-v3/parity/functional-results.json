@@ -1500,5 +1500,17 @@
     "scope": "19-state authenticated Item Master browser run",
     "result": "PASS",
     "detail": "Posted four distinct barcodes through Purchase, verified the ₹1,050 unit price, location and approved stock card colour, then followed the original receipt link. Existing design, price and variant creation journeys passed."
+  },
+  {
+    "suite": "Captured invoice line, original evidence and purchase recovery",
+    "scope": "21-state authenticated Purchase article browser suite with deterministic local OCR input",
+    "result": "PASS",
+    "detail": "Verified stored original bytes, original 12 pcs at ₹500, cancelled and invalid edits, saved/reopened ₹510 and HSN 6205, no stock from draft correction, real 12- and 30-piece receipts. Both captures compared with the approved native references."
+  },
+  {
+    "suite": "Purchase invoice lifecycle and reviewed source compatibility",
+    "scope": "Isolated database and saved invoice reading shapes",
+    "result": "PASS",
+    "detail": "Only a unique legacy source on the original printed page can supply captured values. Identical articles, duplicate readings and manually added rows were rejected as ambiguous. A recorded zero remained zero. Existing lifecycle, stock, permissions and design regression suites also passed."
   }
 ]

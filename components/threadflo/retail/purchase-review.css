@@ -649,3 +649,25 @@
 .purchase-charge-fields summary { cursor: pointer; color: var(--tf-muted); font: var(--tf-type-support); }
 
 .purchase-hsn-issue { width: 100%; border: 0; text-align: left; cursor: pointer; }
+
+.tf-app.tf-approved .pr-flow-page.purchase-captured-details { background: var(--tf-card); }
+.purchase-captured-content { background: var(--tf-card); flex: 1; min-height: 0; overflow-y: auto; padding: 20px; }
+.purchase-captured-content > section { display: grid; gap: 4px; padding: 0 0 12px; border-bottom: 1px solid var(--tf-border); }
+.tf-app .purchase-captured-content h2 { margin: 0; font: 600 16px/22px var(--tf-font); }
+.tf-app .purchase-captured-content h3, .purchase-captured-content small { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.tf-app .purchase-captured-content h3 { margin: 12px 0 0; }
+.purchase-captured-content dl, .purchase-captured-content dd { margin: 0; }
+.purchase-captured-content dl > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 34px; }
+.purchase-captured-content dt, .purchase-captured-details footer > small { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.purchase-captured-content dd { text-align: right; font: 500 13px/20px var(--tf-font); }
+.tf-app.tf-approved .purchase-captured-details .tf-sheet.purchase-captured-editor {
+  max-height: min(100dvh, 800px); overflow-y: auto; border-radius: 16px; padding: 20px; gap: 12px;
+}
+.tf-app.tf-approved .purchase-captured-editor .tf-sheet-head { min-height: 26px; }
+.purchase-captured-editor form { display: grid; gap: 12px; }
+.tf-app .purchase-captured-editor .tf-editable-field { border-radius: 12px; min-height: 59px; gap: 4px; }
+.purchase-captured-input { display: flex; align-items: baseline; font: 400 14px/20px var(--tf-font); }
+.purchase-captured-input input { field-sizing: content; min-width: 1ch; max-width: calc(100% - 2ch); border: 0; padding: 0; background: transparent; font: inherit; color: inherit; }
+.purchase-captured-editor [role="alert"] { color: var(--tf-danger); }
+
+.tf-app.tf-approved .purchase-captured-editor .tf-sheet-head h2 { font: 600 18px/26px var(--tf-font); }

@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
+const { checkCapturedPurchase } = require("./v3-captured-purchase.cjs");
 const { Client } = require("pg");
 const { expect: assertions } = require("@playwright/test");
 const { base, openLocalOwner } = require("./v3-local-owner.cjs");
@@ -12,7 +13,7 @@ async function main() {
   const [configPath, out] = process.argv.slice(2);
   const config = JSON.parse(await fs.readFile(configPath));
   assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
-  const { branch, browser, context } = await openLocalOwner(
+  const { auth, branch, browser, context } = await openLocalOwner(
     configPath,
     "PurchaseArticles",
   );
@@ -33,7 +34,7 @@ async function main() {
           exact: true,
         }),
       });
-  async function capture(node, target) {
+  async function capture(node, target, surface = page) {
     await expect(target).toBeVisible();
     await page.evaluate(async () => {
       await document.fonts.ready;
@@ -46,7 +47,7 @@ async function main() {
       ),
     );
     const file = node.replace(":", "-") + ".png";
-    await page.screenshot({
+    await surface.screenshot({
       path: path.join(out, file),
       animations: "disabled",
     });
@@ -239,6 +240,12 @@ async function main() {
           return img.naturalWidth > 0;
         }),
       );
+    }
+    await checkCapturedPurchase({base, branch, location, supplier, actor, auth, page, context, capture, db});
+    if (process.env.V3_CAPTURED_PURCHASE_ONLY === "1") {
+      assert.deepEqual(errors, []);
+      console.log("PASS: signed-in captured invoice and staged line corrections; original bytes and values preserved.");
+      return;
     }
     await draft([ck, sg, ks]);
     let screen = await received(30);

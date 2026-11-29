@@ -1,8 +1,9 @@
 {
   "summary": {
     "Purchase": {
-      "PARTIAL": 105,
-      "BLOCKED": 8
+      "PARTIAL": 106,
+      "PASS": 1,
+      "BLOCKED": 6
     },
     "Production": {
       "PARTIAL": 70,
@@ -927,12 +928,27 @@
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2877:32469",
       "state": "APPROVED · Captured purchase details",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2877-32469.png",
       "referenceSha256": "7ccafa426480f3d1bb568e5b18aba467acb8d76934aaa9f7a2fc3904fe71ce73",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2877-32469",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2877-32469-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "The staff member applied a deterministic reading to a genuinely uploaded invoice and inspected its source quantity, rate, discount, missing HSN and GST. Those original values survived changing the draft price and HSN.",
+          "sha256": "3d98c6c123978c654a2d508fd599f1465a9223bbd51c1ec0450d76c1c9d70063"
+        }
+      ],
+      "discrepancy": "The source values and task structure match the reference. The browser omits the native status bar, and its footer caption and secondary action have different vertical spacing.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
@@ -967,12 +983,27 @@
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2877:59078",
       "state": "APPROVED · Edit captured invoice line",
-      "status": "BLOCKED",
+      "status": "PASS",
       "reference": "reference/2877-59078.png",
       "referenceSha256": "45f6a65130b52702b64aa955d485424e051a9a75ee80ffbb8aa7a2b4d92a7e43",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2877-59078",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2877-59078-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Captured the actual 390 × 541 edit sheet and compared it with the design at native resolution. Cancel discarded a staged rate, a zero quantity was rejected, and saving ₹510 with HSN 6205 survived reload. The original remained ₹500 with no HSN.",
+          "sha256": "de3d87d3c6e78085941f64eb3094b4204139235d197d99a71a47318edf476029"
+        }
+      ],
+      "discrepancy": "Reviewed at native size. All five fields, unit and percentage labels, action order, spacing, colours and edit, cancel and save interactions matched the approved component.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
