@@ -6,6 +6,7 @@ import type { TransferLine } from "@/lib/production/transfers";
 export type ArrivalPiece = { line: TransferLine; barcode: string };
 
 export function TransferPieceArrival({
+  receivedBefore,
   from,
   to,
   pieces,
@@ -15,6 +16,7 @@ export function TransferPieceArrival({
   onQuantity,
   onReport,
 }: {
+  receivedBefore: number;
   from: string;
   to: string;
   pieces: ArrivalPiece[];
@@ -28,10 +30,20 @@ export function TransferPieceArrival({
     ({ line }) => verified.includes(line.id) && Number(arrivals[line.id]) === 1,
   ).length;
   return (
-    <section className="transfer-saved-record transfer-arrival-pieces">
-      <p className="production-caption">
-        In transit · {pieces.length} {pieces.length === 1 ? "piece" : "pieces"}{" "}
-        expected
+    <section className="transfer-saved-record transfer-arrival-pieces transfer-document">
+      <p className="transfer-operational-status">
+        {receivedBefore > 0
+          ? "Partially received · " + pieces.length + " outstanding"
+          : count > 0 && count < pieces.length
+            ? "Partial arrival · " +
+              count +
+              " of " +
+              pieces.length +
+              " verified"
+            : "In transit · " +
+              pieces.length +
+              (pieces.length === 1 ? " piece" : " pieces") +
+              " expected"}
       </p>
       <div>
         <span>From</span>
@@ -41,7 +53,13 @@ export function TransferPieceArrival({
         <span>To</span>
         <span>{to}</span>
       </div>
-      <h2>Verify arrived pieces</h2>
+      <h2>
+        {receivedBefore
+          ? pieces.length === 1
+            ? "Original outstanding barcode"
+            : "Original outstanding barcodes"
+          : "Verify arrived pieces"}
+      </h2>
       {pieces.map(({ line, barcode }) => {
         const checked =
           verified.includes(line.id) && Number(arrivals[line.id]) === 1;
@@ -68,17 +86,39 @@ export function TransferPieceArrival({
       >
         <ApprovedIcon name="search" />
         <span>Scan or search barcode</span>
-        <ApprovedIcon name="scan" />
-      </button>
-      <div>
-        <span>Verified at {to}</span>
-        <span>
-          {count} of {pieces.length} pcs
+        <span className="transfer-scan-icon">
+          <ApprovedIcon name="scan" />
         </span>
-      </div>
+      </button>
+      {receivedBefore ? (
+        <>
+          <div>
+            <span>Previously received</span>
+            <span>
+              {receivedBefore} {receivedBefore === 1 ? "pc" : "pcs"}
+            </span>
+          </div>
+          <div>
+            <span>Received now</span>
+            <span>
+              {count} {count === 1 ? "pc" : "pcs"}
+            </span>
+          </div>
+        </>
+      ) : (
+        <div>
+          <span>Verified at {to}</span>
+          <span>
+            {count} of {pieces.length} pcs
+          </span>
+        </div>
+      )}
       <p className="production-caption">
-        Confirm only the original verified barcodes. Destination is fixed by the
-        dispatch record.
+        {receivedBefore
+          ? "Confirming closes the transfer only after the remaining barcodes are verified."
+          : count > 0 && count < pieces.length
+            ? "Unverified pieces remain in transit."
+            : "Confirm only the original verified barcodes. Destination is fixed by the dispatch record."}
       </p>
       <details>
         <summary>Receipt options</summary>

@@ -1,20 +1,20 @@
 {
   "summary": {
     "Purchase": {
-      "PASS": 43,
-      "PARTIAL": 70
+      "PASS": 45,
+      "PARTIAL": 68
     },
     "Production": {
-      "PARTIAL": 64,
-      "PASS": 7
+      "PARTIAL": 54,
+      "PASS": 17
     },
     "Sales": {
       "PARTIAL": 122,
       "PASS": 34
     },
     "More": {
-      "PASS": 95,
-      "PARTIAL": 104,
+      "PASS": 96,
+      "PARTIAL": 103,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -380,11 +380,26 @@
       "family": "Invoice capture, upload and recovery",
       "node": "2873:90094",
       "state": "APPROVED · P02 · Scan invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-90094.png",
       "referenceSha256": "ed5bf6a567970ac254f886017a36b6e4e3e6b29045824e75b319c16dad2d25e5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-90094",
       "actual": [
+        {
+          "file": "actual/2873-90094-camera-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated purchase camera, local save and reading recovery",
+          "route": "/purchase/purchase-entry?draft=1e7377ff-8594-4230-ab2e-66c657d6f30c&source=photo",
+          "observation": "A signed-in owner opened an empty virtual-camera capture and verified that reading was disabled.",
+          "sha256": "472473280d6023fc8a8d5a902c5595d969159dba36ba7c0a1a4e6b600df1a1c2"
+        }
+      ],
+      "checkpointReview": "A signed-in owner opened the zero-page scanner with a loopback virtual camera showing the repository supplier invoice. Read invoice was disabled. The guide and real torch capability differ from the sample; a physical camera was not tested.",
+      "visualReview": "Empty camera, capture guide, page count, help, disabled Read invoice and bottom dock match. The torch reflects the device capability.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "Physical camera and capture permissions",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-90094-auth.png",
           "source": "Authenticated local Supabase",
@@ -394,11 +409,8 @@
           "sha256": "0b51390d30293f44b8c50cf05ae7bdb4a3871073a329aa99bbcd1cfaaf046a17"
         }
       ],
-      "checkpointReview": "A signed-in owner opened the zero-page scanner with a loopback virtual camera showing the repository supplier invoice. Read invoice was disabled. The guide and real torch capability differ from the sample; a physical camera was not tested.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Physical camera and capture permissions"
+      "functionalReview": "A signed-in owner opened an empty virtual-camera capture and verified that reading was disabled.",
+      "test": "Authenticated purchase camera, local save and reading recovery"
     },
     {
       "module": "Purchase",
@@ -410,6 +422,21 @@
       "referenceSha256": "651469316b74d20916bc3a9e00228409e2267c79939d80d4eddbcda92819ffc9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-90164",
       "actual": [
+        {
+          "file": "actual/2873-90164-camera-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated purchase camera, local save and reading recovery",
+          "route": "/purchase/purchase-entry?draft=1e7377ff-8594-4230-ab2e-66c657d6f30c&source=photo",
+          "observation": "Retried a failed save, confirmed one captured page, reloaded it and removed it through the scanner.",
+          "sha256": "ff88812171a7e600066035482ad7b59fcecbf0efba72ed1bc3fc32fb7036fa11"
+        }
+      ],
+      "checkpointReview": "After retry the device held one page, enabled Read invoice and kept the original on reload. Remove returned to zero pages. The virtual feed and scan guidance differ from the Figma example.",
+      "visualReview": "The retained page card and its retake and remove controls match the one-page frame.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "Physical camera and capture permissions",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-90164-auth.png",
           "source": "Authenticated local Supabase",
@@ -427,11 +454,8 @@
           "sha256": "1f3833eb477d70d7b0c05946fb981093b0ee238a18c3962ad47d782e09a159b7"
         }
       ],
-      "checkpointReview": "After retry the device held one page, enabled Read invoice and kept the original on reload. Remove returned to zero pages. The virtual feed and scan guidance differ from the Figma example.",
-      "visualReview": "Capture preview, page tray, recovery message and manual or upload alternatives follow the reference.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Physical camera and capture permissions"
+      "functionalReview": "Retried a failed save, confirmed one captured page, reloaded it and removed it through the scanner.",
+      "test": "Authenticated purchase camera, local save and reading recovery"
     },
     {
       "module": "Purchase",
@@ -463,11 +487,26 @@
       "family": "Invoice capture, upload and recovery",
       "node": "2873:90452",
       "state": "APPROVED · P04 · Scan invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-90452.png",
       "referenceSha256": "735e0da80aaa91dac5875938eb2daf9651928991deee81d77f2df73b3a11d85a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-90452",
       "actual": [
+        {
+          "file": "actual/2873-90452-camera-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated purchase camera, local save and reading recovery",
+          "route": "/purchase/purchase-entry?draft=c3ca0edf-f5fb-4257-9377-bd7636deab3d&source=photo",
+          "observation": "Opened and closed reading details while source ingestion was pending. The saved supplier bytes survived the interrupted response.",
+          "sha256": "c0acdd026fcb144f1d58614971bbfe078523046ba01f41e71805e2c8d270765b"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Reading sits below the viewfinder with the page count and retained-page card. Capture details are available from the collapsed count.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "Physical camera and capture permissions",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-90452-auth.png",
           "source": "Authenticated local Supabase",
@@ -477,11 +516,8 @@
           "sha256": "b7c799b84c7d912f3863d425a111596ba4c8fcd4c08bd3da3803dd5c5aabd334"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Physical camera and capture permissions"
+      "functionalReview": "Opened and closed reading details while source ingestion was pending. The saved supplier bytes survived the interrupted response.",
+      "test": "Authenticated purchase camera, local save and reading recovery"
     },
     {
       "module": "Purchase",
@@ -493,6 +529,31 @@
       "referenceSha256": "3d051fd5e503c48a711a4926a954d9d2f93750a117192bc170d055e9f9214b27",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-90579",
       "actual": [
+        {
+          "file": "actual/2873-90579-camera-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated purchase camera, local save and reading recovery",
+          "route": "/purchase/purchase-entry?draft=1e7377ff-8594-4230-ab2e-66c657d6f30c&source=photo",
+          "observation": "Both chooser actions reached Chromium’s file input with the expected types and multiplicity. Cancel returned to the same scanner.",
+          "sha256": "90dbac7559e27abe24f7e26d219cc5568fa3d6a27ccdda4cd5017780766940c6"
+        },
+        {
+          "file": "actual/2873-90579-camera-full-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated purchase camera, local save and reading recovery",
+          "route": "/purchase/purchase-entry?draft=1e7377ff-8594-4230-ab2e-66c657d6f30c&source=photo",
+          "observation": "Both chooser actions reached Chromium’s file input with the expected types and multiplicity. Cancel returned to the same scanner.",
+          "sha256": "539f4e6d6973dfe8c361801caf480d4db5b6b93c754bd75915b4a3de6cd0fc93"
+        }
+      ],
+      "checkpointReview": "Compared the 390 × 300 application dialog with the native component, including its outlined frame, rounded surfaces, heading and three actions.",
+      "visualReview": "The Choose invoice file sheet has the two source actions and Cancel in the approved order and geometry.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "Physical camera and capture permissions",
+      "test": "Authenticated purchase camera, local save and reading recovery",
+      "functionalReview": "Both chooser actions reached Chromium’s file input with the expected types and multiplicity. Cancel returned to the same scanner.",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-90579-auth.png",
           "source": "Authenticated local Supabase",
@@ -509,14 +570,7 @@
           "observation": "Full viewport with the real upload dialog open over the virtual camera.",
           "sha256": "96ead453985fef7abb482acc392dfc298eb85e758f53f49944410b9716c96fa5"
         }
-      ],
-      "checkpointReview": "Compared the 390 × 300 application dialog with the native component, including its outlined frame, rounded surfaces, heading and three actions.",
-      "visualReview": "Compared the 390 × 300 application dialog with the native component, including its outlined frame, rounded surfaces, heading and three actions.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Physical camera and capture permissions",
-      "test": "Purchase upload dialog and original-page recovery",
-      "functionalReview": "Opened Choose invoice file from the authenticated camera flow. Both buttons reached Chromium’s file chooser with the approved image/PDF types and multiplicity. Cancel returned to the original scanner."
+      ]
     },
     {
       "module": "Purchase",
@@ -587,6 +641,21 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-90611",
       "actual": [
         {
+          "file": "actual/2873-90611-camera-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated purchase camera, local save and reading recovery",
+          "route": "/purchase/purchase-entry?draft=1e7377ff-8594-4230-ab2e-66c657d6f30c&source=photo",
+          "observation": "Injected a local page retention failure, verified the unsaved image, retried and recovered the original page without a business post.",
+          "sha256": "8a8f548e820eea51dfa2aa3c8d946b24580f10cde5955d6f66479c330050611b"
+        }
+      ],
+      "checkpointReview": "A simulated device quota failure left the original virtual-camera frame visible and uncounted. Retry wrote one real IndexedDB page that survived reload. The app retains save diagnostics. Invoice imagery and hardware capability differ.",
+      "visualReview": "The unsaved-page card, Retry saving and recovery controls match, with optional save diagnostics collapsed.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "Physical camera and capture permissions",
+      "checkpointEvidence": [
+        {
           "file": "actual/2873-90611-auth.png",
           "source": "Authenticated local Supabase",
           "suite": "v3-camera-recovery",
@@ -595,11 +664,8 @@
           "sha256": "8a8f548e820eea51dfa2aa3c8d946b24580f10cde5955d6f66479c330050611b"
         }
       ],
-      "checkpointReview": "A simulated device quota failure left the original virtual-camera frame visible and uncounted. Retry wrote one real IndexedDB page that survived reload. The app retains save diagnostics. Invoice imagery and hardware capability differ.",
-      "visualReview": "Capture preview, page tray, recovery message and manual or upload alternatives follow the reference.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Physical camera and capture permissions"
+      "functionalReview": "Injected a local page retention failure, verified the unsaved image, retried and recovered the original page without a business post.",
+      "test": "Authenticated purchase camera, local save and reading recovery"
     },
     {
       "module": "Purchase",
@@ -4900,6 +4966,28 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24015",
       "actual": [
         {
+          "file": "actual/2941-24015-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "New transfer · receive now",
+          "sha256": "67eb2f460ffc8bc76cf22855ece8852aa769751e9cc67f9a7339eb9053780fa4"
+        }
+      ],
+      "checkpointReview": "The signed-in owner selected two individually tracked Cotton kurta pieces with their original barcodes and a Main Godown to Showroom route. Review and Save draft occupy the footer. The operational date input and barcode summary differ from the reference.",
+      "visualReview": "The verified barcode count sits inline with the selector and the item row omits the source availability summary.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2941-24015-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The signed-in owner selected two individually tracked Cotton kurta pieces with their original barcodes and a Main Godown to Showroom route. Review and Save draft occupy the footer. The operational date input and barcode summary differ from the reference.",
+          "sha256": "041d1f35e409bdf8aac0822e8ad2085e636c71397264aa69273b917cdb293d71"
+        },
+        {
           "file": "actual/2941-24015-family-auth.png",
           "source": "Authenticated local Supabase",
           "suite": "Local transfers, split arrivals and lost dispatch recovery",
@@ -4916,21 +5004,7 @@
           "sha256": "4b1c2890bdeb6248211785da460d394bc16659403476c2c1dddea5a94bcf32b0"
         }
       ],
-      "checkpointReview": "The signed-in owner selected two individually tracked Cotton kurta pieces with their original barcodes and a Main Godown to Showroom route. Review and Save draft occupy the footer. The operational date input and barcode summary differ from the reference.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "checkpointEvidence": [
-        {
-          "file": "actual/2941-24015-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-production-transfer",
-          "route": "/production?section=transfer",
-          "observation": "The signed-in owner selected two individually tracked Cotton kurta pieces with their original barcodes and a Main Godown to Showroom route. Review and Save draft occupy the footer. The operational date input and barcode summary differ from the reference.",
-          "sha256": "041d1f35e409bdf8aac0822e8ad2085e636c71397264aa69273b917cdb293d71"
-        }
-      ],
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
       "functionalReview": "New transfer · receive now"
     },
     {
@@ -4943,6 +5017,30 @@
       "referenceSha256": "da182754ccd0773a33800e592d080871a085dd9091012d750cc7c37a569ea1fc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24112",
       "actual": [
+        {
+          "file": "actual/2941-24112-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "New transfer · dispatch",
+          "sha256": "5d1f6cc5861a14bf12a13757fe3c462f411059e4881d2c1fcfe598ef489df2c8"
+        }
+      ],
+      "checkpointReview": "The same garment form in dispatch mode retained two different original barcodes. Review and Save draft remained available. The live date and the barcode selection row differ from the approved example.",
+      "visualReview": "The dispatch choice and action dock match. The barcode selector still combines its label and verified count on one line.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
+      "functionalReview": "New transfer · dispatch",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2941-24112-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The same garment form in dispatch mode retained two different original barcodes. Review and Save draft remained available. The live date and the barcode selection row differ from the approved example.",
+          "sha256": "8854228499921dc60e78eadea2e4751cc92613cc4fa5b7a0012103bdbdb4b616"
+        },
         {
           "file": "actual/2941-24112-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -4958,22 +5056,6 @@
           "route": "/production?section=transfer",
           "observation": "Fixture UI exercised the same editor, review and saved-record path using lot-tracked garments. Source data and references differ.",
           "sha256": "94ed467d709cad0e5357aeb3b6273da9e6fd81e11edf13961a948ac5add61703"
-        }
-      ],
-      "checkpointReview": "The same garment form in dispatch mode retained two different original barcodes. Review and Save draft remained available. The live date and the barcode selection row differ from the approved example.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
-      "functionalReview": "New transfer · dispatch",
-      "checkpointEvidence": [
-        {
-          "file": "actual/2941-24112-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-production-transfer",
-          "route": "/production?section=transfer",
-          "observation": "The same garment form in dispatch mode retained two different original barcodes. Review and Save draft remained available. The live date and the barcode selection row differ from the approved example.",
-          "sha256": "8854228499921dc60e78eadea2e4751cc92613cc4fa5b7a0012103bdbdb4b616"
         }
       ]
     },
@@ -5022,6 +5104,30 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24209",
       "actual": [
         {
+          "file": "actual/2941-24209-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Review immediate transfer",
+          "sha256": "434e63f693afb3c519dfe51c197c054f885397464efa9d7fbca411e2b419246b"
+        }
+      ],
+      "checkpointReview": "The real stock lookup showed 6 → 4 pcs at Main Godown and 0 → 2 pcs at Showroom. The two exact barcodes and both footer actions were checked. Returning to edit left the stock and transfer table unchanged. The representative destination starts with three pieces; the live review also identifies the unsaved transfer as a draft.",
+      "visualReview": "The sections and action dock match. The immediate transfer status still lacks its marker and the draft item values carry heavier emphasis.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
+      "functionalReview": "Review immediate transfer",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2941-24209-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The real stock lookup showed 6 → 4 pcs at Main Godown and 0 → 2 pcs at Showroom. The two exact barcodes and both footer actions were checked. Returning to edit left the stock and transfer table unchanged. The representative destination starts with three pieces; the live review also identifies the unsaved transfer as a draft.",
+          "sha256": "434e63f693afb3c519dfe51c197c054f885397464efa9d7fbca411e2b419246b"
+        },
+        {
           "file": "actual/2941-24209-family-auth.png",
           "source": "Authenticated local Supabase",
           "suite": "Local transfers, split arrivals and lost dispatch recovery",
@@ -5037,22 +5143,6 @@
           "observation": "Fixture UI exercised the same editor, review and saved-record path using lot-tracked garments. Source data and references differ.",
           "sha256": "e097637925250069c6770c8fbe190bc09b4479e8a2b2729dd00f4b6fa1f6bb12"
         }
-      ],
-      "checkpointReview": "The real stock lookup showed 6 → 4 pcs at Main Godown and 0 → 2 pcs at Showroom. The two exact barcodes and both footer actions were checked. Returning to edit left the stock and transfer table unchanged. The representative destination starts with three pieces; the live review also identifies the unsaved transfer as a draft.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
-      "functionalReview": "Review immediate transfer",
-      "checkpointEvidence": [
-        {
-          "file": "actual/2941-24209-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-production-transfer",
-          "route": "/production?section=transfer",
-          "observation": "The real stock lookup showed 6 → 4 pcs at Main Godown and 0 → 2 pcs at Showroom. The two exact barcodes and both footer actions were checked. Returning to edit left the stock and transfer table unchanged. The representative destination starts with three pieces; the live review also identifies the unsaved transfer as a draft.",
-          "sha256": "434e63f693afb3c519dfe51c197c054f885397464efa9d7fbca411e2b419246b"
-        }
       ]
     },
     {
@@ -5065,6 +5155,30 @@
       "referenceSha256": "f96b3cdc9a3a9502b38ac0fc166e9a8c1d08481817eb8ab67bd390b77f57864c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24256",
       "actual": [
+        {
+          "file": "actual/2941-24256-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Review dispatch",
+          "sha256": "6b130ddc10605428f77c5e9da8c1551c90518104a279c78cf98bfb6030704071"
+        }
+      ],
+      "checkpointReview": "The owner reviewed the 4 → 2 source projection and two pieces in transit. Dispatch made the two original barcodes unavailable at the source. The example starts at six pieces and has a preassigned reference.",
+      "visualReview": "The dispatch totals and actions match. The destination status still lacks its marker and the items use heavier text.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
+      "functionalReview": "Review dispatch",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2941-24256-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The owner reviewed the 4 → 2 source projection and two pieces in transit. Dispatch made the two original barcodes unavailable at the source. The example starts at six pieces and has a preassigned reference.",
+          "sha256": "6b130ddc10605428f77c5e9da8c1551c90518104a279c78cf98bfb6030704071"
+        },
         {
           "file": "actual/2941-24256-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -5081,22 +5195,6 @@
           "observation": "Fixture UI exercised the same editor, review and saved-record path using lot-tracked garments. Source data and references differ.",
           "sha256": "347dd723b10e1f191b6142bd802f12f5b62534ba95d34414f6a25083685f7f34"
         }
-      ],
-      "checkpointReview": "The owner reviewed the 4 → 2 source projection and two pieces in transit. Dispatch made the two original barcodes unavailable at the source. The example starts at six pieces and has a preassigned reference.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
-      "functionalReview": "Review dispatch",
-      "checkpointEvidence": [
-        {
-          "file": "actual/2941-24256-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-production-transfer",
-          "route": "/production?section=transfer",
-          "observation": "The owner reviewed the 4 → 2 source projection and two pieces in transit. Dispatch made the two original barcodes unavailable at the source. The example starts at six pieces and has a preassigned reference.",
-          "sha256": "6b130ddc10605428f77c5e9da8c1551c90518104a279c78cf98bfb6030704071"
-        }
       ]
     },
     {
@@ -5104,11 +5202,33 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24303",
       "state": "31 · Transfer record · completed",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24303.png",
       "referenceSha256": "ff541b93d2907cd6c0e4b2ec8df451945abb71dfa119c70c671c126afd3d93b0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24303",
       "actual": [
+        {
+          "file": "actual/2941-24303-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Transfer record · completed",
+          "sha256": "4888126d55e50694099b4f902976b5c7173aca5a2dcf06386d414cf69a34ad21"
+        }
+      ],
+      "checkpointReview": "The completed record shows its generated reference, original item, two received and zero outstanding. The owner opened persisted source movements and closed with Done. The reference, date and secondary typography differ.",
+      "visualReview": "Completed summary, locations, item and receipt quantities, movement link and Done match the record frame.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2941-24303-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The completed record shows its generated reference, original item, two received and zero outstanding. The owner opened persisted source movements and closed with Done. The reference, date and secondary typography differ.",
+          "sha256": "8233b963c035cdb5015806bb0c28f79bfae9b4e92dee3c2ce28c919879303c6b"
+        },
         {
           "file": "actual/2941-24303-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -5126,21 +5246,7 @@
           "sha256": "80b72ac6f9e0771deecde37f41d594316c9aa99d333d554ba0d8cc524047273b"
         }
       ],
-      "checkpointReview": "The completed record shows its generated reference, original item, two received and zero outstanding. The owner opened persisted source movements and closed with Done. The reference, date and secondary typography differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "checkpointEvidence": [
-        {
-          "file": "actual/2941-24303-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-production-transfer",
-          "route": "/production?section=transfer",
-          "observation": "The completed record shows its generated reference, original item, two received and zero outstanding. The owner opened persisted source movements and closed with Done. The reference, date and secondary typography differ.",
-          "sha256": "8233b963c035cdb5015806bb0c28f79bfae9b4e92dee3c2ce28c919879303c6b"
-        }
-      ],
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
       "functionalReview": "Transfer record · completed"
     },
     {
@@ -5148,11 +5254,33 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24362",
       "state": "32 · Transfer record · in transit",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24362.png",
       "referenceSha256": "86ef9e1c2cf274f8dffc2fe27dc4074a0d983cae09d23a22edfb2014901cba68",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24362",
       "actual": [
+        {
+          "file": "actual/2941-24362-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Transfer record · in transit",
+          "sha256": "b241106d7a98279609bd8e8527bbfcfc09068ba1466b0a4b1c2a09f3d592b9b4"
+        }
+      ],
+      "checkpointReview": "The saved dispatch record showed zero received and two outstanding. Receive transfer opened the original custody rows. The generated reference and live destination opening stock differ from the board.",
+      "visualReview": "The in-transit summary, locations, received and outstanding rows, availability note and receipt action match.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2941-24362-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-production-transfer",
+          "route": "/production?section=transfer",
+          "observation": "The saved dispatch record showed zero received and two outstanding. Receive transfer opened the original custody rows. The generated reference and live destination opening stock differ from the board.",
+          "sha256": "7d49ef95ca739c8b175974a91761561d8415b71e7e87ad104c73d3979a2c3b1d"
+        },
         {
           "file": "actual/2941-24362-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -5178,21 +5306,7 @@
           "sha256": "a4f18f17f7ae9e063d10f644ebdb6750ec7bd3cd14d432a8f89464b1c4a86fa3"
         }
       ],
-      "checkpointReview": "The saved dispatch record showed zero received and two outstanding. Receive transfer opened the original custody rows. The generated reference and live destination opening stock differ from the board.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "checkpointEvidence": [
-        {
-          "file": "actual/2941-24362-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-production-transfer",
-          "route": "/production?section=transfer",
-          "observation": "The saved dispatch record showed zero received and two outstanding. Receive transfer opened the original custody rows. The generated reference and live destination opening stock differ from the board.",
-          "sha256": "7d49ef95ca739c8b175974a91761561d8415b71e7e87ad104c73d3979a2c3b1d"
-        }
-      ],
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
       "functionalReview": "Transfer record · in transit"
     },
     {
@@ -5200,22 +5314,22 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24424",
       "state": "33 · Receive Transfer",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24424.png",
       "referenceSha256": "f75c032f67cceefcdca4056262b567e8213055cc4e6bf6bcde68234344eb22f0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24424",
       "actual": [
         {
-          "file": "actual/2941-24424-family-auth.png",
+          "file": "actual/2941-24424-record-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Local transfers, split arrivals and lost dispatch recovery",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
           "route": "/production?section=transfer",
           "observation": "Receive Transfer",
-          "sha256": "7f9e73d3ecd79007b6b66d3414e3f3ca5f9da205180421b82f1b151e8c290156"
+          "sha256": "5c68465070d09397e3b75b9ec89f8aadd6479c7d1a5b453c272e921bd214d6d5"
         }
       ],
       "checkpointReview": "The receipt lists both original barcodes, their checked marks, the fixed destination, verified count, and Confirm arrival. Typing each original into the scanner enabled confirmation. The local barcode IDs, scanner affordance and extra receipt-options disclosure differ from the representative state.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The destination, two original selected barcodes, scan control, verified quantity and confirm action match. Additional receipt controls stay collapsed.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -5226,9 +5340,17 @@
           "route": "/production?section=transfer",
           "observation": "The receipt lists both original barcodes, their checked marks, the fixed destination, verified count, and Confirm arrival. Typing each original into the scanner enabled confirmation. The local barcode IDs, scanner affordance and extra receipt-options disclosure differ from the representative state.",
           "sha256": "f0495f9bbb382b19c8d0c7a526fde789cbd3e82f201391722694b76aa4f83795"
+        },
+        {
+          "file": "actual/2941-24424-family-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Local transfers, split arrivals and lost dispatch recovery",
+          "route": "/production?section=transfer",
+          "observation": "Receive Transfer",
+          "sha256": "7f9e73d3ecd79007b6b66d3414e3f3ca5f9da205180421b82f1b151e8c290156"
         }
       ],
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
       "functionalReview": "Receive Transfer"
     },
     {
@@ -5236,22 +5358,22 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:26703",
       "state": "66 · Transfer record · TR-102 arrived",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-26703.png",
       "referenceSha256": "346b41e27110da892d364f4fb91d8a1f3f53cffab753e28681f9a8b0b3b3b5dd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26703",
       "actual": [
         {
-          "file": "actual/2941-26703-family-auth.png",
+          "file": "actual/2941-26703-record-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Local transfers, split arrivals and lost dispatch recovery",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
           "route": "/production?section=transfer",
           "observation": "Transfer record · TR-102 arrived",
-          "sha256": "f3671097e27fe41204555e987e4098a1c014aae7126a36af477735ebccc6b9f0"
+          "sha256": "7d0ba227aa9672cfe4d0e771a324ceee6e6b19d1c0cf988aeed23c19eaa98684"
         }
       ],
       "checkpointReview": "Both verified original barcodes arrived at Showroom, leaving zero outstanding. The read-only record uses the persisted transfer identity. Reference, stock history and some record typography differ from the example.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The destination receipt is confirmed in the status line. Both pieces are received, outstanding is zero, and Done closes the record.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -5262,9 +5384,17 @@
           "route": "/production?section=transfer",
           "observation": "Both verified original barcodes arrived at Showroom, leaving zero outstanding. The read-only record uses the persisted transfer identity. Reference, stock history and some record typography differ from the example.",
           "sha256": "82708e9f472464487e745084783efc771ef6e4177eb68f2e8ee3f6cb8460b5d9"
+        },
+        {
+          "file": "actual/2941-26703-family-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Local transfers, split arrivals and lost dispatch recovery",
+          "route": "/production?section=transfer",
+          "observation": "Transfer record · TR-102 arrived",
+          "sha256": "f3671097e27fe41204555e987e4098a1c014aae7126a36af477735ebccc6b9f0"
         }
       ],
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
       "functionalReview": "Transfer record · TR-102 arrived"
     },
     {
@@ -5272,11 +5402,27 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24493",
       "state": "34 · Receive Transfer · partial",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24493.png",
       "referenceSha256": "921b74033e91f284a722f5759a07e398f736e6f65b6a23dc0d37e2651afbd6b6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24493",
       "actual": [
+        {
+          "file": "actual/2941-24493-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Verified the first serial against the transfer and enabled recording one of two pieces.",
+          "sha256": "57859ff7e3182177d869ab9eb893e7f9c0b131bd529fddf31693c1713d479ed9"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The filled and open selection rings, one-of-two summary, scanner and partial-receipt action match.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
+      "functionalReview": "Verified the first serial against the transfer and enabled recording one of two pieces.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-24493-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -5293,24 +5439,34 @@
           "observation": "P42",
           "sha256": "88d042acc88b49d4fde74b5be160e5b39af34c14da7807c9b91454270b490c57"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
-      "functionalReview": "Verified the first serial against the transfer and enabled recording one of two pieces."
+      ]
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24562",
       "state": "35 · Transfer record · partial",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24562.png",
       "referenceSha256": "dc1a2ccc365c6dcd89bad330ecf87b51d3b97d069e3dc9a4af206a2710d4d39f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24562",
       "actual": [
+        {
+          "file": "actual/2941-24562-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Confirmed that exactly one serial arrived and the other remained in transit.",
+          "sha256": "8a252058b251b5348904649550453ae59c8982084b8b49fcba4b7f0b567c5c6e"
+        }
+      ],
+      "checkpointReview": "The connected partial receipt retained the other original barcode in transit. The result title, layout and navigation still differ from the approved record.",
+      "visualReview": "The partially received record shows one received and one outstanding, the movement and discrepancy links, and the two approved dock actions.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
+      "functionalReview": "Confirmed that exactly one serial arrived and the other remained in transit.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-24562-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -5335,24 +5491,34 @@
           "observation": "The connected partial receipt retained the other original barcode in transit. The result title, layout and navigation still differ from the approved record.",
           "sha256": "f31f6093420b0b2ff13e195c123ca6f2b26ff571dc844f8febd46fe413d9888f"
         }
-      ],
-      "checkpointReview": "The connected partial receipt retained the other original barcode in transit. The result title, layout and navigation still differ from the approved record.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
-      "functionalReview": "Confirmed that exactly one serial arrived and the other remained in transit."
+      ]
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:25744",
       "state": "55 · Receive remaining piece",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25744.png",
       "referenceSha256": "cdf0b43057d141714d87bacbaaed4f3c4e27df7942111dcb5cc037711e978ade",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25744",
       "actual": [
+        {
+          "file": "actual/2941-25744-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Verified the remaining original barcode before confirming its arrival.",
+          "sha256": "ddc3ee6c64a4f38b27ee2e0ff32de2ff2df3184e1c2aeae8e03fd0b9036c5e3c"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The remaining original barcode, scanner, previous and current quantities, confirmation and Back match. Extra receipt controls stay collapsed.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
+      "functionalReview": "Verified the remaining original barcode before confirming its arrival.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-25744-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -5369,24 +5535,34 @@
           "observation": "P44",
           "sha256": "d2e233a97b77878e5281713069029863fa29cfca4b3adaca389cc60ced4283c1"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
-      "functionalReview": "Verified the remaining original barcode before confirming its arrival."
+      ]
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:26125",
       "state": "61 · Transfer record · remaining arrived",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-26125.png",
       "referenceSha256": "54fa5b9579886ac3e625f96fcd0cb9ca6ce4e48e5aa135348d67ac33ee845fc6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26125",
       "actual": [
+        {
+          "file": "actual/2941-26125-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Checked both original barcodes, costs and destination custody after completion.",
+          "sha256": "029c40679bd29535edd9df24b214e6cbe4b009ada7b21ff41bbe1d05993aa44a"
+        }
+      ],
+      "checkpointReview": "The last outstanding fixture quantity was received without duplicating the earlier receipt. Its lot-tracked Cotton kurta and generated transfer reference differ from the representative serialized item.",
+      "visualReview": "The completed record shows the final received quantity, zero outstanding and Done. Resolved discrepancy evidence remains available in a collapsed disclosure.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
+      "functionalReview": "Checked both original barcodes, costs and destination custody after completion.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-26125-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -5411,24 +5587,34 @@
           "observation": "The last outstanding fixture quantity was received without duplicating the earlier receipt. Its lot-tracked Cotton kurta and generated transfer reference differ from the representative serialized item.",
           "sha256": "40969fea815506fce53694009b0d2ce9a8995d612ccb67e880e0eb3d1b92db90"
         }
-      ],
-      "checkpointReview": "The last outstanding fixture quantity was received without duplicating the earlier receipt. Its lot-tracked Cotton kurta and generated transfer reference differ from the representative serialized item.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
-      "functionalReview": "Checked both original barcodes, costs and destination custody after completion."
+      ]
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24632",
       "state": "36 · Report discrepancy",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24632.png",
       "referenceSha256": "223c1681bb4dd56e70c991d69a0b57c7c58c69dea23f94de6a3760efa19bfccc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24632",
       "actual": [
+        {
+          "file": "actual/2941-24632-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Selected the outstanding original barcode and recorded its delivery discrepancy.",
+          "sha256": "70bb21ef7703bd1eb137deca67cdc5fd8de253db668eb34a0a0911f4ab8ca1da"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The outstanding original piece, expected location, reason field, optional photo or note row, stock-impact explanation and actions match.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
+      "functionalReview": "Selected the outstanding original barcode and recorded its delivery discrepancy.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-24632-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -5445,24 +5631,34 @@
           "observation": "P45",
           "sha256": "d65be73df300ba9f58c4c77d2cc7fcea2a2d56c492bf28d8725928404bd1d667"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
-      "functionalReview": "Entered a discrepancy against the outstanding serial."
+      ]
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24683",
       "state": "37 · Transfer record · discrepancy",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24683.png",
       "referenceSha256": "402653900f970eaf22588b52148bd02a4a528d08be506acd0c7f25816b0bef2c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24683",
       "actual": [
+        {
+          "file": "actual/2941-24683-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "The reason persisted on the original transfer without changing movements or custody.",
+          "sha256": "4e43903cc86999d8496bcdd4ca993cf38d3288ba4fbdad8b91271aff996ba025"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The open discrepancy record groups the linked movement, original piece and reason underneath the receipt counts and ends with Done.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
+      "functionalReview": "The reason persisted on the original transfer without changing movements or custody.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-24683-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -5479,13 +5675,7 @@
           "observation": "P46",
           "sha256": "9c41578d9a945170d9d908c1875d733ab5029825640e6b4db97f6ca55a8c81f6"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
-      "functionalReview": "The reason persisted on the original transfer without changing movements or custody."
+      ]
     },
     {
       "module": "Production",
@@ -5498,19 +5688,19 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24756",
       "actual": [
         {
-          "file": "actual/2941-24756-family-auth.png",
+          "file": "actual/2941-24756-record-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Local transfers, split arrivals and lost dispatch recovery",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
           "route": "/production?section=transfer",
-          "sha256": "0f342f4fba9f6c52a3107820a634227507e5e6b24b5e98f2a92ead0016ca228d",
-          "observation": "Raw material transfer"
+          "observation": "Raw material transfer",
+          "sha256": "ab3182da337f11dae63c0f17d3b919a6fa1af8cd1edb6f7d7dc6f15bf605baaa"
         }
       ],
       "checkpointReview": "A real 40-metre cotton-lining lot was selected and the owner chose 8 metres for dispatch. The live lot details can be reopened and the form can be saved. The date, lot-allocation control and field typography differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The measured-material draft has the correct unit and receiving choices. Lot allocation adds a dedicated row that changes the hierarchy.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
       "functionalReview": "Raw material transfer",
       "checkpointEvidence": [
         {
@@ -5520,6 +5710,14 @@
           "route": "/production?section=transfer",
           "observation": "A real 40-metre cotton-lining lot was selected and the owner chose 8 metres for dispatch. The live lot details can be reopened and the form can be saved. The date, lot-allocation control and field typography differ.",
           "sha256": "0f342f4fba9f6c52a3107820a634227507e5e6b24b5e98f2a92ead0016ca228d"
+        },
+        {
+          "file": "actual/2941-24756-family-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Local transfers, split arrivals and lost dispatch recovery",
+          "route": "/production?section=transfer",
+          "sha256": "0f342f4fba9f6c52a3107820a634227507e5e6b24b5e98f2a92ead0016ca228d",
+          "observation": "Raw material transfer"
         }
       ]
     },
@@ -5534,19 +5732,19 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25642",
       "actual": [
         {
-          "file": "actual/2941-25642-family-auth.png",
+          "file": "actual/2941-25642-record-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Local transfers, split arrivals and lost dispatch recovery",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
           "route": "/production?section=transfer",
-          "sha256": "eaccfa997a055d799922ccf5444be4404e7649243c00dda9e436f579cd7b06d2",
-          "observation": "Review raw material transfer"
+          "observation": "Review raw material transfer",
+          "sha256": "eaccfa997a055d799922ccf5444be4404e7649243c00dda9e436f579cd7b06d2"
         }
       ],
       "checkpointReview": "The review showed the actual 40 → 32 metre source projection, 8 metres in transit and a fixed destination. The operational lot code, unsaved reference and extra tracking detail differ from the board.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The measured review includes a separate tracked-lot row and its dispatch status lacks the reference marker.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
       "functionalReview": "Review raw material transfer",
       "checkpointEvidence": [
         {
@@ -5556,6 +5754,14 @@
           "route": "/production?section=transfer",
           "observation": "The review showed the actual 40 → 32 metre source projection, 8 metres in transit and a fixed destination. The operational lot code, unsaved reference and extra tracking detail differ from the board.",
           "sha256": "eaccfa997a055d799922ccf5444be4404e7649243c00dda9e436f579cd7b06d2"
+        },
+        {
+          "file": "actual/2941-25642-family-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Local transfers, split arrivals and lost dispatch recovery",
+          "route": "/production?section=transfer",
+          "sha256": "eaccfa997a055d799922ccf5444be4404e7649243c00dda9e436f579cd7b06d2",
+          "observation": "Review raw material transfer"
         }
       ]
     },
@@ -5570,16 +5776,16 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25684",
       "actual": [
         {
-          "file": "actual/2941-25684-family-auth.png",
+          "file": "actual/2941-25684-record-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Local transfers, split arrivals and lost dispatch recovery",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
           "route": "/production?section=transfer",
           "observation": "Raw material transfer record",
-          "sha256": "2615f0cb0137d8e86748b24773928cfe8855bd2973b2a280568ee9ed5585d73a"
+          "sha256": "4cca800776067e5c0de4fd37ee29c3da32608e46caa73bc476f21c9cb40049c6"
         }
       ],
       "checkpointReview": "The saved fabric dispatch shows 0 metres received and 8 outstanding. Postgres retained 32 metres at the source. The real record also supports receiving the fabric at its destination. Generated references and footer actions differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The material record correctly uses metres. Receive transfer is a second dock action where this reference shows Done alone.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -5590,9 +5796,17 @@
           "route": "/production?section=transfer",
           "observation": "The saved fabric dispatch shows 0 metres received and 8 outstanding. Postgres retained 32 metres at the source. The real record also supports receiving the fabric at its destination. Generated references and footer actions differ.",
           "sha256": "fdb986a29ad6cfd572d558722f6a75fded8d5b93b18eabdbc1aee72ace39f263"
+        },
+        {
+          "file": "actual/2941-25684-family-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Local transfers, split arrivals and lost dispatch recovery",
+          "route": "/production?section=transfer",
+          "observation": "Raw material transfer record",
+          "sha256": "2615f0cb0137d8e86748b24773928cfe8855bd2973b2a280568ee9ed5585d73a"
         }
       ],
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
       "functionalReview": "Raw material transfer record"
     },
     {
@@ -5605,6 +5819,22 @@
       "referenceSha256": "67954baee39e2e99b17d23c80eb7c026d00865ca7eb89e6a54fadb37ba268f72",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24844",
       "actual": [
+        {
+          "file": "actual/2941-24844-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Disabled save and review for a quantity greater than available stock.",
+          "sha256": "7d3ebb4697a5b483109aeae6e2ae5e1389654375f21819c0acd7b77efcf237d9"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Over-quantity is prevented, but the inline message emphasizes barcode selection and the invalid quantity field lacks the reference treatment.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
+      "functionalReview": "Disabled save and review for a quantity greater than available stock.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-24844-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -5621,13 +5851,7 @@
           "observation": "P53",
           "sha256": "b169844248bf852e1f20ade24d5e56c5889c73c892802944e3c5e7e6ef379124"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
-      "functionalReview": "Disabled save and review for a quantity greater than available stock."
+      ]
     },
     {
       "module": "Production",
@@ -5639,6 +5863,22 @@
       "referenceSha256": "85c8a1780acee8273a3055f7724023fdd12da1e33190418c13b5ddb885809c68",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24942",
       "actual": [
+        {
+          "file": "actual/2941-24942-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "After a lost dispatch reply, Back and Check transfer status recovered the same dispatch ID and movements.",
+          "sha256": "bcaacf5e342471fa3a575e2dbf463207c0caca273119af7cd59c1aa69277b2af"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Recovery shows the selected record, posting status and both approved actions. The transport error still adds an extra line below the recovery explanation.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
+      "functionalReview": "After a lost dispatch reply, Back and Check transfer status recovered the same dispatch ID and movements.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-24942-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -5655,13 +5895,7 @@
           "observation": "P54",
           "sha256": "b32d046cca9f8b351e1a7731c82e750a723b9e076352741e1ef6f23f70dfea08"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
-      "functionalReview": "Dropped the response after dispatch and recovered the original document without duplicate movements."
+      ]
     },
     {
       "module": "Production",
@@ -5673,6 +5907,22 @@
       "referenceSha256": "4fc2a1a4d78a22463da03a1bbbd01e0b951e65cd6fc9d90ec2fea50f6f295a4e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25596",
       "actual": [
+        {
+          "file": "actual/2941-25596-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?records=1&recordType=transfers",
+          "observation": "Checked the three completed rows against stored IDs and returned to the register categories with Done.",
+          "sha256": "d22fbbc84c135b57c2eedc61e3270ef995a55c65070af1a877d9757286fa8d33"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The completed register and Done action match. The section-to-row gap remains larger than in the reference.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in transfer records, arrival and interrupted dispatch",
+      "functionalReview": "Checked the three completed rows against stored IDs and returned to the register categories with Done.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-25596-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -5689,13 +5939,7 @@
           "observation": "P49",
           "sha256": "775f11c24bda5095ca8b20d346e136a7723c7f5679de8c041914c88d97b63c3c"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "The heading, search and scan, divided completed rows and Done action are present. Row spacing and the section-heading weight still differ from the reference.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Local transfers, split arrivals and lost dispatch recovery",
-      "functionalReview": "Checked the three completed rows against stored IDs and returned to the register categories with Done."
+      ]
     },
     {
       "module": "Production",
@@ -10068,6 +10312,20 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33119",
       "actual": [
         {
+          "file": "actual/2965-33119-home-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "More home groups and configured connection thresholds",
+          "route": "/more",
+          "observation": "Opened the grouped More register and navigated its collapsed and role-gated actions.",
+          "sha256": "1c22ea38dab2037b2bb03b7bebfaf188afb2d46047eb1d784392af23d9d929dc"
+        }
+      ],
+      "checkpointReview": "The groups and connection expansion are present. The app also provides account and role-gated Intelligence access. Some reference content depends on configured connections.",
+      "visualReview": "The compact group labels, 44-pixel directory rows, chevrons and bottom navigation match.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
           "file": "actual/2965-33119-auth.png",
           "source": "Authenticated local Supabase",
           "suite": "authenticated",
@@ -10095,21 +10353,33 @@
           "sha256": "dadde8ead0c90b0bbff2b77a1cca8c70f6d37ba7532d0db32911681ce9957cf0"
         }
       ],
-      "checkpointReview": "The groups and connection expansion are present. The app also provides account and role-gated Intelligence access. Some reference content depends on configured connections.",
-      "visualReview": "The grouped register, master and location rows, expandable Connections and bottom navigation are visible.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Opened the grouped More register and navigated its collapsed and role-gated actions.",
+      "test": "More home groups and configured connection thresholds"
     },
     {
       "module": "More",
       "family": "More home",
       "node": "2965:33292",
       "state": "01 · More home · Connections expanded",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-33292.png",
       "referenceSha256": "754c3cf3b68bdc0b4cec6b730f3275e7cf8a94b1cd55068f41f6018e4be6b461",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33292",
       "actual": [
+        {
+          "file": "actual/2965-33292-home-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "More home groups and configured connection thresholds",
+          "route": "/more",
+          "observation": "Expanded Connections, opened the configured TallyPrime status and verified the provider-management paths at the display thresholds.",
+          "sha256": "a615b584f753cc744b52f6e7c90831d45efdb3f87bfdedc907e15723475e28d1"
+        }
+      ],
+      "checkpointReview": "The groups and connection expansion are present. The app also provides account and role-gated Intelligence access. Some reference content depends on configured connections.",
+      "visualReview": "The compact group labels, 44-pixel directory rows, chevrons and bottom navigation match. The expanded row places the connected status beside the provider name.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-33292-auth.png",
           "source": "Authenticated local Supabase",
@@ -10138,10 +10408,8 @@
           "sha256": "0309f91e34a24eef9bdbc86f705b75f2c25177e7dc189bc2d2dcaec4ddcc9687"
         }
       ],
-      "checkpointReview": "The groups and connection expansion are present. The app also provides account and role-gated Intelligence access. Some reference content depends on configured connections.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Expanded Connections, opened the configured TallyPrime status and verified the provider-management paths at the display thresholds.",
+      "test": "More home groups and configured connection thresholds"
     },
     {
       "module": "More",
@@ -11046,6 +11314,20 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34571",
       "actual": [
         {
+          "file": "actual/2965-34571-payable-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in customer refund payable and original activity links",
+          "route": "/more/customers/a978b13d-68ba-4314-a261-1955920d9286/account",
+          "observation": "Opened the unpaid account, followed original linked invoice and return identities and verified the payable and full activity path.",
+          "sha256": "bebe5e302828a8005dbb3cdc7d87380ef2b33bbec4921029eb0f54947c82dedf"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The Balances, refund payable and activity rows match. Figma overlays Balances on its title and Back control. The application leaves the header visible above Balances.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
           "file": "actual/2965-34571-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -11054,10 +11336,8 @@
           "sha256": "fdb0eb3e689f74527aa4fcfabd59d697f30e0a5fa1ce0684c9929c4ea53bb5a7"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Opened the unpaid account, followed original linked invoice and return identities and verified the payable and full activity path.",
+      "test": "Signed-in customer refund payable and original activity links"
     },
     {
       "module": "More",
@@ -18072,10 +18352,11 @@
         "2873:90579",
         "2873:90611"
       ],
-      "review": "Capture preview, page tray, recovery message and manual or upload alternatives follow the reference.",
-      "remaining": "Check the capture tray and permission-specific instructions in the remaining camera views.",
+      "review": "The scanner, retained-page cards, upload sheet and recovery controls match across eight capture variants. The latest local run covered empty, one-page, reading, chooser and unsaved cases. Physical camera handling remains a separate release check.",
+      "remaining": "",
       "tests": [
-        "purchase-capture-recovery"
+        "purchase-capture-recovery",
+        "Authenticated purchase camera, local save and reading recovery"
       ]
     },
     {
@@ -18250,18 +18531,22 @@
       "implementation": [
         "components/threadflo/production/TransferWorkspace.tsx",
         "components/threadflo/production/TransferPieceArrival.tsx",
-        "components/threadflo/production/ProductionRecords.tsx"
+        "components/threadflo/production/ProductionRecords.tsx",
+        "components/threadflo/production/TransferRecordDetails.tsx"
       ],
       "representatives": [
-        "2941:24015",
+        "2941:24209",
         "2941:24562",
+        "2941:24632",
+        "2941:24942",
         "2941:25596"
       ],
-      "review": "The draft, dispatch, arrival and reporting views preserve source and destination identities.",
-      "remaining": "The completed register now includes its heading and Done action. Compare the remaining row spacing, partial receipts, discrepancy and recovery layouts.",
+      "review": "The same transfer record now presents dispatch, immediate receipt, partial receipt, discrepancies and final arrival. Original barcodes, outstanding quantities and private evidence stay linked to the document.",
+      "remaining": "Draft and review row grouping, insufficient-stock feedback, status recovery messaging, the material record action dock, the completed-register gap and the piece picker remain open.",
       "tests": [
         "Authenticated Production transfers, receipts and material dispatch",
-        "Local transfers, split arrivals and lost dispatch recovery"
+        "Local transfers, split arrivals and lost dispatch recovery",
+        "Signed-in transfer records, arrival and interrupted dispatch"
       ]
     },
     {
@@ -18405,10 +18690,11 @@
         "2965:33119",
         "2965:33292"
       ],
-      "review": "The grouped register, master and location rows, expandable Connections and bottom navigation are visible.",
-      "remaining": "Compare the expanded connection row and its state indicator with configured provider data.",
+      "review": "The collapsed directory and expanded TallyPrime row match the references. Connected status, provider detail, retry and the zero/three/four-connection navigation were exercised.",
+      "remaining": "",
       "tests": [
-        "more-redesign"
+        "more-redesign",
+        "More home groups and configured connection thresholds"
       ]
     },
     {
@@ -18435,17 +18721,19 @@
       "implementation": [
         "components/threadflo/Customers.tsx",
         "components/threadflo/CustomerEditor.tsx",
-        "components/threadflo/PartyAccount.tsx"
+        "components/threadflo/PartyAccount.tsx",
+        "components/threadflo/sales/CustomerLinkedAccount.tsx"
       ],
       "representatives": [
         "2965:34548",
-        "2965:34672",
+        "2965:34571",
         "2967:39626"
       ],
       "review": "Directory, search results and core customer forms align on field order and row structure.",
-      "remaining": "Several detail views group billing or activity differently. One account capture shows another document.",
+      "remaining": "Some detail views still group billing or activity differently. The refund-payable reference overlaps the account header.",
       "tests": [
-        "More customer master persistence and original duplicate identity"
+        "More customer master persistence and original duplicate identity",
+        "Signed-in customer refund payable and original activity links"
       ]
     },
     {

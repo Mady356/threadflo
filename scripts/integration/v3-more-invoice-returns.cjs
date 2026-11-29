@@ -154,6 +154,18 @@ exports.verify = async function (args) {
   );
   await expect(linked).toContainText("refund due");
   await capture("2967:38930");
+  const invoiceRecordUrl = page.url();
+  const accountUrl = base + "/more/customers/" + customer + "/account?" + new URLSearchParams({entity: args.branch});
+  await page.goto(accountUrl);
+  const beforeRefund = page.getByRole("dialog", { name: "Customer account", exact: true });
+  await expect(beforeRefund).toContainText("Refund payable₹1,050");
+  const sourceInvoice = beforeRefund.getByRole("link", {name:/Sales invoice/});
+  assert.equal(new URL(await sourceInvoice.getAttribute("href"), base).searchParams.get("visit"), cart.id);
+  const sourceReturn = beforeRefund.getByRole("link", {name:/Sales return/});
+  assert.equal(new URL(await sourceReturn.getAttribute("href"), base).pathname, "/sales/return-documents/" + cart.id + "/" + result[0].event_id);
+  await expect(beforeRefund.getByRole("link", {name:"All", exact:true})).toHaveAttribute("href", /view=history/);
+  await capture("2965:34571");
+  await page.goto(invoiceRecordUrl);
   await linked.click();
   const summary = page.getByRole("dialog", {
     name: "Return record",

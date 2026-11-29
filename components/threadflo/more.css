@@ -191,6 +191,8 @@
   font-size: 20px;
   letter-spacing: 2px;
 }
+.more-compact-connection small { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); text-align: right; }
+.more-inline-providers .more-compact-connection { border-bottom: 1px solid var(--tf-border); }
 .more-inline-connections {
   padding: 0 15px 12px;
 }

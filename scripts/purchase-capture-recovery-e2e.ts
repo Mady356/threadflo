@@ -120,6 +120,12 @@ async function main() {
     await expect.poll(() => Boolean(reserved), { timeout: 30000 }).toBe(true);
     await expect(page.locator('[data-figma-node="2387:1405"]')).toBeVisible();
     await expect(page.getByRole("button", { name: "Reading invoice…", exact: true })).toBeDisabled();
+    const readingDetails = page.getByLabel("Invoice reading details", { exact: true });
+    await expect(readingDetails).toContainText("1 page captured");
+    await readingDetails.click();
+    await expect(page.locator(".purchase-reading-guidance p")).toBeVisible();
+    await readingDetails.click();
+    await shot("2873:90452");
     await page.screenshot({ path: out + "/node-2387-1405-390.png" });
     release();
     await page.getByRole("heading", { name: "Invoice reading paused", exact: true }).waitFor();

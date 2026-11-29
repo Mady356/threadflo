@@ -3,13 +3,16 @@ import {
   type CustomerAccount,
 } from "./sales-customer-account";
 import { validCorrectionRefundState } from "./sales-correction-display";
-import { isMixedPieceInvoice } from "./sales-issued-display";
+import {
+  isMixedPieceInvoice,
+  issuedQuantityText,
+} from "./sales-issued-display";
 import { validSalesReturnDocument } from "./sales-return-documents";
 import type { VisitRecord } from "./sales-visit";
 
-/** A compact settlement summary is appropriate only for one fully linked account.
+/** A compact refund summary is appropriate only for one fully linked account.
  * Keep the full account available for legacy activity, paging and split payments. */
-export function settledReturnEntries(account: CustomerAccount) {
+function linkedReturnEntries(account: CustomerAccount) {
   const s = account.summary;
   if (
     account.next !== null ||
@@ -22,12 +25,10 @@ export function settledReturnEntries(account: CustomerAccount) {
     account.amountCorrections?.length ||
     account.refundPayables?.length !== 1 ||
     s.balanceDue !== 0 ||
-    s.refundDue !== 0 ||
     s.spendableCredit !== 0 ||
     s.unappliedAdvance > 0 ||
     s.legacyInvoices > 0 ||
-    s.returnCredit <= 0 ||
-    s.refundRecorded !== s.returnCredit
+    s.returnCredit <= 0
   )
     return null;
   const rows = customerAccountActivity(account);
@@ -36,20 +37,32 @@ export function settledReturnEntries(account: CustomerAccount) {
   const returned = rows.find((row) => row.kind === "return");
   const refund = rows.find((row) => row.kind === "refund");
   const payable = account.refundPayables[0];
+  const awaitingPayment =
+    payable.remaining === payable.amount &&
+    payable.paid === 0 &&
+    s.refundRecorded === 0 &&
+    s.refundDue === payable.amount;
+  const paidInFull =
+    payable.remaining === 0 &&
+    payable.paid === payable.amount &&
+    s.refundDue === 0 &&
+    s.refundRecorded === payable.amount;
   if (
-    rows.length !== 4 ||
+    (!awaitingPayment && !paidInFull) ||
+    s.returnCredit !== payable.amount ||
+    rows.length !== (awaitingPayment ? 3 : 4) ||
     !invoice ||
     !receipt ||
     !returned ||
-    !refund ||
+    (awaitingPayment
+      ? Boolean(refund)
+      : !refund || refund.amount !== payable.amount) ||
     rows.some((row) => row.invoice_id !== payable.visit_id) ||
     receipt.collectionDocument?.snapshot.origin !== "invoice_issue" ||
     receipt.collectionDocument.amount !== invoice.amount ||
     returned.mode !== "Refund" ||
-    payable.remaining !== 0 ||
     payable.paid !== s.refundRecorded ||
     payable.amount !== returned.amount ||
-    refund.amount !== payable.amount ||
     s.originalInvoiced !== invoice.amount ||
     s.actualCollected !== invoice.amount
   )
@@ -57,12 +70,12 @@ export function settledReturnEntries(account: CustomerAccount) {
   return { invoice, returned, refund, payable };
 }
 
-export async function readSettledReturnAccount(
+export async function readLinkedReturnAccount(
   account: CustomerAccount,
   entity: string,
   signal: AbortSignal,
 ) {
-  const entries = settledReturnEntries(account);
+  const entries = linkedReturnEntries(account);
   if (!entries) return null;
   const { invoice, returned, refund, payable } = entries;
   const visit = invoice.invoice_id;
@@ -87,7 +100,7 @@ export async function readSettledReturnAccount(
     source.returnDocuments?.length !== 1 ||
     !validCorrectionRefundState(refunds, visit) ||
     refunds.next !== null ||
-    refunds.payments.length !== 1 ||
+    refunds.payments.length !== (refund ? 1 : 0) ||
     refunds.payables.length !== 1
   )
     return null;
@@ -103,13 +116,24 @@ export async function readSettledReturnAccount(
     document.snapshot.lines.length !== 1 ||
     document.snapshot.lines[0].returnId !== returned.source_id ||
     original.id !== payable.id ||
-    original.remaining !== 0 ||
-    original.paid !== document.amount ||
-    payment.id !== refund.source_id ||
-    payment.payable !== original.id ||
-    payment.amount !== refund.amount ||
-    payment.method !== refund.mode
+    original.amount !== document.amount ||
+    original.remaining !== payable.remaining ||
+    original.paid !== payable.paid
   )
     return null;
-  return { invoice, document, payment };
+  if (
+    refund &&
+    (!payment ||
+      payment.id !== refund.source_id ||
+      payment.payable !== original.id ||
+      payment.amount !== refund.amount ||
+      payment.method !== refund.mode)
+  )
+    return null;
+  return {
+    invoice,
+    document,
+    quantityText: issuedQuantityText(source),
+    payment: refund ? payment : null,
+  };
 }

@@ -333,13 +333,13 @@ async function main() {
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Partial receipt recorded",
+        name: "Transfer record",
         exact: true,
       }),
     ).toBeVisible();
     await capture("P43", "2435:5578");
     await page
-      .getByRole("button", { name: "Back to transfers", exact: true })
+      .getByRole("button", { name: "Done", exact: true })
       .click();
     await page.locator(".production-transfer-list-card").click();
     await page
@@ -359,16 +359,16 @@ async function main() {
       .getByRole("button", { name: "Record discrepancy", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Discrepancy recorded", exact: true }),
+      page.getByRole("heading", { name: "Transfer record", exact: true }),
     ).toBeVisible();
     await capture("P46", "2435:5661");
     assert.deepEqual(stocks, before, "Discrepancy has no physical effect");
     await page
-      .getByRole("button", { name: "Back to transfers", exact: true })
+      .getByRole("button", { name: "Done", exact: true })
       .click();
     await page.locator(".production-transfer-list-card").click();
     await page
-      .getByRole("button", { name: "Receive transfer", exact: true })
+      .getByRole("button", { name: "Receive remaining piece", exact: true })
       .click();
     task = page.getByRole("dialog", {
       name: "Receive remaining piece",
@@ -382,7 +382,7 @@ async function main() {
     await expect(
       page.getByRole("heading", { name: "Transfer record", exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("Arrived · destination receipt confirmed",{exact:true})).toBeVisible();
+    await expect(page.getByText("Completed · remaining arrival confirmed", { exact: true })).toBeVisible();
     await capture("P60", "2435:7227");
     await page
       .getByRole("button", { name: "Done", exact: true })

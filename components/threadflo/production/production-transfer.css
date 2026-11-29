@@ -361,9 +361,38 @@
 .production-transfer-task:is(.transfer-editor-v3, .transfer-record-v3) > .production-task-dock > .tf-button { width: 100%; flex: none; }
 
 .transfer-arrival-piece > span:nth-child(2) { flex: 1; }
-.transfer-arrival-marker { height: 20px; width: 20px; flex: none; border: 1px solid var(--tf-border); border-radius: 50%; }
+.transfer-arrival-marker { height: 22px; width: 22px; flex: none; border: 1px solid var(--tf-primary); border-radius: 50%; }
 .transfer-arrival-marker[data-verified="true"] { background: var(--tf-primary); border-color: var(--tf-primary); }
 .transfer-arrival-pieces > button.transfer-arrival-scan { border: 1px solid var(--tf-border); border-radius: 10px; padding: 8px 12px; min-height: 48px; }
 .transfer-arrival-scan span { flex: 1; color: var(--tf-muted); font: var(--tf-type-support); }
 .transfer-arrival-pieces details { color: var(--tf-muted); font: var(--tf-type-support); }
 .transfer-arrival-pieces summary { cursor: pointer; min-height: 40px; padding: 8px 0; }
+
+.production-transfer-task.transfer-record-v3 > .production-task-content { padding-top: 12px; }
+.transfer-document, .transfer-report-entry { display: flex; flex-direction: column; gap: 8px; }
+.transfer-document .transfer-operational-status { display: flex; align-items: center; gap: 8px; min-height: 24px; margin: 0; color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.transfer-operational-status::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--tf-primary); }
+.production-transfer-task .production-task-content .transfer-document h2 { display: flex; align-items: center; min-height: 28px; margin: 0; font: 600 15px/22px var(--tf-font); }
+.transfer-document > :is(div,button), .transfer-report-entry > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 0; border-bottom: 1px solid var(--tf-border); border-radius: 0; min-height: 45px; padding: 8px 0; color: var(--tf-ink); font: 400 13px/20px var(--tf-font); }
+.transfer-document > :is(div,button):has(small), .transfer-report-piece { min-height: 61px; font: 500 14px/20px var(--tf-font); }
+.transfer-document small { font: 400 12px/17px var(--tf-font); }
+.transfer-document .production-caption { margin: 0; padding: 0; font: 400 12px/17px var(--tf-font); }
+.transfer-document .transfer-arrival-scan { gap: 12px; padding: 4px 4px 4px 14px; min-height: 50px; border-radius: 12px; }
+.transfer-arrival-scan .transfer-scan-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--tf-primary-soft); }
+.transfer-report-piece { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--tf-border); cursor: pointer; }
+.transfer-report-piece > span:nth-child(2) { flex: 1; }
+.transfer-report-piece input { appearance: none; width: 22px; height: 22px; margin: 0; border: 1px solid var(--tf-primary); border-radius: 50%; }
+.transfer-report-piece input:checked { background: var(--tf-primary); }
+.transfer-report-form > .production-transfer-field { min-height: 58px; margin: 0; }
+.transfer-report-form > .production-transfer-field input { font-weight: 400; }
+.transfer-report-entry a, .transfer-report-entry details { font: 400 12px/18px var(--tf-font); }
+.transfer-report-entry summary { cursor: pointer; }
+.transfer-report-reason { min-width: 0; overflow-wrap: anywhere; text-align: right; white-space: pre-wrap; }
+
+.transfer-document > :is(div,button):not(.transfer-arrival-scan), .transfer-report-entry > div, .transfer-report-piece {
+  position: relative; border-bottom-color: transparent;
+}
+.transfer-document > :is(div,button):not(.transfer-arrival-scan)::after, .transfer-report-entry > div::after, .transfer-report-piece::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 1px; background: var(--tf-border); pointer-events: none;
+}
+.production-transfer-task.transfer-record-v3 > .production-task-dock { border-top: 0; }

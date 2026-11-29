@@ -12,7 +12,7 @@ import {
   type CustomerAccountEntry,
 } from "@/lib/threadflo/sales-customer-account";
 import { Button, ActionLink, DirectoryRecord, TaskHeader, money } from "../ui";
-import { readSettledReturnAccount } from "@/lib/threadflo/sales-settled-return-account";
+import { readLinkedReturnAccount } from "@/lib/threadflo/sales-settled-return-account";
 import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
 import {
   salesAccountInvoiceHref,
@@ -133,7 +133,7 @@ export function CustomerLinkedAccount({
       ? `/sales?visit=${safeSource}`
       : `/more/customers/${customer}?return=${encodeURIComponent(safeDirectoryReturn)}`;
   const accountOverview = !safeSale && !safeSource && !params.get("view");
-  const [settled, setSettled] = useState<Awaited<ReturnType<typeof readSettledReturnAccount>>>(null);
+  const [linkedReturn, setLinkedReturn] = useState<Awaited<ReturnType<typeof readLinkedReturnAccount>>>(null);
   const [account, setAccount] = useState<CustomerAccount | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
@@ -152,7 +152,7 @@ export function CustomerLinkedAccount({
     setLoading(true);
     setError("");
     setAccount(null);
-    setSettled(null);
+    setLinkedReturn(null);
     setOlderError("");
     if (!customerUUID.test(entity) || !customerUUID.test(customer)) {
       setError(
@@ -173,11 +173,11 @@ export function CustomerLinkedAccount({
       // Source enrichment is optional. The complete linked ledger remains usable
       // if the original invoice or refund receipt cannot be verified.
       const settlement = accountOverview
-        ? await readSettledReturnAccount(value, entity, controller.signal).catch(() => null)
+        ? await readLinkedReturnAccount(value, entity, controller.signal).catch(() => null)
         : null;
       if (!controller.signal.aborted) {
         setAccount(value);
-        setSettled(settlement);
+        setLinkedReturn(settlement);
       }
     } catch (reason) {
       if (!controller.signal.aborted) setError((reason as Error).message);
@@ -456,10 +456,24 @@ export function CustomerLinkedAccount({
       </section>
     );
   }
-  if (accountOverview && !loading && !error && c?.id === customer && summary && settled) {
-    const { invoice, document, payment } = settled;
+  if (accountOverview && !loading && !error && c?.id === customer && summary && linkedReturn) {
+    const { invoice, document, payment } = linkedReturn;
     const accountPath = `/more/customers/${customer}/account?${new URLSearchParams({ entity })}`;
     const line = document.snapshot.lines[0];
+    if (!payment) {
+      const fullHistory = accountPath + "&view=history";
+      return <FullScreenTask title="Customer account" context={[c.name, c.phone && "•••• " + c.phone.slice(-4)].filter(Boolean).join(" · ")}
+        node="2965:34571" className="checkout-native-task" onBack={() => router.push(back)}>
+        <h2>Balances</h2>
+        <div className="tf-review-value"><span>Refund payable</span><span>{money(summary.refundDue)}</span></div>
+        <div className="customer-account-activity-heading"><h2>Recent activity</h2><Link href={fullHistory}>All</Link></div>
+        <DirectoryRecord name={invoice.reference + " · Sales invoice"} detail={linkedReturn.quantityText + " · " + shortDate(invoice.date)} value={money(invoice.amount)}
+          href={salesAccountInvoiceHref(invoice.invoice_id, customer, entity) || activity(invoice).href}/>
+        <DirectoryRecord name={document.reference + " · Sales return"}
+          detail={[line.quantity + " " + (line.name || line.code || line.unit), "refund payable", shortDate(document.accounting_date)].join(" · ")} value={money(document.amount)}
+          href={`/sales/return-documents/${invoice.invoice_id}/${document.event_id}?${new URLSearchParams({ accountReturn: accountPath })}`}/>
+      </FullScreenTask>;
+    }
     return (
       <FullScreenTask title="Customer account" context={[c.name, c.code].filter(Boolean).join(" · ")}
         node="2967:39626" className="checkout-native-task" onBack={() => router.push(back)}>

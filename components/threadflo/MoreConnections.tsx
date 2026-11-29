@@ -78,34 +78,34 @@ export function useMoreConnections() {
 export function ConnectionRows({
   rows,
   back,
+  compact = false,
 }: {
   rows: MoreConnection[];
   back?: string;
+  compact?: boolean;
 }) {
   return (
     <>
       {rows.map((row) => (
         <Link
           key={row.id}
-          className="more-connection-row"
+          className={compact ? "tf-row more-compact-connection" : "more-connection-row"}
           href={
             row.manageHref ||
             `/more/integrations/${encodeURIComponent(row.id)}${back ? `?return=${encodeURIComponent(back)}` : ""}`
           }
         >
-          <span>
+          {compact ? <>
+            <span className="tf-grow tf-name">{row.name}</span><small>{row.statusLabel || "Status not recorded"}</small>
+          </> : <span>
             <strong>{row.name}</strong>
-            <small>
-              {[row.company, row.statusLabel, row.syncLabel]
-                .filter(Boolean)
-                .join(" · ") || "Status not recorded"}
-            </small>
-          </span>
-          {["tally", "zoho_books"].includes(row.provider) ? (
+            <small>{[row.company, row.statusLabel, row.syncLabel].filter(Boolean).join(" · ") || "Status not recorded"}</small>
+          </span>}
+          {compact || ["tally", "zoho_books"].includes(row.provider) ? (
             <Image
               src="/approved/icons/people-chevron.svg"
-              width={20}
-              height={20}
+              width={compact ? 16 : 20}
+              height={compact ? 16 : 20}
               alt=""
               unoptimized
             />
@@ -141,7 +141,7 @@ export function InlineConnections() {
         <img src={`/approved/icons/compact-nav-${expanded ? "up" : "down"}.svg`} width="16" height="16" alt="" className="tf-chevron" />
       </button>
       {expanded ? (
-        <div className="more-inline-connections">
+        <div className={mode === "inline" && !connections.loading && !connections.error ? "more-inline-providers" : "more-inline-connections"}>
           {connections.loading ? (
             <p role="status">Checking connections…</p>
           ) : connections.error ? (
@@ -152,11 +152,11 @@ export function InlineConnections() {
           ) : mode === "empty" ? (
             <><p>No connections configured.</p><Link href="/more/integrations/tally-status">TallyPrime · Not connected</Link></>
           ) : (
-            <ConnectionRows rows={connections.rows} />
+            <ConnectionRows rows={connections.rows} compact />
           )}
-          <Link className="more-connection-manage" href="/more/settings/bridge">
+          {(mode === "empty" || connections.error) && <Link className="more-connection-manage" href="/more/settings/bridge">
             Manage Threadflo Bridge
-          </Link>
+          </Link>}
         </div>
       ) : null}
     </>

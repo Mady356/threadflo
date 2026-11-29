@@ -158,3 +158,7 @@
     padding-bottom: 8px;
   }
 }
+
+.customer-account-activity-heading { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
+.tf-app .checkout-native-task .customer-account-activity-heading h2 { margin: 0; font: 600 15px/22px var(--tf-font); }
+.customer-account-activity-heading a { color: var(--tf-muted); font: 500 13px/20px var(--tf-font); }

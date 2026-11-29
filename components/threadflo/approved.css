@@ -152,7 +152,7 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .tf-more-home{min-height:calc(100dvh - var(--tf-nav-height));display:flex;flex-direction:column}
 .tf-more-groups{padding:var(--tf-space-2) var(--tf-gutter);display:flex;flex-direction:column;gap:var(--tf-space-2)}
 .tf-more-group{display:flex;flex-direction:column}
-.tf-more-group h2{margin:0;font:var(--tf-type-section)!important;color:var(--tf-muted)!important;text-transform:none;letter-spacing:0}
+.tf-more-group h2{margin:0;font:600 15px/20px var(--tf-font)!important;color:var(--tf-muted)!important;text-transform:none;letter-spacing:0}
 /* Compact navigation row 2965:33105: 44px rows with a full-width divider and no card wrapper. */
 .tf-app.tf-approved .tf-more-home .tf-more-group .tf-list{border:0;border-radius:0;padding:0;background:transparent;overflow:visible}
 .tf-app.tf-approved .tf-more-home .tf-more-group .tf-row{min-height:var(--tf-touch);height:var(--tf-touch);padding:0;gap:var(--tf-space-2);border:0;border-bottom:1px solid var(--tf-border);background:var(--tf-card);font:var(--tf-type-item)}

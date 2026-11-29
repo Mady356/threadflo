@@ -233,6 +233,10 @@ async function main() {
     const recovery = exact("Check transfer status");
     await expect(recovery).toBeEnabled();
     await capture("2941:24942", page.getByText("Submission interrupted · outcome unknown", { exact: true }));
+    await page.getByRole("dialog", { name: "Check transfer status", exact: true }).getByRole("button", { name: "Back", exact: true }).last().click();
+    await expect(exact("New Transfer")).toBeDisabled();
+    await exact("Check transfer status").click();
+    await expect(page.getByRole("dialog", { name: "Check transfer status", exact: true })).toBeVisible();
     assert(committed?.id);
     const movementRows = (id) => rows(
       "select id from inventory_movements where related_entity_id=$1 order by id", [id],
@@ -291,22 +295,26 @@ async function main() {
     await expect(exact("Record partial receipt")).toBeEnabled();
     await capture("2941:24493", arrival.getByText("1 of 2 pcs", {exact:true}));
     await exact("Record partial receipt").click();
-    await capture("2941:24562", page.getByRole("heading", {name:"Partial receipt recorded",exact:true}));
+    await expect(page.getByText("Partially received · 1 of 2", {exact:true})).toBeVisible();
+    await expect(exact("Receive remaining piece")).toBeEnabled();
+    await capture("2941:24562", page.getByRole("heading", {name:"Transfer record",exact:true}));
     const split = await custody();
     assert.deepEqual(split.map(row => row.status), ["in_stock", "in_transit"]);
     assert.equal(split[0].location_id, to);
     const active = (await documents()).find(row => row.document.status === "in_transit").document;
     assert.deepEqual(active.lines.map(line => line.received).sort(), [0, 1]);
     const linked = await movementRows(active.id);
-    await exact("Back to transfers").click();
+    await exact("Done").click();
     const openRecord = page.locator(".production-transfer-list-card").filter({hasText:active.reference});
     await openRecord.click();
     await page.getByRole("button", {name:/Report discrepancy/}).click();
     const report = page.getByRole("dialog", {name:"Report discrepancy",exact:true});
-    await report.getByRole("spinbutton").fill("1");
+    await expect(report.getByRole("checkbox", {name:"Not received " + last[1], exact:true})).toBeChecked();
     await report.getByLabel("Discrepancy reason").fill("Not found on delivery");
     await capture("2941:24632", exact("Record discrepancy"));
     await exact("Record discrepancy").click();
+    await expect(page.getByText("Discrepancy open · 1 unresolved", {exact:true})).toBeVisible();
+    await expect(page.getByText(last[1], {exact:true})).toBeVisible();
     await capture("2941:24683", page.getByText("Not found on delivery", {exact:true}));
     assert.deepEqual(await custody(), split);
     assert.deepEqual(await movementRows(active.id), linked);
@@ -314,13 +322,15 @@ async function main() {
     assert.equal(reported.discrepancies.length, 1);
     assert.deepEqual(reported.discrepancies[0].lines.filter(line => line.quantity > 0).map(line => line.id),
       active.lines.filter(line => line.received === 0).map(line => line.id));
-    await exact("Back to transfers").click();
+    await exact("Done").click();
     await openRecord.click();
-    await exact("Receive transfer").click();
-    const remaining = page.getByRole("dialog", {name:"Receive remaining piece",exact:true});
+    await exact("Receive remaining piece").click();
+    const remaining = page.getByRole("dialog", {name:"Receive transfer",exact:true});
     await verifyArrival(remaining, last[1]);
-    await capture("2941:25744", exact("Confirm remaining arrival"));
-    await exact("Confirm remaining arrival").click();
+    await expect(remaining.getByRole("heading", {name:"Original outstanding barcode"})).toBeVisible();
+    await expect(remaining.getByText("Previously received", {exact:true})).toBeVisible();
+    await capture("2941:25744", exact("Confirm arrival"));
+    await exact("Confirm arrival").click();
     await capture("2941:26125", exact("Done"));
     const received = await custody();
     assert.deepEqual(received.map(row => row.barcode), last);

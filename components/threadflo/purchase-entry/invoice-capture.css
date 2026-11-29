@@ -290,3 +290,7 @@
   aspect-ratio: 318/260;
   border-radius: 0;
 }
+
+.purchase-reading-guidance { font: 400 12px/17px var(--tf-font); }
+.purchase-reading-guidance summary { cursor: pointer; }
+.purchase-reading-guidance p { margin: 4px 0 0; color: var(--tf-muted); }

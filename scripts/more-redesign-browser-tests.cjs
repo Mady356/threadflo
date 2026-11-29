@@ -1201,6 +1201,11 @@ let browser;
   await shot("more-collapsed");
   await page.getByRole("button", { name: "Connections", exact: true }).click();
   await expect(page.getByText("TallyPrime", { exact: true })).toBeVisible();
+  const inlineProvider = page.getByRole("link", { name: "TallyPrime Connected", exact: true });
+  await expect(inlineProvider).toBeVisible();
+  const inlineTitle = await inlineProvider.getByText("TallyPrime", { exact: true }).boundingBox();
+  const inlineStatus = await inlineProvider.getByText("Connected", { exact: true }).boundingBox();
+  assert(inlineTitle && inlineStatus && inlineStatus.x > inlineTitle.x && Math.abs((inlineTitle.y + inlineTitle.height / 2) - (inlineStatus.y + inlineStatus.height / 2)) < 2);
   await shot("more-expanded");
   await page.getByText("TallyPrime", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "TallyPrime" })).toBeVisible();
@@ -1234,7 +1239,7 @@ let browser;
         await expect(
           page.getByText("No connections configured.", { exact: true }),
         ).toBeVisible();
-      else await expect(page.locator(".more-connection-row")).toHaveCount(3);
+      else await expect(page.getByRole("link", { name: /Connected$/ })).toHaveCount(3);
       await shot(`connections-${n}`);
     }
   }
@@ -1248,6 +1253,13 @@ let browser;
   bridgeFail = false;
   await page.getByRole("button", { name: "Retry", exact: true }).click();
   await expect(page.getByText("TallyPrime", { exact: true })).toBeVisible();
+  if (process.env.MORE_TEST_FAMILY === "home") {
+    assert.deepEqual(errors, []);
+    writeFileSync(out + "/results.json", JSON.stringify({ result: "PASS", testMode: "More home", captures: captures.length, environment: base, unauthenticated }, null, 2));
+    await browser.close();
+    console.log("PASS More home navigation, connected provider status, zero/three/four-provider routing, permissions and connection retry.");
+    return;
+  }
   await goto("/more/settings");
   const settingsLinks = page.locator('[data-figma-node="2965:38559"] .tf-directory-list a');
   await expect(settingsLinks).toHaveCount(2);

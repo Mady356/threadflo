@@ -1806,5 +1806,41 @@
     "result": "PASS",
     "scope": "Real local sign-in and middleware, fictional workspace API fixtures",
     "detail": "162 captures across six widths (320, 360, 390, 412, 768, 1280). Seven actual anonymous endpoints returned 401. No runtime errors in the completed full run. Supersedes the development-compiler interruption."
+  },
+  {
+    "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+    "result": "PASS",
+    "scope": "Isolated local Supabase, 20 rendered states",
+    "detail": "Confirmed immediate and two-stage transfers, original barcode selection, split and final arrival, material units, quantity validation and completed record identity. Back dismissed an interrupted submission and the status action recovered the original transfer without a second dispatch."
+  },
+  {
+    "suite": "Authenticated purchase camera, local save and reading recovery",
+    "result": "PASS",
+    "scope": "Local Auth, private Storage and a virtual camera",
+    "detail": "Exercised the empty scanner, native file chooser inputs, quota failure, save retry, reload and removal, in-progress reading details, lost network response and manual continuation. Original supplier bytes were accessible to their owner and protected from anonymous access. No purchase was posted."
+  },
+  {
+    "suite": "More home groups and configured connection thresholds",
+    "result": "PASS",
+    "scope": "Local sign-in and access checks, fixture workspace",
+    "detail": "Verified the collapsed and expanded register, connected TallyPrime row and provider details, navigation with zero, three and four connections, role-gated actions, and retry after a failed connection read. No uncaught page errors."
+  },
+  {
+    "suite": "Signed-in customer refund payable and original activity links",
+    "result": "PASS",
+    "scope": "Isolated local Supabase",
+    "detail": "Before refund payment, verified the original invoice and sales return links, customer identity, refund payable amount and access to the complete ledger. The same workflow then recorded the refund and verified the settled account."
+  },
+  {
+    "suite": "Transfer record release regression",
+    "result": "PASS",
+    "scope": "Native PostgreSQL browser followed by an independent fixture HTTP browser",
+    "detail": "Checked exact serial custody, movements, unchanged costs, split and final receipts, discrepancy, original-request recovery, over-quantity and measured input. The first cold load exceeded the initial five-second wait. Both suites passed on the final code."
+  },
+  {
+    "suite": "November 29 module regression",
+    "result": "PASS",
+    "scope": "Sequential local application and type checks",
+    "detail": "test:production:contracts, test:production:completion-reads, test:ops-security, test:more, test:design-fidelity, test:sales:v2 and whole-worktree TypeScript no-emit passed."
   }
 ]
