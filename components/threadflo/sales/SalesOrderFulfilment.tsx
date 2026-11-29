@@ -676,6 +676,7 @@ function SalesOrderFulfilmentWorkspace() {
           locations={boot.data?.locations || []}
           busy={busy}
           locked={locked}
+          advances={state.advances}
           matches={state.sourceMatches || []}
           pieces={state.pieces}
           onInvoice={() => void choose("invoice")}

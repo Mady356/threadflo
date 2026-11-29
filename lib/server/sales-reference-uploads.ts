@@ -39,7 +39,7 @@ export async function salesReferenceUpload(
     (row.business_id !== actor.businessId ||
       row.user_id !== actor.userId ||
       row.entity_id !== target.entity ||
-      row.target_type !== "draft" ||
+      !(row.target_type === "sales_order_reference" || row.target_type === "draft") ||
       row.target_id !== target.order ||
       row.line_id !== target.line ||
       row.expected_size !== target.size ||
@@ -59,7 +59,7 @@ export async function salesReferenceUpload(
       user_id: actor.userId,
       entity_id: target.entity,
       mode: "product",
-      target_type: "draft",
+      target_type: "sales_order_reference",
       target_id: target.order,
       line_id: target.line,
       page_id: target.asset,

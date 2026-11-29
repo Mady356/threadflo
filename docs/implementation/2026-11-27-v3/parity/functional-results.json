@@ -1482,5 +1482,11 @@
     "scope": "Six incremental fixture scenarios and one authenticated two-location issue",
     "result": "PASS",
     "detail": "Verified completed and partial receipt summaries, mixed-job receipt behavior, the signed-in source issue link, two plan links, ten distinct individual barcodes, and physical quantities per location."
+  },
+  {
+    "suite": "Signed-in mixed Sales source order",
+    "scope": "Saved order, original attachment, independent purchase in two destinations, explicit match, reload and retained inventory",
+    "result": "PASS",
+    "detail": "Five browser captures. The authorized original image was byte-identical after save. A different order line could not read it. The local database contained exactly one source match and two unchanged received pieces."
   }
 ]

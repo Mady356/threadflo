@@ -180,3 +180,18 @@ export function orderQuantities(order: SalesOrder) {
     { ordered: 0, invoiced: 0, remaining: 0 },
   );
 }
+
+export function isMixedSourceOrder(order: SalesOrder, line: SalesOrderLine) {
+  return (
+    line.kind === "custom" &&
+    line.fulfilment === "Source" &&
+    line.quantity === 1 &&
+    ["pc", "pcs"].includes(line.unit) &&
+    order.lines.length > 1 &&
+    order.lines.every(
+      (row) =>
+        row.id === line.id ||
+        (row.kind === "ready" && ["pc", "pcs"].includes(row.unit)),
+    )
+  );
+}

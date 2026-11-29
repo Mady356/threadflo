@@ -306,3 +306,9 @@ The separate retail and wholesale service-price correction browser regression al
 ### Recorded Production receipts
 
 Compared the full, partial and split receipt documents with native frames 2940:24161, 2940:24225 and 2941:26816. The finished-piece status and source totals now use the retained command. The original Job Issue, each plan, individual materials and permanent output identities remain available for inspection. Mixed units and work in progress retain their original units and detailed presentation. In the authenticated split receipt all ten displayed barcode values matched the stored stock identities.
+
+### Sourced Sales orders and received article identity
+
+Compared the mixed editor, waiting order, received-piece chooser, confirmation and matched order against their five native frames. The genuine Purchase writer gave the two garments supplier-specific business codes. The source chooser and the fulfilled order now show those codes, and the chooser continues to accept the original SKU and barcode.
+
+A signed-in run exposed a Sales reference upload that was being validated as a Purchase voucher photo. A dedicated Sales capture target now retains the original asset, order, line, branch, uploader and quota checks. The local run confirmed the unchanged original image, a rejected different-line read, one persisted source match, two unchanged stock pieces and the original ₹3,000 advance. Purchase photo validation and existing stored references retain their original pathways.

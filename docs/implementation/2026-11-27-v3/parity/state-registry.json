@@ -9,8 +9,8 @@
       "PASS": 1
     },
     "Sales": {
-      "PARTIAL": 141,
-      "BLOCKED": 15
+      "PARTIAL": 146,
+      "BLOCKED": 10
     },
     "More": {
       "PARTIAL": 192,
@@ -5778,12 +5778,27 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28234",
       "state": "03.02 · New Sales Order · sourced",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-28234.png",
       "referenceSha256": "53b1d7193150309c41ca84febe9176c71a66d9e44dd2b37ab8f1adbd2e6cd34b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28234",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-28234-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-order-source-states",
+          "route": "/sales/orders?new=1",
+          "observation": "The signed-in editor restored a branch-local mixed order with three ready-made designs and a sourced custom garment. Saving committed the ₹12,680 order and one ₹3,000 advance.",
+          "sha256": "0e885d8fedcf616647df4aaec34fff439e0a18e7a9ac8351ace8a2ab050d7b82"
+        }
+      ],
+      "discrepancy": "The items, masked customer phone, date, advance and quote match. Add-item button widths, typography and some vertical spacing differ.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
@@ -5842,48 +5857,108 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28492",
       "state": "03.06 · Source order · awaiting receipt",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-28492.png",
       "referenceSha256": "96630edefedaf8f69e4be6ff9ac96753e26ac8759c62aead3cf13984f04a2212",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28492",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-28492-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-order-source-states",
+          "route": "/sales/orders/fulfilment?view=source",
+          "observation": "Opened the saved source order before the supplier receipt. The three ready-made designs totalled ₹4,680 and the custom request showed its actual code, colour and instructions.",
+          "sha256": "abaae016bf2d8d2115fabb33c5d1fd611ed0cc7feeb7783b62b5ba7adcb66b37"
+        }
+      ],
+      "discrepancy": "The native row sequence, quote and actions are present. The issued order identifier wraps, and some row spacing and type weights differ.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28539",
       "state": "03.07 · Match received item",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-28539.png",
       "referenceSha256": "15e5a1f7956fc546a7616edbf87a197e510925ce026e165c8feeaadbae17a8f3",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28539",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-28539-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-order-source-states",
+          "route": "/sales/orders/fulfilment?view=source",
+          "observation": "Posted two physical purchase pieces to Main Godown and Showroom, searched by business code, internal SKU and permanent barcode, and explicitly selected the Main Godown piece.",
+          "sha256": "d7787162bec3c99744c48dabe7e3af2ae1bceaca5ed5e6c85adc5b4b7305663e"
+        }
+      ],
+      "discrepancy": "The search/scan control, selection circles, quantities and destinations are present. Stable server paging determines the order, the second row also describes an eligible piece, and the genuine supplier-specific article codes differ. Physical camera scanning was not exercised.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28587",
       "state": "03.08 · Confirm actual item",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-28587.png",
       "referenceSha256": "34a3b49ddee37e879e7616542fb7d2c5921fdb2e2d384015a6a0b55f01507c30",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28587",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-28587-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-order-source-states",
+          "route": "/sales/orders/fulfilment?view=source",
+          "observation": "Compared the requested REF-LH12 and the actual purchase article, verified the original reference image bytes, rejected a different line identity, and confirmed the explicit match once.",
+          "sha256": "44950c502bb00dcc83e6d58fb52752fb2000dff45d8670bc5c6704f06b9e8a71"
+        }
+      ],
+      "discrepancy": "The requested and received item, original attachment, wearer instructions and footer match the native hierarchy. The generated order reference wraps and the actual business article code differs.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28633",
       "state": "03.09 · Sales Order · actual item matched",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-28633.png",
       "referenceSha256": "cf94dccb97e4d19500675c5beef00d829b2eed818a77899dd7b464f61d18a657",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28633",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-28633-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-order-source-states",
+          "route": "/sales/orders/fulfilment?view=source",
+          "observation": "Reopened the persisted match. It linked the original custom line and purchased stock ID while all physical stock records remained unchanged. The ₹3,000 collected advance and ₹12,680 quote remained visible.",
+          "sha256": "67b68d221e151ee1c2a0f7d6d37cc09d99df382624449ffdcd58503f834462fe"
+        }
+      ],
+      "discrepancy": "The requested-to-actual link and financial rows match. The longer order and business-generated article codes and some type weights differ.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",

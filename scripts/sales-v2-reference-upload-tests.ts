@@ -57,6 +57,7 @@ async function main() {
     },
     async rpc(name: string, { p_record }: any) {
       assert.equal(name, "reserve_capture_asset");
+      assert.equal(p_record.target_type, "sales_order_reference");
       reservations++;
       if (quota)
         row = {

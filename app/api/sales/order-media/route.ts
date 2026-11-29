@@ -39,7 +39,7 @@ export async function GET(request: Request) {
       !row ||
       row.status !== "stored" ||
       row.removal_requested_at ||
-      row.target_type !== "draft" ||
+      !(row.target_type === "sales_order_reference" || row.target_type === "draft") ||
       row.target_id !== order ||
       row.line_id !== line
     )
