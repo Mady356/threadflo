@@ -16,6 +16,7 @@ import {
   EditableField,
   IconButton,
   Sheet,
+  TaskHeader,
 } from "./ui";
 import { ProductionFlow } from "./production/ProductionFlow";
 function ContactLabel({
@@ -300,31 +301,29 @@ export function ContactEditor({
       />
     </ContactField>
   ) : null;
+  const editorTitle = matching
+    ? supplier ? "Check existing supplier" : "Existing job worker"
+    : `${party ? "Edit" : "New"} ${label}`;
+  function backFromEditor() {
+    if (matching) setDuplicates([]);
+    else onClose();
+  }
   return (
     <ProductionFlow
       label={`${party ? "Edit" : "New"} ${label}`}
       locked={busy}
       onClose={onClose}
     >
-      <header className="wf-task-header">
-        <button
-          disabled={busy}
-          aria-label="Back from contact editor"
-          onClick={() => {
-            if (matching) setDuplicates([]);
-            else onClose();
-          }}
-        >
-          <img src="/approved/icons/back.svg" width="20" height="20" alt="" />
-        </button>
-        <h1>
-          {matching
-            ? supplier
-              ? "Check existing supplier"
-              : "Existing job worker"
-            : `${party ? "Edit" : "New"} ${label}`}
-        </h1>
-      </header>
+      {supplier ? (
+        <TaskHeader title={editorTitle} onBack={backFromEditor} backLabel="Back from contact editor" disabled={busy} />
+      ) : (
+        <header className="wf-task-header">
+          <button disabled={busy} aria-label="Back from contact editor" onClick={backFromEditor}>
+            <img src="/approved/icons/back.svg" width="20" height="20" alt="" />
+          </button>
+          <h1>{editorTitle}</h1>
+        </header>
+      )}
       <div
         className={`wf-master-body wf-master-form${editSupplier ? " more-supplier-editor" : supplier ? " more-supplier-editor more-supplier-create" : ""}`}
       >
@@ -351,6 +350,7 @@ export function ContactEditor({
             {supplier && !party && form.name && (
               <IconButton
                 icon="return-close"
+                iconSrc="/approved/icons/advance-clear.svg"
                 surface="inset"
                 label="Clear business name"
                 onClick={() => {
@@ -619,7 +619,8 @@ export function ContactEditor({
         )}
       </footer>
       {gstChoice ? (
-        <Sheet title="GST registration" onClose={() => setGstChoice(false)}>
+        <Sheet title="GST registration" className="supplier-gst-sheet" onClose={() => setGstChoice(false)}
+          headerAction={<button type="button" className="supplier-gst-close" aria-label="Close" onClick={() => setGstChoice(false)}>×</button>}>
           <div className="more-contact-choice-sheet more-gst-options">
             <p className="more-caption">
               Select the supplier’s known tax status

@@ -10308,23 +10308,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35061",
       "actual": [
         {
-          "file": "actual/2965-35061-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-suppliers-authenticated",
-          "route": "/more/suppliers",
-          "observation": "The populated form contains the canonical name, phone and state. Clear resets the name and disables Save. The tax row and some type weights differ.",
-          "sha256": "353b953e8a0b596cbcb7ee59a58c9bb9aa59a7e8101838dba9ad4c9fd5ea1ff1"
-        },
-        {
           "file": "actual/2965-35061-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22 · New supplier · base form",
           "sha256": "be2d24aad27af8221186bcf7e88d42983f401267ec5ca79ef2eaf3f17ca77374"
+        },
+        {
+          "file": "actual/2965-35061-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/suppliers",
+          "observation": "Filled Riya Fabrics, phone and state. The original 44 px clear control and shared header are present.",
+          "sha256": "bb3a37d2e53c1c97ab112af103cf2744d20cc4eed17623ef1a37bdd245241cc1"
         }
       ],
-      "discrepancy": "The populated form contains the canonical name, phone and state. Clear resets the name and disables Save. The tax row and some type weights differ."
+      "discrepancy": "The form fields, footer and label hierarchy align. The title glyphs and field text retain small rendering differences."
     },
     {
       "module": "More",
@@ -10337,23 +10337,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35073",
       "actual": [
         {
-          "file": "actual/2965-35073-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-suppliers-authenticated",
-          "route": "/more/suppliers",
-          "observation": "The GST registration sheet selects each supported status, marks the current choice and can be dismissed. The sheet height and close control differ.",
-          "sha256": "dceeb2291b0021078becb87d827d2e3c632c4ff4bd583fbf9a3ca940f912c2c4"
-        },
-        {
           "file": "actual/2965-35073-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22B · Select GST registration · bottom sheet",
           "sha256": "052b03c3e1994c717d4d1dfd249fe5307bcf6fc368b94ec1028b4061e50f483e"
+        },
+        {
+          "file": "actual/2965-35073-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/suppliers",
+          "observation": "Opened GST registration, closed it using Escape and the visible close control, reopened it and selected Registered. Keyboard focus returned to the trigger.",
+          "sha256": "6f59b4836b02f585714a38c581993cb9e7d5c031917dac72974751550a0a5254"
         }
       ],
-      "discrepancy": "The GST registration sheet selects each supported status, marks the current choice and can be dismissed. The sheet height and close control differ."
+      "discrepancy": "The 406 px sheet, selection marker, three labelled options and dividers align. Glyph weight, close icon and small baseline differences remain."
     },
     {
       "module": "More",
@@ -10366,23 +10366,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35098",
       "actual": [
         {
-          "file": "actual/2965-35098-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-suppliers-authenticated",
-          "route": "/more/suppliers",
-          "observation": "The form requires a GSTIN for Registered and clears a corrected validation error. The app includes verification guidance below the real GSTIN.",
-          "sha256": "2267953b3c42a8b5c4f0b83de1cc742a8cea33350a205caddabe9222bd466c14"
-        },
-        {
           "file": "actual/2965-35098-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22C · Registered supplier · GSTIN details",
           "sha256": "b98b83533800fa5c91e19a425e13419cab0061c5fc63b7e310f14f4560212efc"
+        },
+        {
+          "file": "actual/2965-35098-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/suppliers",
+          "observation": "Selected Registered and entered the required GSTIN before saving the supplier.",
+          "sha256": "5132f844af32150eb1f72cac0bf8bc2c5dfa2658ca5bb84e92db16c436d0e6c1"
         }
       ],
-      "discrepancy": "The form requires a GSTIN for Registered and clears a corrected validation error. The app includes verification guidance below the real GSTIN."
+      "discrepancy": "The extra GSTIN verification status is visible below the field."
     },
     {
       "module": "More",
@@ -10495,23 +10495,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35164",
       "actual": [
         {
-          "file": "actual/2965-35164-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-suppliers-authenticated",
-          "route": "/more/suppliers",
-          "observation": "The attempted duplicate retains the entered phone, state and Unregistered status. It leads to review before a new record can be written. The GST status control differs.",
-          "sha256": "95a6d8ca98dcf12f13762580608c90910c50a69c767402c72d08a12662c13dcd"
-        },
-        {
           "file": "actual/2965-35164-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22H · New supplier · duplicate entry",
           "sha256": "72a062b3d4fe08fbb26ceca5bf234d24dc480851e785d633473b091050592098"
+        },
+        {
+          "file": "actual/2965-35164-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/suppliers",
+          "observation": "Reentered a matching supplier before the duplicate check.",
+          "sha256": "9acb81dd4e49d64471d7a5e8d58eada8f0223e6504961a324a5a9dd97faabb4d"
         }
       ],
-      "discrepancy": "The attempted duplicate retains the entered phone, state and Unregistered status. It leads to review before a new record can be written. The GST status control differs."
+      "discrepancy": "The native preflight shows the read-only registration summary. The application retains the editable name and tax-status selector at this step."
     },
     {
       "module": "More",
@@ -10524,23 +10524,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35176",
       "actual": [
         {
-          "file": "actual/2965-35176-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-suppliers-authenticated",
-          "route": "/more/suppliers",
-          "observation": "The real duplicate check returns the existing Riya supplier. Opening it preserves the original ID. The app also retains a disclosure for legitimately distinct contacts.",
-          "sha256": "8fa707516a25abd9797e976f810d85c4eff4dfcca069db5e89051eaba652c91b"
-        },
-        {
           "file": "actual/2965-35176-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22I · Existing supplier match",
           "sha256": "e36c5e12da8f996587f19835fbd6851f3fc35331cedac92d5109715ca3c47c91"
+        },
+        {
+          "file": "actual/2965-35176-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/suppliers",
+          "observation": "Resolved a matching supplier using Open supplier and verified the saved party identity.",
+          "sha256": "e3f583316920d4bf7b6aa0095ac0fe5bdef00f8cdd29026aeb55997b76161af5"
         }
       ],
-      "discrepancy": "The real duplicate check returns the existing Riya supplier. Opening it preserves the original ID. The app also retains a disclosure for legitimately distinct contacts."
+      "discrepancy": "The duplicate page uses the stored RF code and retains a disclosure for legitimately distinct contacts. The native example shows a supplier number and different warning text."
     },
     {
       "module": "More",
@@ -10611,23 +10611,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35213",
       "actual": [
         {
-          "file": "actual/2965-35213-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-suppliers-authenticated",
-          "route": "/more/parties/7613708c-486c-44bc-80cf-0da96d25c231",
-          "observation": "The live form opens with the stored registration and phone. It provides the five approved controls and enabled Save. Header rendering and field text weights still differ.",
-          "sha256": "00dbd0dd569423cb6c50700a01157902bf0c67432fd6bcb23bba6e87587d2daa"
-        },
-        {
           "file": "actual/2965-35213-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/parties/d99cf01e-5124-4014-b9d7-f5da2f5525b6?return=%2Fmore%2Fsuppliers",
           "observation": "S22L · Edit supplier · Riya Fabrics",
           "sha256": "6f480cb2deda5821733584e6c47057344468476246becda3610f77c2ca46ae55"
+        },
+        {
+          "file": "actual/2965-35213-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/parties/2feefbc7-2e48-4f8b-9d2f-16c5d08d6b55",
+          "observation": "Opened the persisted supplier for editing while GST registration was unset.",
+          "sha256": "4b5369b5e96814d6f4c4d68ec2287e4a560ca823b4371fdfdc137bd2aac68425"
         }
       ],
-      "discrepancy": "The live form opens with the stored registration and phone. It provides the five approved controls and enabled Save. Header rendering and field text weights still differ."
+      "discrepancy": "The five editable rows and bottom action align. Small title and field-text differences remain."
     },
     {
       "module": "More",
@@ -10640,23 +10640,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35226",
       "actual": [
         {
-          "file": "actual/2965-35226-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-suppliers-authenticated",
-          "route": "/more/suppliers",
-          "observation": "The new form shows Unregistered without a GSTIN field. The operational tax choice has a second line and uses a different row height.",
-          "sha256": "95a6d8ca98dcf12f13762580608c90910c50a69c767402c72d08a12662c13dcd"
-        },
-        {
           "file": "actual/2965-35226-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/suppliers",
           "observation": "S22M · New supplier · Unregistered selected",
           "sha256": "72a062b3d4fe08fbb26ceca5bf234d24dc480851e785d633473b091050592098"
+        },
+        {
+          "file": "actual/2965-35226-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/suppliers",
+          "observation": "Selected Unregistered for a new supplier, confirmed GSTIN was absent and saved it.",
+          "sha256": "9acb81dd4e49d64471d7a5e8d58eada8f0223e6504961a324a5a9dd97faabb4d"
         }
       ],
-      "discrepancy": "The new form shows Unregistered without a GSTIN field. The operational tax choice has a second line and uses a different row height."
+      "discrepancy": "Input boundaries and footer placement align. Text baselines and the disclosure glyph differ slightly."
     },
     {
       "module": "More",
@@ -10698,23 +10698,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35250",
       "actual": [
         {
-          "file": "actual/2965-35250-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-suppliers-authenticated",
-          "route": "/more/parties/7613708c-486c-44bc-80cf-0da96d25c231",
-          "observation": "Changing registration exposes the real GSTIN field. The signed-in owner submitted the registered value and persisted it. The app has additional verification guidance.",
-          "sha256": "77bf09bf811d7ba734d84fa01c9c190df05e1297fd3c9a08b218e34f762bbb6d"
-        },
-        {
           "file": "actual/2965-35250-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/parties/98284cb5-7fb4-4fdf-91f9-df2ec6c1a332?return=%2Fmore%2Fsuppliers",
           "observation": "S22O · Edit Riya · Registered supplier",
           "sha256": "39cafd809830574453decc92390083f7555862b5ab7e178670b07fce66389006"
+        },
+        {
+          "file": "actual/2965-35250-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/parties/2feefbc7-2e48-4f8b-9d2f-16c5d08d6b55",
+          "observation": "Reopened the registered supplier, checked the retained GSTIN and saved a contact edit.",
+          "sha256": "a4586b31e17dd45e1ab0cf7051c275ab630cc13551915c47212f0bb2ab16cb5f"
         }
       ],
-      "discrepancy": "Changing registration exposes the real GSTIN field. The signed-in owner submitted the registered value and persisted it. The app has additional verification guidance."
+      "discrepancy": "The app additionally shows the GSTIN verification status below the required input."
     },
     {
       "module": "More",
@@ -10727,23 +10727,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35264",
       "actual": [
         {
-          "file": "actual/2965-35264-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-suppliers-authenticated",
-          "route": "/more/parties/7613708c-486c-44bc-80cf-0da96d25c231",
-          "observation": "The five editable fields and Save action match the approved arrangement with the same supplier name, phone, state and registration. Against the native export, the body had 1.09% of pixels differing by more than 24 RGB levels. Header and type rendering still differ.",
-          "sha256": "c13310e092dc1a5e62745269bddda94b93919f14fd99fb753fd1330fb5d492a6"
-        },
-        {
           "file": "actual/2965-35264-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/parties/98284cb5-7fb4-4fdf-91f9-df2ec6c1a332?return=%2Fmore%2Fsuppliers",
           "observation": "S22P · Edit Riya · Unregistered supplier",
           "sha256": "49aedf5792251805a9073bc81c654fae7677d1baede4642f0ca6109de78e6ca0"
+        },
+        {
+          "file": "actual/2965-35264-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/parties/2feefbc7-2e48-4f8b-9d2f-16c5d08d6b55",
+          "observation": "Reopened the unregistered supplier and verified that the saved status survived navigation.",
+          "sha256": "87741a0c981a24e0d7454ca9fc7a79201d9ba8bf9d1140c561f48aad8fd8a4ba"
         }
       ],
-      "discrepancy": "The five editable fields and Save action match the approved arrangement with the same supplier name, phone, state and registration. Against the native export, the body had 1.09% of pixels differing by more than 24 RGB levels. Header and type rendering still differ."
+      "discrepancy": "The fields and footer retain the native arrangement. Label baselines and glyphs differ slightly."
     },
     {
       "module": "More",

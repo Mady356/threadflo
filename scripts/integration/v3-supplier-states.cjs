@@ -174,7 +174,13 @@ async function main() {
     await capture("2965:35061", button(form, "Save supplier"));
     await button(form, "GST status").click();
     await capture("2965:35073", dialog("GST registration"));
-    await button(dialog("GST registration"), "Close").click();
+    const initialChoice = dialog("GST registration");
+    await expect(initialChoice.getByRole("button", {name: /^Not set /})).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
+    await expect(initialChoice).toHaveCount(0);
+    await expect(button(form, "GST status")).toBeFocused();
+    await button(form, "GST status").click();
+    await button(initialChoice, "Close").click();
     await setGst(form, "Registered");
     await button(form, "Save supplier").click();
     await expect(form.getByRole("alert")).toContainText("GSTIN");

@@ -256,3 +256,7 @@ Two physical pieces on one invoice generated separate original return documents.
 ### Closed garment custody
 
 The authenticated workflow exposed loss of the reviewed service tax classification ID before the database rechecked it. The corrected request carries only the verified classification ID for a service line. Meera Shah’s customer-owned blouse passed through intake, issue to worker, receipt, a ₹1,200 paid service invoice and a separate final handover. The owner opened the original invoice and worker custody history from the new summary. All 28 custody browser states passed, including uncertain handover reconciliation and partial-payment history. The registry contains 544 PARTIAL and 51 BLOCKED states with 671 rendered images.
+
+### Supplier forms and GST selection
+
+Compared nine refreshed captures against their native frames. After excluding the Figma-only 32 px device bar, 1.61% of pixels in the base form region (y 76–500) differed by more than 24 in an RGB channel. The figure for the GST sheet region (y 438–844) was 3.50%. Individual entries retain the visual differences and additional verification or duplicate handling. All 22 authenticated supplier states and the More domain suite passed.

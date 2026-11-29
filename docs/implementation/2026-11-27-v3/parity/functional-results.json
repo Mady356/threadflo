@@ -1416,5 +1416,11 @@
     "result": "PASS",
     "scope": "Authenticated local Supabase, PostgreSQL and Chromium plus 28 fixture browser captures",
     "detail": "Used the ordinary custody and Sales APIs for intake, issue to tailor, return to store, a ₹1,200 UPI invoice and a separate handover. The service line retained only the ID of its validated tax classification. Checked the worker receipt, linked invoice, original customer, lack of merchant stock, partial payments, missing invoice recovery and handover reconciliation."
+  },
+  {
+    "suite": "Supplier forms, duplicate handling and GST keyboard controls",
+    "scope": "Isolated authenticated Supabase and Chromium",
+    "result": "PASS",
+    "detail": "22 authenticated states. Verified the registered and unregistered transitions, persistence, duplicate routing and keyboard focus restoration. The More domain suite also passed."
   }
 ]

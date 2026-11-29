@@ -1196,7 +1196,7 @@
 .tf-app.tf-approved .more-supplier-create .more-contact-name input {
   height: 48px; padding: 0 50px 0 12px; border: 1px solid var(--tf-border); border-radius: 12px;
 }
-.tf-app.tf-approved .more-supplier-create .more-contact-name > .tf-icon-action { position: absolute; right: 4px; top: 27px; }
+.tf-app.tf-approved .more-supplier-create .more-contact-name > .tf-icon-action { position: absolute; right: 13px; top: 30px; }
 .tf-app.tf-approved .more-gst-options .more-menu-row { justify-content: flex-start; gap: 12px; }
 .more-gst-options .more-menu-row::before {
   content: ""; width: 20px; height: 20px; flex: none; border: 1px solid var(--tf-primary); border-radius: 50%;
@@ -1332,3 +1332,36 @@
 
 .more-worker-status { padding: 12px; background: var(--tf-primary-soft); color: var(--tf-ink); border-radius: var(--tf-radius-input); font: var(--tf-type-item); }
 .more-worker-identity ~ .more-fact a { color: var(--tf-ink); }
+
+.tf-app.tf-approved .pr-flow-page:has(.more-supplier-editor) > .tf-task-header {
+  height: 76px; min-height: 76px; gap: 10px; padding: 16px 16px 14px; border: 1px solid var(--tf-border);
+}
+.tf-app.tf-approved .more-supplier-editor .tf-editable-field > span { font: 400 12px/17px var(--tf-font); }
+.tf-app.tf-approved .more-supplier-create .more-contact-name .tf-editable-field > span { font: 500 12px/20px var(--tf-font); }
+.tf-app.tf-approved .more-supplier-create .more-contact-name > .tf-icon-action { width: 44px; height: 44px; padding: 0; }
+.more-supplier-create .more-contact-name > .tf-icon-action img { position: absolute; inset: 0; width: 44px; height: 44px; max-width: none; max-height: none; }
+/* The 44px content row is followed by its divider and 4px of bottom space. */
+.tf-app.tf-approved :is(.more-supplier-editor .more-gst-choice, .supplier-gst-sheet .more-menu-row) {
+  min-height: 61px; padding: 8px 0 9px; border-bottom: 0;
+  background: linear-gradient(var(--tf-border), var(--tf-border)) left 0 bottom 4px / 100% 1px no-repeat;
+}
+.tf-app.tf-approved .more-gst-choice > span:first-child { display: grid; gap: 4px; }
+.tf-app.tf-approved .more-gst-choice strong { font: 500 14px/normal var(--tf-font); }
+.tf-app.tf-approved .more-gst-choice small { font: 400 12px/normal var(--tf-font); }
+.tf-app.tf-approved .more-supplier-editor + .more-contact-footer .tf-button { font: 500 13px/normal var(--tf-font); }
+.tf-app.tf-approved .tf-overlay:has(.supplier-gst-sheet) { background: rgba(0,0,0,.24); }
+.tf-app.tf-approved .tf-sheet.supplier-gst-sheet {
+  height: 406px; max-height: calc(100dvh - 12px); padding: 12px 18px max(18px, env(safe-area-inset-bottom));
+  gap: 11px; border-radius: 18px; overflow-y: auto;
+}
+.supplier-gst-sheet > .tf-grab { flex: none; width: 36px; height: 4px; margin: 2px auto; background: var(--tf-border); }
+.tf-app.tf-approved .supplier-gst-sheet .tf-sheet-head { flex: none; height: 44px; min-height: 44px; }
+.tf-app.tf-approved .supplier-gst-sheet .tf-sheet-head h2 { font: 600 17px/normal var(--tf-font); }
+.supplier-gst-close { width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--tf-muted); font: 400 22px/normal var(--tf-font); }
+.tf-app.tf-approved .supplier-gst-sheet .more-gst-options { gap: 0; }
+.tf-app.tf-approved .supplier-gst-sheet .more-caption { margin: 0 0 11px; font: 400 12px/normal var(--tf-font); }
+.tf-app.tf-approved .supplier-gst-sheet .more-menu-row { width: min(350px, 100%); gap: 8px; }
+.supplier-gst-sheet .more-menu-row::before { width: 24px; height: 24px; }
+.supplier-gst-sheet .more-menu-row > span { display: grid; gap: 4px; }
+.tf-app.tf-approved .supplier-gst-sheet .more-menu-row strong { font: 500 14px/normal var(--tf-font); }
+.tf-app.tf-approved .supplier-gst-sheet .more-menu-row small { font: 400 12px/normal var(--tf-font); }
