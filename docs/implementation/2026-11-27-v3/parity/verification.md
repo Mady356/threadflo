@@ -282,3 +282,7 @@ The second job retained both plan identities and opened the material-only review
 ### Material-only receive review
 
 Compared all six review captures with their native frames after the shared action-bar change. The material-only review 2940:23904 matches the native material quantities, row labels, divider placement, caption and footer. The title and section heading bounding boxes also matched after excluding the preview device chrome. Separately confirmed the same review on a signed-in mixed-unit job. Other reviews retain the recorded item names and the expandable output barcode controls.
+
+### Customer account after refund
+
+The signed-in More flow now uses the original return, receipt and paid invoice to show the three native balances. The full ledger remains available. Split payments and incomplete history keep their existing presentation. Verified the source links and the original customer code, and compared the final screenshot with frame 2967:39626.

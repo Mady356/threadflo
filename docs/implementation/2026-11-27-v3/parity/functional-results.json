@@ -1458,5 +1458,11 @@
     "scope": "Six sequential 390 × 844 Chromium scenarios with HTTP fixtures and two independent authenticated job flows",
     "result": "PASS",
     "detail": "Verified a lost confirmation acknowledgement, materials only, partial materials, full and partial finished output, two destinations and multiple issues. Each has a distinct reviewed screenshot. The native-matched material-only case also passed signed-in source checks."
+  },
+  {
+    "suite": "Signed-in single-refund customer account and deferred refund regression",
+    "scope": "Local Supabase account, two Chromium runs and separate HTTP-fixture recovery suite",
+    "result": "PASS",
+    "detail": "Confirmed actual return and original invoice links, persisted CUS-204, ledger amounts and complete history. The independent refund browser regression passed partial and split payment, lost acknowledgement, refresh and replay, permission denial and failed reads."
   }
 ]

@@ -17,39 +17,12 @@ import {
   issuedReceiptEvents,
   originalCollection,
   originalIssueCredit,
-  originalIssuePayment,
   receiptDateShort,
   receiptMethodLabel,
 } from "@/lib/threadflo/sales-issued-display";
-import { quantityUnit } from "@/lib/threadflo/quantity-unit";
 import { groupCartLines } from "@/lib/threadflo/sales-cart";
 import { Button, RecordIdentity, TaskHeader, money } from "../ui";
 import { FullScreenTask } from "../FullScreenTask";
-
-export function isMixedPieceInvoice(record: VisitRecord) {
-  const { h, lines } = record.document.document;
-  const goods = lines.filter((line) => !line.serviceOnly);
-  if (
-    h.sale_type !== "Retail" ||
-    !goods.length ||
-    goods.length === lines.length ||
-    !goods.every(
-      (line) => line.pieceSerialized && quantityUnit(line.unit) === "pcs",
-    ) ||
-    record.adjusted ||
-    Number(h.discount_ch)
-  )
-    return false;
-  const receipts = invoiceReceipts(record);
-  return (
-    !receipts.applied.length &&
-    !receipts.other.length &&
-    originalIssuePayment(record) === record.total &&
-    issuedReceiptEvents(record).some((event) =>
-      originalCollection(event.document),
-    )
-  );
-}
 
 export function InvoiceRegisterRecord({
   record,

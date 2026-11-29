@@ -12,6 +12,7 @@ import {
   type CustomerAccountEntry,
 } from "@/lib/threadflo/sales-customer-account";
 import { Button, ActionLink, DirectoryRecord, TaskHeader, money } from "../ui";
+import { readSettledReturnAccount } from "@/lib/threadflo/sales-settled-return-account";
 import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
 import {
   salesAccountInvoiceHref,
@@ -131,6 +132,8 @@ export function CustomerLinkedAccount({
     : safeSource
       ? `/sales?visit=${safeSource}`
       : `/more/customers/${customer}?return=${encodeURIComponent(safeDirectoryReturn)}`;
+  const accountOverview = !safeSale && !safeSource && !params.get("view");
+  const [settled, setSettled] = useState<Awaited<ReturnType<typeof readSettledReturnAccount>>>(null);
   const [account, setAccount] = useState<CustomerAccount | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
@@ -149,6 +152,7 @@ export function CustomerLinkedAccount({
     setLoading(true);
     setError("");
     setAccount(null);
+    setSettled(null);
     setOlderError("");
     if (!customerUUID.test(entity) || !customerUUID.test(customer)) {
       setError(
@@ -166,13 +170,21 @@ export function CustomerLinkedAccount({
       if (!response.ok)
         throw Error(body.error || "Customer account unavailable.");
       const value = readCustomerAccount(body, customer, 0);
-      if (!controller.signal.aborted) setAccount(value);
+      // Source enrichment is optional. The complete linked ledger remains usable
+      // if the original invoice or refund receipt cannot be verified.
+      const settlement = accountOverview
+        ? await readSettledReturnAccount(value, entity, controller.signal).catch(() => null)
+        : null;
+      if (!controller.signal.aborted) {
+        setAccount(value);
+        setSettled(settlement);
+      }
     } catch (reason) {
       if (!controller.signal.aborted) setError((reason as Error).message);
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [entity, customer, safeSource]);
+  }, [entity, customer, safeSource, accountOverview]);
   useEffect(() => {
     void load();
     return () => {
@@ -442,6 +454,27 @@ export function CustomerLinkedAccount({
           )}
         </div>
       </section>
+    );
+  }
+  if (accountOverview && !loading && !error && c?.id === customer && summary && settled) {
+    const { invoice, document, payment } = settled;
+    const accountPath = `/more/customers/${customer}/account?${new URLSearchParams({ entity })}`;
+    const line = document.snapshot.lines[0];
+    return (
+      <FullScreenTask title="Customer account" context={[c.name, c.code].filter(Boolean).join(" · ")}
+        node="2967:39626" className="checkout-native-task" onBack={() => router.push(back)}>
+        <h2>Balances</h2>
+        <div className="tf-review-value"><span>Refund due</span><span>{money(summary.refundDue)}</span></div>
+        <div className="tf-review-value"><span>Return credit</span><span>{money(summary.returnCredit)}</span></div>
+        <div className="tf-review-value"><span>Refund recorded</span><span>{money(summary.refundRecorded)} · {payment.method}</span></div>
+        <h2>Activity</h2>
+        <DirectoryRecord name={document.reference} value={money(document.amount)}
+          detail={["Settled return", [line.quantity, line.name || line.code || line.unit].filter(Boolean).join(" ")].join(" · ")}
+          href={`/sales/return-documents/${invoice.invoice_id}/${document.event_id}?${new URLSearchParams({ accountReturn: accountPath })}`} />
+        <DirectoryRecord name={invoice.reference} detail="Original invoice · paid" value={money(invoice.amount)}
+          href={salesAccountInvoiceHref(invoice.invoice_id, customer, entity) || activity(invoice).href} />
+        <Link className="checkout-note" href={accountPath + "&view=history"}>Full account history</Link>
+      </FullScreenTask>
     );
   }
   const collectHref =

@@ -247,14 +247,56 @@ exports.verify = async function (args) {
     settled.payments.filter((row) => row.payable === original.id).length,
     1,
   );
-  const ledger = await (await context.request.get(base + "/api/workspace/party-account?" + new URLSearchParams({entity:args.branch,party:customer,kind:"customer",offset:"0"}))).json();
-  assert.equal(ledger.summary.refundDue,0);
-  assert.equal(ledger.summary.refundRecorded,1050);
-  assert.equal(ledger.summary.returnCredit,1050);
-  await page.getByRole("dialog",{name:"Invoice record",exact:true}).getByRole("button",{name:"Back",exact:true}).click();
-  await expect(page.getByRole("heading",{name:"Customer account",exact:true})).toBeVisible();
-  await expect(page.getByText("Meera Shah",{exact:false}).first()).toBeVisible();
+  const query = new URLSearchParams({
+    entity: args.branch,
+    party: customer,
+    kind: "customer",
+    offset: "0",
+  });
+  const ledger = await (
+    await context.request.get(base + "/api/workspace/party-account?" + query)
+  ).json();
+  assert.equal(ledger.summary.refundDue, 0);
+  assert.equal(ledger.summary.refundRecorded, 1050);
+  assert.equal(ledger.summary.returnCredit, 1050);
+  await page
+    .getByRole("dialog", { name: "Invoice record", exact: true })
+    .getByRole("button", { name: "Back", exact: true })
+    .click();
+  const account = page.getByRole("dialog", {
+    name: "Customer account",
+    exact: true,
+  });
+  await expect(account).toContainText("Meera Shah · CUS-204");
+  await expect(account).toContainText("Refund due₹0");
+  await expect(account).toContainText("Return credit₹1,050");
+  await expect(account).toContainText("Refund recorded₹1,050 · UPI");
+  const originalReturn = account.getByRole("link", { name: /Settled return/ });
+  const originalInvoice = account.getByRole("link", {
+    name: /Original invoice · paid/,
+  });
+  await expect(originalReturn).toContainText("₹1,050");
+  assert.equal(
+    new URL(await originalReturn.getAttribute("href"), base).pathname,
+    "/sales/return-documents/" + cart.id + "/" + original.id,
+  );
+  await expect(originalInvoice).toContainText("₹2,600");
+  assert.equal(
+    new URL(await originalInvoice.getAttribute("href"), base).searchParams.get(
+      "visit",
+    ),
+    cart.id,
+  );
   await capture("2967:39626");
+  await originalReturn.click();
+  await expect(page.locator(".sales-return-document article")).toContainText(
+    "Meera Shah",
+  );
+  await page.goBack();
+  await account.getByRole("link", { name: "Full account history" }).click();
+  await expect(page.locator(".tf-customer-account-scroll")).toContainText(
+    "No outstanding invoices",
+  );
   console.log(
     "PASS More source for two sold kurtas and separate ₹500 alteration, one ₹1,050 original return and unchanged service.",
   );

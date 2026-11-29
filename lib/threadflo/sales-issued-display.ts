@@ -11,6 +11,31 @@ import {
 import { quantityUnit } from "./quantity-unit";
 import type { VoucherLine } from "./voucher-config";
 
+export function isMixedPieceInvoice(record: VisitRecord) {
+  const { h, lines } = record.document.document;
+  const goods = lines.filter((line) => !line.serviceOnly);
+  if (
+    h.sale_type !== "Retail" ||
+    !goods.length ||
+    goods.length === lines.length ||
+    !goods.every(
+      (line) => line.pieceSerialized && quantityUnit(line.unit) === "pcs",
+    ) ||
+    record.adjusted ||
+    Number(h.discount_ch)
+  )
+    return false;
+  const receipts = invoiceReceipts(record);
+  return (
+    !receipts.applied.length &&
+    !receipts.other.length &&
+    originalIssuePayment(record) === record.total &&
+    issuedReceiptEvents(record).some((event) =>
+      originalCollection(event.document),
+    )
+  );
+}
+
 /** Price/discount/handover groups do not create additional products. */
 export function issuedProductCount(lines: VoucherLine[]) {
   return new Set(lines.map((line) => line.pid || line.id)).size;

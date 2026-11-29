@@ -13,8 +13,8 @@
       "BLOCKED": 15
     },
     "More": {
-      "PARTIAL": 187,
-      "BLOCKED": 16
+      "PARTIAL": 188,
+      "BLOCKED": 15
     },
     "Bridge": {
       "PARTIAL": 52
@@ -9346,12 +9346,27 @@
       "family": "Customer Master · directory, details, account and forms",
       "node": "2967:39626",
       "state": "03 · RF03 · Meera account after refund",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39626.png",
       "referenceSha256": "62b3c4668240158845e7cad77c34384b2d328650a3e7ef2e56a4295e19d9f052",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39626",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39626-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-more-invoice-returns",
+          "route": "/more/customers/c1aedc32-05a5-42a9-946f-5f39f9dd6e16/account",
+          "observation": "Reopened Meera Shah’s scoped account after one UPI refund. Checked the ₹0 due, ₹1,050 return credit and ₹1,050 refunded against the account ledger. Opened the original return and full history.",
+          "sha256": "68045e2d6570218e65c0b4d8739299851f9ac28c2d0ddd328c4bf470be215fce"
+        }
+      ],
+      "discrepancy": "The balances, sections, customer business code and both source links match. System-issued return and invoice references differ from the examples. The full account history link remains available below the original invoice.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",

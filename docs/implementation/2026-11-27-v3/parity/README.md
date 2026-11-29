@@ -9,7 +9,7 @@ Each row links to the approved Figma state, its exported image, and the availabl
 | Purchase | 113 | 0 | 105 | 0 | 8 |
 | Production | 71 | 1 | 70 | 0 | 0 |
 | Sales | 156 | 0 | 141 | 0 | 15 |
-| More | 203 | 0 | 187 | 0 | 16 |
+| More | 203 | 0 | 188 | 0 | 15 |
 | Bridge | 52 | 0 | 52 | 0 | 0 |
 
 PASS requires a reviewed visual and functional match. PARTIAL indicates relevant rendered evidence with outstanding checks or discrepancies. FAIL identifies an observed mismatch in layout or behavior. BLOCKED identifies an exact state that still lacks verified evidence.
@@ -520,7 +520,7 @@ PASS requires a reviewed visual and functional match. PARTIAL indicates relevant
 | [03 · C10 · Meera · updated contact note](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35632) | PARTIAL | [Design](reference/2965-35632.png) | [Authenticated](actual/2965-35632-auth.png) | The original customer retained the saved preference after reload. The name, code and masked phone are unchanged. The isolated contact has no refund payable to show. |
 | [03 · C16 · Customer list · edited Meera destination retained](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35759) | PARTIAL | [Design](reference/2965-35759.png) | [Authenticated](actual/2965-35759-auth.png) | Returning after editing preserved the receiving customer identity. Opening and reloading Meera confirmed the new note persisted. Local directory order and record activity differ. |
 | [03 · C15 · Search result · updated Meera retained](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35852) | PARTIAL | [Design](reference/2965-35852.png) | [Authenticated](actual/2965-35852-auth.png) | The filtered directory contains only Meera Shah with CUS-204. Returning from her details kept the exact query. Clear restored all records. Small glyph and row spacing differences remain. |
-| [03 · RF03 · Meera account after refund](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39626) | BLOCKED | [Design](reference/2967-39626.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
+| [03 · RF03 · Meera account after refund](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39626) | PARTIAL | [Design](reference/2967-39626.png) | [Authenticated](actual/2967-39626-v3-auth.png) | The balances, sections, customer business code and both source links match. System-issued return and invoice references differ from the examples. The full account history link remains available below the original invoice. |
 
 ### Employee Master · directory, role and details
 

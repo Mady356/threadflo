@@ -13,8 +13,8 @@ async function readyService(
     custody = randomUUID(),
     service = randomUUID();
   await db.query(
-    "insert into customers(id,business_group_id,name,phone) values($1,$2,'Meera Shah','9800002071')",
-    [customer, group],
+    "insert into customers(id,business_group_id,name,phone,metadata) values($1,$2,'Meera Shah','9800002071',$3)",
+    [customer, group, { businessCode: "CUS-204" }],
   );
   await db.query(
     "insert into external_parties(id,business_group_id,name,party_type) values($1,$2,'Ramesh','tailor')",
