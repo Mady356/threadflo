@@ -8,7 +8,7 @@ Each row links to the approved Figma state, its exported image, and the availabl
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Purchase | 113 | 0 | 105 | 0 | 8 |
 | Production | 71 | 0 | 71 | 0 | 0 |
-| Sales | 156 | 0 | 136 | 0 | 20 |
+| Sales | 156 | 0 | 137 | 0 | 19 |
 | More | 203 | 0 | 175 | 0 | 28 |
 | Bridge | 52 | 0 | 52 | 0 | 0 |
 
@@ -399,7 +399,7 @@ PASS requires a reviewed visual and functional match. PARTIAL indicates relevant
 | [04.27 · Review credit-funded invoice](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31014) | PARTIAL | [Design](reference/2959-31014.png) | [HTTP fixture](actual/2959-31014-fixture.png) | A rendered state is linked. A visual and interaction review against this V3 frame is still open. |
 | [04.28 · Issued invoice · store credit](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31061) | PARTIAL | [Design](reference/2959-31061.png) | [HTTP fixture](actual/2959-31061-fixture.png) | A rendered state is linked. A visual and interaction review against this V3 frame is still open. |
 | [04.29 · Credit conflict](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31107) | PARTIAL | [Design](reference/2959-31107.png) | [HTTP fixture](actual/2959-31107-fixture.png) | A rendered state is linked. A visual and interaction review against this V3 frame is still open. |
-| [04.30 · Return · one piece selected](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32991) | BLOCKED | [Design](reference/2960-32991.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
+| [04.30 · Return · one piece selected](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32991) | PARTIAL | [Design](reference/2960-32991.png) | [Authenticated](actual/2960-32991-v3-auth.png) | The original piece identity, selected quantity and amount are present. Barcode values are system-issued and the browser picker has different row spacing and controls. Physical scanner input remains unverified. |
 | [04.31 · Exchange · equal-value replacement invoice](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-33046) | PARTIAL | [Design](reference/2960-33046.png) | [HTTP fixture](actual/2960-33046-fixture.png) | A rendered state is linked. A visual and interaction review against this V3 frame is still open. |
 
 ### Records, payments, advances and amount corrections

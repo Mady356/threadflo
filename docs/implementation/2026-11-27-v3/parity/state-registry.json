@@ -8,8 +8,8 @@
       "PARTIAL": 71
     },
     "Sales": {
-      "PARTIAL": 136,
-      "BLOCKED": 20
+      "PARTIAL": 137,
+      "BLOCKED": 19
     },
     "More": {
       "PARTIAL": 175,
@@ -7089,12 +7089,27 @@
       "family": "Returns, exchanges and store credit",
       "node": "2960:32991",
       "state": "04.30 · Return · one piece selected",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2960-32991.png",
       "referenceSha256": "86711bebef6afb0aecfe3951aec4aa88906cb0d1032c4d24b77851c236053a7a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32991",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2960-32991-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews",
+          "route": "/sales/sales-returns",
+          "observation": "Issued a real two-piece ₹2,100 invoice and opened its serialized sold pieces. Selecting one barcode showed 1 pc · ₹1,050. Searching for the second, selecting both, cancelling, and committing the first piece produced a single original return and a single ₹1,050 refund payable.",
+          "sha256": "64e8dee469853ab3a05ff430813ef28a7b0d2774dab925780754ab1c061444a7"
+        }
+      ],
+      "discrepancy": "The original piece identity, selected quantity and amount are present. Barcode values are system-issued and the browser picker has different row spacing and controls. Physical scanner input remains unverified.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",

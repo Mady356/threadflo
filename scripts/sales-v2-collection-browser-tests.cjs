@@ -1146,6 +1146,16 @@ mkdirSync(out, { recursive: true });
     await expect(
       page.getByRole("heading", { name: "Payment receipt", exact: true }),
     ).toBeVisible();
+    const receipt = page.locator(".invoice-original-split");
+    for (const [label, amount] of [
+      ["UPI", "₹10,000"], ["Bank", "₹2,000"],
+      ["Total received", "₹12,000"], ["Outstanding after receipt", "₹20,000"],
+    ]) {
+      await expect(receipt.locator("dl div").filter({
+        has: page.getByText(label, { exact: true }),
+      }).locator("dd")).toHaveText(amount);
+    }
+    await receipt.getByRole("button", { name: /View payment receipt details/ }).click();
     await expect(
       page.getByText("Split methods", { exact: true }),
     ).toBeVisible();

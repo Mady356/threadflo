@@ -1,6 +1,7 @@
 "use client";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { Button, Sheet, TaskHeader, money } from "../ui";
+import { SoldPiecePicker } from "./SoldPiecePicker";
 import { useRouter } from "next/navigation";
 import { selectedReturnValue, returnFinancialAllocation } from "@/lib/threadflo/sales-return-value";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
@@ -147,22 +148,23 @@ export function MinimalReturnForm(p: {
     );
   const description = (line: NonNullable<VisitRecord["lines"]>[number]) =>
     [
+      line.snapshot.pieceSerialized ? line.snapshot.stockBarcode : "",
       variant(line),
       line.quantity + " sold",
       money(line.total / line.quantity) + " each",
     ]
       .filter(Boolean)
       .join(" · ");
-  function add(id: string) {
-    p.setSelected((old) => ({
-      ...old,
-      [id]: {
-        quantity: 1,
-        condition: "",
-        disposition: "Hold for check",
-        checked: false,
-      },
-    }));
+  const serialized = remaining.length > 0 && remaining.every(line =>
+    line.quantity === 1 && line.snapshot.pieceSerialized && line.snapshot.stockId && line.snapshot.stockBarcode);
+  function add(...ids: string[]) {
+    if (locked) return;
+    p.setSelected(old => {
+      const updated = { ...old };
+      for (const id of ids) if (!old[id]?.quantity && remaining.some(line => line.id === id))
+        updated[id] = {quantity:1,condition:"",disposition:"Hold for check",checked:false};
+      return updated;
+    });
     setPicking(false);
   }
   function choosePayment(option: string) {
@@ -240,7 +242,7 @@ export function MinimalReturnForm(p: {
                 className="tf-minimal-return-add"
                 disabled={locked}
                 onClick={() =>
-                  remaining.length === 1
+                  remaining.length === 1 && !serialized
                     ? add(remaining[0].id)
                     : setPicking(true)
                 }
@@ -361,7 +363,7 @@ export function MinimalReturnForm(p: {
                 className="tf-minimal-return-add tf-minimal-return-add-more"
                 disabled={locked}
                 onClick={() =>
-                  remaining.length === 1
+                  remaining.length === 1 && !serialized
                     ? add(remaining[0].id)
                     : setPicking(true)
                 }
@@ -517,7 +519,7 @@ export function MinimalReturnForm(p: {
               : "Review return"}
         </Button>
       </footer>
-      {picking ? (
+      {picking && serialized ? <SoldPiecePicker record={p.record} lines={remaining} locked={locked} close={()=>setPicking(false)} add={ids=>add(...ids)}/> : picking ? (
         <div className="tf-minimal-return-picker">
           <Sheet
             title="Original invoice items"

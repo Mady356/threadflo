@@ -1398,5 +1398,11 @@
     "result": "PASS",
     "scope": "Authenticated local Supabase, PostgreSQL and Chromium",
     "detail": "Nineteen rendered states. Verified charge cancellation, save and reopen, refusal of purchase with missing HSN, correction of the original article, and 30 posted pieces on the saved ₹14,280 invoice. The 20-piece receipt, full Purchase flow, design-fidelity and purchase-source suites passed individually in sequence."
+  },
+  {
+    "suite": "Serialized Sales return and legacy workflow regressions",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, PostgreSQL and Chromium plus six sequential HTTP-fixture suites",
+    "detail": "The owner issued two barcoded pieces for ₹2,100. Cancel cleared both selections, and a single selected piece produced one original return and a ₹1,050 payable. Minimal returns, return-source recovery and pagination, collection and receipt, consolidated Purchase, retail Purchase and Item Master regressions passed. The historical receipt detail and the current split-receipt summary were both checked."
   }
 ]

@@ -244,3 +244,7 @@ The authenticated catalogue rendered the retained Filters and Category component
 The ₹9,240 draft identified Cotton kurta as the article missing its HSN. Review stayed disabled until the item was corrected. In the charge sheet, cancelling ₹200 freight kept the original value, saving ₹50 persisted on reopening, and restoring zero retained the intended invoice total. Existing fixed-amount discounts, per-charge GST and invoice tax evidence remain accessible.
 
 The signed-in owner issued a separate ₹14,280 purchase and reopened the original three-article document. The database recorded exactly 30 pieces for that purchase. Both full-stack Purchase regressions passed again, followed by the design-fidelity and purchase-source suites. The registry has 539 PARTIAL states, 56 BLOCKED states and 666 rendered images.
+
+### Serialized Sales return
+
+The owner selected a sold barcode on the original ₹2,100 invoice. One ₹1,050 payable was recorded for the selected piece. Search, two-piece selection, cancellation, and the original source linked after confirmation were checked. The six related browser regressions passed individually. The historical return-source test now reads the unscaled native side of its checked-in Figma comparison instead of a machine-specific temporary directory. The registry contains 540 PARTIAL and 55 BLOCKED states with 667 rendered images.

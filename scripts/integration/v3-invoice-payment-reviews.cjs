@@ -509,6 +509,10 @@ async function main() {
       await require("./v3-wholesale-receipt-review.cjs").verify({
         page, base, db, cart: splitCart, customer: wholesaleCustomer, items: reviewItems.slice(1), capture,
       });
+    if (process.env.V3_SOLD_PIECES === "1")
+      await require("./v3-sold-piece-selection.cjs").verify({
+        page, base, db, context, doc, customer:retailCustomer, branch, location, item:reviewItems[0], capture,
+      });
     await fs.writeFile(
       output + "/captures.json",
       JSON.stringify(captures, null, 2),
