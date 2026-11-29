@@ -1,6 +1,6 @@
 # Threadflo V3 acceptance by screen family
 
-**7 of 34 families have a visual PASS for every variant.** Across 595 states: 222 PASS, 369 PARTIAL, 4 BLOCKED.
+**7 of 34 families have a visual PASS for every variant.** Across 595 states: 224 PASS, 367 PARTIAL, 4 BLOCKED.
 
 The 34 families cover all 595 approved frames. Each state has three independent verdicts. The links pair the Figma export with its rendered application evidence. The JSON records the capture route, suite, observation and file hash.
 
@@ -26,7 +26,7 @@ The 34 families cover all 595 approved frames. Each state has three independent 
 | [Production · Job Receive · full, partial, material-only and multiple issues](#family-10) | 21 | 1 PASS, 20 PARTIAL | 7 VERIFIED, 14 PARTIAL | 21 UNASSESSED |
 | [Production · Production Orders · source, plan and saved record](#family-11) | 11 | 11 PARTIAL | 11 PARTIAL | 11 UNASSESSED |
 | [Production · Transfers · dispatch, arrival, records and exceptions](#family-12) | 21 | 10 PASS, 11 PARTIAL | 20 VERIFIED, 1 PARTIAL | 21 UNASSESSED |
-| [Production · Production amendments · issued work protected](#family-13) | 7 | 4 PASS, 3 PARTIAL | 7 PARTIAL | 7 UNASSESSED |
+| [Production · Production amendments · issued work protected](#family-13) | 7 | 6 PASS, 1 PARTIAL | 7 VERIFIED | 7 UNASSESSED |
 | [Sales · Sales home, catalogue and Draft Sales](#family-14) | 16 | 3 PASS, 13 PARTIAL | 4 VERIFIED, 12 PARTIAL | 16 UNASSESSED |
 | [Sales · Cart, checkout and invoice issue](#family-15) | 21 | 10 PASS, 11 PARTIAL | 21 PARTIAL | 21 UNASSESSED |
 | [Sales · Sales Orders, production links and fulfilment](#family-16) | 45 | 7 PASS, 38 PARTIAL | 9 VERIFIED, 36 PARTIAL | 45 UNASSESSED |
@@ -428,25 +428,25 @@ The same transfer record now presents dispatch, immediate receipt, partial recei
 
 ## Production · Production amendments · issued work protected
 
-Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy.
+Six amendment states match. The protected edit now separates unissued quantities from the original issued work. The connected browser exercised all seven states and both worker responses.
 
-**Open visual work.** Check unissued editing and the karigar response controls.
+**Open visual work.** The selected worker response disables its contradictory footer action, which appears enabled in the reference.
 
 **Shared implementation.** [ProductionOrderAmendments.tsx](../../../../components/threadflo/production/ProductionOrderAmendments.tsx)
 
-**Family regressions.** Production amendments browser. [Results](functional-results.json)
+**Family regressions.** Production amendments browser, Production amendment editing, original work and worker response. [Results](functional-results.json)
 
-**Representative comparisons.** [2941:25185](reference/2941-25185.png) / [Connected database](actual/2941-25185-connected.png) · [2941:25457](reference/2941-25457.png) / [Connected database](actual/2941-25457-connected.png) · [2941:25413](reference/2941-25413.png) / [Connected database](actual/2941-25413-connected.png)
+**Representative comparisons.** [2941:25185](reference/2941-25185.png) / [Connected database](actual/2941-25185-amendment-connected.png) · [2941:25457](reference/2941-25457.png) / [Connected database](actual/2941-25457-amendment-connected.png) · [2941:25413](reference/2941-25413.png) / [Connected database](actual/2941-25413-amendment-connected.png)
 
 | State | Visual | Functional | Readiness | Design and actual | Visual review |
 | --- | --- | --- | --- | --- | --- |
-| [44 · Edit Production Order](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25185) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2941-25185.png) · [Connected database](actual/2941-25185-connected.png) | Family reviewed. This variant remains open. |
-| [51 · Edit unissued items](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25545) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2941-25545.png) · [Connected database](actual/2941-25545-connected.png) | Family reviewed. This variant remains open. |
-| [45 · Request change](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25240) | PASS | PARTIAL | UNASSESSED | [Figma](reference/2941-25240.png) · [Connected database](actual/2941-25240-connected.png) | Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy. |
-| [50 · Select affected pieces](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25457) | PASS | PARTIAL | UNASSESSED | [Figma](reference/2941-25457.png) · [Connected database](actual/2941-25457-connected.png) | Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy. |
-| [47 · Change pending](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25322) | PASS | PARTIAL | UNASSESSED | [Figma](reference/2941-25322.png) · [Connected database](actual/2941-25322-connected.png) | Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy. |
-| [48 · Record karigar response](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25366) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2941-25366.png) · [Connected database](actual/2941-25366-connected.png) | Family reviewed. This variant remains open. |
-| [49 · Amendment record](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25413) | PASS | PARTIAL | UNASSESSED | [Figma](reference/2941-25413.png) · [Connected database](actual/2941-25413-connected.png) | Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy. |
+| [44 · Edit Production Order](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25185) | PASS | VERIFIED · Changed permitted order metadata. Saving kept the original job, movements and accounting records intact. | UNASSESSED | [Figma](reference/2941-25185.png) · [Connected database](actual/2941-25185-amendment-connected.png) | Unissued work and protected issued work are separated, with the original job link, per-issue request action and stable footer. |
+| [51 · Edit unissued items](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25545) | PASS | VERIFIED · Edited a description and unissued quantity, canceled, and reopened the original values. | UNASSESSED | [Figma](reference/2941-25545.png) · [Connected database](actual/2941-25545-amendment-connected.png) | Only unissued items expand by default, with item identity, planned quantity and instructions. Other planned quantities and description editing remain available on demand. |
+| [45 · Request change](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25240) | PASS | VERIFIED · Submitted an instruction-change request against two original pieces and recovered its retained request after a lost response. | UNASSESSED | [Figma](reference/2941-25240.png) · [Connected database](actual/2941-25240-amendment-connected.png) | Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy. |
+| [50 · Select affected pieces](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25457) | PASS | VERIFIED · Selected and deselected the explicit original pieces before submitting the change. | UNASSESSED | [Figma](reference/2941-25457.png) · [Connected database](actual/2941-25457-amendment-connected.png) | Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy. |
+| [47 · Change pending](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25322) | PASS | VERIFIED · Verified the pending request, linked PDF and original job before the worker response. | UNASSESSED | [Figma](reference/2941-25322.png) · [Connected database](actual/2941-25322-amendment-connected.png) | Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy. |
+| [48 · Record karigar response](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25366) | PARTIAL | VERIFIED · Recorded the selected response with method and staff note, protected against double submission, and exercised the separate refusal path. | UNASSESSED | [Figma](reference/2941-25366.png) · [Connected database](actual/2941-25366-amendment-connected.png) | The selection rows, method, note, explanation and dock match. The contradictory action is disabled after selection. The Figma sample shows it enabled. |
+| [49 · Amendment record](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25413) | PASS | VERIFIED · Verified the accepted amendment and its PDF, retained original instructions, and unchanged stock, job and accounting records. | UNASSESSED | [Figma](reference/2941-25413.png) · [Connected database](actual/2941-25413-amendment-connected.png) | Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy. |
 
 <a id="family-14"></a>
 

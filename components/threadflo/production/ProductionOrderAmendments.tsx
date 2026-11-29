@@ -607,6 +607,31 @@ export function ProductionOrderAmendments({
       </ProductionTask>
     );
   }
+  const openIds = new Set(context?.items.filter(item => item.unissued > 0).map(item => item.id));
+  const openLines = items.filter(item => openIds.has(item.id));
+  const otherLines = items.filter(item => !openIds.has(item.id));
+
+  function renderUnissuedLine(row: ProductionEditItem) {
+    const original = context?.order.items.find(item => item.id === row.id);
+    const boundary = context?.items.find(item => item.id === row.id);
+    const unit = original?.unit === "pcs" ? "pieces" : original?.unit || "";
+    function updateLine(change: Partial<Pick<ProductionEditItem, "description" | "quantity" | "instructions">>) {
+      setItems(current => current.map(item => item.id === row.id ? { ...item, ...change } : item));
+    }
+    return (
+      <fieldset key={row.id} aria-label={original?.description} disabled={blocked || boundary?.ambiguous}>
+        <details className="amendment-line-identity">
+          <summary aria-label={"Edit description for " + (original?.description || row.description)}>
+            <RecordIdentity name={row.description || original?.description || "Item"} detail={(boundary?.unissued ?? 0) + " unissued " + unit} />
+          </summary>
+          <Field label="Item" value={row.description} maxLength={500} onChange={description => updateLine({ description })} />
+        </details>
+        <Field label="Planned quantity" type="number" value={String(row.quantity)} onChange={value => updateLine({ quantity: Number(value) })} />
+        <Field label="Instructions" value={row.instructions} onChange={instructions => updateLine({ instructions })} />
+      </fieldset>
+    );
+  }
+
   return (
     <ProductionTask
       title={
@@ -862,53 +887,13 @@ export function ProductionOrderAmendments({
       ) : view === "edit" && editItems ? (
         <>
           <h2>Unissued items only</h2>
-          {items.map((row, index) => {
-            const original = context.order.items.find((i) => i.id === row.id),
-              boundary = context.items.find((i) => i.id === row.id);
-            return (
-              <fieldset key={row.id} disabled={blocked || boundary?.ambiguous}>
-                <legend>{original?.description}</legend>
-                <small>
-                  {boundary?.unissued} unissued {original?.unit}
-                </small>
-                <Field
-                  label="Item"
-                  value={row.description}
-                  onChange={(value) =>
-                    setItems((rows) =>
-                      rows.map((r, n) =>
-                        n === index ? { ...r, description: value } : r,
-                      ),
-                    )
-                  }
-                  maxLength={500}
-                />
-                <Field
-                  label="Planned quantity"
-                  type="number"
-                  value={String(row.quantity)}
-                  onChange={(value) =>
-                    setItems((rows) =>
-                      rows.map((r, n) =>
-                        n === index ? { ...r, quantity: Number(value) } : r,
-                      ),
-                    )
-                  }
-                />
-                <Field
-                  label="Instructions"
-                  value={row.instructions}
-                  onChange={(value) =>
-                    setItems((rows) =>
-                      rows.map((r, n) =>
-                        n === index ? { ...r, instructions: value } : r,
-                      ),
-                    )
-                  }
-                />
-              </fieldset>
-            );
-          })}
+          {openLines.map(renderUnissuedLine)}
+          {otherLines.length > 0 && (
+            <details className="amendment-other-lines">
+              <summary>Other planned items ({otherLines.length})</summary>
+              {otherLines.map(renderUnissuedLine)}
+            </details>
+          )}
           <small>Items already issued are protected.</small>
         </>
       ) : view === "request" && selectionOpen ? (
@@ -1005,55 +990,40 @@ export function ProductionOrderAmendments({
             onChange={setNotes}
             disabled={blocked}
           />
-          <Card>
-            <strong>
-              {context.items
-                .filter((row) => row.unissued > 0)
-                .map(
-                  (row) =>
-                    `${row.unissued} unissued ${context.order.items.find((i) => i.id === row.id)?.description}`,
-                )
-                .join(" · ") || "Unissued items"}
-            </strong>
-            <small>Items, quantities and instructions can be edited.</small>
-            <button
-              className="production-amendment-link"
-              type="button"
-              disabled={blocked}
-              onClick={() => {
-                previousItems.current = items;
-                setEditItems(true);
-              }}
-            >
-              Edit unissued items ›
-            </button>
-          </Card>
-          {context.issues.map((issue) => (
-            <Card key={issue.id}>
-              <strong>
-                {issue.reference} · {issue.workerName}
-              </strong>
-              <p>
-                {issue.items.map((row) => row.description).join(" · ")} · issued{" "}
-                {date(issue.issuedAt)}
-              </p>
-              <small>
-                Karigar, identity, quantity and issued instructions cannot
-                change here.
-              </small>
+          <h2>Unissued work</h2>
+          <DirectoryRecord
+            name={context.items.filter(row => row.unissued > 0).map(row => {
+              const item = context.order.items.find(item => item.id === row.id);
+              return row.unissued + " " + (item?.description || "items");
+            }).join(" · ") || "Unissued items"}
+            detail="Items and instructions can be edited"
+            label="Edit unissued items"
+            disabled={blocked}
+            onClick={() => {
+              previousItems.current = items;
+              setEditItems(true);
+            }}
+          />
+          {context.issues.length > 0 && <h2>Issued work · protected</h2>}
+          {context.issues.map(issue => (
+            <section className="amendment-issued-row" key={issue.id}>
+              <DirectoryRecord
+                name={[issue.reference, issue.workerName].filter(Boolean).join(" · ")}
+                detail={issue.items.map(item => item.quantity + " " + item.description).join(" · ") + " · issued " + date(issue.issuedAt)}
+                href={"/production?" + new URLSearchParams({ entity, job: issue.id })}
+                label={"Open " + issue.reference + " in a new tab"}
+                newTab
+              />
               <button
                 type="button"
                 className="production-amendment-link"
-                disabled={
-                  blocked || !issue.pieces.some((piece) => !piece.changeBlocked)
-                }
-                onClick={() => {
-                  startRequest(issue.id);
-                }}
+                disabled={blocked || !issue.pieces.some(piece => !piece.changeBlocked)}
+                onClick={() => startRequest(issue.id)}
               >
-                Request change ›
+                Request change
               </button>
-            </Card>
+              <small>Issued identities, quantities and instructions cannot be changed directly.</small>
+            </section>
           ))}
         </>
       ) : view === "request" ? (
@@ -1228,6 +1198,7 @@ export function ProductionOrderAmendments({
               maxLength={2000}
               disabled={blocked}
             />
+            <small>Choose one response. A declined request does not change the original instructions.</small>
           </>
         ) : (
           <>

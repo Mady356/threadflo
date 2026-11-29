@@ -189,3 +189,13 @@
 .production-amendment-v3 .amendment-picker-row input:disabled { opacity: .5; }
 .production-amendment-v3 .amendment-state-note { color: var(--tf-muted); }
 .amendment-state-note::before { content: ""; display: inline-block; margin-right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--tf-primary); }
+
+.production-amendment-v3 .amendment-issued-row { display: grid; gap: 4px; }
+.amendment-issued-row .production-amendment-link { justify-self: start; }
+.amendment-line-identity > summary {
+  display: flex; align-items: center; min-height: 61px; padding: 8px 0;
+  border-bottom: 1px solid var(--tf-border); cursor: pointer;
+}
+.amendment-line-identity > summary::-webkit-details-marker { display: none; }
+.amendment-line-identity[open] > label { margin-top: 8px; }
+.amendment-other-lines > summary { min-height: 44px; align-content: center; cursor: pointer; }

@@ -266,6 +266,14 @@ async function main() {
     const priorQuantity = await firstQuantity.inputValue();
     await expect(task.getByText("Unissued items only")).toBeVisible();
     await shot("PCE-unissued");
+    const firstItem = task.locator("fieldset").filter({ visible: true }).first();
+    const identity = firstItem.locator(".amendment-line-identity > summary");
+    await identity.click();
+    const nameInput = firstItem.getByLabel("Item", { exact: true });
+    const originalName = await nameInput.inputValue();
+    await nameInput.fill(originalName + " · draft edit");
+    await identity.click();
+    await expect(identity).toContainText(originalName + " · draft edit");
     await firstQuantity.fill(String(Number(priorQuantity) + 1));
     await task.getByRole("button", { name: "Cancel", exact: true }).click();
     task = page.getByRole("dialog", { name: "Edit order", exact: true });
@@ -277,6 +285,8 @@ async function main() {
     await expect(task.getByLabel("Planned quantity").first()).toHaveValue(
       priorQuantity,
     );
+    await expect(task.locator(".amendment-line-identity > summary").first()).toContainText(originalName);
+    await expect(task.getByText(originalName + " · draft edit", { exact: true })).toHaveCount(0);
     await task.getByRole("button", { name: "Cancel", exact: true }).click();
     task = page.getByRole("dialog", { name: "Edit order", exact: true });
     await task
@@ -522,7 +532,7 @@ async function main() {
     const review = page.getByRole("dialog",{name:"Review Job Receive",exact:true});
     await expect(review.getByRole("button",{name:"Confirm Job Receive",exact:true})).toBeEnabled();
     assert.deepEqual(await before(), unchanged, "Selecting and reviewing a refused piece cannot move stock");
-    await review.getByRole("button",{name:"Back to receipt",exact:true}).click();
+    await review.locator("footer").getByRole("button", { name: "Back", exact: true }).click();
     await expect(affected).toHaveAttribute("aria-pressed","true");
     assert.deepEqual(errors, []);
     assert.equal(

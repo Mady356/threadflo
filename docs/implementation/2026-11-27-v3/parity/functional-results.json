@@ -1866,5 +1866,11 @@
     "result": "PASS",
     "scope": "Sequential local runs",
     "detail": "The full More browser suite produced 162 screenshots, including a populated employee history and two independently selectable alias hits. The separate workflow-corrections browser, More domain and workflow-corrections domain suites passed. The workflow browser confirmed that Done reopens the same transfer for the second receipt."
+  },
+  {
+    "suite": "Production amendment editing, original work and worker response",
+    "result": "PASS",
+    "scope": "Loopback application, actual Production API and isolated native PostgreSQL",
+    "detail": "Verified item rename and quantity cancellation, original issue and permanent pieces, affected-piece selection, lost-response retry, explicit acceptance and refusal, linked PDFs, preserved receipt selection on Back, and unchanged stock and financial records. The compact editor exposes only unissued quantities initially."
   }
 ]

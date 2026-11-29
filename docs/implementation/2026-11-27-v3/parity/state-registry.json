@@ -5,8 +5,8 @@
       "PARTIAL": 68
     },
     "Production": {
-      "PASS": 20,
-      "PARTIAL": 51
+      "PASS": 22,
+      "PARTIAL": 49
     },
     "Sales": {
       "PARTIAL": 122,
@@ -5982,11 +5982,25 @@
       "family": "Production amendments · issued work protected",
       "node": "2941:25185",
       "state": "44 · Edit Production Order",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25185.png",
       "referenceSha256": "e54aed90f8f5f1b16e42224ddd33299b213b69d39d0851332add6b29bb727d11",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25185",
       "actual": [
+        {
+          "file": "actual/2941-25185-amendment-connected.png",
+          "source": "Connected PostgreSQL browser",
+          "suite": "Production amendment editing, original work and worker response",
+          "route": "/production?section=orders",
+          "observation": "Changed permitted order metadata. Saving kept the original job, movements and accounting records intact.",
+          "sha256": "f22b35bfdafb49c4bb7bd1c01b91f84593974b6bf291d7ca569e216d6aff78e7"
+        }
+      ],
+      "checkpointReview": "The connected editor shows delivery, contact, notes and separate edit permissions for issued and unissued work. The links and issued-work heading differ from the approved rows.",
+      "visualReview": "Unissued work and protected issued work are separated, with the original job link, per-issue request action and stable footer.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-25185-connected.png",
           "source": "Connected PostgreSQL with fixture workspace",
@@ -5996,21 +6010,33 @@
           "sha256": "924b16b76c32fdd1421569efbd18ab8317e54b530bfb17ec9d84acada6678871"
         }
       ],
-      "checkpointReview": "The connected editor shows delivery, contact, notes and separate edit permissions for issued and unissued work. The links and issued-work heading differ from the approved rows.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Production amendment editing, original work and worker response",
+      "functionalReview": "Changed permitted order metadata. Saving kept the original job, movements and accounting records intact."
     },
     {
       "module": "Production",
       "family": "Production amendments · issued work protected",
       "node": "2941:25545",
       "state": "51 · Edit unissued items",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25545.png",
       "referenceSha256": "95c9468e395f299d55b454a6a5347d43551ea3b5a864e16faf784bbe4e7e1f04",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25545",
       "actual": [
+        {
+          "file": "actual/2941-25545-amendment-connected.png",
+          "source": "Connected PostgreSQL browser",
+          "suite": "Production amendment editing, original work and worker response",
+          "route": "/production?section=orders",
+          "observation": "Edited a description and unissued quantity, canceled, and reopened the original values.",
+          "sha256": "78374c4dfdc8634c0dc70a6cf8f0eddd5041733ad6d13a4b3f2385280641101f"
+        }
+      ],
+      "checkpointReview": "The full-screen unissued editor saves the original metadata and changed quantities through the guarded operation. Cancel retains the prior draft. Editable item descriptions and a zero-remaining row extend the example layout.",
+      "visualReview": "Only unissued items expand by default, with item identity, planned quantity and instructions. Other planned quantities and description editing remain available on demand.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-25545-connected.png",
           "source": "Connected PostgreSQL with fixture workspace",
@@ -6020,10 +6046,8 @@
           "sha256": "4ac9249b188d7a92fc1dbdc3d3b7ed3251525595b62bb4ba6cef1ddc637d19ec"
         }
       ],
-      "checkpointReview": "The full-screen unissued editor saves the original metadata and changed quantities through the guarded operation. Cancel retains the prior draft. Editable item descriptions and a zero-remaining row extend the example layout.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Production amendment editing, original work and worker response",
+      "functionalReview": "Edited a description and unissued quantity, canceled, and reopened the original values."
     },
     {
       "module": "Production",
@@ -6036,6 +6060,20 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25240",
       "actual": [
         {
+          "file": "actual/2941-25240-amendment-connected.png",
+          "source": "Connected PostgreSQL browser",
+          "suite": "Production amendment editing, original work and worker response",
+          "route": "/production?section=orders",
+          "observation": "Submitted an instruction-change request against two original pieces and recovered its retained request after a lost response.",
+          "sha256": "63a0ad05d4a27ac83da6812042933b1254bb5c8ffa8eca3115028bf566d62857"
+        }
+      ],
+      "checkpointReview": "The scoped request shows revised and original instructions, reason and selected pieces. An extra selection label and the long fixture reference shift the record rows.",
+      "visualReview": "Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
           "file": "actual/2941-25240-connected.png",
           "source": "Connected PostgreSQL with fixture workspace",
           "suite": "v3-production-amendments",
@@ -6044,10 +6082,8 @@
           "sha256": "a50ec4f770dea10bfbb49ef73981e2bc725d66c156d13f08b7a3f4b0f5b608d6"
         }
       ],
-      "checkpointReview": "The scoped request shows revised and original instructions, reason and selected pieces. An extra selection label and the long fixture reference shift the record rows.",
-      "visualReview": "Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Production amendment editing, original work and worker response",
+      "functionalReview": "Submitted an instruction-change request against two original pieces and recovered its retained request after a lost response."
     },
     {
       "module": "Production",
@@ -6060,6 +6096,20 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25457",
       "actual": [
         {
+          "file": "actual/2941-25457-amendment-connected.png",
+          "source": "Connected PostgreSQL browser",
+          "suite": "Production amendment editing, original work and worker response",
+          "route": "/production?section=orders",
+          "observation": "Selected and deselected the explicit original pieces before submitting the change.",
+          "sha256": "950ae4a16c6401beaaf5eb94197e7ddec5c2a73a5b100c8d7c183fcee9f0efbb"
+        }
+      ],
+      "checkpointReview": "The connected picker shows the original barcodes, names, eligibility, checkbox selection, search, scanner and a counted Done action. Selection and deselection were exercised. The fixture has three pieces, one blocked for return, against six eligible pieces in the example.",
+      "visualReview": "Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
           "file": "actual/2941-25457-connected.png",
           "source": "Connected PostgreSQL with fixture workspace",
           "suite": "v3-production-amendments",
@@ -6068,10 +6118,8 @@
           "sha256": "319cdb2d981276202e2140caa6a27c6c0a3667d3c563541ac805ebfed4b12840"
         }
       ],
-      "checkpointReview": "The connected picker shows the original barcodes, names, eligibility, checkbox selection, search, scanner and a counted Done action. Selection and deselection were exercised. The fixture has three pieces, one blocked for return, against six eligible pieces in the example.",
-      "visualReview": "Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Production amendment editing, original work and worker response",
+      "functionalReview": "Selected and deselected the explicit original pieces before submitting the change."
     },
     {
       "module": "Production",
@@ -6084,6 +6132,20 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25322",
       "actual": [
         {
+          "file": "actual/2941-25322-amendment-connected.png",
+          "source": "Connected PostgreSQL browser",
+          "suite": "Production amendment editing, original work and worker response",
+          "route": "/production?section=orders",
+          "observation": "Verified the pending request, linked PDF and original job before the worker response.",
+          "sha256": "01357cdaadbca874afa50bc78546c4a6989394de1b87e6ff299628568a40ead9"
+        }
+      ],
+      "checkpointReview": "The saved pending request shows its two barcodes, requested revision and author, retains contact and share, and recovers the same operation after a lost response. The fixture issue number, worker, dates and instruction length differ.",
+      "visualReview": "Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
           "file": "actual/2941-25322-connected.png",
           "source": "Connected PostgreSQL with fixture workspace",
           "suite": "v3-production-amendments",
@@ -6092,10 +6154,8 @@
           "sha256": "03799ab5e0e5e3bb19efa84f6ce8932337fb7331d6d236bbb2c68d355e6a361d"
         }
       ],
-      "checkpointReview": "The saved pending request shows its two barcodes, requested revision and author, retains contact and share, and recovers the same operation after a lost response. The fixture issue number, worker, dates and instruction length differ.",
-      "visualReview": "Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Production amendment editing, original work and worker response",
+      "functionalReview": "Verified the pending request, linked PDF and original job before the worker response."
     },
     {
       "module": "Production",
@@ -6108,6 +6168,20 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25366",
       "actual": [
         {
+          "file": "actual/2941-25366-amendment-connected.png",
+          "source": "Connected PostgreSQL browser",
+          "suite": "Production amendment editing, original work and worker response",
+          "route": "/production?section=orders",
+          "observation": "Recorded the selected response with method and staff note, protected against double submission, and exercised the separate refusal path.",
+          "sha256": "48855e9b3bb23308603d75836c96a150d0d1617f90b064e1e530fe089a18dc8d"
+        }
+      ],
+      "checkpointReview": "The response form records explicit worker agreement, confirmation method and a staff note. The alternate refusal action activates after choosing No. The fixture worker and footer disabled treatment differ.",
+      "visualReview": "The selection rows, method, note, explanation and dock match. The contradictory action is disabled after selection. The Figma sample shows it enabled.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
           "file": "actual/2941-25366-connected.png",
           "source": "Connected PostgreSQL with fixture workspace",
           "suite": "v3-production-amendments",
@@ -6116,10 +6190,8 @@
           "sha256": "83b8012045a3ce24d352091c200a7c701e88b69b3ebd83134e287e1d588b19cf"
         }
       ],
-      "checkpointReview": "The response form records explicit worker agreement, confirmation method and a staff note. The alternate refusal action activates after choosing No. The fixture worker and footer disabled treatment differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Production amendment editing, original work and worker response",
+      "functionalReview": "Recorded the selected response with method and staff note, protected against double submission, and exercised the separate refusal path."
     },
     {
       "module": "Production",
@@ -6132,6 +6204,20 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25413",
       "actual": [
         {
+          "file": "actual/2941-25413-amendment-connected.png",
+          "source": "Connected PostgreSQL browser",
+          "suite": "Production amendment editing, original work and worker response",
+          "route": "/production?section=orders",
+          "observation": "Verified the accepted amendment and its PDF, retained original instructions, and unchanged stock, job and accounting records.",
+          "sha256": "38665bd5912312e39400a89eb6caa9226bed9bd961a869cdf211d00b3f97011f"
+        }
+      ],
+      "checkpointReview": "The accepted amendment names the actual worker and recorder, distinguishes original and revised instructions, lists the two pieces and shares the linked record. Its fixture issue and dates differ, and the record spacing still differs.",
+      "visualReview": "Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
           "file": "actual/2941-25413-connected.png",
           "source": "Connected PostgreSQL with fixture workspace",
           "suite": "v3-production-amendments",
@@ -6140,10 +6226,8 @@
           "sha256": "477dbd8aa75fa1f368aab43aa390b4877718d98eb0c0a5f645c894711d66677d"
         }
       ],
-      "checkpointReview": "The accepted amendment names the actual worker and recorder, distinguishes original and revised instructions, lists the two pieces and shares the linked record. Its fixture issue and dates differ, and the record spacing still differs.",
-      "visualReview": "Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Production amendment editing, original work and worker response",
+      "functionalReview": "Verified the accepted amendment and its PDF, retained original instructions, and unchanged stock, job and accounting records."
     },
     {
       "module": "Sales",
@@ -18808,10 +18892,11 @@
         "2941:25457",
         "2941:25413"
       ],
-      "review": "Affected-piece selection, pending requests and the final amendment retain the approved record and action hierarchy.",
-      "remaining": "Check unissued editing and the karigar response controls.",
+      "review": "Six amendment states match. The protected edit now separates unissued quantities from the original issued work. The connected browser exercised all seven states and both worker responses.",
+      "remaining": "The selected worker response disables its contradictory footer action, which appears enabled in the reference.",
       "tests": [
-        "Production amendments browser"
+        "Production amendments browser",
+        "Production amendment editing, original work and worker response"
       ]
     },
     {
