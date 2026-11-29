@@ -52,3 +52,18 @@ I run everything else: seeding, the deployment and approval SQL, the collector s
 - The first-trial invoice window is therefore **2026-11-29** (one day).
 - **Open:** the stored research client secret is the one that was exposed in the Terminal. Regenerate it in the API Console and re-store it before enrollment (Z7).
 - **Accepted risk (owner, 29 Nov 2026):** the owner chose to keep the research client secret that appeared in their local Terminal (it also passed through this session's model context) for the disposable test client. It must be regenerated, or the client deleted, at the end of the trial (step Z8), and it must never be used for a merchant.
+
+## Authorization package awaiting owner approval
+
+Nothing below is recorded until the owner approves it in chat. Until then the database has no deployment, approval or live reference, and every live policy is refused.
+
+| Record | Exact values |
+| --- | --- |
+| Release | commit `fd880f1eb1e8b93c4ac4eee5b40003d7ba581cb8`, build digest `sha256:b0effab9813c87f642f313a787f587bb636ec6393d01fbd18efb323f8d80e63b`, worker login `rw_fd880f1eb1e8`, reviewer verification `local-verify:sha256:df31e27480e2ee32080b7e878ba033c7faf50f145429618332e56705aae27b6a` (zero problems). The rehearsal login `rw_ebe5c81a7fd5` is disabled. |
+| Deployment (`trial_deployments`) | environment `local-mac-ttt`, the digest and worker login above, attestation = the verification reference, expires 24 hours after recording |
+| Tenant | `Threadflo Test Textiles (Zoho US disposable)`, consent reference `owner-chat-2026-11-29` (the owner owns the account), consent expires in 7 days, retention until 2026-12-31 |
+| Researcher grant | owner, scopes `read, manage, import` on this tenant, expires in 7 days. No `sensitive`, `export` or `delete`. |
+| Provider approval | `zoho.books.com`, adapter 0.1.0, organization `949157003`, API `https://www.zohoapis.com`, accounts `https://accounts.zoho.com`, dataset `invoices`, window 2026-11-29 to 2026-11-29, enrollment open for 30 minutes, expires in 24 hours |
+| Live reference | `zoho-us-ttt-2026-11-29`, recorded with `research:admin -- live-authorize`. The session runs with `RESEARCH_LIVE_MODE=authorized`, `RESEARCH_LIVE_PROVIDERS=zoho.books.com` and egress to the two Zoho hosts only. |
+| Provider calls this admits | Stage 1: token exchange and `GET /organizations`. Stage 2, after the owner binds the organization: token refresh, `GET /organizations` and `GET /books/v3/invoices?organization_id=949157003&date_start=2026-11-29&date_end=2026-11-29`. Nothing else. |
+| Researcher sign-in | Owner's choice (L2). Recommended: the existing production Supabase auth project, signing in with the owner's own Threadflo account. The broker only verifies the sign-in and writes nothing there. |
