@@ -151,7 +151,7 @@ function session(provider: string, shop?: string) {
 
 function web() {
   const r = current();
-  const port = 3290, brokerPort = 3293;
+  const brokerPort = 3293;
   const certDir = join(STATE, "tls");
   if (!existsSync(join(certDir, "cert.pem"))) {
     mkdirSync(certDir, { recursive: true });
@@ -180,6 +180,9 @@ function web() {
     ZOHO_RESEARCH_CLIENT_ID_IN: keychain.get("ZOHO_RESEARCH_CLIENT_ID_IN") ?? "", ZOHO_RESEARCH_CLIENT_ID_COM: keychain.get("ZOHO_RESEARCH_CLIENT_ID_COM") ?? "",
     RESEARCH_SHOPIFY_CLIENT_ID: keychain.get("RESEARCH_SHOPIFY_CLIENT_ID") ?? "",
     RESEARCH_RAZORPAY_CLIENT_ID: keychain.get("RESEARCH_RAZORPAY_CLIENT_ID") ?? "",
+    // The web tier applies the same trial rules (e.g. Zoho's identity-only first stage) only when it knows the approved trial.
+    ...(process.env.RESEARCH_LIVE_MODE === "authorized" ? { RESEARCH_LIVE_MODE: "authorized",
+      RESEARCH_LIVE_AUTHORIZATION_REF: process.env.RESEARCH_LIVE_AUTHORIZATION_REF ?? "", RESEARCH_LIVE_PROVIDERS: process.env.RESEARCH_LIVE_PROVIDERS ?? "" } : {}),
   };
   if (!existsSync(join(releaseDir, ".next-research-local", "BUILD_ID")))
     execFileSync(process.execPath, ["node_modules/next/dist/bin/next", "build"], { cwd: releaseDir, env: webEnv, stdio: "inherit" });
@@ -187,15 +190,9 @@ function web() {
     PATH: process.env.PATH, NODE_ENV: "production", RESEARCH_IDENTITY_BROKER_PORT: String(brokerPort),
     RESEARCH_IDENTITY_DATABASE_URL: url("ttt_broker", keychain.need("db-ttt_broker")),
     RESEARCH_IDENTITY_SUPABASE_ORIGIN: supabaseOrigin, RESEARCH_IDENTITY_SUPABASE_PUBLIC_KEY: supabaseKey } });
-  const next = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(port)], { cwd: releaseDir, stdio: "inherit", env: webEnv });
-  // HTTPS on loopback for the OAuth browser redirect; proxies to the Explorer only.
-  const tls = createHttpsServer({ key: readFileSync(join(certDir, "key.pem")), cert: readFileSync(join(certDir, "cert.pem")) }, (req, res) => {
-    const up = httpRequest({ host: "127.0.0.1", port, path: req.url, method: req.method, headers: { ...req.headers, "x-forwarded-proto": "https" } }, (u) => {
-      res.writeHead(u.statusCode ?? 502, u.headers); u.pipe(res);
-    });
-    up.on("error", () => res.writeHead(502).end());
-    req.pipe(up);
-  }).listen(8443, "127.0.0.1", () => console.log("Explorer: https://research.localhost:8443/internal/research"));
+  // Next itself serves HTTPS on research.localhost:8443, so its same-origin checks see the browser's origin.
+  const next = spawn(process.execPath, [join(process.cwd(), "scripts/research/local-web-server.mjs"), join(process.cwd(), certDir, "cert.pem"), join(process.cwd(), certDir, "key.pem")],
+    { cwd: releaseDir, stdio: "inherit", env: webEnv });
   // Broker TLS front: loopback only, forwards just the ticket endpoint.
   const brokerTls = createHttpsServer({ key: readFileSync(join(certDir, "broker-key.pem")), cert: readFileSync(join(certDir, "broker-cert.pem")) }, (req, res) => {
     if (req.method !== "POST" || req.url !== "/identity/ticket") { res.writeHead(404).end(); return; }
@@ -205,7 +202,7 @@ function web() {
     up.on("error", () => res.writeHead(502).end());
     req.pipe(up);
   }).listen(8444, "127.0.0.1");
-  const stop = () => { broker.kill("SIGTERM"); next.kill("SIGTERM"); tls.close(); brokerTls.close(); process.exit(0); };
+  const stop = () => { broker.kill("SIGTERM"); next.kill("SIGTERM"); brokerTls.close(); process.exit(0); };
   process.on("SIGINT", stop); process.on("SIGTERM", stop);
 }
 
