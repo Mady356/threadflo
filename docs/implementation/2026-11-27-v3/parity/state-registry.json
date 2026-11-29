@@ -8,8 +8,8 @@
       "PARTIAL": 71
     },
     "Sales": {
-      "PARTIAL": 134,
-      "BLOCKED": 22
+      "PARTIAL": 136,
+      "BLOCKED": 20
     },
     "More": {
       "PARTIAL": 175,
@@ -4847,24 +4847,54 @@
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27137",
       "state": "01.07 · Retained inline filters · reference",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2956-27137.png",
       "referenceSha256": "4ace6b5065d5aa02877411a1dffcc766b1d44918051e98be7a566d598ec65472",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27137",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2956-27137-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-sales-registers",
+          "route": "/sales",
+          "observation": "Opened the filter sheet from the signed-in selling catalogue with three distinct real categories. The filter summary showed Main Godown and all seven supported dimensions.",
+          "sha256": "4c6d34d603e9ec163b262adecb3967ba5e527bb0a270f4489a7df40c7b9dd24d"
+        }
+      ],
+      "discrepancy": "The Figma reference contains the filter component in isolation. The web screen shows its dimmed catalogue, a bottom-sheet container, different side padding and row heights.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27148",
       "state": "01.08 · Retained category filter · reference",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2956-27148.png",
       "referenceSha256": "c350eb67bfbfb2cdb3eeafe7192252e9c876e7be660785252158f2dfb5f196f3",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27148",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2956-27148-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-sales-registers",
+          "route": "/sales",
+          "observation": "Selected Kurtas from the three catalogue categories. Show items applied that selection directly, leaving only Cotton kurta. Clear filters restored the other categories.",
+          "sha256": "5a0f97f6fde78c13b66c28a303c0b8bf5b1346c8a2a5c7e07381c167ad1ec252"
+        }
+      ],
+      "discrepancy": "The options and selected indicator reflect actual catalogue values. The app sorts categories alphabetically and retains navigation back to the other staged facets. The Figma component has different header controls and padding.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",

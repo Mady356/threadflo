@@ -209,6 +209,33 @@ async function main() {
     );
     await link.click();
     await expect(page).toHaveURL(new RegExp("id=" + orderId));
+    await db.query("update inventory_locations set name='Main Godown' where id=$1 and company_entity_id=$2", [location, branch]);
+    await db.query("update products set category='Kurtas' where id=$1 and business_group_id=$2", [product, group]);
+    for (const [title, category] of [["Kids shirt", "Shirts"], ["Printed dupatta", "Dupattas"]]) {
+      const id = randomUUID();
+      await db.query("insert into products(id,business_group_id,title,sku,status,current_entity_id,price,category) values($1,$2,$3,$6,'active',$4,800,$5)", [id, group, title, branch, category, id]);
+    }
+    await page.goto(base + "/sales?visit=" + first);
+    const items = page.locator(".wf-catalogue-grid");
+    await expect(items).toContainText("Cotton kurta");
+    await expect(items).toContainText("Printed dupatta");
+    await button("Filter sales inventory").click();
+    const filters = page.getByRole("dialog", {name:"Filters",exact:true});
+    await expect(filters).toContainText("Main Godown");
+    await capture("2956:27137", filters);
+    await filters.getByRole("button",{name:/^Category/}).click();
+    const category = page.getByRole("dialog",{name:"Category",exact:true});
+    const kurtas = category.getByRole("button",{name:"Kurtas",exact:true});
+    await kurtas.click();
+    await expect(kurtas).toHaveAttribute("aria-pressed","true");
+    await expect(category.getByRole("button",{name:"Shirts",exact:true})).toBeVisible();
+    await expect(category.getByRole("button",{name:"Dupattas",exact:true})).toBeVisible();
+    await capture("2956:27148", category);
+    await category.getByRole("button",{name:"Show items",exact:true}).click();
+    await expect(items.locator(".wf-catalogue-card")).toHaveCount(1);
+    await expect(items).toContainText("Cotton kurta");
+    await button("Clear filters").click();
+    await expect(items).toContainText("Kids shirt");
     assert.deepEqual(errors, []);
     await fs.writeFile(
       path.join(output, "captures.json"),

@@ -1386,5 +1386,11 @@
     "result": "PASS",
     "scope": "Local repository package tests",
     "detail": "test:sales:v2:collections and test:design-fidelity passed sequentially after implementing the linked account and receipt."
+  },
+  {
+    "suite": "Sales catalogue category application",
+    "result": "PASS",
+    "scope": "Signed-in local Supabase and Chromium",
+    "detail": "Verified all seven filter categories and the active Main Godown location. Selected Kurtas from three actual categories, applied it directly, verified precisely one matching design, then cleared filters and restored the other designs. Draft and order register navigation also passed."
   }
 ]

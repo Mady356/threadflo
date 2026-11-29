@@ -234,3 +234,7 @@ The separate fixture suite covered 25 recovery and register captures, including 
 A genuine 40-piece checkout posted ₹32,000 on the local backend. The original receipt contained ₹10,000 UPI and ₹2,000 bank. Comparison with the Figma account exposed a row that showed only one payment leg. The account now reads the full ₹12,000 receipt amount and lists the original invoice first. The receipt shows each method, the issuing operator and the original ₹20,000 outstanding. Opening Share, returning to the account and opening payment entry left the original receipt unchanged.
 
 The registry contains 533 PARTIAL and 62 BLOCKED states and 660 rendered images. The account and receipt each retain a comparison with the native frame, the authenticated route and the screenshot hash.
+
+### Sales catalogue filters
+
+The authenticated catalogue rendered the retained Filters and Category components. Selecting Kurtas and pressing Show items in the category sheet reduced three categories to one matching design. Clearing the selection restored the original products. The registry compares the complete mobile screenshots to the two standalone component references and documents the differences. It contains 535 PARTIAL and 60 BLOCKED states with 662 rendered images.

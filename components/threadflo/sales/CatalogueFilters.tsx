@@ -263,7 +263,7 @@ export function CatalogueFilters({
           </>
         )}
       </div>
-      {!facet ? (
+      {!facet || facet === "categories" ? (
         <Button
           variant="primary"
           disabled={priceInvalid}
