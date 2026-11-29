@@ -1494,5 +1494,11 @@
     "scope": "Signed-in source and make orders, draft recovery, source photo, quantity bound, actual production allocation",
     "result": "PASS",
     "detail": "Both mixed-order journeys passed sequentially. One custom piece was allocated, all ready-made lines excluded, zero inventory created. Existing source-order and demand-planning browser regressions, the full Sales v2 functional suite, operational security and design-fidelity suites passed."
+  },
+  {
+    "suite": "Purchased Item Master variant and original invoice",
+    "scope": "19-state authenticated Item Master browser run",
+    "result": "PASS",
+    "detail": "Posted four distinct barcodes through Purchase, verified the ₹1,050 unit price, location and approved stock card colour, then followed the original receipt link. Existing design, price and variant creation journeys passed."
   }
 ]

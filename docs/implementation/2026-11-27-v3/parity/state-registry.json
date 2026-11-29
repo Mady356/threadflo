@@ -13,8 +13,8 @@
       "BLOCKED": 7
     },
     "More": {
-      "PARTIAL": 192,
-      "BLOCKED": 11
+      "PARTIAL": 193,
+      "BLOCKED": 10
     },
     "Bridge": {
       "PARTIAL": 52
@@ -8842,12 +8842,27 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35438",
       "state": "02 · R21 · Navy L · purchased stock",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35438.png",
       "referenceSha256": "9c353d51ea595b049f103db6fa85e5f41cc9122d7b68d27b91b69bdb44e73416",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35438",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35438-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-item-directory",
+          "route": "/more/products/975ec4b7-38cc-4289-950e-2c6f62acf69f",
+          "observation": "A signed-in owner opened the Navy L variant after posting PUR-1042, verified its ₹1,050 price and four individually barcoded pieces at Main Godown, and followed the movement to the original invoice.",
+          "sha256": "c8143ac4f757cd303ca1c12aa2569b68c4ce4806404a67768cdfdce8ec5fb90f"
+        }
+      ],
+      "discrepancy": "The identity, price row, tax review, shaded stock card and original inward movement match the approved content. The application also exposes Item options below the movement and uses browser/device chrome.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",

@@ -506,7 +506,7 @@ export function ItemTaxProfile({
                     ? "Checking classification…"
                     : current
                       ? `${current.hsn || "HSN pending"} · ${current.status}`
-                      : "HSN needs review"}
+                      : "Needs review"}
               </small>
             </span>
             <span aria-hidden="true">›</span>

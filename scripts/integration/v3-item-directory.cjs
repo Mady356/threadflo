@@ -8,6 +8,129 @@ const { expect: assertions } = require("@playwright/test");
 const { base, data, openLocalOwner } = require("./v3-local-owner.cjs");
 const expect = assertions.configure({ timeout: 30000 });
 
+async function recordVariantPurchase({
+  context,
+  db,
+  actor,
+  branch,
+  location,
+  variantId,
+}) {
+  const supplierId = randomUUID();
+  const supplierSave = await context.request.post(
+    base + "/api/workspace/contacts",
+    {
+      data: {
+        entity: branch,
+        id: supplierId,
+        operationId: randomUUID(),
+        type: "supplier",
+        name: "Example Textiles",
+        phone: "",
+        state: "19",
+        gstStatus: "Registered",
+        gstin: "19ABCDE1234F1Z5",
+        location: "",
+        note: "",
+        customerType: "Retail",
+        workerType: "Individual",
+        workTypes: [],
+      },
+    },
+  );
+  assert(
+    supplierSave.ok(),
+    "Create the supplier for the local Navy L purchase",
+  );
+  // The matching service checks the retailer's actual supplier/article association.
+  await db.query(
+    "update products set supplier_id=$1,metadata=coalesce(metadata,'{}'::jsonb)||jsonb_build_object('supplier_item_code','CK18-NV-L') where id=$2 and business_group_id=$3",
+    [supplierId, variantId, actor.businessId],
+  );
+  const document = {
+    id: randomUUID(),
+    form: "pe",
+    conf: {},
+    history: [],
+    h: {
+      item_identity_version: 3,
+      purchase_receiving_version: 1,
+      company_entity_id: branch,
+      godown: location.id,
+      party: supplierId,
+      supplier_name: "Example Textiles",
+      purchase_supplier_state: "matched",
+      bill_no: "PUR-1042",
+      date: "2026-11-03",
+      purchase_manual_entry: true,
+      physical_receipt_confirmed: true,
+      tax_treatment: "cgst_sgst",
+      reverse: false,
+    },
+    lines: [
+      {
+        id: randomUUID(),
+        pid: variantId,
+        selectedProductId: variantId,
+        name: "Cotton kurta · Navy / L",
+        code: "CK18-NV-L",
+        supplierCode: "CK18-NV-L",
+        category: "kurta",
+        qty: 4,
+        receivedQty: 4,
+        unit: "pcs",
+        rate: 500,
+        gst: 5,
+        hsn: "6205",
+        receiptPartitions: JSON.stringify([
+          {
+            id: randomUUID(),
+            colour: "Navy",
+            size: "L",
+            quantity: 4,
+            location: location.id,
+          },
+        ]),
+      },
+    ],
+  };
+  const draftWrite = await context.request.put(
+    base + "/api/visual-decomposition/draft",
+    {
+      data: {
+        key: `threadflo:draft:v1:${actor.businessId}:${actor.id}:${branch}:pe:${document.id}`,
+        businessId: actor.businessId,
+        savedAt: Date.now(),
+        doc: document,
+      },
+    },
+  );
+  assert(draftWrite.ok(), "Persist original variant purchase");
+  const purchaseSave = await context.request.post(
+    base + "/api/purchase-invoices/share-post",
+    { data: { document } },
+  );
+  const result = await purchaseSave.json();
+  assert(purchaseSave.ok(), result.error);
+  const purchased = (
+    await db.query(
+      "select product_id,quantity,barcode from inventory_units where company_entity_id=$1 and metadata->>'purchaseId'=$2",
+      [branch, result.purchaseId],
+    )
+  ).rows;
+  assert.equal(purchased.length, 4);
+  assert(
+    purchased.every(
+      (row) =>
+        row.product_id === variantId &&
+        row.barcode &&
+        Number(row.quantity) === 1,
+    ),
+  );
+  assert.equal(new Set(purchased.map((row) => row.barcode)).size, 4);
+  return result.purchaseId;
+}
+
 async function main() {
   const [configFile, output] = process.argv.slice(2);
   assert(
@@ -112,13 +235,14 @@ async function main() {
       source:"supplier invoice",reference:"Local catalogue fixture",evidence:"Suggested supplier classification awaiting review.",
     }]);
     await db.query("begin");
-    for (const [product, code, qty] of [[one.id,"EX-LH48-OS",1],[navyM.id,"CK18-NV-M",4],[navyL.id,"CK18-NV-L",4]]) {
+    for (const [product, code, qty] of [[one.id,"EX-LH48-OS",1],[navyM.id,"CK18-NV-M",4]]) {
       await db.query("insert into inventory_units(product_id,quantity,company_entity_id,location_id,status,sku) values($1,$2,$3,$4,'in_stock',$5)",
         [product,qty,branch,location.id,code]);
       await db.query("insert into inventory_movements(business_group_id,product_id,to_entity_id,to_location_id,movement_type,quantity,reason) values($1,$2,$3,$4,'inward',$5,'Fictional opening stock')",
         [actor.businessId,product,branch,location.id,qty]);
     }
     await db.query("commit");
+    const purchaseId = await recordVariantPurchase({ context, db, actor, branch, location, variantId: navyL.id });
     const page = await context.newPage(),
       errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
@@ -246,6 +370,21 @@ async function main() {
       await expect(photo).toBeVisible();
       assert(await photo.evaluate(img => img.complete && img.naturalWidth > 0));
     }
+    await go("/more/products/" + navyL.id);
+    await expect(heading("Variant details")).toBeVisible();
+    await expect(page.getByRole("button",{name:/Selling price/})).toContainText("₹1,050");
+    const availability = page.getByRole("button", {name: /Available stock/});
+    await expect(availability).toContainText("4 pcs");
+    await expect(availability).toContainText(location.name);
+    await expect(availability).toHaveCSS("background-color", "rgb(226, 231, 239)");
+    await expect(page.getByText("CK18-NV-L", {exact:false}).first()).toBeVisible();
+    const purchaseLink = page.getByRole("link", {name: /Purchase/}).first();
+    await expect(purchaseLink).toContainText("PUR-1042");
+    await expect(purchaseLink).toHaveAttribute("href", new RegExp("/r/" + purchaseId));
+    await capture("2965:35438","Purchased Navy L variant",purchaseLink);
+    await purchaseLink.click();
+    await expect(page).toHaveURL(new RegExp("/r/" + purchaseId));
+    await expect(page.getByText("PUR-1042", {exact:false}).first()).toBeVisible();
     await variant(cotton.id, "Navy", "XL", "CK18-NV-XL", 1050, "2965:35410");
     await go("/more/products/" + cotton.id);
     for (const [size, qty] of [["M",4],["L",4],["XL",0]]) {
@@ -302,7 +441,7 @@ async function main() {
       page.getByRole("link", { name: /Sage \/ M.*0 pcs/ }),
     );
     console.log(
-      "PASS authenticated design creation, two variant prices and zero stock, family counts, variant-code search and clear across " +
+      "PASS authenticated design creation, a purchased variant and its original receipt, zero-stock variants, family counts, variant-code search and clear across " +
         shots.length +
         " approved states.",
     );

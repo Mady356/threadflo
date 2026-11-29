@@ -318,3 +318,7 @@ A signed-in run exposed a Sales reference upload that was being validated as a P
 Compared the made-to-order editor, saved order and original single-line Production plan with the approved native frames. The signed-in workflow checked the original customer photo, saved and recovered the plan draft, and created exactly one allocation for the custom garment. Ready-made items had no allocations or stock movement. The matching sourced order passed again, including its equally sized add controls.
 
 The complete Sales v2 functional suite and operational security checks passed. The design audit first found footer styles outside the shared action stylesheet. After consolidating them, the design audit and its downstream planning regressions passed. The 15-capture legacy sourcing browser suite and the six-state demand-planning browser regression also passed separately.
+
+### Purchased Navy L variant
+
+Compared Figma 2965:35438 with the signed-in Item Master screen before and after adjusting the price row and stock card. The local Purchase writer posted four individually barcoded Navy L pieces. The movement opened its original PUR-1042 receipt. All nineteen directory and variant captures completed in the same sequential run.
