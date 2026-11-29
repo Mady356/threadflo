@@ -1111,7 +1111,13 @@ export function PurchaseEntry(p: Props) {
   return (
     <section className={`pe-screen pe-design ${retailFlow?'wf-purchase-task':''}`}>
       {offline?<p className="pe-offline" role="status">Offline. Edits and photos stay on this device. Uploads retry on reconnect; posting needs a connection.</p>:null}
-      {retailFlow?<TaskHeader title={locked?'Purchase recorded':doc.h.purchase_manual_entry&&!doc.lines.length?'Purchase details':'Review purchase'} context={locked?`${String(doc.h.vchr||doc.h.bill_no||'')} · ${String(doc.h.supplier_name||'Supplier')}`:doc.h.purchase_manual_entry?( !doc.lines.length && (invoiceUpload?.invoiceFiles?.length||invoiceUpload?.invoicePages?.length||doc.sourceUrl) ? undefined : invoiceUpload?.invoiceFiles?.length||invoiceUpload?.invoicePages?.length||doc.sourceUrl?'Original invoice saved':doc.lines.length?'Manual entry · check the details':'Manual entry'):(reviewContext||'Invoice read · check the details')} onBack={p.onClose} backLabel="Save draft and leave" backDisabled={p.busy}/>:<header className="pe-top">
+      {retailFlow ? <TaskHeader
+        title={locked ? 'Purchase recorded' : doc.h.purchase_manual_entry && !doc.lines.length ? 'Purchase details' : 'Review purchase'}
+        context={locked ? [doc.h.vchr || doc.h.bill_no, doc.h.supplier_name || 'Supplier'].filter(Boolean).join(' · ')
+          : doc.lines.length ? reviewContext || undefined
+          : doc.h.purchase_manual_entry && !(invoiceUpload?.invoiceFiles?.length || invoiceUpload?.invoicePages?.length || doc.sourceUrl) ? 'Manual entry' : undefined}
+        onBack={p.onClose} backLabel="Save draft and leave" backDisabled={p.busy}
+      />:<header className="pe-top">
         <button
           aria-label="Save draft and leave"
           disabled={p.busy}

@@ -17,6 +17,7 @@ import {
   receiptSummary,
   receivingLocationIds,
   receiptInvoicedSummary,
+  receiptVariantSummary,
   receivingAllocations,
   receivingErrors,
 } from "@/lib/threadflo/purchase-receiving";
@@ -137,7 +138,7 @@ export function RetailPurchaseReview({
   const allocationIssues = doc.lines.filter(item => allocationErrors.get(item.id)?.length);
   const checkingTax = doc.lines.find(item => item.id === expanded && item.id === taxConfirmation),
     validTaxDetails = !checkingTax || (/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(checkingTax.hsn || "").trim()) && checkingTax.gst !== "" && checkingTax.gst !== undefined && Number.isFinite(Number(checkingTax.gst)) && Number(checkingTax.gst) >= 0 && Number(checkingTax.gst) <= 100 && number(checkingTax.qty) > 0 && Number.isFinite(Number(checkingTax.rate)) && number(checkingTax.rate) >= 0),
-    reviewContext = checkingTax ? `${checkingTax.name} · verify HSN / GST` : itemIssues.length ? `Invoice read · ${itemIssues.length} ${itemIssues.length === 1 ? "detail needs" : "details need"} checking` : "";
+    reviewContext = checkingTax ? `${checkingTax.name} · verify HSN / GST` : itemIssues.length ? `Invoice read · ${itemIssues.length} ${itemIssues.length === 1 ? "detail needs" : "details need"} checking` : expanded ? (doc.h.purchase_manual_entry ? "Manual entry · check the details" : "Invoice read · check the details") : "";
   useEffect(() => { onContextChange?.(recorded ? "" : reviewContext); }, [onContextChange, recorded, reviewContext]);
   function allocationMessage(item: VoucherLine) {
     const unassigned = receivingAllocations(item, String(doc.h.godown || "")).filter(row => !row.colour && !row.size).reduce((sum, row) => sum + number(row.quantity), 0);
@@ -286,7 +287,7 @@ export function RetailPurchaseReview({
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search items or scan"
+          placeholder={itemsFirst ? "Search items or scan" : "Find or add invoice item"}
           onScan={() => setScan(true)}
         />
       </div>
@@ -320,10 +321,16 @@ export function RetailPurchaseReview({
           const code = String(item.supplierCode || "").trim().toLowerCase();
           const name = String(item.name || "").trim().toLowerCase();
           const repeatsCode = Boolean(code && (name === code || name.endsWith(" " + code)));
-          const compactArticle = itemsFirst && (repeatsCode || missingOnlyHsn);
+          const sizeReview = itemsFirst && !missingOnlyHsn && !item.colour && groups.every(row => !row.colour);
+          const sizeSummary = sizeReview ? receiptVariantSummary(item, "size-quantities") : "";
+          const compactArticle = sizeReview || (itemsFirst && (repeatsCode || missingOnlyHsn));
+          const unsizedReceipt = groups.length === 1 && !groups[0].size && !groups[0].colour
+            && groups[0].quantity === number(item.receivedQty ?? item.qty);
+          const inlineSizes = itemsFirst && (!groups.length || unsizedReceipt) && !item.size && !item.receiptVariantPlan
+            && doc.h.godown && number(item.receivedQty ?? item.qty) > 0;
           const unitPrice = `${number(item.qty)} ${item.unit || "pcs"} · ${money(number(item.rate))}/${item.unit === "pcs" || !item.unit ? "pc" : item.unit}`;
           return (
-            <article className="purchase-product-card" data-compact-article={compactArticle || undefined} id={`purchase-review-item-${item.id}`} key={item.id}>
+            <article className="purchase-product-card" data-compact-article={compactArticle || undefined} data-size-review={sizeReview || undefined} id={`purchase-review-item-${item.id}`} key={item.id}>
               <div className="purchase-product-identity">
                 <button
                   type="button"
@@ -355,7 +362,8 @@ export function RetailPurchaseReview({
                   }
                 >
                   <strong>{item.name}</strong>
-                  {compactArticle ? <>{!repeatsCode && item.supplierCode && <small>{item.supplierCode}</small>}<small>{unitPrice}</small></> : <small>
+                  {sizeReview && <img className="purchase-edit-chevron" src="/approved/icons/filter-chevron.svg" alt="" />}
+                  {compactArticle ? <>{!sizeReview && !repeatsCode && item.supplierCode && <small>{item.supplierCode}</small>}<small>{unitPrice}</small></> : <small>
                     Supplier article{" "}
                     {String(item.supplierCode || item.code || "Not set")}
                     {expanded === item.id ? ` · ${number(item.qty)} ${item.unit || "units"}` : ""}
@@ -428,8 +436,8 @@ export function RetailPurchaseReview({
                 </small>
                 <strong>{money(t.lines[index].taxable)}</strong>
               </div> : null}
-              {itemsFirst && !groups.length && !item.size && !item.receiptVariantPlan && !item.receiptPartitions && doc.h.godown && number(item.receivedQty ?? item.qty) > 0 ? (
-                <PurchaseInlineSizes line={item} location={String(item.receivingLocation || doc.h.godown)} initialOpen={!doc.h.purchase_manual_entry && index === 0}
+              {inlineSizes ? (
+                <PurchaseInlineSizes line={item} original={groups[0]} location={String(groups[0]?.location || item.receivingLocation || doc.h.godown)} initialOpen={!doc.h.purchase_manual_entry && index === 0}
                   onChange={rows => update(current => {
                     const line = current.lines.find(line => line.id === item.id);
                     if (line) {
@@ -438,7 +446,7 @@ export function RetailPurchaseReview({
                     }
                   })} />
               ) : null}
-              {groups.length ? (
+              {groups.length && !inlineSizes ? (
                 <div className="purchase-product-variants">
                   {[...new Set(groups.map(row => row.colour))].map((colour) => (
                     <button
@@ -450,6 +458,10 @@ export function RetailPurchaseReview({
                         setColours(item.id);
                       }}
                     >
+                      {sizeReview ? <>
+                        <span>{sizeSummary || "Add sizes"}</span>
+                        {sizeSummary ? <small>Edit</small> : <img src="/approved/icons/filter-chevron.svg" width="17" height="17" alt="" />}
+                      </> : <>
                       <span className="purchase-colour-label">
                         {['navy', 'white'].includes(String(colour || '').trim().toLowerCase()) ? <img src={`/approved/icons/purchase-${String(colour).trim().toLowerCase()}-colour.svg`} width="12" height="12" alt="" /> : <span className="purchase-colour-marker-space" aria-hidden="true" />}
                         {colour || "Sizes"}
@@ -457,6 +469,7 @@ export function RetailPurchaseReview({
                       <small>
                         {groups.filter(row => row.colour === colour).map(row => row.size ? `${row.size} ${row.quantity}` : `${row.quantity} ${item.unit || 'pcs'}`).join(' · ')}
                       </small>
+                      </>}
                     </button>
                   ))}
                 </div>
@@ -476,7 +489,7 @@ export function RetailPurchaseReview({
                   HSN needs checking<small>{item.name} · verify against invoice</small>
                 </button>
               )}
-              {!(itemsFirst && missingOnlyHsn) && <div className="purchase-product-tax">
+              {!sizeReview && !(itemsFirst && missingOnlyHsn) && <div className="purchase-product-tax">
                 <button
                   type="button"
                   className="purchase-identity-action"
@@ -619,7 +632,7 @@ export function RetailPurchaseReview({
         >
           {checkingTax ? "Confirm item details" : expanded ? "Apply item details" : allocationIssues.length ? "Go to first issue" : "Review purchase entry"}
         </Button>
-        <Button disabled={busy} onClick={leave}>
+        <Button variant={itemsFirst ? "navigation" : "secondary"} disabled={busy} onClick={leave}>
           Save draft
         </Button>
       </PrimaryActionBar>

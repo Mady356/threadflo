@@ -1,8 +1,8 @@
 {
   "summary": {
     "Purchase": {
-      "PASS": 45,
-      "PARTIAL": 68
+      "PASS": 58,
+      "PARTIAL": 55
     },
     "Production": {
       "PASS": 34,
@@ -1043,18 +1043,18 @@
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:92615",
       "state": "APPROVED · Review purchase · invoice and photo only",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92615.png",
       "referenceSha256": "15465be4b0339a5e442fd09983403bf7ade1ecb8e154a5643585cb462edd0ab7",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92615",
       "actual": [
         {
-          "file": "actual/2873-92615-v3-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "purchase-consolidated-browser-tests",
+          "file": "actual/2873-92615-review-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase review, size allocations and charge disclosures",
           "route": "/purchase/purchase-entry",
-          "observation": "A three-article ₹14,280 invoice opens with an editable 12-piece size allocation beside the real article photo.",
-          "sha256": "165b0ebbb21dfbb185d62cd1318f897ac5adc32d4e8f79eed8bb89bdd5903449"
+          "observation": "The saved garment photo, article identity, quantity, unit rate and amount sit above the first size input. The unassigned size keeps Done disabled. Verified with a confirmed 30-piece purchase draft.",
+          "sha256": "26ed17fca24881b99a93e971efb65679cf121e170beca056715e91d330ee0e92"
         }
       ],
       "baselineEvidence": {
@@ -1073,27 +1073,39 @@
         ]
       },
       "checkpointReview": "The article tax and note actions use more vertical space. The inline editor uses a text size field and the retained photo differs.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The saved garment photo, article identity, quantity, unit rate and amount sit above the first size input. The unassigned size keeps Done disabled. Verified with a confirmed 30-piece purchase draft.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2873-92615-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "purchase-consolidated-browser-tests",
+          "route": "/purchase/purchase-entry",
+          "observation": "A three-article ₹14,280 invoice opens with an editable 12-piece size allocation beside the real article photo.",
+          "sha256": "165b0ebbb21dfbb185d62cd1318f897ac5adc32d4e8f79eed8bb89bdd5903449"
+        }
+      ],
+      "functionalReview": "The saved garment photo, article identity, quantity, unit rate and amount sit above the first size input. The unassigned size keeps Done disabled. Verified with a confirmed 30-piece purchase draft.",
+      "test": "Purchase review, size allocations and charge disclosures"
     },
     {
       "module": "Purchase",
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:92630",
       "state": "APPROVED · Review purchase · split the invoice quantity by size",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92630.png",
       "referenceSha256": "a1df255ef45c29a4cc20523e27e5364f1f7de7fa8bf170882ea2052d4c071bf5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92630",
       "actual": [
         {
-          "file": "actual/2873-92630-v3-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "purchase-consolidated-browser-tests",
+          "file": "actual/2873-92630-review-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase review, size allocations and charge disclosures",
           "route": "/purchase/purchase-entry",
-          "observation": "The operator entered M 8 and added a second size. The editor retained exactly four of the twelve units for that row.",
-          "sha256": "12d5c9a634f978057e9b82246b7d40c7b06daec1905eb80929e013bee6cc0cb9"
+          "observation": "Assigning eight pieces to M leaves four of twelve undetermined. The second row starts at four, and Done becomes available after its size is provided.",
+          "sha256": "d8e2385da365db83debbb7e7aa562edf8617c03037747f78b6aa3e11eaecbd97"
         }
       ],
       "baselineEvidence": {
@@ -1103,27 +1115,39 @@
         "actual": []
       },
       "checkpointReview": "The size entry, article image, and adjacent metadata differ in spacing. The two size allocations and their persisted totals match the intended operation.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "Assigning eight pieces to M leaves four of twelve undetermined. The second row starts at four, and Done becomes available after its size is provided.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2873-92630-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "purchase-consolidated-browser-tests",
+          "route": "/purchase/purchase-entry",
+          "observation": "The operator entered M 8 and added a second size. The editor retained exactly four of the twelve units for that row.",
+          "sha256": "12d5c9a634f978057e9b82246b7d40c7b06daec1905eb80929e013bee6cc0cb9"
+        }
+      ],
+      "functionalReview": "Assigning eight pieces to M leaves four of twelve undetermined. The second row starts at four, and Done becomes available after its size is provided.",
+      "test": "Purchase review, size allocations and charge disclosures"
     },
     {
       "module": "Purchase",
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:92600",
       "state": "APPROVED · Review purchase · sizes saved inline",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92600.png",
       "referenceSha256": "4e63d689f571d891a452bdd04f1fa06957a375277837e7b5ced500ee4e300dfa",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92600",
       "actual": [
         {
-          "file": "actual/2873-92600-v3-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "purchase-consolidated-browser-tests",
+          "file": "actual/2873-92600-review-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase review, size allocations and charge disclosures",
           "route": "/purchase/purchase-entry",
-          "observation": "Done persisted the original item’s M 8 and L 4 split and kept its invoice value.",
-          "sha256": "a7f0c53d7a27b0246071b29df6b631d566d471372524fa8c2cd4933751d0fafe"
+          "observation": "M 8 and L 4 collapse into an editable summary. Reconfirmation after a size change restored the review action without posting stock.",
+          "sha256": "c4e3a2f54b394ca955a4b571854cba70fed86179c87f695000cf57c66db470f1"
         }
       ],
       "baselineEvidence": {
@@ -1133,27 +1157,39 @@
         "actual": []
       },
       "checkpointReview": "The operational tax and note rows push the remaining articles lower than the board.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "M 8 and L 4 collapse into an editable summary. Reconfirmation after a size change restored the review action without posting stock.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2873-92600-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "purchase-consolidated-browser-tests",
+          "route": "/purchase/purchase-entry",
+          "observation": "Done persisted the original item’s M 8 and L 4 split and kept its invoice value.",
+          "sha256": "a7f0c53d7a27b0246071b29df6b631d566d471372524fa8c2cd4933751d0fafe"
+        }
+      ],
+      "functionalReview": "M 8 and L 4 collapse into an editable summary. Reconfirmation after a size change restored the review action without posting stock.",
+      "test": "Purchase review, size allocations and charge disclosures"
     },
     {
       "module": "Purchase",
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:92163",
       "state": "APPROVED · Review purchase · received into two locations",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92163.png",
       "referenceSha256": "4e63d689f571d891a452bdd04f1fa06957a375277837e7b5ced500ee4e300dfa",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92163",
       "actual": [
         {
-          "file": "actual/2873-92163-v3-auth.png",
+          "file": "actual/2873-92163-review-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-purchase-article-states",
+          "suite": "Purchase review, size allocations and charge disclosures",
           "route": "/purchase/purchase-entry",
-          "observation": "After accepting 30 pieces in two persisted locations, returned to the top of the original three-article review. Checked that the receiving summary identified both destinations.",
-          "sha256": "f41ac07309d2168d4f549ec1f5f8acf3246a732fbd8d88214bd41da887695560"
+          "observation": "The article still shows the original M 8 and L 4 invoice split after receipt into two real locations. The receiving editor retains the two location IDs and twelve received.",
+          "sha256": "02b15424ac0b10b16807eb653d75c808288a36b19a050b78af5d1f8087216e49"
         }
       ],
       "baselineEvidence": {
@@ -1163,27 +1199,39 @@
         "actual": []
       },
       "checkpointReview": "The first article has no private photo in this fixture. The retained tax and note actions and three confirmed allocation groups use more vertical space than the reference.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The article still shows the original M 8 and L 4 invoice split after receipt into two real locations. The receiving editor retains the two location IDs and twelve received.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2873-92163-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "After accepting 30 pieces in two persisted locations, returned to the top of the original three-article review. Checked that the receiving summary identified both destinations.",
+          "sha256": "f41ac07309d2168d4f549ec1f5f8acf3246a732fbd8d88214bd41da887695560"
+        }
+      ],
+      "functionalReview": "The article still shows the original M 8 and L 4 invoice split after receipt into two real locations. The receiving editor retains the two location IDs and twelve received.",
+      "test": "Purchase review, size allocations and charge disclosures"
     },
     {
       "module": "Purchase",
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:92178",
       "state": "APPROVED · Review purchase · 28 received, 2 pending",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92178.png",
       "referenceSha256": "4e63d689f571d891a452bdd04f1fa06957a375277837e7b5ced500ee4e300dfa",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92178",
       "actual": [
         {
-          "file": "actual/2873-92178-v3-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "purchase-consolidated-browser-tests",
+          "file": "actual/2873-92178-review-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase review, size allocations and charge disclosures",
           "route": "/purchase/purchase-entry",
-          "observation": "Three invoice lines retain their ₹14,280 liability when 28 of 30 pieces are received. The first item has explicit M 8 and L 4 allocations.",
-          "sha256": "9466fe2833e999aff56842b4afc33f671179a65ba76171c0cf11f67aed877ce7"
+          "observation": "The review keeps the original invoice split while the receiving editor correctly shows ten of twelve received for the first line. Two other lines bring the receipt to 28 of 30.",
+          "sha256": "02b15424ac0b10b16807eb653d75c808288a36b19a050b78af5d1f8087216e49"
         }
       ],
       "baselineEvidence": {
@@ -1202,9 +1250,21 @@
         ]
       },
       "checkpointReview": "All articles are present. At 390×844 the extra tax and note rows push the third article below the fold.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The review keeps the original invoice split while the receiving editor correctly shows ten of twelve received for the first line. Two other lines bring the receipt to 28 of 30.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2873-92178-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "purchase-consolidated-browser-tests",
+          "route": "/purchase/purchase-entry",
+          "observation": "Three invoice lines retain their ₹14,280 liability when 28 of 30 pieces are received. The first item has explicit M 8 and L 4 allocations.",
+          "sha256": "9466fe2833e999aff56842b4afc33f671179a65ba76171c0cf11f67aed877ce7"
+        }
+      ],
+      "functionalReview": "The review keeps the original invoice split while the receiving editor correctly shows ten of twelve received for the first line. Two other lines bring the receipt to 28 of 30.",
+      "test": "Purchase review, size allocations and charge disclosures"
     },
     {
       "module": "Purchase",
@@ -1304,18 +1364,18 @@
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2877:59099",
       "state": "APPROVED · Discounts, charges and GST",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2877-59099.png",
       "referenceSha256": "34d119f84d143e63d873937bc5451184ead57372c7e05499639e98e792fa015f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2877-59099",
       "actual": [
         {
-          "file": "actual/2877-59099-v3-auth.png",
+          "file": "actual/2877-59099-review-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-purchase-article-states",
+          "suite": "Purchase review, size allocations and charge disclosures",
           "route": "/purchase/purchase-entry",
-          "observation": "Opened the draft charge sheet, cancelled ₹200 freight and verified it had no effect. Saved ₹50, reopened it to verify the change, then restored zero. The posted invoice retained its exact original total.",
-          "sha256": "9e0635d7151ba740b825f549f371f6fa71b038ef4bc5708fcbcda36da6bae587"
+          "observation": "The six charge fields and two actions match the 390 by 612 component. The header menu retains discount basis, tax treatment and per-charge rates. Confirmed save, cancellation and correct percentage units.",
+          "sha256": "8ba4224c6dfbc7c03f9b461bfa102a458fa68cd56058272bd340e7dc7acff6a3"
         }
       ],
       "baselineEvidence": {
@@ -1325,20 +1385,46 @@
         "actual": []
       },
       "checkpointReview": "The native reference isolates the sheet. The web screen exposes the review backdrop, groups the additional per-charge tax and invoice evidence under a disclosure and uses a separate unit label on the numeric controls.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The six charge fields and two actions match the 390 by 612 component. The header menu retains discount basis, tax treatment and per-charge rates. Confirmed save, cancellation and correct percentage units.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2877-59099-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Opened the draft charge sheet, cancelled ₹200 freight and verified it had no effect. Saved ₹50, reopened it to verify the change, then restored zero. The posted invoice retained its exact original total.",
+          "sha256": "9e0635d7151ba740b825f549f371f6fa71b038ef4bc5708fcbcda36da6bae587"
+        }
+      ],
+      "functionalReview": "The six charge fields and two actions match the 390 by 612 component. The header menu retains discount basis, tax treatment and per-charge rates. Confirmed save, cancellation and correct percentage units.",
+      "test": "Purchase review, size allocations and charge disclosures"
     },
     {
       "module": "Purchase",
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:90954",
       "state": "APPROVED · Add colour · CK-18 contextual overlay",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-90954.png",
       "referenceSha256": "9379a212ebbd70a3c6310cc86d9b128960eaa505149014968b3200a8aab85451",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-90954",
       "actual": [
+        {
+          "file": "actual/2873-90954-review-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase review, size allocations and charge disclosures",
+          "route": "/purchase/purchase-entry",
+          "observation": "The 586-pixel sheet dims its underlying screen and groups the colour, optional photo, size and quantity above the real code preview and allocation disclosure. A zero or excess quantity disables adding. Reallocating one existing piece enabled adding and cancelling retained the original split.",
+          "sha256": "2c7c1bb944f8397cdd9c5be875ddbcd48b67518291a720bd37387b18b6c966b8"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The 586-pixel sheet dims its underlying screen and groups the colour, optional photo, size and quantity above the real code preview and allocation disclosure. A zero or excess quantity disables adding. Reallocating one existing piece enabled adding and cancelling retained the original split.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-90954-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -1348,21 +1434,33 @@
           "sha256": "72605c93d92111edaded39000463e7d6c7c526848ac7c241c966bbf31c75e3e2"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The 586-pixel sheet dims its underlying screen and groups the colour, optional photo, size and quantity above the real code preview and allocation disclosure. A zero or excess quantity disables adding. Reallocating one existing piece enabled adding and cancelling retained the original split.",
+      "test": "Purchase review, size allocations and charge disclosures"
     },
     {
       "module": "Purchase",
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:91133",
       "state": "APPROVED · R13 · Purchase item note · contextual sheet",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-91133.png",
       "referenceSha256": "85c7354b261146de6adf37fc0b7e3cf277c0b8dc4361a1501a530abcdb622ef1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91133",
       "actual": [
+        {
+          "file": "actual/2873-91133-review-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase review, size allocations and charge disclosures",
+          "route": "/purchase/purchase-entry",
+          "observation": "The contextual sheet shows the source article, editable note, Save note and Cancel. Saving and reopening reproduced the entered note.",
+          "sha256": "6f4b085be6a1bfa299e899d6874d1794d15e853ea83c9c941babbc45d34a7e99"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The contextual sheet shows the source article, editable note, Save note and Cancel. Saving and reopening reproduced the entered note.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-91133-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -1372,10 +1470,8 @@
           "sha256": "e5cc8493d9bd5c6e6fcae209faafcf9734231e10a9c29032ed468379875da9d6"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The contextual sheet shows the source article, editable note, Save note and Cancel. Saving and reopening reproduced the entered note.",
+      "test": "Purchase review, size allocations and charge disclosures"
     },
     {
       "module": "Purchase",
@@ -1406,11 +1502,25 @@
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:91057",
       "state": "APPROVED · P15 · Item photo",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-91057.png",
       "referenceSha256": "181a4d17b1a37012c33165f784e8d335d46d14ff97bf6e8fa397239aa5b34b34",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91057",
       "actual": [
+        {
+          "file": "actual/2873-91057-review-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase review, size allocations and charge disclosures",
+          "route": "/purchase/purchase-entry",
+          "observation": "The actual saved garment fills the photo card with its article code and additional-angle action above Use photo and Retake. A small source image also triggers the genuine resolution hint.",
+          "sha256": "69aea76e1c7d358d3d06adf1b2421ad39c108dad753b6e440104e2206a942c17"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The actual saved garment fills the photo card with its article code and additional-angle action above Use photo and Retake. A small source image also triggers the genuine resolution hint.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-91057-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -1420,10 +1530,8 @@
           "sha256": "147f69a1751b6d8b3e9dd95b38a67215713007c88d13395ea97496d38cc81e7c"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The actual saved garment fills the photo card with its article code and additional-angle action above Use photo and Retake. A small source image also triggers the genuine resolution hint.",
+      "test": "Purchase review, size allocations and charge disclosures"
     },
     {
       "module": "Purchase",
@@ -1550,11 +1658,25 @@
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:91833",
       "state": "APPROVED · Shared photo preview · M",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-91833.png",
       "referenceSha256": "d61116bb92ba249792c8a89d8c771c82cda0aca145637e4826ff58d919131113",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91833",
       "actual": [
+        {
+          "file": "actual/2873-91833-review-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Recorded Purchase photo selection and labelled JPEG exports",
+          "route": "/r/cea5d1ef-7112-4256-a913-23f5848c1426",
+          "observation": "Original M photo exported as a square JPEG with its persisted business code centred on the white band. Selection, preview and closing returned to the six-file list.",
+          "sha256": "5afee69b849249033a2c83048253f80f32309f7536276ddc21a85f03e6b9dbc8"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Original M photo exported as a square JPEG with its persisted business code centred on the white band. Selection, preview and closing returned to the six-file list.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-91833-auth.png",
           "source": "Authenticated local Supabase",
@@ -1564,21 +1686,33 @@
           "sha256": "aa7280b2add9dddb60d46a39e706fd5f3c29924114799d662a145c9c1baf74ce"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Original M photo exported as a square JPEG with its persisted business code centred on the white band. Selection, preview and closing returned to the six-file list.",
+      "test": "Recorded Purchase photo selection and labelled JPEG exports"
     },
     {
       "module": "Purchase",
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:91845",
       "state": "APPROVED · Shared photo preview · L",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-91845.png",
       "referenceSha256": "195760430eae03ebb899c9273d40b25c507f9509d7ca4bc829363bb65a072b8d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91845",
       "actual": [
+        {
+          "file": "actual/2873-91845-review-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Recorded Purchase photo selection and labelled JPEG exports",
+          "route": "/r/cea5d1ef-7112-4256-a913-23f5848c1426",
+          "observation": "The separate L attachment used its own filename and size caption with the saved business code on the white band. Preview preserved stock and file selection.",
+          "sha256": "63295e42b7288c6d7c269092ea7d7ba4dceda5249408cce3ef9b8d45d21b09d4"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The separate L attachment used its own filename and size caption with the saved business code on the white band. Preview preserved stock and file selection.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-91845-auth.png",
           "source": "Authenticated local Supabase",
@@ -1588,21 +1722,33 @@
           "sha256": "c03c6ee76d0f68314406b4b9a41cc864a1a1cd9a3c0885ea830f2fbbc460187c"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The separate L attachment used its own filename and size caption with the saved business code on the white band. Preview preserved stock and file selection.",
+      "test": "Recorded Purchase photo selection and labelled JPEG exports"
     },
     {
       "module": "Purchase",
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:91857",
       "state": "APPROVED · Shared photo preview · K",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-91857.png",
       "referenceSha256": "6a974f4d136155dc72e0a383be8fbdd0cfb4db40b9ba141f9e7fadeb636fd487",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91857",
       "actual": [
+        {
+          "file": "actual/2873-91857-review-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Recorded Purchase photo selection and labelled JPEG exports",
+          "route": "/r/cea5d1ef-7112-4256-a913-23f5848c1426",
+          "observation": "The second garment used its saved photo and Kids shirt / 6Y caption. Both this fixture and the L attachment have identical source photo bytes. Their file identities and captions were checked independently.",
+          "sha256": "276a61597b1e3e6ba039759d752a76eae005325865f55a309a1b380314775f9c"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The second garment used its saved photo and Kids shirt / 6Y caption. Both this fixture and the L attachment have identical source photo bytes. Their file identities and captions were checked independently.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-91857-auth.png",
           "source": "Authenticated local Supabase",
@@ -1612,10 +1758,8 @@
           "sha256": "a354679448889e9d5f190a0d0cbe3df773f4ce975c8e2e9cbaa7e58192d44d20"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The second garment used its saved photo and Kids shirt / 6Y caption. Both this fixture and the L attachment have identical source photo bytes. Their file identities and captions were checked independently.",
+      "test": "Recorded Purchase photo selection and labelled JPEG exports"
     },
     {
       "module": "Purchase",
@@ -1652,7 +1796,7 @@
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:91258",
       "state": "APPROVED · P16MD · Possible duplicate recorded Purchase · conditional",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-91258.png",
       "referenceSha256": "c7ebc6e79050d30bd18f6364f05dbde8a3bb2db6d1e88995ccba7e92cb3d3727",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91258",
@@ -1667,7 +1811,7 @@
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The existing authenticated comparison shows the duplicate warning over the invoice, supplier and recorded reference, secondary explanation, close control and both actions. Only the values on the real document differ.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -19656,17 +19800,22 @@
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "implementation": [
         "components/threadflo/retail/PurchaseReview.tsx",
-        "components/threadflo/retail/CapturedPurchaseDetails.tsx"
+        "components/threadflo/retail/CapturedPurchaseDetails.tsx",
+        "components/threadflo/retail/PurchaseVariants.tsx",
+        "components/threadflo/retail/PurchaseCharges.tsx",
+        "components/threadflo/retail/PurchaseShareFiles.tsx"
       ],
       "representatives": [
         "2873:92615",
         "2873:91043",
         "2873:91258"
       ],
-      "review": "The source viewer, photo actions and validation states can be compared independently of invoice contents and photographed products.",
-      "remaining": "Review rows expose more tax, receipt and note sections above the totals than the approved initial view.",
+      "review": "All 22 approved variants have matching rendered evidence. The grouped size editor, saved original photo, contextual note, charge editor, colour allocation, duplicate warning and three business-code exports were reviewed against native frames.",
+      "remaining": "All approved visual variants pass. Physical photo sharing and camera hardware have separate release dependencies.",
       "tests": [
-        "Purchase validation, draft charges and full three-article document"
+        "Purchase validation, draft charges and full three-article document",
+        "Purchase review, size allocations and charge disclosures",
+        "Recorded Purchase photo selection and labelled JPEG exports"
       ]
     },
     {

@@ -40,6 +40,56 @@ async function main() {
     const post = (path: string, data: unknown) => context.request.post(base + path, { data }).then(json);
     const me = (await get("/api/auth/me")).user, boot = await get("/api/workspace/bootstrap");
     assert.equal(me.businessName, "Local Purchase Review · Fictional");
+    async function inspectPhotos() {
+      await page.getByRole("button", { name: /^Share purchase files$/ }).click();
+      const originalFiles = page.getByRole("dialog", { name: "Share purchase", exact: true });
+      await expect(originalFiles.getByRole("checkbox")).toHaveCount(6);
+      await expect(originalFiles.getByRole("button", { name: "Share selected files", exact: true })).toBeEnabled();
+      await page.screenshot({ path: `${out}/node-2387-7486-390.png` });
+      const photoRows = originalFiles.locator(".purchase-share-file").filter({ hasText: /Saved (item|variant) photo/ });
+      await expect(photoRows).toHaveCount(3);
+      // Files are ordered line M, line Kids, then optional variant L.
+      for (const [index, node] of [[0, "2389-7012"], [2, "2389-7024"], [1, "2389-7036"]] as const) {
+        const checkbox = photoRows.nth(index).getByRole("checkbox"); await checkbox.uncheck(); await expect(checkbox).not.toBeChecked(); await checkbox.check();
+        await photoRows.nth(index).getByRole("button", { name: "Preview", exact: true }).click();
+        const preview = page.getByRole("dialog", { name: "Photo to share", exact: true });
+        await expect(preview.locator("img")).toBeVisible();
+        await expect.poll(() => preview.locator("img").evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+        const image = preview.locator("img");
+        const labelled = await image.evaluate(async (img: HTMLImageElement) => {
+          await img.decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = 310;
+          const ctx = canvas.getContext("2d")!;
+          ctx.drawImage(img, 0, 0, 310, 310);
+          const pixels = ctx.getImageData(0, 270, 310, 26).data;
+          let white = 0, ink = 0;
+          for (let i = 0; i < pixels.length; i += 4) {
+            if (Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 245) white++;
+            if (Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) < 130) ink++;
+          }
+          return { square: img.naturalWidth === img.naturalHeight, white, ink };
+        });
+        assert(labelled.square && labelled.white > 4000 && labelled.ink > 10, "Saved JPEG has the business code printed on its white caption");
+        await page.screenshot({ path: `${out}/node-${node}-390.png` });
+        await preview.getByRole("button", { name: "Close preview", exact: true }).click();
+        await expect(originalFiles).toBeVisible();
+      }
+      await originalFiles.getByRole("button", { name: "Done", exact: true }).click();
+    }
+    const savedPhotoRecord = process.env.PURCHASE_REVIEW_PHOTO_RECORD;
+    if (savedPhotoRecord) {
+      assert.match(savedPhotoRecord, /^[0-9a-f-]{36}$/i);
+      await page.goto(base + "/r/" + savedPhotoRecord);
+      const snapshot = async () => (await db.query("select id, barcode, status, quantity, cost_price from inventory_units where metadata->>'purchaseId'=$1 order by id", [savedPhotoRecord])).rows;
+      const before = await snapshot();
+      assert(before.length > 0, "The saved test purchase has real stock");
+      await inspectPhotos();
+      assert.deepEqual(await snapshot(), before);
+      assert.deepEqual(pageErrors, []);
+      console.log("PASS three labelled photo exports, full file selection, return to the original purchase and unchanged stock.");
+      return;
+    }
     const entity = boot.activeEntityId || boot.entities[0].id;
     const location = boot.locations.find((row: any) => row.company_entity_id === entity).id;
     const suppliers = await db.query("select id,name from external_parties where business_group_id=$1 and name='Example Textiles · Fictional'", [me.businessId]);
@@ -99,7 +149,11 @@ async function main() {
     }
     await writeFile(`${out}/garment-fixture-provenance.json`, JSON.stringify({ boundary: "Pre-existing repository photographs reused solely for fictional local acceptance; no target-device camera, actual goods authenticity or provider analysis claim", sources: garmentFixtures }, null, 2));
     await page.goto(`${base}/purchase/purchase-entry?draft=${draft.id}`);
-    await page.getByRole("heading", { name: "Review purchase", exact: true }).waitFor();
+    const reviewHeading = page.getByRole("heading", {name:"Review purchase", exact:true});
+    const retryDraft = page.getByRole("button", {name:"Retry opening purchase", exact:true});
+    await reviewHeading.or(retryDraft).first().waitFor();
+    if (await retryDraft.isVisible()) await retryDraft.click();
+    await expect(reviewHeading).toBeVisible();
     // This uncertainty is a labelled fixture input, not a substituted OCR result.
     const beforeTaxConfirmation = (await db.query("select (select count(*) from inventory_units) stock,(select count(*) from accounting_transactions) ledger")).rows[0];
     await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeDisabled();
@@ -211,28 +265,10 @@ async function main() {
     await expect(initialHistory.locator(".purchase-history-summary")).toContainText("8 pcs Kids shirt");
     await page.screenshot({ path: `${out}/node-2387-8218-390.png` });
     await initialHistory.locator(".tf-primary-action-bar").getByRole("button", { name: "Back to purchase", exact: true }).click();
-    await page.getByRole("button", { name: /^Share purchase files$/ }).click();
-    const originalFiles = page.getByRole("dialog", { name: "Share purchase", exact: true });
-    await expect(originalFiles.getByRole("checkbox")).toHaveCount(6);
-    await expect(originalFiles.getByRole("button", { name: "Share selected files", exact: true })).toBeEnabled();
-    await page.screenshot({ path: `${out}/node-2387-7486-390.png` });
     const shareStockBefore = await pieces(), shareAccountingBefore = await accountingCount();
-    const photoRows = originalFiles.locator(".purchase-share-file").filter({ hasText: /Saved (item|variant) photo/ });
-    await expect(photoRows).toHaveCount(3);
-    // Files are ordered line M, line Kids, then optional variant L.
-    for (const [index, node] of [[0, "2389-7012"], [2, "2389-7024"], [1, "2389-7036"]] as const) {
-      const checkbox = photoRows.nth(index).getByRole("checkbox"); await checkbox.uncheck(); await expect(checkbox).not.toBeChecked(); await checkbox.check();
-      await photoRows.nth(index).getByRole("button", { name: "Preview", exact: true }).click();
-      const preview = page.getByRole("dialog", { name: "Photo to share", exact: true });
-      await expect(preview.locator("img")).toBeVisible();
-      await expect.poll(() => preview.locator("img").evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
-      await page.screenshot({ path: `${out}/node-${node}-390.png` });
-      await preview.getByRole("button", { name: "Close preview", exact: true }).click();
-      await expect(originalFiles).toBeVisible();
-    }
-    assert.deepEqual(await pieces(), shareStockBefore, "Photo selection and preview do not change any permanent piece or stock");
-    assert.equal(await accountingCount(), shareAccountingBefore, "Photo selection and preview create no ledger event");
-    await originalFiles.getByRole("button", { name: "Done", exact: true }).click();
+    await inspectPhotos();
+    assert.deepEqual(await pieces(), shareStockBefore, "Photo selection and preview preserve permanent stock");
+    assert.equal(await accountingCount(), shareAccountingBefore, "Photo selection and preview preserve the purchase ledger");
     // The same actual Purchase now records a return and a retained-unit correction.
     await page.getByRole("link", { name: /^Return or adjust/ }).click();
     await page.getByRole("heading", { name: "Return or adjust", exact: true }).waitFor();
@@ -642,4 +678,8 @@ async function main() {
     throw error;
   } finally { await browser.close(); await db.end(); }
 }
-main().catch(error => { console.error(error); process.exitCode = 1; });
+main().catch(error => {
+  const message = error instanceof Error ? error.stack || error.message : String(error);
+  console.error(message.replace(/^.*\b(?:cookie|set-cookie|authorization):.*$/gim, "[Request credentials redacted]"));
+  process.exitCode = 1;
+});

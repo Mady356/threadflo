@@ -233,7 +233,7 @@ export function receiptProgressSummary(doc: VoucherDocument) {
 }
 
 /** Summarise the invoiced variant plan, never infer a partial receipt split. */
-export function receiptVariantSummary(line: VoucherLine) {
+export function receiptVariantSummary(line: VoucherLine, format: "summary" | "size-quantities" = "summary") {
   let rows: Pick<ReceiptPartition, "colour" | "size" | "quantity">[] =
     receiptPartitions(line);
   const plan = receivingVariantPlan(line);
@@ -254,6 +254,9 @@ export function receiptVariantSummary(line: VoucherLine) {
       size = row.size || "";
     sizes.set(size, round((sizes.get(size) || 0) + number(row.quantity)));
     colours.set(row.colour || "", sizes);
+  }
+  if (format === "size-quantities" && colours.size === 1 && colours.has("")) {
+    return [...colours.get("")!].map(([size, quantity]) => `${size} · ${quantity}`).join("    ");
   }
   const count = [...colours.values()].reduce((sum, sizes) => sum + sizes.size, 0);
   return [...colours]

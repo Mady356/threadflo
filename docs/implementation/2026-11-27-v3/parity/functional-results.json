@@ -1956,5 +1956,17 @@
     "result": "PASS",
     "scope": "Native local PostgreSQL and the 390×844 connected browser. The material-only Production Order has separate authenticated Supabase evidence.",
     "detail": "Checked original job identity, partial item serials, unissued items and guarded edits. Contrary response clicks produce an inline prompt with no write. Explicit acceptance, refusal, double-tap protection, retry after lost reply and linked PDFs passed. Original job, custody, stock and financial records were unchanged."
+  },
+  {
+    "suite": "Purchase review, size allocations and charge disclosures",
+    "result": "PASS",
+    "scope": "Authenticated local owner, real API and saved drafts. Nine screen comparisons at 390×844, including the 390×612 charge component.",
+    "detail": "Verified 8+4 size editing, genuine receipt reconfirmation, distinct location allocations, 28 of 30 received, note persistence, retained original photo, per-charge controls, cancel and save, colour allocation rejection and positive reallocation. These draft operations did not post a purchase."
+  },
+  {
+    "suite": "Recorded Purchase photo selection and labelled JPEG exports",
+    "result": "PASS",
+    "scope": "Signed-in local Supabase, three existing stored attachments and corresponding business identities.",
+    "detail": "Opened the original recorded purchase and all three exports. Verified each select, deselect, JPEG decode, square geometry, white caption and ink with genuine code. Closing returned to the original file list and stock remained unchanged. Physical delivery was outside this browser check."
   }
 ]

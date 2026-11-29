@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   invoiceInterstate,
   invoiceTaxSummary,
@@ -21,6 +21,8 @@ export function PurchaseCharges({
   update: (change: (doc: VoucherDocument) => void) => void;
   onClose: () => void;
 }) {
+  const advancedId = useId();
+  const [advanced, setAdvanced] = useState(false);
   const [patch, setPatch] = useState<Record<string, string>>({});
   const [source, setSource] = useState<string | null>(null);
   const header = { ...doc.h, ...patch };
@@ -50,8 +52,22 @@ export function PurchaseCharges({
       </EditableField>
     );
   }
+  function percentField(label: string, amount: string, placeholder: string, setAmount: (amount: string) => void) {
+    return <EditableField label={label}>
+      <div className="purchase-captured-input">
+        <input aria-label={label + " · %"} type="number" step="any" inputMode="decimal" min={0} max={100}
+          placeholder={placeholder} value={amount} onChange={event => setAmount(event.target.value)} />
+        {(amount || /^\d+(\.\d+)?$/.test(placeholder)) && <span aria-hidden="true">%</span>}
+      </div>
+    </EditableField>;
+  }
   return (
-    <Sheet compact title="Discounts, charges & GST" onClose={onClose}>
+    <Sheet compact className="purchase-charge-sheet" title="Discounts, charges & GST" onClose={onClose}
+      initialFocus="container" headerAction={<button type="button" className="purchase-charge-options"
+        aria-label="Additional invoice details" title="Additional invoice details" aria-controls={advancedId}
+        aria-expanded={advanced} onClick={() => setAdvanced(value => !value)}>
+        <img src="/approved/icons/more.svg" alt="" width="20" height="20" />
+      </button>}>
       <form
         className="purchase-charge-fields"
         onSubmit={(event) => {
@@ -65,40 +81,17 @@ export function PurchaseCharges({
         }}
       >
         {discountUnit === "percent"
-          ? field("discount_percent", "Invoice discount · %", 0, 100)
+          ? percentField("Invoice discount", value("discount_percent"), "0", val => change("discount_percent", val))
           : field("discount_ch", "Invoice discount · ₹")}
         {field("freight", "Freight · ₹")}
         {field("packing", "Packing · ₹")}
         {field("other_ch", "Other charges · ₹")}
-        <EditableField label="Charge GST · %">
-          <input
-            type="number"
-            step="any"
-            inputMode="decimal"
-            min={0}
-            max={100}
-            placeholder={
-              rates.length === 1
-                ? goods.length === 1
-                  ? String(goods[0])
-                  : "Goods rate"
-                : "Per charge"
-            }
-            value={rates.length === 1 ? rates[0] : ""}
-            onChange={(e) => {
-              const rate = e.target.value;
-              setPatch((old) => ({
-                ...old,
-                freight_gst: rate,
-                packing_gst: rate,
-                other_ch_gst: rate,
-              }));
-            }}
-          />
-        </EditableField>
+        {percentField("Charge GST", rates.length === 1 ? rates[0] : "",
+          rates.length !== 1 ? "Per charge" : goods.length === 1 ? String(goods[0]) : "Goods rate",
+          rate => setPatch(old => ({...old, freight_gst: rate, packing_gst: rate, other_ch_gst: rate})))}
         {field("round_off", "Round off · ₹", -1, 1)}
-        <details>
-          <summary>Additional invoice details</summary>
+        <fieldset id={advancedId} hidden={!advanced} onInvalidCapture={() => setAdvanced(true)}>
+          <legend>Additional invoice details</legend>
           <EditableField label="Invoice discount basis">
             <select
               value={discountUnit}
@@ -152,7 +145,7 @@ export function PurchaseCharges({
               ).net,
             )}
           </p>
-        </details>
+        </fieldset>
         <Button type="submit" variant="primary">
           Save changes
         </Button>

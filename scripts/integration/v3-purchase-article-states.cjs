@@ -224,7 +224,7 @@ async function main() {
       await button(camera, "Use photo").click();
       await expect(camera).toHaveCount(0);
     }
-    async function attachCotton(screen) {
+    async function attachCotton(screen, reviewNode) {
       await button(screen, "Add photo for Article CK-18").click();
       const camera = page.locator(".purchase-product-camera");
       const chooser = page.waitForEvent("filechooser");
@@ -232,6 +232,10 @@ async function main() {
       await (
         await chooser
       ).setFiles(path.join(__dirname, "../fixtures/v3-item-photos/cotton.png"));
+      if (reviewNode) {
+        await camera.getByRole("img", {name: "Item photo to check"}).evaluate(img => img.decode());
+        await capture(reviewNode, button(camera, "Use photo"));
+      }
       await button(camera, "Use photo").click();
       await expect(screen).toBeVisible();
       const img = button(screen, "View photo for Article CK-18").locator("img");
@@ -242,6 +246,87 @@ async function main() {
           return img.naturalWidth > 0;
         }),
       );
+    }
+    if (process.env.V3_PURCHASE_REVIEW === "1") {
+      await draft([ck, sg, ks]);
+      const first = article("CK-18");
+      const chargesAction = page.getByRole("button", {name:/Discounts, charges.*GST/});
+      const charges = page.getByRole("dialog", {name:"Discounts, charges & GST", exact:true});
+      await chargesAction.click();
+      await capture("2877:59099", button(charges, "Save changes"), charges);
+      const options = button(charges, "Additional invoice details");
+      await options.click();
+      await charges.getByLabel("Invoice discount basis").selectOption("amount");
+      await charges.getByLabel("Freight GST · %", {exact:true}).fill("12");
+      await options.click();
+      await charges.getByLabel("Invoice discount · ₹", {exact:true}).fill("20");
+      await button(charges, "Cancel").click();
+      await chargesAction.click();
+      await expect(charges.getByLabel("Invoice discount · %", {exact:true})).toBeVisible();
+      await options.click();
+      await expect(charges.getByLabel("Freight GST · %", {exact:true})).not.toHaveValue("12");
+      await options.click();
+      await charges.getByLabel("Freight · ₹", {exact:true}).fill("15");
+      await button(charges,"Save changes").click();
+      await chargesAction.click();
+      await expect(charges.getByLabel("Freight · ₹", {exact:true})).toHaveValue("15");
+      await charges.getByLabel("Freight · ₹", {exact:true}).fill("0");
+      await button(charges,"Save changes").click();
+      await attachCotton(first, "2873:91057");
+      await button(await received(30), "Done").click();
+      await expect(button(page, "Review purchase entry")).toBeEnabled();
+      await button(first, "Add sizes").click();
+      const sizes = first.getByRole("region", {name: "Article CK-18 sizes"});
+      await expect(sizes.getByLabel("Article CK-18 size quantity 1")).toHaveValue("12");
+      await capture("2873:92615", button(sizes, "Add size"));
+      await sizes.getByLabel("Article CK-18 size 1", {exact:true}).fill("M");
+      await sizes.getByLabel("Article CK-18 size quantity 1").fill("8");
+      await button(sizes, "Add size").click();
+      await expect(sizes.getByLabel("Article CK-18 size quantity 2")).toHaveValue("4");
+      await expect(sizes).toContainText("4 of 12 pcs remaining");
+      await expect(button(sizes, "Done")).toBeDisabled();
+      await capture("2873:92630", button(sizes, "Add size"));
+      await sizes.getByLabel("Article CK-18 size 2", {exact:true}).fill("L");
+      await button(sizes, "Done").click();
+      await expect(first.getByRole("button",{name:/M · 8.*L · 4.*Edit/})).toBeVisible();
+      await expect(button(page, "Review purchase entry")).toBeDisabled();
+      await button(await received(30), "Done").click();
+      await expect(button(page, "Review purchase entry")).toBeEnabled();
+      await page.locator(".purchase-review-content").evaluate(el => el.scrollTo(0,0));
+      await capture("2873:92600", button(first, "Edit Article CK-18"));
+      await button(first,"Add colour").click();
+      const colour = page.getByRole("dialog", {name:"Add colour", exact:true});
+      await colour.getByLabel("New colour").fill("Red");
+      await colour.getByLabel("New size 1", {exact:true}).fill("M");
+      await expect(button(colour,"Add colour")).toBeDisabled();
+      await capture("2873:90954", button(colour,"Cancel"));
+      await colour.getByLabel("Variant 1 quantity", {exact:true}).fill("1");
+      await expect(button(colour,"Add colour")).toBeDisabled();
+      await colour.getByLabel("Existing variant 1 quantity").fill("7");
+      await expect(button(colour,"Add colour")).toBeEnabled();
+      await button(colour,"Cancel").click();
+      await expect(first.getByRole("button",{name:/M · 8.*L · 4.*Edit/})).toBeVisible();
+      await button(first, "Edit Article CK-18").click();
+      await button(first, "+ Add note").click();
+      const note = page.getByRole("dialog", {name:"Item note",exact:true});
+      await note.getByRole("textbox").fill("Check stitching before display");
+      await capture("2873:91133", button(note, "Save note"));
+      await button(note, "Save note").click();
+      await button(first, "Edit note").click();
+      await expect(note.getByRole("textbox")).toHaveValue("Check stitching before display");
+      await button(note, "Cancel").click();
+      for (const [node, secondQty, place] of [["2873:92163",4,showroom], ["2873:92178",2,location]]) {
+        await draft([["CK-18",12,500,[["","M",8,location],["","L",secondQty,place]],8+secondQty,[["M",8],["L",4]]],sg,ks]);
+        const receipt = await received(30);
+        await expect(receipt.getByLabel("Received Article CK-18", {exact:true})).toHaveValue(String(8+secondQty));
+        await button(receipt,"Done").click();
+        await expect(first.getByRole("button",{name:/M · 8.*L · 4.*Edit/})).toBeVisible();
+        await page.locator(".purchase-review-content").evaluate(el => el.scrollTo(0,0));
+        await capture(node,button(first,"Edit Article CK-18"));
+      }
+      assert.deepEqual(errors, []);
+      console.log("PASS nine signed-in Purchase review states, advanced charge save and cancel, colour reallocation, saved original photo, two size allocations, item note persistence, split locations and partial receipt. No purchase was posted.");
+      return;
     }
     if (process.env.V3_SELECTED_RETURN === "1" || process.env.V3_SUPPLIER_ACCOUNT === "1") {
       await draft([["CK-18", 30, 500, [["", "M", 24, location], ["", "M", 6, showroom]], 30, [["M", 30]]]], { voucher: "PUR-1042" });
