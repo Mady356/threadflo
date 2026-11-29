@@ -74,9 +74,12 @@ export async function seedShopify(shop: string, opts: { fetch?: Fetch; token?: s
   const { shop: s } = await gql("{ shop { id myshopifyDomain name currencyCode plan { partnerDevelopment } } }");
   if (s.myshopifyDomain !== shop || !s.plan?.partnerDevelopment || !s.name.startsWith(BUSINESS.name))
     throw new SeedRefused(`refusing: ${shop} is not the approved "${BUSINESS.name}" development store`);
-  if (s.currencyCode !== BUSINESS.currency) throw new SeedRefused(`set the store currency to ${BUSINESS.currency} before seeding`);
+  // The fictional figures are entered in the store's own currency (the US dev store is USD; an India store INR).
+  if (!["USD", "INR"].includes(s.currencyCode)) throw new SeedRefused(`store currency ${s.currencyCode} is not a reviewed fictional-business currency`);
+  const currency = s.currencyCode as string;
   const ids = loadLog("shopify");
   ids["shop:gid"] = s.id;
+  ids["shop:currency"] = currency;
   const save = () => saveLog("shopify", shop, ids);
 
   for (const l of LOCATIONS) {
@@ -109,9 +112,9 @@ export async function seedShopify(shop: string, opts: { fetch?: Fetch; token?: s
     if (ids[`order:${o.key}`]) continue;
     const t = orderTotals(o);
     const c = CUSTOMERS.find((x) => x.key === o.customer)!;
-    const money = (amount: string) => ({ shopMoney: { amount, currencyCode: BUSINESS.currency } });
+    const money = (amount: string) => ({ shopMoney: { amount, currencyCode: currency } });
     const order = {
-      currency: BUSINESS.currency, email: c.email, name: o.key, tags: ["threadflo-test", `ttt:${o.key}`], note: o.note,
+      currency, email: c.email, name: o.key, tags: ["threadflo-test", `ttt:${o.key}`], note: o.note,
       customAttributes: o.utm ? [{ key: "utm_campaign", value: o.utm }] : [],
       lineItems: o.lines.map((l) => l.sku ? { variantId: ids[`variant:${l.sku}`], quantity: l.qty } : { title: l.title, quantity: l.qty, priceSet: money(l.price!) }),
       shippingLines: [{ title: "TTT Standard (test)", priceSet: money(t.shipping) }],

@@ -46,7 +46,7 @@ try {
       assert.equal(init.redirect, "error");
       const { query, variables } = JSON.parse(String(init.body));
       calls.push({ query, variables });
-      if (query.includes("shop {")) return json({ data: { shop: { id: "gid://shopify/Shop/7001", myshopifyDomain: shop, name, currencyCode: "INR", plan } } });
+      if (query.includes("shop {")) return json({ data: { shop: { id: "gid://shopify/Shop/7001", myshopifyDomain: shop, name, currencyCode: "USD", plan } } });
       if (query.includes("locations(")) return json({ data: { locations: { nodes: [] } } });
       if (query.includes("locationAdd")) return json({ data: { locationAdd: { location: { id: id("Location") }, userErrors: [] } } });
       if (query.includes("productSet")) return json({ data: { productSet: { userErrors: [], product: { id: id("Product"), variants: { nodes: variables.i.variants.map((v: any) => ({ id: id("ProductVariant"), sku: v.inventoryItem.sku })) } } } } });
