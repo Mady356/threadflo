@@ -29,6 +29,7 @@ import "./purchase-receiving.css";
 import "./purchase-return.css";
 import { AmountCorrection } from "./AmountCorrection";
 import { SupplierCreditNote, SupplierCreditNoteView } from "./SupplierCreditNote";
+import { PurchaseReturnPiecePicker, type ReturnPiece } from "./PurchaseReturnPiecePicker";
 import { PurchaseReturnReason } from "./PurchaseReturnReason";
 import { PurchaseLinkedShare } from "./PurchaseLinkedShare";
 
@@ -52,6 +53,7 @@ type Item = {
   returned: number;
   basis: PurchaseCreditBasis;
   availability: { locationId: string; quantity: number }[];
+  identified?: number;
 };
 type Plan = {
   purchaseId: string;
@@ -67,7 +69,7 @@ type Plan = {
   items: Item[];
   locations: Location[];
 };
-type Allocation = { id: string; location: string; quantity: number; eligibleAtEdit?: number };
+type Allocation = { id: string; location: string; quantity: number; eligibleAtEdit?: number; pieces?: ReturnPiece[] };
 type ReturnValue = ReturnType<typeof purchaseReturnValue>;
 type ReturnLine = {
   itemId: string;
@@ -79,6 +81,7 @@ type ReturnLine = {
   quantity: number;
   credit: number;
   operationId: string;
+  unitIds?: string[];
   value: ReturnValue;
   note?: string;
 };
@@ -136,6 +139,7 @@ function PurchaseReturnFlow() {
     [reason, setReason] = useState("Incorrect goods"),
     [search, setSearch] = useState(""),
     [scan, setScan] = useState(false),
+    [pieceSelection, setPieceSelection] = useState(false),
     [scanMatch, setScanMatch] = useState<Item | null>(null),
     [reasonOpen, setReasonOpen] = useState(false),
     [busy, setBusy] = useState(false),
@@ -313,6 +317,35 @@ function PurchaseReturnFlow() {
       },
     ]);
   }
+  function applyPieces(pieces: ReturnPiece[]) {
+    if (!plan || busy || intent) return;
+    const next: Record<string, Allocation[]> = {};
+    for (const [key, rows] of Object.entries(allocations)) {
+      const manual = rows.filter(row => !row.pieces);
+      if (manual.length) next[key] = [...manual];
+    }
+    for (const piece of pieces) {
+      const key = JSON.stringify([piece.sourceLine, piece.colour, piece.size]);
+      const item = plan.items.find(value => value.id === key);
+      if (!item || !item.availability.some(row => row.locationId === piece.locationId)) {
+        setPieceSelection(false);
+        setError("The original pieces changed. Refresh availability and review the return.");
+        return;
+      }
+      const rows = next[key] ||= [];
+      let allocation = rows.find(row => row.location === piece.locationId);
+      if (!allocation?.pieces) {
+        const index = allocation ? rows.indexOf(allocation) : rows.length;
+        allocation = { id: crypto.randomUUID(), location: piece.locationId, quantity: 0, pieces: [], eligibleAtEdit: item.quantity };
+        rows[index] = allocation;
+      }
+      allocation.pieces!.push(piece);
+      allocation.quantity = allocation.pieces!.length;
+    }
+    setAllocations(next);
+    setError("");
+    setPieceSelection(false);
+  }
   function selectedLines(): ReturnLine[] {
     if (intent) return intent.lines;
     if (!plan) return [];
@@ -334,6 +367,7 @@ function PurchaseReturnFlow() {
             quantity: row.quantity,
             credit: value.total,
             operationId: row.id,
+            ...(row.pieces ? { unitIds: row.pieces.map(piece => piece.id).sort() } : {}),
             value,
             note: notes[item.id] || "",
           };
@@ -725,6 +759,9 @@ function PurchaseReturnFlow() {
               </div>
               <small>{dateLabel(plan.date)}</small>
             </section>
+            {plan.items.some(item => (item.identified || 0) > 0) && (
+              <Button variant="navigation" disabled={Boolean(intent) || busy} onClick={() => setPieceSelection(true)}>Select pieces</Button>
+            )}
             <strong>Items being returned</strong>
             {plan.items
               .filter((item) =>
@@ -759,7 +796,7 @@ function PurchaseReturnFlow() {
                           type="number"
                           min="0"
                           step="any"
-                          disabled={Boolean(intent) || rows.length > 1}
+                          disabled={Boolean(intent) || rows.length > 1 || Boolean(rows[0]?.pieces)}
                           value={received}
                           onChange={(event) =>
                             edit(
@@ -794,7 +831,7 @@ function PurchaseReturnFlow() {
                           />
                           <select
                             aria-label={`${item.name} return location ${index + 1}`}
-                            disabled={Boolean(intent)}
+                            disabled={Boolean(intent) || Boolean(row.pieces)}
                             value={row.location}
                             onChange={(event) =>
                               edit(
@@ -825,7 +862,7 @@ function PurchaseReturnFlow() {
                             type="number"
                             min="0"
                             step="any"
-                            disabled={Boolean(intent) || rows.length === 1}
+                            disabled={Boolean(intent) || rows.length === 1 || Boolean(row.pieces)}
                             value={row.quantity}
                             onChange={(event) =>
                               edit(
@@ -856,6 +893,11 @@ function PurchaseReturnFlow() {
                           ) : null}
                         </div>
                       ))}
+                      {rows.some(row => row.pieces) && <div className="purchase-exact-allocation">
+                        <small>{rows.flatMap(row => row.pieces || []).map(piece => piece.barcode).join(" · ")}</small>
+                        <Button variant="navigation" disabled={Boolean(intent)} onClick={() => setPieceSelection(true)}>Edit selected pieces</Button>
+                        <Button variant="navigation" disabled={Boolean(intent)} onClick={() => edit(item, rows.map(({ pieces, ...row }) => row))}>Use quantities instead</Button>
+                      </div>}
                       <InlineAddAction
                         disabled={
                           Boolean(intent) ||
@@ -1141,6 +1183,14 @@ function PurchaseReturnFlow() {
         </Sheet>
         </div>
       ) : null}
+      {pieceSelection && plan && !intent && mode === "return" && <PurchaseReturnPiecePicker
+        key={scope + ":" + purchase} purchase={plan.purchaseId} supplier={plan.supplier}
+        reference={[...new Set([plan.invoice, plan.reference].filter(Boolean))].join(" · ")} locations={plan.locations}
+        initial={Object.values(allocations).flatMap(rows => rows.flatMap(row => row.pieces || []))}
+        replacingQuantities={new Set(plan.items.flatMap(item => (allocations[item.id] || [])
+          .filter(row => !row.pieces && row.quantity > 0)
+          .map(row => JSON.stringify([item.sourceLine, item.colour, item.size, row.location]))))}
+        onClose={() => setPieceSelection(false)} onUse={applyPieces} />}
       {scan ? (
         <Scanner
           open

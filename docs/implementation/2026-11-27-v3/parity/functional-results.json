@@ -1608,5 +1608,11 @@
     "scope": "Single local fixture renderer and sequential repository tests",
     "result": "PASS",
     "detail": "62 native Sales states passed, including the revised empty draft, cart conservation, tax/stock recovery, saved advance and fault paths. test:design-fidelity, test:more, test:ops-security and test:sales:v2:worklist also passed."
+  },
+  {
+    "suite": "Original purchase-piece selection, accounting and replay",
+    "scope": "Isolated Supabase, Chromium and installed SQL functions",
+    "result": "PASS",
+    "detail": "Five signed-in states for a real 30-piece receipt. Exact barcode search, two locations, draft recovery, cancellation, stale selection rollback and idempotency passed. Only the three chosen stock rows were returned. The original invoice remained unchanged. The older quantity-only batch tests, Purchase source, design fidelity and operational security suites passed sequentially."
   }
 ]

@@ -436,3 +436,21 @@
   border-radius: 0; border-width: 0 0 1px; padding-inline: 0;
 }
 .purchase-return-invalid .purchase-return-content > [role="alert"] { color: var(--tf-error, #8b4235); }
+
+.tf-app .purchase-return-piece-task > .tf-task-header { padding: 16px 16px 14px; border: 1px solid var(--tf-border); }
+.tf-app .purchase-return-piece-task > .production-task-content { display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 0; }
+.purchase-piece-source { display: grid; gap: 4px; }
+.purchase-piece-source strong { font: 600 14px/20px var(--tf-font); }
+.purchase-piece-source small, .tf-app .purchase-return-piece-task .production-task-content > p,
+.purchase-return-piece-task .production-task-dock > span { margin: 0; color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.purchase-original-pieces { width: 100%; }
+.purchase-original-pieces > button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; text-align: left; background: var(--tf-card); color: var(--tf-ink); }
+.purchase-piece-marker { display: grid; place-items: center; flex: none; width: 28px; height: 28px; }
+.purchase-piece-marker::before { content: ""; width: 24px; height: 24px; border-radius: 50%; background: url("/approved/icons/selection-circle.svg") center / contain no-repeat; }
+[aria-pressed="true"] > .purchase-piece-marker::before { background: var(--tf-primary); }
+.purchase-original-pieces .tf-directory-identity { min-height: 68px; justify-content: center; gap: 3px; padding-left: 2px; border-bottom: 1px solid var(--tf-border); }
+.tf-app .purchase-original-pieces .tf-directory-identity strong { font: 600 13px/normal var(--tf-font); }
+.tf-app .purchase-original-pieces .tf-directory-identity small { font: 400 11px/normal var(--tf-font); }
+.tf-app .purchase-return-piece-task > .production-task-dock { min-height: 140px; align-items: stretch; justify-content: flex-start; padding: 8px 20px max(3px, env(safe-area-inset-bottom)); gap: 8px; }
+.purchase-return-piece-task .production-task-dock > span { min-height: 20px; display: flex; align-items: center; }
+.purchase-exact-allocation { display: grid; gap: 4px; overflow-wrap: anywhere; }

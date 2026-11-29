@@ -855,3 +855,6 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app .sales-scanner-card > .tf-button { border-radius: 16px; }
 .tf-app .sales-scanner-card > .sales-scanner-camera-start,
 .tf-app .sales-piece-scanner .production-task-dock .tf-button { height: 44px; min-height: 44px; }
+
+.tf-app.tf-approved .purchase-return-piece-task .production-task-dock .tf-primary { height: 48px; min-height: 48px; font: 500 13px/normal var(--tf-font); }
+.tf-app.tf-approved .purchase-return-piece-task .production-task-dock .tf-action-navigation { min-height: 44px; height: 44px; color: var(--tf-muted); font: 500 12px/1.4 var(--tf-font); }

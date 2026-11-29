@@ -36,6 +36,17 @@ export async function GET(request: Request) {
       throw new AuthError("Purchase unavailable.", 404);
     const p = purchase.data;
     await assertCaptureAccess(db, actor, p.company_entity_id, "invoice");
+    if (params.get("view") === "pieces") {
+      const offset = Number(params.get("offset") || 0);
+      if (!Number.isSafeInteger(offset) || offset < 0 || offset > 2147483647)
+        throw new AuthError("Invalid return piece page.", 400);
+      const { data, error } = await db.rpc("purchase_return_piece_page", {
+        p_business: actor.businessId, p_group: actor.businessGroupId, p_actor: actor.userId,
+        p_purchase: id, p_query: code, p_offset: offset,
+      });
+      if (error) throw new AuthError("Could not load original pieces. Retry to refresh availability.", 503);
+      return NextResponse.json(data, { headers: { "Cache-Control": "private, no-store" } });
+    }
     const [lines, state, locations, receipt] = await Promise.all([
       db
         .from("purchase_line_items")
@@ -90,6 +101,7 @@ export async function GET(request: Request) {
       product_id: string;
       location_id: string;
       quantity: number;
+      identified?: number;
       metadata: Record<string, string>;
     }[];
     let rows;
@@ -166,11 +178,13 @@ export async function GET(request: Request) {
                   group = map.get(key) || {
                     colour,
                     size,
+                    identified: 0,
                     availability: [] as {
                       locationId: string;
                       quantity: number;
                     }[],
                   };
+                group.identified += Number(unit.identified || 0);
                 const location = group.availability.find(
                   (row) => row.locationId === unit.location_id,
                 );
@@ -182,7 +196,7 @@ export async function GET(request: Request) {
                   });
                 map.set(key, group);
                 return map;
-              }, new Map<string, { colour: string; size: string; availability: { locationId: string; quantity: number }[] }>())
+              }, new Map<string, { colour: string; size: string; identified: number; availability: { locationId: string; quantity: number }[] }>())
               .values(),
           ];
           return variants.map((variant) => ({
@@ -196,6 +210,7 @@ export async function GET(request: Request) {
             colour: variant.colour,
             size: variant.size,
             availability: variant.availability,
+            identified: variant.identified,
             quantity: Math.min(
               Number(source.quantity) - returned,
               variant.availability.reduce((sum, row) => sum + row.quantity, 0),

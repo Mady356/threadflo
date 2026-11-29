@@ -104,7 +104,7 @@ async function main() {
       savedSupplier.ok(),
       "Save the branch supplier: " + savedSupplier.status(),
     );
-    async function draft(items, { billNo = "EX-1042", missingHsn = "", names = {} } = {}) {
+    async function draft(items, { billNo = "EX-1042", voucher = "", missingHsn = "", names = {} } = {}) {
       const d = {
         id: randomUUID(),
         form: "pe",
@@ -119,6 +119,7 @@ async function main() {
           supplier_name: "Example Textiles",
           purchase_supplier_state: "matched",
           bill_no: billNo,
+          ...(voucher ? { vchr: voucher } : {}),
           date: "2026-11-02",
           purchase_manual_entry: true,
           physical_receipt_confirmed: false,
@@ -240,6 +241,21 @@ async function main() {
           return img.naturalWidth > 0;
         }),
       );
+    }
+    if (process.env.V3_SELECTED_RETURN === "1") {
+      await draft([["CK-18", 30, 500, [["", "M", 24, location], ["", "M", 6, showroom]], 30, [["M", 30]]]], { voucher: "PUR-1042" });
+      const receiving = await received(30);
+      await button(receiving, "Done").click();
+      await button(page, "Review purchase entry").click();
+      const preview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
+      const posted = page.waitForResponse(res => res.request().method() === "POST" && new URL(res.url()).pathname === "/api/purchase-invoices/share-post");
+      await button(preview, "Confirm purchase").click();
+      const reply = await posted;
+      assert(reply.ok(), "Record original purchase for selected returns: " + (reply.ok() ? reply.status() : await reply.text()));
+      const purchase = (await reply.json()).purchaseId;
+      await require("./v3-purchase-selected-pieces.cjs").verifySelectedReturn({base, page, context, capture, db, purchase, location, showroom, group:actor.businessId});
+      assert.deepEqual(errors, []);
+      return;
     }
     await checkCapturedPurchase({base, branch, location, supplier, actor, auth, page, context, capture, db});
     if (process.env.V3_CAPTURED_PURCHASE_ONLY === "1") {

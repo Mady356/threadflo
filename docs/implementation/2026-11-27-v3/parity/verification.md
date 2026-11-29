@@ -388,3 +388,9 @@ Reviewed the native Tally directory and status boards, and the Sales customer cr
 ### Purchase invoice file chooser
 
 The approved frame is a 390 × 300 component. The registry includes a browser screenshot of the dialog at that size and its full viewport over the camera. The tests opened both file inputs and returned to the same draft.
+
+### Original purchase-piece selection
+
+Checked all five canonical frames against the authenticated picker. The local purchase writer issued the original permanent barcodes for 24 pieces at Main Godown and six at Showroom. Selection is optional. A saved selection narrows the existing stock transaction to the reviewed IDs. Original invoice, variant, location, custody, open obligation, accounting and replay checks still run. The old quantity workflow remains available for aggregate stock. The board uses shorter example identifiers and a different sort order, so the five frames remain PARTIAL.
+
+The selected-unit migration was tested only on the isolated local stack. It keeps the read RPC service-only. The browser test reloaded the draft, checked a cancelled edit, verified atomic rejection when an ID at the second location was stale, posted the three chosen pieces, and retried the same operation. The two location records contain the actual IDs and ₹1,575 in total.

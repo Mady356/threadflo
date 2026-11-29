@@ -1,9 +1,9 @@
 {
   "summary": {
     "Purchase": {
-      "PARTIAL": 103,
+      "PARTIAL": 108,
       "PASS": 4,
-      "BLOCKED": 6
+      "BLOCKED": 1
     },
     "Production": {
       "PARTIAL": 70,
@@ -2022,24 +2022,54 @@
       "family": "Return goods, selection, review and documents",
       "node": "2878:29122",
       "state": "APPROVED · Select return pieces · none selected",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2878-29122.png",
       "referenceSha256": "419b816e6ba21946af0885b3f486e63d2d08cf7f72639d54d2289e72975a63dc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2878-29122",
-      "actual": [],
-      "discrepancy": "The native empty selection requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece."
+      "actual": [
+        {
+          "file": "actual/2878-29122-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-article-states.cjs with V3_SELECTED_RETURN=1",
+          "route": "/purchase/purchase-returns",
+          "observation": "Opened Select pieces from the original EX-1042 / PUR-1042 receipt. The signed-in picker showed 30 separately issued pieces and a disabled primary action before selection.",
+          "sha256": "9172ece356d72bc6dca479f1f5da500959641068a0fa8e45750c67f59f9fd5fd"
+        }
+      ],
+      "discrepancy": "The local receipts retain their issued UF identifiers and configured business code. Those strings and the barcode order differ from the board’s short sample labels.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The native empty selection requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2878:29163",
       "state": "APPROVED · Select return pieces · 1 selected",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2878-29163.png",
       "referenceSha256": "ef1a04c93704e66eebdf777e6afcaa0db171b594ef9faf203758f28e9da764b6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2878-29163",
-      "actual": [],
-      "discrepancy": "The native single selected barcode requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece."
+      "actual": [
+        {
+          "file": "actual/2878-29163-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-article-states.cjs with V3_SELECTED_RETURN=1",
+          "route": "/purchase/purchase-returns",
+          "observation": "Searched an exact permanent barcode, selected it, cleared search, and verified the choice persisted in the complete list. Use 1 piece was enabled.",
+          "sha256": "5a98e79792baf052c290ff939ec9085b02cac62097a476a4fff250edd1824ec8"
+        }
+      ],
+      "discrepancy": "The local receipts retain their issued UF identifiers and configured business code. Those strings and the barcode order differ from the board’s short sample labels.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The native single selected barcode requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
@@ -2067,12 +2097,27 @@
       "family": "Return goods, selection, review and documents",
       "node": "2873:92290",
       "state": "APPROVED · Select return pieces · one location",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92290.png",
       "referenceSha256": "6142f9799e668bcd16816076fcf0481fbff7350e124df0d1fb66f1db5e2fa963",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92290",
-      "actual": [],
-      "discrepancy": "The native single-location selection requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece."
+      "actual": [
+        {
+          "file": "actual/2873-92290-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-article-states.cjs with V3_SELECTED_RETURN=1",
+          "route": "/purchase/purchase-returns",
+          "observation": "Selected two specific original pieces at Main Godown while another eligible piece at that location remained unselected.",
+          "sha256": "87a7411a05279d867eeb094709e884143a657f09017de7be511435b5b6f4b37d"
+        }
+      ],
+      "discrepancy": "The local receipts retain their issued UF identifiers and configured business code. Those strings and the barcode order differ from the board’s short sample labels.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The native single-location selection requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
@@ -2100,12 +2145,27 @@
       "family": "Return goods, selection, review and documents",
       "node": "2873:92803",
       "state": "APPROVED · Select return pieces · two locations",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92803.png",
       "referenceSha256": "21c675698957f21e95883a4cefbbb6bb020ed430c191a583dfb22145c7678ddc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92803",
-      "actual": [],
-      "discrepancy": "The native two-location selection requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece."
+      "actual": [
+        {
+          "file": "actual/2873-92803-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-article-states.cjs with V3_SELECTED_RETURN=1",
+          "route": "/purchase/purchase-returns",
+          "observation": "Selected one original unit at Main Godown and one at Showroom and checked the two-piece action.",
+          "sha256": "0fd882d092eed89265008eba5280677de19022753f6e8a41ecd5b4429d803b6d"
+        }
+      ],
+      "discrepancy": "The local receipts retain their issued UF identifiers and configured business code. Those strings and the barcode order differ from the board’s short sample labels.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The native two-location selection requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
@@ -2133,12 +2193,27 @@
       "family": "Return goods, selection, review and documents",
       "node": "2873:92519",
       "state": "APPROVED · Select return pieces · 3 selected",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92519.png",
       "referenceSha256": "97791b7523b982e0a11063ac1833f577faa9ad6daad104e07bafdb193d5a05c0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92519",
-      "actual": [],
-      "discrepancy": "The native three selected barcodes requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece."
+      "actual": [
+        {
+          "file": "actual/2873-92519-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-purchase-article-states.cjs with V3_SELECTED_RETURN=1",
+          "route": "/purchase/purchase-returns",
+          "observation": "Restored three selected units after reload and cancelled a tentative edit. A stale second-location request rolled back. The real confirmation returned exactly those three IDs from their two original locations and credited ₹1,575 once.",
+          "sha256": "7908504f8c15ff4791eb17eadb5676dd2ac3de17686a2361807c63b7d3c63d54"
+        }
+      ],
+      "discrepancy": "The local receipts retain their issued UF identifiers and configured business code. Those strings and the barcode order differ from the board’s short sample labels.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The native three selected barcodes requires original piece identities. The current Purchase return API records product, original location, quantity and credit. It does not accept a selected inventory-unit ID for each returned piece.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
