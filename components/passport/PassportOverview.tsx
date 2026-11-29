@@ -62,6 +62,7 @@ export type PassportOverviewProps = {
   onImageError: React.ReactEventHandler<HTMLImageElement>;
   onViewer: () => void;
   onCapture: () => void;
+  onReplacePhoto?: () => void;
   onBack: () => void;
   onManage: () => void;
   onEdit: (target: Target, attribute: string, title: string) => void;

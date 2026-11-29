@@ -600,6 +600,11 @@ export default function SharedPassport({
                 onImageError={photoFailed}
                 onViewer={() => setViewerOpen(true)}
                 onCapture={() => openCapture()}
+                onReplacePhoto={p && selectedPhoto && !selectedPhoto.asset_id.startsWith("legacy:") ? () => {
+                  setReplaceId(selectedPhoto.asset_id);
+                  setPhotoRole(selectedPhoto.roles[0] || "overview");
+                  setCaptureOpen(true);
+                } : undefined}
                 onBack={back}
                 onManage={() => setRemoving(true)}
                 onEdit={(target, attribute, title) => {

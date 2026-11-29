@@ -1414,3 +1414,24 @@
 .more-history-receipt .more-history-fact { padding: 4px 0; }
 .more-history-status { display: flex; align-items: center; gap: 8px; min-height: 26px; color: var(--tf-muted); font: var(--tf-type-support); }
 .more-history-status::before { content: ""; width: 8px; height: 8px; background: var(--tf-primary); border-radius: 50%; }
+
+.tf-app.tf-approved .more-body:has(> .more-catalogue-edit) { padding: 15px 20px 96px; }
+.more-catalogue-edit { display: flex; flex-direction: column; gap: 10px; }
+.tf-app .more-catalogue-edit .wf-master-caption { margin: 0; padding-top: 8px; height: 29px; font: 400 12px/17px var(--tf-font); }
+.tf-app.tf-approved .more-catalogue-edit .wf-master-field {
+  box-sizing: border-box; margin: 0; width: 100%; border: 1px solid var(--tf-border); border-radius: 12px; background: var(--tf-card); text-align: start;
+  font: 400 12px/17px var(--tf-font); padding: 8px 12px; gap: 4px;
+}
+.tf-app .more-catalogue-edit .wf-master-field :is(input,select,span) {
+  min-height: 20px; height: 20px; width: 100%; min-width: 0; border: 0; padding: 0;
+  color: var(--tf-ink); background: transparent; font: 400 14px/20px var(--tf-font);
+}
+.tf-app.tf-approved .more-catalogue-edit .is-permanent { background: var(--tf-background); }
+.tf-app.tf-approved .more-catalogue-edit button.wf-design-photo { border: 0; border-radius: 12px; background: var(--tf-primary-soft); padding: 40px 12px 8px; }
+.tf-app .more-catalogue-edit .wf-design-photo b { font: 600 26px/34px var(--tf-font); margin-bottom: 5px; }
+.tf-app .more-catalogue-edit .wf-design-photo strong { font: 600 14px/20px var(--tf-font); }
+.tf-app .more-catalogue-edit small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.more-edit-stock-note { display: grid; gap: 4px; font: 400 13px/20px var(--tf-font); }
+.tf-app .more-screen:has(.more-catalogue-edit) .more-footer { padding: 12px 20px; border: 0; }
+.tf-app .more-screen:has(.more-catalogue-edit) .more-footer button { width: 100%; height: 48px; }
+.tf-app.tf-approved .more-catalogue-edit select { appearance: none; }

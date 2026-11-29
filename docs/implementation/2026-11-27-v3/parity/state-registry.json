@@ -14,9 +14,9 @@
       "PASS": 2
     },
     "More": {
-      "PARTIAL": 184,
-      "PASS": 13,
-      "BLOCKED": 6
+      "PARTIAL": 185,
+      "PASS": 14,
+      "BLOCKED": 4
     },
     "Bridge": {
       "PARTIAL": 52
@@ -9045,12 +9045,27 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35384",
       "state": "02 · R22 · Edit design details",
-      "status": "BLOCKED",
+      "status": "PASS",
       "reference": "reference/2965-35384.png",
       "referenceSha256": "12e4256fed8f7940dcc5e34d7258a3712c85187970f96f675ec1dd8efa11b71e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35384",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35384-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-item-directory.cjs",
+          "route": "/more/products/eec4818c-45af-46cb-8a8c-d7472dde90c7",
+          "observation": "Opened the saved Cotton kurta design, launched replacement of its retained overview photo, changed its name and category, then recovered the committed save after a lost response and reload.",
+          "sha256": "6a5dfbea1aa0537d52046ffcdd73d459c110c7581ca11a56b79b5fdadfc3659d"
+        }
+      ],
+      "discrepancy": "The blue replacement tile, read-only CK18 code, category, stock note, spacing and bottom action match the native surface below the device status strip.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
@@ -9105,12 +9120,27 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35448",
       "state": "02 · R25 · Edit Navy M variant",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35448.png",
       "referenceSha256": "e24fc31e66e7a76aa7e7596741a3ecd7e4a8e02abf05fd97148b5ff7cfb194e9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35448",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35448-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-item-directory.cjs",
+          "route": "/more/products/5e480c19-6e70-4288-8b0e-6c1791a1817a",
+          "observation": "Opened Navy M with its inherited design photo and ₹1,050 price. Changed its master colour, rejected a duplicate size and protected its four existing pieces. A separate zero-stock variant accepted a combined colour and price edit.",
+          "sha256": "01401afe99a528d3e70146deedddd13311b0a200c0cbae675199cac989bcf9d0"
+        }
+      ],
+      "discrepancy": "The active stock explains its protected price. The existing business code is read-only pending a separate reviewable recoding workflow that retains searchable aliases. Both differences are visible against the native editor.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ItemExtractionPreview } from "./ItemExtractionPreview";
 import { VariantMovementPreview } from "./VariantMovementPreview";
+import { MoreItemEditor } from "./MoreItemEditor";
 import { MoreItemStock } from "./MoreItemStock";
 import type { PassportOverviewProps } from "./PassportOverview";
 import { knowledgeDetails } from "@/lib/passport/resolved";
@@ -54,7 +55,8 @@ export function MoreItemOverview(props: PassportOverviewProps) {
     [section, setSection] = useState<Section>(
       params.get("section") === "stock" ? "stock" : "item",
     ),
-    [options, setOptions] = useState(false);
+    [options, setOptions] = useState(false),
+    [editing, setEditing] = useState(false);
   const details = data.knowledge
     ? knowledgeDetails(data.knowledge)
     : data.profile
@@ -154,13 +156,13 @@ export function MoreItemOverview(props: PassportOverviewProps) {
             {data.product.code || "Code not set"}
           </small>
           {variant && !compact && data.canEdit ? (
-            <button className="more-text-action" onClick={props.onDetails}>
+            <button className="more-text-action" disabled={!context} onClick={() => setEditing(true)}>
               Edit
             </button>
           ) : null}
         </span>
         {!variant && !compact && data.canEdit ? (
-          <button className="more-text-action" onClick={props.onDetails}>
+          <button className="more-text-action" disabled={!context} onClick={() => setEditing(true)}>
             Edit
           </button>
         ) : null}
@@ -177,6 +179,15 @@ export function MoreItemOverview(props: PassportOverviewProps) {
       ))}
     </dl>
   ) : null;
+  if (editing && context) return (
+    <MoreItemEditor key={data.product.id} context={context} passport={props}
+      onClose={() => { setEditing(false); catalogue.reload(); props.onRefresh(); }} onSaved={() => {
+        setEditing(false);
+        catalogue.reload();
+        props.onRefresh();
+        window.dispatchEvent(new Event("catalogue-changed"));
+      }} />
+  );
   return (
     <MoreSurface
       title={title}
@@ -312,8 +323,9 @@ export function MoreItemOverview(props: PassportOverviewProps) {
               </button>
               {options ? (
                 <div className="more-actions">
+                  {data.canEdit && <button onClick={props.onDetails}>Edit garment details</button>}
                   {variant && <>
-                    {data.canEdit && <button onClick={props.onDetails}>Edit garment details</button>}
+                    {data.canEdit && <button onClick={() => setEditing(true)}>Edit variant</button>}
                     {data.canEdit && <button onClick={props.onCapture}>{props.image ? "Add photo" : "Add variant photo"}</button>}
                     {menu("Barcodes & labels","Issued barcodes and label printing",()=>setSection("labels"))}
                     <Link href={`/more/stock-movements?product=${data.product.id}`}>Recorded movements</Link>

@@ -298,6 +298,106 @@ async function main() {
       );
       console.log("Captured " + node + " " + name);
     }
+    async function editItems() {
+      const post = data => context.request.post(base + "/api/item-master", {headers:{origin:base},data});
+      const catalogue = async id => {
+        const response = await context.request.get(base + "/api/item-master?product=" + id);
+        assert(response.ok());
+        return response.json();
+      };
+      async function immutableFacts() {
+        const ids = [cotton.id,navyM.id,navyL.id];
+        return (await db.query(`select
+          (select jsonb_agg(to_jsonb(u) order by u.id) from inventory_units u where u.product_id=any($1)) as units,
+          (select jsonb_agg(to_jsonb(m) order by m.id) from inventory_movements m where m.product_id=any($1)) as movements,
+          (select jsonb_agg(jsonb_build_array(id,barcode,internal_code,metadata->>'business_product_code') order by id) from products where id=any($1)) as codes,
+          (select jsonb_agg(document order by id) from clothing_profiles where target_id=any($1::uuid[]::text[])) as original_photos,
+          (select document from purchase_invoice_receipts where purchase_id=$2) as receipt`, [ids,purchaseId])).rows[0];
+      }
+      const before = await immutableFacts();
+      assert(before.units.length && before.movements.length && before.original_photos.length && before.receipt);
+      await go("/more/products/" + cotton.id);
+      await expect(btn("Edit")).toBeEnabled();
+      await btn("Edit").click();
+      await expect(heading("Edit design")).toBeVisible();
+      await expect(page.getByLabel("Business code", {exact:true})).toHaveAttribute("readonly","");
+      await expect(page.getByLabel("Design name")).toHaveValue("Cotton kurta");
+      await expect(page.getByLabel("Category")).toHaveValue("finished_garment");
+      await capture("2965:35384","Edit the stored Cotton kurta design",page.getByRole("button", {name:/^Replace design photo/}));
+      await page.getByRole("button", {name:/^Replace design photo/}).click();
+      await expect(page.getByText("Replace selected photo", {exact:false}).first()).toBeVisible();
+      await go("/more/products/" + cotton.id);
+      await btn("Edit").click();
+      await page.getByLabel("Design name").fill("Cotton kurta revised");
+      await page.getByLabel("Category").selectOption("accessory");
+      // Drop just the browser acknowledgement of a successful commit. Reopen the
+      // editor after refresh and resubmit the same saved operation.
+      let sent;
+      await page.route("**/api/item-master", async route => {
+        sent = route.request().postDataJSON();
+        const committed = await route.fetch(); assert.equal(committed.status(),200, await committed.text());
+        await route.abort("failed");
+      },{times:1});
+      await btn("Save changes").click();
+      await expect(btn("Retry save")).toBeVisible();
+      await page.reload();
+      await btn("Edit").click();
+      await btn("Retry save").click();
+      await expect(heading("Cotton kurta revised")).toBeVisible();
+      const revised = await catalogue(cotton.id);
+      assert.equal(revised.price.revision,sent.revision+1);
+      assert.equal((await db.query("select category from products where id=$1",[cotton.id])).rows[0].category,"accessory");
+      assert.equal((await post({...sent,title:"Another title"})).status(),409);
+      assert.equal((await post({...sent,operationId:randomUUID()})).status(),409);
+      const restore = await post({...sent,operationId:randomUUID(),revision:revised.price.revision,title:"Cotton kurta",category:"finished_garment"});
+      assert(restore.ok());
+      await go("/more/products/" + navyM.id);
+      await btn("Item options").click();
+      await btn("Edit variant").click();
+      await expect(heading("Edit variant")).toBeVisible();
+      await expect(page.getByText("Design photo", {exact:true})).toBeVisible();
+      const retail = page.getByLabel("Selling price",{exact:true});
+      await expect(retail).toHaveValue("₹1,050");
+      await expect(page.getByLabel("Business item code")).toHaveValue("CK18-NV-M");
+      await capture("2965:35448","Edit the saved Navy M variant",btn("Save changes"));
+      await page.getByLabel("Size", {exact:true}).fill("L");
+      await expect(retail).toHaveAttribute("readonly","");
+      await btn("Save changes").click();
+      await expect(page.locator(".more-catalogue-edit").getByRole("alert")).toContainText("already has a variant");
+      const original = await catalogue(navyM.id);
+      assert.equal(original.price.amount,1050);
+      const protectedPrice = await post({action:"edit_variant",product:navyM.id,operationId:randomUUID(),
+        revision:original.price.revision,colour:"Indigo",size:"M",amount:1100});
+      assert.equal(protectedPrice.status(),409);
+      const protectedRow = (await catalogue(navyM.id)).variants.find(x=>x.id===navyM.id);
+      assert.equal(protectedRow.colour,"Navy");
+      await page.getByLabel("Colour",{exact:true}).fill("Indigo");
+      await page.getByLabel("Size",{exact:true}).fill("M");
+      await btn("Save changes").click();
+      await expect(heading("Variant details")).toBeVisible();
+      const changed = await catalogue(navyM.id);
+      const row = changed.variants.find(x => x.id===navyM.id);
+      assert.deepEqual([row.colour,row.size,changed.price.amount,changed.price.revision],["Indigo","M",1050,original.price.revision+1]);
+      const extra = await seed("Cotton kurta · Navy / XS","CK18-NV-XS",{parent:cotton.id,colour:"Navy",size:"XS"});
+      await go("/more/products/" + extra.id);
+      await btn("Item options").click();
+      await btn("Edit variant").click();
+      await page.getByLabel("Colour",{exact:true}).fill("Teal");
+      await page.getByLabel("Selling price",{exact:true}).fill("1100");
+      await btn("Save changes").click();
+      await expect(heading("Variant details")).toBeVisible();
+      const priced = await catalogue(extra.id);
+      assert.equal(priced.variants.find(x => x.id === extra.id).colour,"Teal");
+      assert.equal(priced.price.amount,1100);
+      assert(priced.defaultHistory.some(x=>x.action==="price" && x.after===1100));
+      const scope = {action:"edit_variant",product:navyM.id,operationId:randomUUID(),revision:changed.price.revision,colour:"Navy",size:"M"};
+      assert.equal((await post({...scope,quantity:99})).status(),400);
+      assert.equal((await post({...scope,code:"REASSIGN"})).status(),400);
+      assert.equal((await post({...scope,product:cotton.id,revision:(await catalogue(cotton.id)).price.revision})).status(),400);
+      assert.deepEqual(await immutableFacts(),before);
+      console.log("PASS authenticated catalogue edits, photo replacement entry, duplicate variant rejection, atomic default price, lost-response replay, immutable stock, photos, codes and receipt.");
+    }
+    if (process.argv[4] === "edit") { await editItems(); assert.deepEqual(errors, []); return; }
     if (process.argv[4] === "scan") {
       await require("./v3-sales-piece-scanner.cjs").verify({
         base, page, capture, db, context, purchaseId, branch, location,
@@ -457,6 +557,8 @@ async function main() {
       "Sage design with saved variant and stock",
       page.getByRole("link", { name: /Sage \/ M.*0 pcs/ }),
     );
+    await editItems();
+    assert.deepEqual(errors, []);
     console.log(
       "PASS authenticated design creation, a purchased variant and its original receipt, zero-stock variants, family counts, variant-code search and clear across " +
         shots.length +
