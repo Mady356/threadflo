@@ -74,7 +74,7 @@ export function PurchaseShareFiles({ doc, bundle, prepare, sourceFiles, onClose 
     if (bytes > 50 * 1024 * 1024) { setNotice("These files exceed 50 MB. Share or download them individually."); return; }
     void handOff({ files: rows.map(row => row.file), title: "Purchase files", text: "" }, { withText: false }).then(outcome => setNotice(outcome.status === "shared" ? "Sharing opened. Delivery is not confirmed." : outcome.status === "cancelled" ? "Sharing cancelled." : outcome.reason));
   }
-  if (entry) return <PurchaseEntryPreview doc={doc} location={String(doc.h.received_at_name || "")} busy={false} errors={[]} back={() => setEntry(false)} share={() => { setEntry(false); share(files.filter(row => row.id === "entry")); }} readOnly />;
+  if (entry) return <PurchaseEntryPreview doc={doc} location={String(doc.h.received_at_name || "")} busy={false} errors={[]} back={() => setEntry(false)} invoice={files.find(row => row.id === "entry")?.file} readOnly />;
   if (preview?.photo) return <ProductionFlow label="Photo to share" onClose={() => setPreview(null)}>
     <div className="purchase-photo-share-surface"><section className="purchase-photo-share-card">
       <h1>Photo to share</h1>

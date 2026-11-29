@@ -1,8 +1,9 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { Button, TaskHeader, Sheet, money, NavigationAction } from "../ui";
+import { Button, TaskHeader, money, NavigationAction } from "../ui";
 import { PrimaryActionBar } from "../foundation";
+import { PurchaseDocumentActions } from "./PurchaseDocumentActions";
 import { ProductionFlow } from "../production/ProductionFlow";
 import { purchaseReturnPDF } from "@/lib/threadflo/purchase-return-pdf";
 import { purchaseLinkedPDF } from "@/lib/threadflo/purchase-linked-pdf";
@@ -24,7 +25,6 @@ export function PurchaseLinkedShare({
   documentPreview?: boolean;
   onClose: () => void;
 }) {
-  const [choosingFiles, setChoosingFiles] = useState(false);
   const [file, setFile] = useState<File | null>(null),
     [selected, setSelected] = useState(true),
     [error, setError] = useState(""),
@@ -102,32 +102,6 @@ export function PurchaseLinkedShare({
     setUrl(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
-  const back = () => {
-    if (documentPreview && choosingFiles) setChoosingFiles(false);
-    else onClose();
-  };
-  function shareReturn() {
-    if (!file) return;
-    setChoosingFiles(true);
-    setNotice("Choose an app in your device’s share sheet.");
-    void handOff(
-      { files: [file], title: "Purchase return", text: "" },
-      { withText: false },
-    )
-      .then((outcome) => {
-        if (outcome.status === "unsupported" || outcome.status === "failed")
-          setNotice(outcome.reason);
-        if (outcome.status === "cancelled")
-          setNotice(
-            "Sharing cancelled. You can save the PDF or return to the document.",
-          );
-      })
-      .catch(() =>
-        setNotice(
-          "The share sheet could not open. Use the filename to save the PDF.",
-        ),
-      );
-  }
   if (documentPreview)
     return (
       <ProductionFlow
@@ -150,38 +124,18 @@ export function PurchaseLinkedShare({
             <p role="status">Preparing saved return…</p>
           )}
         </div>
-        <PrimaryActionBar flow>
-          <Button variant="primary" disabled={!file} onClick={shareReturn}>
-            Share return
-          </Button>
-          <Button className="purchase-document-back" onClick={onClose}>Done</Button>
-        </PrimaryActionBar>
-        {choosingFiles && (
-          <Sheet
-            compact
-            title="Share return"
-            className="purchase-return-share-sheet"
-            headerAction={<span aria-hidden="true" />}
-            onClose={back}
-          >
-            <a href={url} download={file?.name} title={file?.name}>
-              {file?.name}
-            </a>
-            <p role="status">{notice}</p>
-            <Button onClick={back}>Back to return</Button>
-          </Sheet>
-        )}
+        <PurchaseDocumentActions kind="return" file={file} previewUrl={url} onDone={onClose} />
       </ProductionFlow>
     );
   return (
     <ProductionFlow
       label={kind === "return" ? "Share return" : "Share adjustment"}
-      onClose={back}
+      onClose={onClose}
     >
       <TaskHeader
         title={kind === "return" ? "Share return" : "Share adjustment"}
         context="Select individual files"
-        onBack={back}
+        onBack={onClose}
       />
       <div
         className="purchase-return-content purchase-return-focused"

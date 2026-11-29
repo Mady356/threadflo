@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
+const { checkInvoiceShare } = require("./purchase-invoice-share.cjs");
 const { checkCapturedPurchase } = require("./v3-captured-purchase.cjs");
 const { Client } = require("pg");
 const { expect: assertions } = require("@playwright/test");
@@ -490,14 +491,11 @@ async function main() {
     await expect(preview.locator(".pi-net strong")).toContainText("6,300");
     await expect(preview.locator(".pi-preview-paper")).toContainText("CK-18");
     await capture("2880:19913", button(preview, "Share invoice"));
-    await button(preview, "Share invoice").click();
-    const sharing = page.getByRole("dialog", {
-      name: "Share purchase",
-      exact: true,
-    });
-    await expect(
-      sharing.getByRole("button", { name: /Share selected files/ }),
-    ).toBeEnabled();
+    await checkInvoiceShare(page, preview, dialog => capture("2873:92213", dialog.getByRole("link"), dialog));
+    await button(preview, "Done").click();
+    await button(page, "Share purchase files").click();
+    const sharing = page.getByRole("dialog", { name: "Share purchase", exact: true });
+    await expect(sharing.getByRole("button", { name: "Share selected files", exact: true })).toBeEnabled();
     await expect(sharing.getByRole("checkbox")).toHaveCount(1);
     assert.equal(
       (

@@ -417,13 +417,6 @@
   width: 100%; min-height: 20px; height: 20px; border: 0; border-radius: 0; padding: 0; resize: none; font: 400 14px/20px var(--tf-font); color: var(--tf-ink);
 }
 
-.tf-app.tf-approved .purchase-return-share-sheet.tf-sheet.tf-sheet-compact {
-  width: min(350px, calc(100% - 32px)); padding: 20px; gap: 12px; border: 1px solid var(--tf-border); border-radius: 20px; background: var(--tf-card);
-}
-.purchase-return-share-sheet a { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tf-ink); font: 500 13px/18px var(--tf-font); }
-.purchase-return-share-sheet p { margin: 0; color: var(--tf-muted); font: 400 14px/20px var(--tf-font); }
-.tf-app.tf-approved .purchase-return-share-sheet.tf-sheet-compact .tf-sheet-head { min-height: 28px; height: auto; padding: 0; }
-.tf-app.tf-approved .purchase-return-share-sheet.tf-sheet-compact .tf-sheet-head h2 { font: 600 20px/28px var(--tf-font); }
 .tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-editable-field > span { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
 .purchase-return-review-total > span { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
 .purchase-return-review-total > strong { font: 600 15px/21px var(--tf-font); }

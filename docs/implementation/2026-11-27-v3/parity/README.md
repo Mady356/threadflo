@@ -1,6 +1,6 @@
 # Threadflo V3 acceptance by screen family
 
-**3 of 34 families have a visual PASS for every variant.** Across 595 states: 193 PASS, 397 PARTIAL, 5 BLOCKED.
+**3 of 34 families have a visual PASS for every variant.** Across 595 states: 194 PASS, 397 PARTIAL, 4 BLOCKED.
 
 The 34 families cover all 595 approved frames. Each state has three independent verdicts. The links pair the Figma export with its rendered application evidence. The JSON records the capture route, suite, observation and file hash.
 
@@ -18,7 +18,7 @@ The 34 families cover all 595 approved frames. Each state has three independent 
 | [Purchase · Invoice capture, upload and recovery](#family-2) | 8 | 6 PASS, 2 PARTIAL | 1 VERIFIED, 7 PARTIAL | 8 UNVERIFIED |
 | [Purchase · Supplier, saved items and manual entry](#family-3) | 13 | 2 PASS, 11 PARTIAL | 13 PARTIAL | 13 UNASSESSED |
 | [Purchase · Review purchase, sizes, captured details, photos and corrections before posting](#family-4) | 22 | 9 PASS, 13 PARTIAL | 1 VERIFIED, 21 PARTIAL | 22 UNASSESSED |
-| [Purchase · Received items, final entry, labels and invoice](#family-5) | 17 | 2 PASS, 14 PARTIAL, 1 BLOCKED | 16 PARTIAL, 1 BLOCKED | 16 UNASSESSED, 1 UNVERIFIED |
+| [Purchase · Received items, final entry, labels and invoice](#family-5) | 17 | 3 PASS, 14 PARTIAL | 1 VERIFIED, 16 PARTIAL | 16 UNASSESSED, 1 UNVERIFIED |
 | [Purchase · Purchase records, corrections and supplier credit notes](#family-6) | 10 | 2 PASS, 8 PARTIAL | 10 PARTIAL | 10 UNASSESSED |
 | [Purchase · Return goods, selection, review and documents](#family-7) | 35 | 13 PASS, 22 PARTIAL | 5 VERIFIED, 30 PARTIAL | 35 UNASSESSED |
 | [Production · Module homes](#family-8) | 3 | 3 PARTIAL | 3 PARTIAL | 3 UNASSESSED |
@@ -172,13 +172,13 @@ The source viewer, photo actions and validation states can be compared independe
 
 The destination selector and paper invoice use the expected selection and document structures.
 
-**Open visual work.** Size and destination controls occupy expanded cards. The exact invoice share panel still needs a rendered comparison.
+**Open visual work.** Size and destination controls occupy expanded cards.
 
-**Shared implementation.** [PurchasePreparation.tsx](../../../../components/threadflo/retail/PurchasePreparation.tsx), [RecordedPurchase.tsx](../../../../components/threadflo/retail/RecordedPurchase.tsx)
+**Shared implementation.** [PurchasePreparation.tsx](../../../../components/threadflo/retail/PurchasePreparation.tsx), [RecordedPurchase.tsx](../../../../components/threadflo/retail/RecordedPurchase.tsx), [PurchaseDocumentActions.tsx](../../../../components/threadflo/retail/PurchaseDocumentActions.tsx)
 
-**Family regressions.** Purchase 20-piece receipt and follow-up delivery. [Results](functional-results.json)
+**Family regressions.** Purchase 20-piece receipt and follow-up delivery, Authenticated generated Purchase invoice share panel. [Results](functional-results.json)
 
-**Representative comparisons.** [2873:92645](reference/2873-92645.png) / [HTTP fixture](actual/2873-92645-fixture.png) · [2882:62664](reference/2882-62664.png) / [HTTP fixture](actual/2882-62664-fixture.png) · [Authenticated](actual/2882-62664-auth.png) · [2873:92213](reference/2873-92213.png) / missing capture
+**Representative comparisons.** [2873:92645](reference/2873-92645.png) / [HTTP fixture](actual/2873-92645-fixture.png) · [2882:62664](reference/2882-62664.png) / [HTTP fixture](actual/2882-62664-fixture.png) · [Authenticated](actual/2882-62664-auth.png) · [2873:92213](reference/2873-92213.png) / [Authenticated](actual/2873-92213-saved-auth.png) · [Authenticated](actual/2873-92213-manual-auth.png) · [2873:92213](reference/2873-92213.png) / [Authenticated](actual/2873-92213-saved-auth.png) · [Authenticated](actual/2873-92213-manual-auth.png)
 
 | State | Visual | Functional | Readiness | Design and actual | Visual review |
 | --- | --- | --- | --- | --- | --- |
@@ -198,7 +198,7 @@ The destination selector and paper invoice use the expected selection and docume
 | [APPROVED · Print labels · partial receipt · 28 pieces](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26823) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2947-26823.png) · [Authenticated](actual/2947-26823-auth.png) | Family reviewed. This variant remains open. |
 | [APPROVED · Final purchase invoice · Share invoice and Done](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92712) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2873-92712.png) · [Authenticated](actual/2873-92712-v3-auth.png) | Family reviewed. This variant remains open. |
 | [APPROVED · Manual purchase invoice · Share and Done](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2880-19913) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2880-19913.png) · [Authenticated](actual/2880-19913-v3-auth.png) | Family reviewed. This variant remains open. |
-| [APPROVED · Share generated invoice · system share sheet](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92213) | BLOCKED | BLOCKED | UNVERIFIED · Physical-device share handoff | [Figma](reference/2873-92213.png) | No application capture for the approved invoice-sharing panel. |
+| [APPROVED · Share generated invoice · system share sheet](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92213) | PASS | VERIFIED · Compared the PDF bytes, filename and MIME type at the download link and simulated native target. Back returned to the same invoice and the unsupported-device path retained the download. | UNVERIFIED · Physical-device share handoff | [Figma](reference/2873-92213.png) · [Authenticated](actual/2873-92213-saved-auth.png) · [Authenticated](actual/2873-92213-manual-auth.png) | The 350 × 192 app panel matches the Figma heading, actual PDF filename, instruction, padding and rounded return action. Both saved and newly posted invoices were inspected. |
 
 <a id="family-6"></a>
 

@@ -1794,5 +1794,17 @@
     "result": "BLOCKED",
     "scope": "Browser with fixture HTTP",
     "detail": "The Next development compiler restarted at its memory threshold during navigation to Business details. The focused inventory browser tests passed. The interrupted full run remains open."
+  },
+  {
+    "suite": "Authenticated generated Purchase invoice share panel",
+    "result": "PASS",
+    "scope": "Isolated local Supabase, real saved PDF and browser Web Share adapter",
+    "detail": "The read-only Purchase register and full 22-state Purchase article suites passed. Both inspected the exact PDF file at the share boundary, the download link, unavailable-device recovery and return navigation. Stock stayed at 12 for the original manual purchase."
+  },
+  {
+    "suite": "Full More browser on prebuilt local app",
+    "result": "PASS",
+    "scope": "Real local sign-in and middleware, fictional workspace API fixtures",
+    "detail": "162 captures across six widths (320, 360, 390, 412, 768, 1280). Seven actual anonymous endpoints returned 401. No runtime errors in the completed full run. Supersedes the development-compiler interruption."
   }
 ]

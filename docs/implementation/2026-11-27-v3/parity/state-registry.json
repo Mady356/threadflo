@@ -1,9 +1,8 @@
 {
   "summary": {
     "Purchase": {
-      "PASS": 42,
-      "PARTIAL": 70,
-      "BLOCKED": 1
+      "PASS": 43,
+      "PARTIAL": 70
     },
     "Production": {
       "PARTIAL": 64,
@@ -2065,16 +2064,35 @@
       "family": "Received items, final entry, labels and invoice",
       "node": "2873:92213",
       "state": "APPROVED · Share generated invoice · system share sheet",
-      "status": "BLOCKED",
+      "status": "PASS",
       "reference": "reference/2873-92213.png",
       "referenceSha256": "f59a049f1e41bf9b2e6357b9e66e915152df1c424406809a0564147e7d301088",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92213",
-      "actual": [],
+      "actual": [
+        {
+          "file": "actual/2873-92213-saved-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated generated Purchase invoice share panel",
+          "route": "/r/e3aa8826-645c-4b5b-8b46-03c276af8bdf",
+          "observation": "Authorized generated PDF on a saved invoice. The simulated native target received the same bytes as the download link. Unsupported sharing retained the file link and the return action.",
+          "sha256": "a6bf61629c9d6894f2c8f49bf681a8829c1219864152352af5931b0f178daa64"
+        },
+        {
+          "file": "actual/2873-92213-manual-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated generated Purchase invoice share panel",
+          "route": "/r/1ae9893b-3f1f-4da2-8b29-d5c2390ad25d",
+          "observation": "Authorized generated PDF on a saved invoice. The simulated native target received the same bytes as the download link. Unsupported sharing retained the file link and the return action.",
+          "sha256": "427d3a8d47c418d54e1eb64b77bc025ea45d223f18eaf0450172709627f8f5b6"
+        }
+      ],
       "checkpointReview": "The application can prepare the locally generated invoice PDF. A physical OS share sheet and a completed handoff have not been observed for this state.",
-      "visualReview": "No application capture for the approved invoice-sharing panel.",
-      "functionalStatus": "BLOCKED",
+      "visualReview": "The 350 × 192 app panel matches the Figma heading, actual PDF filename, instruction, padding and rounded return action. Both saved and newly posted invoices were inspected.",
+      "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
-      "dependency": "Physical-device share handoff"
+      "dependency": "Physical-device share handoff",
+      "test": "Authenticated generated Purchase invoice share panel",
+      "functionalReview": "Compared the PDF bytes, filename and MIME type at the download link and simulated native target. Back returned to the same invoice and the unsupported-device path retained the download."
     },
     {
       "module": "Purchase",
@@ -18101,17 +18119,20 @@
       "family": "Received items, final entry, labels and invoice",
       "implementation": [
         "components/threadflo/retail/PurchasePreparation.tsx",
-        "components/threadflo/retail/RecordedPurchase.tsx"
+        "components/threadflo/retail/RecordedPurchase.tsx",
+        "components/threadflo/retail/PurchaseDocumentActions.tsx"
       ],
       "representatives": [
         "2873:92645",
         "2882:62664",
+        "2873:92213",
         "2873:92213"
       ],
       "review": "The destination selector and paper invoice use the expected selection and document structures.",
-      "remaining": "Size and destination controls occupy expanded cards. The exact invoice share panel still needs a rendered comparison.",
+      "remaining": "Size and destination controls occupy expanded cards.",
       "tests": [
-        "Purchase 20-piece receipt and follow-up delivery"
+        "Purchase 20-piece receipt and follow-up delivery",
+        "Authenticated generated Purchase invoice share panel"
       ]
     },
     {

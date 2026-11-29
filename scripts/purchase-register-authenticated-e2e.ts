@@ -1,8 +1,9 @@
-import { chromium, expect as pwExpect } from "@playwright/test";
+import { chromium, expect as pwExpect, type Locator } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import path from "node:path";
+import { checkInvoiceShare } from "./integration/purchase-invoice-share.cjs";
 import { localReview, purchaseLocalOrigin } from "./purchase-local-target.mjs";
 
 const expect = pwExpect.configure({timeout: 45000});
@@ -36,9 +37,9 @@ async function main() {
       if (req.method() === "POST" && route === "/api/purchase-invoices/worklist") return;
       if (req.method() !== "GET" && route.startsWith("/api/purchase-invoices/")) writes.push(route);
     });
-    async function capture(node: string, observation: string) {
+    async function capture(node: string, observation: string, element?: Locator) {
       await page.evaluate(async () => { await document.fonts.ready; });
-      const png = await page.screenshot({ animations: "disabled" });
+      const png = await (element ?? page).screenshot({ animations: "disabled" });
       const file = path.join(output, node.replace(":", "-") + ".png");
       await writeFile(file, png);
       proof.push({node, file, observation, route: endpoint(page.url()), suite: "purchase-register-authenticated", source: "Authenticated local Supabase", sha256: createHash("sha256").update(png).digest("hex")});
@@ -97,6 +98,13 @@ async function main() {
     await page.getByRole("link", {name:"Back", exact:true}).click();
     await expect(query).toHaveValue(invoice);
     await expect(register.getByRole("link").first()).toContainText(invoice);
+    await register.getByRole("link").first().click();
+    await page.getByRole("link", { name: /Open purchase record/ }).click();
+    await page.getByRole("button", { name: "View ›", exact: true }).click();
+    const preview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
+    await checkInvoiceShare(page, preview, (dialog: Locator) => capture("2873:92213", "Authorized owner opened the saved invoice, handed the original PDF to a browser test adapter, downloaded identical bytes and returned to the invoice. Also verified the unsupported-device fallback.", dialog));
+    await preview.getByRole("button", { name: "Done", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Share purchase files", exact: true })).toBeVisible();
     assert.deepEqual(writes, []);
     console.log("PASS authenticated purchase register, three exclusive selections, empty and matching searches, original details and restored search. No purchase writes.");
   } finally { await browser.close(); }

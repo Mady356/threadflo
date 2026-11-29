@@ -12,6 +12,7 @@ import {
   receiptProgressSummary,
 } from "@/lib/threadflo/purchase-receiving";
 import { PurchaseInvoiceDocument } from "../PurchaseInvoiceDocument";
+import { PurchaseInvoiceActions } from "./PurchaseDocumentActions";
 import { PurchaseEntrySummary } from "./PurchaseEntrySummary";
 import { Button, TaskHeader, money } from "../ui";
 import { PrimaryActionBar } from "../foundation";
@@ -26,7 +27,7 @@ export function PurchaseEntryPreview({
   errors,
   back,
   confirm,
-  share,
+  invoice,
   readOnly = false,
 }: {
   doc: VoucherDocument;
@@ -34,7 +35,7 @@ export function PurchaseEntryPreview({
   busy: boolean;
   errors: string[];
   back: () => void;
-} & ({ readOnly?: false; confirm: () => void; share?: never } | { readOnly: true; share: () => void; confirm?: never })) {
+} & ({ readOnly?: false; confirm: () => void; invoice?: never } | { readOnly: true; invoice?: File; confirm?: never })) {
   const [showPaper, setShowPaper] = useState(readOnly),
     [expanded, setExpanded] = useState(false),
     [singlePage, setSinglePage] = useState(false),
@@ -131,8 +132,8 @@ export function PurchaseEntryPreview({
           {errors.join(" ")}
         </p>
       ) : null}
-      <PrimaryActionBar flow>
-        {expanded ? <Button onClick={() => setExpanded(false)}>Close preview</Button> : readOnly ? <><Button variant="primary" onClick={share}>Share invoice</Button><Button onClick={back}>Done</Button></> : showPaper ? <Button onClick={() => setShowPaper(false)}>Back to summary</Button> : <>
+      {readOnly && !expanded ? <PurchaseInvoiceActions doc={doc} invoice={invoice} onDone={back} /> : <PrimaryActionBar flow>
+        {expanded ? <Button onClick={() => setExpanded(false)}>Close preview</Button> : showPaper ? <Button onClick={() => setShowPaper(false)}>Back to summary</Button> : <>
           <div className="purchase-summary-footer"><small>{doc.lines.length} {doc.lines.length === 1 ? "item" : "items"} · {receiptInvoicedSummary(doc)}</small><strong>{money(totals.net)}</strong></div>
         <Button
           variant="primary"
@@ -147,7 +148,7 @@ export function PurchaseEntryPreview({
             Back to items
           </Button>
         </>}
-      </PrimaryActionBar>
+      </PrimaryActionBar>}
     </ProductionFlow>
   );
 }

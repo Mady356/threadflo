@@ -56,6 +56,7 @@ export function RetailPurchaseReview({
   post,
   leave,
   share,
+  invoice,
   locations = [],
   original,
   taxWarnings = {},
@@ -78,6 +79,7 @@ export function RetailPurchaseReview({
   post: () => void;
   leave: () => void;
   share: () => void;
+  invoice?: File;
   locations?: Place[];
   original?: () => void;
   taxWarnings?: Record<string, string>;
@@ -189,6 +191,7 @@ export function RetailPurchaseReview({
         doc={doc}
         photoFor={photoFor}
         share={share}
+        invoice={invoice}
         original={original}
         locations={places}
         onReceived={onReceiptSaved}

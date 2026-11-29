@@ -6,19 +6,19 @@ Three of the 34 screen families meet the visual criteria across every approved v
 
 | Acceptance dimension | Result at this checkpoint |
 | --- | --- |
-| Visual parity | 193 PASS, 397 PARTIAL, 0 FAIL, 5 BLOCKED |
-| Functional verification | 228 VERIFIED, 362 PARTIAL, 5 BLOCKED |
+| Visual parity | 194 PASS, 397 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Functional verification | 229 VERIFIED, 362 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
-Existing screenshots supported the family review. After targeted recaptures, 590 states have rendered application evidence and 342 have an authenticated capture. The native operating-system UI and fictional sample data are outside visual scoring. The register preserves earlier screenshots when an implementation or a capture changed.
+Existing screenshots supported the family review. After targeted recaptures, 591 states have rendered application evidence and 343 have an authenticated capture. The native operating-system UI and fictional sample data are outside visual scoring. The register preserves earlier screenshots when an implementation or a capture changed.
 
 - The signed-in Purchase register now waits for the selected supplier, saved amount and exact record link. Its loaded detail replaces a previous loading-screen capture. [Figma](reference/2965-39126.png) · [Authenticated result](actual/2965-39126-family-auth.png)
 - A mixed Sales invoice now presents the original ready-made and custom lines, their respective subtotals, and the reconciled payment. The browser suite checked the original advance, UPI payment and zero outstanding. Records with unresolved sources use the existing detailed view. [Figma](reference/2957-29452.png) · [Browser result](actual/2957-29452-family-fixture.png)
 - Authenticated transfer coverage includes partial arrival, receiving the remainder, out-of-range quantities and retry after a lost response. The partial receipt still needs the approved transfer-record layout and action placement. [Figma](reference/2941-24493.png) · [Authenticated result](actual/2941-24493-family-auth.png)
 - More stock search now shares its scanner control across inventory and stock movements. The authenticated run verified manual code entry, filters and unchanged stock. Bridge pairing and settings were checked against the six approved variants. Zoho adapter views, physical printing, Web Share targets, and unsupported Bridge operations retain their individual evidence scopes. [All family comparisons and remaining discrepancies](README.md)
-- Four worker-payment frames still lack an application render. Worker-advance allocation requires backend support. The generated Purchase invoice handoff panel also lacks a render at this checkpoint. [Functional test ledger](functional-results.json)
+- Four worker-payment frames still lack an application render. Worker-advance allocation requires backend support. The authorized Purchase invoice panel matched its Figma frame at 350 × 192 on both a saved invoice and a newly posted manual invoice. The simulated file handoff and fallback download passed. A physical destination remains unverified. [Figma](reference/2873-92213.png) · [Saved invoice](actual/2873-92213-saved-auth.png) · [Manual invoice](actual/2873-92213-manual-auth.png) [Functional test ledger](functional-results.json)
 
-The full More fixture browser rerun was interrupted as the development compiler reached its memory threshold. The fixture transfer, workflow correction, More domain, database-backed Production, Sales V2, issued-document, design fidelity, operational security and TypeScript checks passed. The focused authenticated More runs are recorded independently.
+The full More browser suite passed with 162 captures across six widths after switching to a prebuilt local server. It used real Supabase sign-in and middleware, seven anonymous endpoint checks, and fixture workspace data. Two earlier attempts had been interrupted when Next restarted its development compiler at its memory threshold. The fixture transfer, workflow correction, More domain, database-backed Production, Sales V2, issued-document, design fidelity, operational security and TypeScript checks passed. The focused authenticated More runs are recorded independently.
 
 ## Earlier verification history
 

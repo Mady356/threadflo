@@ -383,9 +383,24 @@ let browser;
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
   });
-  await context.addCookies([
-    { name: "satvaseekr_dev_auth", value: "1", url: base },
-  ]);
+  const authenticated = process.env.MORE_TEST_AUTHENTICATED === "1";
+  if (authenticated) {
+    assert.equal(base, "http://127.0.0.1:3224", "Use the isolated V3 Supabase test origin");
+    const { localReview } = await import("./purchase-local-target.mjs");
+    const login = await context.newPage();
+    await login.goto(base + "/login", { waitUntil: "networkidle" });
+    await login.locator('input[type="email"]').fill(localReview.email);
+    await login.locator('input[autocomplete="current-password"]').fill(localReview.password);
+    const submit = login.getByRole("button", { name: "Log in", exact: true });
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await login.waitForURL(url => url.pathname !== "/login");
+    const response = await context.request.get(base + "/api/auth/me");
+    assert.equal((await response.json()).user.businessName, "Local Purchase Review · Fictional");
+    await login.close();
+  } else {
+    await context.addCookies([{ name: "satvaseekr_dev_auth", value: "1", url: base }]);
+  }
   await context.addInitScript(
     ({ owner, business, entity, snapshot }) => {
       localStorage.setItem(
@@ -486,6 +501,7 @@ let browser;
       url = new URL(request.url()),
       p = url.pathname,
       b = request.method() === "POST" ? request.postDataJSON() : null;
+    if (authenticated && p === "/api/auth/me" && request.method() === "GET") return route.continue();
     if (b) writes.push({ path: p, body: b });
     const ok = (json) => route.fulfill({ json }),
       fail = (status, error, extra = {}) =>

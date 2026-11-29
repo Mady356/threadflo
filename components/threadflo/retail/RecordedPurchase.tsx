@@ -39,6 +39,7 @@ export function RecordedPurchase({
   doc,
   photoFor,
   share,
+  invoice,
   original,
   locationName,
   locationFor,
@@ -48,6 +49,7 @@ export function RecordedPurchase({
   doc: VoucherDocument;
   photoFor: (line: VoucherLine) => string | undefined;
   share: () => void;
+  invoice?: File;
   original?: () => void;
   locationName: string;
   locationFor?: (line: VoucherLine) => string;
@@ -272,10 +274,7 @@ export function RecordedPurchase({
           busy={false}
           errors={[]}
           back={() => setViewing(false)}
-          share={() => {
-            setViewing(false);
-            share();
-          }}
+          invoice={invoice}
           readOnly
         />
       ) : null}
