@@ -40,6 +40,8 @@ const ProductCodeScannerDialog = dynamic(() =>
   ),
 );
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const originalIdentity = (line: VoucherLine) =>
+  (typeof line.stockBarcode === "string" && line.stockBarcode) || line.code || line.name;
 const methodLabel = (method: string) =>
   method === "Bank transfer" ? "Bank" : method;
 
@@ -555,7 +557,7 @@ function ExchangeTask({
             const line = source.lines?.find(row => row.id === selection.id);
             if (!line) return <p role="alert" key={selection.id}>The original item is unavailable. Reload the original invoice.</p>;
             return <article className="tf-exchange-selected" key={line.id}>
-              <DirectoryRecord name={line.snapshot.stockBarcode || line.snapshot.code || line.snapshot.name}
+              <DirectoryRecord name={originalIdentity(line.snapshot)}
                 detail={[line.snapshot.name, exchangeVariant(line.snapshot), "sold at " + money(line.total / line.quantity)].filter(Boolean).join(" · ")}
                 value={selection.quantity + (selection.quantity === 1 ? " pc" : " pcs")}
                 label={"Edit returned quantity for " + line.snapshot.name}
@@ -764,7 +766,7 @@ function ExchangeTask({
             if (!line) return null;
             const item = line.snapshot;
             return <div key={line.id} className="tf-directory-row">
-              <RecordIdentity name={item.stockBarcode || item.code || item.name}
+              <RecordIdentity name={originalIdentity(item)}
                 detail={[item.name, exchangeVariant(item), selection.quantity > 1 ? selection.quantity + " pcs" : null].filter(Boolean).join(" · ")} />
               <span className="tf-directory-value">−{money(exchangeSelectionValue(source, [selection]).amount)}</span>
             </div>;
