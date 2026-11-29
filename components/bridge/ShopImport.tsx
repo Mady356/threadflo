@@ -138,8 +138,10 @@ function SourceSummary({ row }: { row: Row }) {
 export function ShopImport({
   id,
   adapter,
+  onSkip,
 }: {
   id: string;
+  onSkip?: () => void;
   adapter?: DesktopAdapter;
 }) {
   const [state, setState] = useState<State | null>(null),
@@ -324,6 +326,9 @@ export function ShopImport({
         >
           Read existing shop
         </button>
+        {onSkip && state && !state.run && !state.runs.length && !error && (
+          <button className="br-btn" disabled={busy} onClick={onSkip}>Skip for now</button>
+        )}
         <button
           className="br-btn"
           disabled={busy}

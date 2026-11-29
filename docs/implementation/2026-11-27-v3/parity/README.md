@@ -1,6 +1,6 @@
 # Threadflo V3 acceptance by screen family
 
-**28 of 34 families have a visual PASS for every variant.** Across 595 states: 571 PASS, 20 PARTIAL, 4 BLOCKED.
+**28 of 34 families have a visual PASS for every variant.** Across 595 states: 572 PASS, 19 PARTIAL, 4 BLOCKED.
 
 The 34 families cover all 595 approved frames. Each state has three independent verdicts. The links pair the Figma export with its rendered application evidence. The JSON records the capture route, suite, observation and file hash.
 
@@ -45,7 +45,7 @@ The 34 families cover all 595 approved frames. Each state has three independent 
 | [More · Settings · edit-in-place business details and naming rules](#family-29) | 36 | 36 PASS | 36 VERIFIED | 36 UNASSESSED |
 | [Bridge · Bridge homes, connections and recovery](#family-30) | 11 | 10 PASS, 1 PARTIAL | 6 VERIFIED, 5 PARTIAL | 1 UNASSESSED, 10 UNVERIFIED |
 | [Bridge · Printers and queue](#family-31) | 9 | 8 PASS, 1 PARTIAL | 8 VERIFIED, 1 PARTIAL | 8 UNVERIFIED, 1 BLOCKED |
-| [Bridge · TallyPrime](#family-32) | 13 | 10 PASS, 3 PARTIAL | 12 VERIFIED, 1 PARTIAL | 12 UNVERIFIED, 1 BLOCKED |
+| [Bridge · TallyPrime](#family-32) | 13 | 11 PASS, 2 PARTIAL | 12 VERIFIED, 1 PARTIAL | 12 UNVERIFIED, 1 BLOCKED |
 | [Bridge · Zoho Books](#family-33) | 13 | 13 PARTIAL | 13 PARTIAL | 13 UNVERIFIED |
 | [Bridge · Pairing and settings](#family-34) | 6 | 6 PASS | 6 VERIFIED | 6 UNVERIFIED |
 
@@ -1091,13 +1091,13 @@ Device selection, purpose, print review and outcome share one printer workspace.
 
 Setup, discovery, ledger review and sync controls use the desktop task shell.
 
-**Open visual work.** The two historical import views use snapshot dates and reconciliation sections. The sync review lacks the recorded Skipped outcome for optional history.
+**Open visual work.** Two history states remain open. The installed importer reads a snapshot as of one date. The approved range and per-document duplicate review require source and reconciliation capabilities.
 
 **Shared implementation.** [DesktopWorkspace.tsx](../../../../components/bridge/desktop/DesktopWorkspace.tsx), [TallySetup.tsx](../../../../components/bridge/desktop/TallySetup.tsx), [TallyPaymentAccounts.tsx](../../../../components/bridge/desktop/TallyPaymentAccounts.tsx)
 
-**Family regressions.** Bridge desktop interactions, Bridge desktop family regression, Tally setup, exact payment accounts and guarded synchronization. [Results](functional-results.json)
+**Family regressions.** Bridge desktop interactions, Bridge desktop family regression, Tally setup, exact payment accounts and guarded synchronization, Tally setup skip and final desktop regression. [Results](functional-results.json)
 
-**Representative comparisons.** [2973:98965](reference/2973-98965.png) / [Desktop fixture](actual/2973-98965-tally-review.png) · [2973:99117](reference/2973-99117.png) / [Desktop fixture](actual/2973-99117-tally-review.png) · [2973:99270](reference/2973-99270.png) / [Desktop fixture](actual/2973-99270-tally-review.png)
+**Representative comparisons.** [2973:98965](reference/2973-98965.png) / [Desktop fixture](actual/2973-98965-tally-review.png) · [2973:99117](reference/2973-99117.png) / [Desktop fixture](actual/2973-99117-skip-reviewed.png) · [2973:99270](reference/2973-99270.png) / [Desktop fixture](actual/2973-99270-tally-review.png)
 
 | State | Visual | Functional | Readiness | Design and actual | Visual review |
 | --- | --- | --- | --- | --- | --- |
@@ -1107,7 +1107,7 @@ Setup, discovery, ledger review and sync controls use the desktop task shell.
 | [APPROVED · T04 · Resolve sales ledger](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99038) | PASS | VERIFIED · Built desktop renderer with a simulated Tally adapter. The search retains Retail and lists both matching sales ledgers with parent groups. Confirm selection requires choosing one. | UNVERIFIED · External ERP connection | [Figma](reference/2973-99038.png) · [Desktop fixture](actual/2973-99038-tally-review.png) | The search retains Retail and lists both matching sales ledgers with parent groups. Confirm selection requires choosing one. |
 | [APPROVED · T05 · Historical records · scope](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99062) | PARTIAL | PARTIAL | BLOCKED · Historical date-range import is unsupported. The available import scope is a snapshot date. | [Figma](reference/2973-99062.png) · [Desktop fixture](actual/2973-99062-family-desktop.png) | The live import supports a single snapshot date. The reference requires editable From and To dates and a review step. A bounded source read is unavailable. |
 | [APPROVED · T06 · Historical records · review](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99089) | PARTIAL | VERIFIED · Rendered the state during the desktop interaction fixture with a simulated adapter. | UNVERIFIED · External ERP connection | [Figma](reference/2973-99089.png) · [Desktop fixture](actual/2973-99089-renderer.png) | The live snapshot review shows existing scan controls and reconciliation sections. The reference groups vouchers by document type with duplicate counts before confirming the import. |
-| [APPROVED · T07 · Enable accounting sync](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99117) | PARTIAL | VERIFIED · Built desktop renderer with a simulated Tally adapter. The selected company, approved mappings and action geometry match. The optional historical-record row still offers View. The reference shows an explicit Skipped outcome that the snapshot workflow does not record. | UNVERIFIED · External ERP connection | [Figma](reference/2973-99117.png) · [Desktop fixture](actual/2973-99117-tally-review.png) | The selected company, approved mappings and action geometry match. The optional historical-record row still offers View. The reference shows an explicit Skipped outcome that the snapshot workflow does not record. |
+| [APPROVED · T07 · Enable accounting sync](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99117) | PASS | VERIFIED · The renderer exercised the optional skip, return, guarded enabling and configured account navigation against the simulated adapter. | UNVERIFIED · External ERP connection | [Figma](reference/2973-99117.png) · [Desktop fixture](actual/2973-99117-skip-reviewed.png) | The operator explicitly skipped optional historical records in the setup session. Returning to the selected company showed Skipped alongside the approved mappings, Enable sync and Review mappings. The row remains available for revisiting before sync. |
 | [APPROVED · T08 · Tally connected](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99144) | PASS | VERIFIED · Built desktop renderer with a simulated Tally adapter. The connected overview has five rows and the two connection actions. Payment destinations remain reachable through Accounting setup. Activity has no previous successful sync in this run. | UNVERIFIED · External ERP connection | [Figma](reference/2973-99144.png) · [Desktop fixture](actual/2973-99144-tally-review.png) | The connected overview has five rows and the two connection actions. Payment destinations remain reachable through Accounting setup. Activity has no previous successful sync in this run. |
 | [APPROVED · T09 · Discover accounting setup](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99174) | PASS | VERIFIED · Built desktop renderer with a simulated Tally adapter. The pending read displays the preparation heading, master-data explanation, read-only assurance and compact Cancel action. | UNVERIFIED · External ERP connection | [Figma](reference/2973-99174.png) · [Desktop fixture](actual/2973-99174-tally-review.png) | The pending read displays the preparation heading, master-data explanation, read-only assurance and compact Cancel action. |
 | [APPROVED · T10 · No exceptions](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99194) | PASS | VERIFIED · Built desktop renderer with a simulated Tally adapter. After the last identity review, the clean summary shows no outstanding decisions, Suggested mappings and both setup actions. | UNVERIFIED · External ERP connection | [Figma](reference/2973-99194.png) · [Desktop fixture](actual/2973-99194-tally-review.png) | After the last identity review, the clean summary shows no outstanding decisions, Suggested mappings and both setup actions. |

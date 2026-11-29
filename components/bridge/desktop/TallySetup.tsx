@@ -43,6 +43,7 @@ export function TallySetup({
   done,
   finishLater,
   history,
+  historySkipped = false,
 }: {
   adapter: DesktopAdapter;
   id: string;
@@ -50,6 +51,7 @@ export function TallySetup({
   done(): void;
   finishLater?(): void;
   history?(): void;
+  historySkipped?: boolean;
 }) {
   const [state, setState] = useState<SetupState | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -650,7 +652,7 @@ export function TallySetup({
                   <BridgeRow title="Accounting setup" detail="All required mappings reviewed and approved"
                     status="Review" onClick={() => setReview("mappings")} />
                   <BridgeRow title="Historical records" detail="Read-only · optional"
-                    status={history ? "View" : undefined} onClick={history} />
+                    status={historySkipped ? "Skipped" : history ? "View" : undefined} onClick={history} />
                 </div>
                 <p className="bd-muted">New supported transactions will be sent to this Tally company. Historical records stay read-only.</p>
               </>

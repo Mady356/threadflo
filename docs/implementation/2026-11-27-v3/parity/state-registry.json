@@ -15,8 +15,8 @@
       "BLOCKED": 4
     },
     "Bridge": {
-      "PASS": 34,
-      "PARTIAL": 18
+      "PASS": 35,
+      "PARTIAL": 17
     }
   },
   "states": [
@@ -21583,22 +21583,22 @@
       "family": "TallyPrime",
       "node": "2973:99117",
       "state": "APPROVED · T07 · Enable accounting sync",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-99117.png",
       "referenceSha256": "42eca04260e21a852ce9ce8c6dc0ab37f6d1a7ff43f889e2b4b39a20a82d0ca9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99117",
       "actual": [
         {
-          "file": "actual/2973-99117-tally-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Tally setup, exact payment accounts and guarded synchronization",
+          "file": "actual/2973-99117-skip-reviewed.png",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "The selected company, approved mappings and action geometry match. The optional historical-record row still offers View. The reference shows an explicit Skipped outcome that the snapshot workflow does not record.",
-          "sha256": "dae7ecaadc39a8dfcea671495ae9b3ebf032197cbdaa023f41be6366fb8b92a7"
+          "suite": "Tally setup skip and final desktop regression",
+          "observation": "The operator explicitly skipped optional historical records in the setup session. Returning to the selected company showed Skipped alongside the approved mappings, Enable sync and Review mappings. The row remains available for revisiting before sync.",
+          "sha256": "32fee0f59610f2f34c4de818624feedc9c312c6c17f27f5d8033dd9a7f7a6477"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "The selected company, approved mappings and action geometry match. The optional historical-record row still offers View. The reference shows an explicit Skipped outcome that the snapshot workflow does not record.",
+      "visualReview": "The operator explicitly skipped optional historical records in the setup session. Returning to the selected company showed Skipped alongside the approved mappings, Enable sync and Review mappings. The row remains available for revisiting before sync.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "External ERP connection",
@@ -21617,10 +21617,18 @@
           "route": "bridge-desktop/dist/index.html",
           "observation": "APPROVED · T07 · Enable accounting sync in the production desktop renderer with a local adapter.",
           "sha256": "348bc220aaf5c55fc7177d1667b5023c9e333ab6621b6001cb523fbb1ef955fe"
+        },
+        {
+          "file": "actual/2973-99117-tally-review.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Tally setup, exact payment accounts and guarded synchronization",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "The selected company, approved mappings and action geometry match. The optional historical-record row still offers View. The reference shows an explicit Skipped outcome that the snapshot workflow does not record.",
+          "sha256": "dae7ecaadc39a8dfcea671495ae9b3ebf032197cbdaa023f41be6366fb8b92a7"
         }
       ],
-      "test": "Tally setup, exact payment accounts and guarded synchronization",
-      "functionalReview": "Built desktop renderer with a simulated Tally adapter. The selected company, approved mappings and action geometry match. The optional historical-record row still offers View. The reference shows an explicit Skipped outcome that the snapshot workflow does not record."
+      "test": "Tally setup skip and final desktop regression",
+      "functionalReview": "The renderer exercised the optional skip, return, guarded enabling and configured account navigation against the simulated adapter."
     },
     {
       "module": "Bridge",
@@ -23204,11 +23212,12 @@
         "2973:99270"
       ],
       "review": "Setup, discovery, ledger review and sync controls use the desktop task shell.",
-      "remaining": "The two historical import views use snapshot dates and reconciliation sections. The sync review lacks the recorded Skipped outcome for optional history.",
+      "remaining": "Two history states remain open. The installed importer reads a snapshot as of one date. The approved range and per-document duplicate review require source and reconciliation capabilities.",
       "tests": [
         "Bridge desktop interactions",
         "Bridge desktop family regression",
-        "Tally setup, exact payment accounts and guarded synchronization"
+        "Tally setup, exact payment accounts and guarded synchronization",
+        "Tally setup skip and final desktop regression"
       ]
     },
     {

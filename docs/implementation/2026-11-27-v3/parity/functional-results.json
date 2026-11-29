@@ -2272,5 +2272,12 @@
     "scope": "Owner-signed application with identified fixture business responses",
     "detail": "162 captures. Verified Production register quantities and status, original receipt identities, payable and original-ledger actions, permissions, responsive layout and recovery.",
     "latestVerification": "scripts/more-redesign-browser-tests.cjs"
+  },
+  {
+    "suite": "Tally setup skip and final desktop regression",
+    "result": "PASS",
+    "scope": "Built desktop renderer, isolated simulated adapters and desktop policy suite",
+    "detail": "The explicit skip is available before a historical scan in this setup session. Verified the company, mappings, skip outcome, guarded sync and subsequent navigation. All seven desktop browser suites and the desktop unit suite passed.",
+    "latestVerification": "bridge-desktop/tests/renderer-fixtures.cjs"
   }
 ]

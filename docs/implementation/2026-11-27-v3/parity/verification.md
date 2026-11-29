@@ -6,12 +6,13 @@
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 571 PASS, 20 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Visual parity | 572 PASS, 19 PARTIAL, 0 FAIL, 4 BLOCKED |
 | Functional verification | 435 VERIFIED, 156 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
 Of 595 states, 591 have rendered evidence. 424 have a current authenticated capture. Including preserved earlier screenshots, 435 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- The Tally synchronization review passed after an explicit Skip for now in setup. All seven Bridge desktop browser suites and the desktop unit suite passed with isolated adapters. [Tally review](actual/2973-99117-skip-reviewed.png)
 - The complete More browser regression passed with 162 captures. Signed-in original records and a separate fixture with a ₹700 payable verify the redesigned worker screens. [Populated payment ledger](actual/2967-38602-worker-account-ledger.png)
 - Worker history now passes with a signed-in original issue and receipt. Charges & payments shows the branch payable and recorded payments, with a reachable action for the original ledger. Advance allocation and its four dependent states remain open. [Worker history](actual/2965-34822-worker-history-auth.png) · [Worker account](actual/2967-38602-worker-account-auth.png)
 - The Sales records, payments, advances and corrections family now passes visual review across every approved variant. The original paid, outstanding and store-credit adjustments exported successfully from the isolated database. [Paid invoice](actual/2960-33174-goods-reviewed.png) · [Store-credit adjustment](actual/2960-33262-goods-reviewed.png)

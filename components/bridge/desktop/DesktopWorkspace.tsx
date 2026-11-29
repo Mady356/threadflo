@@ -76,6 +76,7 @@ export function DesktopWorkspace({
     [],
   );
   const [company, setCompany] = useState("");
+  const [skippedHistoryFor, setSkippedHistoryFor] = useState("");
   const [connectionNote, setConnectionNote] = useState("");
   const mounted = useRef(false);
   const working = useRef(false);
@@ -146,6 +147,7 @@ export function DesktopWorkspace({
     }
   };
   const open = (target: Screen) => {
+    if (target !== "setup" && target !== "setupHistory") setSkippedHistoryFor("");
     generation.current++;
     setError("");
     setScreen(target);
@@ -654,7 +656,10 @@ export function DesktopWorkspace({
             title="Historical records"
             back={() => open(screen === "setupHistory" ? "setup" : "tally")}
           />
-          <ShopImport adapter={adapter} id={activeId} />
+          <ShopImport adapter={adapter} id={activeId} onSkip={screen === "setupHistory" ? () => {
+            setSkippedHistoryFor(activeId);
+            open("setup");
+          } : undefined} />
         </>
       );
       break;
@@ -816,7 +821,8 @@ export function DesktopWorkspace({
                 id={activeId}
                 companyName={String(tally?.config.company || companies.find(row => row.guid === company)?.name || "")}
                 finishLater={() => open("tally")}
-                history={() => open("setupHistory")}
+                historySkipped={skippedHistoryFor === activeId}
+                history={() => { setSkippedHistoryFor(""); open("setupHistory"); }}
                 done={() => {
                   open("tally");
                   void refreshAfterAction();
