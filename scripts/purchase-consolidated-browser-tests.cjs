@@ -785,7 +785,7 @@ let browser;
     .click();
   await page.screenshot({ path: out + "/correction-review-390.png" });
   await page
-    .getByRole("button", { name: "Confirm amount correction", exact: true })
+    .getByRole("button", { name: "Confirm correction", exact: true })
     .click();
   await expect(
     page.locator('.purchase-return-workspace [role="alert"]'),
@@ -817,7 +817,8 @@ let browser;
     ] } });
   });
   await page.getByRole("button", { name: "History & linked records Open", exact: true }).click();
-  const correctionHistory = page.getByRole("dialog", { name: "Purchase history", exact: true });
+  const correctionHistory = page.getByRole("dialog", { name: "Purchase record", exact: true });
+  await correctionHistory.getByText("Earlier activity & account details", {exact:true}).click();
   await expect(correctionHistory.getByRole("link")).toHaveCount(4);
   await expect(correctionHistory.locator(".purchase-history-summary")).toContainText("Purchase recorded");
   await expect(correctionHistory.locator(".purchase-history-summary")).toContainText(document.h.bill_no);
@@ -825,7 +826,7 @@ let browser;
   await expect(correctionHistory.getByRole("link", { name: /Supplier ·/ })).toHaveAttribute("href", `/more/parties/${supplier}`);
   await expect(correctionHistory.getByRole("link", { name: /Amount correction/ })).toHaveAttribute("href", `/purchase/purchase-returns?purchase=${correctionPurchase}&mode=correction&event=${correctionIntent.id}`);
   await page.screenshot({ path: out + "/purchase-linked-history-390.png" });
-  await correctionHistory.locator(".tf-primary-action-bar").getByRole("button", { name: "Back to purchase", exact: true }).click();
+  await correctionHistory.locator(".tf-primary-action-bar").getByRole("button", { name: "Done", exact: true }).click();
   for (const width of [320, 360, 390, 430, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.waitForTimeout(150);

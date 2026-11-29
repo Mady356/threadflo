@@ -1241,7 +1241,7 @@ async function main() {
       assert(!values.some(value=>value.includes("NaN")));
       await expect(page.getByRole("textbox")).toHaveCount(0);
       await page.screenshot({ path: `${output}/node-2387-${node}-390.png` });
-      await page.getByRole("link", { name: "Back to purchase", exact: true }).click();
+      await page.getByRole("link", { name: kind === "return" ? "Back to purchase" : "Done", exact: true }).click();
       await page.getByRole("heading", { name: "Purchase details", exact: true }).waitFor();
     }
     await page.getByRole("link", { name: /^Open purchase record/ }).click();

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { canShare } from "@/lib/share/policy";
+import { PurchaseLinkedShare } from "../retail/PurchaseLinkedShare";
 import { HistoricalPurchaseInvoice } from "./HistoricalPurchaseInvoice";
 import { ActionLink, Button, PeopleIdentity, TaskHeader, money } from "../ui";
 import { PrimaryActionBar } from "../foundation";
@@ -27,6 +28,7 @@ type Linked = {
   reference: string;
   names: string;
   quantity: number;
+  unit?: string;
   base: number;
   cgst: number;
   sgst: number;
@@ -47,6 +49,7 @@ export function PurchaseRecordDetails({
 }) {
   const { user } = useAuth();
   const [viewInvoice, setViewInvoice] = useState(false);
+  const [shareAdjustment, setShareAdjustment] = useState(false);
   const [original, setOriginal] = useState<Original | null>(null),
     [events, setEvents] = useState<Event[]>([]),
     [linked, setLinked] = useState<Linked | null>(null),
@@ -124,11 +127,14 @@ export function PurchaseRecordDetails({
             record = result.adjustments.find((row: any) => row.id === eventId);
           if (!record) throw Error("The recorded correction is unavailable.");
           const tax = record.tax_snapshot;
+          const originalLine = history.purchase.document.lines.find((line: {id: string}) => record.target === `line:${line.id}`);
+          const delta = tax.lineDeltas?.find((row: {documentLineId: string}) => row.documentLineId === originalLine?.id);
           detail = {
             title,
             reference: record.id,
-            names: "Rate or charge correction",
-            quantity: 0,
+            names: originalLine ? "Rate correction" : "Charge correction",
+            quantity: Number(delta?.quantity || 0),
+            unit: originalLine?.unit,
             base: Number(tax.base),
             cgst: Number(tax.cgst),
             sgst: Number(tax.sgst),
@@ -187,7 +193,7 @@ export function PurchaseRecordDetails({
             </p>
             <p className="purchase-details-row">
               <span>{linked.names}</span>
-              <span>{linked.quantity ? `${linked.quantity} pcs` : ""}</span>
+              <span>{linked.quantity ? `${linked.quantity} ${linked.unit || "pcs"}` : ""}</span>
             </p>
             <dl>
               {[
@@ -299,7 +305,15 @@ export function PurchaseRecordDetails({
         ) : null}
       </div>
       {viewInvoice && original?.id === purchaseId && doc && !eventId && <HistoricalPurchaseInvoice id={purchaseId} document={doc} onClose={() => setViewInvoice(false)} />}
-      {eventId ? (
+      {shareAdjustment && eventId && linked && adjustmentView && canShare(user?.role ?? null, "purchase", "document") && (
+        <PurchaseLinkedShare kind="adjustment" purchaseId={purchaseId} recordId={eventId} onClose={() => setShareAdjustment(false)} />
+      )}
+      {eventId && adjustmentView ? (
+        <PrimaryActionBar flow>
+          {linked && canShare(user?.role ?? null, "purchase", "document") && <Button variant="primary" onClick={() => setShareAdjustment(true)}>Share adjustment</Button>}
+          <ActionLink variant="secondary" href={recordHref}>Done</ActionLink>
+        </PrimaryActionBar>
+      ) : eventId ? (
         <PrimaryActionBar flow>
           <ActionLink variant="primary" href={recordHref}>
             Back to purchase

@@ -1992,5 +1992,11 @@
     "result": "PASS",
     "scope": "Authenticated focused browser on an isolated local Purchase draft.",
     "detail": "Verified single actionable warning, disabled initial review, visible correction and enabled confirmation after entering HSN 6205. Separate retail fixture regression passed invalid label quantity, zero-job preview, durable replay, mismatched naming and both draft-write ordering cases."
+  },
+  {
+    "suite": "Saved Purchase records, corrections and original supplier credit evidence",
+    "result": "PASS",
+    "scope": "Prebuilt local app, authenticated owner and existing local purchases. Eight comparisons, original attachment bytes and unchanged stock and ledger evidence.",
+    "detail": "Opened a purchase with no related correction and an existing purchase with linked returns/correction. Verified event destinations, original invoice access, correction back, recorded adjustment sharing, credit file selection and cancellation, and a byte-identical linked PDF. Existing inventory units, costs, invoice total and linked events were checked before and after."
   }
 ]

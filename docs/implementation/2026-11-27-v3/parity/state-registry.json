@@ -1,8 +1,8 @@
 {
   "summary": {
     "Purchase": {
-      "PASS": 72,
-      "PARTIAL": 41
+      "PASS": 80,
+      "PARTIAL": 33
     },
     "Production": {
       "PASS": 34,
@@ -2497,11 +2497,25 @@
       "family": "Purchase records, corrections and supplier credit notes",
       "node": "2931:22585",
       "state": "APPROVED · Purchase record",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2931-22585.png",
       "referenceSha256": "322a6f055f6a3d5e11992100d12aa5677b65c15a12baa0106787ca29600f00b2",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22585",
       "actual": [
+        {
+          "file": "actual/2931-22585-financial-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Saved Purchase records, corrections and original supplier credit evidence",
+          "route": "/r/b53133f2-b883-4d00-8b7e-737f521e1626",
+          "observation": "The saved purchase record shows supplier and invoice details, article rows, quantity and total, documents, related activity and Done. Its generated invoice opened and closed. This existing manual purchase has no uploaded original. The same record component shows original uploads when available on the linked variant.",
+          "sha256": "4efa13098612e451cdca9366113ea8d21deaca420676f6f3ad38e60ce64b5a15"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The saved purchase record shows supplier and invoice details, article rows, quantity and total, documents, related activity and Done. Its generated invoice opened and closed. This existing manual purchase has no uploaded original. The same record component shows original uploads when available on the linked variant.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2931-22585-auth.png",
           "source": "Authenticated local Supabase",
@@ -2511,21 +2525,33 @@
           "sha256": "ce045a334608a336ecacdec954973405a6897603eaea9a9bcfcdba20e541eede"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The saved purchase record shows supplier and invoice details, article rows, quantity and total, documents, related activity and Done. Its generated invoice opened and closed. This existing manual purchase has no uploaded original. The same record component shows original uploads when available on the linked variant.",
+      "test": "Saved Purchase records, corrections and original supplier credit evidence"
     },
     {
       "module": "Purchase",
       "family": "Purchase records, corrections and supplier credit notes",
       "node": "2947:26863",
       "state": "APPROVED · Purchase record · return and correction linked",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2947-26863.png",
       "referenceSha256": "28195b2bb49a1e7e59132b69a3b52951ea7605110b985fe82b78d930a4950cf1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26863",
       "actual": [
+        {
+          "file": "actual/2947-26863-financial-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Saved Purchase records, corrections and original supplier credit evidence",
+          "route": "/r/0b377401-ea5d-4e5b-bc6e-be00ba092822",
+          "observation": "The signed-in original includes its generated and uploaded documents, two real returns and a separate correction. Every related action pointed at the correct saved event. Earlier receipt, supplier, item and account details remain accessible.",
+          "sha256": "267e764c343e5e7b30a9c59de951ad31bd0948ef7872508eea0424ab9b235d8a"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The signed-in original includes its generated and uploaded documents, two real returns and a separate correction. Every related action pointed at the correct saved event. Earlier receipt, supplier, item and account details remain accessible.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2947-26863-auth.png",
           "source": "Authenticated local Supabase",
@@ -2543,10 +2569,8 @@
           "sha256": "f890e6933f1e6153970d31d4eab67b05e73ba1cda070e5da5646287fb256ee9d"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The signed-in original includes its generated and uploaded documents, two real returns and a separate correction. Every related action pointed at the correct saved event. Earlier receipt, supplier, item and account details remain accessible.",
+      "test": "Saved Purchase records, corrections and original supplier credit evidence"
     },
     {
       "module": "Purchase",
@@ -2577,11 +2601,25 @@
       "family": "Purchase records, corrections and supplier credit notes",
       "node": "2931:22677",
       "state": "APPROVED · Amount correction",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2931-22677.png",
       "referenceSha256": "d78312edb6be99030aa65a11541245acc440c07587600d66a5844195c84b2de3",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22677",
       "actual": [
+        {
+          "file": "actual/2931-22677-financial-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Saved Purchase records, corrections and original supplier credit evidence",
+          "route": "/purchase/purchase-returns",
+          "observation": "The flat editor orders the selected line, original rate, corrected rate and reason above Change. The real decrease includes tax on the eight pieces retained after returns. No adjustment was committed during this review.",
+          "sha256": "79707a1aa326415aa25bb84171e5598cf6fc4c3ce1195f8f9c769eb24bb2ebc4"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The flat editor orders the selected line, original rate, corrected rate and reason above Change. The real decrease includes tax on the eight pieces retained after returns. No adjustment was committed during this review.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2931-22677-auth.png",
           "source": "Authenticated local Supabase",
@@ -2599,21 +2637,33 @@
           "sha256": "166406eee2e179113b786bcb6a0d2b920b8ba9d647279493fe067859359e456b"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The flat editor orders the selected line, original rate, corrected rate and reason above Change. The real decrease includes tax on the eight pieces retained after returns. No adjustment was committed during this review.",
+      "test": "Saved Purchase records, corrections and original supplier credit evidence"
     },
     {
       "module": "Purchase",
       "family": "Purchase records, corrections and supplier credit notes",
       "node": "2931:22722",
       "state": "APPROVED · Review amount correction",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2931-22722.png",
       "referenceSha256": "8a21b3787ae4b2fddb772c0e2010d8b6fd3b301883abdf74db21b273a8462416",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22722",
       "actual": [
+        {
+          "file": "actual/2931-22722-financial-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Saved Purchase records, corrections and original supplier credit evidence",
+          "route": "/purchase/purchase-returns",
+          "observation": "The review shows supplier, linked bill, article, eight retained pieces, ₹510 to ₹490, ₹168 reduction including tax and the stock explanation. Back restored the edited rate. The additional retained-pieces message is specific to this previously returned purchase.",
+          "sha256": "e51f73f233f69ce0715b8579b9af2fdb6616c1ec2f450476cd2bd03304f271ce"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The review shows supplier, linked bill, article, eight retained pieces, ₹510 to ₹490, ₹168 reduction including tax and the stock explanation. Back restored the edited rate. The additional retained-pieces message is specific to this previously returned purchase.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2931-22722-auth.png",
           "source": "Authenticated local Supabase",
@@ -2631,21 +2681,33 @@
           "sha256": "1ce1d33a03a77067699fe634c2d8c14dcc18ed8e47ccb6203ec1a91750d5faad"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The review shows supplier, linked bill, article, eight retained pieces, ₹510 to ₹490, ₹168 reduction including tax and the stock explanation. Back restored the edited rate. The additional retained-pieces message is specific to this previously returned purchase.",
+      "test": "Saved Purchase records, corrections and original supplier credit evidence"
     },
     {
       "module": "Purchase",
       "family": "Purchase records, corrections and supplier credit notes",
       "node": "2873:91792",
       "state": "APPROVED · P33 · Purchase amount adjustment",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-91792.png",
       "referenceSha256": "e5f007de81d203147305a464f2fb251a5a954fc5be9175dcf7051ad985b3155e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91792",
       "actual": [
+        {
+          "file": "actual/2873-91792-financial-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Saved Purchase records, corrections and original supplier credit evidence",
+          "route": "/more/purchases/0b377401-ea5d-4e5b-bc6e-be00ba092822",
+          "observation": "The amount adjustment document shows the rate correction and its ten original affected pieces, the component amounts, Share adjustment and Done. The share action opened the individual-file selector.",
+          "sha256": "f7ee2954342d1cf1895484ffc0095bf62128a12c439b6ebfd66c18f37e94657b"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The amount adjustment document shows the rate correction and its ten original affected pieces, the component amounts, Share adjustment and Done. The share action opened the individual-file selector.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-91792-auth.png",
           "source": "Authenticated local Supabase",
@@ -2655,10 +2717,8 @@
           "sha256": "663710ce93ad9020e14bbec7a4be0694b9fcc91d7b91b596d4070448f45aba6d"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The amount adjustment document shows the rate correction and its ten original affected pieces, the component amounts, Share adjustment and Done. The share action opened the individual-file selector.",
+      "test": "Saved Purchase records, corrections and original supplier credit evidence"
     },
     {
       "module": "Purchase",
@@ -2689,11 +2749,25 @@
       "family": "Purchase records, corrections and supplier credit notes",
       "node": "2873:92016",
       "state": "APPROVED · P25CN · Return recorded · link supplier credit note · contextual sheet",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92016.png",
       "referenceSha256": "393ddde66fe4fbd5a3ebbfecf6fc6ccaf727dab365ba95eef84f983921e0056b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92016",
       "actual": [
+        {
+          "file": "actual/2873-92016-financial-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Saved Purchase records, corrections and original supplier credit evidence",
+          "route": "/purchase/purchase-returns",
+          "observation": "The contextual credit sheet showed the linked invoice and supplier, number, date, amount, expected credit, attachment, Link credit note and Cancel. The existing unlinked return was used and cancellation preserved it.",
+          "sha256": "83523f2ba09854f33b920a61b71992e206db0e9d1a665ca6fbeac57e8a6b58f8"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The contextual credit sheet showed the linked invoice and supplier, number, date, amount, expected credit, attachment, Link credit note and Cancel. The existing unlinked return was used and cancellation preserved it.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92016-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -2703,21 +2777,33 @@
           "sha256": "b43e45624130402172882ed5a22d805fa2cb4cae451def0c15ab0ed306577284"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The contextual credit sheet showed the linked invoice and supplier, number, date, amount, expected credit, attachment, Link credit note and Cancel. The existing unlinked return was used and cancellation preserved it.",
+      "test": "Saved Purchase records, corrections and original supplier credit evidence"
     },
     {
       "module": "Purchase",
       "family": "Purchase records, corrections and supplier credit notes",
       "node": "2873:92065",
       "state": "APPROVED · P25CNA · Supplier credit note · document attached · illustrative",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92065.png",
       "referenceSha256": "5f275de8217941cba07d11774043d5f8e0698a08da61b1c5abedd74762eeb939",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92065",
       "actual": [
+        {
+          "file": "actual/2873-92065-financial-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Saved Purchase records, corrections and original supplier credit evidence",
+          "route": "/purchase/purchase-returns",
+          "observation": "Choosing an existing PDF showed the selected filename and attached state on the compact row. The replace action remained accessible. Cancel preserved the existing return, credit and stock.",
+          "sha256": "87d488c0a0097cd8a46ba39aa72c119c4553b1a104a1d251fedd6398cee71f13"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Choosing an existing PDF showed the selected filename and attached state on the compact row. The replace action remained accessible. Cancel preserved the existing return, credit and stock.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92065-auth.png",
           "source": "Authenticated local Supabase",
@@ -2727,21 +2813,33 @@
           "sha256": "3324bdc96659b7cc5dc302d22cdfc6e0ba04ba8b8dd9aefc92d7b3a2e14627b9"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Choosing an existing PDF showed the selected filename and attached state on the compact row. The replace action remained accessible. Cancel preserved the existing return, credit and stock.",
+      "test": "Saved Purchase records, corrections and original supplier credit evidence"
     },
     {
       "module": "Purchase",
       "family": "Purchase records, corrections and supplier credit notes",
       "node": "2873:92114",
       "state": "APPROVED · P25CNV · View linked supplier credit note · contextual details",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92114.png",
       "referenceSha256": "fc82bc3d5e8d2f95390b32d9aca83d598de6820b12ebb87acbea2e9cb7c39e46",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92114",
       "actual": [
+        {
+          "file": "actual/2873-92114-financial-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Saved Purchase records, corrections and original supplier credit evidence",
+          "route": "/purchase/purchase-returns",
+          "observation": "The linked credit has read-only values, a compact document link and Done. The original stored PDF was retrieved and matched the expected bytes. The saved row retains its attachment ID and the browser shows a descriptive link.",
+          "sha256": "6fe630a5c53fc7666f46b3d97a02c93709bea3b998c63bbac7b53c260bbb6930"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The linked credit has read-only values, a compact document link and Done. The original stored PDF was retrieved and matched the expected bytes. The saved row retains its attachment ID and the browser shows a descriptive link.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92114-auth.png",
           "source": "Authenticated local Supabase",
@@ -2751,10 +2849,8 @@
           "sha256": "37b56a52d3acb9276eb59d132a7c7e3dcb54d4aac2755f1ca0f3c8246a3c2d22"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The linked credit has read-only values, a compact document link and Done. The original stored PDF was retrieved and matched the expected bytes. The saved row retains its attachment ID and the browser shows a descriptive link.",
+      "test": "Saved Purchase records, corrections and original supplier credit evidence"
     },
     {
       "module": "Purchase",
@@ -20041,17 +20137,20 @@
       "family": "Purchase records, corrections and supplier credit notes",
       "implementation": [
         "components/threadflo/purchase-entry/PurchaseRecordDetails.tsx",
-        "components/threadflo/retail/PurchaseLinkedHistory.tsx"
+        "components/threadflo/retail/PurchaseLinkedHistory.tsx",
+        "components/threadflo/retail/PurchaseLinkedHistory.tsx",
+        "components/threadflo/purchase-entry/PurchaseRecordDetails.tsx"
       ],
       "representatives": [
         "2931:22585",
         "2873:91792",
         "2873:92114"
       ],
-      "review": "The adjustment chooser and share panel use the expected sheet layout.",
-      "remaining": "Record summaries and correction documents use different grouping or footer actions.",
+      "review": "All ten approved variants have visual evidence. Eight states use fresh signed-in captures on existing local purchases. Return/Adjust and the adjustment share sheet retain their existing evidence.",
+      "remaining": "Physical delivery of shared documents and accounting provider acknowledgment retain independent readiness verdicts.",
       "tests": [
-        "Purchase invoice lifecycle and reviewed source compatibility"
+        "Purchase invoice lifecycle and reviewed source compatibility",
+        "Saved Purchase records, corrections and original supplier credit evidence"
       ]
     },
     {

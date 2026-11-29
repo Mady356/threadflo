@@ -447,3 +447,22 @@
 .tf-app .purchase-return-piece-task > .production-task-dock { min-height: 140px; align-items: stretch; justify-content: flex-start; padding: 8px 20px max(3px, env(safe-area-inset-bottom)); gap: 8px; }
 .purchase-return-piece-task .production-task-dock > span { min-height: 20px; display: flex; align-items: center; }
 .purchase-exact-allocation { display: grid; gap: 4px; overflow-wrap: anywhere; }
+
+.purchase-credit-file {
+  display: flex; align-items: center; min-height: 44px; margin-block: -12px;
+  font: 400 12px/17px var(--tf-font); color: var(--tf-ink); overflow-wrap: anywhere;
+}
+.purchase-return-content.purchase-correction-content { border-radius: 0; padding: 14px 20px 12px; gap: 12px; }
+.purchase-correction-content .purchase-correction-rates { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.purchase-correction-content .tf-editable-field { border: 0; border-bottom: 1px solid var(--tf-border); border-radius: 0; padding: 0 0 4px; }
+.purchase-correction-content .purchase-return-summary { border: 0; border-radius: 0; padding: 0; }
+.purchase-correction-line { display: grid; gap: 4px; padding: 8px 0; border-block: 1px solid var(--tf-border); }
+.purchase-correction-content details { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.purchase-correction-content details summary { cursor: pointer; }
+
+.purchase-correction-content .purchase-financial-row { display: grid; grid-template-columns: 1fr 1fr; }
+.purchase-correction-content .purchase-financial-row > :last-child { text-align: left; }
+.purchase-correction-content .purchase-correction-input { display: flex; align-items: baseline; font: inherit; color: var(--tf-ink); }
+.purchase-correction-content .purchase-correction-input input { min-width: 0; flex: 1; }
+.purchase-correction-content .tf-editable-field { min-height: 44px; }
+.purchase-correction-content > p { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }

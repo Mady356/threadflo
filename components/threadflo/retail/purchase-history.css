@@ -1,10 +1,29 @@
-/* Consolidated 2387:8218 / 10074. Shared headers, actions and targets retain ownership. */
-.purchase-history-content {flex:1;min-height:0;overflow:auto;padding:8px 20px 20px;display:flex;flex-direction:column;gap:12px;background:var(--tf-background);}
-.purchase-history-summary {flex:none;padding:16px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--tf-border);border-radius:18px;background:var(--tf-card);}
-.purchase-history-summary > strong {font:500 13px/18px var(--tf-font);}
-.purchase-history-summary > small {font:400 12px/17px var(--tf-font);color:var(--tf-muted);}
-.purchase-history-summary > p {margin:0;font:400 14px/20px var(--tf-font);overflow-wrap:anywhere;}
-.purchase-history-summary > p + p {margin-top:-10px;}
-.purchase-history-content > .purchase-history-link {flex:none;gap:8px;}
-.purchase-history-link > :first-child {min-width:0;overflow-wrap:anywhere;text-align:left;}
-.purchase-history-link > :last-child {flex:none;text-align:right;}
+.purchase-history-content {
+  flex: 1; min-height: 0; overflow: auto; padding: 14px 20px 20px;
+  background: var(--tf-card); color: var(--tf-ink);
+}
+.purchase-history-content h2, .purchase-history-content small {
+  display: block; color: var(--tf-muted); font: 400 11px/16px var(--tf-font);
+}
+.tf-app.tf-approved .purchase-history-content h2 { margin: 10px 0 3px; color: var(--tf-muted); font: 400 11px/16px var(--tf-font); }
+.purchase-record-overview > strong { display: block; font: 600 17px/24px var(--tf-font); }
+.purchase-record-overview > small { margin: 8px 0 12px; }
+.purchase-record-value, .purchase-record-line, .purchase-record-related, .purchase-history-content .purchase-record-action {
+  border: 0; border-bottom: 1px solid var(--tf-border); border-radius: 0;
+}
+.purchase-record-value { display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 46px; border-top: 1px solid var(--tf-border); font: 400 13px/18px var(--tf-font); }
+.purchase-record-value strong { font: 600 16px/22px var(--tf-font); }
+.purchase-record-line, .purchase-record-related summary { display: grid; align-content: center; gap: 4px; min-height: 52px; }
+.purchase-record-line strong, .purchase-record-related summary { font: 600 14px/19px var(--tf-font); }
+.tf-app .purchase-history-content .purchase-record-action {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; height: auto;
+  padding: 6px 0; background: transparent; text-align: left; gap: 8px; font: 600 14px/19px var(--tf-font);
+}
+.purchase-record-action > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.purchase-record-action small { margin-top: 2px; }
+.purchase-record-action > :last-child { flex: none; color: var(--tf-muted); }
+.purchase-history-content summary { cursor: pointer; }
+.purchase-history-activity { margin: 8px 0; font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.purchase-history-activity > summary { min-height: 36px; align-content: center; }
+.purchase-history-summary { padding: 8px 0; }
+.purchase-history-summary > p { margin: 4px 0; }
