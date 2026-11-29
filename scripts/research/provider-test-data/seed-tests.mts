@@ -195,7 +195,8 @@ try {
   assert.equal(posts.length, 4);
   assert.ok(posts.every((c) => c.body.get("status") === "PAUSED" && c.url.host === "graph.facebook.com"));
   assert.ok(posts.every((c) => !/\/ads$|adcreatives/.test(c.url.pathname)), "no ads or creatives");
-  assert.equal(mids["account:business"], "none");
+  assert.equal(mids["account:business"], "unreadable without business_management");
+  assert.ok(!m.calls[0].url.searchParams.get("fields")!.includes("business"), "business field needs business_management");
   assert.ok(!readFileSync(".research-seed/meta-apply.json", "utf8").includes("meta_secret"));
   rmSync(".research-seed/meta-apply.json");
   const rerun = metaFake(acct, { campaigns: [{ id: "c1", name: "TTT Diwali Sarees (TEST)" }, { id: "c2", name: "TTT Kurta Retargeting (TEST)" }], adsets: [{ id: "s1", name: "TTT Sarees Gujarat (TEST)" }, { id: "s2", name: "TTT Kurta Visitors (TEST)" }] });

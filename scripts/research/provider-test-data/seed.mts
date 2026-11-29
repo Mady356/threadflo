@@ -311,10 +311,10 @@ export async function seedMeta(act: string, opts: { fetch?: Fetch; token?: strin
     const r = await f(url, { method, redirect: "error", headers: { authorization: `Bearer ${token}`, ...(method === "POST" ? { "content-type": "application/x-www-form-urlencoded" } : {}) },
       body: method === "POST" ? q.toString() : undefined });
     const out = await r.json().catch(() => ({})) as any;
-    if (!r.ok || out.error) throw new Error(`Meta ${method} ${path}: ${r.status} ${String(out?.error?.message ?? "").slice(0, 300)}`);
+    if (!r.ok || out.error) throw new Error(`Meta ${method} ${path}: ${r.status} ${[out?.error?.message, out?.error?.error_subcode, out?.error?.error_user_title, out?.error?.error_user_msg].filter(Boolean).join(" | ").slice(0, 600)}`);
     return out;
   };
-  const a = await call("GET", `/${act}`, { fields: "id,account_id,name,currency,timezone_name,account_status,business,amount_spent" });
+  const a = await call("GET", `/${act}`, { fields: "id,account_id,name,currency,timezone_name,account_status,amount_spent" });
   if (a.id !== act || !String(a.name ?? "").startsWith(BUSINESS.name)) throw new SeedRefused(`refusing: ${act} is not the approved "${BUSINESS.name}" sandbox ad account`);
   if (String(a.amount_spent ?? "0") !== "0") throw new SeedRefused(`refusing: ${act} has spend recorded, so it is not an unused sandbox account`);
   const budget = META_DAILY_BUDGET[a.currency];
@@ -322,7 +322,8 @@ export async function seedMeta(act: string, opts: { fetch?: Fetch; token?: strin
   const ids = loadLog("meta");
   ids["account:currency"] = a.currency;
   ids["account:timezone"] = a.timezone_name ?? "";
-  ids["account:business"] = a.business?.id ?? "none";
+  // Meta returns `business` only to tokens holding business_management, which neither credential carries.
+  ids["account:business"] = "unreadable without business_management";
   const save = () => saveLog("meta", act, ids);
   save();
   // Adopt objects created by an earlier partial run (matched by exact name) instead of duplicating them.
@@ -333,13 +334,14 @@ export async function seedMeta(act: string, opts: { fetch?: Fetch; token?: strin
       special_ad_categories: "[]", is_adset_budget_sharing_enabled: "false" })).id;
     save();
     ids[`adset:${c.key}`] ??= sets.get(c.adset) ?? (await call("POST", `/${act}/adsets`, { name: c.adset, campaign_id: ids[`campaign:${c.key}`], status: "PAUSED",
-      daily_budget: budget, billing_event: "IMPRESSIONS", optimization_goal: "LINK_CLICKS", bid_strategy: "LOWEST_COST_WITHOUT_CAP", destination_type: "WEBSITE",
+      daily_budget: budget, // No pixel or website exists, so no destination; Meta accepts REACH for both objectives (validated live).
+      billing_event: "IMPRESSIONS", optimization_goal: "REACH", bid_strategy: "LOWEST_COST_WITHOUT_CAP",
       targeting: JSON.stringify({ geo_locations: { countries: ["IN"] }, targeting_automation: { advantage_audience: 0 } }) })).id;
     save();
     log(`campaign ${c.key}`);
   }
   // shortcut: no ads are created; an ad needs a Facebook Page creative, which this sandbox has none of. Add a test Page to seed ads.
-  log(`Meta seeding complete for ${act} (business ${ids["account:business"]}); all objects PAUSED`);
+  log(`Meta seeding complete for ${act} (${a.currency}, ${a.timezone_name}); all objects PAUSED`);
   return ids;
 }
 
