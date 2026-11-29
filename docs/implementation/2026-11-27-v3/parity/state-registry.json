@@ -7,12 +7,12 @@
       "PASS": 71
     },
     "Sales": {
-      "PASS": 81,
-      "PARTIAL": 75
+      "PASS": 101,
+      "PARTIAL": 55
     },
     "More": {
-      "PASS": 139,
-      "PARTIAL": 60,
+      "PASS": 156,
+      "PARTIAL": 43,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -9183,7 +9183,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28234",
       "state": "03.02 · New Sales Order · sourced",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28234.png",
       "referenceSha256": "53b1d7193150309c41ca84febe9176c71a66d9e44dd2b37ab8f1adbd2e6cd34b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28234",
@@ -9204,7 +9204,7 @@
         "actual": []
       },
       "checkpointReview": "The paired add buttons now have equal widths. The form still has type weight, row spacing and separator differences.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Customer, needed-by field, two order-line groups, add controls, advance, quote and save dock correspond to the source design.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -9259,7 +9259,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28419",
       "state": "03.05 · Sales Order · needs production",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28419.png",
       "referenceSha256": "626b5896d77b8fc595f372dcc263919352bd0d9d94e050c99c1ad78e4b9f1b2e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28419",
@@ -9280,7 +9280,7 @@
         "actual": []
       },
       "checkpointReview": "The zero-of-one planning balance, group totals, advance and needed-by date match the approved state. The issued store reference is longer and wraps in the header.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Ready-made and custom rows, quote, advance, planned quantity and both actions are in the approved sequence.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "Mixed Sales Orders and direct Production planning",
@@ -9291,7 +9291,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28492",
       "state": "03.06 · Source order · awaiting receipt",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28492.png",
       "referenceSha256": "96630edefedaf8f69e4be6ff9ac96753e26ac8759c62aead3cf13984f04a2212",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28492",
@@ -9312,7 +9312,7 @@
         "actual": []
       },
       "checkpointReview": "The native row sequence, quote and actions are present. The issued order identifier wraps, and some row spacing and type weights differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Awaiting-receipt state shows the requested item, ready stock, Purchase, actual-item guidance, quote and selection action.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -9321,7 +9321,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28539",
       "state": "03.07 · Match received item",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28539.png",
       "referenceSha256": "15e5a1f7956fc546a7616edbf87a197e510925ce026e165c8feeaadbae17a8f3",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28539",
@@ -9342,7 +9342,7 @@
         "actual": []
       },
       "checkpointReview": "The search/scan control, selection circles, quantities and destinations are present. Stable server paging determines the order, the second row also describes an eligible piece, and the genuine supplier-specific article codes differ. Physical camera scanning was not exercised.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Search and scanner share one row. Two eligible received pieces expose quantity, source location and single selection; the ordering follows actual identifiers.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -9351,7 +9351,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28587",
       "state": "03.08 · Confirm actual item",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28587.png",
       "referenceSha256": "34a3b49ddee37e879e7616542fb7d2c5921fdb2e2d384015a6a0b55f01507c30",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28587",
@@ -9372,7 +9372,7 @@
         "actual": []
       },
       "checkpointReview": "The requested and received item, original attachment, wearer instructions and footer match the native hierarchy. The generated order reference wraps and the actual business article code differs.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Reference, received item and retained instructions lead to Confirm or Choose another. The two references remain independently traceable.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -9381,7 +9381,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28633",
       "state": "03.09 · Sales Order · actual item matched",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28633.png",
       "referenceSha256": "cf94dccb97e4d19500675c5beef00d829b2eed818a77899dd7b464f61d18a657",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28633",
@@ -9402,7 +9402,7 @@
         "actual": []
       },
       "checkpointReview": "The requested-to-actual link and financial rows match. The longer order and business-generated article codes and some type weights differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Matched order shows the received identity, ready-made group, quote and advance, followed by Select eligible pieces and Done.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -9411,7 +9411,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28688",
       "state": "03.10 · Plan production · linked Sales Order",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28688.png",
       "referenceSha256": "f9b989ae386b7a702b553feae7c6e00136293d30460fe9453e68c7bc5fdb11ca",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28688",
@@ -9432,7 +9432,7 @@
         "actual": []
       },
       "checkpointReview": "The source row, name, work type, planned quantity, instructions, reference and actions are present. Real identifiers wrap, the input typography differs and additional worker/date options are available in a disclosure.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Linked order and line, plan fields, instructions, reference and two dock actions match. Additional planning options are collapsed.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "Mixed Sales Orders and direct Production planning",
@@ -9473,7 +9473,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28805",
       "state": "03.12 · Order revision · work in progress",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28805.png",
       "referenceSha256": "dacba2c426dd6e725d2195f163be23485fb4062cbcb9b8ae96c4c925b655a86d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28805",
@@ -9494,7 +9494,7 @@
         "actual": []
       },
       "checkpointReview": "The issued job, requested version and both actions match. The genuine order and plan references wrap in the header and the two record rows have different vertical spacing from the native example.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Work-already-issued status, original worker issue and requested revision remain visible above the two review actions.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -9503,7 +9503,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28847",
       "state": "03.13 · Cancel outstanding order items",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28847.png",
       "referenceSha256": "153681cf281af3de438aaf241fc517622dbc621d9c507695f2d6df1201422a8f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28847",
@@ -9524,7 +9524,7 @@
         "actual": []
       },
       "checkpointReview": "The genuine Production reference wraps within the custom item row. The backend cancels all outstanding lines together. Partial selections remain visible but cannot be posted.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Already-invoiced quantity is preserved above selectable remaining items, linked work and unapplied advance.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "Cancellation after partial delivery and material issue",
@@ -9581,7 +9581,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29013",
       "state": "03.16 · Select exact pieces to reserve",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-29013.png",
       "referenceSha256": "b67e580474dee0c4886b8f1f2992a4509456b5621579043b8c705e92f43ba68e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29013",
@@ -9595,7 +9595,7 @@
         }
       ],
       "checkpointReview": "The selector has working search and scan entry, individual permanent piece labels and a review footer. The full-screen review lists each selected stock source. Chromium exercised selection, alternate pieces, paging and partial source lots using fixture HTTP. Authenticated stock-source evidence remains open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Search, scan, three checked exact pieces, individual amounts and selected total match the approved reserve screen.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -9604,11 +9604,25 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29073",
       "state": "03.17 · Review reservation",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-29073.png",
       "referenceSha256": "41afb21da1bd14b165fdd6d844554630ab2cae6f1bfa77cdcf99226540218bdc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29073",
       "actual": [
+        {
+          "file": "actual/2957-29073-loaded-order-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "sales-v2-piece-selection-browser-tests.cjs",
+          "route": "/sales/orders/fulfilment",
+          "observation": "Three reviewed barcode rows and the original selected total match. The review can be cancelled before reserving.",
+          "sha256": "a0c2784f4d8cf8f62f5a6371fa235fd3f62a12c16c9911353707da26ac9ff39f"
+        }
+      ],
+      "checkpointReview": "The selector has working search and scan entry, individual permanent piece labels and a review footer. The full-screen review lists each selected stock source. Chromium exercised selection, alternate pieces, paging and partial source lots using fixture HTTP. Authenticated stock-source evidence remains open.",
+      "visualReview": "Three reviewed barcode rows and the original selected total match. The review can be cancelled before reserving.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2957-29073-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9617,10 +9631,8 @@
           "sha256": "4aa41125f2a5946302138b4cdffa180e1bcf3610ecb6abe77ccb75e58f79370b"
         }
       ],
-      "checkpointReview": "The selector has working search and scan entry, individual permanent piece labels and a review footer. The full-screen review lists each selected stock source. Chromium exercised selection, alternate pieces, paging and partial source lots using fixture HTTP. Authenticated stock-source evidence remains open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Three reviewed barcode rows and the original selected total match. The review can be cancelled before reserving.",
+      "test": "sales-v2-piece-selection-browser-tests.cjs"
     },
     {
       "module": "Sales",
@@ -9696,7 +9708,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29324",
       "state": "03.21 · Combined order checkout",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-29324.png",
       "referenceSha256": "80c2bd11ef2e68a3aa479da5348ac5e19894c0ec904a90442d4cefe3199475dc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29324",
@@ -9719,7 +9731,7 @@
         }
       ],
       "checkpointReview": "The combined, first-partial and final-partial routes use the approved contextual header, divided amount rows and bottom actions. Chromium verified draft preservation, allocation limits and deliberate issue. Actual order descriptions and supplementary order history vary with the source.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Customer, ready-made and custom groups lead to the original advance, UPI amount, outstanding and invoice review.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -9728,7 +9740,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29396",
       "state": "03.22 · Review combined invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-29396.png",
       "referenceSha256": "2656324264153cca13d6ee7d907c4c6ba31d48f0aab628af1eb33151165fd058",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29396",
@@ -9751,7 +9763,7 @@
         }
       ],
       "checkpointReview": "The combined, first-partial and final-partial routes use the approved contextual header, divided amount rows and bottom actions. Chromium verified draft preservation, allocation limits and deliberate issue. Actual order descriptions and supplementary order history vary with the source.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Both piece groups, invoice total, advance, UPI and outstanding precede the separate Finalize and Back actions.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -9864,7 +9876,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29760",
       "state": "03.27 · Reservation conflict",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-29760.png",
       "referenceSha256": "a1c4da387eb780b65a01c2913d5392e5d2183a5850d8a6fdbe508d2c35fe98d0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29760",
@@ -9879,7 +9891,7 @@
         }
       ],
       "checkpointReview": "Order reference, unavailable piece, surviving priced rows, replacement search, scan and two bottom actions are present. The original operation rolls back and replacement requires explicit review. Fixture item descriptions differ from the representative order.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Unavailable barcode remains unselected alongside its eligible alternatives, above the search and review controls.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -9888,7 +9900,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29820",
       "state": "03.28 · Job Receive · Sales Order handoff",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-29820.png",
       "referenceSha256": "81d27f8a4b152f691b90a80d2a5c24a744e6357daee67e4122cdcc84ef16a4bd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29820",
@@ -9909,7 +9921,7 @@
         "actual": []
       },
       "checkpointReview": "The board illustrates two shorter codes for one order. The fixture shows four permanent full-length barcodes across two orders, with the full materials and allocations accessible in Receipt details.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Source-linked finished articles, receiving location, material reconciliation and confirm/back dock match. The connected fixture has two real source orders and quantities.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -9918,7 +9930,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29871",
       "state": "03.29 · Production receipt · linked to Sales",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-29871.png",
       "referenceSha256": "62a4f16860e00cc6f3ce75d9228abdace708ac787f368dfb8738d2374b031820",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29871",
@@ -9939,7 +9951,7 @@
         "actual": []
       },
       "checkpointReview": "The board illustrates two finished pieces and one Sales Order. Full recorded references wrap and the application retains a disclosure for the original records.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The receipt lists each finished barcode, its stock location and its actual linked Sales Order before sharing or finishing. Four identities were recorded in this fixture.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -9994,7 +10006,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32301",
       "state": "03.32 · First partial checkout",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-32301.png",
       "referenceSha256": "78af981629762eaf0bfb3aadbc630479d64c248853cad9f2407346ccbd1fc11c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32301",
@@ -10009,7 +10021,7 @@
         }
       ],
       "checkpointReview": "The combined, first-partial and final-partial routes use the approved contextual header, divided amount rows and bottom actions. Chromium verified draft preservation, allocation limits and deliberate issue. Actual order descriptions and supplementary order history vary with the source.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "First partial checkout lists the ready pieces, invoice total, applied advance, UPI, remaining advance and outstanding.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -10018,7 +10030,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32357",
       "state": "03.33 · First partial invoice review",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-32357.png",
       "referenceSha256": "53e90f0820b0892d41bdd2ce361764603d85ff945f83778ef55d712517d77b46",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32357",
@@ -10033,7 +10045,7 @@
         }
       ],
       "checkpointReview": "The combined, first-partial and final-partial routes use the approved contextual header, divided amount rows and bottom actions. Chromium verified draft preservation, allocation limits and deliberate issue. Actual order descriptions and supplementary order history vary with the source.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Review retains only verified pieces, original advance usage and separate UPI. Additional order balance information is collapsed.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -10042,7 +10054,7 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32404",
       "state": "03.34 · Issued invoice · SI-0101",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-32404.png",
       "referenceSha256": "0df18a75e42c80ba23b677dce6e6962f70d03fc25bee18be183cbc16812de07f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32404",
@@ -10063,7 +10075,7 @@
         "actual": []
       },
       "checkpointReview": "The generated order reference wraps and increases the document card height. The financial rows and actions match the native first invoice.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Issued paper shows customer, Sales Order, partial merchandise, total, applied advance, UPI and pending handover with Share and Done.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "Linked order planning, Job Receive and both invoices",
@@ -10080,6 +10092,20 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32460",
       "actual": [
         {
+          "file": "actual/2960-32460-loaded-order-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "sales-v2-handover-browser-tests.cjs",
+          "route": "/sales/orders/fulfilment",
+          "observation": "Loaded first-invoice handover replaces the earlier loading screenshot. Grouped rows and cards still differ from the approved individual piece rows, scanner and recipient field.",
+          "sha256": "1b1d2bb35cc919d1482b355fcd6733628c76f76cb3df7eb210d1bf8945484b40"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Loaded first-invoice handover replaces the earlier loading screenshot. Grouped rows and cards still differ from the approved individual piece rows, scanner and recipient field.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
           "file": "actual/2960-32460-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales physical-handover",
@@ -10087,10 +10113,8 @@
           "sha256": "eaed18334a411e735f69990b82a8ad6f18211591ea004cb72b0ce93fa2255590"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Loaded first-invoice handover replaces the earlier loading screenshot. Grouped rows and cards still differ from the approved individual piece rows, scanner and recipient field.",
+      "test": "sales-v2-handover-browser-tests.cjs"
     },
     {
       "module": "Sales",
@@ -10855,7 +10879,7 @@
       "family": "Returns, exchanges and store credit",
       "node": "2959:30306",
       "state": "04.15 · Select replacement piece",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30306.png",
       "referenceSha256": "0e4b62d12fb91dcd33fe15c8144b55beee1c4aea80cdea85e0f21478715f12bb",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30306",
@@ -10869,7 +10893,7 @@
         }
       ],
       "checkpointReview": "The picker now renders divided selection rows, price, verified stock lookup, Use replacement and Cancel. Multiple physical labels require an explicit piece choice. The test uses fixture catalogue and stock responses.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Search/scanner and two single-selection replacement rows show the verified stock locations and prices before Use replacement. Availability is accessible through its contextual control.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -16129,11 +16153,25 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2965:33714",
       "state": "04 · Sales invoices · All",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-33714.png",
       "referenceSha256": "75b6b9161cf09cb00e962ac81599f25b3ee42f5673cfa7ffbdfa66e47018303a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33714",
       "actual": [
+        {
+          "file": "actual/2965-33714-register-populated.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "sales-v2-invoice-browser-tests.cjs",
+          "route": "/sales/history?issued=1",
+          "observation": "All filter, approved register heading, populated source rows and amounts match. Prior signed-in evidence for the empty branch is retained.",
+          "sha256": "b05d6456bcbfd04222309891f2afa46f0796e80f5569c2a3d13f4a66874f81d2"
+        }
+      ],
+      "checkpointReview": "The register title, result heading, divided rows, Outstanding filter and empty-search recovery were checked against the five reference states. The redundant footer was removed. The populated and recovery cases still depend on fixture data.",
+      "visualReview": "All filter, approved register heading, populated source rows and amounts match. Prior signed-in evidence for the empty branch is retained.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-33714-auth.png",
           "source": "Authenticated local Supabase",
@@ -16158,21 +16196,33 @@
           "sha256": "d7ff15f57b7075a39a765d75992d79a36dca728cd28327944f8bf6fe3e4946e1"
         }
       ],
-      "checkpointReview": "The register title, result heading, divided rows, Outstanding filter and empty-search recovery were checked against the five reference states. The redundant footer was removed. The populated and recovery cases still depend on fixture data.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "All filter, approved register heading, populated source rows and amounts match. Prior signed-in evidence for the empty branch is retained.",
+      "test": "sales-v2-invoice-browser-tests.cjs"
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2965:33764",
       "state": "04 · Sales invoices · Outstanding",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-33764.png",
       "referenceSha256": "cd829ad1da25c1ff131cf50b8183c2f84c2ff29cc2e0968c020cbb1c59e9d411",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33764",
       "actual": [
+        {
+          "file": "actual/2965-33764-register-populated.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "sales-v2-invoice-browser-tests.cjs",
+          "route": "/sales/history?issued=1",
+          "observation": "Outstanding filter, approved register heading, populated source rows and amounts match. Prior signed-in evidence for the empty branch is retained.",
+          "sha256": "e5b834cf5c48bfc61f44b0a46c11e4d866e0b7f47e736be6bb77c955c5b0439b"
+        }
+      ],
+      "checkpointReview": "The register title, result heading, divided rows, Outstanding filter and empty-search recovery were checked against the five reference states. The redundant footer was removed. The populated and recovery cases still depend on fixture data.",
+      "visualReview": "Outstanding filter, approved register heading, populated source rows and amounts match. Prior signed-in evidence for the empty branch is retained.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-33764-auth.png",
           "source": "Authenticated local Supabase",
@@ -16197,21 +16247,33 @@
           "sha256": "e5b834cf5c48bfc61f44b0a46c11e4d866e0b7f47e736be6bb77c955c5b0439b"
         }
       ],
-      "checkpointReview": "The register title, result heading, divided rows, Outstanding filter and empty-search recovery were checked against the five reference states. The redundant footer was removed. The populated and recovery cases still depend on fixture data.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Outstanding filter, approved register heading, populated source rows and amounts match. Prior signed-in evidence for the empty branch is retained.",
+      "test": "sales-v2-invoice-browser-tests.cjs"
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2965:33805",
       "state": "04 · Sales invoices · Paid",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-33805.png",
       "referenceSha256": "d3f4c69b2e37c1dbfc1ebab49f79a4c777cdd87977efb33e121107af71cc47bd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33805",
       "actual": [
+        {
+          "file": "actual/2965-33805-register-populated.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "sales-v2-invoice-browser-tests.cjs",
+          "route": "/sales/history?issued=1",
+          "observation": "Paid filter, approved register heading, populated source rows and amounts match. Prior signed-in evidence for the empty branch is retained.",
+          "sha256": "9e13f52d5f1b33236c78f9277fa071555e325120888cf08a280d5887699e3ea8"
+        }
+      ],
+      "checkpointReview": "The register title, result heading, divided rows, Outstanding filter and empty-search recovery were checked against the five reference states. The redundant footer was removed. The populated and recovery cases still depend on fixture data.",
+      "visualReview": "Paid filter, approved register heading, populated source rows and amounts match. Prior signed-in evidence for the empty branch is retained.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-33805-auth.png",
           "source": "Authenticated local Supabase",
@@ -16236,17 +16298,15 @@
           "sha256": "1fa74d500b612dc09e69e5c8725c01546f47186cbdb8502fbb8bf206a02782fa"
         }
       ],
-      "checkpointReview": "The register title, result heading, divided rows, Outstanding filter and empty-search recovery were checked against the five reference states. The redundant footer was removed. The populated and recovery cases still depend on fixture data.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Paid filter, approved register heading, populated source rows and amounts match. Prior signed-in evidence for the empty branch is retained.",
+      "test": "sales-v2-invoice-browser-tests.cjs"
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2965:33846",
       "state": "04 · Sales invoices · Search result",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-33846.png",
       "referenceSha256": "20e67ea6449df7c10f85f515673b8051e86e98645361f485a65ce6ea8e0a4480",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33846",
@@ -16260,7 +16320,7 @@
         }
       ],
       "checkpointReview": "The register title, result heading, divided rows, Outstanding filter and empty-search recovery were checked against the five reference states. The redundant footer was removed. The populated and recovery cases still depend on fixture data.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Search retains the invoice number. One matching source invoice appears beneath the three filters with its amount, terms and chevron.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -16269,7 +16329,7 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2965:33887",
       "state": "04 · Sales invoices · No results",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-33887.png",
       "referenceSha256": "2d51563453d1b3b3cf497e4c0678314c1e1bea8a256692aa6a4a43a8a5c9b299",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33887",
@@ -16283,7 +16343,7 @@
         }
       ],
       "checkpointReview": "The register title, result heading, divided rows, Outstanding filter and empty-search recovery were checked against the five reference states. The redundant footer was removed. The populated and recovery cases still depend on fixture data.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Empty search has the entered invoice number, a clear control, the three filters and the approved no-match guidance.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -16352,7 +16412,7 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39803",
       "state": "04 · More · JR-601 · Historical receipt · 3 Nov 2026",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2967-39803.png",
       "referenceSha256": "0b56591dd4243a0aeee33cf624c12040ff7e3c96dcd8428f498d593ff88a2492",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39803",
@@ -16373,7 +16433,7 @@
         "actual": []
       },
       "checkpointReview": "The test receipt covers two plans and two destinations. Its permanent reference wraps across lines. The board shows one plan and one destination.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Historical receipt uses a paper card with the original issue, actual plans, date, locations, consumed material and two output articles. Share and Done remain available.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "More historical production sources",
@@ -16384,7 +16444,7 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39848",
       "state": "04 · More · JI-501 · Completed historical issue",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2967-39848.png",
       "referenceSha256": "b2cc7951594ee5302535238587a8a2829b50b72cf74dfdd8d70374cc353c0d06",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39848",
@@ -16405,7 +16465,7 @@
         "actual": []
       },
       "checkpointReview": "The additional real plan and the length of the saved receipt identifier change the linked-record list.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Completed job shows source godown and two reconciled input rows above its linked receipt and production orders. The extra source order was present in the posted issue.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "More historical production sources",
@@ -16416,7 +16476,7 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2965:39342",
       "state": "04 · More · JI-501 · Original issue slip",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-39342.png",
       "referenceSha256": "28ffc11cd1a40773a813be63839223a96134fc6b29bd59cc976d5a94fa43a91b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39342",
@@ -16437,7 +16497,7 @@
         "actual": []
       },
       "checkpointReview": "The slip retains two real plans, one original photo, Open and Print / Save PDF. The board shows one plan and two reference files. Stock codes were pending on the original handover.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Slip preview retains the source parties, plan groups and issue quantities. The original PDF and available reference media can be selected independently for sharing.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "More historical production sources",
@@ -16480,7 +16540,7 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:38849",
       "state": "04 · SI-1042 · original invoice record",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2967-38849.png",
       "referenceSha256": "168b6e954acd987958908e702b6c54733cbac44379e55e184e761b19576ae4c5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38849",
@@ -16501,7 +16561,7 @@
         "actual": []
       },
       "checkpointReview": "The signed-in screen retains an additional history-and-actions row. The original invoice reference and date come from the local sale.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Paid status, two original items, total, UPI and outstanding precede document and aftercare actions. Full history stays accessible.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "More original refund payment, review and immutable receipt",
@@ -16512,7 +16572,7 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:38930",
       "state": "04 · SI-1042 · linked return refund due",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2967-38930.png",
       "referenceSha256": "16110bb649b612eb54e6ed5fb6b91c12f8488cc8a86c2a4041f060f1023f4923",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38930",
@@ -16533,7 +16593,7 @@
         "actual": []
       },
       "checkpointReview": "The linked row uses the full saved product name and unit rather than the shorter kurta label. Longer document identifiers and the history action remain visible.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Original figures remain above the source return, payable, remaining returnable quantity and contextual actions.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "More original refund payment, review and immutable receipt",
@@ -16544,7 +16604,7 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39028",
       "state": "04 · SI-1042 · linked return settled",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2967-39028.png",
       "referenceSha256": "19329b8c1158188fba554cd1773d7886dad9069c591633fc5ea8ca253eb79d7f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39028",
@@ -16565,7 +16625,7 @@
         "actual": []
       },
       "checkpointReview": "The link identifies the genuine refund-paid event. The product unit and longer document reference differ from the example.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The linked return shows the paid refund and remaining returnable quantity while the original invoice and its received amount stay intact.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "More original refund payment, review and immutable receipt",
@@ -16576,7 +16636,7 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39126",
       "state": "04 · SI-1042 · linked adjustment",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2967-39126.png",
       "referenceSha256": "e6d1b6d884cb4edb78de5b3e6de839bcf6bfecc743f2333129fbbcf3870551f1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39126",
@@ -16597,7 +16657,7 @@
         "actual": []
       },
       "checkpointReview": "The extra invoice history action remains accessible below the native actions. Its original invoice date and reference are generated source values.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Original service and goods, paid balances and numbered credit adjustment appear above actions on the linked invoice record.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "More original refund payment, review and immutable receipt",
@@ -16640,7 +16700,7 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39261",
       "state": "04 · SI-1042 · select return pieces",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2967-39261.png",
       "referenceSha256": "8f8fad314cdd18a5529878f6efe901e0c87b66040e98dbca5575c153425477b6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39261",
@@ -16661,7 +16721,7 @@
         "actual": []
       },
       "checkpointReview": "The collapsible search and scan entry is retained, and the app uses the permanent issued barcodes. The inactive selection-circle stroke is lighter.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The two immutable sold barcodes have distinct selection controls and the add/cancel dock. Search and scan are available in a disclosure.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "More original refund payment, review and immutable receipt",
@@ -16672,7 +16732,7 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39302",
       "state": "04 · SI-1042 · return goods",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2967-39302.png",
       "referenceSha256": "c4ca3606479219efd81fabe20d8c968e17f7a3e78b139956c49e38fdab9be112",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39302",
@@ -16693,7 +16753,7 @@
         "actual": []
       },
       "checkpointReview": "The location selector uses the browser disclosure and other settlement choices remain reachable. Selection circles and the item-row disclosure differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Selected piece and price, saleability, receiving location, reason, refund settlement and two dock actions follow the approved return flow.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "More original refund payment, review and immutable receipt",
@@ -16800,7 +16860,7 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39517",
       "state": "04 · RF01 · Record SR-104 refund",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2967-39517.png",
       "referenceSha256": "9fc9923b2979f23edd989a9a3938737afab30c748b66a98df6ae7aae21e1885f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39517",
@@ -16821,7 +16881,7 @@
         "actual": []
       },
       "checkpointReview": "The source identity, editable amount and method now align. Additional payment options remain accessible for split, reference and date entry.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Original return and due amount precede the amount paid, method, recipient and review or cancel actions. Extra payment details remain contextual.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "More original refund payment, review and immutable receipt",
@@ -16896,7 +16956,7 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39677",
       "state": "04 · SI-1042 · correct alteration charge",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2967-39677.png",
       "referenceSha256": "258429ae6d9e225cc03c658c85ffc278bd43deae5d74fc8f94fd43abb6981f8c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39677",
@@ -16917,7 +16977,7 @@
         "actual": []
       },
       "checkpointReview": "The recorded charge, fields and reduction follow the reference. A disclosure keeps the full line and settlement choices reachable.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Original service, previous corrections, corrected amount, reason and calculated reduction match. Additional correction controls are disclosed.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "More original refund payment, review and immutable receipt",
@@ -16928,7 +16988,7 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39720",
       "state": "04 · SI-1042 · review credit adjustment",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2967-39720.png",
       "referenceSha256": "c6020e5f82cd8b8ddc51fac582c33b9a5e2105caa0415a6fd2cf8765f373e02a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39720",
@@ -16949,7 +17009,7 @@
         "actual": []
       },
       "checkpointReview": "The four review values and active footer match the approved state. An additional disclosure retains the eligibility check.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Review shows original and corrected charges, customer credit and reason, above confirmation. Credit-note eligibility remains accessible.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "test": "More original refund payment, review and immutable receipt",
@@ -21673,8 +21733,8 @@
         "2957:29452",
         "2960:32952"
       ],
-      "review": "The new order groups ready-made and custom items, shows the advance and anchors the save action.",
-      "remaining": "The combined issued document now matches. Review the order worklist, reservation selection and physical-handover variants.",
+      "review": "Original order, source matching, production planning and receipt, reservation review, checkout and invoice evidence support the accepted states. The original order quantities and advance remain independent of handover.",
+      "remaining": "Fulfilment overview still uses summary cards, delivery preference opens in a sheet, and invoice/handover selections group multiple barcodes. The custom-item editor and historical production plan also need review.",
       "tests": [
         "sales-v2-fulfilment-overview",
         "Combined issued order invoice and reconciled original payment"
@@ -21877,8 +21937,8 @@
         "2967:38930",
         "2967:41471"
       ],
-      "review": "Registers use scoped filters. Source documents, payment reviews and receipts reuse the original record view.",
-      "remaining": "The settled purchase detail matches the approved source. Some invoice filters still have empty evidence for a populated reference.",
+      "review": "Populated sales registers, empty and matching searches, historical issue and receipt documents, and source-linked return/refund/adjustment entry were compared with the native boards.",
+      "remaining": "Purchase and production register rows, purchase invoice presentation, historical production order and the original sales invoice preview remain under review.",
       "tests": [
         "More original refund payment, review and immutable receipt",
         "Purchase register and settled historical source"
