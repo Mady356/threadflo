@@ -15,6 +15,7 @@ export function MoreSurface({
   node,
   footer,
   operationalHeader = false,
+  className = "",
 }: {
   title: string;
   context?: string;
@@ -25,9 +26,10 @@ export function MoreSurface({
   node?: string;
   footer?: ReactNode;
   operationalHeader?: boolean;
+  className?: string;
 }) {
   return (
-    <section className="more-screen" data-figma-node={node}>
+    <section className={`more-screen ${className}`.trim()} data-figma-node={node}>
       {operationalHeader ? (
         <TaskHeader title={title} context={context} back={back} onBack={onBack} action={action} />
       ) : (
@@ -126,6 +128,7 @@ export function MoreDisclosure({
 /** Inline chooser used where the approved screen expands in place. */
 export function MoreSelect({
   label,
+  fieldLabel,
   value,
   options,
   onChange,
@@ -133,6 +136,7 @@ export function MoreSelect({
   children,
 }: {
   label: string;
+  fieldLabel?: string;
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
@@ -180,6 +184,7 @@ export function MoreSelect({
         }}
       >
         <span>
+          {fieldLabel && <small>{fieldLabel}</small>}
           {options.find((option) => option.value === value)?.label || "Not set"}
         </span>
         <span aria-hidden="true">{open ? "⌃" : "⌄"}</span>

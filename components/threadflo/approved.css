@@ -858,3 +858,10 @@ body:has(.tf-approved){background:#f6f4f2}
 
 .tf-app.tf-approved .purchase-return-piece-task .production-task-dock .tf-primary { height: 48px; min-height: 48px; font: 500 13px/normal var(--tf-font); }
 .tf-app.tf-approved .purchase-return-piece-task .production-task-dock .tf-action-navigation { min-height: 44px; height: 44px; color: var(--tf-muted); font: 500 12px/1.4 var(--tf-font); }
+
+/* Shared actions on the More business and catalogue task boards. */
+.tf-app.tf-approved .more-business-details > .more-task-header > .tf-button {
+  padding: 0 12px; min-width: 92px; height: 44px; min-height: 44px; border: 0;
+  border-radius: 14px; background: var(--tf-primary-soft); font: 500 13px/18px var(--tf-font);
+}
+.tf-app :is(.more-business-details, .more-screen:has(.more-catalogue-edit)) .more-footer > .tf-button { width: 100%; height: 48px; }

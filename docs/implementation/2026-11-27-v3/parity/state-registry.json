@@ -14,8 +14,8 @@
       "PASS": 2
     },
     "More": {
-      "PARTIAL": 185,
-      "PASS": 14,
+      "PARTIAL": 170,
+      "PASS": 29,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -12746,26 +12746,11 @@
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38559",
       "state": "07 · S26 · Settings · overview",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38559.png",
       "referenceSha256": "d1be7485b4710b0182037256454791e0940ea05e5644f67f2fb69cb77769c4ff",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38559",
       "actual": [
-        {
-          "file": "actual/2965-38559-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "authenticated",
-          "route": "/more/settings",
-          "observation": {
-            "headings": [
-              "Settings"
-            ],
-            "alerts": [],
-            "errors": [],
-            "horizontalOverflow": 0
-          },
-          "sha256": "a828606cc4db4fdab0bcd9c7b3032ddc32755068e963df29b8eb0ab413ce7e11"
-        },
         {
           "file": "actual/2965-38559-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12773,35 +12758,28 @@
           "route": "/more/settings",
           "observation": "S26 · Settings · overview",
           "sha256": "a828606cc4db4fdab0bcd9c7b3032ddc32755068e963df29b8eb0ab413ce7e11"
+        },
+        {
+          "file": "actual/2965-38559-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings",
+          "observation": "Followed the two Settings destinations as a signed-in owner.",
+          "sha256": "265576033025478b9c8a25e94298bcdc9ef7a3c56f61f74c9495b905473860d6"
         }
       ],
-      "discrepancy": "The two shared Settings link rows and their destinations were exercised in Chromium and an authenticated owner session. Typography, separator positions and the status-area offset still need final sign-off."
+      "discrepancy": "Both row identities, their links, dividers and shared heading match below the device status strip."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38567",
       "state": "07 · S27 · Business details · Example Studio",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38567.png",
       "referenceSha256": "ce1245e7214bbe749d5d5d10617841d22617a15a17ca4fd987bc6ca609ba22be",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38567",
       "actual": [
-        {
-          "file": "actual/2965-38567-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "authenticated",
-          "route": "/more/settings/business",
-          "observation": {
-            "headings": [
-              "Business details"
-            ],
-            "alerts": [],
-            "errors": [],
-            "horizontalOverflow": 0
-          },
-          "sha256": "81809ed7ab7256e8b17f657974ef79e7579f93b26ecaa0f038c411e152f0b825"
-        },
         {
           "file": "actual/2965-38567-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12809,16 +12787,24 @@
           "route": "/more/settings/business",
           "observation": "S27 · Business details · Example Studio",
           "sha256": "e8efa8d4814ea43e8a1e3b47e369276827e1872b0daf6eca8609351a98fa89a5"
+        },
+        {
+          "file": "actual/2965-38567-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Read Example Studio and its saved Main Godown default.",
+          "sha256": "be0bbcb14872779b6e1b621da313e28c73d7796e5ee812f30b228bd280fb7f61"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The right-aligned facts, colours, Edit action and legal disclosure match the native screen below device chrome."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38577",
       "state": "07 · S27C · Business details · Edit in place",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38577.png",
       "referenceSha256": "2821cc7051623a82aa270008ecf81cf47f7e718ce0bb45a26b000441e650924e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38577",
@@ -12830,9 +12816,17 @@
           "route": "/more/settings/business",
           "observation": "S27C · Business details · Edit in place",
           "sha256": "d333cf628b202b127213ba14b434b4903b4a5e11950fae6f4706d6a111a31ddc"
+        },
+        {
+          "file": "actual/2965-38577-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Opened the inline editor on the saved Example Studio profile.",
+          "sha256": "5b2e0e4df8ecd757327cac11361b3743e201ba6317653f5de8d3cd0d0769fe35"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Reviewed the approved and signed-in screens together. The saved values, form controls, hierarchy, spacing, disclosure and actions match below the device status strip."
     },
     {
       "module": "More",
@@ -12851,16 +12845,24 @@
           "route": "/more/settings/business",
           "observation": "S27D · Business details · Edit + choose godown",
           "sha256": "400cb08748530f26d246a72e82e4642a2cfc937f83e8aa25baae79ab3e32b6f9"
+        },
+        {
+          "file": "actual/2965-38590-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Opened the default-location chooser with Main Godown selected.",
+          "sha256": "36f4cb0334c8de3c0c5fec7127c42e8f5ac61a085fb5512615cefb28f4db619a"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The approved two godowns and their actual selection are present. An additional Not set option clears a saved default."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38606",
       "state": "07 · S27E · Business details · Edited godown (draft)",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38606.png",
       "referenceSha256": "15834b911e830f50c18adb8834cd4a8949ae691c645c42a7a75df5fae179debd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38606",
@@ -12872,16 +12874,24 @@
           "route": "/more/settings/business",
           "observation": "S27E · Business details · Edited godown (draft)",
           "sha256": "e398238c705b3ff37f9ae57c8e3392ce5bc4773da66bf9fd44f775d87283c422"
+        },
+        {
+          "file": "actual/2965-38606-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Selected North Store and verified the persisted default was still Main Godown before saving.",
+          "sha256": "45c19d24304a49f28c5bdaa90b2a2b82e67b987c1ff490115574636041ea0e18"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Reviewed the approved and signed-in screens together. The saved values, form controls, hierarchy, spacing, disclosure and actions match below the device status strip."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38619",
       "state": "07 · S27M · Business details · saved North Store collapsed",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38619.png",
       "referenceSha256": "f821d36057da05574797b4f078f4e69bf49f8c7d81dd2f0ebb434f6983965d77",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38619",
@@ -12893,9 +12903,17 @@
           "route": "/more/settings/business",
           "observation": "S27M · Business details · saved North Store collapsed",
           "sha256": "e710e63f7dc5c0249c04e1dd3df158c3699fa2be767405c073bb145dc1e2ef80"
+        },
+        {
+          "file": "actual/2965-38619-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Reopened the saved North Store profile after the successful operation lost its HTTP acknowledgement. The revision advanced once.",
+          "sha256": "c04d055687a14a11b67a8f6a6c6249d050d79d875674a81fe7c5d67eb7d74e58"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Reviewed the approved and signed-in screens together. The saved values, form controls, hierarchy, spacing, disclosure and actions match below the device status strip."
     },
     {
       "module": "More",
@@ -12914,16 +12932,24 @@
           "route": "/more/settings/business",
           "observation": "S27F · Business details · North Store options",
           "sha256": "cb7049523981a9c9a8bac7d542c9040966ca7d7ba22fb06aabd6c5fafea3917e"
+        },
+        {
+          "file": "actual/2965-38629-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Reopened the location chooser with the saved North Store selected.",
+          "sha256": "fb14d40bc45fa6f6e01052b5cfcc907e07c25b24652ff0e900a4119931e46375"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The chooser correctly selects North Store and retains the additional Not set option for clearing the default."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38645",
       "state": "07 · S27B · Business details · Legal & tax expanded",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38645.png",
       "referenceSha256": "dc8eccf47b6d47934a5f71c9a298e9967527e206db57aa76a9aa39e377eff4ee",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38645",
@@ -12935,16 +12961,24 @@
           "route": "/more/settings/business",
           "observation": "S27B · Business details · Legal & tax expanded",
           "sha256": "c9b6dabf99d22a972a28ca7b9e8e8056b66d71b1cace70a570f34f95a2dbabfd"
+        },
+        {
+          "file": "actual/2965-38645-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Opened the original profile’s Legal & tax details and reviewed unset legal, GST, state and address facts.",
+          "sha256": "24682e90a43b4fa4073d330cafe0041e6986ccbc80a6b31fa19de3294bcbab23"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The four legal facts, empty values and expanded disclosure match the reviewed native screen."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38660",
       "state": "07 · S27G · Business details · inline Edit + legal expanded",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38660.png",
       "referenceSha256": "111b48e56f2e8415df45817fd5a8de9ca1020c97535ae90edf28b78ecadecaf9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38660",
@@ -12956,9 +12990,17 @@
           "route": "/more/settings/business",
           "observation": "S27G · Business details · inline Edit + legal expanded",
           "sha256": "0d2eba39a800f629f9413639d1067a4072a5d04997ee0dafc94eade28d5be9ef"
+        },
+        {
+          "file": "actual/2965-38660-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Edited the original profile with its legal fields expanded.",
+          "sha256": "9b8b249cebdd0e7c6986d9a26aab39f8e0925ec5563879606fdf5b8092f5b8c4"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Reviewed the approved and signed-in screens together. The saved values, form controls, hierarchy, spacing, disclosure and actions match below the device status strip."
     },
     {
       "module": "More",
@@ -12977,9 +13019,17 @@
           "route": "/more/settings/business",
           "observation": "S27H · Business details · inline Edit + GST choice",
           "sha256": "86fcf89214f01dbbe586a34b7aa6e0e376344b8c81f3478414c57afd9a79d1c6"
+        },
+        {
+          "file": "actual/2965-38677-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Opened the GST choices with Not set selected.",
+          "sha256": "da5a9aaf17d4917a549710866ce1634e7ebc4a8277022e3eaf1355f4d02d8b4b"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "All three choices and the active indicator match. The application viewport exposes more of the following field above the footer."
     },
     {
       "module": "More",
@@ -12998,16 +13048,24 @@
           "route": "/more/settings/business",
           "observation": "S27I · Business details · inline Edit + registered GST",
           "sha256": "d3d0d91de97bbf697771386b3b4b81d658d96526a1d5d935d2d8ea1f3d76c95d"
+        },
+        {
+          "file": "actual/2965-38698-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Entered the sample GSTIN on the Registered draft.",
+          "sha256": "6e5bb5b5e289773842743419d07f6914df27cf6d77ebcc22374e1d54bd021a13"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The GSTIN, Registered selection and fields match. The browser shows the entire empty billing-address field above its fixed footer."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38716",
       "state": "07 · S27J · Business details · inline Edit + unregistered GST",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38716.png",
       "referenceSha256": "bed300080a5b96d87f757c3579c8d9be73738ae95afeef6e3e70b8ba5f149a4e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38716",
@@ -13019,16 +13077,24 @@
           "route": "/more/settings/business",
           "observation": "S27J · Business details · inline Edit + unregistered GST",
           "sha256": "ebafac5db42a52eca158ff0cc5293ca69e92cb19f7c82d57878746376367baa1"
+        },
+        {
+          "file": "actual/2965-38716-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Changed the draft to Unregistered and cancelled; the original profile remained Not set.",
+          "sha256": "3c9df68cc7e460cca15d4a6b5d90e4b4af0a986e044e90b0a97df2dddc985f72"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Reviewed the approved and signed-in screens together. The saved values, form controls, hierarchy, spacing, disclosure and actions match below the device status strip."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38733",
       "state": "07 · S27K · Business details · saved registered GST",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38733.png",
       "referenceSha256": "e3e6377a313742357bbda98388010da082ede25a4ee618c1819051b3dbe1b68f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38733",
@@ -13040,9 +13106,17 @@
           "route": "/more/settings/business",
           "observation": "S27K · Business details · saved registered GST",
           "sha256": "d285282f86c80013ed2119ad99d96551d56072123f5f18d8f9401ab853f7aefe"
+        },
+        {
+          "file": "actual/2965-38733-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Reopened the saved Registered profile. Its GSTIN and separate Not verified status are visible.",
+          "sha256": "fa243af25055f204971738208a92acb8e32bc985341b3119bf625cab01f71575"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The separate GSTIN verification row, saved GSTIN, values, separators and expanded legal layout match."
     },
     {
       "module": "More",
@@ -13061,16 +13135,24 @@
           "route": "/more/settings/business",
           "observation": "S27L · Business details · North Store + legal expanded",
           "sha256": "703d1deb1d410b9b973379cf0eab3703c05320554c5b0761849eaabd65cfab18"
+        },
+        {
+          "file": "actual/2965-38750-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Opened Legal & tax details with the persisted North Store default.",
+          "sha256": "84bdf68425289d3591a5d41b577846654d609a556c0f20d8ffafc4c525c80ff3"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The original North Store default and legal facts match. The expanded stack uses 12 px intervals; this board uses a wider gap above the disclosure."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38765",
       "state": "07 · S27N · Business details · saved Unregistered",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38765.png",
       "referenceSha256": "442d6e97e3af5bafa7ca7fd0efce5c6518d66e495a611d894fd122669b69a33c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38765",
@@ -13082,16 +13164,24 @@
           "route": "/more/settings/business",
           "observation": "S27N · Business details · saved Unregistered",
           "sha256": "c486e3671d8ffe36e6c46a3fdba8876983f490ce39fe8eb400d6b54f7e3bf214"
+        },
+        {
+          "file": "actual/2965-38765-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Reopened the saved Unregistered profile and verified its persisted GSTIN was empty.",
+          "sha256": "46b2567365bbe0ad828505abc0c7cfe61369b032cd29e899b5ac16f65c9ddb8f"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The saved tax status, omitted GSTIN field and original empty legal and address values match."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38780",
       "state": "07 · S27O · Business details · North Store + legal inline Edit",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38780.png",
       "referenceSha256": "cc452f27e1fb8b1ffffc3c06b7acd9811c40bcce65696d2bad627ba9bd2e56a9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38780",
@@ -13103,16 +13193,24 @@
           "route": "/more/settings/business",
           "observation": "S27O · Business details · North Store + legal inline Edit",
           "sha256": "aebc1c14438b4c6fcf9894da0bf3f5fed8b0a71ee8b84263c83f0d096d1922cd"
+        },
+        {
+          "file": "actual/2965-38780-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Edited legal details with the previously saved North Store default.",
+          "sha256": "a6fed7d933068be4df3d4c3b20fd47454825dcb2bde353cbc8af4b3f3b62bb1b"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Reviewed the approved and signed-in screens together. The saved values, form controls, hierarchy, spacing, disclosure and actions match below the device status strip."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38797",
       "state": "07 · S27P · Business details · Registered collapsed",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38797.png",
       "referenceSha256": "2bfb1b0dd66a53cc61b4edafbae3c00516b32798e40a4ff290f197b08d1fad15",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38797",
@@ -13124,16 +13222,24 @@
           "route": "/more/settings/business",
           "observation": "S27P · Business details · Registered collapsed",
           "sha256": "bcd957d8e6b50b928b95eb63a5e0bc950e815f5a6b6cdd498fbc9d30136b9a85"
+        },
+        {
+          "file": "actual/2965-38797-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Reopened the saved Registered profile with the legal summary collapsed.",
+          "sha256": "a59ea2992d71f6c281e71a94e9830c8549f0e7393cf4089f8b9a461cdd5b5031"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The collapsed summary includes Registered and GSTIN not verified, matching the native read state."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38807",
       "state": "07 · S27Q · Business details · Unregistered collapsed",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38807.png",
       "referenceSha256": "99d5d939bf89e03e3df9f9f6026720adc5a241e58e009d89f4f312aabd0228ac",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38807",
@@ -13145,9 +13251,17 @@
           "route": "/more/settings/business",
           "observation": "S27Q · Business details · Unregistered collapsed",
           "sha256": "11f3d17878a4cebb83951904ee40f047133bbe669a8f3c44e557b679a7610cda"
+        },
+        {
+          "file": "actual/2965-38807-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Reopened the saved Unregistered profile with the legal summary collapsed.",
+          "sha256": "5d40a14a6595de9bf1d249093ce0d2fd5a91bfd99f7793c22ccfa302fa404347"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The collapsed disclosure, saved Unregistered status and store facts match the native read state."
     },
     {
       "module": "More",
@@ -13166,9 +13280,17 @@
           "route": "/more/settings/business",
           "observation": "S27R · Business details · Registered GST choices",
           "sha256": "75f843cc3b3124a4603a9a5eb463e064828c8419c5da3bb4ea416cdc9f484439"
+        },
+        {
+          "file": "actual/2965-38817-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Opened all three GST choices while editing the saved Registered profile.",
+          "sha256": "3419346929c5789a92ff63f7bb0a8c999737af2012b1ccafd47fdedf359547dc"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The stored Registered choice and all alternatives are correct. More of the following GSTIN field is visible in the browser viewport."
     },
     {
       "module": "More",
@@ -13187,16 +13309,24 @@
           "route": "/more/settings/business",
           "observation": "S27S · Business details · Unregistered GST choices",
           "sha256": "42385a3b204a84af1d7fca521fb0fafcc5ccac79c9759a9e9a0f10d0d92f0f89"
+        },
+        {
+          "file": "actual/2965-38839-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Opened all three GST choices while editing the saved Unregistered profile.",
+          "sha256": "dd9651443ba1705aa4f89c9ea03ba168f4b2d92763923f664295f1fb1c977766"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The stored Unregistered choice and all alternatives are correct. More of the following State field is visible in the browser viewport."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38860",
       "state": "07 · S27T · Business details · edit Registered collapsed",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38860.png",
       "referenceSha256": "38c59f252c3f7601f126105e408c8c72a80af077739a38a4b74796a823dc6226",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38860",
@@ -13208,16 +13338,24 @@
           "route": "/more/settings/business",
           "observation": "S27T · Business details · edit Registered collapsed",
           "sha256": "b0bcc949e23830963a5a359cc9bec02a02550941d16f400b5b2096c9a05ac1a1"
+        },
+        {
+          "file": "actual/2965-38860-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Collapsed legal details while editing the saved Registered profile.",
+          "sha256": "3a2bc0be19337bc900ecdd311bdda192816212bf2f2156e7575de600b2d0ed57"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Reviewed the approved and signed-in screens together. The saved values, form controls, hierarchy, spacing, disclosure and actions match below the device status strip."
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38873",
       "state": "07 · S27U · Business details · edit Unregistered collapsed",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38873.png",
       "referenceSha256": "f984626f4b25f5f040a9b7e407930e1f5d7686d8bebab5f86a5035564a6c9793",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38873",
@@ -13229,9 +13367,17 @@
           "route": "/more/settings/business",
           "observation": "S27U · Business details · edit Unregistered collapsed",
           "sha256": "5ddbeca0b8e11f2db3fd56051b66caf37314f56b493127801dee00c27384745c"
+        },
+        {
+          "file": "actual/2965-38873-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs",
+          "route": "/more/settings/business",
+          "observation": "Collapsed legal details while editing the saved Unregistered profile.",
+          "sha256": "4c717d104fad88e05d8239a6caae7ad166a066b93e69ca1f6d758cf4e273fc4c"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Reviewed the approved and signed-in screens together. The saved values, form controls, hierarchy, spacing, disclosure and actions match below the device status strip."
     },
     {
       "module": "More",
@@ -13244,30 +13390,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38886",
       "actual": [
         {
-          "file": "actual/2965-38886-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "authenticated",
-          "route": "/more/naming-logic",
-          "observation": {
-            "headings": [
-              "Codes & names"
-            ],
-            "alerts": [],
-            "errors": [],
-            "horizontalOverflow": 0
-          },
-          "sha256": "af881e4bbeaca123d4eec29bc44cc6f0bf35cb1804a2907f1e71ceff5e8853e6"
-        },
-        {
           "file": "actual/2965-38886-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/naming-logic",
           "observation": "S28 · Codes & names · overview",
           "sha256": "fd26e660e98a49030657f2aba7b74e42eeef9f32759317f453a0444bf593893d"
+        },
+        {
+          "file": "actual/2965-38886-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Opened the two real v1 naming groups and Find by code.",
+          "sha256": "fd26e660e98a49030657f2aba7b74e42eeef9f32759317f453a0444bf593893d"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The application uses different example input codes and disclosure spacing."
     },
     {
       "module": "More",
@@ -13286,9 +13425,17 @@
           "route": "/more/naming-logic",
           "observation": "S28B · Codes & names · Finished goods expanded",
           "sha256": "3015ace0279d0b6c0f5a4088f83d7fe034914c655417c592bf09c081952bf881"
+        },
+        {
+          "file": "actual/2965-38896-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Expanded the saved design/colour/size rule.",
+          "sha256": "3015ace0279d0b6c0f5a4088f83d7fe034914c655417c592bf09c081952bf881"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Sample values and the alignment of the rule facts differ."
     },
     {
       "module": "More",
@@ -13307,9 +13454,17 @@
           "route": "/more/naming-logic",
           "observation": "S28C · Codes & names · Purchased materials expanded",
           "sha256": "6baed071ba9462c6ad3d07e3f5a27171739582a88206cfe3e127b6d27e87e0a0"
+        },
+        {
+          "file": "actual/2965-38912-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Expanded the saved single-block materials rule.",
+          "sha256": "6baed071ba9462c6ad3d07e3f5a27171739582a88206cfe3e127b6d27e87e0a0"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The material example omits the approved hyphen and the fact layout differs."
     },
     {
       "module": "More",
@@ -13328,9 +13483,17 @@
           "route": "/more/naming-logic",
           "observation": "S28D · Codes & names · Finished goods editing inline",
           "sha256": "e2e43aaee29cf5a4726ae923d13276c266b28fae2250ae7266c5dfba34197f4b"
+        },
+        {
+          "file": "actual/2965-38928-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Opened the original finished-goods rule with unchanged review disabled.",
+          "sha256": "e2e43aaee29cf5a4726ae923d13276c266b28fae2250ae7266c5dfba34197f4b"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The field labels sit above their controls and the sample version text differs."
     },
     {
       "module": "More",
@@ -13349,9 +13512,17 @@
           "route": "/more/naming-logic",
           "observation": "S28E · Codes & names · Choose separator inline",
           "sha256": "daa9ef0a1c4c3ce3f84feb51412320b4b3e40a26d5c116a2026a4228bd31da1a"
+        },
+        {
+          "file": "actual/2965-38948-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Opened the two primary separator choices from the hyphen rule.",
+          "sha256": "daa9ef0a1c4c3ce3f84feb51412320b4b3e40a26d5c116a2026a4228bd31da1a"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The controls use trailing checkmarks and different spacing."
     },
     {
       "module": "More",
@@ -13370,9 +13541,17 @@
           "route": "/more/naming-logic",
           "observation": "S28F · Codes & names · Review version 2 inline",
           "sha256": "4769e107eacd495b2380fad7ccdeea01959927ad822bd18fc72d1ec43d45bbdf"
+        },
+        {
+          "file": "actual/2965-38971-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Reviewed the proposed slash-based version before saving.",
+          "sha256": "4769e107eacd495b2380fad7ccdeea01959927ad822bd18fc72d1ec43d45bbdf"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The current-code example is illustrative and the summary facts are stacked."
     },
     {
       "module": "More",
@@ -13391,9 +13570,17 @@
           "route": "/more/naming-logic",
           "observation": "S28G · Codes & names · Version 2 saved",
           "sha256": "efd980d9c219a607f4a0dbc8fe48507aabeb8c75754c8a70a15ce7ec66efdd0d"
+        },
+        {
+          "file": "actual/2965-38990-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Reopened persisted version 2 after retrying a lost successful response.",
+          "sha256": "b3be23cce4964f9282bf2eeb49b1a146d85306938bdf43af7b98640b28b4c985"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The persisted policy is correct. Both groups show the global revision despite the materials rule remaining unchanged."
     },
     {
       "module": "More",
@@ -13412,9 +13599,17 @@
           "route": "/more/naming-logic",
           "observation": "S28H · Codes & names · Find by code expanded",
           "sha256": "9c1f345b1ccaf70e90a91ecdaea56c883bae27ee88d0bc44557ff83e336db298"
+        },
+        {
+          "file": "actual/2965-39007-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Opened the exact current-code and alias lookup.",
+          "sha256": "c2b638ed68187ddc579d34224886f81bf3bd57cbfa7ca24de6de9a357df8e9d2"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The search instruction and input presentation differ."
     },
     {
       "module": "More",
@@ -13433,9 +13628,17 @@
           "route": "/more/naming-logic",
           "observation": "S28I · Codes & names · Alias matches CK18",
           "sha256": "8052118310922ed97b9fc155ac75874282044ff0252940e55e47e874ececa07f"
+        },
+        {
+          "file": "actual/2965-39020-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Searched CK18 and verified two retained variant aliases and one actual current design code.",
+          "sha256": "76add425a99747f2229a1a2af935c6405d4a8449ee8ff5d1afe30a3b92e36c37"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The app correctly presents three eligible results, including the unambiguous current design as a separate candidate alongside two aliases. The result rows and ordering also differ."
     },
     {
       "module": "More",
@@ -13454,9 +13657,17 @@
           "route": "/more/naming-logic",
           "observation": "S28J · Codes & names · Purchased materials editing inline",
           "sha256": "5b25aad69aede7f78c7a6bcbe46988b1f3a41d67156a368d93ef44f140001cf8"
+        },
+        {
+          "file": "actual/2965-39035-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Opened the purchased-materials rule editor on its sole design block.",
+          "sha256": "5b25aad69aede7f78c7a6bcbe46988b1f3a41d67156a368d93ef44f140001cf8"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The editable material code and controls use different spacing and example content."
     },
     {
       "module": "More",
@@ -13475,9 +13686,17 @@
           "route": "/more/naming-logic",
           "observation": "S28K · Codes & names · Finished goods slash draft",
           "sha256": "fe9667cf027f4daa3fe0430a544f52b37c13114574bc73490c8dde877fe62ab4"
+        },
+        {
+          "file": "actual/2965-39053-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Selected the slash separator and verified the review control became enabled.",
+          "sha256": "fe9667cf027f4daa3fe0430a544f52b37c13114574bc73490c8dde877fe62ab4"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The slash setting persists in the draft. Labels, preview and editor spacing differ."
     },
     {
       "module": "More",
@@ -13496,9 +13715,17 @@
           "route": "/more/naming-logic",
           "observation": "S28L · Codes & names · Version 2 collapsed",
           "sha256": "130b1a728943df241b1a54cccda83ec31dc90a7c58357c46ed9fbb5942ee09ab"
+        },
+        {
+          "file": "actual/2965-39073-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Collapsed version 2 after rereading the saved rule.",
+          "sha256": "130b1a728943df241b1a54cccda83ec31dc90a7c58357c46ed9fbb5942ee09ab"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The global rule version also appears on the unchanged materials group."
     },
     {
       "module": "More",
@@ -13517,9 +13744,17 @@
           "route": "/more/naming-logic",
           "observation": "S28M · Codes & names · Editing active version 2",
           "sha256": "77f74e42ba8ce150ca4b50422828ba49923ab06bfbfa43bb6d5ee375af2849d4"
+        },
+        {
+          "file": "actual/2965-39083-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Opened the saved slash rule for editing.",
+          "sha256": "77f74e42ba8ce150ca4b50422828ba49923ab06bfbfa43bb6d5ee375af2849d4"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "The editor uses the current preview example again and its field layout differs."
     },
     {
       "module": "More",
@@ -13538,9 +13773,17 @@
           "route": "/more/naming-logic",
           "observation": "S28N · Codes & names · Slash selected separator options",
           "sha256": "390ad9370913e2091e811bb4d66326fa24d60b4ecba8c084f6ad606e0a88edf3"
+        },
+        {
+          "file": "actual/2965-39103-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-business-settings.cjs codes",
+          "route": "/more/naming-logic",
+          "observation": "Opened the separator choices with the draft slash selected.",
+          "sha256": "99572782b324615faa3c8155c3d42c8f960eb35c5d8c7492cfc6c91befcbc80a"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Slash is the current choice. Selection styling and the stack of form fields differ."
     },
     {
       "module": "Bridge",

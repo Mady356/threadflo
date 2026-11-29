@@ -1620,5 +1620,35 @@
     "scope": "Local Supabase, Chromium, isolated PostgreSQL/PGlite",
     "result": "PASS",
     "detail": "21 authenticated Item Master states, including the two edit screens. Verified stale/replayed requests, duplicate variant rollback, price eligibility, immutable barcodes, stock, movements, original photo profiles and purchase receipt. test:workflow-corrections, test:more, test:ops-security, test:smart-capture and product-photo-finalization-tests.ts passed sequentially."
+  },
+  {
+    "suite": "Authenticated Settings and Business details",
+    "scope": "Local Supabase with Chromium, 22 states",
+    "result": "PASS",
+    "detail": "Read and edited an actual Example Studio profile. Verified cancel, Main Godown/North Store selection, recovery after lost acknowledgement, durable revision, separate unverified GSTIN, Registered and Unregistered persistence. test:more, test:design-fidelity and test:ops-security passed."
+  },
+  {
+    "suite": "Authenticated More code rules and exact alias lookup",
+    "scope": "Local Supabase and Chromium, 14 states",
+    "result": "PASS",
+    "detail": "Saved finished-goods v2, replayed a successful but unacknowledged operation, compared the saved material rule and the two original variant records including barcodes, and tested the genuine three-candidate CK18 lookup."
+  },
+  {
+    "suite": "test:integration:migrations",
+    "result": "PASS",
+    "scope": "Isolated PostgreSQL 17",
+    "detail": "199 migrations in numeric order on PG17, all 277 witness tables preserved, indexes valid."
+  },
+  {
+    "suite": "test:integration:operational",
+    "result": "PASS",
+    "scope": "Isolated PostgreSQL 17",
+    "detail": "Real SQL Purchase, Production and Sales lifecycle scenarios, concurrency, repeat requests and business/branch boundaries."
+  },
+  {
+    "suite": "test:security:stock-db",
+    "result": "PASS",
+    "scope": "Isolated PostgreSQL 17",
+    "detail": "Isolated PostgreSQL 17 verified stock authorization, scoped service access and legitimate workflows. The existing security baseline was retained."
   }
 ]

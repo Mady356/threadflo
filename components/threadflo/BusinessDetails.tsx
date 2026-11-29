@@ -88,6 +88,11 @@ function ScopedBusinessDetails({
   }
   async function save() {
     if (lock.current || !draft || !profile || (!editable && !pending)) return;
+    if (!pending && !changed) {
+      setEditing(false);
+      setError("");
+      return;
+    }
     const issue = businessProfileIssue(draft, profile.gstin);
     if (issue && !pending) {
       setError(issue);
@@ -160,17 +165,18 @@ function ScopedBusinessDetails({
         !["external_party", "transit"].includes(row.location_type || ""),
     ),
     changed = JSON.stringify(profile) !== JSON.stringify(draft);
-  const fact = (label: string, value: string) => (
+  const fact = (label: string, value: string, empty = "Not set") => (
     <div className="more-fact">
       <span>{label}</span>
-      <strong>{value || "Not set"}</strong>
+      <strong>{value || empty}</strong>
     </div>
   );
   return (
     <MoreSurface
       title="Business details"
       back="/more/settings"
-      node="2701:7989"
+      node="2965:38567"
+      className={`more-business-details${legal || (current && current.gstStatus !== "Not set") ? " has-tax-details" : ""}`}
       action={
         profile && editing ? (
           <Button
@@ -199,7 +205,7 @@ function ScopedBusinessDetails({
         editing && current ? (
           <Button
             variant="primary"
-            disabled={busy || (!pending && !changed)}
+            disabled={busy}
             onClick={() => void save()}
           >
             {busy
@@ -248,7 +254,7 @@ function ScopedBusinessDetails({
                   }
                 />
               </label>
-              <label>
+              <div className="more-business-godown">
                 <span>Default godown</span>
                 <MoreSelect
                   label="Default godown"
@@ -263,9 +269,9 @@ function ScopedBusinessDetails({
                   ]}
                   onChange={(value) => patch({ defaultGodown: value })}
                 />
-              </label>
+              </div>
               <p className="more-caption">
-                Prefills future entries. Existing records stay unchanged.
+                Used as a starting location on new records. Existing stock and transactions stay unchanged.
               </p>
             </fieldset>
           ) : (
@@ -303,9 +309,9 @@ function ScopedBusinessDetails({
                     }
                   />
                 </label>
-                <label>
-                  <span>GST registration</span>
+                <div className="more-business-gst">
                   <MoreSelect
+                    fieldLabel="GST registration"
                     label="GST status"
                     value={current.gstStatus}
                     disabled={busy || Boolean(pending)}
@@ -316,18 +322,18 @@ function ScopedBusinessDetails({
                       patch({ gstStatus: value as ContactGstStatus, gstin: "" })
                     }
                   />
-                </label>
+                </div>
                 {current.gstStatus === "Registered" ? (
                   <label>
-                    <span>GSTIN</span>
-                    <input
+                    <span>GSTIN *</span>
+                    <input aria-label="GSTIN"
                       maxLength={15}
                       value={current.gstin}
                       onChange={(event) =>
                         patch({ gstin: event.target.value.toUpperCase() })
                       }
                     />
-                    <small>Entered GSTIN is not verified.</small>
+
                   </label>
                 ) : null}
                 <label>
@@ -337,7 +343,7 @@ function ScopedBusinessDetails({
                     value={current.state}
                     onChange={(event) => patch({ state: event.target.value })}
                   >
-                    <option value="">Not set</option>
+                    <option value="" aria-label="Not set"></option>
                     {Object.entries(gstStates).map(([code, name]) => (
                       <option key={code} value={code}>
                         {name}
@@ -356,18 +362,16 @@ function ScopedBusinessDetails({
               </fieldset>
             ) : (
               <>
-                {fact("Legal business name", current.legalName)}
+                {fact("Legal business name", current.legalName, "Not added")}
                 {fact("GST registration", current.gstStatus)}
                 {current.gstStatus === "Registered" ? (
                   <>
                     {fact("GSTIN", current.gstin)}
-                    <p className="more-caption">
-                      GSTIN verification: Not verified
-                    </p>
+                    {fact("GSTIN verification", "Not verified")}
                   </>
                 ) : null}
-                {fact("State", gstStates[current.state] || "")}
-                {fact("Billing address", current.address)}
+                {fact("State", gstStates[current.state] || "", "Not added")}
+                {fact("Billing address", current.address, "Not added")}
               </>
             )}
           </MoreDisclosure>

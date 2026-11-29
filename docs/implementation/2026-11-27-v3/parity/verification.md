@@ -398,3 +398,13 @@ The selected-unit migration was tested only on the isolated local stack. It keep
 ### Item Master design and variant edits
 
 The 21-state signed-in directory run opened both editors. It verified lost-acknowledgement recovery on the design, kept the issued codes, stock movements, original receipt and private photo profile intact, and saved an eligible price with its variant details in one transaction. Attempts to reprice the four stocked pieces or create a duplicate colour/size did not change their records. The design editor matches the reference below the OS status strip. The variant editor retains the stock-dependent pricing explanation and a read-only item code.
+
+### Business details and default godowns
+
+The 22-state owner run reopened the persisted profiles after save. It covered both godowns, all three GST choices, cancel, and retry after losing a committed save response. A retry did not add a second revision. The published captures were compared with each native board. The picker retains its clear-default option, and the registry identifies the boards with different lower-field visibility or vertical spacing.
+
+### Codes and names
+
+Fourteen states now have authenticated screenshots and individual comparisons. An owner saved version 2 of the finished-goods format. The original product identities and barcodes were preserved, and a repeated acknowledgement kept the rule at version 2. The example lookup returned two retained variant aliases plus one real current design code.
+
+The updated 199-migration chain preserved all 277 populated witness tables on PostgreSQL 17. The operational integration suite and the native stock-authorization regression also passed sequentially in disposable clusters.

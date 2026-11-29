@@ -498,9 +498,6 @@
   font-size: 18px;
   color: var(--tf-muted);
 }
-.more-screen[data-figma-node="2701:7989"] > .more-body {
-  padding-top: 24px;
-}
 .more-screen[data-figma-node="2713:8717"] > .more-body {
   gap: 12px;
 }
@@ -1433,5 +1430,87 @@
 .tf-app .more-catalogue-edit small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
 .more-edit-stock-note { display: grid; gap: 4px; font: 400 13px/20px var(--tf-font); }
 .tf-app .more-screen:has(.more-catalogue-edit) .more-footer { padding: 12px 20px; border: 0; }
-.tf-app .more-screen:has(.more-catalogue-edit) .more-footer button { width: 100%; height: 48px; }
 .tf-app.tf-approved .more-catalogue-edit select { appearance: none; }
+
+/* More Settings, business profile and inline editors, 2965:38559 onward. */
+.tf-app.tf-approved .more-business-details > .more-task-header { padding-right: 20px; }
+.tf-app.tf-approved .more-business-details > .more-body { padding: 24px 20px; gap: 14px; }
+.tf-app.tf-approved .more-business-details:has(.more-form) > .more-body { padding: 18px 20px 96px; gap: 16px; }
+.tf-app.tf-approved .more-business-details .more-fact {
+  position: relative; display: flex; flex-direction: row; justify-content: space-between; align-items: center;
+  gap: 8px; min-height: 45px; padding: 8px 0 9px; border: 0;
+}
+.tf-app .more-business-details :is(.more-fact,.more-disclosure-toggle)::after {
+  content: ""; position: absolute; bottom: 4px; left: 0; right: 0; height: 1px; background: var(--tf-border);
+}
+.tf-app.tf-approved .more-business-details .more-fact > * { color: var(--tf-ink); font: 400 13px/20px var(--tf-font); }
+.more-business-details .more-fact strong { text-align: right; }
+.tf-app.tf-approved .more-business-details .more-disclosure { border: 0; }
+.tf-app.tf-approved .more-business-details .more-disclosure-toggle {
+  position: relative; padding: 8px 1px 9px 0; min-height: 61px; border: 0;
+}
+.tf-app .more-business-details .more-disclosure-toggle strong { font: 500 14px/19px var(--tf-font); }
+.tf-app .more-business-details :is(.more-disclosure-toggle small,.more-caption,.more-business-godown > span) {
+  color: var(--tf-muted); font: 400 12px/17px var(--tf-font);
+}
+.tf-app .more-business-details .more-disclosure-content { padding: 12px 0 0; gap: 12px; }
+.tf-app .more-business-details .more-form { gap: 16px; }
+.tf-app .more-business-details .more-disclosure-content:has(.more-form) { padding-top: 16px; }
+.tf-app.tf-approved .more-business-details .more-form label,
+.tf-app.tf-approved .more-business-details .more-business-gst [role="combobox"] {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: center; text-align: start;
+  min-height: 59px; padding: 8px 12px; gap: 4px; border-radius: 12px; border: 1px solid var(--tf-border);
+}
+.tf-app .more-business-details .more-form label > span, .tf-app .more-business-details .more-business-gst small {
+  color: var(--tf-muted); font: 400 12px/17px var(--tf-font);
+}
+.tf-app.tf-approved .more-business-details .more-form :is(input,select,textarea) {
+  border: 0; background: transparent; padding: 0; height: 20px; min-height: 20px; appearance: none;
+  font: 400 14px/20px var(--tf-font); color: var(--tf-ink);
+}
+.tf-app .more-business-details .more-form textarea { resize: vertical; }
+.tf-app .more-business-details .more-business-gst [role="combobox"] > span:first-child { display: grid; gap: 4px; font: 400 14px/20px var(--tf-font); }
+.more-business-gst [role="combobox"] > span[aria-hidden="true"] { display: none; }
+.more-business-godown { display: grid; gap: 4px; }
+.tf-app.tf-approved .more-business-godown .more-inline-select > button {
+  min-height: 57px; border: 0; border-bottom: 1px solid var(--tf-border); border-radius: 0; padding: 0 5px 0 1px;
+  font: 600 16px/22px var(--tf-font);
+}
+.tf-app.tf-approved .more-business-details [role="listbox"] { border: 0; margin: 0; }
+.tf-app.tf-approved .more-business-details [role="option"] {
+  justify-content: flex-start; gap: 8px; min-height: 61px; padding: 8px 0; border-bottom: 1px solid var(--tf-border);
+  font: 500 14px/20px var(--tf-font);
+}
+.more-business-details [role="option"] > span[aria-hidden="true"] { display: none; }
+.more-business-details [role="option"]::before {
+  box-sizing: border-box; content: ""; flex: none; width: 22px; height: 22px;
+  border-radius: 50%; border: 1px solid var(--tf-primary); background: var(--tf-card);
+}
+.more-business-details [role="option"][aria-selected="true"]::before { background: var(--tf-primary); }
+.tf-app .more-business-details .more-footer { padding: 12px 20px; border: 0; }
+.tf-app.tf-approved .more-business-details.has-tax-details:not(:has(.more-form)) > .more-body { gap: 12px; }
+.tf-app .more-business-details .more-disclosure-toggle > span[aria-hidden="true"] {
+  width: 16px; height: 16px; font-size: 0; background: center / contain no-repeat url("/approved/icons/compact-nav-down.svg");
+}
+.tf-app .more-business-details .more-disclosure-toggle[aria-expanded="true"] > span[aria-hidden="true"] {
+  background-image: url("/approved/icons/compact-nav-up.svg");
+}
+.more-business-godown [role="combobox"] > span[aria-hidden="true"] {
+  width: 20px; height: 20px; font-size: 0; background: center / contain no-repeat url("/approved/icons/location-selector.svg");
+}
+.tf-app.tf-approved .more-business-details .more-form textarea {
+  resize: none; field-sizing: content; height: auto; min-height: 20px;
+}
+.tf-app.tf-approved .more-business-gst .more-inline-select [role="listbox"] { margin-top: 16px; }
+.tf-app .more-business-details .more-inline-select [role="option"] {
+  position: relative; border-bottom: 0;
+}
+.tf-app .more-business-details .more-inline-select [role="option"]::after {
+  content: ""; position: absolute; bottom: 4px; left: 0; right: 0; height: 1px; background: var(--tf-border);
+}
+.tf-app.tf-approved .more-screen[data-figma-node="2965:38559"] .tf-directory-row {
+  position: relative; border: 0; padding: 8px 0 9px;
+}
+.tf-app .more-screen[data-figma-node="2965:38559"] .tf-directory-row::after {
+  content: ""; position: absolute; bottom: 4px; left: 0; right: 0; height: 1px; background: var(--tf-border);
+}
