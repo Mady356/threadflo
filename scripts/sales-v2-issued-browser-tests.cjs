@@ -15,7 +15,7 @@ const { issuedOrder } = require("./fixtures/sales-issued-order.cjs");
 const expect = baseExpect.configure({ timeout: 30000 }),
   base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
   out =
-    "/private/tmp/threadflo-sales-v2-qa/" +
+    process.env.ISSUED_SCREENSHOT_DIR || "/private/tmp/threadflo-sales-v2-qa/" +
     (process.env.ISSUED_ALIASES_ONLY ? "issued-aliases" : "issued-native");
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 fs.mkdirSync(out, { recursive: true });
@@ -522,6 +522,19 @@ const nodes = {
           "One authoritative footer for linked SO invoices",
         );
       }
+      const combined = issuedOrder("combined", { originalReceipt: true });
+      record = combined.record;
+      orderPage = combined.page;
+      advancePage = combined.advancePage;
+      await page.goto(base + "/sales?" + new URLSearchParams({ visit: record.id, fromOrder: orderPage.order.id }));
+      const paper = page.locator('[data-figma-node="2957:29452"]');
+      await expect(paper.getByRole("heading", { name: "Sales invoice", exact: true })).toBeVisible();
+      for (const [label, amount] of [["Ready-made · 3 pcs", "₹2,730"], ["Custom · 2 pcs", "₹8,000"], ["Invoice total", "₹10,730"], ["Advance applied", "₹3,000"], ["UPI received", "₹7,730"], ["Outstanding", "₹0"]]) {
+        await expect(paper.locator("dl > div").filter({ has: page.getByText(label, { exact: true }) }).locator("dd")).toHaveText(amount);
+      }
+      await shot("combined-order-document");
+      await paper.getByRole("button", { name: "Share invoice", exact: true }).click();
+      await expect(page.getByRole("dialog", { name: "Share invoice" })).toBeVisible();
       orderPage = issuedOrder("combined").page;
       const partialSource = issuedOrder("first");
       orderPage = partialSource.page;

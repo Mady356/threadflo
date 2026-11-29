@@ -1704,5 +1704,95 @@
     "result": "PASS",
     "scope": "Final worker and naming changes",
     "detail": "Local permissions, profile revisions, stock movements, contacts and record queries passed."
+  },
+  {
+    "suite": "Bridge desktop family regression",
+    "result": "PASS",
+    "scope": "Seven sequential desktop fixture suites",
+    "detail": "Pairing, IPC adapter results, desktop identity review, purchase export, payments, shop import, 18 Zoho states and printer interactions. Responsive printer runs at 1024, 1280 and 1440 pixels. No physical printer or ERP provider used."
+  },
+  {
+    "suite": "Local transfers, split arrivals and lost dispatch recovery",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, production-mode Next.js",
+    "detail": "20 browser states. Four stored transfers. The lost dispatch response recovered the original record. Partial and final receipts retained barcode, cost and custody. Recording a discrepancy preserved movements. The register listed exactly the three completed records and Done returned to the record categories."
+  },
+  {
+    "suite": "Local stock registers, location selection and code search",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, production-mode Next.js",
+    "detail": "15 browser states. Created and updated a godown. Both stock registers accepted manual scanner input and restored focus on Escape. Filtered empty and populated movement lists. Verified no change in stock quantities or movement counts."
+  },
+  {
+    "suite": "Purchase register and settled historical source",
+    "result": "PASS",
+    "scope": "Read-only authenticated local Supabase",
+    "detail": "Signed in interactively, selected each original purchase exclusively, searched populated and empty views, opened the selected source, verified invoice totals and the original record ID, and restored the search on Back. No purchase writes."
+  },
+  {
+    "suite": "Combined issued order invoice and reconciled original payment",
+    "result": "PASS",
+    "scope": "Sales domain and browser with fixture HTTP",
+    "detail": "30 browser captures. Verified original payment and advance reconciliation, separate ready-made and custom subtotals, share dialog, unchanged legacy record fallback and refusal of an unresolved source line."
+  },
+  {
+    "suite": "Family checkpoint – Production transfer browser",
+    "result": "PASS",
+    "scope": "Browser with fixture HTTP",
+    "detail": "The fixture transfer browser completed after the transfer record changes."
+  },
+  {
+    "suite": "Family checkpoint – workflow correction browser",
+    "result": "PASS",
+    "scope": "Browser with fixture HTTP",
+    "detail": "Completed the operational workflow browser contracts."
+  },
+  {
+    "suite": "Family checkpoint – design fidelity",
+    "result": "PASS",
+    "scope": "Source and layout contracts",
+    "detail": "Passed the repository design fidelity assertions. Visual verdicts use the paired images."
+  },
+  {
+    "suite": "Family checkpoint – operational security",
+    "result": "PASS",
+    "scope": "Defensive regression suite",
+    "detail": "Passed the existing operational authorization and security contracts."
+  },
+  {
+    "suite": "Family checkpoint – More",
+    "result": "PASS",
+    "scope": "More regression suite",
+    "detail": "Passed the repository More domain and component contracts."
+  },
+  {
+    "suite": "Family checkpoint – Production workspace",
+    "result": "PASS",
+    "scope": "Local database",
+    "detail": "Passed on a new isolated loopback PostgreSQL database after applying the canonical migration chain. The first run stopped at the missing database configuration guard."
+  },
+  {
+    "suite": "Family checkpoint – Sales V2",
+    "result": "PASS",
+    "scope": "Sales domain regression suite",
+    "detail": "Passed the Sales V2 regression suite."
+  },
+  {
+    "suite": "Family checkpoint – Sales issued display",
+    "result": "PASS",
+    "scope": "Sales domain regression suite",
+    "detail": "Passed original payment reconciliation, mixed item subtotals, numeric-string historical quantities and invalid quantity fallback."
+  },
+  {
+    "suite": "Family checkpoint – TypeScript",
+    "result": "PASS",
+    "scope": "TypeScript",
+    "detail": "Whole-worktree TypeScript no-emit check passed after narrowing persisted invoice line quantities."
+  },
+  {
+    "suite": "Family checkpoint – full More browser rerun",
+    "result": "BLOCKED",
+    "scope": "Browser with fixture HTTP",
+    "detail": "The Next development compiler restarted at its memory threshold during navigation to Business details. The focused inventory browser tests passed. The interrupted full run remains open."
   }
 ]

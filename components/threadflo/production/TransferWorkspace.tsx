@@ -747,22 +747,16 @@ export function TransferWorkspace({
           >
             {records ? (
               <>
-                <span>
+                <span className="production-transfer-row-copy">
                   <strong>{row.reference} · Completed</strong>
-                  <Image
-                    src="/approved/icons/filter-chevron.svg"
-                    width={16}
-                    height={16}
-                    alt=""
-                  />
+                  <small>
+                    {place(row.from)} → {place(row.to)} · {quantities(row)} ·{" "}
+                    {new Date(`${row.date}T00:00:00`).toLocaleDateString(
+                      "en-IN", { day: "numeric", month: "short" },
+                    )}
+                  </small>
                 </span>
-                <small>
-                  {place(row.from)} → {place(row.to)} · {quantities(row)} ·{" "}
-                  {new Date(`${row.date}T00:00:00`).toLocaleDateString(
-                    "en-IN",
-                    { day: "numeric", month: "short" },
-                  )}
-                </small>
+                <Image src="/approved/icons/filter-chevron.svg" width={16} height={16} alt="" />
               </>
             ) : (
               <>

@@ -99,7 +99,7 @@ async function main() {
         page.getByText("Loading movements…", { exact: true }),
       ).toHaveCount(0);
       await page.evaluate(async () => {
-        if (document.activeElement instanceof HTMLElement)
+        if (document.activeElement instanceof HTMLElement && !document.activeElement.closest('[role="listbox"]'))
           document.activeElement.blur();
         await document.fonts.ready;
         await Promise.all(Array.from(document.images).map((image) => image.decode()));
@@ -196,6 +196,59 @@ async function main() {
       persisted.filter((row) => row.name === "Overflow Godown").length,
       1,
     );
+    // Both registers use the same scoped filter and scanner. Exercise their
+    // real search endpoints without changing any inventory.
+    const selected = (name) => page.getByRole("option", { name, exact: true, selected: true });
+    const choose = async (name) => {
+      const loaded = page.waitForResponse(response => {
+        const url = new URL(response.url());
+        return url.pathname === "/api/workspace/stock" && response.request().method() === "GET";
+      });
+      await page.getByRole("option", { name, exact: true }).click();
+      assert((await loaded).ok());
+      await expect(page.getByText(/Loading (stock movements|location stock)…/)).toHaveCount(0);
+    };
+    await page.goto(base + "/more/locations?location=" + main.id);
+    const picker = page.getByRole("combobox", { name: "Selected godown" });
+    const productTitle = page.getByText("Cotton kurta", { exact: true }).first();
+    await capture("2965:38419", productTitle);
+    await picker.click();
+    await capture("2965:38447", selected("Main Godown"));
+    await choose("Overflow Godown");
+    const empty = page.getByText("No stock records at this godown", { exact: true });
+    await expect(empty).toBeVisible();
+    await picker.click();
+    await expect(selected("Overflow Godown")).toBeVisible();
+    await choose("Main Godown");
+    await expect(productTitle).toBeVisible();
+    await button("Scan item or reference").click();
+    const manual = page.getByPlaceholder("Type product, barcode, or supplier item code");
+    await manual.fill(code);
+    await manual.press("Enter");
+    await expect(page.getByRole("textbox", { name: "Search items or code" })).toHaveValue(code);
+    await expect(productTitle).toBeVisible();
+
+    await page.goto(base + "/more/stock-movements");
+    const filter = page.getByRole("combobox", { name: "Filter location" });
+    const movement = page.getByText(/Cotton kurta/).first();
+    await capture("2965:38481", movement);
+    await filter.click();
+    await capture("2965:38514", selected("All locations"));
+    await choose("Main Godown");
+    await capture("2965:38493", movement);
+    await filter.click();
+    await capture("2965:38530", selected("Main Godown"));
+    await choose("Overflow Godown");
+    await capture("2965:38505", page.getByText("No matching stock movements.", { exact: true }));
+    await filter.click();
+    await capture("2965:38546", selected("Overflow Godown"));
+    await page.keyboard.press("Escape");
+    await expect(filter).toBeFocused();
+    await button("Scan item or reference").click();
+    await manual.fill("Cotton kurta");
+    await manual.press("Enter");
+    await expect(page.getByRole("textbox", { name: "Search item or reference" })).toHaveValue("Cotton kurta");
+    await expect(page.getByText("No matching stock movements.")).toBeVisible();
     assert.deepEqual(await stock(), before);
     assert.deepEqual(errors, []);
     await fs.writeFile(
@@ -203,7 +256,7 @@ async function main() {
       JSON.stringify(captures, null, 2),
     );
     console.log(
-      "PASS real owner created one godown, viewed its saved note, opened the original godown and its seeded movement, and edited the note on the same location. Both locations persisted. Stock and movements were unchanged across seven rendered states.",
+      "PASS real owner created one godown, viewed its saved note, opened the original godown and its seeded movement, and edited the note on the same location. Both locations persisted. Verified both stock registers, location choices, empty results and barcode-input search. Stock quantities and movement counts were unchanged.",
     );
   } finally {
     await db.end();

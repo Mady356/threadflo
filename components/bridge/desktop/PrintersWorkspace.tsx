@@ -642,6 +642,7 @@ export function PrintersWorkspace({
                   Printed correctly
                 </BridgeAction>
                 <BridgeAction
+                  className="bd-wide"
                   disabled={busy}
                   onClick={() =>
                     resolve(test, "missing", {

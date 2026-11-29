@@ -1,4 +1,27 @@
-# V3 verification on 28 November 2026
+# V3 verification on 29 November 2026
+
+## Family acceptance checkpoint
+
+Three of the 34 screen families meet the visual criteria across every approved variant. These are Purchase home and recorded-purchase selection, More Accounting Connections, and Bridge pairing and settings. The family registry covers all 595 frames and pairs each available application capture with its Figma export. The figures and dated observations below this checkpoint describe earlier revisions.
+
+| Acceptance dimension | Result at this checkpoint |
+| --- | --- |
+| Visual parity | 193 PASS, 397 PARTIAL, 0 FAIL, 5 BLOCKED |
+| Functional verification | 228 VERIFIED, 362 PARTIAL, 5 BLOCKED |
+| Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
+
+Existing screenshots supported the family review. After targeted recaptures, 590 states have rendered application evidence and 342 have an authenticated capture. The native operating-system UI and fictional sample data are outside visual scoring. The register preserves earlier screenshots when an implementation or a capture changed.
+
+- The signed-in Purchase register now waits for the selected supplier, saved amount and exact record link. Its loaded detail replaces a previous loading-screen capture. [Figma](reference/2965-39126.png) · [Authenticated result](actual/2965-39126-family-auth.png)
+- A mixed Sales invoice now presents the original ready-made and custom lines, their respective subtotals, and the reconciled payment. The browser suite checked the original advance, UPI payment and zero outstanding. Records with unresolved sources use the existing detailed view. [Figma](reference/2957-29452.png) · [Browser result](actual/2957-29452-family-fixture.png)
+- Authenticated transfer coverage includes partial arrival, receiving the remainder, out-of-range quantities and retry after a lost response. The partial receipt still needs the approved transfer-record layout and action placement. [Figma](reference/2941-24493.png) · [Authenticated result](actual/2941-24493-family-auth.png)
+- More stock search now shares its scanner control across inventory and stock movements. The authenticated run verified manual code entry, filters and unchanged stock. Bridge pairing and settings were checked against the six approved variants. Zoho adapter views, physical printing, Web Share targets, and unsupported Bridge operations retain their individual evidence scopes. [All family comparisons and remaining discrepancies](README.md)
+- Four worker-payment frames still lack an application render. Worker-advance allocation requires backend support. The generated Purchase invoice handoff panel also lacks a render at this checkpoint. [Functional test ledger](functional-results.json)
+
+The full More fixture browser rerun was interrupted as the development compiler reached its memory threshold. The fixture transfer, workflow correction, More domain, database-backed Production, Sales V2, issued-document, design fidelity, operational security and TypeScript checks passed. The focused authenticated More runs are recorded independently.
+
+## Earlier verification history
+
 
 The local acceptance branch continues the work at `04d7d276` on `feature/v3-design-system`. The register covers the 595 approved states on the canonical page. Every state has its own native reference. The full-screen app, fixture renderer and desktop adapter runs have different evidence scopes. The registry identifies the source of each capture.
 

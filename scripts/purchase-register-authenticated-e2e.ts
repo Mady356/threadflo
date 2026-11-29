@@ -8,7 +8,7 @@ import { localReview, purchaseLocalOrigin } from "./purchase-local-target.mjs";
 const expect = pwExpect.configure({timeout: 45000});
 const base = purchaseLocalOrigin();
 const output = process.argv[2];
-assert.equal(base, "http://127.0.0.1:3218");
+assert(["http://127.0.0.1:3218", "http://127.0.0.1:3224"].includes(base));
 assert.ok(output, "Provide a local screenshot directory.");
 
 async function main() {
@@ -22,7 +22,8 @@ async function main() {
   const endpoint = (url: string) => new URL(url).pathname;
   const writes: string[] = [];
   try {
-    await page.goto(base + "/login");
+    await page.goto(base + "/login", { waitUntil: "networkidle" });
+    await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeEnabled();
     await page.locator('input[type=email]').fill(localReview.email);
     await page.locator('input[autocomplete=current-password]').fill(localReview.password);
     await page.getByRole("button", { name: "Log in", exact: true }).click();
@@ -49,7 +50,10 @@ async function main() {
     const records = page.getByRole("list", {name: "Purchases"}).getByRole("listitem");
     await expect(records.first()).toBeVisible();
     await capture("2931:22227", "Populated drafts for the fictional Purchase owner.");
-    const supplier = await records.first().locator("strong").innerText();
+    // Capture recovery rows have a status in the title and no supplier.
+    const savedDraft = records.filter({ has: page.locator("small", { hasText: /edited/i }) }).first();
+    await expect(savedDraft).toBeVisible();
+    const supplier = await savedDraft.locator("strong").innerText();
     await search.fill(supplier);
     await expect.poll(async () => (await records.allTextContents()).length && (await records.allTextContents()).every(name => name.includes(supplier))).toBe(true);
     await capture("2947:26457", "Search finds the actual supplier on a saved draft.");
@@ -82,9 +86,14 @@ async function main() {
     const query = page.getByRole("textbox", {name:"Search supplier, invoice or item code"});
     await query.fill(invoice);
     await expect(page.getByRole("heading", {name:"Matching purchases"})).toBeVisible();
+    const original = await register.getByRole("link").first().getAttribute("href");
+    assert(original);
     await register.getByRole("link").first().click();
     await expect(page.getByRole("heading", {name:"Purchase details"})).toBeVisible();
-    await capture("2965:39126", "Opened the actual source from its matching register row.");
+    await expect(page.getByText("Invoice totals", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Open purchase record/ })).toHaveAttribute("href", "/r/" + original.split("?")[0].split("/").pop());
+    await expect(page.getByText("Loading original Purchase…", { exact: true })).toHaveCount(0);
+    await capture("2965:39126", "Opened the selected purchase, waited for its invoice totals and verified that its original-record link resolves to the selected ID.");
     await page.getByRole("link", {name:"Back", exact:true}).click();
     await expect(query).toHaveValue(invoice);
     await expect(register.getByRole("link").first()).toContainText(invoice);

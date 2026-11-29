@@ -12,8 +12,9 @@ import {
   type MovementRow,
 } from "@/lib/threadflo/more-stock";
 import { useCatalogueContext } from "@/lib/use-catalogue-context";
+import { StockSearch } from "./StockSearch";
 import { MoreSelect, MoreSurface } from "./MoreSurface";
-import { Button, SearchInput, Sheet } from "./ui";
+import { Button, Sheet } from "./ui";
 export function StockMovementHistory() {
   const auth = useAuth(),
     boot = useWorkspaceBootstrap(),
@@ -165,7 +166,7 @@ function ScopedMovements({ entity }: { entity: string }) {
           <Button onClick={catalogue.reload}>Retry family</Button>
         </p>
       ) : null}
-      <SearchInput
+      <StockSearch
         value={query}
         onChange={(value) => change(value, "q")}
         placeholder="Search item or reference"

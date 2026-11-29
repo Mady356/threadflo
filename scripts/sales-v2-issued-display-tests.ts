@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  orderInvoiceDocumentValues,
   issuedReceiptEvents,
   issuedInvoiceNote,
   originalIssuePayment,
@@ -161,6 +162,22 @@ for (const mode of ["combined", "first", "last"]) {
   const { record, page } = issuedOrder(mode),
     before = structuredClone(record),
     funding = verifiedOrderFunding(record, page);
+  if (mode === "combined") {
+    assert.equal(orderInvoiceDocumentValues(record, page), null, "An unlinked payment retains the full invoice record");
+    const posted = issuedOrder(mode, { originalReceipt: true }).record;
+    assert.deepEqual(orderInvoiceDocumentValues(posted, page)?.itemRows, [
+      { label: "Ready-made · 3 pcs", amount: 2730 },
+      { label: "Custom · 2 pcs", amount: 8000 },
+    ]);
+    const legacy = structuredClone(posted);
+    legacy.document.document.lines[0].qty = String(legacy.document.document.lines[0].qty);
+    assert.deepEqual(orderInvoiceDocumentValues(legacy, page), orderInvoiceDocumentValues(posted, page));
+    legacy.document.document.lines[0].qty = true;
+    assert.equal(orderInvoiceDocumentValues(legacy, page), null);
+    const unresolved = structuredClone(posted);
+    unresolved.document.document.lines[0].sourceSalesOrderLineId = "missing";
+    assert.equal(orderInvoiceDocumentValues(unresolved, page), null);
+  }
   assert(funding);
   assert.equal(funding!.advance, page.invoices.at(-1).invoiceAdvance);
   assert.equal(funding!.settled, record.total);

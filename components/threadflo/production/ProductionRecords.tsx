@@ -91,7 +91,9 @@ export function ProductionRecords({
   return (
     <ProductionTask
       title={title}
-      node={type === "transfers" ? "2435:5698" : "2435:5690"}
+      context={type === "transfers" ? "More · Production records" : undefined}
+      footer={type === "transfers" ? <Button variant="primary" onClick={() => router.push(base)}>Done</Button> : undefined}
+      node={type === "transfers" ? "2941:25596" : "2435:5690"}
       className="production-records-task"
       onBack={() => router.push(type ? base : "/more")}
     >

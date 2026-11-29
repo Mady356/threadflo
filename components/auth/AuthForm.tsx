@@ -170,7 +170,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         ) : null}
         {message ? <Alert title={message} /> : null}
         <div className="tf-auth-footer">
-          <button className="tf-button tf-primary" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Log in" : "Create organization"}</button>
+          <button className="tf-button tf-primary" type="submit" disabled={busy || auth.status === "loading"}>{busy ? "Please wait…" : mode === "login" ? "Log in" : "Create organization"}</button>
           <Link className="tf-link" href={mode === "login" ? "/signup" : "/login"}>{mode === "login" ? "Create organization" : "Log in"}</Link>
         </div>
       </form>

@@ -1,7 +1,7 @@
 import type { CollectionDocument, VisitRecord } from "./sales-visit";
 import { mixedInvoiceServiceCredit } from "./sales-service-correction";
 import { validAccountCollection } from "./sales-customer-account";
-import { invoiceReceipts, receiptEvents } from "./sales-invoice-display";
+import { invoiceLineDisplay, invoiceReceipts, receiptEvents } from "./sales-invoice-display";
 import type { OrderInvoicePage } from "./sales-order-invoices";
 import { readOrderInvoicePage } from "./sales-order-invoices";
 import {
@@ -337,5 +337,77 @@ export function verifiedOrderFunding(
     methods: row.methods,
     settled: (advance + cash) / 100,
     due: row.due,
+  };
+}
+
+export function orderInvoiceDocumentValues(
+  record: VisitRecord,
+  source: OrderInvoicePage,
+) {
+  const row = source.invoices.find((invoice) => invoice.id === record.id);
+  const funding = verifiedOrderFunding(record, source);
+  if (!row || !funding || (!row.custom && !row.ready))
+    return null;
+
+  const { lines, h } = record.document.document;
+  const amounts = lines.map((line) => invoiceLineDisplay(record, line).amount);
+  if (amounts.some((amount) => amount === undefined)) return null;
+  const subtotal = amounts.reduce<number>(
+    (sum, amount) => sum + Math.round(Number(amount) * 100),
+    0,
+  );
+  if (subtotal !== Math.round(record.total * 100)) return null;
+  const receipts = issuedReceiptEvents(record);
+  if (!receipts.every((event) => originalCollection(event.document)))
+    return null;
+  const products = [...new Set(lines.map((line) => line.name))].join(" / ");
+  const combined = row.custom > 0 && row.ready > 0;
+  const itemRows = [];
+  if (combined) {
+    const groups = { ready: { quantity: 0, cents: 0 }, custom: { quantity: 0, cents: 0 } };
+    const orderLines = new Map(source.order.lines.map(item => [item.id, item]));
+    for (const [i, line] of lines.entries()) {
+      const original = typeof line.sourceSalesOrderLineId === "string" && orderLines.get(line.sourceSalesOrderLineId);
+      const quantity = typeof line.qty === "number" || typeof line.qty === "string" ? Number(line.qty) : NaN;
+      if (!original || line.sourceSalesOrderId !== source.order.id || quantityUnit(line.unit) !== "pcs" || !Number.isSafeInteger(quantity) || quantity <= 0)
+        return null;
+      // A later order edit cannot reclassify an issued amount.
+      if (line.sourceSalesOrderRevision !== source.order.revision &&
+          (typeof line.custom !== "boolean" || line.custom !== (original.kind === "custom")))
+        return null;
+      groups[original.kind].quantity += quantity;
+      groups[original.kind].cents += Math.round(Number(amounts[i]) * 100);
+    }
+    if (groups.ready.quantity !== row.ready || groups.custom.quantity !== row.custom) return null;
+    itemRows.push(
+      { label: `Ready-made · ${row.ready} pcs`, amount: groups.ready.cents / 100 },
+      { label: `Custom · ${row.custom} pcs`, amount: groups.custom.cents / 100 },
+    );
+  } else {
+    itemRows.push({
+      label: row.custom ? "Finished " + products.replace(/^Custom\b/, "custom") : "Ready-made pieces",
+      amount: subtotal / 100,
+    });
+  }
+  return {
+    reference: row.reference,
+    customer: String(h.customer_name || source.order.customer.name),
+    order: source.order.reference,
+    issuer:
+      receipts[0]?.document?.snapshot.issuer ||
+      String(h.seller_name || "Issuer not recorded"),
+    itemRows,
+    combined,
+    funding,
+    handover:
+      row.handed === 0
+        ? "Handover pending."
+        : row.handed === row.quantity
+          ? "Handed over."
+          : row.handed +
+            " handed over · " +
+            (row.quantity - row.handed) +
+            " awaiting handover.",
+    custom: Boolean(row.custom),
   };
 }

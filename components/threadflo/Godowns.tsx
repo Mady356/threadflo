@@ -12,7 +12,8 @@ import {
   type GodownSave,
 } from "./GodownMaster";
 import { GodownEditor } from "./GodownEditor";
-import { Button, Empty, NewAction, Photo, SearchInput } from "./ui";
+import { Button, Empty, NewAction, Photo } from "./ui";
+import { StockSearch } from "./StockSearch";
 import { MoreSelect, MoreSurface } from "./MoreSurface";
 type GodownView = "stock" | "directory" | "details";
 export function Godowns({ initialLocationId }: { initialLocationId?: string }) {
@@ -326,7 +327,7 @@ function ScopedGodowns({
               ) : null}
             </MoreSelect>
           </div>
-          <SearchInput
+          <StockSearch
             value={query}
             onChange={(value) => change(value, "q")}
             placeholder="Search items or code"

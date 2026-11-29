@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { canShare } from "@/lib/share/policy";
 import { HistoricalPurchaseInvoice } from "./HistoricalPurchaseInvoice";
-import { ActionLink, Button, TaskHeader, money } from "../ui";
+import { ActionLink, Button, PeopleIdentity, TaskHeader, money } from "../ui";
 import { PrimaryActionBar } from "../foundation";
 import {
   calculate,
@@ -206,21 +206,10 @@ export function PurchaseRecordDetails({
           </section>
         ) : doc && totals ? (
           <>
-            <div className="purchase-details-party">
-              <span aria-hidden="true">
-                {String(doc.h.supplier_name || "Supplier")
-                  .split(/\s+/)
-                  .slice(0, 2)
-                  .map((word) => word[0])
-                  .join("")}
-              </span>
-              <div>
-                <strong>{String(doc.h.supplier_name || "Supplier")}</strong>
-                <small>
-                  {String(doc.h.vchr || original.id)} · {original.invoice}
-                </small>
-              </div>
-            </div>
+            <PeopleIdentity
+              name={String(doc.h.supplier_name || "Supplier")}
+              detail={`${String(doc.h.vchr || original.id)} · ${original.invoice}`}
+            />
             <div>
               <small>Invoice date & location</small>
               <p>
@@ -287,10 +276,11 @@ export function PurchaseRecordDetails({
                 · {original.invoice}
               </small>
             </div>
-            {canShare(user?.role ?? null, "purchase", "document") && <Button variant="navigation" onClick={() => setViewInvoice(true)}>View purchase invoice <span aria-hidden="true">›</span></Button>}
             <ActionLink variant="navigation" href={`/r/${purchaseId}`}>
-              Open purchase record <span>›</span>
+              <span>Open purchase record<small>{String(doc.h.vchr || original.invoice)}</small></span>
+              <span aria-hidden="true">›</span>
             </ActionLink>
+            {canShare(user?.role ?? null, "purchase", "document") && <Button variant="navigation" onClick={() => setViewInvoice(true)}>View purchase invoice <span aria-hidden="true">›</span></Button>}
             {events
               .filter((event) =>
                 /return recorded|correction recorded/i.test(event.title),

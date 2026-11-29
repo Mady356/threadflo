@@ -137,7 +137,9 @@ async function main() {
         path: path.join(output, file),
         animations: "disabled",
       });
-      shots.push({ node, file, route: "/production?section=transfer" });
+      const route = node === "2941:25596" ? "/production?records=1&recordType=transfers" : "/production?section=transfer";
+      shots.push({ node, file, route });
+      await fs.writeFile(path.join(output, "captures.json"), JSON.stringify(shots, null, 2));
     };
     async function compose(barcodes, amount, dispatch = false) {
       await exact("New Transfer").click();
@@ -166,8 +168,29 @@ async function main() {
         await task.getByRole("button", { name: /Dispatch now/ }).click();
       return task;
     }
+    async function verifyArrival(arrival, code) {
+      await arrival
+        .getByRole("button", { name: /Verify arrived barcode/ })
+        .click();
+      const scan = arrival.getByRole("dialog", {
+        name: "Verify arrived barcode",
+        exact: true,
+      });
+      await scan
+        .getByPlaceholder("Type product, barcode, or supplier item code")
+        .fill(code);
+      await scan.getByRole("button", { name: "Add item", exact: true }).click();
+      await scan
+        .getByRole("button", { name: "Close scanner", exact: true })
+        .click();
+    }
     await page.goto(base + "/production?section=transfer&entity=" + branch);
-    await compose(codes.slice(0, 2), 2);
+    const first = await compose(codes.slice(0, 2), 8);
+    await expect(exact("Review transfer")).toBeDisabled();
+    await capture("2941:24844", first.getByRole("alert"));
+    assert.deepEqual(await counts(garment), before);
+    assert.equal((await documents()).length, 0);
+    await first.getByRole("spinbutton").fill("2");
     await capture("2941:24015", exact("Save draft"));
     await exact("Review transfer").click();
     await expect(page.getByText("6 → 4 pcs", { exact: true })).toBeVisible();
@@ -197,7 +220,27 @@ async function main() {
     await exact("Review transfer").click();
     await expect(page.getByText("4 → 2 pcs", { exact: true })).toBeVisible();
     await capture("2941:24256", exact("Dispatch transfer"));
+    let committed;
+    await page.route("**/api/production/transfers", async (route) => {
+      const request = route.request();
+      if (request.method() !== "POST" || request.postDataJSON().action !== "dispatch") return route.continue();
+      const response = await route.fetch();
+      assert(response.ok(), "The original dispatch must commit before its acknowledgement is lost");
+      committed = (await response.json()).document;
+      await route.abort("failed");
+    }, { times: 1 });
     await exact("Dispatch transfer").click();
+    const recovery = exact("Check transfer status");
+    await expect(recovery).toBeEnabled();
+    await capture("2941:24942", page.getByText("Submission interrupted · outcome unknown", { exact: true }));
+    assert(committed?.id);
+    const movementRows = (id) => rows(
+      "select id from inventory_movements where related_entity_id=$1 order by id", [id],
+    );
+    const firstDispatch = await movementRows(committed.id);
+    assert(firstDispatch.length > 0);
+    await page.reload();
+    await recovery.click();
     await capture(
       "2941:24362",
       page.getByText("In transit · awaiting arrival", { exact: true }),
@@ -208,27 +251,14 @@ async function main() {
       ).quantity,
       2,
     );
+    assert.deepEqual(await movementRows(committed.id), firstDispatch);
+    assert.deepEqual((await documents()).find(row => row.document.id === committed.id).document, committed);
     await exact("Receive transfer").click();
     const arrival = page.getByRole("dialog", {
       name: "Receive transfer",
       exact: true,
     });
-    for (const code of codes.slice(2, 4)) {
-      await arrival
-        .getByRole("button", { name: /Verify arrived barcode/ })
-        .click();
-      const scan = arrival.getByRole("dialog", {
-        name: "Verify arrived barcode",
-        exact: true,
-      });
-      await scan
-        .getByPlaceholder("Type product, barcode, or supplier item code")
-        .fill(code);
-      await scan.getByRole("button", { name: "Add item", exact: true }).click();
-      await scan
-        .getByRole("button", { name: "Close scanner", exact: true })
-        .click();
-    }
+    for (const code of codes.slice(2, 4)) await verifyArrival(arrival, code);
     await expect(exact("Confirm arrival")).toBeEnabled();
     await capture("2941:24424", exact("Confirm arrival"));
     await exact("Confirm arrival").click();
@@ -247,6 +277,55 @@ async function main() {
       codes.slice(0, 4).sort(),
     );
     await exact("Done").click();
+    // The last pair arrives on different receipts, with a discrepancy in between.
+    const last = codes.slice(4);
+    const custody = () => rows(
+      "select barcode, status, location_id, cost_price from inventory_units where product_id=$1 and quantity>0 and barcode=any($2) order by barcode",
+      [garment, last],
+    );
+    await compose(last, 2, true);
+    await exact("Review transfer").click();
+    await exact("Dispatch transfer").click();
+    await exact("Receive transfer").click();
+    await verifyArrival(arrival, last[0]);
+    await expect(exact("Record partial receipt")).toBeEnabled();
+    await capture("2941:24493", arrival.getByText("1 of 2 pcs", {exact:true}));
+    await exact("Record partial receipt").click();
+    await capture("2941:24562", page.getByRole("heading", {name:"Partial receipt recorded",exact:true}));
+    const split = await custody();
+    assert.deepEqual(split.map(row => row.status), ["in_stock", "in_transit"]);
+    assert.equal(split[0].location_id, to);
+    const active = (await documents()).find(row => row.document.status === "in_transit").document;
+    assert.deepEqual(active.lines.map(line => line.received).sort(), [0, 1]);
+    const linked = await movementRows(active.id);
+    await exact("Back to transfers").click();
+    const openRecord = page.locator(".production-transfer-list-card").filter({hasText:active.reference});
+    await openRecord.click();
+    await page.getByRole("button", {name:/Report discrepancy/}).click();
+    const report = page.getByRole("dialog", {name:"Report discrepancy",exact:true});
+    await report.getByRole("spinbutton").fill("1");
+    await report.getByLabel("Discrepancy reason").fill("Not found on delivery");
+    await capture("2941:24632", exact("Record discrepancy"));
+    await exact("Record discrepancy").click();
+    await capture("2941:24683", page.getByText("Not found on delivery", {exact:true}));
+    assert.deepEqual(await custody(), split);
+    assert.deepEqual(await movementRows(active.id), linked);
+    const reported = (await documents()).find(row => row.document.id === active.id).document;
+    assert.equal(reported.discrepancies.length, 1);
+    assert.deepEqual(reported.discrepancies[0].lines.filter(line => line.quantity > 0).map(line => line.id),
+      active.lines.filter(line => line.received === 0).map(line => line.id));
+    await exact("Back to transfers").click();
+    await openRecord.click();
+    await exact("Receive transfer").click();
+    const remaining = page.getByRole("dialog", {name:"Receive remaining piece",exact:true});
+    await verifyArrival(remaining, last[1]);
+    await capture("2941:25744", exact("Confirm remaining arrival"));
+    await exact("Confirm remaining arrival").click();
+    await capture("2941:26125", exact("Done"));
+    const received = await custody();
+    assert.deepEqual(received.map(row => row.barcode), last);
+    assert(received.every(row => row.status === "in_stock" && row.location_id === to && Number(row.cost_price) === 200));
+    await exact("Done").click();
     await compose(["LOT-" + tag], 8, true);
     await capture("2941:24756", exact("Save draft"));
     await exact("Review transfer").click();
@@ -264,8 +343,9 @@ async function main() {
       32,
     );
     const saved = (await documents()).map((r) => r.document);
-    assert.equal(saved.length, 3);
+    assert.equal(saved.length, 4);
     assert.deepEqual(saved.map((d) => d.status).sort(), [
+      "arrived",
       "arrived",
       "arrived",
       "in_transit",
@@ -274,14 +354,17 @@ async function main() {
       saved.find((d) => d.lines[0].unit === "m").lines[0].quantity,
       8,
     );
+    await page.goto(base + "/production?records=1&recordType=transfers&entity=" + branch);
+    const completedRows = page.locator(".production-transfer-record-row");
+    await expect(completedRows).toHaveCount(3);
+    for (const transfer of saved.filter(doc => doc.status === "arrived")) {
+      await expect(completedRows.filter({hasText:transfer.reference})).toBeVisible();
+    }
+    await capture("2941:25596", page.getByRole("heading", {name:"Completed transfers",exact:true}));
+    await exact("Done").click();
+    await expect(page.getByRole("navigation", { name: "Production record categories" })).toBeVisible();
     assert.deepEqual(errors, []);
-    await fs.writeFile(
-      path.join(output, "captures.json"),
-      JSON.stringify(shots, null, 2),
-    );
-    console.log(
-      "PASS authenticated owner completed an immediate two-piece transfer, dispatched and verified two original barcodes on arrival, viewed the linked movements and dispatched 8 of 40 metres. Eleven states rendered. Review and Back did not write. Postgres verified stock identities, quantities and the three transfer records.",
-    );
+    console.log("PASS", shots.length, "authenticated transfer states. Verified split and final barcode receipts, original dispatch recovery, discrepancy without stock effects, completed records, measured material and disabled over-quantity review.");
   } finally {
     await db.end();
     await browser.close();
