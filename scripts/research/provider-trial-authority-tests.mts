@@ -182,9 +182,41 @@ const day = { since: "2026-11-20", until: "2026-11-21" };
   pass("P10 Zoho US trial admits only accounts.zoho.com / www.zohoapis.com for the approved organization and day");
 }
 
+// ---------- P11 Zoho signed portal links are dropped (first actual trial finding) ----------
+{
+  const { zohoResearchAdapters } = await import("../../lib/research/adapters/zoho");
+  const zus = zohoResearchAdapters.find((a) => a.manifest.id === "zoho.books.com")!;
+  assert.equal(zus.manifest.adapterVersion, "0.1.1");
+  const page = (link: string) => async () => {
+    const text = JSON.stringify({ code: 0, message: "success", page_context: { page: 1, per_page: 200, has_more_page: false },
+      invoices: [{ invoice_id: "1054081000000115001", invoice_number: "INV-000001", reference_number: "TTT-1001", date: "2026-11-29", total: 2396, status: "paid",
+        invoice_url: `https://zohosecurepay.com/books/threadfl/secure?CInvoiceID=${link}` }] });
+    return { status: 200, headers: { "content-type": "application/json" }, bytes: new TextEncoder().encode(text), text };
+  };
+  const fetchOnce = (link: string) => zus.fetchPage({ connection: { id: "c", tenantId: "t", externalAccountId: "949157003", host: null },
+    credentials: { access_token: "x", scope: "ZohoBooks.settings.READ,ZohoBooks.invoices.READ" }, http: page(link) as never },
+    { dataset: "invoices", mode: "range", since: "2026-11-29", until: "2026-11-29", cursor: null, pageSize: 200 } as never);
+  const [a, b] = await Promise.all([fetchOnce("2-signed-aaaa"), fetchOnce("2-signed-bbbb")]);
+  assert.deepEqual(a.records[0].payload, b.records[0].payload, "same invoice, different signed link => identical payload");
+  assert.ok(!JSON.stringify(a.records[0].payload).includes("zohosecurepay"), "no signed link stored");
+  assert.deepEqual(a.records[0].provenance, { omitted_signed_links: ["invoice_url"] });
+  assert.equal((a.records[0].payload as Record<string, unknown>).total !== undefined, true);
+  pass("P11 Zoho invoice_url and other signed *_url links are omitted (names kept as provenance), so unchanged invoices dedupe");
+}
+
+// ---------- P12 Explorer offers stage-2 authorization only for an identity-only Zoho trial connection ----------
+{
+  const { identityOnlyTrial } = await import("../../components/research/ResearchExplorer");
+  assert.equal(identityOnlyTrial({ provider: "zoho.books.com", status: "active", granted_permissions: ["ZohoBooks.settings.READ"] }), true);
+  assert.equal(identityOnlyTrial({ provider: "zoho.books.com", status: "active", granted_permissions: ["ZohoBooks.settings.READ", "ZohoBooks.invoices.READ"] }), false);
+  assert.equal(identityOnlyTrial({ provider: "zoho.books.com", status: "revoked", granted_permissions: ["ZohoBooks.settings.READ"] }), false);
+  assert.equal(identityOnlyTrial({ provider: "shopify.research", status: "active", granted_permissions: ["ZohoBooks.settings.READ"] }), false);
+  pass("P12 Explorer shows 'Complete collection authorization' only for an active identity-only Zoho connection");
+}
+
 // ---------- D: owner-only approval store on disposable PostgreSQL 17 ----------
 const cluster = await startCluster("research_provider_trial");
-if (typeof cluster === "string") { console.log(`SKIP D01-D05 ${cluster}`); process.exit(passed === 10 ? 0 : 1); }
+if (typeof cluster === "string") { console.log(`SKIP D01-D05 ${cluster}`); process.exit(passed === 12 ? 0 : 1); }
 for (const key of ["CI", "VERCEL_ENV", "VERCEL_GIT_PULL_REQUEST_ID", "RESEARCH_SIMULATORS", "RESEARCH_FIXTURE_TESTING"]) delete process.env[key];
 const ref = "synthetic-local-provider-trial";
 Object.assign(process.env, { NODE_ENV: "development", RESEARCH_LIVE_MODE: "authorized", RESEARCH_LIVE_AUTHORIZATION_REF: ref,
@@ -289,5 +321,5 @@ try {
   await Promise.allSettled([owner, worker, stale].map(db => db.end()));
   await cluster.stop();
 }
-console.log(`${passed}/15 provider trial authority checks passed`);
-if (passed !== 15) process.exit(1);
+console.log(`${passed}/17 provider trial authority checks passed`);
+if (passed !== 17) process.exit(1);

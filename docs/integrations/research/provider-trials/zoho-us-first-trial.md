@@ -98,3 +98,11 @@ Nothing below is recorded until the owner approves it in chat. Until then the da
 
 - https://accounts.zoho.com → Security → **Connected Apps** (or Sessions → Connected Apps) → revoke **Threadflo Research**.
 - https://api-console.zoho.com → delete the **Threadflo Research** client (its secret was exposed) and the **Self Client** used for seeding.
+
+### Findings fixed (29 November 2026)
+
+- **Findings 1 and 2:** `zoho` adapter **0.1.1** drops every top-level string `*_url` field (Zoho's signed portal and payment links, such as `invoice_url`) from the stored payload. Only the field names are kept, as provenance (`omitted_signed_links`). Unchanged invoices now deduplicate, and no capability link is stored. Test P11.
+- **Finding 3:** the Explorer shows **Complete collection authorization** on an active Zoho connection that holds only `ZohoBooks.settings.READ`, and sends the same `oauth_begin` request as Reauthorize. Test P12.
+- `test:research:ci`: 33/33 suites pass (provider-trial-authority 17/17).
+- The adapter version changed, so any further Zoho trial needs a new release (`research:local -- release`), a fresh reviewer verification, and a new approval with `adapter_version = '0.1.1'`. The existing connection was enrolled under 0.1.0 and stays revoked.
+- The first trial's 8 stored versions (fictional invoices, including the signed links that were collected then) remain in the local research database as evidence of the finding. They can be purged through the Explorer's purge action on request.
