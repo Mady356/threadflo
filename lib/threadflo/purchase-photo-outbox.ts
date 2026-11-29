@@ -14,6 +14,8 @@ export type PurchasePhoto = {
   status: "pending" | "failed" | "stored";
   error?: string;
   invoiceFiles?: File[];
+  /** A manual attachment keeps the entered invoice and never starts extraction. */
+  invoiceSourceOnly?: boolean;
   invoiceDiagnostics?: import('@/lib/smart-capture/upload-diagnostics').UploadDiagnostic[];
   invoiceUploadCheckpoints?: Record<number, import('@/lib/smart-capture/client').UploadCheckpoint>;
   invoicePages?: (SavedCapture & { name: string; mime: string })[];

@@ -1,8 +1,8 @@
 {
   "summary": {
     "Purchase": {
-      "PASS": 80,
-      "PARTIAL": 33
+      "PASS": 91,
+      "PARTIAL": 22
     },
     "Production": {
       "PASS": 34,
@@ -672,11 +672,25 @@
       "family": "Supplier, saved items and manual entry",
       "node": "2931:22397",
       "state": "APPROVED · Select supplier · scanned invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2931-22397.png",
       "referenceSha256": "0e6761b678dc34626434bb1f984afb023d62ef147e80c613bebb870ac51510d7",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22397",
       "actual": [
+        {
+          "file": "actual/2931-22397-manual-verified.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated manual Purchase forms and saved-item selection",
+          "route": "/purchase/purchase-entry",
+          "observation": "Scanned supplier search has the supplier rows, trailing selection, add action and confirmation. Two actual saved suppliers populated the list.",
+          "sha256": "2fec4badc1f619165384368b1dd4e0ca892d4c14a541acf2066933a2346b3925"
+        }
+      ],
+      "checkpointReview": "The scanned draft opens its current supplier, shows saved supplier context, supports creation and requires confirmation. The board uses trailing chevrons and three example suppliers.",
+      "visualReview": "Scanned supplier search has the supplier rows, trailing selection, add action and confirmation. Two actual saved suppliers populated the list.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2931-22397-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -686,21 +700,33 @@
           "sha256": "910f913a32963eafa8aee69ec6828dc3932f449e956bcc5bb7f58081de9d1b98"
         }
       ],
-      "checkpointReview": "The scanned draft opens its current supplier, shows saved supplier context, supports creation and requires confirmation. The board uses trailing chevrons and three example suppliers.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Scanned supplier search has the supplier rows, trailing selection, add action and confirmation. Two actual saved suppliers populated the list.",
+      "test": "Authenticated manual Purchase forms and saved-item selection"
     },
     {
       "module": "Purchase",
       "family": "Supplier, saved items and manual entry",
       "node": "2931:22443",
       "state": "APPROVED · New supplier · scanned invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2931-22443.png",
       "referenceSha256": "5375f41dcf8d50559f7ffcc6f0c416672087287206758bb2bf59b4973eec9fba",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22443",
       "actual": [
+        {
+          "file": "actual/2931-22443-manual-verified.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated manual Purchase forms and saved-item selection",
+          "route": "/purchase/purchase-entry",
+          "observation": "The four supplier fields, scanned-invoice context and Save supplier match the native form. Explicit unregistered status remains available for a real supplier without a GSTIN. Back discarded the staged supplier and preserved the original selection.",
+          "sha256": "19cb135ddd0fff121ca19a2dbf0a7961fb482647f68d41ee14c5eddba53dc2b0"
+        }
+      ],
+      "checkpointReview": "The owner explicitly registered the scanned supplier as Unregistered. The status persisted in Supplier Master and replay retained the same ID. The form and fixture phone presentation still differ.",
+      "visualReview": "The four supplier fields, scanned-invoice context and Save supplier match the native form. Explicit unregistered status remains available for a real supplier without a GSTIN. Back discarded the staged supplier and preserved the original selection.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2931-22443-auth.png",
           "source": "Authenticated local Supabase",
@@ -718,21 +744,33 @@
           "sha256": "664158aa51c5f1d7cd424f39f6e882dd7d5c46a4ffa5fff8484b07e66224b754"
         }
       ],
-      "checkpointReview": "The owner explicitly registered the scanned supplier as Unregistered. The status persisted in Supplier Master and replay retained the same ID. The form and fixture phone presentation still differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The four supplier fields, scanned-invoice context and Save supplier match the native form. Explicit unregistered status remains available for a real supplier without a GSTIN. Back discarded the staged supplier and preserved the original selection.",
+      "test": "Authenticated manual Purchase forms and saved-item selection"
     },
     {
       "module": "Purchase",
       "family": "Supplier, saved items and manual entry",
       "node": "2931:22481",
       "state": "APPROVED · Select saved item · scanned invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2931-22481.png",
       "referenceSha256": "4534400eba66a416983e0860da64ffed2fc85b988d9c2bc280a278da3ebd9d3b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22481",
       "actual": [
+        {
+          "file": "actual/2931-22481-manual-verified.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated manual Purchase forms and saved-item selection",
+          "route": "/purchase/purchase-entry",
+          "observation": "The chooser retains the printed article and quantity, actual eligible candidates, selected row and two footer actions. Selecting and confirming the Navy product resolved the existing line.",
+          "sha256": "af6fe7a7e84a4b9e6a6464520ff9e09c77dcde533edc0a151653f3477aa2da3a"
+        }
+      ],
+      "checkpointReview": "The scanned source article CK-18 and 12 pcs appear above possible saved matches. Confirming selected the existing line without duplicating it or changing its quantity, rate or receipt allocations. The fixture has one eligible saved variant against two in the example.",
+      "visualReview": "The chooser retains the printed article and quantity, actual eligible candidates, selected row and two footer actions. Selecting and confirming the Navy product resolved the existing line.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2931-22481-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -742,21 +780,33 @@
           "sha256": "20ec7ae19d8dae12150060ddfd584ff005f5b7d0b188dd036ba35c7e1eba1245"
         }
       ],
-      "checkpointReview": "The scanned source article CK-18 and 12 pcs appear above possible saved matches. Confirming selected the existing line without duplicating it or changing its quantity, rate or receipt allocations. The fixture has one eligible saved variant against two in the example.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The chooser retains the printed article and quantity, actual eligible candidates, selected row and two footer actions. Selecting and confirming the Navy product resolved the existing line.",
+      "test": "Authenticated manual Purchase forms and saved-item selection"
     },
     {
       "module": "Purchase",
       "family": "Supplier, saved items and manual entry",
       "node": "2873:90870",
       "state": "APPROVED · S05 · Possible item match · contextual selection",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-90870.png",
       "referenceSha256": "a939f8f7a98f8e68fa0d9a6c3d84c315b6d7df9693fb2dd9f90724766172cd81",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-90870",
       "actual": [
+        {
+          "file": "actual/2873-90870-manual-verified.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated manual Purchase forms and saved-item selection",
+          "route": "/purchase/purchase-entry",
+          "observation": "The contextual match sheet shows invoice text, a selected design, supplier, colour, primary action and alternate action over the scanned Purchase. For the two existing variants of the same supplier article, the alternate action opens the editable supplier article. This preserves the single-design identity rule.",
+          "sha256": "146f45d973e9721a67925dbfe3f805ba778a24a0063a6900c6ff99b4072db6ce"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The contextual match sheet shows invoice text, a selected design, supplier, colour, primary action and alternate action over the scanned Purchase. For the two existing variants of the same supplier article, the alternate action opens the editable supplier article. This preserves the single-design identity rule.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-90870-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -766,21 +816,33 @@
           "sha256": "abc1861dedcecb0f0a15c6b3d264a7bf7b612aa7f7ee17147ac2da9e7573819c"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The contextual match sheet shows invoice text, a selected design, supplier, colour, primary action and alternate action over the scanned Purchase. For the two existing variants of the same supplier article, the alternate action opens the editable supplier article. This preserves the single-design identity rule.",
+      "test": "Authenticated manual Purchase forms and saved-item selection"
     },
     {
       "module": "Purchase",
       "family": "Supplier, saved items and manual entry",
       "node": "2931:22529",
       "state": "APPROVED · Manual purchase · default",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2931-22529.png",
       "referenceSha256": "f77c189708b018260a8594339a9e31d4f8cc3355340a7b915d7455ab10719846",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22529",
       "actual": [
+        {
+          "file": "actual/2931-22529-manual-verified.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated manual Purchase forms and saved-item selection",
+          "route": "/purchase/purchase-entry",
+          "observation": "The empty manual form shows invoice details, item entry, optional attachment, charges and the two footer actions. An incomplete header keeps Add invoice item disabled and the actual branch receiving location is editable.",
+          "sha256": "41f38d5cef5efda9a77bd8223e0441ccb3e7d0c33675119f9e2a2bf41328d231"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The empty manual form shows invoice details, item entry, optional attachment, charges and the two footer actions. An incomplete header keeps Add invoice item disabled and the actual branch receiving location is editable.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2931-22529-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -790,36 +852,26 @@
           "sha256": "6e40c07d8ce0fd6df0d96ce291ff88fb115f70e6d0b0f64ae70d0a8ec9fb49f8"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The empty manual form shows invoice details, item entry, optional attachment, charges and the two footer actions. An incomplete header keeps Add invoice item disabled and the actual branch receiving location is editable.",
+      "test": "Authenticated manual Purchase forms and saved-item selection"
     },
     {
       "module": "Purchase",
       "family": "Supplier, saved items and manual entry",
       "node": "2947:26774",
       "state": "APPROVED · Manual purchase · saved invoice retained",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2947-26774.png",
       "referenceSha256": "c382164ba8e4ceca3f113396721a77f09f317574e1d0090b726ddf0137d8b8ad",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26774",
       "actual": [
         {
-          "file": "actual/2947-26774-v3-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "purchase-consolidated-browser-tests",
-          "route": "/purchase/purchase-entry",
-          "observation": "Saved original invoice opens from manual entry. Required invoice, supplier and receiving-location checks still gate the first item.",
-          "sha256": "bcb3e157fd83e2b363de205b28dd7eed0e70b9feaafbdbdd8e0bfd12cd342bc8"
-        },
-        {
-          "file": "actual/2947-26774-v3-auth.png",
+          "file": "actual/2947-26774-manual-verified.png",
           "source": "Authenticated local Supabase",
-          "suite": "purchase-capture-recovery-e2e",
+          "suite": "Authenticated manual Purchase forms and saved-item selection",
           "route": "/purchase/purchase-entry",
-          "observation": "The saved private supplier page survived interrupted reading and reload, decoded in the signed-in original viewer, matched the original bytes and refused anonymous access.",
-          "sha256": "8d8eaa58c3685438abc19187f2e2c7db37e977b886880b7e5797a45367d97fe9"
+          "observation": "The saved original action survived a reload with the entered invoice reference. The signed-in browser retrieved the original PDF byte for byte. A PDF does not use the photo-specific page-count caption.",
+          "sha256": "a524126ab2cd2b14a952254d6a1a4bdb3875c9b5917d15f1c9c04c7a8cb24bad"
         }
       ],
       "baselineEvidence": {
@@ -846,9 +898,29 @@
         ]
       },
       "checkpointReview": "The app exposes the receiving location alongside invoice details. Its field borders and inactive Continue treatment differ from the reference.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The saved original action survived a reload with the entered invoice reference. The signed-in browser retrieved the original PDF byte for byte. A PDF does not use the photo-specific page-count caption.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2947-26774-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "purchase-consolidated-browser-tests",
+          "route": "/purchase/purchase-entry",
+          "observation": "Saved original invoice opens from manual entry. Required invoice, supplier and receiving-location checks still gate the first item.",
+          "sha256": "bcb3e157fd83e2b363de205b28dd7eed0e70b9feaafbdbdd8e0bfd12cd342bc8"
+        },
+        {
+          "file": "actual/2947-26774-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "purchase-capture-recovery-e2e",
+          "route": "/purchase/purchase-entry",
+          "observation": "The saved private supplier page survived interrupted reading and reload, decoded in the signed-in original viewer, matched the original bytes and refused anonymous access.",
+          "sha256": "8d8eaa58c3685438abc19187f2e2c7db37e977b886880b7e5797a45367d97fe9"
+        }
+      ],
+      "functionalReview": "The saved original action survived a reload with the entered invoice reference. The signed-in browser retrieved the original PDF byte for byte. A PDF does not use the photo-specific page-count caption.",
+      "test": "Authenticated manual Purchase forms and saved-item selection"
     },
     {
       "module": "Purchase",
@@ -860,6 +932,20 @@
       "referenceSha256": "4432dbca8e345daa74ad1b307535be65443bb8b2359a7ebf418f62b4eae6c68d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26581",
       "actual": [
+        {
+          "file": "actual/2947-26581-manual-verified.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated manual Purchase forms and saved-item selection",
+          "route": "/purchase/purchase-entry",
+          "observation": "The manual supplier picker retained the leading selected radio and explicit confirmation. Pressing a row changed selection before the confirmation applied it.",
+          "sha256": "61a7cd37bcfa64b09c6f83a3749076773f87840c5413b31f893584a98e9dadf6"
+        }
+      ],
+      "checkpointReview": "The authenticated owner searched for the newly created supplier and selected the exact saved ID. The action stayed disabled until selection. The board shows two short matches and the fictional test uses one generated name.",
+      "visualReview": "The manual supplier picker retained the leading selected radio and explicit confirmation. Pressing a row changed selection before the confirmation applied it.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2947-26581-auth.png",
           "source": "Authenticated local Supabase",
@@ -877,21 +963,33 @@
           "sha256": "8090d56bf06df4a6b611d4fdd612fb570ead74e5f610de6b1d43706a5d2966d7"
         }
       ],
-      "checkpointReview": "The authenticated owner searched for the newly created supplier and selected the exact saved ID. The action stayed disabled until selection. The board shows two short matches and the fictional test uses one generated name.",
-      "visualReview": "Supplier and saved-item pickers use a search field, selectable rows and a fixed confirmation action.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The manual supplier picker retained the leading selected radio and explicit confirmation. Pressing a row changed selection before the confirmation applied it.",
+      "test": "Authenticated manual Purchase forms and saved-item selection"
     },
     {
       "module": "Purchase",
       "family": "Supplier, saved items and manual entry",
       "node": "2947:26612",
       "state": "APPROVED · New supplier · manual purchase",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2947-26612.png",
       "referenceSha256": "c78ce56fb8674c0789d3ba46f526eac073e891b6680c4f905d2b3847daed3702",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26612",
       "actual": [
+        {
+          "file": "actual/2947-26612-manual-verified.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated manual Purchase forms and saved-item selection",
+          "route": "/purchase/purchase-entry",
+          "observation": "The manual new-supplier form shows its four editable fields, explicit unregistered status and enabled Save supplier action. The owner saved the supplier and returned to the existing draft.",
+          "sha256": "e2125e49dfd9a4f4ce893a09ec06f54c3bcae431001db1fd70bc661b741cc37d"
+        }
+      ],
+      "checkpointReview": "The verified form uses flat editable rows and an explicit Unregistered choice. The capture shows that choice selected before saving. Editable phone and address formatting and field labels differ from the board.",
+      "visualReview": "The manual new-supplier form shows its four editable fields, explicit unregistered status and enabled Save supplier action. The owner saved the supplier and returned to the existing draft.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2947-26612-auth.png",
           "source": "Authenticated local Supabase",
@@ -901,21 +999,33 @@
           "sha256": "5e3bd5020e4623bfd25f8b32f7d54566d1462f4069f9236d4b4702649ec98016"
         }
       ],
-      "checkpointReview": "The verified form uses flat editable rows and an explicit Unregistered choice. The capture shows that choice selected before saving. Editable phone and address formatting and field labels differ from the board.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The manual new-supplier form shows its four editable fields, explicit unregistered status and enabled Save supplier action. The owner saved the supplier and returned to the existing draft.",
+      "test": "Authenticated manual Purchase forms and saved-item selection"
     },
     {
       "module": "Purchase",
       "family": "Supplier, saved items and manual entry",
       "node": "2947:26676",
       "state": "APPROVED · Manual purchase · saved supplier selected",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2947-26676.png",
       "referenceSha256": "43de52508e1e01adc215e1f04618fc7223a2cc5079842d9d032b2e7457feb7a1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26676",
       "actual": [
+        {
+          "file": "actual/2947-26676-manual-verified.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated manual Purchase forms and saved-item selection",
+          "route": "/purchase/purchase-entry",
+          "observation": "Selecting an existing supplier populated the flat header, enabled item entry and retained the optional original PDF.",
+          "sha256": "f7bd8b20d7b7e4e4ccfdee3e0ca344027edfd9edaa2fa2fa0fc43eae5320f314"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Selecting an existing supplier populated the flat header, enabled item entry and retained the optional original PDF.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2947-26676-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -925,21 +1035,33 @@
           "sha256": "ed40df8b4a12a717b799002c216d176952509caf0b754cbbbe7fe2534f070d29"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Selecting an existing supplier populated the flat header, enabled item entry and retained the optional original PDF.",
+      "test": "Authenticated manual Purchase forms and saved-item selection"
     },
     {
       "module": "Purchase",
       "family": "Supplier, saved items and manual entry",
       "node": "2947:26725",
       "state": "APPROVED · Manual purchase · newly created supplier selected",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2947-26725.png",
       "referenceSha256": "1353bd71f80b3e760f6067c7290e3c268618b56610ce211932296a91dfaa4f49",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26725",
       "actual": [
+        {
+          "file": "actual/2947-26725-manual-verified.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated manual Purchase forms and saved-item selection",
+          "route": "/purchase/purchase-entry",
+          "observation": "The newly created supplier was selected on the same manual draft. The retained original and invoice reference remained available without starting OCR.",
+          "sha256": "560808177397254ab54c99bbdf2410e3cdbbb8e38f5f333c87bbb62498015133"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The newly created supplier was selected on the same manual draft. The retained original and invoice reference remained available without starting OCR.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2947-26725-auth.png",
           "source": "Authenticated local Supabase",
@@ -949,10 +1071,8 @@
           "sha256": "79480261a453d9e0bad201baedd92ade16cb78bc08627c72972a4880dcb47897"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The newly created supplier was selected on the same manual draft. The retained original and invoice reference remained available without starting OCR.",
+      "test": "Authenticated manual Purchase forms and saved-item selection"
     },
     {
       "module": "Purchase",
@@ -983,18 +1103,18 @@
       "family": "Supplier, saved items and manual entry",
       "node": "2873:91580",
       "state": "APPROVED · Review manual purchase · CK-18",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-91580.png",
       "referenceSha256": "560146356d0d79da4a312e23b604b6122507c435c6967d1f6a653fb8064b6ac3",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91580",
       "actual": [
         {
-          "file": "actual/2873-91580-v3-auth.png",
+          "file": "actual/2873-91580-manual-verified.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-purchase-article-states",
+          "suite": "Authenticated manual Purchase forms and saved-item selection",
           "route": "/purchase/purchase-entry",
-          "observation": "Returned from confirming the physical count to the original CK-18 draft. Its saved split and enabled review action were verified before opening the entry.",
-          "sha256": "9d5ff111e7a2024613b844f667d82473f8a883214f5b0c7e23efa45703c39a2a"
+          "observation": "The compact manual review shows CK-18, the confirmed 8/4 size split, received total, invoice total and review action. The owner could still edit charges through the invoice-details disclosure.",
+          "sha256": "0cc29fe0072740640699207b8da1e40ad693f2732c743509d4dc5104450bcf47"
         }
       ],
       "baselineEvidence": {
@@ -1004,27 +1124,39 @@
         "actual": []
       },
       "checkpointReview": "The quantity, price and split are visible. The web register also shows tax, note, supplier and discount controls.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The compact manual review shows CK-18, the confirmed 8/4 size split, received total, invoice total and review action. The owner could still edit charges through the invoice-details disclosure.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2873-91580-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Returned from confirming the physical count to the original CK-18 draft. Its saved split and enabled review action were verified before opening the entry.",
+          "sha256": "9d5ff111e7a2024613b844f667d82473f8a883214f5b0c7e23efa45703c39a2a"
+        }
+      ],
+      "functionalReview": "The compact manual review shows CK-18, the confirmed 8/4 size split, received total, invoice total and review action. The owner could still edit charges through the invoice-details disclosure.",
+      "test": "Authenticated manual Purchase forms and saved-item selection"
     },
     {
       "module": "Purchase",
       "family": "Supplier, saved items and manual entry",
       "node": "2880:19976",
       "state": "APPROVED · Manual purchase · Assign sizes",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2880-19976.png",
       "referenceSha256": "ff717680df4bbd00424290bb3f17173cbf4b368daa997320019784ecfecdae1e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2880-19976",
       "actual": [
         {
-          "file": "actual/2880-19976-v3-auth.png",
+          "file": "actual/2880-19976-manual-verified.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-purchase-article-states",
+          "suite": "Authenticated manual Purchase forms and saved-item selection",
           "route": "/purchase/purchase-entry",
-          "observation": "Manually assigned eight M, checked that an incomplete split could not be saved, then added four L and verified zero remaining.",
-          "sha256": "8ff026b0aca6c61f1dcc38e1eee72ba056a99b69fb650f90dcb8facfed5275d8"
+          "observation": "The inline size editor shows both size and quantity inputs, remove, Add size, Done and zero remaining. Saving an incomplete split was refused. Physical receipt confirmation is required before recording.",
+          "sha256": "b0ba1336d621ece4b74524639029fbdd74f566f073f941023bb86442849bd8aa"
         }
       ],
       "baselineEvidence": {
@@ -1034,9 +1166,21 @@
         "actual": []
       },
       "checkpointReview": "The size editor now respects the 12-piece total and supports row removal. The native frame shows an already acknowledged receipt. Confirmation stays disabled in this earlier stage of the genuine draft.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The inline size editor shows both size and quantity inputs, remove, Add size, Done and zero remaining. Saving an incomplete split was refused. Physical receipt confirmation is required before recording.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2880-19976-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Manually assigned eight M, checked that an incomplete split could not be saved, then added four L and verified zero remaining.",
+          "sha256": "8ff026b0aca6c61f1dcc38e1eee72ba056a99b69fb650f90dcb8facfed5275d8"
+        }
+      ],
+      "functionalReview": "The inline size editor shows both size and quantity inputs, remove, Add size, Done and zero remaining. Saving an incomplete split was refused. Physical receipt confirmation is required before recording.",
+      "test": "Authenticated manual Purchase forms and saved-item selection"
     },
     {
       "module": "Purchase",
@@ -20073,10 +20217,11 @@
         "2947:26581",
         "2880:19976"
       ],
-      "review": "Supplier and saved-item pickers use a search field, selectable rows and a fixed confirmation action.",
-      "remaining": "Manual entry groups fields into cards. One supplier selection capture opens with a choice already active.",
+      "review": "All 13 variants passed visual review. Twelve use new authenticated screenshots. The unchanged manual saved-item picker retains its earlier selected-row evidence.",
+      "remaining": "Hardware camera capture and external sharing have independent readiness verdicts.",
       "tests": [
-        "Purchase scanned article and manual picker selection"
+        "Purchase scanned article and manual picker selection",
+        "Authenticated manual Purchase forms and saved-item selection"
       ]
     },
     {

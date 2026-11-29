@@ -1998,5 +1998,11 @@
     "result": "PASS",
     "scope": "Prebuilt local app, authenticated owner and existing local purchases. Eight comparisons, original attachment bytes and unchanged stock and ledger evidence.",
     "detail": "Opened a purchase with no related correction and an existing purchase with linked returns/correction. Verified event destinations, original invoice access, correction back, recorded adjustment sharing, credit file selection and cancellation, and a byte-identical linked PDF. Existing inventory units, costs, invoice total and linked events were checked before and after."
+  },
+  {
+    "suite": "Authenticated manual Purchase forms and saved-item selection",
+    "result": "PASS",
+    "scope": "Isolated local Supabase and signed-in app, 10 manual and scanned states, plus the 25-state authenticated article lifecycle and nine-state review regression.",
+    "detail": "Verified preserved manual fields, original PDF bytes after reload, zero OCR requests and unchanged stock, two real supplier choices and two ambiguous products. The contextual alternate action led to the validated article editor. Missing headers and incomplete size splits were refused. The existing full local purchase lifecycle suite also passed, including partial receiving and financial invariants."
   }
 ]

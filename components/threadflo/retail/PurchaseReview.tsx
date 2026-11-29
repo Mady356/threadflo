@@ -36,7 +36,7 @@ import { PurchaseVariants, PurchaseInlineSizes } from "./PurchaseVariants";
 import { ReceivedItems } from "./ReceivedItems";
 import { RecordedPurchase } from "./RecordedPurchase";
 import { PurchaseEntryPreview } from "./PurchaseEntryPreview";
-import { ManualPurchaseDetails } from "./PurchasePreparation";
+import { ManualPurchaseDetails, type ManualInvoiceAttachment } from "./PurchasePreparation";
 import { CapturedPurchaseDetails } from "./CapturedPurchaseDetails";
 import { PurchaseTaxDetails } from "./PurchaseTaxDetails";
 import { PurchaseItemMatch } from "./PurchaseItemMatch";
@@ -66,6 +66,7 @@ export function RetailPurchaseReview({
   onReceiptSaved,
   hasOriginal,
   sourcePages,
+  manualAttachment,
   onLocationCreated,
   onContextChange,
   receiving,
@@ -89,6 +90,7 @@ export function RetailPurchaseReview({
   onReceiptSaved?: (doc: VoucherDocument) => void;
   hasOriginal?: boolean;
   sourcePages?: number;
+  manualAttachment?: ManualInvoiceAttachment;
   onLocationCreated?: () => void;
   receiving: boolean;
   setReceiving: (open: boolean) => void;
@@ -140,10 +142,10 @@ export function RetailPurchaseReview({
   const missingOnlyHsn = itemIssues.length > 0 && itemIssues.every(item =>
     !item.ocrUnresolved && !String(item.hsn || "").trim() && item.gst != null && item.gst !== "" &&
     Number.isFinite(Number(item.gst)) && Number(item.gst) >= 0 && Number(item.gst) <= 100);
-  const itemsFirst = !expanded && !allocationIssues.length && (!itemIssues.length || missingOnlyHsn);
+  const itemsFirst = !expanded && !matching && !allocationIssues.length && (!itemIssues.length || missingOnlyHsn);
   const checkingTax = doc.lines.find(item => item.id === expanded && item.id === taxConfirmation),
     validTaxDetails = !checkingTax || (/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(checkingTax.hsn || "").trim()) && checkingTax.gst !== "" && checkingTax.gst !== undefined && Number.isFinite(Number(checkingTax.gst)) && Number(checkingTax.gst) >= 0 && Number(checkingTax.gst) <= 100 && number(checkingTax.qty) > 0 && Number.isFinite(Number(checkingTax.rate)) && number(checkingTax.rate) >= 0),
-    reviewContext = checkingTax ? `${checkingTax.name} · verify HSN / GST` : itemIssues.length && !(itemsFirst && missingOnlyHsn) ? `Invoice read · ${itemIssues.length} ${itemIssues.length === 1 ? "detail needs" : "details need"} checking` : expanded ? (doc.h.purchase_manual_entry ? "Manual entry · check the details" : "Invoice read · check the details") : "";
+    reviewContext = checkingTax ? `${checkingTax.name} · verify HSN / GST` : itemIssues.length && !(itemsFirst && missingOnlyHsn) ? `Invoice read · ${itemIssues.length} ${itemIssues.length === 1 ? "detail needs" : "details need"} checking` : (expanded || matching) ? (doc.h.purchase_manual_entry ? "Manual entry · check the details" : "Invoice read · check the details") : "";
   useEffect(() => { onContextChange?.(recorded ? "" : reviewContext); }, [onContextChange, recorded, reviewContext]);
   function allocationMessage(item: VoucherLine) {
     const unassigned = receivingAllocations(item, String(doc.h.godown || "")).filter(row => !row.colour && !row.size).reduce((sum, row) => sum + number(row.quantity), 0);
@@ -230,6 +232,7 @@ export function RetailPurchaseReview({
         hasOriginal={hasOriginal}
         original={original}
         sourcePages={sourcePages}
+        attachment={manualAttachment}
         charges={() => edit("totals")}
         onLocationCreated={onLocationCreated}
       />
@@ -245,6 +248,7 @@ export function RetailPurchaseReview({
         confirm={post}
       />
     );
+  const compactManual = itemsFirst && !missingTax && !missingOnlyHsn && doc.h.purchase_manual_entry && !hasOriginal && !hasPurchaseSource(doc);
   const invoiceSource = (
 <section className="purchase-source-card">
           <div>
@@ -282,6 +286,26 @@ export function RetailPurchaseReview({
           </small>
         </section>
   );
+  const chargeCard = (
+        <section className="purchase-charge-card">
+          <button
+            type="button"
+            className="purchase-identity-action"
+            onClick={() => (missingTax ? setTaxReview(true) : edit("totals"))}
+          >
+            <span>Discounts, charges &amp; GST</span>
+            <span>Edit ›</span>
+          </button>
+          <div>
+            <span>
+              {invoiceInterstate(doc)
+                ? `IGST ${money(t.igst)}`
+                : `CGST ${money(t.cgst)} · SGST ${money(t.sgst)}`}
+            </span>
+            <span>{money(t.net)}</span>
+          </div>
+        </section>
+  );
   return (
     <>
       <div className="purchase-review-search">
@@ -293,6 +317,7 @@ export function RetailPurchaseReview({
         />
       </div>
       <div
+        data-manual-review={compactManual || undefined}
         className={`retail-purchase purchase-review-content${itemsFirst ? " purchase-reviewed-items" : ""}`}
         data-figma-node="2387:2047"
       >
@@ -540,7 +565,7 @@ export function RetailPurchaseReview({
         })}
         {!itemIssues.length && !allocationIssues.length && !checkingTax ? <button
           type="button"
-          className="tf-navigation-row purchase-receiving-action"
+          className={`tf-navigation-row purchase-receiving-action${compactManual ? " purchase-manual-receipt" : ""}`}
           onClick={() => setReceiving(true)}
         >
           <span>
@@ -556,27 +581,11 @@ export function RetailPurchaseReview({
             alt=""
           />
         </button> : null}
-        {itemsFirst && invoiceSource}
-        <section className="purchase-charge-card">
-          <button
-            type="button"
-            className="purchase-identity-action"
-            onClick={() => (missingTax ? setTaxReview(true) : edit("totals"))}
-          >
-            <span>Discounts, charges &amp; GST</span>
-            <span>Edit ›</span>
-          </button>
-          <div>
-            <span>
-              {invoiceInterstate(doc)
-                ? `IGST ${money(t.igst)}`
-                : `CGST ${money(t.cgst)} · SGST ${money(t.sgst)}`}
-            </span>
-            <span>{money(t.net)}</span>
-          </div>
-        </section>
+        {itemsFirst && !compactManual && invoiceSource}
+        {!compactManual && chargeCard}
         <details>
           <summary>Invoice and delivery details</summary>
+          {compactManual && <>{invoiceSource}{chargeCard}</>}
           <Button variant="navigation" onClick={() => edit("invoice")}>
             Edit invoice details
           </Button>
@@ -684,6 +693,8 @@ export function RetailPurchaseReview({
           supplier={String(doc.h.supplier_name || "Supplier")}
           supplierCode={String(line.supplierCode || "Not set")}
           candidates={candidates}
+          colours={[...new Set(receiptPartitions(line).map(part => part.colour).filter(Boolean))]}
+          onReviewArticle={() => { setMatching(null); edit(`new-item:${line.id}`); }}
           onClose={() => setMatching(null)}
           onChoose={(id) => {
             update((value) => {

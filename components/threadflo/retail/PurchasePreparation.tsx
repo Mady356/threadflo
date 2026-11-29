@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ProductionSearchScan } from "../production/ProductionActions";
 import {
@@ -47,6 +47,7 @@ function PickerRow({ title, detail, selected, onClick }: {
   </button>;
 }
 type Update = (fn: (doc: VoucherDocument) => void) => void;
+export type ManualInvoiceAttachment = { attach: (files: File[]) => void; pending: boolean; retry?: () => void };
 export function ManualPurchaseDetails({
   doc,
   locations,
@@ -59,6 +60,7 @@ export function ManualPurchaseDetails({
   original,
   charges,
   sourcePages,
+  attachment,
   onLocationCreated,
 }: {
   doc: VoucherDocument;
@@ -72,15 +74,17 @@ export function ManualPurchaseDetails({
   original?: () => void;
   charges: () => void;
   sourcePages?: number;
+  attachment?: ManualInvoiceAttachment;
   onLocationCreated?: () => void;
 }) {
+  const upload = useRef<HTMLInputElement>(null);
   const [choosingLocation, setChoosingLocation] = useState(false), [createdLocations, setCreatedLocations] = useState<Place[]>([]);
   const places = [...new Map([...locations, ...createdLocations].map(place => [place.id, place])).values()];
   const savedInvoice = Boolean(original && (hasOriginal || hasPurchaseSource(doc)));
   const canAdd = Boolean(String(doc.h.bill_no || "").trim() && String(doc.h.date || "").trim() && doc.h.godown && (doc.h.party || String(doc.h.supplier_name || "").trim()));
   return (
     <>
-      <div className={`purchase-return-content${savedInvoice ? " purchase-manual-document" : ""}`} data-figma-node={savedInvoice ? "2947:26774" : "2387:5612"}>
+      <div className="purchase-return-content purchase-manual-document" data-figma-node={savedInvoice ? "2947:26774" : "2931:22529"}>
         <section className="purchase-return-summary">
           <strong>Invoice details</strong>
           <div className="purchase-correction-rates">
@@ -109,10 +113,6 @@ export function ManualPurchaseDetails({
               />
             </EditableField>
           </div>
-          <EditableActionField label="Receiving location" aria-label="Receiving location" value={places.find(place => place.id === doc.h.godown)?.name || "Choose location"} onClick={() => setChoosingLocation(true)} />
-        </section>
-        <section className="purchase-return-summary">
-          <strong>Supplier</strong>
           <EditableActionField
             label="Supplier"
             value={String(doc.h.supplier_name || "Search or add supplier")}
@@ -120,7 +120,7 @@ export function ManualPurchaseDetails({
             onClick={supplier}
           />
         </section>
-        {savedInvoice && <>
+
           <section>
             <h2>Items</h2>
             <NavigationAction aria-label="Add invoice item" disabled={!canAdd} onClick={add}>
@@ -129,16 +129,21 @@ export function ManualPurchaseDetails({
           </section>
           <section>
             <h2>Optional</h2>
-            <NavigationAction aria-label="View saved supplier invoice" onClick={original}>
+            {savedInvoice ? <NavigationAction aria-label="View saved supplier invoice" onClick={original}>
               <span>Original supplier invoice{sourcePages ? ` · ${sourcePages} ${sourcePages === 1 ? "page" : "pages"}` : ""}</span><small>{sourcePages ? "View saved photo" : "View saved original"}</small>
-            </NavigationAction>
+            </NavigationAction> : attachment && <NavigationAction aria-label="Attach supplier invoice" disabled={attachment.pending} onClick={() => upload.current?.click()}>
+              <span>Attach supplier invoice</span><small>Photo or PDF</small>
+            </NavigationAction>}
+            {attachment && <input ref={upload} type="file" aria-label="Supplier invoice files" hidden multiple accept="application/pdf,image/jpeg,image/png,image/webp"
+              onChange={e => { const files = Array.from(e.currentTarget.files || []); e.currentTarget.value = ""; if (files.length) attachment.attach(files); }} />}
+            {attachment?.pending && <small role="status">Saving original supplier invoice…</small>}
+            {attachment?.retry && <Button variant="navigation" onClick={attachment.retry}>Retry saving supplier invoice</Button>}
             <NavigationAction onClick={charges}><span>Discounts, charges &amp; GST</span><small>Edit only when needed</small></NavigationAction>
+            <EditableActionField label="Receiving location" aria-label="Receiving location" value={places.find(place => place.id === doc.h.godown)?.name || "Choose location"} onClick={() => setChoosingLocation(true)} />
           </section>
-        </>}
       </div>
       <PrimaryActionBar flow>
-        {savedInvoice ? <Button variant="primary" disabled>Continue to review</Button> :
-          <Button variant="primary" disabled={!canAdd} onClick={add}>Add invoice item</Button>}
+        <Button variant="primary" disabled>Continue to review</Button>
         <Button onClick={leave}>Save draft</Button>
       </PrimaryActionBar>
       {choosingLocation ? <PurchaseReceivingLocation doc={doc} locations={places} update={update} onClose={() => setChoosingLocation(false)} onCreated={place => { setCreatedLocations(current => [...current.filter(row => row.id !== place.id), place]); onLocationCreated?.(); }} /> : null}
@@ -343,6 +348,7 @@ export function PurchaseSupplier({
       />
       <div
         className={`purchase-return-content purchase-v3-picker ${adding ? "purchase-v3-supplier-form" : ""}`}
+        data-scanned-supplier={!doc.h.purchase_manual_entry && !adding || undefined}
         data-figma-node={doc.h.purchase_manual_entry ? (adding ? "2947:26612" : "2947:26581") : (adding ? "2931:22443" : "2931:22397")}
       >
         {error ? (
@@ -365,7 +371,7 @@ export function PurchaseSupplier({
               ["supplier_address", "Address"],
               ["supplier_gstin", "GSTIN · if available"],
             ].map(([key, label]) => (
-              <EditableField label={label} key={key}>
+              <EditableField label={key === "supplier_address" ? "City / address" : key === "supplier_gstin" ? "GSTIN (optional)" : label} key={key}>
                 <input
                   aria-label={label}
                   placeholder={key === "supplier_gstin" ? "Not provided" : undefined}
@@ -532,7 +538,9 @@ export function PurchaseItemChooser({
           value={query} onChange={value => { setQuery(value); setSelectedId(""); }} />
         {invoiceLine && <>
           <h2>Invoice item</h2>
-          <div className="purchase-picker-article"><strong>{article}</strong><small>{invoiceLine.qty} {invoiceLine.unit} · supplier article</small></div>
+          <details className="purchase-picker-article"><summary><strong>{article}</strong><small>{invoiceLine.qty} {invoiceLine.unit} · supplier article</small></summary>
+            <p>{invoiceLine.name} · {money(number(invoiceLine.rate))} / {invoiceLine.unit || "pc"}</p>
+          </details>
         </>}
         <h2>{invoiceLine ? "Possible saved matches" : "Saved items"}</h2>
         {loading ? <small role="status">Loading supplier items…</small> : null}
@@ -548,8 +556,8 @@ export function PurchaseItemChooser({
           </p>
         ) : null}
         {!loading && !error && query.trim() && !visibleProducts.length ? <small role="status">No matching saved items.</small> : null}
-        {visibleProducts.map(product => <PickerRow key={product.id} title={product.title}
-          detail={[product.business_product_code || product.supplier_item_code, "Saved variant"].filter(Boolean).join(" · ")}
+        {visibleProducts.map(product => <PickerRow key={product.id} title={invoiceLine ? product.supplier_item_code || product.title : product.title}
+          detail={invoiceLine ? [product.title, product.business_product_code && `Design code ${product.business_product_code}`].filter(Boolean).join(" · ") : [product.business_product_code || product.supplier_item_code, "Saved variant"].filter(Boolean).join(" · ")}
           selected={selectedId === product.id} onClick={() => setSelectedId(product.id)} />)}
         <small>{invoiceLine ? "No match? Create a new item using this invoice article." : "No match? Create a new item in Item Master."}</small>
       </div>

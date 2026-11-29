@@ -26,6 +26,11 @@ async function main() {
   page.on("pageerror", (e) => errors.push(e.message));
   const button = (scope, name) =>
     scope.getByRole("button", { name, exact: true });
+  async function openCharges() {
+    const action = page.getByRole("button", {name:/Discounts, charges.*GST/});
+    if (!await action.isVisible()) await page.getByText("Invoice and delivery details", {exact:true}).click();
+    await action.click();
+  }
   const article = (name) =>
     page
       .locator(".purchase-product-card")
@@ -105,7 +110,7 @@ async function main() {
       savedSupplier.ok(),
       "Save the branch supplier: " + savedSupplier.status(),
     );
-    async function draft(items, { billNo = "EX-1042", voucher = "", missingHsn = "", names = {} } = {}) {
+    async function draft(items, { billNo = "EX-1042", voucher = "", missingHsn = "", names = {}, manual = true, chooseSupplier = false } = {}) {
       const d = {
         id: randomUUID(),
         form: "pe",
@@ -116,13 +121,13 @@ async function main() {
           purchase_receiving_version: 1,
           company_entity_id: branch,
           godown: location,
-          party: supplier,
-          supplier_name: "Example Textiles",
+          party: chooseSupplier ? "" : supplier,
+          supplier_name: chooseSupplier ? "" : "Example Textiles",
           purchase_supplier_state: "matched",
           bill_no: billNo,
           ...(voucher ? { vchr: voucher } : {}),
           date: "2026-11-02",
-          purchase_manual_entry: true,
+          purchase_manual_entry: manual,
           physical_receipt_confirmed: false,
           tax_treatment: "cgst_sgst",
           reverse: false,
@@ -156,12 +161,12 @@ async function main() {
             : {}),
         })),
       };
-      const response = await context.request.post(
-        base + "/api/purchase-invoices/identity",
-        { data: { document: d } },
-      );
-      assert(response.ok(), "Resolve purchase identity: " + response.status());
-      const prepared = (await response.json()).document;
+      let prepared = d;
+      if (items.length) {
+        const response = await context.request.post(base + "/api/purchase-invoices/identity", { data: { document: d } });
+        assert(response.ok(), "Resolve purchase identity: " + response.status());
+        prepared = (await response.json()).document;
+      }
       const key = `threadflo:draft:v1:${actor.businessId}:${actor.id}:${branch}:pe:${d.id}`;
       const write = await context.request.put(
         base + "/api/visual-decomposition/draft",
@@ -177,7 +182,7 @@ async function main() {
       assert(write.ok(), "Persist the actual draft: " + write.status());
       await page.goto(base + "/purchase/purchase-entry?draft=" + d.id);
       await expect(
-        page.getByRole("heading", { name: "Review purchase", exact: true }),
+        page.getByRole("heading", { name: !items.length && manual ? "Purchase details" : "Review purchase", exact: true }),
       ).toBeVisible();
       return d.id;
     }
@@ -267,6 +272,12 @@ async function main() {
       await button(page,"Confirm item details").click();
       await expect(validation).not.toContainText("HSN needs checking");
     }
+    if (process.env.V3_PURCHASE_MANUAL === "1") {
+      const { checkManualPurchase } = require("./v3-purchase-manual.cjs");
+      await checkManualPurchase({page, context, actor, branch, supplier, base, draft, button, capture, db});
+      assert.deepEqual(errors, []);
+      return;
+    }
     if (process.env.V3_PURCHASE_HSN === "1") {
       await checkMissingHsn();
       assert.deepEqual(errors, []);
@@ -276,9 +287,8 @@ async function main() {
     if (process.env.V3_PURCHASE_REVIEW === "1") {
       await draft([ck, sg, ks]);
       const first = article("CK-18");
-      const chargesAction = page.getByRole("button", {name:/Discounts, charges.*GST/});
       const charges = page.getByRole("dialog", {name:"Discounts, charges & GST", exact:true});
-      await chargesAction.click();
+      await openCharges();
       await capture("2877:59099", button(charges, "Save changes"), charges);
       const options = button(charges, "Additional invoice details");
       await options.click();
@@ -287,14 +297,14 @@ async function main() {
       await options.click();
       await charges.getByLabel("Invoice discount · ₹", {exact:true}).fill("20");
       await button(charges, "Cancel").click();
-      await chargesAction.click();
+      await openCharges();
       await expect(charges.getByLabel("Invoice discount · %", {exact:true})).toBeVisible();
       await options.click();
       await expect(charges.getByLabel("Freight GST · %", {exact:true})).not.toHaveValue("12");
       await options.click();
       await charges.getByLabel("Freight · ₹", {exact:true}).fill("15");
       await button(charges,"Save changes").click();
-      await chargesAction.click();
+      await openCharges();
       await expect(charges.getByLabel("Freight · ₹", {exact:true})).toHaveValue("15");
       await charges.getByLabel("Freight · ₹", {exact:true}).fill("0");
       await button(charges,"Save changes").click();
@@ -476,21 +486,22 @@ async function main() {
       .click();
     await photo("2873:91111", "2873:91121", false);
     const manualId = await draft([ck]);
-    const chargesAction = page.getByRole("button",{name:/Discounts, charges.*GST/});
-    await chargesAction.click();
+    await openCharges();
     const charges = page.getByRole("dialog",{name:"Discounts, charges & GST",exact:true});
     const freight = charges.getByLabel("Freight · ₹",{exact:true});
     await capture("2877:59099",button(charges,"Save changes"));
     await freight.fill("200");
     await button(charges,"Cancel").click();
-    await chargesAction.click();
+    await openCharges();
     await expect(freight).not.toHaveValue("200");
     await freight.fill("50");
     await button(charges,"Save changes").click();
-    await chargesAction.click();
+    await openCharges();
     await expect(freight).toHaveValue("50");
     await freight.fill("0");
     await button(charges,"Save changes").click();
+    const details = page.locator("details[open]").filter({ has: page.getByText("Invoice and delivery details", {exact:true}) });
+    if (await details.count()) await details.locator("summary").first().click();
     const card = article("CK-18");
     await button(card, "Add sizes").click();
     const sizes = card.getByRole("region", { name: "Article CK-18 sizes" });
