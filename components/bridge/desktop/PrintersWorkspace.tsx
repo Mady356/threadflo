@@ -14,6 +14,10 @@ const purposeLabel = {
   labels: "Barcode labels",
   documents: "Invoices / documents",
 };
+function configuredPurpose(printer: PrinterView) {
+  return printer.purpose === "labels" ? purposeLabel.labels : printer.purposeLabel;
+}
+
 type View =
   | { kind: "home" | "discover" | "history" }
   | { kind: "purpose"; name: string }
@@ -212,6 +216,7 @@ export function PrintersWorkspace({
                 className="bd-wide"
                 disabled={adapter.preview}
                 onClick={() => {
+                  setNotice("");
                   open({ kind: "discover" });
                   discover();
                 }}
@@ -319,14 +324,12 @@ export function PrintersWorkspace({
                 : "No available printers"}
           </h2>
           {available.map((printer) => {
-            const added = data.printers.some(
-              (p) => p.systemName === printer.systemName,
-            );
+            const added = data.printers.find(p => p.systemName === printer.systemName);
             return (
               <BridgeRow
                 key={printer.systemName}
                 title={printer.systemName}
-                detail={printer.driver}
+                detail={added ? configuredPurpose(added) : printer.driver}
                 status={added ? "Added" : "Connect"}
                 disabled={busy}
                 onClick={
@@ -343,7 +346,7 @@ export function PrintersWorkspace({
             </p>
           )}
           <div className="bd-actions">
-            <BridgeAction role="contextual" disabled={busy} onClick={discover}>
+            <BridgeAction role={available.length ? "contextual" : "secondary"} className={available.length ? "bd-refresh-action" : "bd-wide"} disabled={busy} onClick={discover}>
               {available.length ? "Refresh" : "Refresh printers"}
             </BridgeAction>
           </div>
@@ -406,7 +409,7 @@ export function PrintersWorkspace({
           />
           <BridgeRow
             title="Print type"
-            detail={current.purposeLabel}
+            detail={configuredPurpose(current)}
             status={
               adapter.printerEdit && !adapter.preview ? "Change" : undefined
             }
@@ -431,7 +434,7 @@ export function PrintersWorkspace({
                 : undefined
             }
           />
-          <div className="bd-actions">
+          <div className="bd-actions bd-printer-actions">
             <BridgeAction
               role="primary"
               disabled={adapter.preview || !current.online}
@@ -441,6 +444,7 @@ export function PrintersWorkspace({
             </BridgeAction>
             <BridgeAction
               role="contextual"
+              className="bd-wide"
               disabled={adapter.preview}
               onClick={() => open({ kind: "remove", printer: current })}
             >
@@ -560,11 +564,11 @@ export function PrintersWorkspace({
               ? "Barcode printer"
               : "Document printer"}
           </h2>
-          <p>
+          <p className="bd-muted">
             A sample {current.purpose === "labels" ? "label" : "page"} will be
-            sent to {current.name}.
+            sent to {current.systemName || current.name}.
           </p>
-          <div className="bd-actions">
+          <div className="bd-actions bd-printer-actions">
             <BridgeAction
               role="primary"
               disabled={busy || !current.online}
@@ -594,13 +598,14 @@ export function PrintersWorkspace({
             </BridgeAction>
             <BridgeAction
               role="contextual"
+              className="bd-cancel-printer-test"
               onClick={() => open({ kind: "detail", printer: current })}
             >
               Cancel
             </BridgeAction>
           </div>
           <p className="bd-muted">
-            The sample creates no inventory or sellable barcodes.
+            The sample does not create inventory or sellable barcodes.
           </p>
         </>
       );
@@ -689,24 +694,31 @@ export function PrintersWorkspace({
             </h2>
             <BridgeRow
               title="Printer"
-              detail={job.printerName}
-              status={job.printerArchived ? "Removed" : undefined}
+              detail={job.printerArchived ? job.printerName : job.printKind === "labels" ? "Barcode printer" : undefined}
+              status={job.printerArchived ? "Removed" : job.printerName}
             />
             <BridgeRow
               title="Requested"
-              detail={jobDetail(job)}
-              status={
-                job.progress ? `${job.progress.total} requested` : undefined
-              }
+              detail={new Date(job.requestedAt || job.startedAt).toLocaleString(undefined, {day: "numeric", month: "short", hour: "numeric", minute: "2-digit"})}
+              status={job.progress ? `${job.progress.total} ${job.printKind === "labels" ? "labels" : "requested"}` : undefined}
             />
-            <BridgeRow
-              title="Status"
-              detail={job.error?.title}
-              status={jobStatus(job)}
-            />
+            {canReview && ["queued", "held", "failed"].includes(job.rawStatus) ? (
+              <details className="bd-job-outcome">
+                <summary className="bd-row" aria-label="Status and print job actions">
+                  <span className="bd-row-copy">
+                    <strong>Status</strong>
+                    <small>{job.error?.title || "Physical output not confirmed"}</small>
+                  </span>
+                  <span className="bd-row-status">{jobStatus(job)}</span>
+                </summary>
+                <BridgeAction role="contextual" disabled={busy} onClick={() => {
+                  if (window.confirm("Close this job without sending another print?")) resolve(job, "closed", from);
+                }}>Close without reprinting</BridgeAction>
+              </details>
+            ) : <BridgeRow title="Status" detail={job.error?.title} status={jobStatus(job)} />}
             {job.rawStatus === "failed" && !job.operatorOutcome && (
               <p className="bd-warning">
-                Check the Windows queue and physical output before reprinting.
+                {job.printKind === "labels" ? "Check the printer and existing labels before reprinting." : "Check the Windows queue and physical output before reprinting."}
               </p>
             )}
             <div className="bd-actions">
@@ -724,6 +736,7 @@ export function PrintersWorkspace({
                 )}
               {canRepeat && (
                 <BridgeAction
+                  className="bd-wide"
                   disabled={busy}
                   onClick={() => {
                     setRetry("retryAll");
@@ -733,23 +746,6 @@ export function PrintersWorkspace({
                   Review reprint
                 </BridgeAction>
               )}
-              {canReview &&
-                ["queued", "held", "failed"].includes(job.rawStatus) && (
-                  <BridgeAction
-                    role="contextual"
-                    disabled={busy}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          "Close this job without sending another print?",
-                        )
-                      )
-                        resolve(job, "closed", from);
-                    }}
-                  >
-                    Close without reprinting
-                  </BridgeAction>
-                )}
             </div>
           </>
         ) : (

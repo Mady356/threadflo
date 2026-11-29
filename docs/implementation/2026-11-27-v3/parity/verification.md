@@ -6,12 +6,13 @@ Seven of 34 screen families pass the visual review across all their approved var
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 252 PASS, 339 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Visual parity | 258 PASS, 333 PARTIAL, 0 FAIL, 4 BLOCKED |
 | Functional verification | 275 VERIFIED, 316 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
 Of 595 states, 591 have rendered evidence. 356 have a current authenticated capture. Including preserved earlier screenshots, 359 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- Eight of nine Bridge printer states pass visual review. Discovery, device purpose, test print and pending-job review were verified in the built renderer with a simulated Windows adapter. Reprinting individual labels and physical printer output remain open. [Pending job design](reference/2973-98860.png) · [Rendered review](actual/2973-98860-printer-review.png)
 - Seventeen of the 31 Sales return, exchange and credit states now pass visual and functional review. The authenticated browser checked original-piece selection, condition, QC hold, staged settlements, immediate UPI, deferred refunds and credit for the invoiced customer. Confirming an eligible serialized return now opens its source document. The credit paper shows its verified SC number and Done returns to the invoice with the customer-account link. [Physical-piece selection](actual/2959-29539-original-piece-auth.png) · [Refund review](actual/2959-30040-original-piece-auth.png) · [Credit paper](actual/2959-30841-original-piece-auth.png)
 - The existing quantity-based return suite passed all 20 form and sheet states and eight settlement states. The invoice-source suite passed all 20 captures with zero writes. Both ran sequentially. Root TypeScript, Sales V2, design fidelity and operational security also passed. [Regression results](functional-results.json)
 - Two separate paid sales provided four serialized items. Confirmation created one return per original piece. The evidence includes an actual ₹1,050 UPI refund, a ₹1,050 customer credit and two later payouts whose immutable receipts retain their respective remaining balances. A separate signed-in run rechecked the customer-account path with two physical items and a ₹500 alteration service. [Return and account results](functional-results.json)

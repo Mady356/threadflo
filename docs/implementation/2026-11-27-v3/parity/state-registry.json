@@ -18,8 +18,8 @@
       "BLOCKED": 4
     },
     "Bridge": {
-      "PASS": 15,
-      "PARTIAL": 37
+      "PASS": 21,
+      "PARTIAL": 31
     }
   },
   "states": [
@@ -17717,22 +17717,22 @@
       "family": "Printers and queue",
       "node": "2973:98739",
       "state": "APPROVED · P01 · Add printer · available devices",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98739.png",
       "referenceSha256": "fdea8e45d45a9e77614537543f461cece7fc0871d37bb219708e66db62b5b553",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98739",
       "actual": [
         {
-          "file": "actual/2973-98739-family-desktop.png",
+          "file": "actual/2973-98739-printer-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Bridge desktop family regression",
+          "suite": "Bridge printer discovery, configuration, test and pending job review",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "APPROVED · P01 · Add printer · available devices in the production desktop renderer with a local adapter.",
-          "sha256": "d16606fc1fb911a6695a0f0287a1e13b1afe8a465d04075ec58b1b010b34156b"
+          "observation": "Discovery shows the existing document printer as Added and two available drivers with Connect. Reopening discovery clears the earlier confirmation.",
+          "sha256": "46b55b2603e2bd62e4bb8c191c61fe9920a7283783df8295f11b27b67a17e812"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Discovery shows the existing document printer as Added and two available drivers with Connect. Reopening discovery clears the earlier confirmation.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Windows printer and physical output",
@@ -17743,10 +17743,18 @@
           "suite": "bridge-ui",
           "observation": "P01",
           "sha256": "48d1c44ce9ed3c5deb17264e2b0a6e79a83518ac798cb553ef8a48f40c8f9fdb"
+        },
+        {
+          "file": "actual/2973-98739-family-desktop.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "APPROVED · P01 · Add printer · available devices in the production desktop renderer with a local adapter.",
+          "sha256": "d16606fc1fb911a6695a0f0287a1e13b1afe8a465d04075ec58b1b010b34156b"
         }
       ],
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "test": "Bridge printer discovery, configuration, test and pending job review",
+      "functionalReview": "Exercised in the installed desktop renderer with a simulated native device adapter. Discovery shows the existing document printer as Added and two available drivers with Connect. Reopening discovery clears the earlier confirmation."
     },
     {
       "module": "Bridge",
@@ -17789,22 +17797,22 @@
       "family": "Printers and queue",
       "node": "2973:98788",
       "state": "APPROVED · P03 · Printer detail",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98788.png",
       "referenceSha256": "41f827a5e465293081c1afb38b53c3e570aafef03772162e950ba1d4d4600a32",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98788",
       "actual": [
         {
-          "file": "actual/2973-98788-family-desktop.png",
+          "file": "actual/2973-98788-printer-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Bridge desktop family regression",
+          "suite": "Bridge printer discovery, configuration, test and pending job review",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "APPROVED · P03 · Printer detail in the production desktop renderer with a local adapter.",
-          "sha256": "843feebbb827d2656cfff04f8641907d900ee926599a53593d249e34f80cddc4"
+          "observation": "Printer identity, print type and editable device name occupy three rows. Test print and Remove printer retain their distinct roles and sizing.",
+          "sha256": "626910f209816382e4f48b4ca14f2130f64ccec2cb33ba5d6bb8daef0b60bcaa"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Printer identity, print type and editable device name occupy three rows. Test print and Remove printer retain their distinct roles and sizing.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Windows printer and physical output",
@@ -17815,32 +17823,40 @@
           "suite": "bridge-ui",
           "observation": "P03",
           "sha256": "a467adb002d867587c4d2a830202ca00e18773c0bfcc12b0ed5bcccefaf2c374"
+        },
+        {
+          "file": "actual/2973-98788-family-desktop.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "APPROVED · P03 · Printer detail in the production desktop renderer with a local adapter.",
+          "sha256": "843feebbb827d2656cfff04f8641907d900ee926599a53593d249e34f80cddc4"
         }
       ],
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "test": "Bridge printer discovery, configuration, test and pending job review",
+      "functionalReview": "Exercised in the installed desktop renderer with a simulated native device adapter. Printer identity, print type and editable device name occupy three rows. Test print and Remove printer retain their distinct roles and sizing."
     },
     {
       "module": "Bridge",
       "family": "Printers and queue",
       "node": "2973:98814",
       "state": "APPROVED · P04 · Test print · review",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98814.png",
       "referenceSha256": "e4d592a4594fd933bc2fb733a5974c9d648cf08619e2006db70fe95d23b009f2",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98814",
       "actual": [
         {
-          "file": "actual/2973-98814-family-desktop.png",
+          "file": "actual/2973-98814-printer-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Bridge desktop family regression",
+          "suite": "Bridge printer discovery, configuration, test and pending job review",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "APPROVED · P04 · Test print · review in the production desktop renderer with a local adapter.",
-          "sha256": "0d343e6e61a017da881626d6b4d87574afbc12a464cd1f06dfcc3c817c5fa5e5"
+          "observation": "The test names the Windows driver even after the operator renames the printer. The sample notice and the 180 px and 90 px actions match.",
+          "sha256": "65a60566aec0938f85fc691f91c2e657655c26f5a01c0e7fa6557ef63d89fee0"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The test names the Windows driver even after the operator renames the printer. The sample notice and the 180 px and 90 px actions match.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Windows printer and physical output",
@@ -17851,10 +17867,18 @@
           "suite": "bridge-ui",
           "observation": "P04",
           "sha256": "b84fe57ea1696389be0990f967ab6e18bf38fe46df0254ddafac69e21c81e718"
+        },
+        {
+          "file": "actual/2973-98814-family-desktop.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "APPROVED · P04 · Test print · review in the production desktop renderer with a local adapter.",
+          "sha256": "0d343e6e61a017da881626d6b4d87574afbc12a464cd1f06dfcc3c817c5fa5e5"
         }
       ],
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "test": "Bridge printer discovery, configuration, test and pending job review",
+      "functionalReview": "Exercised in the installed desktop renderer with a simulated native device adapter. The test names the Windows driver even after the operator renames the printer. The sample notice and the 180 px and 90 px actions match."
     },
     {
       "module": "Bridge",
@@ -17897,22 +17921,22 @@
       "family": "Printers and queue",
       "node": "2973:98860",
       "state": "APPROVED · P06 · Pending job · review",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98860.png",
       "referenceSha256": "6482247eb03245f21361f06f677634c60a867bd00f13adf1d0db3163a88eb556",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98860",
       "actual": [
         {
-          "file": "actual/2973-98860-family-desktop.png",
+          "file": "actual/2973-98860-printer-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Bridge desktop family regression",
+          "suite": "Bridge printer discovery, configuration, test and pending job review",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "APPROVED · P06 · Pending job · review in the production desktop renderer with a local adapter.",
-          "sha256": "5fbd40f96173844fefd122fb7e903a6fcf829fe48bb525df5c25d09290fca839"
+          "observation": "The requested label count, printer and physical-output status occupy separate rows. The warning precedes Confirm printed and Review reprint. Expanding Status also offers Close without reprinting.",
+          "sha256": "52147a557f9199f0c7328188f78c2dc5abf0d8ead192d22835a27079f495a120"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The requested label count, printer and physical-output status occupy separate rows. The warning precedes Confirm printed and Review reprint. Expanding Status also offers Close without reprinting.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Windows printer and physical output",
@@ -17923,10 +17947,18 @@
           "suite": "bridge-ui",
           "observation": "P06",
           "sha256": "7de26f5bd39b4da80ec70e3bc37cb1a9e2f4388df33170c94455b4bb6ec66adb"
+        },
+        {
+          "file": "actual/2973-98860-family-desktop.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "APPROVED · P06 · Pending job · review in the production desktop renderer with a local adapter.",
+          "sha256": "5fbd40f96173844fefd122fb7e903a6fcf829fe48bb525df5c25d09290fca839"
         }
       ],
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "test": "Bridge printer discovery, configuration, test and pending job review",
+      "functionalReview": "Exercised in the installed desktop renderer with a simulated native device adapter. The requested label count, printer and physical-output status occupy separate rows. The warning precedes Confirm printed and Review reprint. Expanding Status also offers Close without reprinting."
     },
     {
       "module": "Bridge",
@@ -17948,7 +17980,7 @@
         }
       ],
       "checkpointReview": "Reprint supports an original batch or recorded remainder. The selected-piece backend is unavailable.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The reference has individual original barcode rows and a selected-label count. This renderer offers whole-job or remaining-batch selection. The current adapter cannot authorize individual labels.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "BLOCKED",
       "dependency": "Native adapter supports batch or remaining-label reprint only. Selecting individual labels is unsupported.",
@@ -17967,11 +17999,28 @@
       "family": "Printers and queue",
       "node": "2973:98917",
       "state": "APPROVED · P08 · No printers found",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98917.png",
       "referenceSha256": "6b444ea1b378a09116a8509a6d016e21d9d4294a15996814505b520da6ca6e5c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98917",
       "actual": [
+        {
+          "file": "actual/2973-98917-printer-review.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge printer discovery, configuration, test and pending job review",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "The empty discovery screen shows the Windows installation instruction and a single wide Refresh printers action.",
+          "sha256": "82cbcf0c1c7fd772ec8039db7837a5d475c8eaa0bf343480c3d796bab7aff694"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The empty discovery screen shows the Windows installation instruction and a single wide Refresh printers action.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "Windows printer and physical output",
+      "test": "Bridge printer discovery, configuration, test and pending job review",
+      "functionalReview": "Exercised in the installed desktop renderer with a simulated native device adapter. The empty discovery screen shows the Windows installation instruction and a single wide Refresh printers action.",
+      "checkpointEvidence": [
         {
           "file": "actual/2973-98917-renderer.png",
           "source": "Desktop renderer with simulated adapters",
@@ -17979,36 +18028,29 @@
           "observation": "P08",
           "sha256": "93897617560841dfab6b05eead95e78a873fb288bf18485c21c2c54c26589247"
         }
-      ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Windows printer and physical output",
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      ]
     },
     {
       "module": "Bridge",
       "family": "Printers and queue",
       "node": "2973:98936",
       "state": "APPROVED · P09 · Add printer · two printers added",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-98936.png",
       "referenceSha256": "0f22484fed3c82eaed437dc5dff88b908d8b48918e870d16174617f96e12d9aa",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98936",
       "actual": [
         {
-          "file": "actual/2973-98936-family-desktop.png",
+          "file": "actual/2973-98936-printer-review.png",
           "source": "Desktop renderer with simulated adapters",
-          "suite": "Bridge desktop family regression",
+          "suite": "Bridge printer discovery, configuration, test and pending job review",
           "route": "bridge-desktop/dist/index.html",
-          "observation": "APPROVED · P09 · Add printer · two printers added in the production desktop renderer with a local adapter.",
-          "sha256": "62256bb3e98dad4b36f06c6dda499a76545f30828d68401836860ae78fc5a058"
+          "observation": "After the second addition, both configured devices show their purpose and Added. The third driver retains Connect. The refresh action remains available.",
+          "sha256": "854dd8302bce46a61a6b5fcbe66fb43016a8de576d71c9b4dec332e1a57a7d35"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "After the second addition, both configured devices show their purpose and Added. The third driver retains Connect. The refresh action remains available.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Windows printer and physical output",
@@ -18019,10 +18061,18 @@
           "suite": "bridge-ui",
           "observation": "P09",
           "sha256": "d8db042015070a822c44822fb919b5520ea676e72711198269e45c66b3e34832"
+        },
+        {
+          "file": "actual/2973-98936-family-desktop.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop family regression",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "APPROVED · P09 · Add printer · two printers added in the production desktop renderer with a local adapter.",
+          "sha256": "62256bb3e98dad4b36f06c6dda499a76545f30828d68401836860ae78fc5a058"
         }
       ],
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "test": "Bridge printer discovery, configuration, test and pending job review",
+      "functionalReview": "Exercised in the installed desktop renderer with a simulated native device adapter. After the second addition, both configured devices show their purpose and Added. The third driver retains Connect. The refresh action remains available."
     },
     {
       "module": "Bridge",
@@ -19677,10 +19727,11 @@
         "2973:98936"
       ],
       "review": "Device selection, purpose, print review and outcome share one printer workspace.",
-      "remaining": "Inspect printer detail actions, source metadata and the reprint selector. Individual label selection depends on the native adapter.",
+      "remaining": "The reprint confirmation still offers whole-job and remaining-batch selection. The individual-label selector requires durable per-label acknowledgement and replay support.",
       "tests": [
         "Bridge desktop interactions",
-        "Bridge desktop family regression"
+        "Bridge desktop family regression",
+        "Bridge printer discovery, configuration, test and pending job review"
       ]
     },
     {

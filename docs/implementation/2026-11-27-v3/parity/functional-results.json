@@ -1908,5 +1908,11 @@
     "result": "PASS",
     "scope": "Root TypeScript, Sales V2 domain, design fidelity, operational security and two independent browser suites on the local fixture server.",
     "detail": "Minimal Returns passed 20 form and sheet states plus eight settlement states, receipt allocation, zero-write previews and uncertain-response recovery. Invoice-source regression passed all 20 captures with zero writes. Compiling the Sales route in development triggered Fast Refresh on the first run; the complete unchanged test passed after both routes had compiled."
+  },
+  {
+    "suite": "Bridge printer discovery, configuration, test and pending job review",
+    "result": "PASS",
+    "scope": "Built Bridge desktop renderer with playwright and a local native adapter stand-in. Checked 1040 × 680 and responsive queue widths of 1024, 1280 and 1440.",
+    "detail": "Verified empty discovery, one and two configured printers, genuine driver and purpose labels, rename and stable physical destination, test review, physical outcome reporting, pending-job status disclosure, remaining-batch authorization, history pagination, removal and pairing. Physical printer output remains unverified."
   }
 ]

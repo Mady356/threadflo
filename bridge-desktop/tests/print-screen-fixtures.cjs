@@ -13,7 +13,11 @@ const { pathToFileURL } = require("node:url");
   await page.addInitScript(() => {
     let paired = false, available = false;
     const printers = [];
-    const native = [{ systemName: "Microsoft Print to PDF", status: "online" }, { systemName: "ZDesigner ZD421", status: "online" }];
+    const native = [
+      { systemName: "Microsoft Print to PDF", driver: "Document printer", status: "online" },
+      { systemName: "ZDesigner ZD421", driver: "Thermal label driver", status: "online" },
+      { systemName: "Shipping desk", driver: "Office printer driver", status: "online" },
+    ];
     const completed = { id: "doc", title: "Print document", printerName: "Removed office printer", rawStatus: "completed", printerArchived: true };
     const job = { id: "labels", title: "Print labels", subtitle: "Barcode labels · PUR-1042", rawStatus: "failed", printerName: "ZDesigner ZD421", printKind: "labels", progress: { done: 2, total: 12 }, remaining: 10, reviewToken: "fixture-token" };
     const test = { id: "sample", title: "Test print", rawStatus: "completed", printKind: "test", reviewToken: "fixture-test-token" };
@@ -85,13 +89,19 @@ const { pathToFileURL } = require("node:url");
     await page.evaluate(() => window.showInstalledPrinters());
     await button("Refresh printers").click();
     await heading("Available printers").waitFor();
-    await shot("2915-9539");
     await button(/^Microsoft Print to PDF/).click();
     await shot("2915-9584");
     await button(/^Invoices \/ documents/).click();
+    await back.click();
+    await button("+ Add printer").click();
+    await page.getByText("Added", {exact:true}).waitFor();
+    assert.equal((await button("Refresh").boundingBox()).width, 110);
+    await shot("2915-9539");
     await button(/^ZDesigner ZD421/).click();
     await button(/^Barcode labels/).click();
     await page.getByText("Added", { exact: true }).nth(1).waitFor();
+    await page.getByText("Barcode labels", {exact:true}).waitFor();
+    await button(/^Shipping desk/).waitFor();
     await shot("2921-9912");
     await button("Back").click();
     await shot("2908-51348");
@@ -107,6 +117,8 @@ const { pathToFileURL } = require("node:url");
     await page.getByLabel("Printer name").fill("Labels counter");
     await button("Save name").click();
     await button("Test print").click();
+    await page.getByText("A sample label will be sent to ZDesigner ZD421.", {exact:true}).waitFor();
+    assert.equal((await button("Cancel").boundingBox()).width, 90);
     await shot("2915-9671");
     await button("Print test label").click();
     await page.getByText("OS queue accepted", { exact: true }).waitFor();
@@ -115,7 +127,12 @@ const { pathToFileURL } = require("node:url");
     await heading("Barcode printer").waitFor();
     await button("Back").click();
     await button(/^Print labels/).click();
+    await page.getByText("12 labels", {exact:true}).waitFor();
     await shot("2915-9731");
+    const jobStatus = page.getByLabel("Status and print job actions");
+    await jobStatus.click();
+    await button("Close without reprinting").waitFor();
+    await jobStatus.click();
     await button("Review reprint").click();
     await shot("2915-9777");
     await button(/^Unacknowledged part/).click();

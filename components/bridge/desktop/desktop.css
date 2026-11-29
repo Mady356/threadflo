@@ -221,3 +221,11 @@ button.bd-row:disabled { cursor: wait; }
 .bd-root .bd-action:hover:not(:disabled) { filter: brightness(.96); }
 @media (max-width: 620px) { .bd-match { grid-template-columns: minmax(0, 1fr); } }
 .bd-setup > .bd-screen-title { margin-bottom: 16px; }
+.bd-root .bd-actions.bd-printer-actions { align-items: center; }
+.bd-root .bd-actions > .bd-action.bd-refresh-action { min-width: min(110px, 100%); }
+.bd-root .bd-printer-actions > .bd-action.bd-cancel-printer-test { min-width: min(90px, 100%); }
+
+.bd-screen > .bd-row + .bd-job-outcome { margin-top: -16px; }
+.bd-job-outcome > summary { cursor: pointer; list-style: none; }
+.bd-job-outcome > summary::-webkit-details-marker { display: none; }
+.bd-job-outcome[open] > .bd-action { margin: 12px 0; }
