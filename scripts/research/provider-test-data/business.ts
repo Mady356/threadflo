@@ -153,12 +153,14 @@ export function expectedResults() {
       unsupported: ["real payment capture (dev store uses manual/bogus gateway transactions)", "customer notifications (all suppressed)"],
     },
     zoho: {
+      // Same fictional figures, entered in the organization's currency: USD for the US org (com), INR for an India org.
+      currencyByDataCentre: { com: "USD", in: "INR" }, firstTrialAdapter: "zoho.books.com",
       customers: CUSTOMERS.length, vendors: SUPPLIERS.length, items: variants.size, invoices: invoiced.length,
       voidedInvoices: 0, creditNotes: invoiced.filter((o) => o.refund).length, customerPayments: invoiced.length,
       ambiguousSkus: ACCOUNTING_SKU_OVERRIDES, ambiguousCustomerNames: ["Asha Fictional"],
       firstTrialDataset: "invoices", firstTrialExpectedRecords: invoiced.length,
       invoiceTotals: Object.fromEntries(invoiced.map((o) => [o.key, totals[o.key].total])),
-      unsupported: ["GST tax lines (require a GSTIN, which this fictional business does not have); amounts are tax-inclusive with no tax ledger"],
+      unsupported: ["tax lines (no sales tax or GST is configured; invoice totals equal the fictional tax-inclusive prices)", "INR amounts in the US organization (its currency is USD)"],
     },
     razorpay: {
       orders: ORDERS.length, capturedPayments: paid.length, failedPayments: ORDERS.filter((o) => o.payment === "failed").length,

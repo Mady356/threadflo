@@ -125,8 +125,10 @@ function session(provider: string, shop?: string) {
   egressAllowlist(provider, shop); // reviewed provider and host only
   const r = current();
   const secrets: Record<string, string | undefined> = {
-    ZOHO_RESEARCH_CLIENT_ID_IN: provider === "zoho.books.in" ? keychain.get("ZOHO_RESEARCH_CLIENT_ID_IN") : undefined,
-    ZOHO_RESEARCH_CLIENT_SECRET_IN: provider === "zoho.books.in" ? keychain.get("ZOHO_RESEARCH_CLIENT_SECRET_IN") : undefined,
+    // Only the session's own data centre client: zoho.books.com → ZOHO_RESEARCH_CLIENT_*_COM.
+    ...Object.fromEntries(["in", "com"].flatMap((dc) => provider === `zoho.books.${dc}` ? [
+      [`ZOHO_RESEARCH_CLIENT_ID_${dc.toUpperCase()}`, keychain.get(`ZOHO_RESEARCH_CLIENT_ID_${dc.toUpperCase()}`)],
+      [`ZOHO_RESEARCH_CLIENT_SECRET_${dc.toUpperCase()}`, keychain.get(`ZOHO_RESEARCH_CLIENT_SECRET_${dc.toUpperCase()}`)]] : [])),
     RESEARCH_SHOPIFY_CLIENT_ID: provider === "shopify.research" ? keychain.get("RESEARCH_SHOPIFY_CLIENT_ID") : undefined,
     RESEARCH_SHOPIFY_CLIENT_SECRET: provider === "shopify.research" ? keychain.get("RESEARCH_SHOPIFY_CLIENT_SECRET") : undefined,
     RESEARCH_RAZORPAY_CLIENT_ID: provider === "razorpay.research" ? keychain.get("RESEARCH_RAZORPAY_CLIENT_ID") : undefined,
@@ -167,7 +169,8 @@ function web() {
     RESEARCH_WEB_DATABASE_URL: url("ttt_web", keychain.need("db-ttt_web")), RESEARCH_CREDENTIAL_PUBLIC_KEY: keychain.need("sealing-public-key"),
     RESEARCH_IDENTITY_BROKER_ORIGIN: `http://127.0.0.1:${brokerPort}`, RESEARCH_OAUTH_CALLBACK_URL: "https://research.localhost:8443/api/internal/research/oauth/callback",
     NEXT_PUBLIC_SUPABASE_URL: supabaseOrigin, NEXT_PUBLIC_SUPABASE_ANON_KEY: supabaseKey,
-    ZOHO_RESEARCH_CLIENT_ID_IN: keychain.get("ZOHO_RESEARCH_CLIENT_ID_IN") ?? "", RESEARCH_SHOPIFY_CLIENT_ID: keychain.get("RESEARCH_SHOPIFY_CLIENT_ID") ?? "",
+    ZOHO_RESEARCH_CLIENT_ID_IN: keychain.get("ZOHO_RESEARCH_CLIENT_ID_IN") ?? "", ZOHO_RESEARCH_CLIENT_ID_COM: keychain.get("ZOHO_RESEARCH_CLIENT_ID_COM") ?? "",
+    RESEARCH_SHOPIFY_CLIENT_ID: keychain.get("RESEARCH_SHOPIFY_CLIENT_ID") ?? "",
     RESEARCH_RAZORPAY_CLIENT_ID: keychain.get("RESEARCH_RAZORPAY_CLIENT_ID") ?? "",
   };
   if (!existsSync(join(releaseDir, ".next-research-local", "BUILD_ID")))

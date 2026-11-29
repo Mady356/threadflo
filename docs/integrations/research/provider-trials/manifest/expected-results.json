@@ -34,6 +34,11 @@
     ]
   },
   "zoho": {
+    "currencyByDataCentre": {
+      "com": "USD",
+      "in": "INR"
+    },
+    "firstTrialAdapter": "zoho.books.com",
     "customers": 4,
     "vendors": 2,
     "items": 9,
@@ -56,7 +61,8 @@
       "TTT-1005": "5545.00"
     },
     "unsupported": [
-      "GST tax lines (require a GSTIN, which this fictional business does not have); amounts are tax-inclusive with no tax ledger"
+      "tax lines (no sales tax or GST is configured; invoice totals equal the fictional tax-inclusive prices)",
+      "INR amounts in the US organization (its currency is USD)"
     ]
   },
   "razorpay": {

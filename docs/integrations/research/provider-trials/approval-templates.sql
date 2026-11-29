@@ -41,3 +41,11 @@ values (:'deployment_id',:'env_id',:'image_digest',:'tenant_id','meta.ads',:'app
 
 -- Emergency stop for any provider: irreversible; replace with a new row to resume.
 -- update research.trial_provider_approvals set revoked_at = now() where id = :'approval_id';
+
+-- Zoho Books US (first trial, Student Edition organization). Identity stage first: datasets {invoices}, connection null.
+-- After the owner confirms the enrolled organization, bind it (the trigger requires the settings-only grant).
+insert into research.trial_provider_approvals (deployment_id,environment_id,build_digest,tenant_id,provider,approval_reference,adapter_version,
+  external_account_id,provider_origin,identity_origin,datasets,collection_start,collection_end,enroll_until,expires_at)
+values (:'deployment_id',:'env_id',:'image_digest',:'tenant_id','zoho.books.com',:'approval_ref',:'zoho_adapter_version',
+  :'organization_id','https://www.zohoapis.com','https://accounts.zoho.com','{invoices}',:'seed_day'::date,:'seed_day'::date,
+  now()+interval '30 minutes',now()+interval '1 day');

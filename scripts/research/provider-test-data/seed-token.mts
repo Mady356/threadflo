@@ -1,6 +1,6 @@
 /**
  * Owner-run helper: exchanges a Zoho Self Client grant code for a one-hour *seeding* token and stores it in Keychain.
- *   npm run research:seed-token -- zoho
+ *   npm run research:seed-token -- zoho com
  * Prompts with hidden input. Nothing is printed except the outcome. Not used by the research collector.
  */
 import { execFileSync } from "node:child_process";
@@ -15,11 +15,13 @@ function hidden(prompt: string) {
   return new Promise<string>((resolve) => rl.question("", (v) => { rl.close(); process.stdout.write("\n"); resolve(v.trim()); }));
 }
 
-if (process.argv[2] !== "zoho") { console.error("usage: research:seed-token -- zoho"); process.exit(2); }
+const ACCOUNTS: Record<string, string> = { com: "accounts.zoho.com", in: "accounts.zoho.in" };
+const dc = process.argv[3] ?? "";
+if (process.argv[2] !== "zoho" || !ACCOUNTS[dc]) { console.error("usage: research:seed-token -- zoho com|in"); process.exit(2); }
 const code = await hidden("Self Client grant code: ");
 const clientId = await hidden("Self Client ID: ");
 const clientSecret = await hidden("Self Client secret: ");
-const res = await fetch("https://accounts.zoho.in/oauth/v2/token", { method: "POST", redirect: "error",
+const res = await fetch(`https://${ACCOUNTS[dc]}/oauth/v2/token`, { method: "POST", redirect: "error",
   body: new URLSearchParams({ grant_type: "authorization_code", code, client_id: clientId, client_secret: clientSecret }) });
 const body = await res.json() as { access_token?: string; error?: string; scope?: string };
 if (!res.ok || !body.access_token) { console.error(`Zoho refused the exchange: ${body.error ?? res.status}`); process.exit(1); }

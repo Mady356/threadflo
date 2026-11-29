@@ -169,9 +169,22 @@ const day = { since: "2026-11-20", until: "2026-11-21" };
   pass("P09 every provider collects only after binding, within the approved account, epoch, dataset, mode and window");
 }
 
+// ---------- P10 Zoho US (first trial) uses its own data-centre origins; India origins are refused ----------
+{
+  const p = base("zoho.books.com", { account_id: "949157003", origin: "https://www.zohoapis.com", auth_origin: "https://accounts.zoho.com", datasets: ["invoices"], enrollment_open: true, start_date: "2026-12-02", end_date: "2026-12-02" });
+  const w = { since: "2026-12-02", until: "2026-12-02" };
+  ok(p, "enrollment", "POST", "https://accounts.zoho.com/oauth/v2/token", "grant_type=authorization_code&code=x");
+  ok(p, "enrollment", "GET", "https://www.zohoapis.com/books/v3/organizations");
+  ok(p, "collection", "GET", "https://www.zohoapis.com/books/v3/invoices?organization_id=949157003&date_start=2026-12-02&date_end=2026-12-02", undefined, w, "invoices");
+  no(p, "collection", "GET", "https://www.zohoapis.in/books/v3/invoices?organization_id=949157003&date_start=2026-12-02&date_end=2026-12-02", undefined, w, "invoices");
+  no(p, "enrollment", "POST", "https://accounts.zoho.in/oauth/v2/token", "grant_type=authorization_code&code=x");
+  no(p, "collection", "GET", "https://www.zohoapis.com/books/v3/invoices?organization_id=949157004&date_start=2026-12-02&date_end=2026-12-02", undefined, w, "invoices");
+  pass("P10 Zoho US trial admits only accounts.zoho.com / www.zohoapis.com for the approved organization and day");
+}
+
 // ---------- D: owner-only approval store on disposable PostgreSQL 17 ----------
 const cluster = await startCluster("research_provider_trial");
-if (typeof cluster === "string") { console.log(`SKIP D01-D05 ${cluster}`); process.exit(passed === 9 ? 0 : 1); }
+if (typeof cluster === "string") { console.log(`SKIP D01-D05 ${cluster}`); process.exit(passed === 10 ? 0 : 1); }
 for (const key of ["CI", "VERCEL_ENV", "VERCEL_GIT_PULL_REQUEST_ID", "RESEARCH_SIMULATORS", "RESEARCH_FIXTURE_TESTING"]) delete process.env[key];
 const ref = "synthetic-local-provider-trial";
 Object.assign(process.env, { NODE_ENV: "development", RESEARCH_LIVE_MODE: "authorized", RESEARCH_LIVE_AUTHORIZATION_REF: ref,
@@ -276,5 +289,5 @@ try {
   await Promise.allSettled([owner, worker, stale].map(db => db.end()));
   await cluster.stop();
 }
-console.log(`${passed}/14 provider trial authority checks passed`);
-if (passed !== 14) process.exit(1);
+console.log(`${passed}/15 provider trial authority checks passed`);
+if (passed !== 15) process.exit(1);

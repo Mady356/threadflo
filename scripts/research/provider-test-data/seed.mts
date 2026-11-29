@@ -17,6 +17,8 @@ import { ACCOUNTING_SKU_OVERRIDES, BUSINESS, CAMPAIGNS, CUSTOMERS, LOCATIONS, OR
 
 type Fetch = typeof fetch;
 const LOG_DIR = ".research-seed";
+/** Expected organization currency per data centre for the fictional business (US Student Edition org is USD). */
+export const ZOHO_CURRENCY: Record<string, string> = { in: "INR", com: "USD" };
 const ZOHO_API: Record<string, string> = { in: "www.zohoapis.in", com: "www.zohoapis.com", eu: "www.zohoapis.eu", au: "www.zohoapis.com.au", jp: "www.zohoapis.jp", ca: "www.zohoapis.ca", sa: "www.zohoapis.sa", ae: "www.zohoapis.ae" };
 
 export class SeedRefused extends Error {}
@@ -161,7 +163,7 @@ export async function seedShopify(shop: string, opts: { fetch?: Fetch; token?: s
 // ---------------------------------------------------------------- Zoho Books (disposable organization, REST v3)
 export async function seedZoho(dc: string, org: string, opts: { fetch?: Fetch; token?: string; log?: (s: string) => void } = {}) {
   const log = opts.log ?? console.log;
-  const host = ZOHO_API[dc];
+  const host = ZOHO_CURRENCY[dc] ? ZOHO_API[dc] : undefined;
   if (!host || !/^\d{1,30}$/.test(org)) throw new SeedRefused("usage: apply zoho <dc> <numeric organization_id>");
   need("SEED_APPROVAL_REF");
   approved(`zoho:${dc}:${org}`);
@@ -175,11 +177,15 @@ export async function seedZoho(dc: string, org: string, opts: { fetch?: Fetch; t
     if (!r.ok || out.code !== 0) throw new Error(`Zoho ${method} ${path}: ${r.status} ${String(out.message ?? "").slice(0, 300)}`);
     return out;
   };
-  const orgs = (await call("GET", "/organizations")).organizations as { organization_id: string; name: string; currency_code: string }[];
+  const orgs = (await call("GET", "/organizations")).organizations as { organization_id: string; name: string; currency_code: string; plan_name?: string }[];
   const target = orgs.find((o) => o.organization_id === org);
   if (!target || !target.name.startsWith(BUSINESS.name)) throw new SeedRefused(`refusing: organization ${org} is not the approved "${BUSINESS.name}" organization`);
-  if (target.currency_code !== BUSINESS.currency) throw new SeedRefused(`organization currency must be ${BUSINESS.currency}`);
+  // Amounts are fictional and entered in the organization's own currency, which is fixed per data centre.
+  const currency = ZOHO_CURRENCY[dc];
+  if (target.currency_code !== currency) throw new SeedRefused(`organization currency must be ${currency} for the ${dc} data centre (found ${target.currency_code})`);
   const ids = loadLog("zoho");
+  ids["org:currency"] = target.currency_code;
+  ids["org:plan"] = target.plan_name ?? "unreported";
   const save = () => saveLog("zoho", `${dc}:${org}`, ids);
   for (const c of [...CUSTOMERS.map((c) => ({ ...c, type: "customer" })), ...SUPPLIERS.map((s) => ({ ...s, city: "", type: "vendor" }))]) {
     if (ids[`contact:${c.key}`]) continue;
@@ -200,7 +206,7 @@ export async function seedZoho(dc: string, org: string, opts: { fetch?: Fetch; t
     if (!ids[`invoice:${o.key}`]) {
       const t = orderTotals(o);
       const inv = await call("POST", "/invoices", {
-        customer_id: ids[`contact:${o.customer}`], reference_number: o.key, date: day, is_inclusive_tax: true,
+        customer_id: ids[`contact:${o.customer}`], reference_number: o.key, date: day,
         line_items: o.lines.map((l) => ({ item_id: ids[`item:${l.sku}`], quantity: l.qty, rate: Number(variantFor(l.sku!).variant.price) })),
         ...(o.discountCode ? { discount: `${o.discountCode.percent}%`, discount_type: "entity_level", is_discount_before_tax: true } : {}),
         shipping_charge: Number(t.shipping), notes: o.note ?? "", }, { send: "false", ignore_auto_number_generation: "false" });
@@ -216,7 +222,7 @@ export async function seedZoho(dc: string, org: string, opts: { fetch?: Fetch; t
       save();
     }
     if (o.refund && !ids[`creditnote:${o.key}`]) {
-      ids[`creditnote:${o.key}`] = (await call("POST", "/creditnotes", { customer_id: ids[`contact:${o.customer}`], date: day, reference_number: `CN-${o.key}`, is_inclusive_tax: true,
+      ids[`creditnote:${o.key}`] = (await call("POST", "/creditnotes", { customer_id: ids[`contact:${o.customer}`], date: day, reference_number: `CN-${o.key}`,
         line_items: o.refund.lines.map((l) => ({ item_id: ids[`item:${l.sku}`], quantity: l.qty, rate: Number(variantFor(l.sku).variant.price) })) }, { ignore_auto_number_generation: "false" })).creditnote.creditnote_id;
       save();
     }

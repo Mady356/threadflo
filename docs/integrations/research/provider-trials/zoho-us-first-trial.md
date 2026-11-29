@@ -1,0 +1,45 @@
+# Zoho Books US — first actual trial
+
+The owner created **Threadflo Test Textiles** on Zoho Books **US Student Edition**, valid until 28 November 2027. The trial uses the existing `zoho.books.com` adapter. The India adapter (`zoho.books.in`) is unchanged and stays reserved for future merchant trials.
+
+| Item | Value |
+| --- | --- |
+| Adapter | `zoho.books.com` (adapter version 0.1.0, unchanged) |
+| Accounts / API origins | `https://accounts.zoho.com` / `https://www.zohoapis.com/books/v3` |
+| Egress allowlist (one provider per session) | `accounts.zoho.com`, `www.zohoapis.com` |
+| OAuth client | Server-based client in `https://api-console.zoho.com`; Keychain `ZOHO_RESEARCH_CLIENT_ID_COM` / `ZOHO_RESEARCH_CLIENT_SECRET_COM` |
+| Redirect URI | `https://research.localhost:8443/api/internal/research/oauth/callback` |
+| Organization ID | `949157003` (as given in your message; please confirm it is the Organization ID from Settings → Organization Profile) |
+| Currency | USD (the organization's own currency). The seeder refuses any org whose currency is not USD. |
+| Stage 1 (identity) | `ZohoBooks.settings.READ` only → `GET /organizations` → you confirm the organization → owner binding |
+| Stage 2 (collection) | Reauthorize the same connection with `ZohoBooks.settings.READ` + `ZohoBooks.invoices.READ` → one invoice list for the single seeding day |
+| Expected result | 4 invoices (TTT-1001, TTT-1002, TTT-1003, TTT-1005). TTT-1004 is cancelled and TTT-1006's payment failed, so neither has an invoice. Totals in [expected-results.json](manifest/expected-results.json) → `zoho.invoiceTotals`, in USD |
+
+## Student Edition entitlement and permitted use: what is and isn't verified
+
+- **Public documentation does not settle it.** Zoho documents Student Edition only as an India launch (free for one year, aimed at students practising with a mock organization). I found no Zoho page for a US Student Edition, and no page stating whether Student Edition includes API access or OAuth clients, or which plan's limits it follows. Sources: [launch post](https://zoho.com/blog/books/student-edition-launch.html), [India landing page](https://www.zoho.com/in/books/students/).
+- **Daily API limits** depend on the plan: Free 1,000/day, Standard 2,000, Professional 5,000, Premium and above 10,000. The per-minute limit is 100 requests per organization, with 5 concurrent calls on Free ([Zoho KB](https://www.zoho.com/books/kb/automation/per-day-api-limit.html), [API v3](https://www.zoho.com/books/api/v3/)). The whole trial plus seeding needs about 40 calls, so even the lowest limit is plenty.
+- **Permitted use.** Zoho's general terms allow "personal and business use". They prohibit using the Services "for any form of competitive or benchmarking purposes" and sharing a licence between people ([Zoho Terms](https://www.zoho.com/terms.html)). Testing our own read-only integration against fictional data is integration testing, not benchmarking Zoho. Student Edition's own terms are not published, though, so this is not confirmed.
+- **Verified on the account before going ahead:**
+  1. You check the in-app terms and plan (step V1 below).
+  2. The seeder's first call, `GET /organizations`, records the org's `plan_name` and currency, and refuses anything other than Threadflo Test Textiles in USD.
+  3. Stage 1 of the trial records the plan the adapter observes.
+
+  If any of these shows no API access, or terms excluding integration testing, we stop and switch to a Free-plan organization.
+
+## Remaining manual steps (in order)
+
+| # | Where | What to do |
+| --- | --- | --- |
+| V1 | https://books.zoho.com → Settings → Subscription (or your profile → Subscription) | Confirm the plan name and expiry, and whether **Developer Space / API** appears under Settings → Developer Space. Then open the Student Edition terms linked from that page or from your sign-up email, and tell me whether they restrict API or integration use. Paste only the plan name and any restriction wording. |
+| V2 | Settings → Organization Profile | Confirm the **Organization ID** (`949157003`?) and that the currency is **USD**. |
+| V3 | Settings → Preferences → General / Email notifications | Confirm automatic emails to customers are off. All fictional contacts use `.invalid` emails anyway. |
+| Z3 | https://api-console.zoho.com → **Add Client** → **Server-based Applications** | Client name `Threadflo Research (test)`. Homepage URL `https://research.localhost:8443`. Authorized Redirect URI exactly `https://research.localhost:8443/api/internal/research/oauth/callback`. Click Create. Then in your own Terminal store the two values (each command prompts with hidden input): `security add-generic-password -U -a threadflo-research-local -s ZOHO_RESEARCH_CLIENT_ID_COM -w` and `security add-generic-password -U -a threadflo-research-local -s ZOHO_RESEARCH_CLIENT_SECRET_COM -w`. If the console refuses the `research.localhost` redirect or the Student Edition account cannot create a client, tell me the exact message. |
+| Z4 | https://api-console.zoho.com → **Add Client** → **Self Client** → Create → **Generate Code** tab | Scope `ZohoBooks.fullaccess.all`, time duration 10 minutes, description `TTT seeding`. Copy the code. Then within 10 minutes, in the worktree folder: `npm run research:seed-token -- zoho com`. It asks for the code and the Self Client ID and secret with hidden input, and stores a one-hour **seeding** token in Keychain. Research never uses this credential. |
+| Z5 | Chat | Say *"Zoho US ready"* and include the plan name from V1. I then run the seeder (`SEED_APPROVED_ACCOUNT=zoho:com:949157003`) and report the created IDs and the seeding day. |
+| L1–L4 | [Owner checklist](owner-checklist.md#l-local-environment-about-10-minutes-once) | Still needed before enrollment: approve the release-verification exception, choose the researcher identity project, trust the local certificate, and approve your researcher grant. |
+| Z6 | Chat | Approve the exact trial I send you: organization `949157003`, origins above, dataset `invoices`, the seeding day, a 30-minute enrollment window and a 24-hour expiry. |
+| Z7 | `https://research.localhost:8443/internal/research` | Sign in → Threadflo Test Textiles → **Zoho Books (United States)** → Connect. On Zoho's consent page, check that it requests **settings read only**, then Accept. Tell me the organization name and ID the Explorer shows. I bind it, and you approve the second consent page (settings + invoices read). |
+| Z8 | After the trial | https://accounts.zoho.com → **Sessions → Connected Apps** (or Security → Connected Apps) → revoke `Threadflo Research (test)`. Delete the Self Client from api-console.zoho.com. |
+
+I run everything else: seeding, the deployment and approval SQL, the collector session through the US-only egress proxy, the one-day collection, the comparison with the manifest, and the wrong-account and expiry checks.

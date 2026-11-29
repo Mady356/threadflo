@@ -19,6 +19,8 @@ Stop and tell me if any screen asks for payment, a wallet recharge, live-mode KY
 
 ## Z. Zoho Books — first actual trial (about 15 minutes)
 
+> **Updated:** the organization was created on the **US** data centre (Student Edition). Follow [zoho-us-first-trial.md](zoho-us-first-trial.md) instead of the India steps below, which stay for future India merchant trials.
+
 | # | Where | What to enter | Authorization / cost |
 | --- | --- | --- | --- |
 | Z1 | https://www.zoho.com/in/books/signup/ (the sign-in page is already open in the Claude browser pane) | Use a new Zoho account dedicated to testing. Organization name **Threadflo Test Textiles**, country India, currency INR, time zone Asia/Kolkata. Choose the **Free** plan; do not start a paid-edition trial. Leave GST **unregistered** (no GSTIN). Accept the terms yourself. | Your new login; ₹0 |

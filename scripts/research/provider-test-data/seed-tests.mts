@@ -95,7 +95,7 @@ try {
   pass("S03 Shopify seeding suppresses receipts and notifications, records IDs without secrets, and reruns idempotently");
 
   // S04 Zoho: target verification and notification suppression
-  const zohoFake = (name: string) => {
+  const zohoFake = (name: string, currency = "USD") => {
     const calls: { method: string; url: URL; body: any }[] = [];
     let n = 0;
     const f = (async (url: string, init: RequestInit) => {
@@ -104,7 +104,7 @@ try {
       calls.push({ method: String(init.method), url: u, body });
       assert.equal(u.searchParams.get("organization_id"), "60000000001");
       const p = u.pathname.replace("/books/v3", "");
-      if (p === "/organizations") return json({ code: 0, organizations: [{ organization_id: "60000000001", name, currency_code: "INR" }] });
+      if (p === "/organizations") return json({ code: 0, organizations: [{ organization_id: "60000000001", name, currency_code: currency, plan_name: "Student Edition" }] });
       if (p === "/contacts") return json({ code: 0, contact: { contact_id: `c${++n}` } });
       if (p === "/items") return json({ code: 0, item: { item_id: `i${++n}` } });
       if (p === "/invoices") return json({ code: 0, invoice: { invoice_id: `inv${++n}`, total: 100 } });
@@ -115,24 +115,29 @@ try {
     }) as unknown as typeof fetch;
     return { f, calls };
   };
-  process.env.SEED_APPROVED_ACCOUNT = "zoho:in:60000000002";
-  await assert.rejects(seedZoho("in", "60000000001", { fetch: zohoFake("Threadflo Test Textiles").f, token: "z", log: () => {} }), /SEED_APPROVED_ACCOUNT/);
-  process.env.SEED_APPROVED_ACCOUNT = "zoho:in:60000000001";
-  await assert.rejects(seedZoho("in", "60000000001", { fetch: zohoFake("Someone Else Pvt").f, token: "z", log: () => {} }), SeedRefused);
+  process.env.SEED_APPROVED_ACCOUNT = "zoho:com:60000000002";
+  await assert.rejects(seedZoho("com", "60000000001", { fetch: zohoFake("Threadflo Test Textiles").f, token: "z", log: () => {} }), /SEED_APPROVED_ACCOUNT/);
+  process.env.SEED_APPROVED_ACCOUNT = "zoho:com:60000000001";
+  await assert.rejects(seedZoho("com", "60000000001", { fetch: zohoFake("Someone Else Pvt").f, token: "z", log: () => {} }), SeedRefused);
+  await assert.rejects(seedZoho("com", "60000000001", { fetch: zohoFake("Threadflo Test Textiles", "INR").f, token: "z", log: () => {} }), /currency must be USD/);
+  await assert.rejects(seedZoho("eu", "60000000001", { token: "z" }), SeedRefused, "only reviewed data centres");
   await assert.rejects(seedZoho("xx", "60000000001", { token: "z" }), SeedRefused);
   // Seeders only ever call their pinned provider API host; no shipping, payment-capture or notification endpoint exists in them.
   const source = readFileSync(new URL("./seed.mts", import.meta.url), "utf8");
   for (const forbidden of ["/courier/", "/assign/awb", "generate/pickup", "/wallet", "cmu/create", "/payments/create", "/capture", "/campaigns\"", "sendReceipt: true", "notifyCustomer: true", "send: \"true\""])
     assert.ok(!source.includes(forbidden), forbidden);
   const z = zohoFake("Threadflo Test Textiles (Disposable)");
-  await seedZoho("in", "60000000001", { fetch: z.f, token: "zoho_secret", log: () => {} });
+  await seedZoho("com", "60000000001", { fetch: z.f, token: "zoho_secret", log: () => {} });
   const invoices = z.calls.filter((c) => c.method === "POST" && c.url.pathname.endsWith("/invoices"));
   assert.equal(invoices.length, 4);
   assert.ok(invoices.every((c) => c.url.searchParams.get("send") === "false"));
-  assert.ok(z.calls.every((c) => c.url.host === "www.zohoapis.in"));
+  assert.ok(z.calls.every((c) => c.url.host === "www.zohoapis.com"));
+  assert.ok(invoices.every((c) => !("is_inclusive_tax" in c.body)), "no tax-inclusive flag without a tax");
   assert.equal(z.calls.filter((c) => c.url.pathname.endsWith("/creditnotes")).length, 1);
   assert.ok(z.calls.filter((c) => c.url.pathname.endsWith("/items")).some((c) => c.body.sku === "TTT-KUR-001M"), "ambiguous accounting SKU");
-  assert.ok(!readFileSync(".research-seed/zoho-apply.json", "utf8").includes("zoho_secret"));
+  const zlog = readFileSync(".research-seed/zoho-apply.json", "utf8");
+  assert.ok(!zlog.includes("zoho_secret"));
+  assert.ok(zlog.includes('"org:plan": "Student Edition"') && zlog.includes('"org:currency": "USD"'), "plan and currency recorded");
   pass("S04 Zoho seeding verifies the named organization, never emails invoices, and creates the ambiguous SKU");
 
   // S05 Razorpay: live keys refused
