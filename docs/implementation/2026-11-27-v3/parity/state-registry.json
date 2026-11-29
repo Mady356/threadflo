@@ -11,8 +11,8 @@
       "PARTIAL": 81
     },
     "More": {
-      "PASS": 117,
-      "PARTIAL": 82,
+      "PASS": 119,
+      "PARTIAL": 80,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -15021,22 +15021,22 @@
       "family": "Supplier Master · tax and accounts",
       "node": "2965:35011",
       "state": "03 · S21B · Example Textiles · Purchases",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35011.png",
       "referenceSha256": "5078887bb868edd7a61d3d11a588fef4fd15196940a71347539883191494b20b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35011",
       "actual": [
         {
-          "file": "actual/2965-35011-supplier-master-auth.png",
+          "file": "actual/2965-35011-voucher-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Supplier details, duplicate review and original purchase account",
-          "route": "/more/parties/adfd2988-6b24-4c1a-a8ce-d587ffe5f55d",
-          "observation": "The authenticated purchase row puts the real invoice and amount first and opens the correct original. The account projection supplies the date but omits the separate voucher reference and quantity shown in the reference.",
-          "sha256": "b275bf8cb295890f52a7c500d6b0551873ccc190ecb65a514cb28552d4af3fa3"
+          "suite": "Authenticated supplier duplicate and purchase voucher review",
+          "route": "/more/parties/7d7455af-2e73-4362-8ad8-676ce0e30796",
+          "observation": "The linked purchase row shows the original voucher number and amount, followed by the supplier bill, purchased quantity and date. Opening the original preserved the supplier account totals.",
+          "sha256": "23024dd1e1cf842c075931cbb82b3817dcd7623a04b0381e4007d2eef56fe0a3"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "The authenticated purchase row puts the real invoice and amount first and opens the correct original. The account projection supplies the date but omits the separate voucher reference and quantity shown in the reference.",
+      "visualReview": "The linked purchase row shows the original voucher number and amount, followed by the supplier bill, purchased quantity and date. Opening the original preserved the supplier account totals.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -15047,10 +15047,18 @@
           "route": "/more/parties/77000000-0000-4000-8000-000000000060?view=purchases",
           "observation": "S21B · Example Textiles · Purchases",
           "sha256": "623b34cb4ebd3a6f3b7b6295044d7f6474692518f2200a9e75958370e8825ead"
+        },
+        {
+          "file": "actual/2965-35011-supplier-master-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Supplier details, duplicate review and original purchase account",
+          "route": "/more/parties/adfd2988-6b24-4c1a-a8ce-d587ffe5f55d",
+          "observation": "The authenticated purchase row puts the real invoice and amount first and opens the correct original. The account projection supplies the date but omits the separate voucher reference and quantity shown in the reference.",
+          "sha256": "b275bf8cb295890f52a7c500d6b0551873ccc190ecb65a514cb28552d4af3fa3"
         }
       ],
-      "functionalReview": "The authenticated purchase row puts the real invoice and amount first and opens the correct original. The account projection supplies the date but omits the separate voucher reference and quantity shown in the reference.",
-      "test": "Supplier details, duplicate review and original purchase account"
+      "functionalReview": "The linked purchase row shows the original voucher number and amount, followed by the supplier bill, purchased quantity and date. Opening the original preserved the supplier account totals.",
+      "test": "Authenticated supplier duplicate and purchase voucher review"
     },
     {
       "module": "More",
@@ -15437,26 +15445,26 @@
       "family": "Supplier Master · tax and accounts",
       "node": "2965:35164",
       "state": "03 · S22H · New supplier · duplicate entry",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35164.png",
       "referenceSha256": "82050ef51558748bfba2a7d080022fa28ef4783d085d7969c9990b1ef7bde58f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35164",
       "actual": [
         {
-          "file": "actual/2965-35164-supplier-master-auth.png",
+          "file": "actual/2965-35164-duplicate-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Supplier details, duplicate review and original purchase account",
+          "suite": "Authenticated supplier duplicate and purchase voucher review",
           "route": "/more/suppliers",
-          "observation": "The application uses the same new-supplier form before learning that a record matches. Its stacked GST choice and business-name clear action differ from the single-line review shown in this frame.",
-          "sha256": "02617067d39ac56ea3bec7850649c329f474e289d8c881c1df2d3070a45e5775"
+          "observation": "The matching supplier name and phone show the compact intake with editable original values and a single registration row. Saving opened the verified existing supplier choice.",
+          "sha256": "655675fa5339d515cfbd07819130a0a0cfed24cbd2fc5b5d26f2de7d5e17be88"
         }
       ],
       "checkpointReview": "The app retains its normal create form until duplicate verification on save. The native frame already uses the alternate name field and horizontal GST row.",
-      "visualReview": "The application uses the same new-supplier form before learning that a record matches. Its stacked GST choice and business-name clear action differ from the single-line review shown in this frame.",
+      "visualReview": "The matching supplier name and phone show the compact intake with editable original values and a single registration row. Saving opened the verified existing supplier choice.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Supplier details, duplicate review and original purchase account",
-      "functionalReview": "The application uses the same new-supplier form before learning that a record matches. Its stacked GST choice and business-name clear action differ from the single-line review shown in this frame.",
+      "test": "Authenticated supplier duplicate and purchase voucher review",
+      "functionalReview": "The matching supplier name and phone show the compact intake with editable original values and a single registration row. Saving opened the verified existing supplier choice.",
       "checkpointEvidence": [
         {
           "file": "actual/2965-35164-fixture.png",
@@ -15472,6 +15480,14 @@
           "suite": "v3-supplier-states.cjs",
           "route": "/more/suppliers",
           "observation": "Filled the existing Riya supplier’s name, phone, state and unregistered status before submitting the duplicate check.",
+          "sha256": "02617067d39ac56ea3bec7850649c329f474e289d8c881c1df2d3070a45e5775"
+        },
+        {
+          "file": "actual/2965-35164-supplier-master-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Supplier details, duplicate review and original purchase account",
+          "route": "/more/suppliers",
+          "observation": "The application uses the same new-supplier form before learning that a record matches. Its stacked GST choice and business-name clear action differ from the single-line review shown in this frame.",
           "sha256": "02617067d39ac56ea3bec7850649c329f474e289d8c881c1df2d3070a45e5775"
         }
       ]
@@ -21467,11 +21483,12 @@
         "2965:35136",
         "2965:35580"
       ],
-      "review": "The same supplier directory, registration controls and detail rows cover registered and unregistered records.",
-      "remaining": "Two states remain open. The purchase row lacks the separate voucher and quantity. The initial duplicate-entry form shares the normal editable intake controls.",
+      "review": "All supplier variants have rendered evidence. The authenticated purchase and duplicate-entry forms were compared to their respective approved frames.",
+      "remaining": "No open visual states. Purchase details follow the existing branch, account and capture permissions.",
       "tests": [
         "integration/v3-supplier-states",
-        "Supplier details, duplicate review and original purchase account"
+        "Supplier details, duplicate review and original purchase account",
+        "Authenticated supplier duplicate and purchase voucher review"
       ]
     },
     {

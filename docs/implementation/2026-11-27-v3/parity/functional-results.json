@@ -2040,5 +2040,17 @@
     "result": "PASS",
     "scope": "Manual permanent barcode lookup, verified symbol and cart actions in the authenticated application.",
     "detail": "The posted Purchase piece retained its exact stock ID. Cancel and duplicate handling introduced no stock changes. Physical camera decoding remains unverified."
+  },
+  {
+    "suite": "Authenticated supplier duplicate and purchase voucher review",
+    "result": "PASS",
+    "scope": "Authenticated supplier and worker forms, supplier purchase and original invoice.",
+    "detail": "The 29-state forms run verified the duplicate-entry and existing supplier actions. Five purchase and note screens verified that the row links to its posted original and that navigation and note edits preserve account totals."
+  },
+  {
+    "suite": "Sales order checkout and local draft retention",
+    "result": "PASS",
+    "scope": "21 order checkout captures and the isolated draft retention regression.",
+    "detail": "Covered order advances and tax recovery. Cloud-unavailable recovery retained the original save UUID, source and payments. Failed local retention blocked leaving the draft without issuing an invoice or changing stock."
   }
 ]

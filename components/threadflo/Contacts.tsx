@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import type { ExternalParty } from "@/lib/os-types";
 import type { Job } from "@/lib/production/workspace";
+import { purchaseQuantityText, type PurchaseRecordSummary } from "@/lib/threadflo/purchase-worklist";
 import { contactGstStatus } from "@/lib/threadflo/contact-gst";
 import { formatAccountingDate } from "@/lib/format";
 import { gstStates } from "@/lib/tax/states";
@@ -186,6 +187,7 @@ function ScopedContacts({
       {adding ? (
         <ContactEditor
           kind={kind}
+          knownContacts={rows}
           onSaved={(party) => {
             setAdding(false);
             router.push(
@@ -203,6 +205,7 @@ function ScopedContacts({
   );
 }
 type AccountEntry = {
+  purchaseSummary?: PurchaseRecordSummary;
   key: string;
   kind: string;
   invoice_id: string;
@@ -335,13 +338,14 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
       });
     return () => controller.abort();
   }, [entity, id, attempt]);
+  const showPurchases = pane === "purchases";
   useEffect(() => {
     if (!entity || !supplier) return;
     const controller = new AbortController();
     setAccountLoading(true);
     setAccountError("");
     void fetch(
-      `/api/workspace/party-account?${new URLSearchParams({ entity, party: id, kind: "supplier", offset: String(offset) })}`,
+      `/api/workspace/party-account?${new URLSearchParams({ entity, party: id, kind: "supplier", offset: String(offset), ...(showPurchases ? {purchaseDetails:"1"} : {}) })}`,
       { cache: "no-store", signal: controller.signal },
     )
       .then(async (response) => {
@@ -370,7 +374,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
         if (!controller.signal.aborted) setAccountLoading(false);
       });
     return () => controller.abort();
-  }, [entity, id, supplier, offset, attempt]);
+  }, [entity, id, supplier, offset, attempt, showPurchases]);
   useEffect(() => {
     if (
       !entity ||
@@ -468,6 +472,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
   function selectPane(
     value: "details" | "purchases" | "work" | "charges" | "tax",
   ) {
+    if (value === "purchases" || pane === "purchases") setOffset(0);
     setPane(value);
     const url = new URL(window.location.href);
     if (value === "details") url.searchParams.delete("view");
@@ -714,8 +719,12 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                         .filter((entry) => entry.kind === "purchase")
                         .map((entry) => (
                           <DirectoryRecord key={entry.key}
-                            name={entry.reference + " · " + money(entry.amount)}
-                            detail={formatAccountingDate(entry.date)}
+                            name={(entry.purchaseSummary?.reference || entry.reference) + " · " + money(entry.amount)}
+                            detail={[
+                              entry.purchaseSummary?.reference && entry.reference !== entry.purchaseSummary.reference ? entry.reference : "",
+                              purchaseQuantityText(entry.purchaseSummary?.quantities || []),
+                              formatAccountingDate(entry.date),
+                            ].filter(Boolean).join(" · ")}
                             href={`/r/${entry.invoice_id}?return=${encodeURIComponent(paneReturn)}`}
                           />
                         ))

@@ -9,7 +9,7 @@ import {useWorkspaceBootstrap} from '@/lib/workspace-bootstrap';
 import {getFunctionsForUser} from '@/lib/function-access';
 import {useAuth} from '@/lib/auth';
 import {newPurchaseHref,savedPurchases} from '@/lib/threadflo/purchase-drafts';
-import {mergePurchaseRecords,type PurchaseRecord} from '@/lib/threadflo/purchase-worklist';
+import {purchaseQuantityText,mergePurchaseRecords,type PurchaseRecord} from '@/lib/threadflo/purchase-worklist';
 import {invoiceProgressLabel,type InvoiceProgress} from '@/lib/threadflo/purchase-home';
 import {captureJSON} from '@/lib/smart-capture/client';
 import {readCache,writeCache} from '@/lib/client-cache';
@@ -99,7 +99,7 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
    const supplier = String(header.supplier_name || 'Supplier not recorded');
    const count = record.itemCount ?? record.doc.lines.length;
    const quantity = summary?.quantities.length
-     ? summary.quantities.map(row => `${Math.round(row.quantity * 1000) / 1000} ${row.unit || 'units'}`).join(' / ')
+     ? purchaseQuantityText(summary.quantities)
      : `${count} ${count === 1 ? 'item' : 'items'}`;
    const total = summary ? summary.total : record.doc.sourceTotal;
    const details = [summary?.invoice || header.bill_no || 'Invoice not added', quantity];

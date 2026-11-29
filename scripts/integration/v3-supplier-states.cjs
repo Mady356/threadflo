@@ -247,6 +247,8 @@ async function main() {
       .fill("90000 00498");
     await form.getByLabel("State", { exact: true }).selectOption("08");
     await setGst(form, "Unregistered");
+    await expect(button(form,"GST status")).toContainText("Unregistered");
+    await expect(form.locator(".more-known-supplier")).toBeVisible();
     await capture("2965:35164", button(form, "Save supplier"));
     await button(form, "Save supplier").click();
     const open = form.getByRole("link", { name: "Open supplier", exact: true });

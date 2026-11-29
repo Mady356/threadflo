@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
-import { requireOperationalActor } from "@/lib/server/operational/authz";
+import { assertCaptureAccess } from "@/lib/server/capture-access";
+import { enrichPurchaseRecords } from "@/lib/server/purchase-records-summary";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { assertOperationRole, requireOperationalActor } from "@/lib/server/operational/authz";
 import { salesActor, UUID } from "@/lib/server/sales-workspace";
 import { salesDatabase, salesLocalDB } from "@/lib/server/sales-database";
 import { linkedCustomerAccountEntries } from "@/lib/server/sales-customer-account";
@@ -60,6 +63,25 @@ export async function GET(request: Request) {
               result.data.amountCorrections?.slice(0, 30) || [],
             )
           : {};
+    let accountEntries = entries;
+    if (kind === "supplier" && params.get("purchaseDetails") === "1" && !salesLocalDB()) {
+      const purchases = entries.filter((row: {kind: string}) => row.kind === "purchase");
+      if (purchases.length) {
+        const db = createSupabaseAdminClient();
+        try {
+          assertOperationRole(actor.role, "purchase_inward");
+          await assertCaptureAccess(db, actor, entity, "invoice");
+          const records = await enrichPurchaseRecords(db, actor, entity,
+            purchases.map((row: {invoice_id:string}) => ({purchase_id:row.invoice_id})));
+          const summaries = new Map(records.map(record => [record.purchase_id,record.summary]));
+          accountEntries = entries.map((row: {kind:string;invoice_id:string}) =>
+            row.kind === "purchase" ? {...row,purchaseSummary:summaries.get(row.invoice_id)} : row);
+        } catch (error) {
+          // An account reader can still see their authorized ledger without Purchase details.
+          if (!(error instanceof AuthError && error.status === 403)) throw error;
+        }
+      }
+    }
     return NextResponse.json(
       {
         ...result.data,
@@ -68,7 +90,7 @@ export async function GET(request: Request) {
           result.data.refundPayables?.length > 30 ? offset + 30 : null,
         amountCorrections: result.data.amountCorrections?.slice(0, 30),
         advances: result.data.advances?.slice(0, 30),
-        entries,
+        entries: accountEntries,
         next: result.data.entries.length > 30 ? offset + 30 : null,
         ...linked,
         ...(kind === "customer" && summaryOnly

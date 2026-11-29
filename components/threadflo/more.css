@@ -1598,3 +1598,11 @@
 
 .more-supplier-links { display: grid; gap: 8px; }
 .tf-app.tf-approved .more-body:has(> .more-supplier-identity) .more-fact { min-height: 45px; }
+
+.tf-app.tf-approved .more-known-supplier.more-supplier-create .more-contact-name .tf-editable-field {
+  min-height: 60px; gap: 4px; padding: 8px 12px; border: 1px solid var(--tf-border); border-radius: 12px;
+}
+.tf-app.tf-approved .more-known-supplier .more-contact-name .tf-editable-field > span { font: var(--tf-type-support); color: var(--tf-muted); }
+.tf-app.tf-approved .more-known-supplier .more-contact-name input { height: auto; padding: 0 36px 0 0; border: 0; border-radius: 0; }
+.tf-app.tf-approved .more-known-supplier .more-contact-name > .tf-icon-action { top: 8px; }
+.tf-app.tf-approved .more-known-supplier .more-contact-name:not(:focus-within) > .tf-icon-action { opacity: 0; }

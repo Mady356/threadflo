@@ -55,11 +55,13 @@ type Form = {
 export function ContactEditor({
   party,
   kind,
+  knownContacts = [],
   onClose,
   onSaved,
 }: {
   party?: ExternalParty;
   kind: string;
+  knownContacts?: Pick<ExternalParty,"name" | "phone">[];
   onClose: () => void;
   onSaved?: (party: ExternalParty) => void;
 }) {
@@ -307,10 +309,11 @@ export function ContactEditor({
     ? supplier ? "Check existing supplier" : "Existing job worker"
     : `${party ? "Edit" : "New"} ${label}`;
   const phoneDigits = form.phone.replace(/\D/g, "");
-  const exactSupplierMatch = supplier && phoneDigits.length > 0 && duplicates.some(row =>
-    row.name.trim().toLowerCase() === form.name.trim().toLowerCase() &&
-    row.phone?.replace(/\D/g, "") === phoneDigits
-  );
+  const sameSupplier = (row: {name:string;phone?:string | null}) =>
+    phoneDigits.length >= 7 && row.name.trim().toLowerCase() === form.name.trim().toLowerCase() &&
+    row.phone?.replace(/\D/g,"") === phoneDigits;
+  const knownSupplier = supplier && !party && knownContacts.some(sameSupplier);
+  const exactSupplierMatch = supplier && duplicates.some(sameSupplier);
   const differentContact = (
     <label>
       <input
@@ -342,7 +345,7 @@ export function ContactEditor({
         </header>
       )}
       <div
-        className={`wf-master-body wf-master-form${structuredFields ? " more-contact-editor" : ""}${editSupplier ? " more-supplier-editor" : supplier ? " more-supplier-editor more-supplier-create" : worker ? " more-worker-editor" : ""}`}
+        className={`wf-master-body wf-master-form${structuredFields ? " more-contact-editor" : ""}${knownSupplier ? " more-known-supplier" : ""}${editSupplier ? " more-supplier-editor" : supplier ? " more-supplier-editor more-supplier-create" : worker ? " more-worker-editor" : ""}`}
       >
         <fieldset
           hidden={matching}
@@ -415,14 +418,14 @@ export function ContactEditor({
                   aria-label="GST status"
                   onClick={() => setGstChoice(true)}
                 />
-              ) : nameIssue && !form.name.trim() ? (
+              ) : knownSupplier || (nameIssue && !form.name.trim()) ? (
                 <button
                   className="tf-review-value more-gst-validation-row"
                   type="button"
                   aria-label="GST status"
                   onClick={() => setGstChoice(true)}
                 >
-                  <span>GST registration (optional)</span>
+                  <span>{knownSupplier ? "GST registration" : "GST registration (optional)"}</span>
                   <span>{form.gstStatus}</span>
                 </button>
               ) : (

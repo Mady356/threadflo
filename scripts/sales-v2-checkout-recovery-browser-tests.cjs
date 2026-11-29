@@ -511,7 +511,7 @@ function active(n = 39000, missingTax = false) {
       assert([undefined,"active"].includes(record.document.document.h.draft_state), "Failed parked save is not called cloud-acknowledged; an original active draft may omit its optional state marker");
       await page.goto(base + "/sales/drafts");
       await expect(page.locator(".sales-v2-draft-row")).toHaveCount(1);
-      await expect(page.locator(".sales-v2-draft-row time")).toContainText(
+      await expect(page.locator(".sales-v2-draft-row .tf-directory-identity small")).toContainText(
         "On this device",
       );
       await shot("cloud-unavailable-draft-locally-recoverable");

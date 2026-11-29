@@ -391,6 +391,8 @@ async function main() {
         await purchaseRow.click();
         const original = page.getByRole("link", { name: new RegExp(entry.reference) });
         await expect(original).toHaveAttribute("href", new RegExp("/r/" + purchase));
+        await expect(original).toContainText("PUR-1042");
+        await expect(original).toContainText(/30 (pcs|pieces)/);
         await capture("2965:35011", original);
         await button(page, "Back").click();
         await button(page, "Edit").click();
