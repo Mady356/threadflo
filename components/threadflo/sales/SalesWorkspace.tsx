@@ -57,6 +57,7 @@ import {SalesNavigator} from './SalesNavigator';
 import {SalesSaleGuard, SalesNewAction} from './SalesSaleGuard';
 import {localParkedDrafts,unconfirmedParkedDrafts} from '@/lib/threadflo/sales-drafts';
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
+import { CheckoutInvoiceDocument, isStandardIssuedInvoice } from "./CheckoutInvoiceDocument";
 import { OrderInvoiceDocument } from "./OrderInvoiceDocument";
 import { orderInvoiceDocumentValues } from "@/lib/threadflo/sales-issued-display";
 import { InvoiceRegisterRecord } from "./InvoiceRegisterRecord";
@@ -759,6 +760,15 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     const values = orderInvoiceDocumentValues(record, issuedOrderSource.data);
     if (values) return <OrderInvoiceDocument key={record.id} record={record} values={values}
       onBack={() => router.push(`/sales/orders/fulfilment?id=${issuedOrderSource.orderId}&entity=${issuedOrderSource.entity}&view=progress`)} />;
+  }
+  if (newlyIssued && record && !accountReturn && !sheet && !params.get("context") && !params.get("view") &&
+      !invoiceDetails && !invoiceHistory && !invoicePreview && !state.error && !state.uncertain &&
+      !stockRecoveryDisplay && !issuedOrderId(record) && isStandardIssuedInvoice(record)) {
+    return <CheckoutInvoiceDocument key={record.id} record={record}
+      issuer={workspace.data?.entities.find(entity => entity.id === visit.document.h.company_entity_id)?.name || ""}
+      location={workspace.data?.locations.find(place => place.id === loc)?.name || ""}
+      onPreview={() => setInvoicePanel({id:visit.id,view:"preview"})}
+      onBack={() => router.push(recordReturn || "/sales/history")} />;
   }
   const mixedAccountRecord = accountReturn && issued && record && isMixedPieceInvoice(record) &&
     !params.get("context") && !params.get("view") && !params.get("receipt") && !sheet && !invoiceDetails && !invoiceHistory &&

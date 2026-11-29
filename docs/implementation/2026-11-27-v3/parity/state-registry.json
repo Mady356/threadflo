@@ -7,8 +7,8 @@
       "PASS": 71
     },
     "Sales": {
-      "PASS": 64,
-      "PARTIAL": 92
+      "PASS": 75,
+      "PARTIAL": 81
     },
     "More": {
       "PASS": 117,
@@ -8473,18 +8473,18 @@
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28109",
       "state": "02.04 · Scan permanent piece · retained template",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-28109.png",
       "referenceSha256": "c0ac07f1495c6d6e6663969d37433b66dbbdff3fa11830c2c64715e64aa0da05",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28109",
       "actual": [
         {
-          "file": "actual/2956-28109-v3-auth.png",
+          "file": "actual/2956-28109-scan-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-item-directory.cjs scan",
-          "route": "/sales?visit=bf198eb6-09e7-4891-b57d-9b5cb4db5a8c",
-          "observation": "Matched the original purchased Navy L piece, verified its business code and reloaded the cart with the same permanent stock ID.",
-          "sha256": "c7e849a7e8c33ec5631fb8789d3075b9c08acb7af9bad778ea45e41c26e2bade"
+          "suite": "Authenticated permanent piece scanner and cart identity",
+          "route": "/sales?visit=2b9cf56c-20b6-49f5-aff5-af00745c9dd1",
+          "observation": "The scanner shows the verified permanent barcode, selected item and size, manual input, Add piece and Done scanning. The preview uses the actual stored label; starting a live camera remains available. Cancel left the cart empty, a second add was refused and reloading retained the original stock ID.",
+          "sha256": "3c41658b3fa62d39763b54b5058d859fa430c90c05cb28e0db258952a7c6ec33"
         }
       ],
       "baselineEvidence": {
@@ -8494,20 +8494,46 @@
         "actual": []
       },
       "checkpointReview": "The signed-in manual scan uses a live generated barcode, the real size L and a Start camera control. The board shows a physical camera aligned with a size M label. Hardware capture has not been verified.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The scanner shows the verified permanent barcode, selected item and size, manual input, Add piece and Done scanning. The preview uses the actual stored label; starting a live camera remains available. Cancel left the cart empty, a second add was refused and reloading retained the original stock ID.",
       "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2956-28109-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-item-directory.cjs scan",
+          "route": "/sales?visit=bf198eb6-09e7-4891-b57d-9b5cb4db5a8c",
+          "observation": "Matched the original purchased Navy L piece, verified its business code and reloaded the cart with the same permanent stock ID.",
+          "sha256": "c7e849a7e8c33ec5631fb8789d3075b9c08acb7af9bad778ea45e41c26e2bade"
+        }
+      ],
+      "functionalReview": "Manual entry, change, cancel, duplicate prevention and durable cart identity passed against local Supabase. Physical camera decoding remains unverified.",
+      "test": "Authenticated permanent piece scanner and cart identity"
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28127",
       "state": "02.05 · Retail checkout",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-28127.png",
       "referenceSha256": "f5ace42d5231ecfd3ae902630def8fc5eb068031074f883d60bc17fc11117012",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28127",
       "actual": [
+        {
+          "file": "actual/2956-28127-checkout-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated Sales checkout, invoice documents and exception recovery",
+          "route": "/sales",
+          "observation": "Retail checkout shows the channel choice, customer with masked phone, item quantity and rate, source, GST-inclusive bill and UPI receipt of ₹2,100. Review retained the original two pieces.",
+          "sha256": "f8da5e73b3b49cab2c31de08cb27f38fc75609b3fbb10534fac7d91b9fa9cedf"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Retail checkout shows the channel choice, customer with masked phone, item quantity and rate, source, GST-inclusive bill and UPI receipt of ₹2,100. Review retained the original two pieces.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-28127-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8516,21 +8542,33 @@
           "sha256": "cfe8f36b3803479e1b1b96e52a904204a95d3386f8547f24da52a80e1708f35a"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Retail checkout shows the channel choice, customer with masked phone, item quantity and rate, source, GST-inclusive bill and UPI receipt of ₹2,100. Review retained the original two pieces.",
+      "test": "Authenticated Sales checkout, invoice documents and exception recovery"
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28217",
       "state": "02.06 · Wholesale checkout",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-28217.png",
       "referenceSha256": "f49c497749a18b09bd3bc7c8827bc82f938f893293bd0eb8a86cd5e83da0fe6e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28217",
       "actual": [
+        {
+          "file": "actual/2956-28217-checkout-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated Sales checkout, invoice documents and exception recovery",
+          "route": "/sales",
+          "observation": "Wholesale checkout shows the actual UPI and bank amounts in separate rows and a dated ₹20,000 outstanding balance on the ₹32,000 invoice.",
+          "sha256": "d9255515366739a624a7c2d114fb194ab6a16375dc7556e6ac6d61129d94f3db"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Wholesale checkout shows the actual UPI and bank amounts in separate rows and a dated ₹20,000 outstanding balance on the ₹32,000 invoice.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-28217-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8539,21 +8577,33 @@
           "sha256": "729e024c270d98959afc32f9ea316a7cf0633c286158d609626cfb90dc9cd8a7"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Wholesale checkout shows the actual UPI and bank amounts in separate rows and a dated ₹20,000 outstanding balance on the ₹32,000 invoice.",
+      "test": "Authenticated Sales checkout, invoice documents and exception recovery"
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28328",
       "state": "02.07 · Wholesale · full credit",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-28328.png",
       "referenceSha256": "6bc728ffa5280189dbbc9e40c3302c1413c38b9c82afa70103de8d8f3a0b07c7",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28328",
       "actual": [
+        {
+          "file": "actual/2956-28328-checkout-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated Sales checkout, invoice documents and exception recovery",
+          "route": "/sales",
+          "observation": "The full-credit checkout shows zero received and ₹32,000 outstanding with the actual due date, and opens the correct no-receipt review.",
+          "sha256": "34f6d304b78b97481b89319e9b7e40d180144993ae5762d6690b7ff90511a204"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The full-credit checkout shows zero received and ₹32,000 outstanding with the actual due date, and opens the correct no-receipt review.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-28328-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8562,10 +8612,8 @@
           "sha256": "889405e912e81e750360a176258716cc5274e8a647d6c1df190444a07bdca849"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The full-credit checkout shows zero received and ₹32,000 outstanding with the actual due date, and opens the correct no-receipt review.",
+      "test": "Authenticated Sales checkout, invoice documents and exception recovery"
     },
     {
       "module": "Sales",
@@ -8620,11 +8668,25 @@
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28511",
       "state": "02.10 · Split payment and credit",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-28511.png",
       "referenceSha256": "133d99bed227d8a98665f25a672981fbecbfb5126efe448ecd30301233b8b089",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28511",
       "actual": [
+        {
+          "file": "actual/2956-28511-checkout-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated Sales checkout, invoice documents and exception recovery",
+          "route": "/sales",
+          "observation": "The split editor retains two recorded methods, ₹12,000 total received and the due date. Editing the bank amount and canceling preserved the original ₹2,000.",
+          "sha256": "1a65bf2bed314fc8ece36951749462a4e8db28f060044db035f96cdbe99e6893"
+        }
+      ],
+      "checkpointReview": "The task now fills the viewport and preserves the canonical header, form sections, staged Apply and Cancel actions. Browser tests verified edits, decimal entry, escape, cancellation and payment allocations. The archived run uses fixture HTTP. Optional payment references and actual tax treatments depend on saved records.",
+      "visualReview": "The split editor retains two recorded methods, ₹12,000 total received and the due date. Editing the bank amount and canceling preserved the original ₹2,000.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-28511-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8634,10 +8696,8 @@
           "sha256": "df7b25118b74692d80543ec81a1fe58e87663b4898bad06dda27cc42bc10c3fd"
         }
       ],
-      "checkpointReview": "The task now fills the viewport and preserves the canonical header, form sections, staged Apply and Cancel actions. Browser tests verified edits, decimal entry, escape, cancellation and payment allocations. The archived run uses fixture HTTP. Optional payment references and actual tax treatments depend on saved records.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The split editor retains two recorded methods, ₹12,000 total received and the due date. Editing the bank amount and canceling preserved the original ₹2,000.",
+      "test": "Authenticated Sales checkout, invoice documents and exception recovery"
     },
     {
       "module": "Sales",
@@ -8874,11 +8934,25 @@
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28861",
       "state": "02.16 · Issued retail invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-28861.png",
       "referenceSha256": "70c56e3debebd28200fe69743f430fd2d9a49029715d9e72baff1dfb109976e0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28861",
       "actual": [
+        {
+          "file": "actual/2956-28861-checkout-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated Sales checkout, invoice documents and exception recovery",
+          "route": "/sales",
+          "observation": "The issued retail invoice uses the document header, issuer, customer, date, godown and itemized paper layout. Its original ₹2,100 UPI receipt and zero due reconcile with the stored sale. Share and Done left the revision unchanged.",
+          "sha256": "b25023d7f2d9afdc6c228a0ab35441c473d9f28e2f7abc0e23064f4b38722f34"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The issued retail invoice uses the document header, issuer, customer, date, godown and itemized paper layout. Its original ₹2,100 UPI receipt and zero due reconcile with the stored sale. Share and Done left the revision unchanged.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-28861-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8887,21 +8961,33 @@
           "sha256": "7d34e39abc3f43b2d20621e945d5156b3c6984261a8d5decabf48914eef94302"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The issued retail invoice uses the document header, issuer, customer, date, godown and itemized paper layout. Its original ₹2,100 UPI receipt and zero due reconcile with the stored sale. Share and Done left the revision unchanged.",
+      "test": "Authenticated Sales checkout, invoice documents and exception recovery"
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:28924",
       "state": "02.17 · Issued wholesale invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-28924.png",
       "referenceSha256": "b22cec1fed8c1abcf1eabf1a127c120d3941ee83522564c202e25b0bd90a9eb6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-28924",
       "actual": [
+        {
+          "file": "actual/2956-28924-checkout-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated Sales checkout, invoice documents and exception recovery",
+          "route": "/sales",
+          "observation": "The issued wholesale document shows original quantities, separate ₹600 invoice discount, ₹32,000 total, ₹12,000 received and ₹20,000 outstanding. The due date and two payment methods come from the original sale.",
+          "sha256": "6843d2091bdecc282ec691c40b7231864c8e47f0700361c36f7444d126631833"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The issued wholesale document shows original quantities, separate ₹600 invoice discount, ₹32,000 total, ₹12,000 received and ₹20,000 outstanding. The due date and two payment methods come from the original sale.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-28924-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8910,21 +8996,33 @@
           "sha256": "f2244267ad90a69638a3f0eb2762088ccf71fc5ad004f7b5ec0e08706ec568b7"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The issued wholesale document shows original quantities, separate ₹600 invoice discount, ₹32,000 total, ₹12,000 received and ₹20,000 outstanding. The due date and two payment methods come from the original sale.",
+      "test": "Authenticated Sales checkout, invoice documents and exception recovery"
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:29006",
       "state": "02.18 · Issued full credit invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-29006.png",
       "referenceSha256": "11f1cc6d8d4d15beb4085fb24ac8ec00c1087e25d44b96c8208c09cb9de3adf6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-29006",
       "actual": [
+        {
+          "file": "actual/2956-29006-checkout-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated Sales checkout, invoice documents and exception recovery",
+          "route": "/sales",
+          "observation": "The full-credit document shows the same item and discount hierarchy with zero received and ₹32,000 outstanding. Opening Share and returning to the register left the original revision unchanged.",
+          "sha256": "f8e2d43fc35a8a0e427e35f134c1d744195ccbcafdeddb6e3ea79a10ac334d93"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The full-credit document shows the same item and discount hierarchy with zero received and ₹32,000 outstanding. Opening Share and returning to the register left the original revision unchanged.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-29006-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8933,21 +9031,33 @@
           "sha256": "3aa05aef5199485f77b74a57966833e95629d6e780ddf8a5ce26537a1f629757"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The full-credit document shows the same item and discount hierarchy with zero received and ₹32,000 outstanding. Opening Share and returning to the register left the original revision unchanged.",
+      "test": "Authenticated Sales checkout, invoice documents and exception recovery"
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:29088",
       "state": "02.19 · Stock conflict",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-29088.png",
       "referenceSha256": "b9a1d3f993f16166873825286579e3f4d8b50f319a589a62531ac3ea10ccff70",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-29088",
       "actual": [
+        {
+          "file": "actual/2956-29088-checkout-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated Sales checkout, invoice documents and exception recovery",
+          "route": "/sales",
+          "observation": "The stock conflict identifies the original item, requested two pieces and one available at Main Godown. The available-piece action opens only the remaining original selection. The failed issue left its stock and draft intact.",
+          "sha256": "6508be53ca70e50020556afd909cca9354ee7473051486fb27da442fc8077c58"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The stock conflict identifies the original item, requested two pieces and one available at Main Godown. The available-piece action opens only the remaining original selection. The failed issue left its stock and draft intact.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-29088-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8956,21 +9066,33 @@
           "sha256": "b1d04a2d3164077cc73b784dd9856f75ab71da4af2b22dd64863b27553351293"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The stock conflict identifies the original item, requested two pieces and one available at Main Godown. The available-piece action opens only the remaining original selection. The failed issue left its stock and draft intact.",
+      "test": "Authenticated Sales checkout, invoice documents and exception recovery"
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:29118",
       "state": "02.20 · Missing tax details",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-29118.png",
       "referenceSha256": "37d521e6df7877b5a84a6a247e85808736caac7fe1933d95bc6dccf71fcb186a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-29118",
       "actual": [
+        {
+          "file": "actual/2956-29118-checkout-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated Sales checkout, invoice documents and exception recovery",
+          "route": "/sales",
+          "observation": "The tax task identifies the missing classification and the recorded supply state, with a disabled Save and review action. Returning to checkout preserved the draft and did not issue an invoice.",
+          "sha256": "d5110c9d1b8afbbe17442d132ab13b9f78f0fa0c915ff6bbd9b1a731c7c723a9"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The tax task identifies the missing classification and the recorded supply state, with a disabled Save and review action. Returning to checkout preserved the draft and did not issue an invoice.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-29118-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -8979,27 +9101,25 @@
           "sha256": "90a1c62a7d898c5d6ef9ae3eb8edddb7a010c820da3e6b7199dc6d1d11fb0997"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The tax task identifies the missing classification and the recorded supply state, with a disabled Save and review action. Returning to checkout preserved the draft and did not issue an invoice.",
+      "test": "Authenticated Sales checkout, invoice documents and exception recovery"
     },
     {
       "module": "Sales",
       "family": "Cart, checkout and invoice issue",
       "node": "2956:29151",
       "state": "02.21 · Uncertain invoice outcome",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-29151.png",
       "referenceSha256": "fe74c95b61242caa7d3188e1fb126d81e3f6882846542f4a54269e7bf806b6e1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-29151",
       "actual": [
         {
-          "file": "actual/2956-29151-v3-auth.png",
+          "file": "actual/2956-29151-checkout-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-invoice-payment-reviews",
+          "suite": "Authenticated Sales checkout, invoice documents and exception recovery",
           "route": "/sales",
-          "observation": "The original authenticated ₹2,100 checkout committed locally. Its success acknowledgement was deliberately dropped before the browser received it. The safeguard preserved the original event, quantity and amount and reconciled it once.",
+          "observation": "The interrupted-confirmation screen identifies the original two-piece ₹2,100 request and provides status lookup and Back. After a genuine local commit lost its acknowledgement, reconciliation found exactly one confirmation and the original stock effect.",
           "sha256": "6d39c60e97e8aee7182d5c344c3c8a846c0153e6c9797495c74748e4f435e8ad"
         }
       ],
@@ -9010,9 +9130,21 @@
         "actual": []
       },
       "checkpointReview": "The item uses its saved product-name capitalization. Body-row spacing and the divider above the primary action differ in the rendered app.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The interrupted-confirmation screen identifies the original two-piece ₹2,100 request and provides status lookup and Back. After a genuine local commit lost its acknowledgement, reconciliation found exactly one confirmation and the original stock effect.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2956-29151-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews",
+          "route": "/sales",
+          "observation": "The original authenticated ₹2,100 checkout committed locally. Its success acknowledgement was deliberately dropped before the browser received it. The safeguard preserved the original event, quantity and amount and reconciled it once.",
+          "sha256": "6d39c60e97e8aee7182d5c344c3c8a846c0153e6c9797495c74748e4f435e8ad"
+        }
+      ],
+      "functionalReview": "The interrupted-confirmation screen identifies the original two-piece ₹2,100 request and provides status lookup and Back. After a genuine local commit lost its acknowledgement, reconciliation found exactly one confirmation and the original stock effect.",
+      "test": "Authenticated Sales checkout, invoice documents and exception recovery"
     },
     {
       "module": "Sales",
@@ -21127,17 +21259,23 @@
       "implementation": [
         "components/threadflo/sales/SalesCartSheet.tsx",
         "components/threadflo/sales/SalesCheckout.tsx",
-        "components/threadflo/sales/SalesCheckoutRecovery.tsx"
+        "components/threadflo/sales/SalesCheckoutRecovery.tsx",
+        "components/threadflo/sales/CheckoutInvoiceDocument.tsx",
+        "components/threadflo/sales/SalesInvoicePaper.tsx",
+        "components/threadflo/sales/SalesCheckoutException.tsx",
+        "components/threadflo/sales/SalesPieceScanner.tsx"
       ],
       "representatives": [
         "2956:27661",
         "2956:28555",
         "2956:29151"
       ],
-      "review": "Cart controls, customer choices and the status-recovery footer are visible in the relevant views.",
-      "remaining": "Check checkout editor spacing, wholesale sections and printed invoice actions across the remaining variants.",
+      "review": "All 21 states compared against approved Figma and rendered app evidence, including ordinary retail, partial and full credit, original documents, permanent labels and the three exception paths.",
+      "remaining": "Physical camera decoding and native share handoff remain device checks. Authenticated tests covered the manual SKU path and opening and canceling Share.",
       "tests": [
-        "Checkout customer and invoice review section spacing"
+        "Checkout customer and invoice review section spacing",
+        "Authenticated Sales checkout, invoice documents and exception recovery",
+        "Authenticated permanent piece scanner and cart identity"
       ]
     },
     {

@@ -61,6 +61,7 @@ exports.verify = async function ({
   await expect(status).toContainText("Matched " + original.barcode);
   await expect(status).toContainText("CK18-NV-L");
   await expect(status).toContainText("Size " + piece.size);
+  await expect(scanner.getByRole("img", {name:"Barcode " + original.barcode,exact:true})).toBeVisible();
   await expect(action("Start camera")).toBeVisible();
   await capture(
     "2956:28109",

@@ -18,7 +18,7 @@ const {
 const expect = baseExpect.configure({ timeout: 30000 }),
   base = process.env.FINAL_TEST_BASE || "http://localhost:3199";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
-const out = "/private/tmp/threadflo-sales-v2-qa/fulfilment-checkout";
+const out = process.env.DESIGN_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/fulfilment-checkout";
 fs.mkdirSync(out, { recursive: true });
 (async () => {
   const browser = await chromium.launch({
@@ -463,7 +463,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Invoice needs details", exact: true }),
+      page.getByRole("heading", { name: "Review tax details", exact: true }),
     ).toBeVisible();
     await shot("actual-order-tax-guard");
     assert.deepEqual(f.record.document.payments, originalTaxDraft.payments);
@@ -471,6 +471,7 @@ fs.mkdirSync(out, { recursive: true });
       f.record.document.advanceAllocations,
       originalTaxDraft.advanceAllocations,
     );
+    await page.getByText("Tax and draft options",{exact:true}).click();
     await page
       .getByRole("button", { name: "Review item tax details", exact: true })
       .click();

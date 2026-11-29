@@ -201,6 +201,7 @@ async function main() {
     const wholesaleCustomer = randomUUID();
     await db.query("insert into customers(id,business_group_id,name,phone) values($1,$2,'Meera Textiles','9820007788')", [wholesaleCustomer,group]);
     let retailCart, splitCart;
+    const reviewCarts = [];
     // Review independent active carts before the collection fixture issues its invoice.
     for (const [channel, paid, node] of [["Retail",2100,"2956:28630"],["Wholesale",12000,"2956:28694"],["Wholesale",0,"2956:28777"]]) {
       const cart = structuredClone(doc);
@@ -218,6 +219,7 @@ async function main() {
       cart.payments = !paid ? [] : channel === "Retail" ? [{id:randomUUID(),mode:"UPI",amount:paid}] : [
         {id:randomUUID(),mode:"UPI",amount:10000},{id:randomUUID(),mode:"Bank transfer",amount:2000,reference:"Fixture transfer"},
       ];
+      reviewCarts.push(cart);
       const saved = await context.request.post(base + "/api/sales/visits", {data:{
         id:cart.id,revision:0,eventId:randomUUID(),action:"save",document:cart,
       }});
@@ -225,8 +227,34 @@ async function main() {
       await page.goto(base + "/sales?visit=" + cart.id + "&checkout=1");
       const checkout = page.getByRole("region", {name:"Invoice checkout"});
       await expect(checkout).toBeVisible({timeout:30000});
+      const invoiceTotal = channel === "Retail" ? "₹2,100" : "₹32,000";
+      await expect(checkout.getByRole("button", {name:/^Bill · GST inclusive/})).toContainText(invoiceTotal);
+      await expect(checkout.getByRole("heading", {name:"Items", exact:true})).toBeVisible();
+      await expect(button(checkout,channel)).toHaveAttribute("aria-pressed","true");
+      if (channel === "Wholesale") {
+        const amounts = checkout.locator(".checkout-payment-lines > div");
+        await expect(amounts.last()).toContainText("Outstanding");
+        await expect(amounts.last()).toContainText(paid ? "₹20,000" : invoiceTotal);
+        await expect(amounts.first()).toContainText(paid ? "₹10,000" : "₹0");
+        if (paid) await expect(amounts.nth(1)).toContainText("₹2,000");
+      } else {
+        await expect(checkout.getByRole("group",{name:"Payment method"}).getByRole("button",{name:"UPI"})).toHaveAttribute("aria-pressed","true");
+        await expect(checkout.locator(".sales-v2-payment")).toContainText("Received · UPI");
+      }
+      await expect(checkout.getByText("Checking customer credit…",{exact:true})).toHaveCount(0);
+      await capture(channel === "Retail" ? "2956:28127" : paid ? "2956:28217" : "2956:28328");
+      if (channel === "Wholesale" && paid) {
+        await button(checkout,"Edit payment").click();
+        const editor = page.getByRole("dialog", {name:"Payment",exact:true});
+        await expect(editor.getByLabel("Amount received 1",{exact:true})).toHaveValue("10,000");
+        await expect(editor.getByLabel("Amount received 2",{exact:true})).toHaveValue("2,000");
+        await capture("2956:28511");
+        await editor.getByLabel("Amount received 2",{exact:true}).fill("1500");
+        await button(editor,"Cancel").click();
+        await expect(checkout.locator(".checkout-payment-lines")).toContainText("₹2,000");
+      }
       if (channel === "Retail") {
-        await checkout.locator(".sales-v2-section-title").filter({has:page.getByRole("heading",{name:"Customer",exact:true})}).getByRole("button",{name:"Change",exact:true}).click();
+        await checkout.getByRole("button", {name:/^Change customer/}).click();
         const choose = page.getByRole("dialog",{name:"Choose customer",exact:true});
         await choose.getByLabel("Search by name or phone").fill("Aditi");
         await expect(choose.locator(".checkout-contact-results button")).toHaveCount(2);
@@ -258,6 +286,17 @@ async function main() {
       await button(review,"Back to checkout").click();
       await expect(checkout).toBeVisible();
       assert.equal(Number((await db.query("select quantity from inventory_units where id=$1",[stock])).rows[0].quantity),1);
+    }
+    const verifyRecovery = () => require("./v3-invoice-recovery-review.cjs").verify({
+      page, base, db, cart:retailCart, stock:reviewItems[0].stockId, capture,
+    });
+    if (process.env.V3_CHECKOUT_DOCUMENTS === "1") {
+      await require("./v3-checkout-documents.cjs").verify({page, base, db, branch, group, context, reviewCarts, capture});
+      if (process.argv.includes("--checkout-only")) {
+        if (process.env.V3_CHECKOUT_RECOVERY === "1") await verifyRecovery();
+        await fs.writeFile(output + "/captures.json", JSON.stringify(captures,null,2));
+        return;
+      }
     }
     const accounting = process.env.V3_ACCOUNTING_REVIEW === "1"
       ? await require("./v3-accounting-states.cjs").prepare({ db, page, base, group, actor, branch, capture }) : null;
@@ -501,10 +540,7 @@ async function main() {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({path:output+"/customer-transactions.png",animations:"disabled"});
     if (accounting) await accounting(visit);
-    if (process.env.V3_CHECKOUT_RECOVERY === "1")
-      await require("./v3-invoice-recovery-review.cjs").verify({
-        page, base, db, cart:retailCart, stock:reviewItems[0].stockId, capture,
-      });
+    if (process.env.V3_CHECKOUT_RECOVERY === "1") await verifyRecovery();
     if (process.env.V3_WHOLESALE_RECEIPT === "1")
       await require("./v3-wholesale-receipt-review.cjs").verify({
         page, base, db, cart: splitCart, customer: wholesaleCustomer, items: reviewItems.slice(1), capture,

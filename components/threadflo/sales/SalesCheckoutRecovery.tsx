@@ -210,6 +210,9 @@ export function SalesCheckoutRecovery({
         busy={busy || retaining}
         back={back}
         edit={() => setExpandedTax(true)}
+        tax={tax}
+        valid={taxValid}
+        review={reviewTax}
         keepDraft={() => void retainDraft()}
         retentionFailure={retentionFailure}
       />
@@ -219,6 +222,7 @@ export function SalesCheckoutRecovery({
       <SalesCheckoutException
         visit={visit}
         rows={rows}
+        availableOriginal={quantity}
         location={location}
         loading={loading}
         failure={failure}
@@ -226,6 +230,8 @@ export function SalesCheckoutRecovery({
         error={error}
         back={back}
         edit={() => setExpandedStock(true)}
+        available={() => setPage("available")}
+        cart={cart}
         changeLocation={changeLocation}
         keepDraft={() => void retainDraft()}
         retentionFailure={retentionFailure}

@@ -2,16 +2,17 @@
 
 ## Family acceptance checkpoint
 
-18 of 34 screen families pass visual review across all their approved variants. The other 16 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
+19 of 34 screen families pass visual review across all their approved variants. The other 15 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 396 PASS, 195 PARTIAL, 0 FAIL, 4 BLOCKED |
-| Functional verification | 376 VERIFIED, 215 PARTIAL, 4 BLOCKED |
+| Visual parity | 407 PASS, 184 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Functional verification | 386 VERIFIED, 205 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
-Of 595 states, 591 have rendered evidence. 389 have a current authenticated capture. Including preserved earlier screenshots, 397 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+Of 595 states, 591 have rendered evidence. 398 have a current authenticated capture. Including preserved earlier screenshots, 406 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- All 21 Sales cart, checkout and invoice-issue states pass visual review. Three independently posted invoices reconciled with local database totals. The 36-state checkout and 28-scenario recovery fixture suites also passed. The stock and tax guards preserved the drafts, and the interrupted checkout reconciled exactly one confirmation. [Wholesale checkout](actual/2956-28217-checkout-auth.png) · [Issued invoice](actual/2956-28924-checkout-auth.png) · [Stock guard](actual/2956-29088-checkout-auth.png) · [Matched barcode](actual/2956-28109-scan-auth.png)
 - All 71 Production states pass visual review. The transfer suite verified exact piece selection and cancellation, recovery against the original dispatch, partial and final arrivals, a discrepancy with no stock adjustment, and eight metres dispatched from a 40 m lot. The Production completion-read regressions passed. [Barcode picker](actual/2941-26924-transfer-auth.png) · [Insufficient stock](actual/2941-24844-transfer-auth.png) · [Measured transfer](actual/2941-25684-transfer-auth.png)
 - All 21 Job Receive states pass visual review. The split-location receipt persisted ten permanent output barcodes. Seven fixture scenarios additionally checked original-piece selection, material-only returns, partial and complete receipts, two independent issues and recovery after a lost acknowledgement. [Signed-in split location](actual/2941-25852-receive-auth.png) · [Two returned source pieces](actual/2941-25808-receive-fixture.png) · [Multiple issues](actual/2940-24340-receive-fixture.png)
 - All eight Job Issue states pass visual review. The signed-in one- and two-order scenarios verified local draft restoration, original source allocations, saved slips, private reference bytes and stock balances after return. The Job Issue browser regression passed for selection, instructions and handover. [Worker picker](actual/2940-22823-issue-auth.png) · [Two-order issue](actual/2940-22881-issue-auth.png) · [Saved slip](actual/2940-23017-issue-auth.png)

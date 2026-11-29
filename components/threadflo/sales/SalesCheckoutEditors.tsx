@@ -187,7 +187,8 @@ export function CheckoutAdjustments({
   canOverride,
   close,
   update,
-}: Shared & { canOverride: boolean }) {
+  openTax,
+}: Shared & { canOverride: boolean; openTax?: () => void }) {
   const keys = ["discount_ch", "freight", "packing", "other_ch"] as const;
   const [values, setValues] = useState(
     () =>
@@ -287,6 +288,19 @@ export function CheckoutAdjustments({
             <span>{valid ? money(totals[key]) : "—"}</span>
           </div>
         ))}
+        {openTax && (
+          <Button
+            disabled={
+              busy ||
+              keys.some(
+                (key) => Number(values[key]) !== number(visit.document.h[key]),
+              )
+            }
+            onClick={openTax}
+          >
+            Open tax details
+          </Button>
+        )}
       </details>
       {!canOverride && (
         <p role="alert">A manager must approve discounts and charges.</p>

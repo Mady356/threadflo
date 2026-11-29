@@ -792,3 +792,7 @@
 .sales-scanner-card .tf-editable-field { min-height: 60px; border-radius: 10px; }
 .sales-scanner-back { min-height: 44px; align-self: start; text-align: left; font: 500 13px/18px var(--tf-font); }
 .tf-app .sales-piece-scanner .production-task-dock { padding: 12px 16px; }
+
+.sales-scanner-matched-label { margin: 0; display: grid; gap: 6px; font: var(--tf-type-support); color: var(--tf-muted); }
+.sales-scanner-matched-label svg { display: block; width: min(100%, 230px); height: 28px; }
+.tf-app .sales-scanner-matched-label + .sales-scanner-camera-start { background: transparent; border: 0; padding: 0; color: var(--tf-muted); min-height: 44px; }

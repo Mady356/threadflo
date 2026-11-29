@@ -56,7 +56,7 @@ exports.verify = async function verify({
   async function effects() {
     return (
       await db.query(
-        "select v.status,v.total,v.paid,(select count(*)::int from sales_visit_events e where e.visit_id=v.id and e.id=$2) as original,(select quantity from inventory_units where id=$3) as remaining from sales_visits v where v.id=$1",
+        "select v.document #>> '{document,h,issued_invoice_number}' as invoice_number,v.status,v.total,v.paid,(select count(*)::int from sales_visit_events e where e.visit_id=v.id and e.id=$2) as original,(select quantity from inventory_units where id=$3) as remaining from sales_visits v where v.id=$1",
         [cart, original, stock],
       )
     ).rows[0];
@@ -71,7 +71,7 @@ exports.verify = async function verify({
   await page.getByRole("link", { name: "Sales invoices", exact: true }).click();
   await page
     .locator(".sales-v2-index-row")
-    .filter({ hasText: "Aditi Sharma" })
+    .filter({ hasText: before.invoice_number })
     .click();
   const record = page.getByRole("dialog", {
     name: "Invoice record",

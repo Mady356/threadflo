@@ -2028,5 +2028,17 @@
     "result": "PASS",
     "scope": "Authenticated Supabase transfer lifecycle, with 22 captures across transfers and the module home, plus the Production completion-read regressions.",
     "detail": "Verified six eligible pieces, two checked barcodes, Cancel after staging a third, no-stock-write review and over-quantity rejection. Verified original dispatch recovery, exact partial and final arrival identities, a discrepancy with zero stock effects, records pagination and eight metres dispatched from a 40 m lot. Completion reads checked transfer intent, scoped SQL search, plan progress, source projections and receipt PDF generation."
+  },
+  {
+    "suite": "Authenticated Sales checkout, invoice documents and exception recovery",
+    "result": "PASS",
+    "scope": "Authenticated local GoTrue, normal application UI and isolated Postgres. Three independently posted invoices, missing tax, insufficient exact stock and a lost invoice acknowledgement.",
+    "detail": "Checked two pieces at ₹1,050; a ₹32,000 wholesale invoice with ₹12,000 received; full credit without an invented receipt; unchanged stock for tax/stock refusals; and exactly one confirmation after reconciliation. A separate collections run posted ₹8,000 cash and ₹12,000 bank without a second stock issue. The serial fixture suites also passed 36 checkout states and 28 recovery scenarios including stale or denied stock reads, changed selections, overpayment review and unavailable original stock."
+  },
+  {
+    "suite": "Authenticated permanent piece scanner and cart identity",
+    "result": "PASS",
+    "scope": "Manual permanent barcode lookup, verified symbol and cart actions in the authenticated application.",
+    "detail": "The posted Purchase piece retained its exact stock ID. Cancel and duplicate handling introduced no stock changes. Physical camera decoding remains unverified."
   }
 ]

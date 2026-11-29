@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { RetailPiece } from "@/lib/threadflo/retail-workflow";
 import type { CatalogueItem } from "./useSalesCatalogue";
+import { Code128Svg } from "@/components/os/ProductPassportLabel";
 import { Button, EditableField } from "../ui";
 import { FullScreenTask } from "../FullScreenTask";
 
@@ -124,7 +125,12 @@ export function SalesPieceScanner({
         <h2>Camera</h2>
         {cameraIdle ? (
           <>
-            <small>Camera preview</small>
+            {match?.piece?.barcode && /^[ -~]+$/.test(match.piece.barcode) ? (
+              <figure className="sales-scanner-matched-label">
+                <figcaption>Matched label</figcaption>
+                <Code128Svg value={match.piece.barcode} height={40} />
+              </figure>
+            ) : <small>Camera preview</small>}
             <Button
               className="sales-scanner-camera-start"
               onClick={() => void startCamera()}
