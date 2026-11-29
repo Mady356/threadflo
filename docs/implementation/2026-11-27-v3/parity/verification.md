@@ -328,3 +328,7 @@ Compared Figma 2965:35438 with the signed-in Item Master screen before and after
 A locally generated supplier page was uploaded to private storage. A deterministic OCR result entered the app through Apply new reading. The signed-in browser checked the original values, cancelled a rate edit, rejected zero quantity, applied a second rate and HSN and reopened the saved draft. The original amount, missing HSN and page bytes persisted. No stock was issued by a draft correction. The complete 21-state Purchase article regression passed. Live OCR provider accuracy was outside this local fixture.
 
 The original-value screen retains a footer spacing difference. The 390 × 541 editor matched the native frame and all staged interactions. The average absolute RGB channel difference across the central content and actions (x 16–373, y 16–524) was 0.52 on the 0–255 scale. The verdict also includes direct visual and interaction review.
+
+### Retail browser entry point
+
+The historical Sell browser test now follows the current inventory, cart, staff lookup and invoice screens. A scoped lookup denial blocked selection until a successful retry. Attaching the first customer preserved the guest cart and left contact consent off. Selecting a different customer preserved the original shopper’s cart and opened an empty visit. An interrupted finalization was recovered after reload with exactly one issued invoice. The complete retail browser command passed Sell, Purchase and Item Master sequentially.

@@ -1512,5 +1512,11 @@
     "scope": "Isolated database and saved invoice reading shapes",
     "result": "PASS",
     "detail": "Only a unique legacy source on the original printed page can supply captured values. Identical articles, duplicate readings and manually added rows were rejected as ambiguous. A recorded zero remained zero. Existing lifecycle, stock, permissions and design regression suites also passed."
+  },
+  {
+    "suite": "test:retail:browser",
+    "scope": "Complete updated retail test entry point, three browser suites run serially",
+    "result": "PASS",
+    "detail": "Sell, Purchase and Item Master passed. Sell checked the cart and serialized piece selection, unknown colour and cancelled photo capture, scoped denied lookup and retry, guest attachment without contact consent, separated named carts, four viewport sizes and lost confirmation recovery with exactly one issue."
   }
 ]
