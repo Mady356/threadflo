@@ -203,6 +203,11 @@ async function main() {
         [stockId,pid,quantity,branch,location,code,"REVIEW-"+stockId,price,garment?{pieceColour:"Navy",pieceSize:"M"}:{}]);
       reviewItems.push({...doc.document.lines[0],id:randomUUID(),pid,name,code,qty:quantity,rate:price,stockId,stockBarcode:"REVIEW-"+stockId,pieceColour:garment?"Navy":"",pieceSize:garment?"M":"",tax_profile:JSON.stringify(tax)});
     }
+    if (process.argv.includes("--customer-return-only")) {
+      await require("./v3-more-invoice-returns.cjs").verify({page, base, context, db, branch, group, location, doc, item:reviewItems[0], capture, customerHistory:true});
+      await fs.writeFile(output + "/captures.json",JSON.stringify(captures,null,2));
+      return;
+    }
     const wholesaleCustomer = randomUUID();
     await db.query("insert into customers(id,business_group_id,name,phone) values($1,$2,'Meera Textiles','9820007788')", [wholesaleCustomer,group]);
     let retailCart, splitCart;

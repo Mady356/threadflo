@@ -133,6 +133,7 @@ export function CustomerLinkedAccount({
       ? `/sales?visit=${safeSource}`
       : `/more/customers/${customer}?return=${encodeURIComponent(safeDirectoryReturn)}`;
   const accountOverview = !safeSale && !safeSource && !params.get("view");
+  const transactionView = !safeSale && !safeSource && params.get("view") === "transactions";
   const [linkedReturn, setLinkedReturn] = useState<Awaited<ReturnType<typeof readLinkedReturnAccount>>>(null);
   const [account, setAccount] = useState<CustomerAccount | null>(null),
     [loading, setLoading] = useState(true),
@@ -172,7 +173,7 @@ export function CustomerLinkedAccount({
       const value = readCustomerAccount(body, customer, 0);
       // Source enrichment is optional. The complete linked ledger remains usable
       // if the original invoice or refund receipt cannot be verified.
-      const settlement = accountOverview
+      const settlement = (accountOverview || transactionView)
         ? await readLinkedReturnAccount(value, entity, controller.signal).catch(() => null)
         : null;
       if (!controller.signal.aborted) {
@@ -184,7 +185,7 @@ export function CustomerLinkedAccount({
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [entity, customer, safeSource, accountOverview]);
+  }, [entity, customer, safeSource, accountOverview, transactionView]);
   useEffect(() => {
     void load();
     return () => {
@@ -376,7 +377,56 @@ export function CustomerLinkedAccount({
       ) : null}
     </>
   );
-  if (params.get("view") === "transactions" && !safeSale && !safeSource) {
+  const accountPath = `/more/customers/${customer}/account?${new URLSearchParams({ entity })}`;
+  if (transactionView) {
+    const ledgerRows = account && (
+      <div className="tf-directory-list">
+        {rows.map((row) => {
+          const detail = activity(row);
+          const href =
+            row.kind === "invoice"
+              ? salesAccountInvoiceHref(
+                  row.invoice_id,
+                  customer,
+                  entity,
+                ) || detail.href
+              : detail.href;
+          return (
+            <DirectoryRecord
+              key={row.key}
+              name={row.collectionDocument?.reference || row.reference}
+              detail={
+                detail.title.slice(detail.title.indexOf(" · ") + 3) +
+                " · " +
+                money(detail.amount)
+              }
+              href={href}
+            />
+          );
+        })}
+        {account.advances?.map((a) => (
+          <DirectoryRecord
+            key={a.id}
+            name={a.reference}
+            detail={"Advance received · " + money(a.amount)}
+            href={`/sales/orders/fulfilment?id=${a.order_id}&entity=${entity}`}
+          />
+        ))}
+        {account.refundPayables?.map((p) => (
+          <DirectoryRecord
+            key={p.id}
+            name={p.remaining > 0 ? "Refund payable" : "Refund settled"}
+            detail={
+              money(p.remaining) +
+              " remaining · " +
+              money(p.paid) +
+              " recorded"
+            }
+            href={`/sales/refunds?visit=${p.visit_id}&payable=${p.id}`}
+          />
+        ))}
+      </div>
+    );
     return (
       <section
         className="wf-master-screen wf-people"
@@ -398,52 +448,16 @@ export function CustomerLinkedAccount({
           {account && c && (
             <>
               <CustomerIdentity customer={c} reference={c.code} />
-              <div className="tf-directory-list">
-                {rows.map((row) => {
-                  const detail = activity(row);
-                  const href =
-                    row.kind === "invoice"
-                      ? salesAccountInvoiceHref(
-                          row.invoice_id,
-                          customer,
-                          entity,
-                        ) || detail.href
-                      : detail.href;
-                  return (
-                    <DirectoryRecord
-                      key={row.key}
-                      name={row.collectionDocument?.reference || row.reference}
-                      detail={
-                        detail.title.slice(detail.title.indexOf(" · ") + 3) +
-                        " · " +
-                        money(detail.amount)
-                      }
-                      href={href}
-                    />
-                  );
-                })}
-                {account.advances?.map((a) => (
-                  <DirectoryRecord
-                    key={a.id}
-                    name={a.reference}
-                    detail={"Advance received · " + money(a.amount)}
-                    href={`/sales/orders/fulfilment?id=${a.order_id}&entity=${entity}`}
-                  />
-                ))}
-                {account.refundPayables?.map((p) => (
-                  <DirectoryRecord
-                    key={p.id}
-                    name={p.remaining > 0 ? "Refund payable" : "Refund settled"}
-                    detail={
-                      money(p.remaining) +
-                      " remaining · " +
-                      money(p.paid) +
-                      " recorded"
-                    }
-                    href={`/sales/refunds?visit=${p.visit_id}&payable=${p.id}`}
-                  />
-                ))}
-              </div>
+              {linkedReturn ? <>
+                <div className="tf-directory-list">
+                  <DirectoryRecord name={linkedReturn.invoice.reference} detail={"Sales invoice · " + money(linkedReturn.invoice.amount)}
+                    href={salesAccountInvoiceHref(linkedReturn.invoice.invoice_id, customer, entity) || activity(linkedReturn.invoice).href} />
+                  <DirectoryRecord name={linkedReturn.document.reference}
+                    detail={"Sales return · " + money(linkedReturn.document.amount) + (linkedReturn.payment ? " refund recorded" : " refund payable")}
+                    href={`/sales/return-documents/${linkedReturn.invoice.invoice_id}/${linkedReturn.document.event_id}?${new URLSearchParams({accountReturn:accountPath})}`} />
+                </div>
+                <details className="more-customer-extra"><summary>All account entries</summary>{ledgerRows}</details>
+              </> : ledgerRows}
               {!rows.length &&
                 !account.advances?.length &&
                 !account.refundPayables?.length && (
@@ -458,7 +472,6 @@ export function CustomerLinkedAccount({
   }
   if (accountOverview && !loading && !error && c?.id === customer && summary && linkedReturn) {
     const { invoice, document, payment } = linkedReturn;
-    const accountPath = `/more/customers/${customer}/account?${new URLSearchParams({ entity })}`;
     const line = document.snapshot.lines[0];
     if (!payment) {
       const fullHistory = accountPath + "&view=history";

@@ -1296,8 +1296,13 @@
 }
 .more-person-editor .wf-customer-tax > summary {
   display: grid; align-content: center; min-height: 64px; padding: 8px 24px 8px 0;
-  border-bottom: 1px solid var(--tf-border); background: url('/approved/icons/people-chevron.svg') no-repeat right center / 18px;
+  border-bottom: 1px solid var(--tf-border); position: relative;
 }
+.more-person-editor .wf-customer-tax > summary::after {
+  content: ""; position: absolute; right: 0; top: calc(50% - 9px);
+  width: 18px; height: 18px; background: url('/approved/icons/people-chevron.svg') center / contain no-repeat;
+}
+.more-person-editor .wf-customer-tax[open] > summary::after { transform: rotate(-90deg); }
 .more-person-editor .wf-customer-tax > summary span { color: var(--tf-ink); font: var(--tf-type-item); }
 .more-person-editor .wf-customer-tax > summary small { font: var(--tf-type-support); }
 .tf-app.tf-approved .more-person-editor .wf-people-footer { min-height: 76px; padding: 12px var(--tf-gutter) max(12px,env(safe-area-inset-bottom)); }
@@ -1633,3 +1638,17 @@
   margin: 12px 0;
 }
 .tf-app .more-stock-register .more-record-row { min-height: 62px; padding-block: 8px; }
+
+.tf-app .more-customer-detail .more-save-confirmation {
+  background: var(--tf-secondary, #e2e7ef);
+  color: var(--tf-ink);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.tf-app .more-customer-extra > summary {
+  padding-block: 12px;
+  color: var(--tf-muted);
+  font-size: 12px;
+  cursor: pointer;
+}

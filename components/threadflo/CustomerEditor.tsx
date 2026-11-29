@@ -51,14 +51,17 @@ export function CustomerContactFields({
   onChange,
   disabled,
   editing = false,
+  maskPhone = false,
   matches = [],
 }: {
   value: CustomerFields;
   onChange: (fields: CustomerFields) => void;
   disabled: boolean;
   editing?: boolean;
+  maskPhone?: boolean;
   matches?: CustomerContact[];
 }) {
+  const [phoneFocused, setPhoneFocused] = useState(false);
   const change = (key: keyof CustomerFields, next: string) =>
     onChange({ ...value, [key]: next });
   const address = (
@@ -86,7 +89,9 @@ export function CustomerContactFields({
         <input
           type="tel"
           autoComplete="tel"
-          value={value.phone || ""}
+          value={maskPhone && !phoneFocused && value.phone ? "•••• " + value.phone.slice(-4) : value.phone || ""}
+          onFocus={() => setPhoneFocused(true)}
+          onBlur={() => setPhoneFocused(false)}
           onChange={(e) => change("phone", e.target.value)}
         />
       </EditableField>
@@ -129,6 +134,7 @@ export function CustomerContactFields({
             <EditableField label="Contact note (optional)">
               <input
                 maxLength={500}
+                placeholder="Add a note"
                 value={value.contactNote || ""}
                 onChange={(e) => change("contactNote", e.target.value)}
               />
@@ -147,12 +153,13 @@ export function CustomerContactFields({
             <EditableField label="GSTIN (optional)">
               <input
                 maxLength={15}
+                placeholder="Add GSTIN"
                 autoCapitalize="characters"
                 value={value.gstin || ""}
                 onChange={(e) => change("gstin", e.target.value.toUpperCase())}
               />
             </EditableField>
-            <EditableField label="State (optional)">
+            <EditableField label="Billing state (optional)">
               <select
                 aria-label="State (optional)"
                 value={value.state || ""}
@@ -186,10 +193,12 @@ export function CustomerEditor({
   onClose,
   onSaved,
   appearance = "directory",
+  recentlyCreated = false,
 }: {
   entity: string;
   customer?: CustomerContact;
   initial?: Partial<CustomerFields>;
+  recentlyCreated?: boolean;
   onClose: () => void;
   onSaved: (contact: CustomerContact) => void;
   appearance?: "directory" | "sales-contact" | "checkout";
@@ -444,6 +453,7 @@ export function CustomerEditor({
           onChange={setValue}
           disabled={!ready || busy || Boolean(pending)}
           editing={Boolean(customer)}
+          maskPhone={Boolean(customer) && !recentlyCreated}
           matches={matches}
         />
       </div>

@@ -9,6 +9,7 @@ import {
   readCustomerAccount,
   type CustomerAccount,
 } from "@/lib/threadflo/sales-customer-account";
+import { readLinkedReturnAccount } from "@/lib/threadflo/sales-settled-return-account";
 import { gstStates } from "@/lib/tax/states";
 import { CustomerEditor, CustomerIdentity } from "./CustomerEditor";
 import {
@@ -211,12 +212,14 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
       ? rawReturn
       : "/more/customers";
   const [account, setAccount] = useState<CustomerAccount | null>(null);
+  const [returnReference, setReturnReference] = useState("");
   const [customer, setCustomer] = useState<CustomerContact | null>(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
     [attempt, setAttempt] = useState(0),
     [editing, setEditing] = useState(false),
-    [created, setCreated] = useState(false);
+    [created, setCreated] = useState(false),
+    [justEdited, setJustEdited] = useState(false);
   useEffect(() => {
     try {
       const key = `threadflo:customer-created:v1:${entity}:${id}`;
@@ -255,6 +258,7 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
     if (!entity) return;
     const controller = new AbortController();
     setAccount(null);
+    setReturnReference("");
     void fetch(
       `/api/workspace/party-account?${new URLSearchParams({ entity, party: id, kind: "customer" })}`,
       { signal: controller.signal, cache: "no-store" },
@@ -262,7 +266,11 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
       .then(async (response) => {
         if (!response.ok) return;
         const current = readCustomerAccount(await response.json(), id, 0);
-        if (!controller.signal.aborted) setAccount(current);
+        const linked = await readLinkedReturnAccount(current, entity, controller.signal).catch(() => null);
+        if (!controller.signal.aborted) {
+          setAccount(current);
+          setReturnReference(linked?.document.reference || "");
+        }
       })
       .catch(() => {
         /* The account link retains its own retry and full paginated history. */
@@ -273,17 +281,32 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
   const returned = account?.entries.find((entry) => entry.kind === "return");
   const history = [
     invoice && "Invoice " + invoice.reference,
-    returned && "Return " + returned.reference,
+    returned && (returnReference ? "Return " + returnReference : "Return recorded"),
   ]
     .filter(Boolean)
     .join(" · ");
   const refund = account?.summary.refundDue;
   const accountCaption =
     refund && refund > 0
-      ? [money(refund) + " refund payable", returned?.reference]
+      ? [money(refund) + " refund payable", returnReference]
           .filter(Boolean)
           .join(" · ")
       : "Balance, spendable credit and recorded refunds";
+  const inactiveAccount = account && account.next === null && account.entries.length === 0 &&
+    Object.values(account.summary).every(value => value === 0);
+  const compactProfile = Boolean(inactiveAccount || (created && !account));
+  const billing = customer && <>
+    {customer.state && <PeopleDatum label="Billing state" value={gstStates[customer.state] || customer.state} />}
+    {(customer.gstin || customer.type === "Wholesale") && <PeopleDatum label="GSTIN" value={customer.gstin} />}
+    {(customer.address || customer.type === "Wholesale") && <PeopleDatum label={customer.type === "Wholesale" ? "Shipping address" : "Address"} value={customer.address} />}
+  </>;
+  const activity = <>
+    <PeopleRecord href={`/more/customers/${id}/account?view=transactions&return=${encodeURIComponent(back)}`}
+      title="Transactions" detail={history || "Invoices, receipts, returns and credits"} />
+    <PeopleRecord href={`/more/customers/${id}/account?return=${encodeURIComponent(back)}#refunds`}
+      title={refund && refund > 0 && justEdited ? "Refund payable" : "Customer account"}
+      detail={accountCaption} />
+  </>;
   return (
     <section
       className="wf-master-screen wf-people"
@@ -305,7 +328,7 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
         }
       />
       <div className="wf-master-body wf-people-detail more-customer-detail">
-        {created && customer ? (
+        {created && !justEdited && customer ? (
           <p className="more-save-confirmation" role="status">
             Customer added
           </p>
@@ -333,40 +356,22 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
                   : "Not added"
               }
             />
-            {customer.type !== "Wholesale" &&
+            {!created && customer.type !== "Wholesale" &&
               (customer.contactNote || !invoice) && (
                 <PeopleDatum label="Customer type" value={customer.type} />
               )}
             {customer.contactNote && (
               <PeopleDatum label="Contact note" value={customer.contactNote} />
             )}
-            {customer.state && (
-              <PeopleDatum
-                label="Billing state"
-                value={gstStates[customer.state] || customer.state}
-              />
-            )}
-            {(customer.gstin || customer.type === "Wholesale") && (
-              <PeopleDatum label="GSTIN" value={customer.gstin} />
-            )}
-            {(customer.address || customer.type === "Wholesale") && (
-              <PeopleDatum
-                label={
-                  customer.type === "Wholesale" ? "Shipping address" : "Address"
-                }
-                value={customer.address}
-              />
-            )}
-            <PeopleRecord
-              href={`/more/customers/${id}/account?view=transactions&return=${encodeURIComponent(back)}`}
-              title="Transactions"
-              detail={history || "Invoices, receipts, returns and credits"}
-            />
-            <PeopleRecord
-              href={`/more/customers/${id}/account?return=${encodeURIComponent(back)}#refunds`}
-              title="Customer account"
-              detail={accountCaption}
-            />
+            {customer.type === "Wholesale" && billing}
+            {compactProfile ? <details className="more-customer-extra">
+              <summary>More customer details</summary>
+              {customer.type !== "Wholesale" && billing}
+              {activity}
+            </details> : <>
+              {customer.type !== "Wholesale" && billing}
+              {activity}
+            </>}
           </>
         ) : null}
       </div>
@@ -375,9 +380,11 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
           key={`${entity}:${id}`}
           entity={entity}
           customer={customer}
+          recentlyCreated={created}
           onClose={() => setEditing(false)}
           onSaved={(contact) => {
             setCustomer(contact);
+            setJustEdited(true);
             setEditing(false);
           }}
         />

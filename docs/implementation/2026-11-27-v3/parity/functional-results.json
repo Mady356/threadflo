@@ -2076,5 +2076,26 @@
     "result": "PASS",
     "scope": "Authenticated stock and movement registers, two godowns, populated and empty responses, exact selected option and scanner query.",
     "detail": "The local run created a new godown, edited the original note and verified persisted identities. Filtering, scanner lookup and navigation left both the stock total and movement count unchanged."
+  },
+  {
+    "suite": "Authenticated customer records, optional tax and retained billing",
+    "result": "PASS",
+    "scope": "Authenticated loopback Supabase and Chromium",
+    "detail": "Created and reopened retail and wholesale records, verified a duplicate and original account links, retained billing and updated the note.",
+    "latestVerification": "2026-11-29, one browser worker, exit 0. scripts/integration/v3-customer-master.cjs"
+  },
+  {
+    "suite": "Authenticated customer original invoice, numbered return and refund history",
+    "result": "PASS",
+    "scope": "Authenticated loopback Supabase and Chromium",
+    "detail": "Posted the local ₹2,600 mixed invoice, returned the original ₹1,050 piece and verified both document numbers, UPI receipt and unchanged refund payable after updating the customer.",
+    "latestVerification": "2026-11-29, one browser worker, exit 0. scripts/integration/v3-invoice-payment-reviews.cjs --customer-return-only"
+  },
+  {
+    "suite": "Customer record financial regression",
+    "result": "PASS",
+    "scope": "Domain and security regression",
+    "detail": "npm run test:sales:v2:collections covered source receipts, refunds, credits, amount recovery, original balances and access rules on 29 November.",
+    "latestVerification": "2026-11-29, sequential run, exit 0."
   }
 ]

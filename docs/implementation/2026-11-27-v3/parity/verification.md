@@ -6,12 +6,13 @@
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 428 PASS, 163 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Visual parity | 438 PASS, 153 PARTIAL, 0 FAIL, 4 BLOCKED |
 | Functional verification | 396 VERIFIED, 195 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
 Of 595 states, 591 have rendered evidence. 406 have a current authenticated capture. Including preserved earlier screenshots, 414 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- Customer Master now has 16 of 17 visual passes. The two source rows show their own document numbers. Authenticated checks cover optional tax, saved notes, wholesale billing, the original UPI receipt and the unchanged ₹1,050 refund payable. The remaining frame has a heading overlap in Figma.
 - Ten godown and movement register states pass with authenticated evidence, including both selected godowns, settled empty states, inline selectors and manual scanner search. Four product-level inventory views remain open. [Grouped stock](actual/2965-38419-register-auth.png) · [Location selection](actual/2965-38530-register-auth.png)
 - Bridge ERP home, Tally recovery, Zoho connection states and mobile Connections were compared in the real renderers using simulated adapters. Three earlier component-only verdicts remain open pending a reachable matching surface. [ERP home](actual/2973-98519-connection-review.png) · [Authorization handoff](actual/2973-98635-connection-review.png) · [Mobile directory](actual/2973-98722-connection-review.png)
 - All seven customer-owned alteration states pass visual review. The authenticated flow kept the service invoice and physical handover separate, including after cancellation. [Intake](actual/2959-32769-service-auth.png) · [Invoice](actual/2959-32985-service-auth.png) · [Handover](actual/2959-33031-service-auth.png)

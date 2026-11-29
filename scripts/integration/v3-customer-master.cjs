@@ -91,7 +91,7 @@ async function main() {
     await page.goto(base + "/more/customers");
     await capture("2965:34548", link(/Royal Designs/));
     await link(/Meera Shah/).click();
-    await capture("2965:34560", text("•••• 6641"));
+    await expect(text("•••• 6641")).toBeVisible();
     await button("Edit").click();
     const edit = page.getByRole("dialog", {
       name: "Edit customer",
@@ -107,7 +107,7 @@ async function main() {
     await edit
       .getByRole("button", { name: "Save changes", exact: true })
       .click();
-    await capture("2965:35632", text("Prefers a call about orders"));
+    await expect(text("Prefers a call about orders")).toBeVisible();
     await page.reload();
     await expect(text("Prefers a call about orders")).toBeVisible();
     await link("Back to Customers").click();
@@ -142,6 +142,9 @@ async function main() {
     );
     await form.getByRole("link", { name: /View Anika Rao/ }).click();
     await capture("2965:35476", text("•••• 0214"));
+    await page.getByText("More customer details",{exact:true}).click();
+    await expect(link(/Transactions/)).toBeVisible();
+    await expect(link(/Customer account/)).toBeVisible();
     assert(new URL(page.url()).pathname.endsWith(anika.id));
     await link("Back to Customers").click();
     await button("+ New").click();

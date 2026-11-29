@@ -11,8 +11,8 @@
       "PARTIAL": 75
     },
     "More": {
-      "PASS": 129,
-      "PARTIAL": 70,
+      "PASS": 139,
+      "PARTIAL": 60,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -13502,11 +13502,27 @@
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:34560",
       "state": "03 · S12 · Customer details · Meera Shah",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34560.png",
       "referenceSha256": "67326e23d75901533a580385a44393bf219fdca5cdd736bdae48c508815de9ef",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34560",
       "actual": [
+        {
+          "file": "actual/2965-34560-customer-original.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer original invoice, numbered return and refund history",
+          "route": "/more/customers/6a585e36-ecb7-4ee5-a598-d75ddb678c89",
+          "observation": "Customer identity, masked phone and two activity links match. The refund caption resolves the original numbered return and its ₹1,050 payable.",
+          "sha256": "717e91491d8194a695fc3e97258211506db87b022a876628b964ac4c4f70bea0"
+        }
+      ],
+      "checkpointReview": "The saved Meera identity, retail classification, masked phone, Edit, Transactions and Customer account actions are present. This new workspace has no invoices or refunds for Meera. Its links have generic descriptions.",
+      "visualReview": "Customer identity, masked phone and two activity links match. The refund caption resolves the original numbered return and its ₹1,050 payable.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated customer original invoice, numbered return and refund history",
+      "functionalReview": "Customer identity, masked phone and two activity links match. The refund caption resolves the original numbered return and its ₹1,050 payable.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34560-auth.png",
           "source": "Authenticated local Supabase",
@@ -13523,13 +13539,7 @@
           "observation": "S12 · Customer details · Meera Shah",
           "sha256": "1c0bdc38cefa84f394fb5a530d8756374c02fcc2352516994995b52dba88b457"
         }
-      ],
-      "checkpointReview": "The saved Meera identity, retail classification, masked phone, Edit, Transactions and Customer account actions are present. This new workspace has no invoices or refunds for Meera. Its links have generic descriptions.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "More customer master persistence and original duplicate identity",
-      "functionalReview": "The saved Meera identity, retail classification, masked phone, Edit, Transactions and Customer account actions are present. This new workspace has no invoices or refunds for Meera. Its links have generic descriptions."
+      ]
     },
     {
       "module": "More",
@@ -13542,16 +13552,16 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34571",
       "actual": [
         {
-          "file": "actual/2965-34571-payable-auth.png",
+          "file": "actual/2965-34571-customer-original.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in customer refund payable and original activity links",
-          "route": "/more/customers/a978b13d-68ba-4314-a261-1955920d9286/account",
-          "observation": "Opened the unpaid account, followed original linked invoice and return identities and verified the payable and full activity path.",
-          "sha256": "bebe5e302828a8005dbb3cdc7d87380ef2b33bbec4921029eb0f54947c82dedf"
+          "suite": "Authenticated customer original invoice, numbered return and refund history",
+          "route": "/more/customers/6a585e36-ecb7-4ee5-a598-d75ddb678c89/account",
+          "observation": "Balances, refund payable and linked recent activity match. The approved frame overlaps the heading and Back control. The application keeps both readable above Balances; the resulting vertical offset remains open.",
+          "sha256": "a73aa273359aeab3ae73442ab6ee4f8bbd30c96ba1cd685db6e7f4015879c37b"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "The Balances, refund payable and activity rows match. Figma overlays Balances on its title and Back control. The application leaves the header visible above Balances.",
+      "visualReview": "Balances, refund payable and linked recent activity match. The approved frame overlaps the heading and Back control. The application keeps both readable above Balances; the resulting vertical offset remains open.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -13562,10 +13572,18 @@
           "route": "/more/customers/77000000-0000-4000-8000-000000000062/account",
           "observation": "S12B · Customer account · Meera Shah",
           "sha256": "fdb0eb3e689f74527aa4fcfabd59d697f30e0a5fa1ce0684c9929c4ea53bb5a7"
+        },
+        {
+          "file": "actual/2965-34571-payable-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in customer refund payable and original activity links",
+          "route": "/more/customers/a978b13d-68ba-4314-a261-1955920d9286/account",
+          "observation": "Opened the unpaid account, followed original linked invoice and return identities and verified the payable and full activity path.",
+          "sha256": "bebe5e302828a8005dbb3cdc7d87380ef2b33bbec4921029eb0f54947c82dedf"
         }
       ],
-      "functionalReview": "Opened the unpaid account, followed original linked invoice and return identities and verified the payable and full activity path.",
-      "test": "Signed-in customer refund payable and original activity links"
+      "functionalReview": "Balances, refund payable and linked recent activity match. The approved frame overlaps the heading and Back control. The application keeps both readable above Balances; the resulting vertical offset remains open.",
+      "test": "Authenticated customer original invoice, numbered return and refund history"
     },
     {
       "module": "More",
@@ -13632,11 +13650,27 @@
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:34629",
       "state": "03 · S13C · Customer details · just created",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34629.png",
       "referenceSha256": "07b39b416ccf561de9d4aa806856e0103f129a13d8acdbb60433ebceb644bd38",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34629",
       "actual": [
+        {
+          "file": "actual/2965-34629-customer-fields.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer records, optional tax and retained billing",
+          "route": "/more/customers/6ab92834-71e4-46bc-9588-40d6921383cd",
+          "observation": "Save confirmation, identity and masked phone match. Extra persisted account and billing links open in a disclosure.",
+          "sha256": "b5a0b1086e48725d12c1fbe8912ebf5f4b884a479775039ea49bd15a36634bb7"
+        }
+      ],
+      "checkpointReview": "The save returned a new customer ID, and Customer added appeared on her details. The real created contact has no imported business code or financial history.",
+      "visualReview": "Save confirmation, identity and masked phone match. Extra persisted account and billing links open in a disclosure.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated customer records, optional tax and retained billing",
+      "functionalReview": "Save confirmation, identity and masked phone match. Extra persisted account and billing links open in a disclosure.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34629-auth.png",
           "source": "Authenticated local Supabase",
@@ -13653,24 +13687,34 @@
           "observation": "S13C · Customer details · just created",
           "sha256": "6bc5d750aa8fac54dea0c890ca8d098230ecc46f152a95620be7fa0e97dee1fd"
         }
-      ],
-      "checkpointReview": "The save returned a new customer ID, and Customer added appeared on her details. The real created contact has no imported business code or financial history.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "More customer master persistence and original duplicate identity",
-      "functionalReview": "The save returned a new customer ID, and Customer added appeared on her details. The real created contact has no imported business code or financial history."
+      ]
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:34639",
       "state": "03 · S13D · New customer · tax details expanded",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34639.png",
       "referenceSha256": "3eabf01c8018cb40702644015edb2eb3a56399766ec645e71e3910f5c24f6255",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34639",
       "actual": [
+        {
+          "file": "actual/2965-34639-customer-fields.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer records, optional tax and retained billing",
+          "route": "/more/customers",
+          "observation": "Expanded optional tax section exposes GSTIN and state above the save action. The saved state survives reopening.",
+          "sha256": "62f87f59b57420381e78483fbf590917f3c53871a2e17ea9c78a798375420f0b"
+        }
+      ],
+      "checkpointReview": "Opening optional tax fields exposed the real GSTIN and state inputs. Maharashtra remained selected after creating Nisha. The local record has no GSTIN.",
+      "visualReview": "Expanded optional tax section exposes GSTIN and state above the save action. The saved state survives reopening.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated customer records, optional tax and retained billing",
+      "functionalReview": "Expanded optional tax section exposes GSTIN and state above the save action. The saved state survives reopening.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34639-auth.png",
           "source": "Authenticated local Supabase",
@@ -13687,24 +13731,34 @@
           "observation": "S13D · New customer · tax details expanded",
           "sha256": "8eb7092ff7fe1a6ca6d2410f71a829de5128f077a801fb8b91c5a3730615cda0"
         }
-      ],
-      "checkpointReview": "Opening optional tax fields exposed the real GSTIN and state inputs. Maharashtra remained selected after creating Nisha. The local record has no GSTIN.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "More customer master persistence and original duplicate identity",
-      "functionalReview": "Opening optional tax fields exposed the real GSTIN and state inputs. Maharashtra remained selected after creating Nisha. The local record has no GSTIN."
+      ]
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:34659",
       "state": "03 · S13E · Edit newly created customer · Nisha",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34659.png",
       "referenceSha256": "df8a52d74afed796808203ab45eb333dcebdd1626ffe49ee63ec912a388d9af6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34659",
       "actual": [
+        {
+          "file": "actual/2965-34659-customer-fields.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer records, optional tax and retained billing",
+          "route": "/more/customers/6ab92834-71e4-46bc-9588-40d6921383cd",
+          "observation": "The newly created customer's editable identity and contact fields match. Save becomes available when a value changes. Additional billing fields open on demand.",
+          "sha256": "e28ea1835928580660e7a8e9936d10ad405d4084e7e3785d00c420ed51e56a4a"
+        }
+      ],
+      "checkpointReview": "Nisha reopened in the edit form and accepted a contact note. The editable phone, optional tax disclosure and generated identity differ from the example.",
+      "visualReview": "The newly created customer's editable identity and contact fields match. Save becomes available when a value changes. Additional billing fields open on demand.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated customer records, optional tax and retained billing",
+      "functionalReview": "The newly created customer's editable identity and contact fields match. Save becomes available when a value changes. Additional billing fields open on demand.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34659-auth.png",
           "source": "Authenticated local Supabase",
@@ -13721,24 +13775,34 @@
           "observation": "S13E · Edit newly created customer · Nisha",
           "sha256": "39a9b8a6a4d8a33a9f3d4d291f113732842cda6cae90f068d33200bb19aaa5f1"
         }
-      ],
-      "checkpointReview": "Nisha reopened in the edit form and accepted a contact note. The editable phone, optional tax disclosure and generated identity differ from the example.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "More customer master persistence and original duplicate identity",
-      "functionalReview": "Nisha reopened in the edit form and accepted a contact note. The editable phone, optional tax disclosure and generated identity differ from the example."
+      ]
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:34672",
       "state": "03 · S13F · Customer details · saved record",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34672.png",
       "referenceSha256": "0aa4f250574840b82acdd20f3ed10d1319aee5c71d65d904439bdeb0ddd9489e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34672",
       "actual": [
+        {
+          "file": "actual/2965-34672-customer-fields.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer records, optional tax and retained billing",
+          "route": "/more/customers/6ab92834-71e4-46bc-9588-40d6921383cd",
+          "observation": "Saved retail record restores its masked phone and displays the edited contact note; the saved notice clears on edit.",
+          "sha256": "daebe711a52cbd71ac999402991ef6c956db91ee6b27df7932ffec2622937c20"
+        }
+      ],
+      "checkpointReview": "The original saved Nisha contact retained her phone, type, Maharashtra billing state and new note. Its local history and generated identifier differ from the example.",
+      "visualReview": "Saved retail record restores its masked phone and displays the edited contact note; the saved notice clears on edit.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated customer records, optional tax and retained billing",
+      "functionalReview": "Saved retail record restores its masked phone and displays the edited contact note; the saved notice clears on edit.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34672-auth.png",
           "source": "Authenticated local Supabase",
@@ -13755,24 +13819,34 @@
           "observation": "S13F · Customer details · saved record",
           "sha256": "c021721e5b96806b1db9e8e4777b771e85e9d078944e9bc4d73a8139fa178986"
         }
-      ],
-      "checkpointReview": "The original saved Nisha contact retained her phone, type, Maharashtra billing state and new note. Its local history and generated identifier differ from the example.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "More customer master persistence and original duplicate identity",
-      "functionalReview": "The original saved Nisha contact retained her phone, type, Maharashtra billing state and new note. Its local history and generated identifier differ from the example."
+      ]
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:35476",
       "state": "03 · C08 · Anika Rao · matching secondary record",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35476.png",
       "referenceSha256": "28aa663eef373f1c246d372af226369a25391c67e04a41b12e5fe27f88f2a663",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35476",
       "actual": [
+        {
+          "file": "actual/2965-35476-customer-fields.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer records, optional tax and retained billing",
+          "route": "/more/customers/48926d59-3749-49cd-b29e-58be647b6d81",
+          "observation": "Retail record shows the masked phone and customer type. The manager can edit or open the original account from additional details.",
+          "sha256": "0e40b6ed65848d6b9cb9105f41106dc27ace1234707caf8ec3c273c5db9a67e6"
+        }
+      ],
+      "checkpointReview": "Following the duplicate-phone result opened the existing Anika record CUS-205 with the masked 0214 suffix. The app also allows authorized editing and opening account or transaction history.",
+      "visualReview": "Retail record shows the masked phone and customer type. The manager can edit or open the original account from additional details.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated customer records, optional tax and retained billing",
+      "functionalReview": "Retail record shows the masked phone and customer type. The manager can edit or open the original account from additional details.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-35476-auth.png",
           "source": "Authenticated local Supabase",
@@ -13781,24 +13855,34 @@
           "observation": "Following the duplicate-phone result opened the existing Anika record CUS-205 with the masked 0214 suffix. The app also allows authorized editing and opening account or transaction history.",
           "sha256": "91cdb22f1eb1767902329078d6061fb5f94224b506933ffaa7076faf9dfbfd3b"
         }
-      ],
-      "checkpointReview": "Following the duplicate-phone result opened the existing Anika record CUS-205 with the masked 0214 suffix. The app also allows authorized editing and opening account or transaction history.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "More customer master persistence and original duplicate identity",
-      "functionalReview": "Following the duplicate-phone result opened the existing Anika record CUS-205 with the masked 0214 suffix. The app also allows authorized editing and opening account or transaction history."
+      ]
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:35485",
       "state": "03 · C07 · Royal Designs · wholesale and billing context",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35485.png",
       "referenceSha256": "cbf43601ac8deec36ebd3e4e0ca6ae3f618334d9a4244419904630a4de116236",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35485",
       "actual": [
+        {
+          "file": "actual/2965-35485-customer-fields.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer records, optional tax and retained billing",
+          "route": "/more/customers/98bead88-787f-4e35-9bb1-c203957cf102",
+          "observation": "Wholesale profile lists type, phone, billing state, GSTIN and shipping address. Missing values reflect this customer's stored profile.",
+          "sha256": "86c0817338e21d5c9248a7db1139a3628d1c45c74dd10d2ad3c9626f3d0ed3b3"
+        }
+      ],
+      "checkpointReview": "The real wholesale contact retained its billing state of Maharashtra. Missing phone, GSTIN and address are shown from the saved profile. Tax-verification evidence and a per-order shipping selection are unavailable for this fixture.",
+      "visualReview": "Wholesale profile lists type, phone, billing state, GSTIN and shipping address. Missing values reflect this customer's stored profile.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated customer records, optional tax and retained billing",
+      "functionalReview": "Wholesale profile lists type, phone, billing state, GSTIN and shipping address. Missing values reflect this customer's stored profile.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-35485-auth.png",
           "source": "Authenticated local Supabase",
@@ -13807,24 +13891,34 @@
           "observation": "The real wholesale contact retained its billing state of Maharashtra. Missing phone, GSTIN and address are shown from the saved profile. Tax-verification evidence and a per-order shipping selection are unavailable for this fixture.",
           "sha256": "3d9f36ba22d486f4edcd36c779ae7e2c223911cca8798fac1994ac2a1f320843"
         }
-      ],
-      "checkpointReview": "The real wholesale contact retained its billing state of Maharashtra. Missing phone, GSTIN and address are shown from the saved profile. Tax-verification evidence and a per-order shipping selection are unavailable for this fixture.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "More customer master persistence and original duplicate identity",
-      "functionalReview": "The real wholesale contact retained its billing state of Maharashtra. Missing phone, GSTIN and address are shown from the saved profile. Tax-verification evidence and a per-order shipping selection are unavailable for this fixture."
+      ]
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:35497",
       "state": "03 · C05 · Edit Meera · contact note",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35497.png",
       "referenceSha256": "9aa0ed7f6a73a8263bc3e4d477fd8562be8b68877920e3322e81fa4d4a4ae4d0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35497",
       "actual": [
+        {
+          "file": "actual/2965-35497-customer-fields.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer records, optional tax and retained billing",
+          "route": "/more/customers/9f01c2ae-7513-48c3-aa1b-5e185af8a3e3",
+          "observation": "Existing customer editing shows the masked phone, retail type and saved note. Focusing the phone reveals the editable original.",
+          "sha256": "c881ff4f2609c13365e67491dba50ccd314613d04826a7cd7b5fb8553da928de"
+        }
+      ],
+      "checkpointReview": "The owner edited the note for CUS-204 in the full-screen form. Saving persisted the text to the original customer. Its editable phone shows the actual phone and the optional address and tax disclosure remains available.",
+      "visualReview": "Existing customer editing shows the masked phone, retail type and saved note. Focusing the phone reveals the editable original.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated customer records, optional tax and retained billing",
+      "functionalReview": "Existing customer editing shows the masked phone, retail type and saved note. Focusing the phone reveals the editable original.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-35497-auth.png",
           "source": "Authenticated local Supabase",
@@ -13833,24 +13927,34 @@
           "observation": "The owner edited the note for CUS-204 in the full-screen form. Saving persisted the text to the original customer. Its editable phone shows the actual phone and the optional address and tax disclosure remains available.",
           "sha256": "ee0f46e93104b038a707146d6cc2a4024e5f8cbe46afe4df082609c1f70b6ecd"
         }
-      ],
-      "checkpointReview": "The owner edited the note for CUS-204 in the full-screen form. Saving persisted the text to the original customer. Its editable phone shows the actual phone and the optional address and tax disclosure remains available.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "More customer master persistence and original duplicate identity",
-      "functionalReview": "The owner edited the note for CUS-204 in the full-screen form. Saving persisted the text to the original customer. Its editable phone shows the actual phone and the optional address and tax disclosure remains available."
+      ]
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:35510",
       "state": "03 · C06 · Meera · linked invoice and return history",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35510.png",
       "referenceSha256": "7ebef7c1296fae008d591da035ef693fe84724dc31ea31cc29a5baf759835f09",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35510",
       "actual": [
+        {
+          "file": "actual/2965-35510-customer-original.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer original invoice, numbered return and refund history",
+          "route": "/more/customers/6a585e36-ecb7-4ee5-a598-d75ddb678c89/account",
+          "observation": "Transactions presents the two source documents and amounts. The account disclosure retains the original UPI receipt and other ledger entries.",
+          "sha256": "21c87807463828a508421d670b374f97c15ebea86989691400350cb28b4ba036"
+        }
+      ],
+      "checkpointReview": "The owner opened Transactions and verified the original invoice ID and collections. A separate browser checked the return to the customer and its account. The reference includes a specific sales return that is absent from the authenticated account.",
+      "visualReview": "Transactions presents the two source documents and amounts. The account disclosure retains the original UPI receipt and other ledger entries.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated customer original invoice, numbered return and refund history",
+      "functionalReview": "Transactions presents the two source documents and amounts. The account disclosure retains the original UPI receipt and other ledger entries.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-35510-auth.png",
           "source": "Authenticated local Supabase",
@@ -13867,24 +13971,34 @@
           "observation": "The entry returned to the customer and a separate account view retained balance, source links, recovery and legacy invoices. No payment or edit was made by viewing transactions.",
           "sha256": "d090481a1d00b75295e27d49fb7547534e3a32397b7400ac85c64d978a18a0c4"
         }
-      ],
-      "checkpointReview": "The owner opened Transactions and verified the original invoice ID and collections. A separate browser checked the return to the customer and its account. The reference includes a specific sales return that is absent from the authenticated account.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "More customer master persistence and original duplicate identity",
-      "functionalReview": "The owner opened Transactions from the original customer, saw the issued ₹32,000 invoice and actual collection receipts and verified the source invoice ID. The board uses a different customer, invoice and return; this local account has collections."
+      ]
     },
     {
       "module": "More",
       "family": "Customer Master · directory, details, account and forms",
       "node": "2965:35632",
       "state": "03 · C10 · Meera · updated contact note",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35632.png",
       "referenceSha256": "ea975d9b56a899922abae505a2e49ea4d7f0c74a5394bd268ff4aaec7cae7803",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35632",
       "actual": [
+        {
+          "file": "actual/2965-35632-customer-original.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated customer original invoice, numbered return and refund history",
+          "route": "/more/customers/6a585e36-ecb7-4ee5-a598-d75ddb678c89",
+          "observation": "Saving a contact note preserves the customer, invoice, numbered return and ₹1,050 refund payable. The account link opens the same payable.",
+          "sha256": "fd087fcfd86d9a894d97861d2eb5aa90a54653c6961da72980be090ca6ab91a7"
+        }
+      ],
+      "checkpointReview": "The original customer retained the saved preference after reload. The name, code and masked phone are unchanged. The isolated contact has no refund payable to show.",
+      "visualReview": "Saving a contact note preserves the customer, invoice, numbered return and ₹1,050 refund payable. The account link opens the same payable.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated customer original invoice, numbered return and refund history",
+      "functionalReview": "Saving a contact note preserves the customer, invoice, numbered return and ₹1,050 refund payable. The account link opens the same payable.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-35632-auth.png",
           "source": "Authenticated local Supabase",
@@ -13893,13 +14007,7 @@
           "observation": "The original customer retained the saved preference after reload. The name, code and masked phone are unchanged. The isolated contact has no refund payable to show.",
           "sha256": "ed8a070efc1004805092a9e3723fd3ce4de6cad302081b28647853eff0bfcdd7"
         }
-      ],
-      "checkpointReview": "The original customer retained the saved preference after reload. The name, code and masked phone are unchanged. The isolated contact has no refund payable to show.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "More customer master persistence and original duplicate identity",
-      "functionalReview": "The original customer retained the saved preference after reload. The name, code and masked phone are unchanged. The isolated contact has no refund payable to show."
+      ]
     },
     {
       "module": "More",
@@ -21688,11 +21796,13 @@
         "2965:34571",
         "2967:39626"
       ],
-      "review": "Directory, search results and core customer forms align on field order and row structure.",
-      "remaining": "Some detail views still group billing or activity differently. The refund-payable reference overlaps the account header.",
+      "review": "Sixteen states align across the customer directory, retail and wholesale profiles, form disclosures and linked original documents. Both source references and the unpaid refund were checked in the local ledger.",
+      "remaining": "The approved refund-payable frame overlaps Balances with its title and Back control. The implementation retains an accessible header above the balance.",
       "tests": [
         "More customer master persistence and original duplicate identity",
-        "Signed-in customer refund payable and original activity links"
+        "Signed-in customer refund payable and original activity links",
+        "Authenticated customer records, optional tax and retained billing",
+        "Authenticated customer original invoice, numbered return and refund history"
       ]
     },
     {

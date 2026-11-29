@@ -121,7 +121,7 @@ exports.verify = async function (args) {
   ).toBeVisible();
   const result = (
     await db.query(
-      "select event_id,amount,snapshot from sales_return_documents where visit_id=$1",
+      "select event_id,reference,amount,snapshot from sales_return_documents where visit_id=$1",
       [cart.id],
     )
   ).rows;
@@ -165,6 +165,34 @@ exports.verify = async function (args) {
   assert.equal(new URL(await sourceReturn.getAttribute("href"), base).pathname, "/sales/return-documents/" + cart.id + "/" + result[0].event_id);
   await expect(beforeRefund.getByRole("link", {name:"All", exact:true})).toHaveAttribute("href", /view=history/);
   await capture("2965:34571");
+  if (args.customerHistory) {
+    await page.goto(base + "/more/customers/" + customer);
+    const accountLink = page.getByRole("link",{name:/Customer account.*1,050 refund payable/});
+    await expect(accountLink).toBeVisible();
+    await expect(accountLink).toContainText(result[0].reference);
+    await capture("2965:34560");
+    const transactions = page.getByRole("link",{name:/Transactions.*Invoice.*Return/});
+    await transactions.click();
+    const directory = page.locator(".tf-directory-list").first();
+    await expect(directory.getByRole("link",{name:/Sales invoice/})).toBeVisible();
+    await expect(directory.getByRole("link",{name:/return/i}).first()).toBeVisible();
+    await expect(directory.getByRole("link",{name:/Sales return/})).toContainText(result[0].reference);
+    await capture("2965:35510");
+    await page.getByText("All account entries",{exact:true}).click();
+    await expect(page.getByRole("link",{name:/UPI received/})).toBeVisible();
+    await page.goto(base + "/more/customers/" + customer);
+    await page.getByRole("button",{name:"Edit",exact:true}).click();
+    const editor = page.getByRole("dialog",{name:"Edit customer"});
+    await editor.getByLabel("Contact note (optional)").fill("Call before dispatch");
+    await editor.getByRole("button",{name:"Save changes"}).click();
+    await expect(page.getByRole("link",{name:/Refund payable.*1,050/})).toBeVisible();
+    await expect(page.getByText("Call before dispatch",{exact:true})).toBeVisible();
+    await capture("2965:35632");
+    await page.getByRole("link",{name:/Refund payable.*1,050/}).click();
+    await expect(beforeRefund).toContainText("Refund payable₹1,050");
+    console.log("PASS original customer, linked sale and return history, saved contact note and unchanged ₹1,050 refund payable.");
+    return;
+  }
   await page.goto(invoiceRecordUrl);
   await linked.click();
   const summary = page.getByRole("dialog", {
