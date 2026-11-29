@@ -222,6 +222,17 @@ async function main() {
       fulfilment === "Make" ? "2957:28163" : "2957:28234",
       button("Save sales order"),
     );
+    if (fulfilment === "Make") {
+      await page.getByRole("button",{name:/Custom lehenga.*Make/}).click();
+      const custom=page.getByRole("dialog",{name:"Custom item",exact:true});
+      await expect(custom.getByRole("button",{name:/Reference design/})).toContainText("1 photo attached");
+      await capture("2957:28305",custom.getByRole("button",{name:"Save custom item",exact:true}));
+      await custom.getByRole("button",{name:"Source",exact:true}).click();
+      await expect(custom.getByRole("button",{name:"Source",exact:true})).toHaveAttribute("aria-pressed","true");
+      await capture("2957:28362",custom.getByRole("button",{name:"Cancel"}));
+      await custom.getByRole("button",{name:"Cancel"}).click();
+      await expect(page.getByRole("button",{name:/Custom lehenga.*Make/})).toBeVisible();
+    }
     const confirmed = page.waitForResponse(
       (r) =>
         new URL(r.url()).pathname === "/api/sales/orders" &&
@@ -300,6 +311,11 @@ async function main() {
       await expect(
         page.getByRole("button", { name: /Create Job Issue/i }),
       ).toBeVisible();
+      const savedOrder = (await response.json()).order;
+      assert(savedOrder.reference);
+      await expect(plan.locator("header")).toContainText("From " + savedOrder.reference);
+      await expect(plan.locator(".demand-created-item")).toContainText("1 pc");
+      await capture("2957:28754",plan.getByRole("button",{name:/Create Job Issue/i}));
       const allocations = (
         await db.query(
           "select production_order_id,sales_order_line_id,quantity,source_snapshot from production_plan_allocations where sales_order_id=$1",

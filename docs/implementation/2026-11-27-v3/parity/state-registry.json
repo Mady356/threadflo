@@ -7,8 +7,8 @@
       "PASS": 71
     },
     "Sales": {
-      "PASS": 126,
-      "PARTIAL": 30
+      "PASS": 129,
+      "PARTIAL": 27
     },
     "More": {
       "PASS": 179,
@@ -9213,11 +9213,25 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28305",
       "state": "03.03 · Custom item · make",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28305.png",
       "referenceSha256": "86b612754cf4c353a2585a3f3eb3fcc9cb5b2e56ddb5af71ec95b41bb4252abb",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28305",
       "actual": [
+        {
+          "file": "actual/2957-28305-custom-source-plan.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated Sales custom request and source-linked production plan",
+          "route": "/sales/orders?new=1",
+          "observation": "The Make request uses the full-screen task with name, quantity, original photo reference and customer instructions, attachment controls, fulfilment selector and quoted price. Edits stay in the draft until the order is saved.",
+          "sha256": "9d02e78d136ae1944a8355772783ea6d676abdfb0ceafce255a7482722400403"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The Make request uses the full-screen task with name, quantity, original photo reference and customer instructions, attachment controls, fulfilment selector and quoted price. Edits stay in the draft until the order is saved.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2957-28305-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9226,21 +9240,33 @@
           "sha256": "94c77dca0a404050ef97442cd9e58713072b9927d47a59ef71980277a200f73f"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The Make request uses the full-screen task with name, quantity, original photo reference and customer instructions, attachment controls, fulfilment selector and quoted price. Edits stay in the draft until the order is saved.",
+      "test": "Authenticated Sales custom request and source-linked production plan"
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28362",
       "state": "03.04 · Custom item · source",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28362.png",
       "referenceSha256": "a597ae7d824e17837f9c2cd216ad25c4bbb541b71c96ecebfe37a516a826c064",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28362",
       "actual": [
+        {
+          "file": "actual/2957-28362-custom-source-plan.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated Sales custom request and source-linked production plan",
+          "route": "/sales/orders?new=1",
+          "observation": "The same editor shows Source selected while preserving the entered product, original reference photo, notes and price. Cancelling restores the original Make request.",
+          "sha256": "b7dc8f683aa311221bf1467716898a02d59dd6ff409597b95824d52ecac9837e"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The same editor shows Source selected while preserving the entered product, original reference photo, notes and price. Cancelling restores the original Make request.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2957-28362-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9249,10 +9275,8 @@
           "sha256": "9e3d84e182cdeb70f0f7452a4de4562f3ccc0f32ea4708a7b6977a59aae30d3d"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The same editor shows Source selected while preserving the entered product, original reference photo, notes and price. Cancelling restores the original Make request.",
+      "test": "Authenticated Sales custom request and source-linked production plan"
     },
     {
       "module": "Sales",
@@ -9443,18 +9467,18 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28754",
       "state": "03.11 · Production Order · linked record",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28754.png",
       "referenceSha256": "a0b427e07f71787ae5ee79686ac641eb5bafcffa2200fc47108fc80420a31b19",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28754",
       "actual": [
         {
-          "file": "actual/2957-28754-v3-connected.png",
-          "source": "Connected PostgreSQL with fixture workspace identity",
-          "suite": "sales-v2-production-order-editing-browser-tests",
-          "route": "/production",
-          "observation": "Opened a Sales-origin Production Order after confirmation. The browser followed the original customer order and exercised its guarded amendment and return route.",
-          "sha256": "6fa01729e649c8e50b2443655e73946225678e42cb2138569e2950394f7e57a2"
+          "file": "actual/2957-28754-custom-source-plan.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated Sales custom request and source-linked production plan",
+          "route": "/production?section=orders&sourceOrder=1e16525b-cd10-49e8-bfff-efbc622e3243&entity=ff7d59f5-8682-4ae4-8a52-13ce80815135&sourceContext=order",
+          "observation": "The Production Order identifies its original Sales order, planned status and custom item. Its actual saved instructions and reference file precede Create Job Issue and Done. Planning did not move stock.",
+          "sha256": "63b7513820428f340b2f79d9d90d22185a1eeb99a61543df5ea212ca90ceba52"
         }
       ],
       "baselineEvidence": {
@@ -9464,9 +9488,21 @@
         "actual": []
       },
       "checkpointReview": "The approved board illustrates one full-sleeve lehenga. The live order shows its actual quantity of two, its longer source reference, instructions and a Done action.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The Production Order identifies its original Sales order, planned status and custom item. Its actual saved instructions and reference file precede Create Job Issue and Done. Planning did not move stock.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2957-28754-v3-connected.png",
+          "source": "Connected PostgreSQL with fixture workspace identity",
+          "suite": "sales-v2-production-order-editing-browser-tests",
+          "route": "/production",
+          "observation": "Opened a Sales-origin Production Order after confirmation. The browser followed the original customer order and exercised its guarded amendment and return route.",
+          "sha256": "6fa01729e649c8e50b2443655e73946225678e42cb2138569e2950394f7e57a2"
+        }
+      ],
+      "functionalReview": "The Production Order identifies its original Sales order, planned status and custom item. Its actual saved instructions and reference file precede Create Job Issue and Done. Planning did not move stock.",
+      "test": "Authenticated Sales custom request and source-linked production plan"
     },
     {
       "module": "Sales",

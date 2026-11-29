@@ -538,7 +538,7 @@ const nativeFrames = JSON.parse(
     await shot("custom-source-390");
     await page.getByRole("button", { name: "Make", exact: true }).click();
     await page
-      .getByRole("button", { name: "Details & attachments ›", exact: true })
+      .getByRole("button", { name: /^Details & attachments/ })
       .click();
     await expect(
       page.getByRole("dialog", { name: "Instructions", exact: true }),
@@ -653,7 +653,7 @@ const nativeFrames = JSON.parse(
       .getByRole("button", { name: "Save instructions", exact: true })
       .click();
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole("button", { name: /Reference design.*Edit/ }).click();
+    await page.getByRole("button", { name: /^Reference design/ }).click();
     await page.getByLabel("Requested size", { exact: true }).fill("L");
     await page.getByRole("button", { name: "Done", exact: true }).click();
     await page
@@ -841,7 +841,7 @@ const nativeFrames = JSON.parse(
     ).toHaveAttribute("aria-pressed", "true");
     await shot("O04-initial-order-custom-make");
     await page
-      .getByRole("button", { name: "Details & attachments ›", exact: true })
+      .getByRole("button", { name: /^Details & attachments/ })
       .click();
     await expect(
       page.getByRole("dialog", { name: "Instructions", exact: true }),

@@ -3417,3 +3417,11 @@
 .tf-app .sales-v3-custody-fields .tf-directory-row { width: 100%; border: 0; border-bottom: 1px solid var(--tf-border); background: transparent; border-radius: 0; }
 .tf-app .sales-v3-custody-fields p, .tf-app .sales-v3-custody-fields details { margin: 0; color: var(--tf-muted); font: var(--tf-type-support); }
 .sales-v3-custody-fields summary { cursor: pointer; padding: 8px 0; }
+
+.tf-app .sales-custom-task .tf-editable-field { margin: 0; }
+.tf-app .sales-custom-task textarea { min-height: 22px; resize: vertical; }
+.tf-app .sales-custom-task fieldset { padding: 0; border: 0; margin: 12px 0 8px; }
+.sales-custom-task legend { margin-bottom: 8px; font: var(--tf-type-section); }
+.sales-custom-methods { display: flex; gap: 8px; }
+.tf-app .sales-custom-methods button { flex: 1; border: 0; min-height: 44px; border-radius: 12px; background: var(--tf-nav-surface,#e2e7ef); }
+.tf-app .sales-custom-methods button[aria-pressed="true"] { background: var(--tf-primary); }

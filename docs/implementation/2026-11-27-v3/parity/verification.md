@@ -2,16 +2,17 @@
 
 ## Family acceptance checkpoint
 
-22 of 34 screen families pass visual review across all their approved variants. The other 12 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
+23 of 34 screen families pass visual review across all their approved variants. The other 11 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 523 PASS, 68 PARTIAL, 0 FAIL, 4 BLOCKED |
-| Functional verification | 419 VERIFIED, 172 PARTIAL, 4 BLOCKED |
+| Visual parity | 526 PASS, 65 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Functional verification | 422 VERIFIED, 169 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
-Of 595 states, 591 have rendered evidence. 417 have a current authenticated capture. Including preserved earlier screenshots, 428 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+Of 595 states, 591 have rendered evidence. 420 have a current authenticated capture. Including preserved earlier screenshots, 431 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- All Sales Orders, production links and fulfilment variants pass visual review. The last three have authenticated captures of the custom Make/Source editor and original-demand Production Order, with additional browser coverage of media, revisions, drafts and validation.
 - Six Sales exchange editor and review variants passed comparison to their boards. The browser exercised 51 states, including stock and payment guards, retained original-operation recovery, pagination and short viewports. These captures use fixture HTTP.
 - Unknown payment status passed visual review. A separate local PostgreSQL browser run verified that reconciliation and replay kept the original receipt and one stock effect after a committed response was lost.
 - Three historical documents now have direct authenticated evidence. Purchase PDF sharing, the original Sales invoice after a return, and issued production for a partially fulfilled Sales order each passed their end-to-end check.

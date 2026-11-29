@@ -2181,5 +2181,12 @@
     "scope": "Real Chromium application with fictional HTTP financial and stock responses",
     "detail": "51 captures, 6 fixture atomic commits. Covered equal value, ₹900 top-up, QC hold, source caps, exact-piece picker, missing price, permission loss after lost response, original-operation recovery and 320px/short review viewports.",
     "latestVerification": "2026-11-29 sales-v2-exchange-browser-tests.cjs, sequential loopback run, exit 0."
+  },
+  {
+    "suite": "Authenticated Sales custom request and source-linked production plan",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and fixture-based route regressions",
+    "detail": "The authenticated Make workflow restored the draft with its saved photo, verified both fulfilment selectors, created one linked planned piece and made no stock movement. The full operational order fixture also verified four media types, failed attachment recovery, revision flagging and named-customer guards.",
+    "latestVerification": "2026-11-29 v3-order-source-states Make and sales-v2-order-browser-tests.cjs, exit 0."
   }
 ]

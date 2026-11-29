@@ -531,6 +531,9 @@ export function DemandPlanning({
   const allocations = created?.sourceAllocations || [];
   const sourceRefs = [...new Set(allocations.map(row => row.reference))];
   const batch = sourceRefs.length > 1;
+  const singleSalesSource = confirmed && orderEntry && !batch && initialOrder &&
+    (created.sourceOrderId === initialOrder || allocations.some(row => row.orderId === initialOrder))
+    ? sourceRefs[0] || created.sourceReference : undefined;
   function openCreatedOrder() {
     if (!created) return;
     const href = productionDetailHref(created, entity, initialOrder, fulfilmentMode);
@@ -559,7 +562,7 @@ export function DemandPlanning({
     >
       <TaskHeader
         title={title}
-        context={orderPlan ? sources[0].reference + " · " + sources[0].customer : confirmed ? created.reference : undefined}
+        context={singleSalesSource ? "From " + singleSalesSource : orderPlan ? sources[0].reference + " · " + sources[0].customer : confirmed ? created.reference : undefined}
         backIcon={
           confirmed || fulfilmentMode || orderPlan ? undefined : directEdit ? "invoice" : "people"
         }
@@ -595,7 +598,7 @@ export function DemandPlanning({
                   ? "2464:15100"
                   : "2464:14959"
               : stage === "created"
-                ? batch
+                ? singleSalesSource ? "2957:28754" : batch
                   ? "2941:25125"
                   : "2941:25994"
                 : remainingPlan ? "2960:32907" : orderPlan ? "2957:28688" : directEdit
@@ -921,7 +924,7 @@ export function DemandPlanning({
           </>
         ) : created ? (
           <>
-            <p className="demand-confirmed-status">Planned · {batch ? "no Job Issue yet" : "from " + (sourceRefs[0] || created.sourceReference || "Sales Order")}</p>
+            <p className="demand-confirmed-status">Planned · {batch || singleSalesSource ? "no Job Issue yet" : "from " + (sourceRefs[0] || created.sourceReference || "Sales Order")}</p>
             <DirectoryRecord name={created.name || created.reference} label="View Production Order"
               detail={batch ? allocations.map(row => {
                 const unit = created.items.find(item => item.id === row.itemId)?.unit || "";
@@ -932,15 +935,16 @@ export function DemandPlanning({
             {createdDemandGroups(created.items).map(({ items, quantity }) => {
               const item = items[0];
               return <DirectoryRecord key={item.id} className="demand-created-item"
-                name={item.description} detail={[quantity + " " + item.unit, item.instructions.sourceSnapshot?.code].filter(Boolean).join(" · ")}
+                name={item.description} detail={singleSalesSource ? item.instructions.text || "No additional instructions" : [quantity + " " + item.unit, item.instructions.sourceSnapshot?.code].filter(Boolean).join(" · ")}
+                value={singleSalesSource ? quantity + " " + (quantity === 1 && item.unit === "pcs" ? "pc" : item.unit) : undefined}
                 label={"Edit planned item " + item.description} onClick={openCreatedOrder} disabled={busy} />;
             })}
-            <details className="demand-confirmed-detail">
+            {!singleSalesSource && <details className="demand-confirmed-detail">
               <summary><RecordIdentity name="Instructions" detail={[...new Set(created.items.map(item => item.instructions.text).filter(Boolean))].join(" · ") || "No additional instructions"} /></summary>
               {created.items.map(item => <p key={item.id}>{item.description} · {item.instructions.text || "No additional instructions"}</p>)}
-            </details>
+            </details>}
             <details className="demand-confirmed-detail">
-              <summary><RecordIdentity name="Reference files" detail="Photos and instructions" /></summary>
+              <summary><RecordIdentity name="Reference files" detail={singleSalesSource ? [...new Set(created.items.map(item => item.instructions.sourceSnapshot?.code).filter(code => typeof code === "string"))].join(" · ") || "Photos and instructions" : "Photos and instructions"} /></summary>
               {created.items.map(item => <ProductionSourceEvidence key={item.id} entity={entity} plan={created.id} item={item} />)}
             </details>
             <p className="demand-planning-caption">{batch ? "No stock moved. Issue source materials to begin work." : "No Job Issue yet. No stock has moved."}</p>
