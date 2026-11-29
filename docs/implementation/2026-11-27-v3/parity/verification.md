@@ -2,16 +2,17 @@
 
 ## Family acceptance checkpoint
 
-26 of 34 screen families pass visual review across all their approved variants. The other 8 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
+27 of 34 screen families pass visual review across all their approved variants. The other 7 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 553 PASS, 38 PARTIAL, 0 FAIL, 4 BLOCKED |
-| Functional verification | 422 VERIFIED, 169 PARTIAL, 4 BLOCKED |
+| Visual parity | 556 PASS, 35 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Functional verification | 425 VERIFIED, 166 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
-Of 595 states, 591 have rendered evidence. 420 have a current authenticated capture. Including preserved earlier screenshots, 431 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+Of 595 states, 591 have rendered evidence. 423 have a current authenticated capture. Including preserved earlier screenshots, 434 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- Three Production records tabs passed with authenticated original records. The signed-in worker history test also passed source navigation and quantity checks, with a remaining row-spacing difference. [Orders](actual/2965-33537-originals-auth.png) · [Transfers](actual/2965-33664-originals-auth.png)
 - The Employee Master family now covers both compact work profiles as well as management views. The signed-in owner returned to the same employee to edit or view work history.
 - All Returns, exchanges and store credit states now pass visual review. The store-credit and exchange regressions captured 30 and 51 screens, respectively, with explicit fixture HTTP provenance. The papers distinguish return funding from actual money received and link to their source records.
 - The authenticated Purchase register now shows the date stored on the original invoice. Its scoped read and browser regressions passed, including search restoration, PDF sharing and zero purchase writes.

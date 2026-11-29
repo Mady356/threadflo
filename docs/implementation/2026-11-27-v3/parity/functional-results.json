@@ -2237,5 +2237,12 @@
     "scope": "Authenticated local Supabase and Chromium",
     "detail": "Verified secondary staff identities, role and branch disclosure, back to authorized editing, work history, phone update, employee creation, and unchanged count of app login identities.",
     "latestVerification": "2026-11-29 signed employee master regression exited 0."
+  },
+  {
+    "suite": "Authenticated production register, original records and worker history",
+    "result": "PASS",
+    "scope": "Isolated Supabase with two authenticated owners",
+    "detail": "Verified quantities, identities, worker and location search, source navigation, cross-branch denial and zero business writes. The read model continues to restrict execution to the service role.",
+    "latestVerification": "scripts/integration/v3-existing-production-register.cjs"
   }
 ]

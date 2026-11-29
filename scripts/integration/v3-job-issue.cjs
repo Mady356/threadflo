@@ -335,6 +335,7 @@ async function main() {
         await expect(issue).toHaveAttribute("href",new RegExp("/r/" + sources[0].slip));
         await expect(receiptLink).toHaveAttribute("href",new RegExp(sources[0].receipt));
         await expect(page.getByText("Loading linked work…",{exact:true})).toHaveCount(0);
+        await expect(receiptLink).toContainText("JR/" + sources[0].receipt.replaceAll("-","").toUpperCase());
         await capture("2965:34822",receiptLink);
         await receiptLink.click();
         await expect(page).toHaveURL(new RegExp(sources[0].receipt));

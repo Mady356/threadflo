@@ -38,7 +38,7 @@ exports.verify = async function ({
   ).toBeVisible();
   const link = page
     .locator(".tf-directory-row")
-    .filter({ hasText: /Receipt ·/i })
+    .filter({ hasText: /JR\// })
     .first();
   await expect(link).toHaveAttribute("href", new RegExp(receipt.id));
   const request =

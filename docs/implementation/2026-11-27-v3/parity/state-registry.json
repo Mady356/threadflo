@@ -11,8 +11,8 @@
       "PARTIAL": 14
     },
     "More": {
-      "PASS": 193,
-      "PARTIAL": 6,
+      "PASS": 196,
+      "PARTIAL": 3,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -15397,16 +15397,16 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34822",
       "actual": [
         {
-          "file": "actual/2965-34822-recorded-worker-history.png",
+          "file": "actual/2965-34822-originals-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Authenticated stock journey and worker history from a finished job",
-          "route": "/more/parties/94e34021-d843-4014-8108-4973a6d5f1b7?view=work",
-          "observation": "Original issue and receipt are in chronological order. The receipt lists the two physical outputs, and both links resolve to the recorded documents. The current worker register still labels the second row Work receipt · Receipt instead of showing its original numbered receipt.",
-          "sha256": "d3e9a9e8d09052ff3d8442d2083e936c440d35f4256195929de5ca41337c1b52"
+          "suite": "Authenticated production register, original records and worker history",
+          "route": "/more/parties/3a333d8f-5a28-4163-b39f-d5eeb15b01eb?view=work",
+          "observation": "The settled worker history shows the worker identity, separate original issue and receipt links, item quantities and dates. Its row spacing is taller than the approved two-row history.",
+          "sha256": "ec1543a9e8451b661481634065f0519cf07741cd2174ba53c10ac34da1fac3bc"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Original issue and receipt are in chronological order. The receipt lists the two physical outputs, and both links resolve to the recorded documents. The current worker register still labels the second row Work receipt · Receipt instead of showing its original numbered receipt.",
+      "visualReview": "The settled worker history shows the worker identity, separate original issue and receipt links, item quantities and dates. Its row spacing is taller than the approved two-row history.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -15417,10 +15417,18 @@
           "route": "/more/parties/77000000-0000-4000-8000-000000000061?return=%2Fmore%2Fkarigars&view=work",
           "observation": "S18B · Ramesh · Work history",
           "sha256": "4ba0c190a564c4185da6c173499adf8ba4ed94dd7a7e644084a83fbd156eac2e"
+        },
+        {
+          "file": "actual/2965-34822-recorded-worker-history.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated stock journey and worker history from a finished job",
+          "route": "/more/parties/94e34021-d843-4014-8108-4973a6d5f1b7?view=work",
+          "observation": "Original issue and receipt are in chronological order. The receipt lists the two physical outputs, and both links resolve to the recorded documents. The current worker register still labels the second row Work receipt · Receipt instead of showing its original numbered receipt.",
+          "sha256": "d3e9a9e8d09052ff3d8442d2083e936c440d35f4256195929de5ca41337c1b52"
         }
       ],
-      "functionalReview": "Original issue and receipt are in chronological order. The receipt lists the two physical outputs, and both links resolve to the recorded documents. The current worker register still labels the second row Work receipt · Receipt instead of showing its original numbered receipt.",
-      "test": "Authenticated stock journey and worker history from a finished job"
+      "functionalReview": "The settled worker history shows the worker identity, separate original issue and receipt links, item quantities and dates. Its row spacing is taller than the approved two-row history.",
+      "test": "Authenticated production register, original records and worker history"
     },
     {
       "module": "More",
@@ -16897,11 +16905,25 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2965:33537",
       "state": "04 · Production records · Orders",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-33537.png",
       "referenceSha256": "93b7e95ba17e90b2a7566925102975e9e4b6051caa7aa8a449f70c82a412c481",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33537",
       "actual": [
+        {
+          "file": "actual/2965-33537-originals-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated production register, original records and worker history",
+          "route": "/more/production?tab=orders",
+          "observation": "The Orders tab displays the saved order reference, product, status, original quantity and date. Search and selection resolve to the branch-owned order.",
+          "sha256": "6a9a6a39c62500799851340380ff66a0e170e50b441e06bd37a8f085c85b4855"
+        }
+      ],
+      "checkpointReview": "Current More captures show three segmented record filters, the tab-specific heading, and searchable, divided source rows. The HTTP fixture and browser viewport differ from the Figma sample.",
+      "visualReview": "The Orders tab displays the saved order reference, product, status, original quantity and date. Search and selection resolve to the branch-owned order.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-33537-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16911,21 +16933,33 @@
           "sha256": "1627c89a92759bd516c88c5808f99705e18bae42e108964ea64f3acf042f8ab3"
         }
       ],
-      "checkpointReview": "Current More captures show three segmented record filters, the tab-specific heading, and searchable, divided source rows. The HTTP fixture and browser viewport differ from the Figma sample.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The Orders tab displays the saved order reference, product, status, original quantity and date. Search and selection resolve to the branch-owned order.",
+      "test": "Authenticated production register, original records and worker history"
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2965:33596",
       "state": "04 · Production records · Issues & receipts",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-33596.png",
       "referenceSha256": "9367e04f4feedc56b5206446481a13153bbb535a2e4709dae5a4a246bb71e081",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33596",
       "actual": [
+        {
+          "file": "actual/2965-33596-originals-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated production register, original records and worker history",
+          "route": "/more/production?tab=issues",
+          "observation": "Issues and receipts share a register with distinct original references, the worker, finished items, quantities and dates. Worker search and opening the original were verified.",
+          "sha256": "21b5a760a271402a4b7042a46f07da549afeeb38ed1e21316d99f94f2c5f4f81"
+        }
+      ],
+      "checkpointReview": "Current More captures show three segmented record filters, the tab-specific heading, and searchable, divided source rows. The HTTP fixture and browser viewport differ from the Figma sample.",
+      "visualReview": "Issues and receipts share a register with distinct original references, the worker, finished items, quantities and dates. Worker search and opening the original were verified.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-33596-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16935,21 +16969,33 @@
           "sha256": "3f41514e5bd2812477e9ed1e16627eb3d391a82d6f64ab8dbb152d709977762c"
         }
       ],
-      "checkpointReview": "Current More captures show three segmented record filters, the tab-specific heading, and searchable, divided source rows. The HTTP fixture and browser viewport differ from the Figma sample.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Issues and receipts share a register with distinct original references, the worker, finished items, quantities and dates. Worker search and opening the original were verified.",
+      "test": "Authenticated production register, original records and worker history"
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2965:33664",
       "state": "04 · Production records · Transfers",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-33664.png",
       "referenceSha256": "a0033c07b5ca15d10da2b067afc50eee0bd49afdb763833db740b50464d0c0fd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33664",
       "actual": [
+        {
+          "file": "actual/2965-33664-originals-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated production register, original records and worker history",
+          "route": "/more/production?tab=transfers",
+          "observation": "Transfers show each original reference, status, source and destination, quantity and date. Location search and record navigation use the scoped transfer.",
+          "sha256": "71164274a4044e09b7a85959a6258b89a3fa39225dcce61fb65eba4ac2ed0d00"
+        }
+      ],
+      "checkpointReview": "Current More captures show three segmented record filters, the tab-specific heading, and searchable, divided source rows. The HTTP fixture and browser viewport differ from the Figma sample.",
+      "visualReview": "Transfers show each original reference, status, source and destination, quantity and date. Location search and record navigation use the scoped transfer.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-33664-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16959,10 +17005,8 @@
           "sha256": "9954cb0dfb66c0d85ff0d38b962cbf226bf1dd0142d5ce55268ab245d5577582"
         }
       ],
-      "checkpointReview": "Current More captures show three segmented record filters, the tab-specific heading, and searchable, divided source rows. The HTTP fixture and browser viewport differ from the Figma sample.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Transfers show each original reference, status, source and destination, quantity and date. Location search and record navigation use the scoped transfer.",
+      "test": "Authenticated production register, original records and worker history"
     },
     {
       "module": "More",

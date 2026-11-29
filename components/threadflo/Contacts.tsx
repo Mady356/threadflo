@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import type { ExternalParty } from "@/lib/os-types";
-import type { Job } from "@/lib/production/workspace";
+import { jobReceiptReference, type Job } from "@/lib/production/workspace";
 import { purchaseQuantityText, type PurchaseRecordSummary } from "@/lib/threadflo/purchase-worklist";
 import { contactGstStatus } from "@/lib/threadflo/contact-gst";
 import { formatAccountingDate } from "@/lib/format";
@@ -790,7 +790,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                         >
                           <span>
                             <strong>
-                              {row.reference} ·{" "}
+                              {row.kind === "receipt" ? jobReceiptReference(row.id) : row.reference} ·{" "}
                               {row.kind === "issue" ? "Issue" : "Receipt"}
                             </strong>
                             <small>{workDescription(row)} · <time dateTime={row.at}>{new Date(row.at).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</time></small>
