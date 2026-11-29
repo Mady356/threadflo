@@ -93,7 +93,7 @@ exports.verify = async function ({
     exact: true,
   });
   async function check(editNode, reviewNode, status) {
-    await receive.locator(".production-task-content").evaluate(async el => {
+    await receive.locator(".production-task-content").evaluate(async (el) => {
       document.activeElement?.blur();
       el.scrollTop = 0;
       await new Promise(requestAnimationFrame);
@@ -137,13 +137,11 @@ exports.verify = async function ({
       .getByLabel(row.item + " used", { exact: true })
       .fill(String(row.qty));
   }
-  const split = receive
-    .locator(".production-receive-card")
-    .filter({
-      has: page.getByLabel("Embroidered kurta received quantity", {
-        exact: true,
-      }),
-    });
+  const split = receive.locator(".production-receive-card").filter({
+    has: page.getByLabel("Embroidered kurta received quantity", {
+      exact: true,
+    }),
+  });
   await split
     .getByRole("button", { name: "Add location", exact: true })
     .click();
@@ -183,7 +181,34 @@ exports.verify = async function ({
     "2941:26816",
     receipt.getByRole("button", { name: "Done", exact: true }),
   );
+  await expect(receipt.locator(".production-receipt-status")).toHaveText(
+    "Complete · 10 finished pieces",
+  );
+  await expect(
+    receipt.getByRole("heading", { name: "Source materials" }),
+  ).toBeVisible();
+  const materials = receipt
+    .getByRole("heading", { name: "Source materials" })
+    .locator("+ dl");
+  await expect(materials.locator("div")).toHaveText([
+    "Used10 pcs",
+    "Returned0 pcs",
+  ]);
+  await expect(
+    receipt.getByRole("link", { name: /Original Job Issue/ }),
+  ).toHaveAttribute("href", new RegExp(job.id));
+  await receipt.getByText("Production orders", { exact: true }).click();
+  await expect(
+    receipt.getByRole("link", { name: /Production order PRD-/ }),
+  ).toHaveCount(2);
+  await receipt
+    .getByText("Material details and output barcodes", { exact: true })
+    .click();
+  const detail = receipt.locator(".production-receipt-detail");
+  await expect(detail).toContainText("Cotton kurta6 pcs used");
+  await expect(detail).toContainText("Red dupatta4 pcs used");
   const rows = await stock();
+  for (const row of rows) await expect(detail).toContainText(row.barcode);
   assert.equal(rows.length, 10);
   assert.equal(new Set(rows.map((row) => row.barcode)).size, 10);
   assert(

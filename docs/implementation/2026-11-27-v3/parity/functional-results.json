@@ -1476,5 +1476,11 @@
     "scope": "Signed-in operational job editor, full and partial previews, split-location posting and database verification",
     "result": "PASS",
     "detail": "Ten unique permanent barcodes, six embroidered kurtas (four Main Godown and two Showroom), four dupattas (Main Godown), zero material outstanding. Six incremental browser fixtures and the retail and wholesale service-correction regression also passed sequentially."
+  },
+  {
+    "suite": "Recorded Production receipts",
+    "scope": "Six incremental fixture scenarios and one authenticated two-location issue",
+    "result": "PASS",
+    "detail": "Verified completed and partial receipt summaries, mixed-job receipt behavior, the signed-in source issue link, two plan links, ten distinct individual barcodes, and physical quantities per location."
   }
 ]

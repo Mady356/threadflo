@@ -487,3 +487,53 @@
 .production-linked-receipt > .tf-review-value { font: 400 13px/20px var(--tf-font); }
 .production-linked-receipt > .tf-review-value > :last-child { text-align: right; overflow-wrap: anywhere; }
 .production-linked-details { margin-top: 8px; font: var(--tf-type-support); }
+
+.tf-app .production-finished-receipt > .tf-task-header {
+  height: 81px;
+  min-height: 81px;
+  border: 1px solid var(--tf-border);
+  gap: 10px;
+  padding: 16px 16px 14px;
+}
+.tf-app .production-finished-receipt .production-receipt-status {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  gap: 8px;
+  padding: 0;
+  font: 400 12px/normal var(--tf-font);
+}
+.production-finished-receipt .production-receipt-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tf-primary);
+}
+.production-finished-receipt .production-receipt-lines,
+.production-finished-receipt .production-receipt-lines dl {
+  display: grid;
+  gap: 8px;
+}
+.tf-app .production-finished-receipt .production-task-content h2,
+.tf-app .production-finished-receipt .production-slip-document h3 {
+  padding: 0;
+  font: 600 15px/normal var(--tf-font);
+}
+.production-finished-receipt .production-receipt-lines dl > div,
+.production-finished-receipt .production-slip-document dl > div {
+  padding: 8px 0 9px;
+  border: 0;
+  background: linear-gradient(var(--tf-border), var(--tf-border)) left bottom 4px / 100% 1px no-repeat;
+}
+.production-finished-receipt .production-slip-document {
+  display: grid;
+  gap: 4px;
+  padding: 12px 8px;
+  border-radius: 16px;
+}
+.production-finished-receipt .production-slip-document dl { display: grid; gap: 4px; }
+.production-finished-receipt .production-slip-document a { color: inherit; }
+.production-receipt-detail dl > div { margin: 8px 0; }
+.production-receipt-detail dd { margin: 0; color: var(--tf-muted); }

@@ -3641,8 +3641,8 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "production-incremental-browser",
           "route": "/production",
-          "observation": "Rendered finished output recorded on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
-          "sha256": "83be5ae8d675c3ffe2c96d179f53f4ea4ae9cf8a1623f8873f411b0ec46bd443"
+          "observation": "Compared the saved finished output recorded with the original Figma frame after source aggregation. Verified its retained material quantities.",
+          "sha256": "14cd81d569408ca567b914d1521500e903cf339d4a90614d1a6a53f23bfb3889"
         },
         {
           "file": "actual/2940-24161-connected.png",
@@ -3653,7 +3653,7 @@
           "sha256": "e0c460338ea55d2addbb8ed83128002a11a658b3e9d3436dc91689632eb1967f"
         }
       ],
-      "discrepancy": "The final reply was deliberately lost after a successful commit. The same command recovered the original receipt, with five distinct order-bound identities across both receipts, and no new posting. The board has different articles, quantities and system chrome."
+      "discrepancy": "The document shows ten finished pieces, both outputs and ten source pieces used. The local shop name, receipt details disclosure and original-issue link styling differ."
     },
     {
       "module": "Production",
@@ -3677,12 +3677,12 @@
           "file": "actual/2940-24225-v3-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "route": "/production",
-          "sha256": "62612975a04266b45dea92bdce9537159f34d13136ed24ea1b950e7ab0475d71",
+          "sha256": "eec3b009c6d32b08eccbd8a103ae483c2df93649cc3ff834086961ca0a1546d6",
           "suite": "production-incremental-browser",
-          "observation": "Rendered partial output recorded on the original incremental receipt fixture, with separate planned output and issued material descriptions."
+          "observation": "Compared the saved partial output recorded with the original Figma frame after source aggregation. Verified its retained material quantities."
         }
       ],
-      "discrepancy": "The partial receipt retained the original issue and two-customer plan. Four metres were still with the worker. Source-linked finished identities were verified in PostgreSQL. The canonical example uses other materials and piece counts."
+      "discrepancy": "The document shows the three and two received pieces and five still with the worker. The actual shop name and extra disclosures differ."
     },
     {
       "module": "Production",
@@ -3749,19 +3749,19 @@
           "source": "Rendered app with fixture HTTP",
           "suite": "production-incremental-browser",
           "route": "/production",
-          "observation": "Rendered two locations recorded on the original incremental receipt fixture, with separate planned output and issued material descriptions.",
-          "sha256": "02825022a29fa4b25eb2c8a7c9cefc068744480ab2b1633c91f28650b992c02e"
+          "observation": "Compared the saved two locations recorded with the original Figma frame after source aggregation. Verified its retained material quantities.",
+          "sha256": "466d16658f606a16edce4dca55a3e565e571e7db51d48d7eda9361766bb7f50f"
         },
         {
           "file": "actual/2941-26816-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-job-issue / v3-production-output-locations",
+          "suite": "integration/v3-production-output-locations",
           "route": "/production",
-          "observation": "Reopened the recorded receipt, checked its three allocations, ten distinct persisted barcodes, completed job and zero source balances.",
-          "sha256": "9d3e2ecf0c2896fe50da66c1a3604344a73c43b80f05f4e25fc27e02566e7c21"
+          "observation": "The signed-in owner posted ten finished pieces, read all three allocations, expanded both original plans and verified each displayed barcode against a distinct stock piece.",
+          "sha256": "5be028f3acadac34b0753b686c6f5eb1a258c03fac4199a53fe0ec136dd3a61a"
         }
       ],
-      "discrepancy": "The allocations match. The app lists used sources individually, renders the status differently, and includes direct links to both production orders.",
+      "discrepancy": "The main groups and source totals match Figma. The source references are real generated identifiers and two extra expandable sections retain plan, material and barcode details.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "BLOCKED",

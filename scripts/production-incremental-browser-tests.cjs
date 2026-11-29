@@ -390,6 +390,9 @@ jobs.forEach((job, index) => {
           jobs[0].inputs[0].orderItemId,
         );
         assert.deepEqual(requests[0].commands[0].payload.outputs.map(row => row.quantity), partial ? [3, 2] : [6, 4]);
+        const slip = page.getByRole("dialog", {name: "Job receipt", exact: true});
+        await expect(slip.getByText(partial ? "Still with worker" : "Source materials used", {exact:true}).locator("+ dd")).toHaveText(partial ? "5 pcs" : "10 pcs");
+        await expect(slip.locator(".production-receipt-status")).toHaveText(partial ? "Partial receipt · job remains active" : "Complete · 10 finished pieces");
         await screenshot("recorded");
       },
     );

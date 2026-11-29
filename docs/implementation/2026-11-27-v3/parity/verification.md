@@ -302,3 +302,7 @@ Compared the More correction, review, ADJ document and reopened invoice separate
 Compared ten incremental fixture screens with their native references and added seven independently authenticated captures. The signed-in owner reviewed full and partial quantities, then recorded ten finished pieces at two destinations. Database verification confirmed every barcode, quantity and location and the completed job. The editor and recorded document still have the visual differences itemized in the registry.
 
 The separate retail and wholesale service-price correction browser regression also passed, including 34 state captures, eligibility and recovery cases, and narrow-screen checks.
+
+### Recorded Production receipts
+
+Compared the full, partial and split receipt documents with native frames 2940:24161, 2940:24225 and 2941:26816. The finished-piece status and source totals now use the retained command. The original Job Issue, each plan, individual materials and permanent output identities remain available for inspection. Mixed units and work in progress retain their original units and detailed presentation. In the authenticated split receipt all ten displayed barcode values matched the stored stock identities.
